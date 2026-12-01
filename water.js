@@ -39,6 +39,8 @@ function waterClean(p) {
     // 🍶 בקבוק במקום כוסות (בקשה מפורשת 2026-12-01): היעד בבקבוקים בגודל של הבקבוק שלי
     const b = o.bottle && typeof o.bottle === 'object' ? o.bottle : {};
     o.bottle = { on: !!b.on, ml: Math.min(3000, Math.max(100, Math.round(Number(b.ml) || 750))) };
+    // 💧 "איך הולך?" אחרי שבוע - התשובה והתאריך ("great:2026-12-01"), נשאל פעם אחת
+    o.checkin = typeof o.checkin === 'string' ? o.checkin.slice(0, 40) : '';
     return o;
 }
 function waterP() {
@@ -499,6 +501,163 @@ async function waterTodayTotal() {
     return (data || []).reduce((a, r) => a + (r.amount_ml || 0), 0);
 }
 
+// ---------- 💦 זיקוקי מים כשמגיעים ליעד (בקשה מפורשת 2026-12-01: "זיקוקים של מים או משהו מגניב") ----------
+// טיפות עולות מלמטה ומתפוצצות לרסס של טיפות כחולות עם אדוות - מכל מסך (גם מ"+" במסך הבית), פעם ביום
+function waterFireworks() {
+    if (document.querySelector('.water-fw')) return;
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cv = document.createElement('canvas');
+    cv.className = 'water-fw';
+    cv.setAttribute('aria-hidden', 'true');
+    const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(dpr, dpr);
+    document.body.appendChild(cv);
+    const COLORS = ['#e0f2fe', '#bae6fd', '#7dd3fc', '#38bdf8', '#0ea5e9', '#5eead4', '#2dd4bf'];
+    const rockets = [], drops = [], rings = [];
+    const bursts = reduce ? 1 : 5;
+    const t0 = performance.now();
+    for (let i = 0; i < bursts; i++) rockets.push({ x: W * (0.15 + 0.7 * Math.random()), y: H + 12, vy: -(H / 70 + Math.random() * 3), top: H * (0.18 + 0.3 * Math.random()), at: reduce ? 0 : i * 420 + Math.random() * 120, done: false });
+    const drop = (x, y, r, angle, color, alpha) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.7);
+        ctx.quadraticCurveTo(r, -r * 0.1, 0, r);
+        ctx.quadraticCurveTo(-r, -r * 0.1, 0, -r * 1.7);
+        ctx.fillStyle = color;
+        if (r > 3) { ctx.shadowColor = color; ctx.shadowBlur = 8; }
+        ctx.fill();
+        ctx.restore();
+    };
+    const explode = (x, y) => {
+        const n = reduce ? 20 : 46;
+        for (let i = 0; i < n; i++) {
+            const a = (Math.PI * 2 * i) / n + Math.random() * 0.2, s = 2.6 + Math.random() * 4;
+            drops.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, r: 3.2 + Math.random() * 3, life: 1, fade: 0.007 + Math.random() * 0.007, c: COLORS[Math.floor(Math.random() * COLORS.length)] });
+        }
+        rings.push({ x, y, r: 6, a: 0.85 }, { x, y, r: 2, a: 0.6 });
+    };
+    const frame = now => {
+        const el = now - t0;
+        ctx.clearRect(0, 0, W, H);
+        rockets.forEach(k => {
+            if (k.done || el < k.at) return;
+            k.y += k.vy; k.vy *= 0.985;
+            drop(k.x, k.y, 3.4, 0, '#7dd3fc', 1);
+            if (Math.random() < 0.6) drops.push({ x: k.x + (Math.random() - 0.5) * 2, y: k.y + 6, vx: (Math.random() - 0.5) * 0.4, vy: 1, r: 1.4, life: 0.7, fade: 0.04, c: '#bae6fd' });
+            if (k.y <= k.top) { k.done = true; explode(k.x, k.y); }
+        });
+        for (let i = drops.length - 1; i >= 0; i--) {
+            const d = drops[i];
+            d.vy += 0.09; d.vx *= 0.986; d.vy *= 0.986; d.x += d.vx; d.y += d.vy; d.life -= d.fade;
+            if (d.life <= 0 || d.y > H + 20) { drops.splice(i, 1); continue; }
+            drop(d.x, d.y, d.r, Math.atan2(d.vy, d.vx) - Math.PI / 2, d.c, d.life);
+        }
+        for (let i = rings.length - 1; i >= 0; i--) {
+            const g = rings[i];
+            g.r += 2.6; g.a -= 0.018;
+            if (g.a <= 0) { rings.splice(i, 1); continue; }
+            ctx.save(); ctx.globalAlpha = g.a; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+        if ((rockets.every(k => k.done) && !drops.length && !rings.length) || el > 6000) { cv.remove(); return; }
+        requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+}
+if (typeof celebrateWaterGoalIfNeeded === 'function') {
+    celebrateWaterGoalIfNeeded = function (todayTotal, goal, today) {
+        if (goal <= 0 || todayTotal < goal) return;
+        const key = `weekwise_water_celebrated_${today}`;
+        try { if (localStorage.getItem(key) === 'true') return; localStorage.setItem(key, 'true'); } catch {}
+        waterFireworks();
+        showAppToast(t('water_goal_reached'));
+    };
+}
+
+// ---------- 💧 שבוע אחרי שמתחילים: "איך הולך?" (בקשה מפורשת 2026-12-01) ----------
+// פעם אחת, שבוע אחרי הרישום הראשון: מצוין / ככה-ככה / קשה לי. בלא-מצוין - טיפים, ולחלקם כפתור שעושה את זה:
+// בקבוק (ואם אין - לרשימת הקניות, "בקבוק שאוהבים ושיהיה כיף להיות גאים בו"), לספור בבקבוקים, תזכורות, יעד קטן יותר
+const WATER_TIPS = [['bottle', 'shop'], ['count', 'count'], ['remind', 'remind'], ['wake', null], ['meal', null], ['flavor', null], ['drinks', null], ['smaller', 'smaller']];
+let waterCheckinAsked = false;
+async function waterCheckin() {
+    if (waterCheckinAsked || !supabaseClient || !currentUserId) return;
+    waterCheckinAsked = true;
+    await waterLoadPrefs();
+    if (waterP().checkin) return;
+    try { const later = localStorage.getItem('weekwise_water_ci_later_' + currentUserId); if (later && later > getLocalDateString()) return; } catch {}
+    const { data } = await supabaseClient.from('water_logs').select('log_date').eq('user_id', currentUserId).order('log_date', { ascending: true }).limit(1);
+    const first = data && data[0] && data[0].log_date;
+    if (!first) return;
+    const days = Math.round((Date.parse(getLocalDateString() + 'T12:00:00') - Date.parse(String(first).slice(0, 10) + 'T12:00:00')) / 86400000);
+    if (days < 7 || document.querySelector('.water-cups-ov, .apple-modal.open')) return;
+    waterCheckinOpen();
+}
+function waterCheckinOpen() {
+    document.querySelectorAll('.water-cups-ov').forEach(x => x.remove());
+    const ov = document.createElement('div');
+    ov.className = 'water-cups-ov water-ci-ov';
+    const close = () => ov.remove();
+    const save = answer => waterSavePrefs({ checkin: `${answer}:${getLocalDateString()}` });
+    ov.innerHTML = `<div class="water-cups-sheet water-ci" role="dialog" aria-modal="true" aria-label="${waterEsc(t('water_ci_title'))}">
+        <h3>${waterBottleSvg(0.7, 'is-inline')} ${waterEsc(t('water_ci_title'))}</h3>
+        <div class="water-ci-answers">
+            <button type="button" class="btn-primary" data-ci="great">${waterEsc(t('water_ci_great'))}</button>
+            <button type="button" class="btn-secondary" data-ci="ok">${waterEsc(t('water_ci_ok'))}</button>
+            <button type="button" class="btn-secondary" data-ci="hard">${waterEsc(t('water_ci_hard'))}</button>
+        </div>
+        <button type="button" class="btn-clear-specific" data-ci="later">${waterEsc(t('water_ci_later'))}</button>
+    </div>`;
+    ov.addEventListener('click', async e => {
+        if (e.target === ov) { close(); return; }
+        const b = e.target.closest('[data-ci]');
+        if (b) {
+            const a = b.dataset.ci;
+            if (a === 'later') { try { localStorage.setItem('weekwise_water_ci_later_' + currentUserId, addDaysToDateStr(getLocalDateString(), 3)); } catch {} close(); return; }
+            await save(a);
+            if (a === 'great') { close(); waterFireworks(); showAppToast(t('water_ci_great_msg')); return; }
+            waterCheckinTips(ov);
+            return;
+        }
+        const act = e.target.closest('[data-tip-act]');
+        if (!act) { if (e.target.closest('[data-ci-close]')) close(); return; }
+        const k = act.dataset.tipAct;
+        act.disabled = true;
+        if (k === 'shop') {
+            const r = typeof shopAddSmart === 'function' ? await shopAddSmart(t('water_ci_shop_item')) : null;
+            act.textContent = r ? `✓ ${t('water_ci_shop_added')}` : act.textContent;
+        } else if (k === 'count') {
+            const ml = waterP().bottle.ml;
+            await waterSavePrefs({ bottle: { on: true, ml }, goal: Math.max(1, Math.round(getWaterDailyGoal() / ml)) * ml });
+            act.textContent = `✓ ${t('water_bottle_toggle')}`;
+        } else if (k === 'remind') {
+            await waterSavePrefs({ remind: { ...waterP().remind, on: true } });
+            act.textContent = `✓ ${t('water_remind_label')}`;
+            if (typeof Notification !== 'undefined' && Notification.permission !== 'granted' && typeof requestNotificationPermissionFromSettings === 'function') requestNotificationPermissionFromSettings();
+        } else if (k === 'smaller') {
+            const b2 = waterBottle();
+            const goal = getWaterDailyGoal();
+            const next = b2 ? Math.max(b2.ml, goal - b2.ml) : Math.max(1000, goal - 500);
+            await waterSavePrefs({ goal: next });
+            act.textContent = `✓ ${waterFmt(next)}`;
+        }
+        if (typeof loadWaterData === 'function') loadWaterData();
+        if (typeof loadMyDayWater === 'function') loadMyDayWater();
+    });
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+}
+function waterCheckinTips(ov) {
+    const sheet = ov.querySelector('.water-ci');
+    sheet.innerHTML = `<h3>${waterEsc(t('water_ci_tips_title'))}</h3>
+        <ul class="water-ci-tips">${WATER_TIPS.filter(([k]) => !(k === 'count' && waterBottle()) && !(k === 'remind' && waterP().remind.on)).map(([k, act]) => `<li><span>${waterEsc(t('water_ci_tip_' + k))}</span>${act ? `<button type="button" class="water-ci-act" data-tip-act="${act}">${waterEsc(t('water_ci_act_' + act))}</button>` : ''}</li>`).join('')}</ul>
+        <button type="button" class="btn-clear-specific" data-ci-close>${waterEsc(t('close_btn'))}</button>`;
+}
+
 // 🍶 במסך הבית ("היום שלי"): במצב בקבוק - בקבוק שמתמלא, "1.5/4", ו"+" מוסיף בקבוק שלם
 let myDayWaterCupHtml = null;
 if (typeof loadMyDayWater === 'function') {
@@ -506,6 +665,8 @@ if (typeof loadMyDayWater === 'function') {
     loadMyDayWater = async function () {
         const tile = document.getElementById('myday-water-tile');
         const b = waterBottle();
+        // שבוע אחרי ההתחלה - פעם אחת, כמה שניות אחרי שהבית נטען
+        if (!waterCheckinAsked) setTimeout(() => { waterCheckin().catch(() => {}); }, 4000);
         const icon = tile && tile.querySelector('svg');
         if (icon && myDayWaterCupHtml === null && !icon.classList.contains('water-bottle-ic')) myDayWaterCupHtml = icon.outerHTML;
         const tip = document.getElementById('myday-water-tip');

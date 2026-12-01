@@ -13161,6 +13161,16 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .hamburger-drawer-item-icon .ic-dumbbell { width: 1.3rem; height: 1.3rem; }
 .categories-tile-icon .ic-dumbbell { width: 1.3em; height: 1.3em; margin-inline: auto; }
 
+/* 💦 זיקוקי מים ביעד + 💧 "איך הולך?" אחרי שבוע (water.js) */
+.water-fw { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 3200; }
+.water-ci h3 { display: flex; align-items: center; gap: 8px; }
+.water-ci-answers { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+.water-ci-answers button { width: 100%; margin: 0 !important; }
+.water-ci-tips { list-style: none; margin: 4px 0 8px; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 58vh; overflow-y: auto; }
+.water-ci-tips li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--bg-row); border: 1px solid var(--border-color); font-size: .88rem; line-height: 1.45; overflow-wrap: anywhere; }
+.water-ci-act { padding: 6px 12px; border-radius: 999px; border: 1px solid #38bdf8; background: color-mix(in srgb, #38bdf8 16%, transparent); color: var(--text-primary); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
+.water-ci-act:disabled { opacity: .85; cursor: default; }
+
 /* 🍶 בקבוק במקום כוסות (water.js) */
 .water-bottle-ic { width: 16px; height: 28px; color: #38bdf8; flex-shrink: 0; }
 .water-bottle-ic.is-inline { width: 11px; height: 19px; vertical-align: -4px; }
