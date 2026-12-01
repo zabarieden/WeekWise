@@ -148,6 +148,32 @@ function aiMoneyEnd(silent) {
     aiChatHighlightTool(null);
     if (!silent) aiChatSay(t('ai_chat_hi_again'), aiChatToolChips());
 }
+// בקשה מפורשת (2026-12-01): "לשנות הכל, אפשר לקחת הצעות ממקומות אחרים, והדוגמה לא טובה - זה לא רק הכנסות זה גם
+// הוצאות" → הפתיחה מסבירה את שני הצדדים עם דוגמה לכל אחד; הצעות: לפי מה שנרשם בפועל ב-3 החודשים האחרונים, או
+// חלוקת 50/30/20 (צרכים / רצונות / חיסכון); בסיכום אפשר לחזור להכנסה, לקטגוריות או לסכומים, ולהוסיף קטגוריה משלי
+const AI_MONEY_NEEDS = ['housing', 'bills', 'food', 'transport', 'health', 'work'];
+let aiMoneyHist = null;   // { income, spent: { category: avg } } - ממוצע לחודש מהחודשים האחרונים שיש בהם רישומים
+async function aiMoneyLoadHistory() {
+    if (aiMoneyHist) return aiMoneyHist;
+    aiMoneyHist = { income: 0, spent: {} };
+    try {
+        if (typeof currentFinancePeriodKey !== 'function' || typeof getFinancePeriodRange !== 'function' || typeof shiftMonthKey !== 'function') return aiMoneyHist;
+        const key = currentFinancePeriodKey();
+        const start = getFinancePeriodRange(shiftMonthKey(key, -3)).start, end = getFinancePeriodRange(shiftMonthKey(key, -1)).end;
+        const { data } = await supabaseClient.from('budget_tracker').select('entry_type, category, amount, entry_date').eq('user_id', currentUserId).gte('entry_date', start).lte('entry_date', end).limit(5000);
+        const rows = data || [];
+        const months = new Set(rows.map(r => String(r.entry_date).slice(0, 7))).size || 1;
+        rows.forEach(r => {
+            const n = Number(r.amount) || 0;
+            if (r.entry_type === 'income') aiMoneyHist.income += n;
+            else if (r.entry_type === 'expense') { const c = r.category || 'other'; aiMoneyHist.spent[c] = (aiMoneyHist.spent[c] || 0) + n; }
+        });
+        aiMoneyHist.income = Math.round(aiMoneyHist.income / months);
+        Object.keys(aiMoneyHist.spent).forEach(c => { aiMoneyHist.spent[c] = Math.round(aiMoneyHist.spent[c] / months); });
+    } catch {}
+    return aiMoneyHist;
+}
+function aiMoneyHasHistory() { return !!(aiMoneyHist && (aiMoneyHist.income || Object.keys(aiMoneyHist.spent).length)); }
 async function aiMoneyStart() {
     if (!aiChatIsOpen()) return;
     if (aiChatAsk) aiChatAsk.forEach(el => el.remove());
@@ -157,7 +183,35 @@ async function aiMoneyStart() {
     aiChatHighlightTool('money');
     if (typeof loadCustomFinanceCategories === 'function' && typeof cachedCustomFinanceCategories !== 'undefined' && !cachedCustomFinanceCategories.length) { try { await loadCustomFinanceCategories(); } catch {} }
     aiMoney = { step: 'income', income: 0, cats: [], amounts: {} };
-    aiChatSay(t('ai_money_q_income'), [aiMoneyDone()]);
+    aiMoneyHist = null;
+    await aiMoneyLoadHistory();
+    aiChatSay(t('ai_money_intro'));
+    const chips = [];
+    if (aiMoneyHasHistory()) chips.push({ label: t('ai_money_from_history'), cls: 'is-on', onClick: () => aiMoneyFromHistory() });
+    chips.push(aiMoneyDone());
+    aiChatSay(t('ai_money_q_income'), chips);
+}
+// 💡 הכול לפי מה שנרשם בחודשים האחרונים - ישר לסיכום (ומשם לשנות מה שרוצים)
+function aiMoneyFromHistory() {
+    if (!aiMoney || !aiMoneyHasHistory()) return;
+    aiMoney.income = aiMoneyHist.income || aiMoney.income;
+    const valid = new Set(aiMoneyCats().map(c => c.v));
+    aiMoney.amounts = {};
+    Object.entries(aiMoneyHist.spent).forEach(([c, n]) => { if (valid.has(c) && n > 0) aiMoney.amounts[c] = n; });
+    aiMoney.cats = Object.keys(aiMoney.amounts);
+    if (!aiMoney.income) { aiMoney.step = 'income'; aiChatSay(t('ai_money_need_number'), [aiMoneyDone()]); return; }
+    aiMoneySummary();
+}
+// חלוקת 50/30/20: חצי לצרכים (דיור, חשבונות, מזון, תחבורה, בריאות, עבודה), 30% לשאר, 20% נשאר לחיסכון
+function aiMoneyRuleSplit(cats) {
+    const needs = cats.filter(c => AI_MONEY_NEEDS.includes(c.v)), wants = cats.filter(c => !AI_MONEY_NEEDS.includes(c.v));
+    const out = {};
+    const share = (list, total) => { if (!list.length) return; const each = Math.floor(total / list.length); list.forEach(c => { out[c.v] = each; }); };
+    const inc = aiMoney.income || 0;
+    if (!wants.length) share(needs, inc * 0.8);
+    else if (!needs.length) share(wants, inc * 0.8);
+    else { share(needs, inc * 0.5); share(wants, inc * 0.3); }
+    return out;
 }
 function aiMoneyNumbers(text) {
     const s = String(text || '').replace(/(\d),(\d{3})/g, '$1$2').replace(/(\d+(?:\.\d+)?)\s*(אלף|k\b|K\b|thousand)/g, (m, n) => String(Number(n) * 1000));
@@ -187,7 +241,29 @@ function aiMoneyAskCats() {
         if (!chosen.size) { aiChatSay(t('ai_money_pick_one')); return; }
         aiMoney.cats = [...chosen];
         aiMoneyAskAmounts();
-    } }, aiMoneyDone()]);
+    } }, { label: t('ai_money_add_cat'), onClick: () => { aiMoney.cats = [...chosen]; aiMoneyAddCat(); } }, aiMoneyDone()]);
+}
+// ＋ קטגוריה משלי - נשמרת גם בתקציב (custom_finance_categories) ונבחרת מיד
+function aiMoneyAddCat() {
+    const b = aiChatBody();
+    if (!b) return;
+    const form = document.createElement('form');
+    form.className = 'ai-chat-msg is-bot ai-chat-fix ai-money-form';
+    form.innerHTML = `<label><span>${aiChatEsc(t('ai_money_add_cat_ph'))}</span><input type="text" name="n" maxlength="40" required></label><button type="submit" class="ai-chat-chip is-on">${aiChatEsc(t('ai_money_next'))}</button>`;
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const name = form.querySelector('[name="n"]').value.trim().slice(0, 40);
+        if (!name) return;
+        form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+        const { data, error } = await supabaseClient.from('custom_finance_categories').insert({ user_id: currentUserId, username: currentUsername, entry_type: 'expense', name, icon: '🏷️', sort_order: Date.now() }).select('id').single();
+        if (error || !data) { aiChatSay(t('nm_save_error'), [aiMoneyDone()], 'is-error'); return; }
+        if (typeof loadCustomFinanceCategories === 'function') { try { await loadCustomFinanceCategories(); } catch {} }
+        aiMoney.cats = [...new Set([...aiMoney.cats, `custom_${data.id}`])];
+        aiMoneyAskCats();
+    });
+    b.appendChild(form);
+    aiChatScroll();
+    form.querySelector('input').focus();
 }
 function aiMoneyAskAmounts() {
     aiMoney.step = 'amounts';
@@ -196,6 +272,12 @@ function aiMoneyAskAmounts() {
     aiChatSay(t('ai_money_q_amounts'));
     const cats = aiMoneyCats().filter(c => aiMoney.cats.includes(c.v));
     const known = typeof cachedFinanceCatTargets !== 'undefined' ? cachedFinanceCatTargets : {};
+    // 💡 הצעות שממלאות את השדות (ואפשר לשנות כל מספר): לפי ההוצאות שלי בחודשים האחרונים / חלוקת 50/30/20
+    const fill = vals => { cats.forEach(c => { const inp = form.querySelector(`[name="${CSS.escape(c.v)}"]`); if (inp && vals[c.v] != null) inp.value = Math.round(vals[c.v]); }); };
+    const sugg = [];
+    if (aiMoneyHist && cats.some(c => aiMoneyHist.spent[c.v] > 0)) sugg.push({ label: t('ai_money_sugg_mine'), onClick: () => fill(aiMoneyHist.spent) });
+    if (aiMoney.income > 0) sugg.push({ label: t('ai_money_sugg_rule'), onClick: () => fill(aiMoneyRuleSplit(cats)) });
+    if (sugg.length) aiChatChips(sugg);
     const form = document.createElement('form');
     form.className = 'ai-chat-msg is-bot ai-chat-fix ai-money-form';
     form.innerHTML = cats.map(c => `<label><span>${aiChatEsc(c.label)}</span><input type="number" name="${aiChatEsc(c.v)}" inputmode="decimal" min="0" step="1" value="${aiChatEsc(aiMoney.amounts[c.v] || known[c.v] || '')}"></label>`).join('')
@@ -228,6 +310,8 @@ function aiMoneySummary() {
     b.appendChild(card);
     aiChatChips([
         { label: t('ai_money_save'), cls: 'is-on', onClick: () => aiMoneySave() },
+        { label: t('ai_money_change_income'), onClick: () => { aiMoney.step = 'income'; aiChatSay(t('ai_money_q_income'), [aiMoneyDone()]); } },
+        { label: t('ai_money_change_cats'), onClick: () => aiMoneyAskCats() },
         { label: t('ai_money_change'), onClick: () => aiMoneyAskAmounts() },
         aiMoneyDone(),
     ]);

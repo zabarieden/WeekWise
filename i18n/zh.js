@@ -1494,7 +1494,8 @@ translations.zh = {
     ai_chat_tool_photo: "📷 扫描食谱",
     ai_chat_tool_schedule: "📅 加到日历的事",
     ai_chat_tool_table: "🗂️ 新表格",
-    ai_chat_tool_money: "💰 我的预算", ai_money_q_income: "每个月大概进账多少？可以写好几个数字，比如“工资 9000，带孩子 600”。", ai_money_need_number: "需要一个数字——每个月进账多少？", ai_money_use_buttons: "点一个按钮或填写输入框", ai_money_q_cats: "每个月钱都花在哪些地方？选出所有符合的。", ai_money_next: "下一步", ai_money_pick_one: "至少选一个", ai_money_q_amounts: "每一项每月大概多少？", ai_money_summary_intro: "结果是这样的：", ai_money_sum_in: "进账", ai_money_sum_out: "计划", ai_money_sum_left: "剩余", ai_money_sum_over: "超出", ai_money_save: "✓ 放进我的预算", ai_money_change: "改一下", ai_money_done: "就这样", ai_money_saved: "已放进预算——每个分类现在都有自己的玻璃试管和“今天可用”。", ai_money_open_budget: "打开我的预算", faq_q_ai_money: "怎样用助手规划这个月？", faq_a_ai_money: "在助手里点“💰 我的预算”（或写“规划这个月”）。它会问三个简短的问题——进账多少、钱花在哪、每项大概多少——然后显示汇总：进账、计划和剩余。“放进我的预算”会保存预计收入、计划预算和每个分类的金额。“就这样”随时结束对话。像“超市花了 50”这样的一句话会直接记进预算；建好表格后，下一条消息又会自动识别。",
+    ai_chat_tool_money: "💰 我的预算", ai_money_q_income: "首先,每个月大概进多少?可以写多个数字。", ai_money_need_number: "需要一个数字——每个月进账多少？", ai_money_use_buttons: "点一个按钮或填写输入框", ai_money_q_cats: "每个月钱都花在哪些地方？选出所有符合的。", ai_money_next: "下一步", ai_money_pick_one: "至少选一个", ai_money_q_amounts: "每一项每月大概多少？", ai_money_summary_intro: "结果是这样的：", ai_money_sum_in: "进账", ai_money_sum_out: "计划", ai_money_sum_left: "剩余", ai_money_sum_over: "超出", ai_money_save: "✓ 放进我的预算", ai_money_change: "修改金额", ai_money_done: "就这样", ai_money_saved: "已放进预算——每个分类现在都有自己的玻璃试管和“今天可用”。", ai_money_open_budget: "打开我的预算", faq_q_ai_money: "怎样用助手规划这个月？", faq_a_ai_money: "在助手中点“💰 我的预算”(或写“安排我的这个月”)。助手和你一起安排这个月——进多少、出多少——并显示总结:收入、计划和剩余。建议能帮上忙:“按最近几个月全部填好”使用你最近 3 个月实际记录的内容,“按实际花费”填好金额,“50/30/20 分配”把一半收入放在必需开支(住房、账单、饮食、交通、健康、工作),30% 放在其他,留 20% 储蓄。你可以添加自己的类别,在总结中修改收入、类别或金额。“放进预算”保存全部;“完成”随时停止。像“在超市花了 50”这样的话会直接记入预算。",
+    ai_money_intro: "我们一起把这个月理清楚——进多少、出多少——最后看看还剩多少。例如:进——工资 9,000 + 照看孩子 600;出——房租 4,200、买菜 2,500、车 900。", ai_money_from_history: "💡 按最近几个月全部填好", ai_money_add_cat: "＋ 我自己的类别", ai_money_add_cat_ph: "类别名称", ai_money_sugg_mine: "💡 按实际花费", ai_money_sugg_rule: "💡 50/30/20 分配", ai_money_change_income: "修改收入", ai_money_change_cats: "修改类别",
     ai_chat_working_food: "稍等，正在计算热量…",
     ai_chat_working_schedule: "稍等，正在加入日历…",
     ai_chat_working_table: "稍等，正在建表…",
@@ -4288,4 +4289,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '603';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '604';
