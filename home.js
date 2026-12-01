@@ -50,7 +50,9 @@ async function loadMyDayRoutine(todayStr) {
         // ופריט עם ימים משלו (📅 ימים לפריט) - רק בימים שלו
         const tabOrder = new Map(tabs.map((tb, i) => [tb.id, i]));
         const seen = new Set();
-        const items = (rows || []).filter(it => (it.title || '').trim() && !(typeof routineItemInNewMe === 'function' && routineItemInNewMe(it)) && !(typeof routineItemIsWorkout === 'function' && routineItemIsWorkout(it)) && (typeof routineItemOnDay !== 'function' || routineItemOnDay(it, todayIdx)))
+        // 💪 אימון שנמצא בבלוק (בקשה מפורשת 2026-12-01: "לאפשר אימונים כחלק מבלוק") - כן מופיע, בתוך הבלוק שלו
+        const inBlock = it => !!String(it.block_name || '').trim();
+        const items = (rows || []).filter(it => (it.title || '').trim() && !(typeof routineItemInNewMe === 'function' && routineItemInNewMe(it)) && !(typeof routineItemIsWorkout === 'function' && routineItemIsWorkout(it) && !inBlock(it)) && (typeof routineItemOnDay !== 'function' || routineItemOnDay(it, todayIdx)))
             // אותו פריט בשני טאבים (טאב לכל יום "כהעתק") - פעם אחת, מהטאב הראשון
             .sort((a, b) => (tabOrder.get(a.tab_id) ?? 99) - (tabOrder.get(b.tab_id) ?? 99))
             .filter(it => { const k = `${String(it.time || '').slice(0, 5)}|${it.title.trim().toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); return true; });
@@ -88,6 +90,7 @@ async function myDayToggleRoutine(item, checked) {
     if (error) { console.error('routine checkin failed', error); showAppToast(t('error_not_connected'), 'error'); loadTodayTasks(); return; }
     // ✓ על פריט שסומן "לא היום" - כן נעשה, אז "לא היום" יורד (ההערה נשארת)
     if (checked) await routineClearSkip(item.id, todayStr);
+    if (typeof syncWorkoutFromRoutineCheck === 'function') await syncWorkoutFromRoutineCheck(item.id, todayStr, checked);
     if (item.vision_milestone_id) await syncGoalFromRoutineCheck(item.vision_milestone_id, todayStr, checked);
     if (item.vision_goal_id) await syncGoalSmallStepFromRoutine(item.vision_goal_id, todayStr, checked);
     if (checked && typeof routineNudge !== 'undefined' && routineNudge && routineNudge.itemIds.includes(item.id)) { routineNudge = null; renderRoutineNudge(); }
@@ -146,6 +149,7 @@ async function myDayToggleRoutineMany(routineItems) {
         if (error) { console.error('routine block checkin failed', error); showAppToast(t('error_not_connected'), 'error'); loadTodayTasks(); return; }
     }
     for (const it of routineItems) {
+        if (typeof syncWorkoutFromRoutineCheck === 'function') await syncWorkoutFromRoutineCheck(it.id, todayStr, true);
         if (it.vision_milestone_id) await syncGoalFromRoutineCheck(it.vision_milestone_id, todayStr, true);
         if (it.vision_goal_id) await syncGoalSmallStepFromRoutine(it.vision_goal_id, todayStr, true);
     }

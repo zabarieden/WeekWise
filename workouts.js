@@ -782,6 +782,8 @@ async function syncWorkoutToRoutine(w, on) {
     if (!supabaseClient || !currentUserId || !w) return;
     if (on && w.time && !wkIsRest(w)) {
         const payload = { title: wkRoutineTitle(w), time: w.time, days_of_week: wkDays(w).join(',') };
+        // 🔗 הבלוק שנבחר בחלון האימון (undefined = לא לגעת בבלוק הקיים)
+        if (w.block_name !== undefined) payload.block_name = String(w.block_name || '').trim().slice(0, 40) || null;
         if (w.routine_item_id) {
             const { data } = await supabaseClient.from('routine_items').update(payload).eq('id', w.routine_item_id).eq('user_id', currentUserId).select('id');
             if (data && data.length) { wkAfterRoutineChange(); return; }
@@ -1428,10 +1430,40 @@ function openWorkoutEditor(id, dayIdx, focusTime) {
         id: null, kind: 'running', custom_name: '', days: new Set(dayIdx != null ? [dayIdx] : [new Date().getDay()]), time: null,
         duration: 30, intensity: null, place: null, exercises: [], notes: '', inRoutine: false, reminder: 0,
     };
+    workoutDraft.block = undefined;
+    workoutDraft.blockOther = false;
     // שם מותאם שהוא אחד מסוגי הספורט השמורים - הבועה שלו נבחרת
     renderWorkoutEditor();
     openModal('modal-workout-plan');
+    wkLoadBlockNames(row);
     if (focusTime) setTimeout(() => { const b = document.getElementById('wk-time-btn'); if (b && b.getAttribute('aria-expanded') !== 'true') { b.scrollIntoView({ block: 'center' }); b.click(); } }, 160);
+}
+// 🔗 אימון כחלק מבלוק בשגרה (בקשה מפורשת 2026-12-01): השמות של הבלוקים שכבר יש בשגרה + הבלוק הנוכחי של האימון
+let wkBlockNames = [];
+async function wkLoadBlockNames(row) {
+    if (!supabaseClient || !currentUserId) return;
+    const { data } = await supabaseClient.from('routine_items').select('id, block_name').eq('user_id', currentUserId).not('block_name', 'is', null);
+    wkBlockNames = [...new Set((data || []).map(r => String(r.block_name || '').trim()).filter(Boolean))];
+    const d = workoutDraft;
+    if (!d) return;
+    if (row && row.routine_item_id && d.block === undefined) {
+        const mine = (data || []).find(r => r.id === row.routine_item_id);
+        d.block = mine ? String(mine.block_name || '').trim() || null : null;
+    }
+    const modal = document.getElementById('modal-workout-plan');
+    if (modal && modal.classList.contains('open')) { wkCaptureDraft(); renderWorkoutEditor(); }
+}
+function wkBlockRowHtml(d) {
+    const presets = typeof routineBlockPresetNames === 'function' ? routineBlockPresetNames() : [];
+    const names = [...new Set(wkBlockNames.concat(presets))];
+    const cur = d.block || null;
+    const other = d.blockOther || (!!cur && !names.includes(cur));
+    const chip = (label, on, attr) => `<button type="button" class="board-hour-chip${on ? ' active' : ''}" aria-pressed="${on}" ${attr}>${wkEsc(label)}</button>`;
+    return `<div class="wk-block-row${d.inRoutine ? '' : ' hidden'}">
+        <span class="wk-label">${wkEsc(t('routine_block_label'))}</span>
+        <div class="daily-board-hours-chips wk-blocks">${chip(t('routine_block_none'), !cur && !other, 'data-wk-block=""')}${names.map(n => chip(n, !other && cur === n, `data-wk-block="${wkEsc(n)}"`)).join('')}${chip(t('nm_other'), other, 'data-wk-block-other')}</div>
+        <input type="text" class="wk-block-other${other ? '' : ' hidden'}" id="wk-block-other" maxlength="40" autocomplete="off" value="${wkEsc(other && cur ? cur : '')}" placeholder="${wkEsc(t('routine_block_name_ph'))}" aria-label="${wkEsc(t('routine_block_name_ph'))}">
+    </div>`;
 }
 function wkCustomPlace(p) { return !!p && !WORKOUT_PLACES.includes(p); }
 function renderWorkoutEditor() {
@@ -1508,7 +1540,8 @@ function renderWorkoutEditor() {
         <div class="color-filter-picker wk-rems">${wkReminderChipsHtml(d)}</div>
         <input type="number" inputmode="numeric" min="1" max="1440" id="wk-rem-custom" class="wk-rem-custom${wkRemIsCustom(d.reminder) ? '' : ' hidden'}" value="${wkRemIsCustom(d.reminder) && d.reminder !== 'custom' ? wkEsc(d.reminder) : ''}" placeholder="${wkEsc(t('reminder_custom_minutes_placeholder'))}" aria-label="${wkEsc(t('reminder_custom_minutes_placeholder'))}">`}
         <textarea id="wk-notes" rows="2" maxlength="300" placeholder="${wkEsc(t('workout_notes_ph'))}">${wkEsc(d.notes)}</textarea>
-        ${pv ? '' : `<label class="settings-toggle-row wk-routine-row"><span>${wkEsc(t('workout_routine_toggle'))}</span><span class="switch"><input type="checkbox" id="wk-in-routine"${d.inRoutine ? ' checked' : ''}><span class="slider"></span></span></label>`}`}
+        ${pv ? '' : `<label class="settings-toggle-row wk-routine-row"><span>${wkEsc(t('workout_routine_toggle'))}</span><span class="switch"><input type="checkbox" id="wk-in-routine"${d.inRoutine ? ' checked' : ''}><span class="switch-slider"></span></span></label>
+        ${wkBlockRowHtml(d)}`}`}
         <div class="action-buttons-wrap wk-editor-actions">
             <button type="button" class="btn-primary" data-wk-save>${wkEsc(t(pv ? 'workout_pv_save' : 'save_generic'))}</button>
             ${d.id ? `<button type="button" class="btn-clear-specific wk-delete" data-wk-delete>✕ ${wkEsc(t(oneDay ? 'workout_delete_day_btn' : 'workout_delete_btn'))}</button>` : ''}
@@ -1579,6 +1612,11 @@ function renderWorkoutEditor() {
     box.querySelector('[data-wk-save]').addEventListener('click', saveWorkoutDraft);
     const pvBack = box.querySelector('[data-wk-pv-back]');
     if (pvBack) pvBack.addEventListener('click', wkPvBack);
+    const inRoutineCb = document.getElementById('wk-in-routine');
+    if (inRoutineCb) inRoutineCb.addEventListener('change', () => { wkCaptureDraft(); renderWorkoutEditor(); });
+    box.querySelectorAll('[data-wk-block]').forEach(b => b.addEventListener('click', () => { wkCaptureDraft(); d.block = b.dataset.wkBlock || null; d.blockOther = false; renderWorkoutEditor(); }));
+    const blockOtherBtn = box.querySelector('[data-wk-block-other]');
+    if (blockOtherBtn) blockOtherBtn.addEventListener('click', () => { wkCaptureDraft(); d.blockOther = true; renderWorkoutEditor(); const inp = document.getElementById('wk-block-other'); if (inp) inp.focus(); });
     box.querySelectorAll('[data-wk-scope]').forEach(b => b.addEventListener('click', () => { wkCaptureDraft(); d.scope = b.dataset.wkScope === 'day' ? 'day' : 'all'; renderWorkoutEditor(); }));
     const del = box.querySelector('[data-wk-delete]');
     if (del && oneDay) del.addEventListener('click', () => {
@@ -1608,6 +1646,8 @@ function wkCaptureDraft() {
     if (remCustom && !remCustom.classList.contains('hidden')) { const v = parseInt(remCustom.value, 10); d.reminder = v > 0 ? v : 'custom'; }
     const inRoutine = document.getElementById('wk-in-routine');
     if (inRoutine) d.inRoutine = inRoutine.checked;
+    const blockOther = document.getElementById('wk-block-other');
+    if (blockOther && !blockOther.classList.contains('hidden')) d.block = blockOther.value.trim().slice(0, 40) || null;
     const rows = document.querySelectorAll('#workout-editor-body .wk-ex-row');
     if (rows.length) d.exercises = [...rows].map(r => ({ name: r.querySelector('.wk-ex-name').value.trim(), sets: r.querySelector('.wk-ex-sets').value, reps: r.querySelector('.wk-ex-reps').value.trim() }));
 }
@@ -1662,7 +1702,7 @@ async function saveWorkoutDraft() {
     // גם בשגרה שלי - הפריט נוצר / מתעדכן / נמחק לפי המתג
     const wantRoutine = !rest && d.inRoutine;
     const prevRoutineId = d.id ? (workoutPlan.find(w => w.id === d.id) || {}).routine_item_id || null : null;
-    if (wantRoutine || prevRoutineId) await syncWorkoutToRoutine({ ...row, id: savedId, routine_item_id: prevRoutineId }, wantRoutine);
+    if (wantRoutine || prevRoutineId) await syncWorkoutToRoutine({ ...row, id: savedId, routine_item_id: prevRoutineId, block_name: d.block }, wantRoutine);
     workoutDraft = null;
     await loadWorkoutPlan();
     await loadWorkoutStreak();
@@ -1695,7 +1735,7 @@ async function wkSaveOneDay(d, row) {
     await wkMoveDayHistory(orig.id, res.data.id, d.fromDay);
     closeModal('modal-workout-plan');
     if (orig.routine_item_id) await syncWorkoutToRoutine({ ...orig, days: restDays }, true);
-    if (row.kind !== 'rest' && d.inRoutine) await syncWorkoutToRoutine({ ...res.data, routine_item_id: null }, true);
+    if (row.kind !== 'rest' && d.inRoutine) await syncWorkoutToRoutine({ ...res.data, routine_item_id: null, block_name: d.block }, true);
     workoutDraft = null;
     await loadWorkoutPlan();
     await loadWorkoutWeek();
