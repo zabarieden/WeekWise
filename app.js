@@ -2262,6 +2262,8 @@ const APP_TOUR_STEPS = [
     { id: 'g_progress', ch: 'goals', ctx: 'goals', icon: '🏆', target: '#gv-tabs [data-gv-tab="progress"]', titleKey: 'prog_tab_progress', text: 'apptour_m_achievements_text' },
     // 📚 פינת קריאה עברה מ"רשימות" ל"יעדים והתקדמות" (לפי בקשה מפורשת, 2026-11-26) - גם בסיור, לפי סדר התפריט
     { id: 'm_books', ch: 'menu', ctx: 'menu', target: '[data-tour="m-books"]', text: 'apptour_m_books_text', link: 'apptour_m_books_link' },
+    // 🏋️ מעקב אימונים - מיד אחרי פינת הקריאה, כמו בתפריט (2026-12-01)
+    { id: 'm_sport', ch: 'menu', ctx: 'menu', target: '[data-tour="m-sport"]', text: 'apptour_m_sport_text', link: 'apptour_m_sport_link' },
     { id: 'm_myweek', ch: 'menu', ctx: 'menu', target: '[data-tour="m-myweek"]', text: 'apptour_m_myweek_text', link: 'apptour_m_myweek_link' },
     // ⏰ השגרה שלי - הכפתור שלה עבר מהבית לתפריט (וגם "לערוך את השגרה" ב"היום שלי")
     { id: 'routine', ch: 'menu', ctx: 'menu', target: '[data-tour="m-routine"]', text: 'apptour_routine_text', link: 'apptour_routine_link', optional: true },
@@ -2285,7 +2287,6 @@ const APP_TOUR_STEPS = [
     { id: 'm_meals', ch: 'menu', ctx: 'menu', target: '[data-tour="m-meals"]', text: 'apptour_m_meals_text', link: 'apptour_m_meals_link' },
     { id: 'm_calories', ch: 'menu', ctx: 'menu', target: '[data-tour="m-calories"]', text: 'apptour_m_calories_text', link: 'apptour_m_calories_link' },
     { id: 'm_water', ch: 'menu', ctx: 'menu', target: '[data-tour="m-water"]', text: 'apptour_m_water_text' },
-    { id: 'm_sport', ch: 'menu', ctx: 'menu', target: '[data-tour="m-sport"]', text: 'apptour_m_sport_text', link: 'apptour_m_sport_link' },
     { id: 'm_budget', ch: 'menu', ctx: 'menu', target: '[data-tour="m-budget"]', text: 'apptour_m_budget_text', link: 'apptour_m_budget_link' },
     { id: 'm_receipts', ch: 'menu', ctx: 'menu', target: '[data-tour="m-receipts"]', text: 'apptour_m_receipts_text', link: 'apptour_m_receipts_link' },
     // ⚙️ ההגדרות (לפי בקשה מפורשת: "שיסביר גם על ההגדרות, סופר חשוב"): איפה הן בתפריט, כל אחת מחמש
@@ -4260,6 +4261,8 @@ function openHamburgerMenu() {
     // בלבד לא מספיקה כדי שהמגירה לא תיחסם על ידם במובייל
     const wrapper = document.querySelector('.phone-wrapper');
     if (wrapper) wrapper.classList.add('menu-open');
+    // בקשה מפורשת (2026-12-01): בכל פתיחה של התפריט כל הקטגוריות סגורות - גם זו שנכנסו ממנה בפעם הקודמת
+    try { localStorage.setItem(MENU_OPEN_GROUP_KEY, ''); } catch {}
     menuApplyFold();
 }
 
@@ -4330,7 +4333,7 @@ function menuUnfoldFor(selector) {
 // פריטים, ולחיצה על פריט פשוט "לוחצת" על הפריט המקביל במגירה - כך שאין רשימה
 // כפולה לתחזק ושני הניווטים תמיד מסונכרנים
 const CATEGORY_GROUP_ICONS = {
-    hamburger_group_planning: '🗓️', hamburger_group_notes: '📝', hamburger_group_goals: '🎯',
+    hamburger_group_planning: '🗓️', hamburger_group_notes: '📝', hamburger_group_goals: '🎯', books_menu_label: '📚',
     hamburger_group_nutrition: '🍽️', hamburger_group_sport: SPORT_ICON_SVG, hamburger_group_finance: '📊',
 };
 let categoriesOpenGroupKey = null;
