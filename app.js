@@ -10838,7 +10838,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_log', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more'] },
-    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_total', 'finance_monthly_balance'] },
+    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_total', 'receipt_view', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'goal_small_steps', 'goal_friend', 'goal_library', 'glib_friends', 'monthly_goal_explain', 'vision_board_today', 'goal_days_challenge', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_monthly_limits', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
@@ -12807,7 +12807,7 @@ function renderReceiptsList(rows) {
         li.className = 'finance-history-row';
         const formattedDate = new Date(row.receipt_date).toLocaleDateString(currentLang, { day: 'numeric', month: 'short', year: 'numeric' });
         li.innerHTML = `
-            ${row.image_url ? `<img class="receipt-history-thumb" src="${row.image_url}" alt="">` : ''}
+            ${row.image_url ? `<button type="button" class="receipt-thumb-btn" onclick="openReceiptViewer('${row.id}')" aria-label="${escapeHtmlForReport(row.title)}"><img class="receipt-history-thumb" src="${row.image_url}" alt=""></button>` : ''}
             <div class="finance-history-main">
                 <span class="finance-history-category">${escapeHtmlForReport(row.title)}</span>
                 <span class="finance-history-date">${formattedDate}</span>
@@ -12818,6 +12818,122 @@ function renderReceiptsList(rows) {
         `;
         list.appendChild(li);
     });
+}
+
+// 🧾 תמונת קבלה בגדול (בקשה מפורשת 2026-12-01): חצים / החלקה בין הקבלות של הקטגוריה, שיתוף והורדה;
+// ובכותרת הרשימה 🖼️ - כל התמונות יחד (שיתוף כשהמכשיר מאפשר, אחרת הורדה אחת אחת). ה-PDF נשאר כמו שהוא
+let rcvIndex = 0;
+const RCV_DOWNLOAD_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
+function receiptPhotoRows() { return (cachedReceiptsRows || []).filter(r => r.image_url); }
+function receiptCaption(r) {
+    const date = new Date(r.receipt_date).toLocaleDateString(currentLang, { day: 'numeric', month: 'short', year: 'numeric' });
+    return { date, amount: Number(r.amount).toLocaleString(currentLang) };
+}
+function openReceiptViewer(id) {
+    const rows = receiptPhotoRows();
+    rcvIndex = Math.max(0, rows.findIndex(r => r.id === id));
+    document.querySelectorAll('.rcv-ov').forEach(x => x.remove());
+    const ov = document.createElement('div');
+    ov.className = 'rcv-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+    let x0 = null;
+    ov.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    ov.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        x0 = null;
+        if (Math.abs(dx) > 50) receiptViewerStep((dx < 0) !== (document.documentElement.dir === 'rtl') ? 1 : -1);
+    });
+    ov.addEventListener('click', e => {
+        const b = e.target.closest('[data-rcv]');
+        if (!b) { if (e.target === ov) closeReceiptViewer(); return; }
+        const a = b.dataset.rcv, r = receiptPhotoRows()[rcvIndex];
+        if (a === 'close') closeReceiptViewer();
+        else if (a === 'prev') receiptViewerStep(-1);
+        else if (a === 'next') receiptViewerStep(1);
+        else if (a === 'share' && r) shareReceiptPhoto(r);
+        else if (a === 'download' && r) downloadReceiptPhoto(r);
+    });
+    document.addEventListener('keydown', receiptViewerKey);
+    renderReceiptViewer();
+}
+function receiptViewerKey(e) {
+    if (!document.querySelector('.rcv-ov')) { document.removeEventListener('keydown', receiptViewerKey); return; }
+    const rtl = document.documentElement.dir === 'rtl';
+    if (e.key === 'Escape') closeReceiptViewer();
+    else if (e.key === 'ArrowRight') receiptViewerStep(rtl ? -1 : 1);
+    else if (e.key === 'ArrowLeft') receiptViewerStep(rtl ? 1 : -1);
+}
+function closeReceiptViewer() {
+    document.querySelectorAll('.rcv-ov').forEach(x => x.remove());
+    document.removeEventListener('keydown', receiptViewerKey);
+}
+function receiptViewerStep(d) {
+    const n = receiptPhotoRows().length;
+    if (n < 2) return;
+    rcvIndex = (rcvIndex + d + n) % n;
+    renderReceiptViewer();
+}
+function renderReceiptViewer() {
+    const ov = document.querySelector('.rcv-ov');
+    const rows = receiptPhotoRows();
+    const r = rows[rcvIndex];
+    if (!ov || !r) { closeReceiptViewer(); return; }
+    const { date, amount } = receiptCaption(r);
+    const esc = escapeHtmlForReport;
+    ov.innerHTML = `
+        <div class="rcv-top"><button type="button" class="rcv-x" data-rcv="close" aria-label="${esc(t('close_btn'))}">✕</button>${rows.length > 1 ? `<span class="rcv-count"><bdi dir="ltr">${rcvIndex + 1} / ${rows.length}</bdi></span>` : ''}</div>
+        <div class="rcv-stage"><img class="rcv-img" src="${r.image_url}" alt="${esc(r.title)}"></div>
+        ${rows.length > 1 ? `<button type="button" class="rcv-nav is-prev" data-rcv="prev" aria-label="${esc(t('calv_prev'))}">‹</button><button type="button" class="rcv-nav is-next" data-rcv="next" aria-label="${esc(t('calv_next'))}">›</button>` : ''}
+        <div class="rcv-bar">
+            <div class="rcv-cap"><b>${esc(r.title)}</b><span>${esc(date)} · <bdi>${esc(amount)}</bdi></span></div>
+            <div class="rcv-acts">
+                <button type="button" data-rcv="share">${typeof SPORT_SHARE_ICON !== 'undefined' ? SPORT_SHARE_ICON : ''}<span>${esc(t('workout_share_btn'))}</span></button>
+                <button type="button" data-rcv="download">${RCV_DOWNLOAD_SVG}<span>${esc(t('receipt_download'))}</span></button>
+            </div>
+        </div>`;
+}
+async function receiptPhotoFile(r) {
+    const res = await fetch(r.image_url);
+    if (!res.ok) throw new Error('fetch');
+    const blob = await res.blob();
+    const ext = ((blob.type || 'image/jpeg').split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+    const base = String(r.title || 'receipt').replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'receipt';
+    return new File([blob], `${base}-${r.receipt_date}.${ext}`, { type: blob.type || 'image/jpeg' });
+}
+function saveFileToDevice(file) {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url; a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+async function shareReceiptPhoto(r) {
+    let file;
+    try { file = await receiptPhotoFile(r); } catch { showAppToast(t('receipt_photo_failed'), 'error'); return; }
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: r.title }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    // בלי שיתוף קבצים (מחשב): חלון השיתוף של האפליקציה עם התמונה
+    const { date, amount } = receiptCaption(r);
+    closeReceiptViewer();
+    openSharePicker(`🧾 ${shareBold(r.title)}\n${date} · ${amount}`, { imageBlob: file, imageName: file.name, subject: r.title });
+}
+async function downloadReceiptPhoto(r) {
+    try { saveFileToDevice(await receiptPhotoFile(r)); } catch { showAppToast(t('receipt_photo_failed'), 'error'); }
+}
+async function shareAllReceiptPhotos() {
+    const rows = receiptPhotoRows().slice(0, 60);
+    if (!rows.length) { showAppToast(t('receipt_photos_none'), 'error'); return; }
+    const files = (await Promise.all(rows.map(r => receiptPhotoFile(r).catch(() => null)))).filter(Boolean);
+    if (!files.length) { showAppToast(t('receipt_photo_failed'), 'error'); return; }
+    try {
+        if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: document.getElementById('receipts-list-title')?.textContent || '' }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    for (const f of files) { saveFileToDevice(f); await new Promise(res => setTimeout(res, 350)); }
+    showAppToast(t('receipt_photos_done').replace('{n}', files.length));
 }
 
 function openAddReceiptModal() {

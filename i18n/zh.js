@@ -3949,6 +3949,7 @@ translations.zh = {
     finance_add_title: "添加支出/收入", finance_type_expense: "💸 支出", finance_type_income: "💵 收入",
     finance_amount_placeholder: "金额", finance_note_placeholder: "备注（可选）", finance_add_btn: "添加记录", finance_update_btn: "更新记录", finance_update_success: "记录已更新。",
     receipts_entry_title: "🧾 发票 / 收据", receipt_category_business: "商业支出", receipt_category_home: "家庭支出", receipts_add_btn: "添加收据", receipt_title_placeholder: "这张收据是用于什么的？", receipt_amount_placeholder: "金额", receipt_add_photo_btn: "📷 添加照片", receipt_photo_upload_failed: "照片上传失败，请重试。", receipts_empty_hint: "这个分类下还没有收据。", receipt_save_btn: "保存", receipt_export_btn: "导出为PDF", receipt_export_empty: "这个分类下还没有可导出的收据。", faq_q_receipts_feature: "我可以给一笔支出添加照片吗？", faq_a_receipts_feature: "可以 - 打开菜单并点击“发票 / 收据”（它是独立页面，与预算分开），选择家庭支出或商业支出，然后添加一张收据：照片、标题、金额和日期（默认为今天）。你可以在该分类的视图中一键将其所有收据导出为整理好的PDF，并包含照片。",
+    receipt_photos_all: "所有收据照片", receipt_download: "下载", receipt_photos_none: "这个类别还没有收据照片", receipt_photos_done: "已保存 {n} 张照片", receipt_photo_failed: "无法加载照片。请重试。", faq_q_receipt_view: "如何放大查看收据照片、分享或保存?", faq_a_receipt_view: "点收据旁边的小照片:照片会放大打开,用箭头或滑动可在收据之间切换。“分享”会发送照片(WhatsApp、邮件…),“下载”会保存到设备。列表顶部的 🖼️ 可一次分享或保存该类别的所有照片,📄 可生成该类别的 PDF。",
     finance_summary_title: "月度总结", finance_total_income: "收入", finance_total_expense: "支出", finance_balance: "余额",
     finance_cat_budget_title: "分类预算", finance_cat_today: "今天可用 {n}", finance_cat_left: "剩余 {n}", finance_cat_over: "超出 {n}", finance_cat_budget_aria: "{cat}的月度预算", finance_cat_add: "＋ 为分类设预算", faq_q_finance_cat_budget: "分类预算怎么用？", faq_a_finance_cat_budget: "在“预算”的月度汇总下面，给每个分类定一个月度金额（每月相同，直到你修改）。每个分类都有一支随花费变空的玻璃试管、一个圆点（绿色 = 正常，金色 = 快到了，紫色 = 超出），以及为了让钱撑到月底今天还能花多少。",
     finance_target_budget: "支出预算", finance_target_income: "预期收入", finance_remaining_to_spend: "本月结余", finance_overspend_label: "超出预算", finance_card_settings_title: "选择显示的卡片",
@@ -4287,4 +4288,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '602';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '603';

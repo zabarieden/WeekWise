@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=682" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=683" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1134,6 +1134,7 @@
                             <div class="card-title-row">
                                 <h2 id="receipts-list-title"></h2>
                                 <div class="card-header-actions">
+                                    <button type="button" class="receipt-export-btn" onclick="shareAllReceiptPhotos()" data-i18n-title="receipt_photos_all" data-i18n-aria-label="receipt_photos_all" title="All the photos" aria-label="All the photos">🖼️</button>
                                     <button type="button" class="receipt-export-btn" onclick="exportReceiptsCategoryPdf(currentReceiptCategory)" data-i18n-title="receipt_export_btn" title="Export as PDF">📄</button>
                                     <button type="button" class="btn-floating-add" onclick="openAddReceiptModal()">➕</button>
                                 </div>
@@ -4881,10 +4882,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=602"></script>
+    <script src="i18n/core.js?v=603"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=16"></script>
-    <script src="app.js?v=703"></script>
+    <script src="app.js?v=704"></script>
     <script src="calendar-views.js?v=6"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>

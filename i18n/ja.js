@@ -3949,6 +3949,7 @@ translations.ja = {
     finance_add_title: "支出/収入を追加", finance_type_expense: "💸 支出", finance_type_income: "💵 収入",
     finance_amount_placeholder: "金額", finance_note_placeholder: "メモ（任意）", finance_add_btn: "記録を追加", finance_update_btn: "記録を更新", finance_update_success: "記録を更新しました。",
     receipts_entry_title: "🧾 請求書・領収書", receipt_category_business: "事業の支出", receipt_category_home: "家庭の支出", receipts_add_btn: "領収書を追加", receipt_title_placeholder: "この領収書は何のためのものですか？", receipt_amount_placeholder: "金額", receipt_add_photo_btn: "📷 写真を追加", receipt_photo_upload_failed: "写真のアップロードに失敗しました。もう一度お試しください。", receipts_empty_hint: "このカテゴリにはまだ領収書がありません。", receipt_save_btn: "保存", receipt_export_btn: "PDFとして書き出す", receipt_export_empty: "このカテゴリにはまだ書き出せる領収書がありません。", faq_q_receipts_feature: "支出に写真を添付できますか？", faq_a_receipts_feature: "はい - メニューを開いて「請求書・領収書」をタップし（予算とは別の専用ページです）、家庭の支出か事業の支出かを選んでから、領収書を追加します。写真、タイトル、金額、日付（初期設定では今日）です。各カテゴリの領収書は、そのカテゴリの画面からワンタップで、写真を含めた整理されたPDFとして書き出せます。",
+    receipt_photos_all: "すべてのレシート写真", receipt_download: "ダウンロード", receipt_photos_none: "このカテゴリにはまだレシートの写真がありません", receipt_photos_done: "{n} 枚の写真を保存しました", receipt_photo_failed: "写真を読み込めませんでした。もう一度お試しください。", faq_q_receipt_view: "レシートの写真を大きく見たり、共有・保存したりするには?", faq_a_receipt_view: "レシートの横の小さな写真をタップすると大きく開き、矢印かスワイプでほかのレシートに移れます。「共有」で送信(WhatsApp、メールなど)、「ダウンロード」で端末に保存できます。リスト上部の 🖼️ でカテゴリの写真をまとめて共有・保存でき、📄 でカテゴリの PDF を作れます。",
     finance_summary_title: "月間サマリー", finance_total_income: "収入", finance_total_expense: "支出", finance_balance: "残高",
     finance_cat_budget_title: "カテゴリ別の予算", finance_cat_today: "今日 {n}", finance_cat_left: "残り {n}", finance_cat_over: "{n} オーバー", finance_cat_budget_aria: "{cat}の月の予算", finance_cat_add: "＋ カテゴリに予算を設定", faq_q_finance_cat_budget: "カテゴリ別の予算はどう使いますか？", faq_a_finance_cat_budget: "予算の月のまとめの下で、各カテゴリに1か月の金額を決めます（変更するまで毎月同じ）。各カテゴリには使うほど減るガラスの試験管、点（緑 = 順調、金 = もうすぐ、紫 = オーバー）、そして月末までもつように今日使える金額が表示されます。",
     finance_target_budget: "支出予算", finance_target_income: "予定収入", finance_remaining_to_spend: "月間残高", finance_overspend_label: "予算オーバー", finance_card_settings_title: "表示するカードを選択",
@@ -4287,4 +4288,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '602';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '603';

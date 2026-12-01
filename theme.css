@@ -13160,6 +13160,24 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .hamburger-drawer-item-icon .ic-dumbbell { width: 1.3rem; height: 1.3rem; }
 .categories-tile-icon .ic-dumbbell { width: 1.3em; height: 1.3em; margin-inline: auto; }
 
+/* 🧾 תמונת קבלה בגדול (openReceiptViewer ב-app.js) - מתחת לחלון השיתוף (2000) */
+.receipt-thumb-btn { flex-shrink: 0; padding: 0; border: none; background: none; cursor: zoom-in; border-radius: 8px; line-height: 0; }
+.rcv-ov { position: fixed; inset: 0; z-index: 1900; background: rgba(4, 2, 10, .92); display: flex; flex-direction: column; color: #fff; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); box-sizing: border-box; }
+.rcv-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; }
+.rcv-x { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .08); color: #fff; font: inherit; font-size: 1.05rem; cursor: pointer; padding: 0; }
+.rcv-count { font-size: .85rem; font-weight: 700; opacity: .8; }
+.rcv-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 12px; }
+.rcv-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+.rcv-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .35); color: #fff; font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 0 0 4px; }
+.rcv-nav.is-prev { inset-inline-start: 10px; }
+.rcv-nav.is-next { inset-inline-end: 10px; }
+.rcv-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px max(14px, env(safe-area-inset-right, 0px)) 14px max(14px, env(safe-area-inset-left, 0px)); }
+.rcv-cap { display: flex; flex-direction: column; min-width: 0; flex: 1 1 160px; overflow-wrap: anywhere; }
+.rcv-cap span { font-size: .84rem; opacity: .75; }
+.rcv-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.rcv-acts button { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+.rcv-acts svg { width: 18px; height: 18px; }
+
 /* 📅 יומן שלבים 4 + 5 (calendar-extras.js) */
 .calxt-pop { position: fixed; inset: 0; z-index: 2550; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
 .calxt-pop-card { width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto; overflow-x: hidden; padding: 16px; border-radius: 20px; background: var(--bg-sheet); border: 1px solid var(--border-color); color: var(--text-primary); box-shadow: 0 10px 40px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
