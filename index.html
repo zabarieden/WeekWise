@@ -456,6 +456,8 @@
                                 <!-- ＋ כמו במבט החודשי (לפי בקשה מפורשת, 2026-11-07: "שיהיה ליד פלוס קטן וגם תהיה אפשרות להוסיף") -
                                      מוסיף להיום אם הוא בשבוע שמוצג, אחרת ליום הראשון של השבוע. לכל יום בטבלה יש גם ＋ משלו -->
                                 <button class="btn-floating-add" onclick="event.stopPropagation(); openAddEventForWeeklyTable()" data-i18n-title="calendar_event_add_title" title="Add event">＋</button>
+                                <!-- 📤 לשתף את השבוע שבטבלה - תמונה / PDF, כמו המבט החודשי (scShareWeeklyTable ב-share-cards.js) -->
+                                <button type="button" class="btn-floating-add weekly-table-share" onclick="event.stopPropagation(); scShareWeeklyTable()" data-i18n-aria-label="share_picker_title" data-i18n-title="share_picker_title" aria-label="Share" title="Share"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
                                 <span class="card-toggle-icon">▼</span>
                             </div>
                         </div>
@@ -4888,7 +4890,7 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=613"></script>
+    <script src="i18n/core.js?v=614"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=16"></script>
     <script src="app.js?v=712"></script>
@@ -4904,7 +4906,7 @@
     <script src="workouts.js?v=22"></script>
     <script src="workout-log.js?v=1"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
-    <script src="share-cards.js?v=2"></script>
+    <script src="share-cards.js?v=3"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=11"></script>
     <script src="home.js?v=48"></script>

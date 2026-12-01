@@ -439,7 +439,7 @@ translations.it = {
     shop_when_today: "Oggi",
     shop_when_tomorrow: "Domani",
     faq_a_home_lists_btn: "In alto nella schermata Home, accanto alla modalità focus, c'è un piccolo pulsante lista (tre linee con puntini). Un tocco apre un piccolo menu: Note o Lista della Spesa.",
-    faq_a_weekly_table: "Accanto alla Panoramica Mensile, in Vista Calendario, c'è una Tabella Settimanale – all'inizio è chiusa, e un tocco sul titolo la apre. Mostra ogni giorno della settimana con i suoi eventi e le sue attività e le attività settimanali ricorrenti, per orario; ‹ › passano da una settimana all'altra, e un tocco su una voce la apre per modificarla. Il ＋ accanto a ogni giorno aggiunge qualcosa direttamente a quella data, e il ＋ in alto lo aggiunge a oggi.",
+    faq_a_weekly_table: "Accanto alla Panoramica Mensile, in Vista Calendario, c'è una Tabella Settimanale – all'inizio è chiusa, e un tocco sul titolo la apre. Mostra ogni giorno della settimana con i suoi eventi e le sue attività e le attività settimanali ricorrenti, per orario; ‹ › passano da una settimana all'altra, e un tocco su una voce la apre per modificarla. Il ＋ accanto a ogni giorno aggiunge qualcosa direttamente a quella data, e il ＋ in alto lo aggiunge a oggi. Il pulsante di condivisione accanto al ＋ condivide la settimana mostrata nella tabella come immagine o PDF, come la vista mensile.",
     faq_q_home_lists_btn: "Come arrivo velocemente alle mie note o alla lista della spesa?",
     faq_q_weekly_table: "Cos'è la Tabella Settimanale in Vista Calendario?",
     home_lists_label: "Note e lista della spesa",
@@ -4298,4 +4298,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '614';

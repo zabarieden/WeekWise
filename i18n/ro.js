@@ -439,7 +439,7 @@ translations.ro = {
     shop_when_today: "Azi",
     shop_when_tomorrow: "Mâine",
     faq_a_home_lists_btn: "Sus pe ecranul principal, lângă modul concentrare, există un buton mic de listă (trei linii cu puncte). O atingere deschide un meniu mic: Notițe sau Listă de Cumpărături.",
-    faq_a_weekly_table: "Lângă Prezentarea Generală Lunară din Vizualizare Calendar există un Tabel Săptămânal – la început e pliat, iar o atingere pe titlu îl deschide. Arată fiecare zi a săptămânii cu evenimentele și sarcinile ei și sarcinile săptămânale recurente, după oră; ‹ › trec de la o săptămână la alta, iar o atingere pe un element îl deschide pentru editare. ＋ de lângă fiecare zi adaugă ceva direct la acea dată, iar ＋ de sus adaugă la ziua de azi.",
+    faq_a_weekly_table: "Lângă Prezentarea Generală Lunară din Vizualizare Calendar există un Tabel Săptămânal – la început e pliat, iar o atingere pe titlu îl deschide. Arată fiecare zi a săptămânii cu evenimentele și sarcinile ei și sarcinile săptămânale recurente, după oră; ‹ › trec de la o săptămână la alta, iar o atingere pe un element îl deschide pentru editare. ＋ de lângă fiecare zi adaugă ceva direct la acea dată, iar ＋ de sus adaugă la ziua de azi. Butonul de distribuire de lângă ＋ distribuie săptămâna din tabel ca imagine sau PDF – ca vederea lunară.",
     faq_q_home_lists_btn: "Cum ajung repede la notițele mele sau la lista de cumpărături?",
     faq_q_weekly_table: "Ce este Tabelul Săptămânal din Vizualizare Calendar?",
     home_lists_label: "Notițe și listă de cumpărături",
@@ -4303,4 +4303,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '614';

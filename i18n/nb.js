@@ -439,7 +439,7 @@ translations.nb = {
     shop_when_today: "I dag",
     shop_when_tomorrow: "I morgen",
     faq_a_home_lists_btn: "Øverst på startskjermen, ved siden av fokusmodus, er det en liten listeknapp (tre linjer med prikker). Et trykk åpner en liten meny: Notater eller Handleliste.",
-    faq_a_weekly_table: "Ved siden av Månedsoversikt i Kalendervisning finnes en Uketabell – den er sammenfoldet fra start, og et trykk på tittelen åpner den. Den viser hver dag i uken med hendelsene og oppgavene sine og de gjentakende ukeoppgavene, etter klokkeslett; ‹ › bytter uke, og et trykk på et element åpner det for redigering. ＋ ved siden av hver dag legger til noe rett på den datoen, og ＋ øverst legger til i dag.",
+    faq_a_weekly_table: "Ved siden av Månedsoversikt i Kalendervisning finnes en Uketabell – den er sammenfoldet fra start, og et trykk på tittelen åpner den. Den viser hver dag i uken med hendelsene og oppgavene sine og de gjentakende ukeoppgavene, etter klokkeslett; ‹ › bytter uke, og et trykk på et element åpner det for redigering. ＋ ved siden av hver dag legger til noe rett på den datoen, og ＋ øverst legger til i dag. Del-knappen ved siden av ＋ deler uken som vises i tabellen som bilde eller pdf – akkurat som månedsvisningen.",
     faq_q_home_lists_btn: "Hvordan kommer jeg raskt til notatene mine eller handlelisten?",
     faq_q_weekly_table: "Hva er Uketabellen i Kalendervisning?",
     home_lists_label: "Notater og handleliste",
@@ -4300,4 +4300,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '614';

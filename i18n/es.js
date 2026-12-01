@@ -439,7 +439,7 @@ translations.es = {
     shop_when_today: "Hoy",
     shop_when_tomorrow: "Mañana",
     faq_a_home_lists_btn: "Arriba en la pantalla de inicio, junto al modo enfoque, hay un pequeño botón de lista (tres líneas con puntos). Un toque abre un menú pequeño: Notas o Lista de Compras.",
-    faq_a_weekly_table: "Junto a Vista Mensual, en Vista de Calendario, hay una Tabla Semanal: empieza plegada y un toque en su título la abre. Muestra cada día de la semana con sus eventos y tareas y las tareas semanales recurrentes, por hora; ‹ › pasan de una semana a otra, y un toque en un elemento lo abre para editarlo. El ＋ junto a cada día añade algo directamente a esa fecha, y el ＋ de arriba lo añade a hoy.",
+    faq_a_weekly_table: "Junto a Vista Mensual, en Vista de Calendario, hay una Tabla Semanal: empieza plegada y un toque en su título la abre. Muestra cada día de la semana con sus eventos y tareas y las tareas semanales recurrentes, por hora; ‹ › pasan de una semana a otra, y un toque en un elemento lo abre para editarlo. El ＋ junto a cada día añade algo directamente a esa fecha, y el ＋ de arriba lo añade a hoy. El botón de compartir junto al ＋ comparte la semana que muestra la tabla como imagen o PDF, igual que la vista mensual.",
     faq_q_home_lists_btn: "¿Cómo llego rápido a mis notas o a la lista de compras?",
     faq_q_weekly_table: "¿Qué es la Tabla Semanal en Vista de Calendario?",
     home_lists_label: "Notas y lista de compras",
@@ -4298,4 +4298,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '614';

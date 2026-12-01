@@ -439,7 +439,7 @@ translations.de = {
     shop_when_today: "Heute",
     shop_when_tomorrow: "Morgen",
     faq_a_home_lists_btn: "Oben auf dem Startbildschirm, neben dem Fokusmodus, gibt es einen kleinen Listen-Button (drei Linien mit Punkten). Ein Tipp öffnet ein kleines Menü: Notizen oder Einkaufsliste.",
-    faq_a_weekly_table: "Neben der Monatsübersicht gibt es in der Kalenderansicht eine Wochentabelle – sie ist zuerst eingeklappt, und ein Tipp auf ihren Titel öffnet sie. Sie zeigt jeden Tag der Woche mit seinen Terminen und Aufgaben und den wiederkehrenden wöchentlichen Aufgaben, nach Uhrzeit; ‹ › wechseln zwischen den Wochen, und ein Tipp auf einen Eintrag öffnet ihn zum Bearbeiten. Das ＋ neben jedem Tag fügt direkt etwas zu diesem Datum hinzu, das ＋ oben fügt es zu heute hinzu.",
+    faq_a_weekly_table: "Neben der Monatsübersicht gibt es in der Kalenderansicht eine Wochentabelle – sie ist zuerst eingeklappt, und ein Tipp auf ihren Titel öffnet sie. Sie zeigt jeden Tag der Woche mit seinen Terminen und Aufgaben und den wiederkehrenden wöchentlichen Aufgaben, nach Uhrzeit; ‹ › wechseln zwischen den Wochen, und ein Tipp auf einen Eintrag öffnet ihn zum Bearbeiten. Das ＋ neben jedem Tag fügt direkt etwas zu diesem Datum hinzu, das ＋ oben fügt es zu heute hinzu. Der Teilen-Knopf neben dem ＋ teilt die Woche aus der Tabelle als Bild oder PDF – wie die Monatsansicht.",
     faq_q_home_lists_btn: "Wie komme ich schnell zu meinen Notizen oder zur Einkaufsliste?",
     faq_q_weekly_table: "Was ist die Wochentabelle in der Kalenderansicht?",
     home_lists_label: "Notizen und Einkaufsliste",
@@ -4298,4 +4298,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '614';

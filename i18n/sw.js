@@ -439,7 +439,7 @@ translations.sw = {
     shop_when_today: "Leo",
     shop_when_tomorrow: "Kesho",
     faq_a_home_lists_btn: "Juu ya skrini ya mwanzo, kando ya hali ya umakini, kuna kitufe kidogo cha orodha (mistari mitatu yenye vitone). Kukigusa hufungua menyu ndogo: Maelezo au Orodha ya Ununuzi.",
-    faq_a_weekly_table: "Kando ya Muhtasari wa Mwezi katika Mwonekano wa Kalenda kuna Jedwali la Wiki – mwanzoni limekunjwa, na kugusa kichwa chake hulifungua. Linaonyesha kila siku ya wiki pamoja na matukio na kazi zake na kazi zinazojirudia kila wiki, kwa saa; ‹ › huhamisha kati ya wiki, na kugusa kipengele hukifungua ili kukihariri. Kitufe ＋ kando ya kila siku kinaongeza kitu moja kwa moja kwenye tarehe hiyo, na ＋ cha juu kinaongeza kwa leo.",
+    faq_a_weekly_table: "Kando ya Muhtasari wa Mwezi katika Mwonekano wa Kalenda kuna Jedwali la Wiki – mwanzoni limekunjwa, na kugusa kichwa chake hulifungua. Linaonyesha kila siku ya wiki pamoja na matukio na kazi zake na kazi zinazojirudia kila wiki, kwa saa; ‹ › huhamisha kati ya wiki, na kugusa kipengele hukifungua ili kukihariri. Kitufe ＋ kando ya kila siku kinaongeza kitu moja kwa moja kwenye tarehe hiyo, na ＋ cha juu kinaongeza kwa leo. Kitufe cha kushiriki kando ya ＋ hushiriki wiki inayoonyeshwa kwenye jedwali kama picha au PDF – kama mwonekano wa mwezi.",
     faq_q_home_lists_btn: "Ninafikaje haraka kwenye maelezo yangu au orodha ya ununuzi?",
     faq_q_weekly_table: "Jedwali la Wiki katika Mwonekano wa Kalenda ni nini?",
     home_lists_label: "Maelezo na orodha ya ununuzi",
@@ -4300,4 +4300,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '614';

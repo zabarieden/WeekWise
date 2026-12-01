@@ -439,7 +439,7 @@ translations.fi = {
     shop_when_today: "Tänään",
     shop_when_tomorrow: "Huomenna",
     faq_a_home_lists_btn: "Aloitusnäytön yläreunassa, keskittymistilan vieressä, on pieni listapainike (kolme viivaa pisteineen). Napautus avaa pienen valikon: Muistiinpanot tai Ostoslista.",
-    faq_a_weekly_table: "Kalenterinäkymässä Kuukausikatsauksen vieressä on Viikkotaulukko – se on aluksi suljettuna, ja sen otsikon napauttaminen avaa sen. Siinä näkyy viikon jokainen päivä tapahtumineen ja tehtävineen sekä toistuvat viikoittaiset tehtävät, kellonajan mukaan; ‹ › vaihtavat viikkoa, ja kohteen napauttaminen avaa sen muokattavaksi. Kunkin päivän vieressä oleva ＋ lisää jotain suoraan sille päivälle, ja ylhäällä oleva ＋ lisää tälle päivälle.",
+    faq_a_weekly_table: "Kalenterinäkymässä Kuukausikatsauksen vieressä on Viikkotaulukko – se on aluksi suljettuna, ja sen otsikon napauttaminen avaa sen. Siinä näkyy viikon jokainen päivä tapahtumineen ja tehtävineen sekä toistuvat viikoittaiset tehtävät, kellonajan mukaan; ‹ › vaihtavat viikkoa, ja kohteen napauttaminen avaa sen muokattavaksi. Kunkin päivän vieressä oleva ＋ lisää jotain suoraan sille päivälle, ja ylhäällä oleva ＋ lisää tälle päivälle. ＋-painikkeen vieressä oleva jakopainike jakaa taulukossa näkyvän viikon kuvana tai PDF:nä – kuten kuukausinäkymä.",
     faq_q_home_lists_btn: "Miten pääsen nopeasti muistiinpanoihini tai ostoslistaan?",
     faq_q_weekly_table: "Mikä on Viikkotaulukko Kalenterinäkymässä?",
     home_lists_label: "Muistiinpanot ja ostoslista",
@@ -4300,4 +4300,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '614';

@@ -439,7 +439,7 @@ translations.cs = {
     shop_when_today: "Dnes",
     shop_when_tomorrow: "Zítra",
     faq_a_home_lists_btn: "Nahoře na domovské obrazovce, vedle režimu soustředění, je malé tlačítko seznamu (tři čárky s tečkami). Klepnutí otevře malou nabídku: Poznámky nebo Nákupní Seznam.",
-    faq_a_weekly_table: "Vedle Měsíčního Přehledu v Zobrazení Kalendáře je Týdenní Tabulka – na začátku je sbalená a klepnutí na její nadpis ji rozbalí. Ukazuje každý den v týdnu s jeho událostmi a úkoly a s opakujícími se týdenními úkoly, podle času; ‹ › přepínají mezi týdny a klepnutí na položku ji otevře k úpravě. ＋ vedle každého dne přidá něco rovnou k tomu datu a ＋ nahoře přidá na dnešek.",
+    faq_a_weekly_table: "Vedle Měsíčního Přehledu v Zobrazení Kalendáře je Týdenní Tabulka – na začátku je sbalená a klepnutí na její nadpis ji rozbalí. Ukazuje každý den v týdnu s jeho událostmi a úkoly a s opakujícími se týdenními úkoly, podle času; ‹ › přepínají mezi týdny a klepnutí na položku ji otevře k úpravě. ＋ vedle každého dne přidá něco rovnou k tomu datu a ＋ nahoře přidá na dnešek. Tlačítko sdílení vedle ＋ sdílí týden zobrazený v tabulce jako obrázek nebo PDF – stejně jako měsíční pohled.",
     faq_q_home_lists_btn: "Jak se rychle dostanu k poznámkám nebo nákupnímu seznamu?",
     faq_q_weekly_table: "Co je Týdenní Tabulka v Zobrazení Kalendáře?",
     home_lists_label: "Poznámky a nákupní seznam",
@@ -4304,4 +4304,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '614';

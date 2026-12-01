@@ -439,7 +439,7 @@ translations.nl = {
     shop_when_today: "Vandaag",
     shop_when_tomorrow: "Morgen",
     faq_a_home_lists_btn: "Bovenaan het startscherm, naast de focusmodus, staat een kleine lijstknop (drie lijntjes met puntjes). Een tik opent een klein menu: Notities of Boodschappenlijst.",
-    faq_a_weekly_table: "Naast het Maandoverzicht in Kalenderweergave staat een Weektabel – die is eerst ingeklapt, en een tik op de titel klapt hem open. Je ziet er elke dag van de week in met de afspraken en taken van die dag en de terugkerende wekelijkse taken, gesorteerd op tijd; ‹ › gaan naar een andere week, en een tik op een item opent het om te bewerken. Met de ＋ naast elke dag voeg je iets direct aan die datum toe, en de ＋ bovenaan voegt het aan vandaag toe.",
+    faq_a_weekly_table: "Naast het Maandoverzicht in Kalenderweergave staat een Weektabel – die is eerst ingeklapt, en een tik op de titel klapt hem open. Je ziet er elke dag van de week in met de afspraken en taken van die dag en de terugkerende wekelijkse taken, gesorteerd op tijd; ‹ › gaan naar een andere week, en een tik op een item opent het om te bewerken. Met de ＋ naast elke dag voeg je iets direct aan die datum toe, en de ＋ bovenaan voegt het aan vandaag toe. De deelknop naast de ＋ deelt de week uit de tabel als afbeelding of pdf – net als de maandweergave.",
     faq_q_home_lists_btn: "Hoe kom ik snel bij mijn notities of de boodschappenlijst?",
     faq_q_weekly_table: "Wat is de Weektabel in Kalenderweergave?",
     home_lists_label: "Notities en boodschappenlijst",
@@ -4300,4 +4300,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '614';

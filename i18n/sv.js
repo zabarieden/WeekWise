@@ -439,7 +439,7 @@ translations.sv = {
     shop_when_today: "Idag",
     shop_when_tomorrow: "Imorgon",
     faq_a_home_lists_btn: "Högst upp på hemskärmen, bredvid fokusläget, finns en liten listknapp (tre linjer med prickar). Ett tryck öppnar en liten meny: Anteckningar eller Inköpslista.",
-    faq_a_weekly_table: "Bredvid Månadsöversikt i Kalendervy finns en Veckotabell – den är hopfälld från början, och ett tryck på rubriken öppnar den. Den visar varje dag i veckan med dess händelser och uppgifter och de återkommande veckouppgifterna, efter tid; ‹ › byter vecka, och ett tryck på en post öppnar den för redigering. ＋ bredvid varje dag lägger till något direkt på det datumet, och ＋ högst upp lägger till för i dag.",
+    faq_a_weekly_table: "Bredvid Månadsöversikt i Kalendervy finns en Veckotabell – den är hopfälld från början, och ett tryck på rubriken öppnar den. Den visar varje dag i veckan med dess händelser och uppgifter och de återkommande veckouppgifterna, efter tid; ‹ › byter vecka, och ett tryck på en post öppnar den för redigering. ＋ bredvid varje dag lägger till något direkt på det datumet, och ＋ högst upp lägger till för i dag. Dela-knappen bredvid ＋ delar veckan som visas i tabellen som bild eller pdf – precis som månadsvyn.",
     faq_q_home_lists_btn: "Hur kommer jag snabbt till mina anteckningar eller inköpslistan?",
     faq_q_weekly_table: "Vad är Veckotabellen i Kalendervy?",
     home_lists_label: "Anteckningar och inköpslista",
@@ -4300,4 +4300,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '614';

@@ -439,7 +439,7 @@ translations.ca = {
     shop_when_today: "Avui",
     shop_when_tomorrow: "Demà",
     faq_a_home_lists_btn: "A dalt de la pantalla d'inici, al costat del mode concentració, hi ha un petit botó de llista (tres línies amb punts). Un toc obre un menú petit: Notes o Llista de Compres.",
-    faq_a_weekly_table: "Al costat del Resum Mensual, a la Vista de Calendari, hi ha una Taula Setmanal – comença plegada, i un toc al títol l'obre. Mostra cada dia de la setmana amb els seus esdeveniments i tasques i les tasques setmanals recurrents, per hora; ‹ › canvien de setmana, i un toc en un element l'obre per editar-lo. El ＋ al costat de cada dia hi afegeix alguna cosa directament, i el ＋ de dalt l’afegeix a avui.",
+    faq_a_weekly_table: "Al costat del Resum Mensual, a la Vista de Calendari, hi ha una Taula Setmanal – comença plegada, i un toc al títol l'obre. Mostra cada dia de la setmana amb els seus esdeveniments i tasques i les tasques setmanals recurrents, per hora; ‹ › canvien de setmana, i un toc en un element l'obre per editar-lo. El ＋ al costat de cada dia hi afegeix alguna cosa directament, i el ＋ de dalt l’afegeix a avui. El botó de compartir al costat del ＋ comparteix la setmana que mostra la taula com a imatge o PDF, com la vista mensual.",
     faq_q_home_lists_btn: "Com arribo ràpidament a les meves notes o a la llista de compres?",
     faq_q_weekly_table: "Què és la Taula Setmanal a la Vista de Calendari?",
     home_lists_label: "Notes i llista de compres",
@@ -4300,4 +4300,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '614';

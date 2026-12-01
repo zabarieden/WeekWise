@@ -439,7 +439,7 @@ translations.id = {
     shop_when_today: "Hari ini",
     shop_when_tomorrow: "Besok",
     faq_a_home_lists_btn: "Di bagian atas layar utama, di samping mode fokus, ada tombol daftar kecil (tiga garis bertitik). Mengetuknya membuka menu kecil: Catatan atau Daftar Belanja.",
-    faq_a_weekly_table: "Di samping Ikhtisar Bulanan di Tampilan Kalender ada Tabel Mingguan – awalnya terlipat, dan mengetuk judulnya akan membukanya. Tabel ini menampilkan setiap hari dalam seminggu dengan acara dan tugasnya serta tugas mingguan berulang, menurut jam; ‹ › berpindah antarminggu, dan mengetuk sebuah item membukanya untuk diedit. Tombol ＋ di samping setiap hari langsung menambahkan sesuatu ke tanggal itu, dan ＋ di atas menambahkan ke hari ini.",
+    faq_a_weekly_table: "Di samping Ikhtisar Bulanan di Tampilan Kalender ada Tabel Mingguan – awalnya terlipat, dan mengetuk judulnya akan membukanya. Tabel ini menampilkan setiap hari dalam seminggu dengan acara dan tugasnya serta tugas mingguan berulang, menurut jam; ‹ › berpindah antarminggu, dan mengetuk sebuah item membukanya untuk diedit. Tombol ＋ di samping setiap hari langsung menambahkan sesuatu ke tanggal itu, dan ＋ di atas menambahkan ke hari ini. Tombol bagikan di samping ＋ membagikan minggu yang tampil di tabel sebagai gambar atau PDF – seperti tampilan bulanan.",
     faq_q_home_lists_btn: "Bagaimana cara cepat membuka catatan atau daftar belanja?",
     faq_q_weekly_table: "Apa itu Tabel Mingguan di Tampilan Kalender?",
     home_lists_label: "Catatan dan daftar belanja",
@@ -4298,4 +4298,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '613';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '614';

@@ -725,7 +725,15 @@ function scPrintNmWeek() {
 // ============================================================================
 // 7 · היומן: השבוע (או החודש, בתצוגת חודש / שנה) כתמונה, ו-PDF
 // ============================================================================
+// 🗓️ הטבלה השבועית שליד המבט החודשי (בקשה מפורשת 2026-12-01: "שיהיה אפשר לשתף גם אותה כמו החודשית"): משתפים
+// בדיוק את השבוע שמוצג בה - גם כשהיומן עצמו בתצוגת חודש
+let scCalForced = null;
+function scShareWeeklyTable() {
+    const start = (typeof viewedWeeklyTableStart !== 'undefined' && viewedWeeklyTableStart) || calWs();
+    return scShareCalendar({ kind: 'week', start, end: addDaysToDateStr(start, 6), label: formatWeekRangeLabel(start) });
+}
 async function scCalRange() {
+    if (scCalForced) return scCalForced;
     const view = calActiveView();
     if (view === 'month' || view === 'year') {
         const key = view === 'month' ? (viewedCalendarMonthKey || currentMonthKey()) : String(calAnchor || getLocalDateString()).slice(0, 7);
@@ -738,7 +746,8 @@ async function scCalRange() {
     return { kind: 'week', start, end, label: formatWeekRangeLabel(start) };
 }
 function scCalItemLine(it) { return `${it.start !== null && it.start !== undefined ? calFmtTime(calFromMin(it.start)) + ' ' : ''}${it.title}`; }
-async function scShareCalendar() {
+async function scShareCalendar(forced) {
+    scCalForced = forced && forced.kind ? forced : null;
     if (!supabaseClient || !currentUserId) return;
     await scFontsReady();
     const r = await scCalRange();
