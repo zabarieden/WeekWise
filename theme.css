@@ -13543,6 +13543,10 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .wk-line .wk-row-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; }
 .wk-wl-link { grid-area: wl; justify-self: start; display: inline-flex; align-items: center; gap: 6px; align-self: center; margin: 2px auto 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple, #a78bfa) 55%, transparent); background: color-mix(in srgb, var(--accent-purple, #a78bfa) 14%, transparent); color: var(--text-primary); font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; max-width: 100%; }
 .wk-wl-link .wk-ico { width: 16px; height: 16px; color: var(--accent-purple, #a78bfa); flex-shrink: 0; }
+/* 🧭 בלוק לדוגמה בסיור של "השגרה שלי" (app.js buildTourDemoBlock) - הבלוק של הפוקוס בצבעים של כרטיס הסיור */
+.app-tour-demo-block { --text-primary: var(--tour-card-fg); --text-secondary: var(--tour-muted); --focus-neon: var(--tour-accent); --focus-glass: var(--tour-tint); --focus-glass-line: var(--tour-line); text-align: start; }
+.app-tour-demo-block .hf-list { margin: 0; }
+.app-tour-demo-block .hf-mini.on { color: var(--tour-card-bg); }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

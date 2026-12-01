@@ -2189,9 +2189,9 @@ async function finishOnboarding(startTour) {
 // חלקי הסיור (נגיעה בחלק קופצת אליו) והמשך מאיפה שעצרו, פרק הגדרות מלא, פס התקדמות לפי חלקים,
 // "לדלג על החלק הזה", חץ קטן שמחובר לכרטיס, מעברים מונפשים, החלקה באצבע והקראה לקוראי מסך
 const APP_TOUR_VERSION = 3;
-const APP_TOUR_CHAPTERS = { home: 'apptour_ch_home', ai: 'ai_brain_fab_title', menu: 'hamburger_menu_title', goals: 'vision_board_title', settings: 'settings_title', summary: 'apptour_ch_summary', newme: 'nm_tour_ch' };
-// חלקי הסיור (מסך הפתיחה, הפס המחולק ו"לדלג על החלק הזה"): היעדים הם חלק מהתפריט
-const APP_TOUR_PART_OF = { goals: 'menu' };
+const APP_TOUR_CHAPTERS = { home: 'apptour_ch_home', ai: 'ai_brain_fab_title', menu: 'hamburger_menu_title', goals: 'vision_board_title', routine: 'daily_board_title', settings: 'settings_title', summary: 'apptour_ch_summary', newme: 'nm_tour_ch' };
+// חלקי הסיור (מסך הפתיחה, הפס המחולק ו"לדלג על החלק הזה"): היעדים והשגרה הם חלק מהתפריט
+const APP_TOUR_PART_OF = { goals: 'menu', routine: 'menu' };
 const APP_TOUR_SVG_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
 const APP_TOUR_PART_ICONS = {
     home: `<svg ${APP_TOUR_SVG_ATTRS}><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.8V20h12V9.8"/><path d="M10 20v-5.5h4V20"/></svg>`,
@@ -2268,11 +2268,18 @@ const APP_TOUR_STEPS = [
     { id: 'm_myweek', ch: 'menu', ctx: 'menu', target: '[data-tour="m-myweek"]', text: 'apptour_m_myweek_text', link: 'apptour_m_myweek_link' },
     // ⏰ השגרה שלי - הכפתור שלה עבר מהבית לתפריט (וגם "לערוך את השגרה" ב"היום שלי")
     { id: 'routine', ch: 'menu', ctx: 'menu', target: '[data-tour="m-routine"]', text: 'apptour_routine_text', link: 'apptour_routine_link', optional: true },
-    // בתוך "השגרה שלי" (לפי בקשה מפורשת, 2026-11-15: "האם יש סיור לשגרה שלי סופר חשוב?"): טאבים, שעות, ➕ ועוזר השגרה
-    { id: 'r_tabs', ch: 'menu', ctx: 'routine', icon: '🗂️', target: '#daily-board-tabs-list', titleKey: 'apptour_r_tabs_title', text: 'apptour_r_tabs_text' },
-    { id: 'r_hours', ch: 'menu', ctx: 'routine', icon: '⏰', target: '#daily-board-body', titleKey: 'apptour_r_hours_title', text: 'apptour_r_hours_text' },
-    { id: 'r_add', ch: 'menu', ctx: 'routine', icon: '➕', target: '#daily-board-add-btn', titleKey: 'daily_board_add_tab_title', text: 'apptour_r_add_text' },
-    { id: 'r_ai', ch: 'menu', ctx: 'routine', icon: SPARK_SVG, target: '#daily-board-ai-btn', titleKey: 'routine_ai_title', text: 'apptour_r_ai_text' },
+    // בתוך "השגרה שלי" (לפי בקשה מפורשת, 2026-11-15: "האם יש סיור לשגרה שלי סופר חשוב?"; 2026-12-01: "בכניסה בסיור להסביר על
+    // השגרה ועל הבלוקים והכל" - גם בסיור הקצר של הכניסה, ופעם אחת למי שכבר עבר/ה את הסיור, ר' routineTourMaybe): טאבים, שעות,
+    // בלי שעה, בלוקים + בלוק לדוגמה, מבט-על חודשי, ⚙️, עוזר השגרה ו-➕
+    { id: 'r_tabs', ch: 'routine', ctx: 'routine', icon: '🗂️', target: '#daily-board-tabs-list', titleKey: 'apptour_r_tabs_title', text: 'apptour_r_tabs_text' },
+    { id: 'r_hours', ch: 'routine', ctx: 'routine', icon: '⏰', target: '#daily-board-body', titleKey: 'apptour_r_hours_title', text: 'apptour_r_hours_text' },
+    { id: 'r_notime', ch: 'routine', ctx: 'routine', icon: '⏱️', target: () => appTourVisible('#daily-board-body .daily-board-bucket-anytime'), titleKey: 'routine_notime_label', text: 'apptour_r_notime_text' },
+    { id: 'r_blocks', ch: 'routine', ctx: 'routine', icon: '🔗', target: '#daily-board-blocks-btn', titleKey: 'routine_blocks_title', text: 'apptour_r_blocks_text' },
+    { id: 'r_block_demo', ch: 'routine', ctx: 'routine', icon: '🔗', titleKey: 'apptour_r_block_demo_title', text: 'apptour_r_block_demo_text', demo: 'block' },
+    { id: 'r_month', ch: 'routine', ctx: 'routine', icon: '📅', target: '#daily-board-overview-btn', titleKey: 'habits_overview_btn_title', text: 'apptour_r_month_text' },
+    { id: 'r_settings', ch: 'routine', ctx: 'routine', icon: '⚙️', target: '#daily-board-settings-btn', titleKey: 'apptour_r_settings_title', text: 'apptour_r_settings_text' },
+    { id: 'r_ai', ch: 'routine', ctx: 'routine', icon: SPARK_SVG, target: '#daily-board-ai-btn', titleKey: 'routine_ai_title', text: 'apptour_r_ai_text' },
+    { id: 'r_add', ch: 'routine', ctx: 'routine', icon: '➕', target: '#daily-board-add-btn', titleKey: 'daily_board_add_tab_title', text: 'apptour_r_add_text' },
     // 🎒 התיק שלי: הפריט בתפריט, ואז התיק עצמו (הכיסים)
     { id: 'm_study', ch: 'menu', ctx: 'menu', target: '[data-tour="m-study"]', text: 'apptour_m_study_text' },
     { id: 'nb_inside', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#bag-content', titleKey: 'apptour_nb_inside_title', text: 'apptour_nb_inside_text', link: 'apptour_m_study_link' },
@@ -2425,8 +2432,8 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     appTourQuick = !!opts.quick;
     if (opts.quick) appTourSteps = appTourQuickSteps();
     if (!opts.steps) markAppTourSeen();
-    // מתחילים ממסך בית נקי - סוגרים כל חלון/מגירה שפתוחים
-    document.querySelectorAll('.apple-modal.open').forEach(m => closeModal(m.id));
+    // מתחילים ממסך בית נקי - סוגרים כל חלון/מגירה שפתוחים (הסיור של "השגרה שלי" נשאר בתוכה)
+    document.querySelectorAll('.apple-modal.open').forEach(m => { if (!(appTourKeepScreen && m.id === 'modal-daily-board')) closeModal(m.id); });
     document.querySelectorAll('.hamburger-drawer-overlay.open').forEach(o => o.classList.remove('open'));
     if (isGoalsViewOpen()) closeGoalsVisionDrawer();
     const wrapper = document.querySelector('.phone-wrapper');
@@ -2693,6 +2700,7 @@ function appTourRender(step) {
     demoEl.innerHTML = '';
     demoEl.classList.toggle('hidden', !step.demo);
     if (step.demo === 'goal') demoEl.appendChild(buildTourDemoGoalPath());
+    if (step.demo === 'block') demoEl.appendChild(buildTourDemoBlock());
     const titleEl = layer.querySelector('.app-tour-title');
     titleEl.innerHTML = (!isCenter && icon ? `<span class="app-tour-title-icon" aria-hidden="true">${appTourIconHtml(icon)}</span>` : '') + `<span>${appTourEsc(title)}</span>`;
     setTextWithBins(layer.querySelector('.app-tour-text'), t(dyn ? dyn.text : step.text));
@@ -2773,6 +2781,19 @@ function buildTourDemoGoalPath() {
     wrap.className = 'app-tour-demo-wrap gv-demo';
     wrap.insertAdjacentHTML('beforeend', `<div class="gv-demo-meta"><span>${visionEsc(t('gv_journey_day').replace('{n}', 18))}</span><span>${visionEsc(t('gv_stations_progress').replace('{done}', 2).replace('{total}', 3))}</span></div>`);
     wrap.appendChild(buildGoalPath(goal, milestones, { pct: 67, label: '', reached: false }, { compact: true, demo: true, animate: true }));
+    return wrap;
+}
+
+// בלוק לדוגמה בסיור של "השגרה שלי": אותו בלוק אמיתי של הפוקוס (homeFocusBlockHtml + homeFocusDemoBlock) - פתוח, עם ✓,
+// "לא היום" והערה. רק תצוגה, לא נשמר בשום מקום
+function buildTourDemoBlock() {
+    const wrap = document.createElement('div');
+    wrap.className = 'app-tour-demo-wrap app-tour-demo-block';
+    const b = typeof homeFocusDemoBlock === 'function' ? homeFocusDemoBlock() : null;
+    if (b && typeof homeFocusBlockHtml === 'function') {
+        b.items = b.items.slice(0, 4);
+        wrap.innerHTML = `<ul class="hf-list">${homeFocusBlockHtml(b, [], null, true)}</ul>`;
+    }
     return wrap;
 }
 
@@ -2985,7 +3006,7 @@ function closeAppTour() {
     if (appTourCtx === 'focus' && typeof toggleHomeFocus === 'function') toggleHomeFocus(false, false);
     // מי שהיה בפוקוס לפני הסיור - חוזר אליו
     if (typeof homeFocusRestore === 'function') setTimeout(homeFocusRestore, 0);
-    if (appTourCtx === 'routine') closeModal('modal-daily-board');
+    if (appTourCtx === 'routine' && !appTourKeepScreen) closeModal('modal-daily-board');
     clearTimeout(appTourDemoTimer);
     appTourCtx = null;
     // הסיור של New Me נשאר במסך של New Me (גלילה חזרה למעלה)
@@ -3008,7 +3029,8 @@ async function markAppTourSeen() {
 // פעם אחת אוטומטית: מחכים למסך בית רגוע (בלי חלון/מגירה פתוחים) ורק אז מתחילים.
 // אם המשתמש/ת כבר עבר/ה למסך אחר - לא מפריעים; ננסה שוב בכניסה הבאה
 // 🚀 הסיור הקצר: 5 דברים שהכי חשוב להכיר (ירח הלילה עם הנגיעה האמיתית ביניהם), וכרטיס סיום עם "לסיור המלא"
-const APP_TOUR_QUICK_IDS = ['focus', 'f_block', 'peek', 'ai', 'menu', 'm_night'];
+// + "השגרה שלי" מבפנים, עם הבלוקים (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים והכל")
+const APP_TOUR_QUICK_IDS = ['focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_ai', 'r_add'];
 function appTourQuickSteps() {
     return APP_TOUR_QUICK_IDS.map(id => APP_TOUR_STEPS.find(st => st.id === id)).filter(Boolean)
         .concat([{ id: 'quick_done', ch: 'summary', ctx: 'home', icon: '🚀', titleKey: 'apptour_quick_done_title', text: 'apptour_quick_done_text', fullTour: true }]);
@@ -19395,6 +19417,26 @@ async function openDailyBoardModal() {
     if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
     await loadRoutineTabs();
     await refreshRoutineNudge();
+    routineTourMaybe();
+}
+
+// 🧭 הסיור של "השגרה שלי" בכניסה הראשונה אליה (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים
+// והכל"): בסיור של הכניסה לאפליקציה השגרה כבר בפנים; מי שעבר/ה את הסיור לפני כן (או דילג/ה לפני השגרה) מקבל/ת פעם אחת,
+// בכניסה הבאה ל"השגרה שלי", רק את השלבים שלה - ונשאר/ת בה בסוף
+const ROUTINE_TOUR_KEY = 'weekwise_routine_tour_v1';
+function routineTourSteps() { return APP_TOUR_STEPS.filter(st => st.ch === 'routine'); }
+function routineTourMaybe() {
+    try {
+        if (localStorage.getItem(ROUTINE_TOUR_KEY)) return;
+        localStorage.setItem(ROUTINE_TOUR_KEY, '1');
+    } catch { return; }
+    // בתוך סיור (הקצר או המלא) השגרה כבר מוסברת
+    if (appTourActive) return;
+    setTimeout(() => {
+        const modal = document.getElementById('modal-daily-board');
+        if (appTourActive || !modal || !modal.classList.contains('open')) return;
+        openAppTour(true, null, { steps: routineTourSteps(), keepScreen: true });
+    }, 700);
 }
 
 // בפתיחה - ישר לטאב של היום (טאב שמשויך ליום הזה), לפי בקשה מפורשת ("לפתוח ישר את הטאב של היום")

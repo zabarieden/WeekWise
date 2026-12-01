@@ -1425,7 +1425,8 @@ translations.zh = {
     routine_ai_failed: "没能从这段文字建立日常——换个说法试试",
     routine_ai_limit: "本月的 AI 次数已用完——下个月会重置",
     routine_ai_ph: "你的日常是什么？例如：7 点起床，8 点健身，9–17 点工作，19 点晚饭。也可以写是哪几天。",
-    routine_ai_title: "日常助手", routine_ai_q_name: "这个日常叫什么名字？", routine_ai_name_ph: "例如：晨间日常", routine_ai_q_items: "{name}里有什么？每件事写上名称和时间", routine_ai_left: "还剩 {n} 次免费机会", routine_ai_added: "已向 {name} 添加 {n} 项", routine_ai_item_link: "或者告诉日常助手", routine_starter_add: "添加到这个标签", routine_tpl_starter: "简单开始", routine_tpl_starter_items: "07:00 起床喝一杯水\n08:00 早餐\n13:00 午餐\n18:00 散步一会儿\n22:00 远离屏幕", apptour_r_tabs_title: "标签", apptour_r_tabs_text: "每种日常一个标签——工作、学习、周末。设了日期的标签在那些日子出现，没设日期的标签每天出现。在“我的一天”里，今天的所有标签会合在一起，额外标签的名字以小字显示。", apptour_r_hours_title: "点一个时间", apptour_r_hours_text: "点一个小时就能添加内容——可以设精确时间和专属日期。空标签会提供现成的简单开始。", apptour_r_add_text: "新标签、复制这个标签、休息日和现成模板——“🌱 简单开始”对所有人免费。", apptour_r_ai_text: "不想全部手动输入？它会先问日常叫什么——已有的标签会加进去，新名字会开一个新标签——然后写下里面有什么，它会按精确时间全部添加。", faq_q_routine_starter: "有现成的日常可以开始吗？", faq_a_routine_starter: "有——“🌱 简单开始”，所有人免费：起床喝一杯水、早餐、午餐、散步一会儿、远离屏幕。“我的日常”里的空标签会在顶部提供它——点一下就加到该标签，之后都能编辑。它也是 ➕ 里现成模板的第一个。",
+    routine_ai_title: "日常助手", routine_ai_q_name: "这个日常叫什么名字？", routine_ai_name_ph: "例如：晨间日常", routine_ai_q_items: "{name}里有什么？每件事写上名称和时间", routine_ai_left: "还剩 {n} 次免费机会", routine_ai_added: "已向 {name} 添加 {n} 项", routine_ai_item_link: "或者告诉日常助手", routine_starter_add: "添加到这个标签", routine_tpl_starter: "简单开始", routine_tpl_starter_items: "07:00 起床喝一杯水\n08:00 早餐\n13:00 午餐\n18:00 散步一会儿\n22:00 远离屏幕", apptour_r_tabs_title: "标签", apptour_r_tabs_text: "每种日常一个标签——工作、学习、周末。设了日期的标签在那些日子出现，没设日期的标签每天出现。在“我的一天”里，今天的所有标签会合在一起，额外标签的名字以小字显示。", apptour_r_hours_title: "点一个时间", apptour_r_hours_text: "点一个小时就能添加内容——可以设精确时间和专属日期。空标签会提供现成的简单开始。", apptour_r_add_text: "新标签、复制这个标签、休息日和现成模板——“🌱 简单开始”对所有人免费。", apptour_r_ai_text: "助手会先问作息叫什么、希望这一周是什么样子、目标是什么——然后建议小步骤,并按 7 天展示这一周,保存前可以修改。也可以全部用自己的话写。", faq_q_routine_starter: "有现成的日常可以开始吗？", faq_a_routine_starter: "有——“🌱 简单开始”，所有人免费：起床喝一杯水、早餐、午餐、散步一会儿、远离屏幕。“我的日常”里的空标签会在顶部提供它——点一下就加到该标签，之后都能编辑。它也是 ➕ 里现成模板的第一个。",
+    apptour_r_notime_text: "没有固定时间的事(维生素、给植物浇水等)放在「无时间」里。在 ⚙️ 里可以选择放在列表开头还是末尾。", apptour_r_blocks_text: "接连要做的几件事(比如咖啡、维生素和短暂散步)可以合成一个分组:按一天中的时段一键分组,或手动挑选。", apptour_r_block_demo_title: "分组长这样", apptour_r_block_demo_text: "在「我的一天」和「专注模式」中,一个分组就是一张卡片:圆圈可一次勾选全部,里面每件事都有 ✓、✏️ 备注和「今天不做」。", apptour_r_month_text: "作息中每件事整个月的 ✓——看得出哪些已经成了习惯。", apptour_r_settings_title: "标签设置", apptour_r_settings_text: "标签在哪几天显示、早上、中午和晚上显示哪些钟点、「无时间」放在哪里、贴冰箱用的「打印用 PDF」,以及「周末聊一聊」在哪天——哪些做到了、哪些没有,一键调整。",
     routine_ai_working: "正在建立日常…",
     routine_daysoff_add_anyway: "还是添加点什么",
     routine_daysoff_ai: "告诉 AI 我会做什么",
@@ -3583,7 +3584,7 @@ translations.zh = {
     vision_focus_pin_title: "设为本月目标",
     vision_focus_ribbon: "🎯 本月目标",
     vision_tagline: "大目标，小步伐。",
-    faq_a_app_tour: "第一次进入时，会自动打开一个介绍 5 个主要功能的简短导览，最后一张卡片上的“完整导览”会打开全部导览。它先列出各个部分——点一下就能直接跳到那里——然后介绍应用的每个部分（主屏幕、AI 助手和菜单里的每一项）以及设置的五个分组，每个都有简短说明，还会带你看看其中一些的内部（比如一条示例目标路径、背包和 Google Calendar）。“继续”前进，“返回”后退，“跳过这一部分”跳到下一部分，✕ 关闭导览。随时可以在 设置 > 帮助与使用 > 应用导览 里重新观看，并从上次停下的地方继续。“继续”和“返回”始终在屏幕底部的同一位置，在电脑上也可以用键盘的方向键。",
+    faq_a_app_tour: "第一次进入时，会自动打开一个介绍 5 个主要功能的简短导览，最后一张卡片上的“完整导览”会打开全部导览。它先列出各个部分——点一下就能直接跳到那里——然后介绍应用的每个部分（主屏幕、AI 助手和菜单里的每一项）以及设置的五个分组，每个都有简短说明，还会带你看看其中一些的内部（比如一条示例目标路径、背包和 Google Calendar）。“继续”前进，“返回”后退，“跳过这一部分”跳到下一部分，✕ 关闭导览。随时可以在 设置 > 帮助与使用 > 应用导览 里重新观看，并从上次停下的地方继续。“继续”和“返回”始终在屏幕底部的同一位置，在电脑上也可以用键盘的方向键。 简短导览也会进入「我的日常」——标签、钟点、没有时间的事、分组(附示例)、「月度总览」、⚙️、「日常助手」和 ➕。看过导览后,下次打开「我的日常」时这部分会出现一次。",
     faq_q_app_tour: "如何再次查看应用导览？",
     apptour_done_text: "有问题吗？设置中的「帮助和常见问题」能解答一切，这个导览也随时可在「帮助与使用」中找到。",
     apptour_done_title: "就是这些！🎉",
@@ -4307,4 +4308,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '618';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '619';
