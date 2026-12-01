@@ -2290,6 +2290,7 @@ translations.sv = {
     glib_tpl_cook_home_s1: "Planera måltiderna för en vecka",
     glib_tpl_cook_home_s2: "Laga mat hemma 3 gånger i veckan",
     glib_tpl_cook_home_s3: "10 favoritrecept hemifrån 🎉",
+    glib_tpl_mindful_eating: "Äta långsamt och medvetet", glib_tpl_mindful_eating_t1: "Äta långsamt och medvetet, på en trevlig plats – inte en stressig",
     glib_tpl_cut_expense: "Minska en fast utgift",
     glib_tpl_cut_expense_daily: "Kolla en fast betalning",
     glib_tpl_cut_expense_s1: "Skriva ner alla abonnemang och fasta betalningar",
@@ -2581,6 +2582,7 @@ translations.sv = {
     gv_week_label: "Senaste 7 dagarna",
     gv_friend_btn: "Stödvän", gv_friend_on: "Delat med en vän", gv_friend_text: "Jag är på väg mot ”{goal}”. Här kan du följa mina framsteg:", gv_friend_again: "Skicka länken igen", gv_friend_stop: "Sluta dela", gv_friend_stopped: "Delningen stoppad – länken fungerar inte längre", gv_friend_update: "Uppdatera min vän", gv_friend_update_text: "Jag har klarat en milstolpe i ”{goal}”: {station} ✓", gshare_on_way: "På väg mot ett mål", gshare_reached_eyebrow: "Nått mål", gshare_reached: "Målet nått! 🏆", gshare_since: "På väg sedan {date}", gshare_stations: "Milstolpar", gshare_made_with: "Gjort med NOT10.ai", gshare_missing: "Den här länken är inte aktiv längre", faq_q_goal_friend: "Hur delar jag ett mål med en stödvän?", faq_a_goal_friend: "I Mina Mål, under stigen, trycker du på ”👥 Stödvän”. Det skapar en länk som bara går att titta på (inget konto behövs) och som bara visar det här målet: milstolparna, de senaste 7 dagarna och de senaste 12 veckorna – inget annat om dig. Skicka den via WhatsApp eller hur du vill. När du klarar en milstolpe kan du skicka en uppdatering till din vän med ett tryck, och ”Sluta dela” stänger av länken direkt.",
     gv_review_btn: "Veckogenomgång på 1 minut", gv_review_past: "Genomgångar", gv_review_q1: "Vad fungerade?", gv_review_q2: "Vad var svårt?", gv_review_q3: "Vad är nästa steg?", gv_review_saved: "Sparat", gv_station_q: "Vad hjälpte dig att nå den här milstolpen?", gv_letter_title: "Vecka {n} på resan", gv_letter_from_review: "Förra veckan skrev du att nästa steg är: {next}", gv_letter_generic: "En ny vecka på vägen. Ett litet steg i dag räcker.",
+    gv_eve_title: "Hur var dagen?", gv_eve_btn: "Skriv hur det gick", gv_eve_good: "Det gick bra", gv_eve_ok: "Det var okej", gv_eve_hard: "Det var svårt", gv_eve_note_label: "En anteckning – hur var det?", gv_eve_help_label: "Vad kan hjälpa?", gv_eve_help_ph: "Till exempel: sitta vid bordet, utan mobil", gv_eve_days: "Tidigare dagar", gv_eve_pick: "Välj hur det gick eller skriv något", gv_eve_saved: "Sparat",
     gv_strength_label: "Vanans styrka", gv_heat_label: "12 veckor",
     gv_did_today_done: "✓ Klart idag",
     gv_did_today_btn: "✓ Gjort idag",
@@ -3500,6 +3502,7 @@ translations.sv = {
     goal_share_heading: "Jag har nått ett mål!",
     share_footer_sent_from: "Skickat från NOT10.ai",
     faq_a_goal_days_challenge: "Tryck på ＋ i Mina Mål (eller på det färdiga exemplet '🔥 8 dagar'), välj '📆 Dagarsutmaning', ange antal dagar och lägg till vad du gör varje dag (t.ex. 'En promenad på 30 minuter', 'Äta enligt min meny'). Bocka av dagens uppgifter varje dag under utmaningens stig – när alla är avbockade räknas dagen, stigen flyttas fram en sten och din 🔥-svit växer (utan dagliga uppgifter finns en enda knapp, '✓ Jag klarade det idag'). Knappen 🔁 bredvid en uppgift lägger till den i Min Rutin vid en timme du väljer: att bocka av den där bockar av den i målet också, och tvärtom. Milstolpar i ett vanligt mål kan läggas till i Min Rutin på samma sätt.",
+    faq_q_goal_evening: "Kan jag skriva hur varje dag gick för ett mål?", faq_a_goal_evening: "Ja – i mål som ”Äta långsamt och medvetet” (i målbiblioteket under Vikt & kost → Äta bra). Varje kväll frågar målet ”Hur var dagen?”: tryck på Det gick bra, Det var okej eller Det var svårt, lägg till en anteckning om du vill och ”Vad kan hjälpa?” – fri text. Det gick bra och Det var okej räknar också dagen i målet. På kvällen visas en 🌙 bredvid målets uppgift i Min Dag, och i själva målet ser du alla tidigare dagar med det du skrev.",
     faq_q_goal_days_challenge: "Hur skapar jag en utmaning som '8 dagar med promenader och hälsosam kost' och kopplar den till Min Rutin?",
     vision_routine_added_toast: "Tillagt i Min Rutin ✓",
     vision_routine_add_btn: "Lägg till i rutinen",
@@ -4300,4 +4303,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '615';

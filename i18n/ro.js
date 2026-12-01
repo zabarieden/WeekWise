@@ -2293,6 +2293,7 @@ translations.ro = {
     glib_tpl_cook_home_s1: "Să planific mesele pentru o săptămână",
     glib_tpl_cook_home_s2: "Să gătesc acasă de 3 ori pe săptămână",
     glib_tpl_cook_home_s3: "10 rețete de casă preferate 🎉",
+    glib_tpl_mindful_eating: "Să mănânc încet și cu atenție", glib_tpl_mindful_eating_t1: "Să mănânc încet și cu atenție, într-un loc plăcut – nu într-unul stresant",
     glib_tpl_cut_expense: "Să reduc o cheltuială fixă",
     glib_tpl_cut_expense_daily: "Să verific o plată fixă",
     glib_tpl_cut_expense_s1: "Să notez toate abonamentele și plățile fixe",
@@ -2584,6 +2585,7 @@ translations.ro = {
     gv_week_label: "Ultimele 7 zile",
     gv_friend_btn: "Prieten de sprijin", gv_friend_on: "Partajat cu un prieten", gv_friend_text: "Sunt pe drum spre „{goal}”. Îmi poți urmări progresul aici:", gv_friend_again: "Trimite din nou linkul", gv_friend_stop: "Oprește partajarea", gv_friend_stopped: "Partajarea s-a oprit – linkul nu mai funcționează", gv_friend_update: "Anunță-mi prietenul", gv_friend_update_text: "Am trecut de un reper în „{goal}”: {station} ✓", gshare_on_way: "Pe drum spre un obiectiv", gshare_reached_eyebrow: "Obiectiv atins", gshare_reached: "Obiectiv atins! 🏆", gshare_since: "Pe drum din {date}", gshare_stations: "Repere", gshare_made_with: "Făcut cu NOT10.ai", gshare_missing: "Acest link nu mai este activ", faq_q_goal_friend: "Cum împart un obiectiv cu un prieten de sprijin?", faq_a_goal_friend: "În Obiectivele Mele, sub drum, atinge „👥 Prieten de sprijin”. Se creează un link doar pentru vizualizare (fără cont) care arată doar acest obiectiv: reperele, ultimele 7 zile și ultimele 12 săptămâni – nimic altceva despre tine. Trimite-l pe WhatsApp sau cum vrei. Când ajungi la un reper, poți trimite prietenului o veste dintr-o atingere, iar „Oprește partajarea” dezactivează linkul imediat.",
     gv_review_btn: "Recapitulare săptămânală de 1 minut", gv_review_past: "Recapitulări", gv_review_q1: "Ce a mers?", gv_review_q2: "Ce a fost greu?", gv_review_q3: "Care e următorul pas?", gv_review_saved: "Salvat", gv_station_q: "Ce te-a ajutat să ajungi la acest reper?", gv_letter_title: "Săptămâna {n} a drumului", gv_letter_from_review: "Săptămâna trecută ai scris că următorul pas e: {next}", gv_letter_generic: "O săptămână nouă pe drum. Un pas mic azi e de ajuns.",
+    gv_eve_title: "Cum a fost azi?", gv_eve_btn: "Scrie cum a fost", gv_eve_good: "A mers bine", gv_eve_ok: "A fost ok", gv_eve_hard: "A fost greu", gv_eve_note_label: "O notiță – cum a fost?", gv_eve_help_label: "Ce ar putea ajuta?", gv_eve_help_ph: "De exemplu: la masă, fără telefon", gv_eve_days: "Zilele anterioare", gv_eve_pick: "Alege cum a fost sau scrie ceva", gv_eve_saved: "Salvat",
     gv_strength_label: "Puterea obiceiului", gv_heat_label: "12 săptămâni",
     gv_did_today_done: "✓ Gata pe azi",
     gv_did_today_btn: "✓ Am făcut azi",
@@ -3503,6 +3505,7 @@ translations.ro = {
     goal_share_heading: "Am atins un obiectiv!",
     share_footer_sent_from: "Trimis din NOT10.ai",
     faq_a_goal_days_challenge: "În Obiectivele Mele atinge ＋ (sau exemplul gata făcut '🔥 8 zile'), alege '📆 Provocare pe zile', introdu numărul de zile și adaugă ce faci în fiecare zi (ex. 'O plimbare de 30 de minute', 'Mese după meniul meu'). În fiecare zi, bifează sarcinile zilei sub drumul provocării – când toate sunt bifate, ziua se numără, drumul înaintează cu o piatră și seria ta 🔥 crește (fără sarcini zilnice există un singur buton '✓ Azi am reușit'). Butonul 🔁 de lângă o sarcină o adaugă în Rutina Mea la ora pe care o alegi: bifarea acolo o bifează și în obiectiv, și invers. Reperele unui obiectiv obișnuit pot fi adăugate în Rutina Mea în același fel.",
+    faq_q_goal_evening: "Pot scrie cum a fost fiecare zi a unui obiectiv?", faq_a_goal_evening: "Da – la obiective ca „Să mănânc încet și cu atenție” (în biblioteca de obiective, la Greutate și nutriție → Alimentație bună). În fiecare seară obiectivul întreabă „Cum a fost azi?”: atinge A mers bine, A fost ok sau A fost greu, adaugă o notiță dacă vrei și „Ce ar putea ajuta?” – text liber. A mers bine și A fost ok numără și ziua în obiectiv. Seara apare o 🌙 lângă sarcina obiectivului în Ziua Mea, iar în obiectiv vezi toate zilele anterioare cu ce ai scris.",
     faq_q_goal_days_challenge: "Cum setez o provocare precum '8 zile de mers pe jos și alimentație sănătoasă' și o conectez la Rutina Mea?",
     vision_routine_added_toast: "Adăugat în Rutina Mea ✓",
     vision_routine_add_btn: "Adaugă în rutină",
@@ -4303,4 +4306,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '615';

@@ -2290,6 +2290,7 @@ translations.de = {
     glib_tpl_cook_home_s1: "Die Mahlzeiten für eine Woche planen",
     glib_tpl_cook_home_s2: "3-mal pro Woche zu Hause kochen",
     glib_tpl_cook_home_s3: "10 Lieblingsrezepte von zu Hause 🎉",
+    glib_tpl_mindful_eating: "Langsam und achtsam essen", glib_tpl_mindful_eating_t1: "Langsam und achtsam essen, an einem angenehmen Ort – nicht an einem stressigen",
     glib_tpl_cut_expense: "Eine feste Ausgabe senken",
     glib_tpl_cut_expense_daily: "Eine feste Zahlung prüfen",
     glib_tpl_cut_expense_s1: "Alle Abos und festen Zahlungen auflisten",
@@ -2581,6 +2582,7 @@ translations.de = {
     gv_week_label: "Letzte 7 Tage",
     gv_friend_btn: "Unterstützer:in", gv_friend_on: "Mit einer Freundin / einem Freund geteilt", gv_friend_text: "Ich bin auf dem Weg zu „{goal}“. Hier kannst du meinen Fortschritt sehen:", gv_friend_again: "Link nochmal senden", gv_friend_stop: "Nicht mehr teilen", gv_friend_stopped: "Teilen beendet – der Link funktioniert nicht mehr", gv_friend_update: "Kurzes Update senden", gv_friend_update_text: "Ich habe einen Meilenstein bei „{goal}“ geschafft: {station} ✓", gshare_on_way: "Auf dem Weg zu einem Ziel", gshare_reached_eyebrow: "Erreichtes Ziel", gshare_reached: "Ziel erreicht! 🏆", gshare_since: "Unterwegs seit {date}", gshare_stations: "Meilensteine", gshare_made_with: "Gemacht mit NOT10.ai", gshare_missing: "Dieser Link ist nicht mehr aktiv", faq_q_goal_friend: "Wie teile ich ein Ziel mit einer unterstützenden Person?", faq_a_goal_friend: "Tippe in Meine Ziele unter dem Weg auf „👥 Unterstützer:in“. Es entsteht ein Link nur zum Ansehen (ohne Konto), der nur dieses Ziel zeigt: seine Meilensteine, die letzten 7 Tage und die letzten 12 Wochen – sonst nichts über dich. Schick ihn per WhatsApp oder wie du willst. Wenn du einen Meilenstein schaffst, kannst du mit einem Tipp ein Update senden, und „Nicht mehr teilen“ schaltet den Link sofort ab.",
     gv_review_btn: "Wochenrückblick in 1 Minute", gv_review_past: "Rückblicke", gv_review_q1: "Was hat geklappt?", gv_review_q2: "Was war schwer?", gv_review_q3: "Was ist der nächste Schritt?", gv_review_saved: "Gespeichert", gv_station_q: "Was hat dir geholfen, diesen Meilenstein zu erreichen?", gv_letter_title: "Woche {n} der Reise", gv_letter_from_review: "Letzte Woche hast du geschrieben, dass der nächste Schritt ist: {next}", gv_letter_generic: "Eine neue Woche auf dem Weg. Ein kleiner Schritt heute reicht.",
+    gv_eve_title: "Wie war der Tag?", gv_eve_btn: "Aufschreiben, wie es lief", gv_eve_good: "Lief gut", gv_eve_ok: "War okay", gv_eve_hard: "War schwer", gv_eve_note_label: "Eine Notiz – wie war es?", gv_eve_help_label: "Was könnte helfen?", gv_eve_help_ph: "Zum Beispiel: am Tisch sitzen, ohne Handy", gv_eve_days: "Frühere Tage", gv_eve_pick: "Wähle, wie es lief, oder schreib etwas", gv_eve_saved: "Gespeichert",
     gv_strength_label: "Gewohnheitsstärke", gv_heat_label: "12 Wochen",
     gv_did_today_done: "✓ Heute erledigt",
     gv_did_today_btn: "✓ Heute gemacht",
@@ -3500,6 +3502,7 @@ translations.de = {
     goal_share_heading: "Ich habe ein Ziel erreicht!",
     share_footer_sent_from: "Gesendet mit NOT10.ai",
     faq_a_goal_days_challenge: "Tippe in „Meine Ziele“ auf ＋ (oder auf das fertige Beispiel „🔥 8 Tage“), wähle „📆 Tage-Challenge“, gib die Anzahl der Tage ein und füge hinzu, was du jeden Tag machst (z.B. „30 Minuten spazieren gehen“, „Nach meinem Menü essen“). Hake jeden Tag die Aufgaben des Tages unter dem Weg der Challenge ab – wenn alle abgehakt sind, zählt der Tag, der Weg rückt einen Stein vor und deine 🔥-Serie wächst (ohne tägliche Aufgaben gibt es einen einzigen Button „✓ Heute geschafft“). Der 🔁-Button neben einer Aufgabe fügt sie zu einer Uhrzeit deiner Wahl in „Meine Routine“ ein: Abhaken dort hakt sie auch im Ziel ab und umgekehrt. Meilensteine eines normalen Ziels lassen sich genauso zu „Meine Routine“ hinzufügen.",
+    faq_q_goal_evening: "Kann ich zu einem Ziel aufschreiben, wie jeder Tag lief?", faq_a_goal_evening: "Ja – bei Zielen wie „Langsam und achtsam essen“ (in der Zielbibliothek unter Gewicht & Ernährung → Gut essen). Jeden Abend fragt das Ziel „Wie war der Tag?“: Tippe auf Lief gut, War okay oder War schwer, füge bei Bedarf eine Notiz hinzu und „Was könnte helfen?“ – freier Text. Lief gut und War okay zählen den Tag auch im Ziel. Abends erscheint ein 🌙 neben der Aufgabe des Ziels in Mein Tag, und im Ziel selbst siehst du alle früheren Tage mit dem, was du geschrieben hast.",
     faq_q_goal_days_challenge: "Wie lege ich eine Challenge wie „8 Tage Spaziergänge und gesunde Ernährung“ an und verbinde sie mit „Meine Routine“?",
     vision_routine_added_toast: "Zu „Meine Routine“ hinzugefügt ✓",
     vision_routine_add_btn: "Zur Routine hinzufügen",
@@ -4298,4 +4301,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '615';

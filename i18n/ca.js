@@ -2290,6 +2290,7 @@ translations.ca = {
     glib_tpl_cook_home_s1: "Planificar els àpats d'una setmana",
     glib_tpl_cook_home_s2: "Cuinar a casa 3 cops per setmana",
     glib_tpl_cook_home_s3: "10 receptes casolanes preferides 🎉",
+    glib_tpl_mindful_eating: "Menjar a poc a poc i amb atenció", glib_tpl_mindful_eating_t1: "Menjar a poc a poc i amb atenció, en un lloc agradable, no en un que estressi",
     glib_tpl_cut_expense: "Retallar una despesa fixa",
     glib_tpl_cut_expense_daily: "Revisar un pagament fix",
     glib_tpl_cut_expense_s1: "Anotar totes les subscripcions i pagaments fixos",
@@ -2581,6 +2582,7 @@ translations.ca = {
     gv_week_label: "Últims 7 dies",
     gv_friend_btn: "Amic de suport", gv_friend_on: "Compartit amb un amic", gv_friend_text: "Vaig cap a «{goal}». Pots seguir el meu progrés aquí:", gv_friend_again: "Tornar a enviar l'enllaç", gv_friend_stop: "Deixar de compartir", gv_friend_stopped: "S'ha deixat de compartir: l'enllaç ja no funciona", gv_friend_update: "Avisar el meu amic", gv_friend_update_text: "He arribat a una fita de «{goal}»: {station} ✓", gshare_on_way: "En camí cap a un objectiu", gshare_reached_eyebrow: "Objectiu assolit", gshare_reached: "Objectiu assolit! 🏆", gshare_since: "En camí des del {date}", gshare_stations: "Fites", gshare_made_with: "Fet amb NOT10.ai", gshare_missing: "Aquest enllaç ja no és actiu", faq_q_goal_friend: "Com comparteixo un objectiu amb un amic de suport?", faq_a_goal_friend: "A Els Meus Objectius, sota el camí, toca «👥 Amic de suport». Es crea un enllaç només de lectura (sense compte) que mostra només aquest objectiu: les fites, els últims 7 dies i les últimes 12 setmanes – res més sobre tu. Envia'l per WhatsApp o com vulguis. Quan arribes a una fita pots avisar l'amic amb un toc, i «Deixar de compartir» desactiva l'enllaç a l'instant.",
     gv_review_btn: "Repàs setmanal d'1 minut", gv_review_past: "Repassos", gv_review_q1: "Què ha funcionat?", gv_review_q2: "Què ha estat difícil?", gv_review_q3: "Quin és el pas següent?", gv_review_saved: "Desat", gv_station_q: "Què t'ha ajudat a arribar a aquesta fita?", gv_letter_title: "Setmana {n} del camí", gv_letter_from_review: "La setmana passada vas escriure que el pas següent és: {next}", gv_letter_generic: "Una setmana nova en camí. Amb un petit pas avui n'hi ha prou.",
+    gv_eve_title: "Com ha anat avui?", gv_eve_btn: "Escriure com ha anat", gv_eve_good: "Ha anat bé", gv_eve_ok: "Ha anat normal", gv_eve_hard: "Ha estat difícil", gv_eve_note_label: "Una nota: com ha anat?", gv_eve_help_label: "Què podria ajudar?", gv_eve_help_ph: "Per exemple: seure a taula, sense mòbil", gv_eve_days: "Dies anteriors", gv_eve_pick: "Tria com ha anat o escriu alguna cosa", gv_eve_saved: "Desat",
     gv_strength_label: "Força de l'hàbit", gv_heat_label: "12 setmanes",
     gv_did_today_done: "✓ Avui ja està",
     gv_did_today_btn: "✓ Fet avui",
@@ -3500,6 +3502,7 @@ translations.ca = {
     goal_share_heading: "He assolit un objectiu!",
     share_footer_sent_from: "Enviat des de NOT10.ai",
     faq_a_goal_days_challenge: "A 'Els Meus Objectius' toca ＋ (o l'exemple preparat '🔥 8 dies'), tria '📆 Repte de dies', indica quants dies i afegeix què fas cada dia (p. ex. 'Una caminada de 30 minuts', 'Menjar segons el meu menú'). Cada dia, marca les tasques d'aquell dia a sota del camí del repte – quan estan totes marcades, el dia compta, el camí avança una pedra i la teva ratxa 🔥 creix (sense tasques diàries hi ha un sol botó '✓ Avui ho he fet'). El botó 🔁 al costat d'una tasca l'afegeix a La Meva Rutina a l'hora que triïs: marcar-la allà també la marca a l'objectiu, i a l'inrevés. Les fites d'un objectiu normal es poden afegir a La Meva Rutina de la mateixa manera.",
+    faq_q_goal_evening: "Puc escriure com ha anat cada dia d'un objectiu?", faq_a_goal_evening: "Sí, en objectius com «Menjar a poc a poc i amb atenció» (a la biblioteca d'objectius, a Pes i alimentació → Menjar bé). Cada vespre l'objectiu pregunta «Com ha anat avui?»: toca Ha anat bé, Ha anat normal o Ha estat difícil, afegeix una nota si vols i «Què podria ajudar?», en text lliure. Ha anat bé i Ha anat normal també compten el dia a l'objectiu. Al vespre apareix una 🌙 al costat de la tasca de l'objectiu a El Meu Dia, i dins de l'objectiu veus tots els dies anteriors amb el que hi has escrit.",
     faq_q_goal_days_challenge: "Com creo un repte com '8 dies de caminades i alimentació sana' i el connecto amb La Meva Rutina?",
     vision_routine_added_toast: "Afegit a La Meva Rutina ✓",
     vision_routine_add_btn: "Afegir a la rutina",
@@ -4300,4 +4303,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '615';

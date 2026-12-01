@@ -2290,6 +2290,7 @@ translations.vi = {
     glib_tpl_cook_home_s1: "Lên thực đơn cho một tuần",
     glib_tpl_cook_home_s2: "Nấu ở nhà 3 lần một tuần",
     glib_tpl_cook_home_s3: "10 món nhà làm yêu thích 🎉",
+    glib_tpl_mindful_eating: "Ăn chậm và chánh niệm", glib_tpl_mindful_eating_t1: "Ăn chậm và chánh niệm, ở nơi dễ chịu – không phải nơi căng thẳng",
     glib_tpl_cut_expense: "Cắt giảm một khoản chi cố định",
     glib_tpl_cut_expense_daily: "Kiểm tra một khoản trả cố định",
     glib_tpl_cut_expense_s1: "Liệt kê mọi gói đăng ký và khoản trả cố định",
@@ -2581,6 +2582,7 @@ translations.vi = {
     gv_week_label: "7 ngày qua",
     gv_friend_btn: "Bạn đồng hành", gv_friend_on: "Đã chia sẻ với một người bạn", gv_friend_text: "Mình đang trên đường tới “{goal}”. Bạn có thể xem tiến độ của mình ở đây:", gv_friend_again: "Gửi lại liên kết", gv_friend_stop: "Ngừng chia sẻ", gv_friend_stopped: "Đã ngừng chia sẻ – liên kết không còn hoạt động", gv_friend_update: "Báo bạn đồng hành", gv_friend_update_text: "Mình vừa qua một cột mốc trong “{goal}”: {station} ✓", gshare_on_way: "Trên đường tới mục tiêu", gshare_reached_eyebrow: "Mục tiêu đã đạt", gshare_reached: "Đã đạt mục tiêu! 🏆", gshare_since: "Lên đường từ {date}", gshare_stations: "Các cột mốc", gshare_made_with: "Tạo bằng NOT10.ai", gshare_missing: "Liên kết này không còn hiệu lực", faq_q_goal_friend: "Làm sao chia sẻ mục tiêu với bạn đồng hành?", faq_a_goal_friend: "Trong Mục Tiêu Của Tôi, dưới con đường, chạm “👥 Bạn đồng hành”. Một liên kết chỉ xem (không cần tài khoản) được tạo, chỉ hiện mục tiêu này: các cột mốc, 7 ngày gần nhất và 12 tuần gần nhất – không có gì khác về bạn. Gửi qua WhatsApp hoặc bất kỳ cách nào. Khi xong một cột mốc, bạn có thể báo cho bạn bè chỉ bằng một chạm, và “Ngừng chia sẻ” tắt liên kết ngay.",
     gv_review_btn: "Tổng kết tuần 1 phút", gv_review_past: "Các bản tổng kết", gv_review_q1: "Điều gì hiệu quả?", gv_review_q2: "Điều gì khó khăn?", gv_review_q3: "Bước tiếp theo là gì?", gv_review_saved: "Đã lưu", gv_station_q: "Điều gì đã giúp bạn đến được cột mốc này?", gv_letter_title: "Tuần {n} của hành trình", gv_letter_from_review: "Tuần trước bạn đã viết bước tiếp theo là: {next}", gv_letter_generic: "Một tuần mới trên đường. Hôm nay một bước nhỏ là đủ.",
+    gv_eve_title: "Hôm nay thế nào?", gv_eve_btn: "Viết xem hôm nay ra sao", gv_eve_good: "Diễn ra tốt", gv_eve_ok: "Cũng ổn", gv_eve_hard: "Khá khó", gv_eve_note_label: "Ghi chú – thế nào?", gv_eve_help_label: "Điều gì có thể giúp?", gv_eve_help_ph: "Ví dụ: ngồi vào bàn, không cầm điện thoại", gv_eve_days: "Những ngày trước", gv_eve_pick: "Chọn hôm nay ra sao hoặc viết gì đó", gv_eve_saved: "Đã lưu",
     gv_strength_label: "Sức mạnh thói quen", gv_heat_label: "12 tuần",
     gv_did_today_done: "✓ Đã xong hôm nay",
     gv_did_today_btn: "✓ Hôm nay đã làm",
@@ -3500,6 +3502,7 @@ translations.vi = {
     goal_share_heading: "Tôi đã đạt được một mục tiêu!",
     share_footer_sent_from: "Gửi từ NOT10.ai",
     faq_a_goal_days_challenge: "Trong Mục Tiêu Của Tôi, nhấn ＋ (hoặc ví dụ có sẵn '🔥 8 ngày'), chọn '📆 Thử thách theo ngày', nhập số ngày và thêm những việc bạn làm mỗi ngày (vd: 'Đi bộ 30 phút', 'Ăn theo thực đơn của tôi'). Mỗi ngày, đánh dấu các nhiệm vụ của ngày đó bên dưới con đường của thử thách – khi tất cả đã được đánh dấu, ngày đó được tính, con đường tiến thêm một viên đá và chuỗi ngày 🔥 của bạn tăng lên (nếu không có nhiệm vụ hằng ngày thì chỉ có một nút '✓ Hôm nay tôi đã làm được'). Nút 🔁 cạnh một nhiệm vụ sẽ thêm nó vào Thói Quen Của Tôi vào giờ bạn chọn: đánh dấu ở đó cũng sẽ đánh dấu trong mục tiêu, và ngược lại. Các cột mốc của một mục tiêu thông thường cũng có thể được thêm vào Thói Quen Của Tôi theo cách tương tự.",
+    faq_q_goal_evening: "Có thể ghi lại mỗi ngày của một mục tiêu diễn ra thế nào không?", faq_a_goal_evening: "Có – ở các mục tiêu như “Ăn chậm và chánh niệm” (trong thư viện mục tiêu, mục Cân nặng & dinh dưỡng → Ăn uống tốt). Mỗi tối mục tiêu hỏi “Hôm nay thế nào?”: chạm Diễn ra tốt, Cũng ổn hoặc Khá khó, thêm ghi chú nếu muốn, và “Điều gì có thể giúp?” – viết tự do. Diễn ra tốt và Cũng ổn cũng tính ngày đó vào mục tiêu. Buổi tối có 🌙 cạnh nhiệm vụ của mục tiêu trong Ngày Của Tôi, và trong mục tiêu bạn thấy mọi ngày trước cùng những gì đã viết.",
     faq_q_goal_days_challenge: "Làm sao để đặt một thử thách như '8 ngày đi bộ và ăn uống lành mạnh' và kết nối nó với Thói Quen Của Tôi?",
     vision_routine_added_toast: "Đã thêm vào Thói Quen Của Tôi ✓",
     vision_routine_add_btn: "Thêm vào thói quen",
@@ -4298,4 +4301,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '615';

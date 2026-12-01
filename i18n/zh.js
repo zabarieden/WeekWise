@@ -2290,6 +2290,7 @@ translations.zh = {
     glib_tpl_cook_home_s1: "规划一周的饭菜",
     glib_tpl_cook_home_s2: "每周在家做饭 3 次",
     glib_tpl_cook_home_s3: "10 道拿手家常菜 🎉",
+    glib_tpl_mindful_eating: "慢慢吃,用心吃", glib_tpl_mindful_eating_t1: "慢慢吃、用心吃,在舒服的地方——不在让人紧张的地方",
     glib_tpl_cut_expense: "削减一项固定开销",
     glib_tpl_cut_expense_daily: "检查一项固定付款",
     glib_tpl_cut_expense_s1: "列出所有订阅和固定付款",
@@ -2581,6 +2582,7 @@ translations.zh = {
     gv_week_label: "最近7天",
     gv_friend_btn: "监督伙伴", gv_friend_on: "已与朋友共享", gv_friend_text: "我正在朝“{goal}”前进。可以在这里看我的进展：", gv_friend_again: "再次发送链接", gv_friend_stop: "停止共享", gv_friend_stopped: "已停止共享——链接已失效", gv_friend_update: "告诉我的朋友", gv_friend_update_text: "我在“{goal}”中完成了一站：{station} ✓", gshare_on_way: "正在朝目标前进", gshare_reached_eyebrow: "已达成的目标", gshare_reached: "目标达成！🏆", gshare_since: "自 {date} 起在路上", gshare_stations: "里程碑", gshare_made_with: "由 NOT10.ai 制作", gshare_missing: "这个链接已失效", faq_q_goal_friend: "怎样和监督伙伴共享一个目标？", faq_a_goal_friend: "在“我的目标”里，路的下方点“👥 监督伙伴”。会生成一个只读链接（无需账号），只显示这一个目标：它的里程碑、最近 7 天和最近 12 周——不包含你的其他任何信息。可以通过 WhatsApp 或任何方式发送。完成一站时，一点就能给朋友发更新；“停止共享”会立刻让链接失效。",
     gv_review_btn: "1 分钟每周回顾", gv_review_past: "回顾", gv_review_q1: "什么有用？", gv_review_q2: "什么很难？", gv_review_q3: "下一步是什么？", gv_review_saved: "已保存", gv_station_q: "是什么帮你走到这一站？", gv_letter_title: "旅程第 {n} 周", gv_letter_from_review: "上周你写下的下一步是：{next}", gv_letter_generic: "新的一周开始了。今天迈出一小步就够了。",
+    gv_eve_title: "今天怎么样?", gv_eve_btn: "写下今天怎么样", gv_eve_good: "很顺利", gv_eve_ok: "还可以", gv_eve_hard: "有点难", gv_eve_note_label: "备注——怎么样?", gv_eve_help_label: "什么可能有帮助?", gv_eve_help_ph: "例如:坐在桌边,不看手机", gv_eve_days: "之前的日子", gv_eve_pick: "选一下今天怎么样,或写点什么", gv_eve_saved: "已保存",
     gv_strength_label: "习惯强度", gv_heat_label: "12 周",
     gv_did_today_done: "✓ 今天已完成",
     gv_did_today_btn: "✓ 今天做了",
@@ -3500,6 +3502,7 @@ translations.zh = {
     goal_share_heading: "我达成了一个目标！",
     share_footer_sent_from: "发自 NOT10.ai",
     faq_a_goal_days_challenge: "在「我的目标」中点击 ＋（或现成的示例「🔥 8天」），选择「📆 天数挑战」，输入天数，并添加每天要做的事（例如「步行30分钟」「按我的菜单吃饭」）。每天在挑战小路的下方勾选当天的任务 – 全部勾选后这一天就算完成，小路前进一块石头，🔥 连续记录随之增长（没有每日任务时，只有一个「✓ 今天做到了」按钮）。任务旁边的 🔁 按钮会把它添加到「我的日常」中你选择的时间：在那里打勾，目标里也会同步打勾，反之亦然。普通目标的里程碑也可以用同样的方式添加到「我的日常」。",
+    faq_q_goal_evening: "可以在目标里记录每天过得怎么样吗?", faq_a_goal_evening: "可以——在像“慢慢吃,用心吃”这样的目标里(目标库中 体重与饮食 → 好好吃饭)。每天晚上目标会问“今天怎么样?”:点“很顺利”“还可以”或“有点难”,想写的话加个备注,以及“什么可能有帮助?”——自由书写。“很顺利”和“还可以”也会把这一天计入目标。晚上在“我的一天”里目标任务旁会出现 🌙,在目标里能看到之前每一天以及写下的内容。",
     faq_q_goal_days_challenge: "如何设定像「8天步行和健康饮食」这样的挑战，并把它连接到「我的日常」？",
     vision_routine_added_toast: "已添加到我的日常 ✓",
     vision_routine_add_btn: "添加到日常",
@@ -4298,4 +4301,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '615';

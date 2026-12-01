@@ -2290,6 +2290,7 @@ translations.ko = {
     glib_tpl_cook_home_s1: "일주일 식단 짜기",
     glib_tpl_cook_home_s2: "일주일에 3번 집에서 요리",
     glib_tpl_cook_home_s3: "좋아하는 집밥 레시피 10가지 🎉",
+    glib_tpl_mindful_eating: "천천히 음미하며 먹기", glib_tpl_mindful_eating_t1: "천천히 음미하며 먹기, 편안한 곳에서 – 스트레스받는 곳이 아니라",
     glib_tpl_cut_expense: "고정 지출 하나 줄이기",
     glib_tpl_cut_expense_daily: "고정 지출 하나 점검하기",
     glib_tpl_cut_expense_s1: "구독과 고정 지출 모두 적기",
@@ -2581,6 +2582,7 @@ translations.ko = {
     gv_week_label: "최근 7일",
     gv_friend_btn: "응원 친구", gv_friend_on: "친구와 공유 중", gv_friend_text: "\"{goal}\"을(를) 향해 가고 있어요. 여기서 내 진행 상황을 볼 수 있어요:", gv_friend_again: "링크 다시 보내기", gv_friend_stop: "공유 그만하기", gv_friend_stopped: "공유를 멈췄어요 – 링크가 더 이상 작동하지 않아요", gv_friend_update: "친구에게 알리기", gv_friend_update_text: "\"{goal}\"에서 정거장을 지났어요: {station} ✓", gshare_on_way: "목표를 향해", gshare_reached_eyebrow: "이룬 목표", gshare_reached: "목표 달성! 🏆", gshare_since: "{date}부터 진행 중", gshare_stations: "정거장", gshare_made_with: "NOT10.ai로 만들었어요", gshare_missing: "이 링크는 더 이상 유효하지 않아요", faq_q_goal_friend: "응원 친구와 목표를 어떻게 공유하나요?", faq_a_goal_friend: "내 목표에서 길 아래의 '👥 응원 친구'를 누르세요. 보기 전용 링크(계정 필요 없음)가 만들어지고, 이 목표만 – 정거장, 최근 7일, 최근 12주 – 보여줘요. 다른 정보는 보이지 않아요. WhatsApp 등으로 보내면 돼요. 정거장을 마치면 한 번 눌러 친구에게 소식을 보낼 수 있고, '공유 그만하기'를 누르면 링크가 바로 꺼져요.",
     gv_review_btn: "1분 주간 돌아보기", gv_review_past: "돌아보기", gv_review_q1: "뭐가 도움이 됐나요?", gv_review_q2: "뭐가 힘들었나요?", gv_review_q3: "다음 한 걸음은?", gv_review_saved: "저장했어요", gv_station_q: "이 정거장까지 오는 데 뭐가 도움이 됐나요?", gv_letter_title: "여정 {n}주차", gv_letter_from_review: "지난주에 다음 한 걸음을 이렇게 적었어요: {next}", gv_letter_generic: "새로운 한 주가 시작됐어요. 오늘은 작은 한 걸음이면 충분해요.",
+    gv_eve_title: "오늘은 어땠나요?", gv_eve_btn: "어땠는지 쓰기", gv_eve_good: "잘됐어요", gv_eve_ok: "괜찮았어요", gv_eve_hard: "어려웠어요", gv_eve_note_label: "메모 – 어땠나요?", gv_eve_help_label: "무엇이 도움이 될까요?", gv_eve_help_ph: "예: 식탁에 앉기, 휴대폰 없이", gv_eve_days: "지난 날들", gv_eve_pick: "어땠는지 고르거나 무언가 쓰세요", gv_eve_saved: "저장했어요",
     gv_strength_label: "습관의 힘", gv_heat_label: "12주",
     gv_did_today_done: "✓ 오늘 완료",
     gv_did_today_btn: "✓ 오늘 했어요",
@@ -3500,6 +3502,7 @@ translations.ko = {
     goal_share_heading: "목표를 달성했어요!",
     share_footer_sent_from: "NOT10.ai에서 보냄",
     faq_a_goal_days_challenge: "'내 목표'에서 ＋(또는 미리 준비된 예시 '🔥 8일간')를 누르고, '📆 매일 챌린지'를 선택한 뒤 며칠인지 입력하고 매일 할 일을 추가하세요(예: '30분 걷기', '내 식단대로 먹기'). 매일 챌린지의 길 아래에서 그날의 할 일을 체크하세요 – 모두 체크하면 그날이 인정되고, 길이 돌 하나만큼 나아가며 🔥 연속 기록이 늘어납니다(매일 할 일이 없으면 '✓ 오늘 해냈어요' 버튼 하나만 있습니다). 할 일 옆의 🔁 버튼을 누르면 원하는 시간에 '내 루틴'에 추가됩니다: 그곳에서 체크하면 목표에서도 체크되고, 반대도 마찬가지입니다. 일반 목표의 단계도 같은 방법으로 '내 루틴'에 추가할 수 있습니다.",
+    faq_q_goal_evening: "목표에 매일 어땠는지 적을 수 있나요?", faq_a_goal_evening: "네 – “천천히 음미하며 먹기” 같은 목표에서요(목표 라이브러리의 체중과 식단 → 잘 먹기). 매일 저녁 목표가 “오늘은 어땠나요?”라고 물어요. 잘됐어요, 괜찮았어요, 어려웠어요 중 하나를 누르고, 원하면 메모와 “무엇이 도움이 될까요?”를 자유롭게 쓰세요. 잘됐어요와 괜찮았어요는 그날을 목표에도 반영해요. 저녁에는 ‘나의 하루’에서 목표 할 일 옆에 🌙가 보이고, 목표 안에서는 쓴 내용과 함께 지난 날들을 모두 볼 수 있어요.",
     faq_q_goal_days_challenge: "'8일간 걷기와 건강한 식사' 같은 챌린지는 어떻게 만들고 내 루틴과 연결하나요?",
     vision_routine_added_toast: "내 루틴에 추가됨 ✓",
     vision_routine_add_btn: "루틴에 추가",
@@ -4298,4 +4301,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '615';

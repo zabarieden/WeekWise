@@ -13185,6 +13185,34 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .water-inv-arrow { position: absolute; top: 100%; left: var(--arrow-x, 50%); width: 16px; height: 16px; margin-top: -8px; background: var(--bg-sheet); border-right: 1.5px solid #38bdf8; border-bottom: 1.5px solid #38bdf8; transform: rotate(45deg); }
 .water-inv.is-below .water-inv-arrow { top: auto; bottom: 100%; margin: 0 0 -8px; transform: rotate(225deg); }
 .myday-water-tile.water-inv-ring, .myday-water-add.water-inv-ring { animation: waterInvRing 1.6s ease-in-out infinite; }
+/* 🌙 ערב לכל יום ביעד (buildGoalEveningCard / openGoalEveSheet ב-app.js) */
+.gv-eve { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--accent-purple) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); }
+.gv-eve-head { font-weight: 800; font-size: .95rem; }
+.gv-eve-btn { align-self: flex-start; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); color: var(--text-primary); font: inherit; font-weight: 800; cursor: pointer; }
+.gv-eve-today { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .88rem; line-height: 1.45; overflow-wrap: anywhere; }
+.gv-eve-today .gv-eve-edit { margin-inline-start: auto; border: none; background: none; cursor: pointer; font-size: .95rem; padding: 2px 4px; }
+.gv-eve-mood { padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; background: color-mix(in srgb, var(--text-primary) 8%, transparent); white-space: nowrap; }
+.gv-eve-mood.is-good { background: color-mix(in srgb, var(--accent-purple) 22%, transparent); }
+.gv-eve-note { flex-basis: 100%; }
+.gv-eve-help { flex-basis: 100%; color: var(--text-secondary); }
+.gv-eve-help b { color: var(--text-primary); font-weight: 800; }
+.gv-eve-date { font-size: .74rem; font-weight: 800; color: var(--text-secondary); }
+.gv-eve-past summary { cursor: pointer; font-size: .85rem; font-weight: 800; color: var(--text-secondary); }
+.gv-eve-past ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gv-eve-past li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); font-size: .85rem; line-height: 1.45; overflow-wrap: anywhere; }
+.gv-eve-ov { position: absolute; inset: 0; z-index: 4300; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .5); }
+.gv-eve-sheet { width: 100%; max-width: 520px; max-height: 88%; overflow-y: auto; box-sizing: border-box; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; background: var(--bg-sheet); color: var(--text-primary); display: flex; flex-direction: column; gap: 12px; }
+.gv-eve-sheet h3 { margin: 0; text-align: center; }
+.gv-eve-goal { margin: -6px 0 0; text-align: center; font-size: .85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.gv-eve-moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.gv-eve-mood-btn { min-width: 0; padding: 10px 6px; border-radius: 14px; border: 1px solid var(--border-color, rgba(255, 255, 255, .15)); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .88rem; font-weight: 800; line-height: 1.25; cursor: pointer; overflow-wrap: anywhere; }
+.gv-eve-mood-btn.active { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 22%, transparent); box-shadow: 0 0 0 1.5px var(--accent-purple); }
+.gv-eve-sheet label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 700; }
+.gv-eve-sheet textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-color, rgba(255, 255, 255, .15)); background: var(--bg-row); color: var(--text-primary); font: inherit; font-weight: 400; resize: vertical; }
+.gv-eve-actions { display: flex; gap: 8px; }
+.gv-eve-actions .btn-primary { flex: 1; }
+.today-goal-task-eve { flex-shrink: 0; width: 28px; height: 28px; display: inline-grid; place-items: center; padding: 0; margin-inline-start: 2px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); background: color-mix(in srgb, var(--accent-purple) 12%, transparent); font-size: .85rem; line-height: 1; cursor: pointer; }
+.today-goal-task-eve.is-done { background: color-mix(in srgb, var(--accent-purple) 30%, transparent); }
 /* 🔗 חלון אימון: הבלוק בשגרה (wkBlockRowHtml) - מופיע כשהאימון בשגרה */
 .wk-block-row { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .wk-block-row.hidden { display: none; }

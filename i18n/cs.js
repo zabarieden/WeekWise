@@ -2294,6 +2294,7 @@ translations.cs = {
     glib_tpl_cook_home_s1: "Naplánovat jídla na jeden týden",
     glib_tpl_cook_home_s2: "Vařit doma 3krát týdně",
     glib_tpl_cook_home_s3: "10 oblíbených domácích receptů 🎉",
+    glib_tpl_mindful_eating: "Jíst pomalu a s pozorností", glib_tpl_mindful_eating_t1: "Jíst pomalu a s pozorností, na příjemném místě – ne na stresujícím",
     glib_tpl_cut_expense: "Snížit jeden pravidelný výdaj",
     glib_tpl_cut_expense_daily: "Zkontrolovat jednu pravidelnou platbu",
     glib_tpl_cut_expense_s1: "Sepsat všechna předplatná a pravidelné platby",
@@ -2585,6 +2586,7 @@ translations.cs = {
     gv_week_label: "Posledních 7 dní",
     gv_friend_btn: "Přítel pro podporu", gv_friend_on: "Sdíleno s přítelem", gv_friend_text: "Jsem na cestě k „{goal}“. Můj postup se dá sledovat tady:", gv_friend_again: "Poslat odkaz znovu", gv_friend_stop: "Přestat sdílet", gv_friend_stopped: "Sdílení zastaveno – odkaz už nefunguje", gv_friend_update: "Dát vědět příteli", gv_friend_update_text: "Další etapa v „{goal}“ za mnou: {station} ✓", gshare_on_way: "Na cestě k cíli", gshare_reached_eyebrow: "Splněný cíl", gshare_reached: "Cíl splněn! 🏆", gshare_since: "Na cestě od {date}", gshare_stations: "Etapy", gshare_made_with: "Vytvořeno v NOT10.ai", gshare_missing: "Tento odkaz už není aktivní", faq_q_goal_friend: "Jak sdílet cíl s přítelem pro podporu?", faq_a_goal_friend: "V Mých Cílech pod cestou klepněte na „👥 Přítel pro podporu“. Vytvoří se odkaz jen pro zobrazení (bez účtu), který ukazuje pouze tento cíl: etapy, posledních 7 dní a posledních 12 týdnů – nic dalšího o vás. Pošlete ho přes WhatsApp nebo jakkoli. Po dokončení etapy můžete příteli jedním klepnutím poslat zprávu a „Přestat sdílet“ odkaz okamžitě vypne.",
     gv_review_btn: "Týdenní ohlédnutí za 1 minutu", gv_review_past: "Ohlédnutí", gv_review_q1: "Co fungovalo?", gv_review_q2: "Co bylo těžké?", gv_review_q3: "Jaký je další krok?", gv_review_saved: "Uloženo", gv_station_q: "Co vám pomohlo zvládnout tuto etapu?", gv_letter_title: "Týden {n} cesty", gv_letter_from_review: "Minulý týden byl jako další krok zapsán: {next}", gv_letter_generic: "Nový týden na cestě. Jeden malý krok dnes stačí.",
+    gv_eve_title: "Jaký byl dnešek?", gv_eve_btn: "Napsat, jak to šlo", gv_eve_good: "Šlo to dobře", gv_eve_ok: "Bylo to v pohodě", gv_eve_hard: "Bylo to těžké", gv_eve_note_label: "Poznámka – jaké to bylo?", gv_eve_help_label: "Co by mohlo pomoct?", gv_eve_help_ph: "Například: sednout si ke stolu, bez telefonu", gv_eve_days: "Předchozí dny", gv_eve_pick: "Vyber, jak to šlo, nebo něco napiš", gv_eve_saved: "Uloženo",
     gv_strength_label: "Síla návyku", gv_heat_label: "12 týdnů",
     gv_did_today_done: "✓ Dnes odškrtnuto",
     gv_did_today_btn: "✓ Dnes hotovo",
@@ -3504,6 +3506,7 @@ translations.cs = {
     goal_share_heading: "Cíl splněn!",
     share_footer_sent_from: "Odesláno z NOT10.ai",
     faq_a_goal_days_challenge: "V sekci Moje Cíle klepněte na ＋ (nebo na hotový příklad „🔥 8 dní“), zvolte „📆 Denní výzva“, zadejte počet dní a přidejte, co budete dělat každý den (např. „30minutová procházka“, „Jíst podle svého menu“). Každý den odškrtněte úkoly daného dne pod cestou výzvy – když jsou odškrtnuté všechny, den se započítá, cesta se posune o jeden kámen a vaše série 🔥 roste (bez denních úkolů je tu jediné tlačítko „✓ Dnes se povedlo“). Tlačítko 🔁 vedle úkolu ho přidá do Mé Rutiny na hodinu, kterou si zvolíte: odškrtnutí tam ho odškrtne i v cíli a naopak. Etapy běžného cíle lze do Mé Rutiny přidat stejným způsobem.",
+    faq_q_goal_evening: "Můžu u cíle zapisovat, jak šel každý den?", faq_a_goal_evening: "Ano – u cílů jako „Jíst pomalu a s pozorností“ (v knihovně cílů v části Hmotnost a výživa → Dobře jíst). Každý večer se cíl zeptá „Jaký byl dnešek?“: klepni na Šlo to dobře, Bylo to v pohodě nebo Bylo to těžké, přidej poznámku, pokud chceš, a „Co by mohlo pomoct?“ – volný text. Šlo to dobře a Bylo to v pohodě započítají den i do cíle. Večer se u úkolu cíle v sekci „Můj Den“ objeví 🌙 a v cíli samotném vidíš všechny předchozí dny s tím, co bylo zapsáno.",
     faq_q_goal_days_challenge: "Jak nastavit výzvu typu „8 dní chůze a zdravého stravování“ a propojit ji s Mou Rutinou?",
     vision_routine_added_toast: "Přidáno do Mé Rutiny ✓",
     vision_routine_add_btn: "Přidat do rutiny",
@@ -4304,4 +4307,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '615';

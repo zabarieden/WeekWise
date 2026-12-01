@@ -2290,6 +2290,7 @@ translations.id = {
     glib_tpl_cook_home_s1: "Merencanakan menu satu minggu",
     glib_tpl_cook_home_s2: "Masak di rumah 3 kali seminggu",
     glib_tpl_cook_home_s3: "10 resep rumahan favorit 🎉",
+    glib_tpl_mindful_eating: "Makan pelan dan penuh perhatian", glib_tpl_mindful_eating_t1: "Makan pelan dan penuh perhatian, di tempat yang nyaman – bukan yang bikin stres",
     glib_tpl_cut_expense: "Memangkas satu pengeluaran tetap",
     glib_tpl_cut_expense_daily: "Mengecek satu pembayaran tetap",
     glib_tpl_cut_expense_s1: "Mencatat semua langganan dan pembayaran tetap",
@@ -2581,6 +2582,7 @@ translations.id = {
     gv_week_label: "7 hari terakhir",
     gv_friend_btn: "Teman pendukung", gv_friend_on: "Dibagikan dengan teman", gv_friend_text: "Aku sedang menuju “{goal}”. Kemajuanku bisa dilihat di sini:", gv_friend_again: "Kirim tautan lagi", gv_friend_stop: "Berhenti berbagi", gv_friend_stopped: "Berbagi dihentikan – tautan tidak berfungsi lagi", gv_friend_update: "Kabari temanku", gv_friend_update_text: "Aku melewati satu tonggak di “{goal}”: {station} ✓", gshare_on_way: "Menuju sebuah target", gshare_reached_eyebrow: "Target tercapai", gshare_reached: "Target tercapai! 🏆", gshare_since: "Dalam perjalanan sejak {date}", gshare_stations: "Tonggak", gshare_made_with: "Dibuat dengan NOT10.ai", gshare_missing: "Tautan ini sudah tidak aktif", faq_q_goal_friend: "Bagaimana membagikan target dengan teman pendukung?", faq_a_goal_friend: "Di Target Saya, di bawah jalan, ketuk “👥 Teman pendukung”. Terbuat tautan khusus lihat (tanpa akun) yang hanya menampilkan target ini: tonggaknya, 7 hari terakhir, dan 12 minggu terakhir – tidak ada hal lain tentang Anda. Kirim lewat WhatsApp atau cara apa pun. Saat menyelesaikan tonggak, Anda bisa mengabari teman dengan sekali ketuk, dan “Berhenti berbagi” langsung menonaktifkan tautan.",
     gv_review_btn: "Ulasan mingguan 1 menit", gv_review_past: "Ulasan", gv_review_q1: "Apa yang berhasil?", gv_review_q2: "Apa yang sulit?", gv_review_q3: "Apa langkah berikutnya?", gv_review_saved: "Tersimpan", gv_station_q: "Apa yang membantu Anda mencapai tonggak ini?", gv_letter_title: "Minggu ke-{n} perjalanan", gv_letter_from_review: "Minggu lalu Anda menulis bahwa langkah berikutnya adalah: {next}", gv_letter_generic: "Minggu baru dalam perjalanan. Satu langkah kecil hari ini sudah cukup.",
+    gv_eve_title: "Bagaimana hari ini?", gv_eve_btn: "Tulis bagaimana hari ini", gv_eve_good: "Berjalan baik", gv_eve_ok: "Lumayan", gv_eve_hard: "Sulit", gv_eve_note_label: "Catatan – bagaimana rasanya?", gv_eve_help_label: "Apa yang bisa membantu?", gv_eve_help_ph: "Misalnya: duduk di meja, tanpa ponsel", gv_eve_days: "Hari-hari sebelumnya", gv_eve_pick: "Pilih bagaimana hari ini atau tulis sesuatu", gv_eve_saved: "Tersimpan",
     gv_strength_label: "Kekuatan kebiasaan", gv_heat_label: "12 minggu",
     gv_did_today_done: "✓ Selesai hari ini",
     gv_did_today_btn: "✓ Hari ini sudah",
@@ -3500,6 +3502,7 @@ translations.id = {
     goal_share_heading: "Saya berhasil mencapai target!",
     share_footer_sent_from: "Dikirim dari NOT10.ai",
     faq_a_goal_days_challenge: "Di Target Saya, ketuk ＋ (atau contoh siap pakai '🔥 8 hari'), pilih '📆 Tantangan harian', masukkan jumlah hari, lalu tambahkan apa yang Anda lakukan setiap hari (mis. 'Jalan kaki 30 menit', 'Makan sesuai menu saya'). Setiap hari, centang tugas hari itu di bawah jalan tantangan – saat semuanya tercentang, hari itu terhitung, jalan maju satu batu, dan rentetan 🔥 Anda bertambah (tanpa tugas harian, ada satu tombol '✓ Hari ini saya berhasil'). Tombol 🔁 di samping tugas menambahkannya ke Rutinitas Saya pada jam yang Anda pilih: mencentangnya di sana juga mencentangnya di target, dan sebaliknya. Tonggak dari target biasa juga bisa ditambahkan ke Rutinitas Saya dengan cara yang sama.",
+    faq_q_goal_evening: "Bisakah aku menulis bagaimana tiap hari berjalan untuk sebuah target?", faq_a_goal_evening: "Bisa – di target seperti “Makan pelan dan penuh perhatian” (di pustaka target, di bawah Berat badan & gizi → Makan dengan baik). Setiap malam target bertanya “Bagaimana hari ini?”: ketuk Berjalan baik, Lumayan, atau Sulit, tambahkan catatan jika mau, dan “Apa yang bisa membantu?” – teks bebas. Berjalan baik dan Lumayan juga menghitung hari itu di target. Malam hari muncul 🌙 di samping tugas target di Hariku, dan di dalam target terlihat semua hari sebelumnya beserta tulisanmu.",
     faq_q_goal_days_challenge: "Bagaimana cara membuat tantangan seperti '8 hari jalan kaki dan makan sehat' dan menghubungkannya ke Rutinitas Saya?",
     vision_routine_added_toast: "Ditambahkan ke Rutinitas Saya ✓",
     vision_routine_add_btn: "Tambahkan ke rutinitas",
@@ -4298,4 +4301,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '615';

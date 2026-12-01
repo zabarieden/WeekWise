@@ -2290,6 +2290,7 @@ translations.hu = {
     glib_tpl_cook_home_s1: "Egy hét étkezéseit megtervezni",
     glib_tpl_cook_home_s2: "Hetente 3-szor otthon főzni",
     glib_tpl_cook_home_s3: "10 kedvenc házi recept 🎉",
+    glib_tpl_mindful_eating: "Lassan és tudatosan enni", glib_tpl_mindful_eating_t1: "Lassan és tudatosan enni, kellemes helyen – nem stresszesben",
     glib_tpl_cut_expense: "Csökkenteni egy fix kiadást",
     glib_tpl_cut_expense_daily: "Átnézni egy fix fizetést",
     glib_tpl_cut_expense_s1: "Felírni minden előfizetést és fix fizetést",
@@ -2581,6 +2582,7 @@ translations.hu = {
     gv_week_label: "Az utolsó 7 nap",
     gv_friend_btn: "Támogató barát", gv_friend_on: "Megosztva egy baráttal", gv_friend_text: "Úton vagyok a(z) „{goal}” felé. Itt követheted, hogy haladok:", gv_friend_again: "Link újraküldése", gv_friend_stop: "Megosztás leállítása", gv_friend_stopped: "A megosztás leállt – a link már nem működik", gv_friend_update: "Szólok a barátomnak", gv_friend_update_text: "Teljesítettem egy mérföldkövet ebben a célban: „{goal}” – {station} ✓", gshare_on_way: "Úton egy cél felé", gshare_reached_eyebrow: "Elért cél", gshare_reached: "Cél elérve! 🏆", gshare_since: "Úton {date} óta", gshare_stations: "Mérföldkövek", gshare_made_with: "Készült a NOT10.ai-jal", gshare_missing: "Ez a link már nem aktív", faq_q_goal_friend: "Hogyan osztok meg egy célt egy támogató baráttal?", faq_a_goal_friend: "A Céljaimban, az ösvény alatt koppints a „👥 Támogató barát” gombra. Egy csak megtekintésre szolgáló link készül (fiók nélkül), amely csak ezt a célt mutatja: a mérföldköveit, az utolsó 7 napot és az utolsó 12 hetet – semmi mást rólad. Küldd el WhatsAppon vagy bárhogy. Ha teljesítesz egy mérföldkövet, egy koppintással küldhetsz hírt a barátodnak, a „Megosztás leállítása” pedig azonnal kikapcsolja a linket.",
     gv_review_btn: "Egyperces heti visszatekintés", gv_review_past: "Visszatekintések", gv_review_q1: "Mi működött?", gv_review_q2: "Mi volt nehéz?", gv_review_q3: "Mi a következő lépés?", gv_review_saved: "Mentve", gv_station_q: "Mi segített eljutni ehhez a mérföldkőhöz?", gv_letter_title: "Az út {n}. hete", gv_letter_from_review: "Múlt héten azt írtad, hogy a következő lépés: {next}", gv_letter_generic: "Új hét az úton. Ma egy kis lépés is elég.",
+    gv_eve_title: "Milyen volt a mai nap?", gv_eve_btn: "Leírni, hogy ment", gv_eve_good: "Jól ment", gv_eve_ok: "Rendben volt", gv_eve_hard: "Nehéz volt", gv_eve_note_label: "Jegyzet – milyen volt?", gv_eve_help_label: "Mi segíthetne?", gv_eve_help_ph: "Például: asztalhoz ülni, telefon nélkül", gv_eve_days: "Korábbi napok", gv_eve_pick: "Válaszd ki, hogy ment, vagy írj valamit", gv_eve_saved: "Mentve",
     gv_strength_label: "A szokás ereje", gv_heat_label: "12 hét",
     gv_did_today_done: "✓ Mára kész",
     gv_did_today_btn: "✓ Ma megcsináltam",
@@ -3500,6 +3502,7 @@ translations.hu = {
     goal_share_heading: "Elértem egy célomat!",
     share_footer_sent_from: "Küldve a NOT10.ai alkalmazásból",
     faq_a_goal_days_challenge: "A Céljaim oldalon koppints a ＋ gombra (vagy a kész „🔥 8 nap” példára), válaszd a „📆 Napi kihívás” lehetőséget, add meg a napok számát, és add hozzá, mit csinálsz minden nap (pl. „30 perc séta”, „A menüm szerint enni”). Minden nap pipáld ki az adott nap feladatait a kihívás ösvénye alatt – ha mind ki van pipálva, a nap beszámít, az ösvény egy kővel előrébb lép, és nő a 🔥 sorozatod (napi feladatok nélkül egyetlen „✓ Ma megcsináltam” gomb van). A feladat melletti 🔁 gomb hozzáadja a Rutinomhoz egy általad választott órában: ha ott kipipálod, a célban is kipipálódik, és fordítva. Egy sima cél mérföldkövei ugyanígy hozzáadhatók a Rutinomhoz.",
+    faq_q_goal_evening: "Leírhatom egy célnál, hogy ment az egyes napok?", faq_a_goal_evening: "Igen – olyan céloknál, mint a „Lassan és tudatosan enni” (a célkönyvtárban, a Testsúly és táplálkozás → Jó étkezés résznél). A cél minden este megkérdezi: „Milyen volt a mai nap?”: koppints a Jól ment, a Rendben volt vagy a Nehéz volt gombra, adj hozzá jegyzetet, ha szeretnél, és „Mi segíthetne?” – szabad szöveg. A Jól ment és a Rendben volt a napot is beszámítja a célba. Este az „A Napom” nézetben a cél feladata mellett megjelenik egy 🌙, magában a célban pedig látod az összes korábbi napot azzal, amit írtál.",
     faq_q_goal_days_challenge: "Hogyan állítsak be egy olyan kihívást, mint a „8 nap séta és egészséges étkezés”, és hogyan kapcsoljam a Rutinomhoz?",
     vision_routine_added_toast: "Hozzáadva a Rutinomhoz ✓",
     vision_routine_add_btn: "Hozzáadás a rutinhoz",
@@ -4300,4 +4303,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '615';

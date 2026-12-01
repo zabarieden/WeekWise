@@ -2290,6 +2290,7 @@ translations.pt = {
     glib_tpl_cook_home_s1: "Planejar as refeições de uma semana",
     glib_tpl_cook_home_s2: "Cozinhar em casa 3 vezes por semana",
     glib_tpl_cook_home_s3: "10 receitas caseiras favoritas 🎉",
+    glib_tpl_mindful_eating: "Comer devagar e com atenção", glib_tpl_mindful_eating_t1: "Comer devagar e com atenção, num lugar agradável – não num que estresse",
     glib_tpl_cut_expense: "Cortar um gasto fixo",
     glib_tpl_cut_expense_daily: "Revisar um pagamento fixo",
     glib_tpl_cut_expense_s1: "Listar todas as assinaturas e pagamentos fixos",
@@ -2581,6 +2582,7 @@ translations.pt = {
     gv_week_label: "Últimos 7 dias",
     gv_friend_btn: "Amigo de apoio", gv_friend_on: "Compartilhada com um amigo", gv_friend_text: "Estou a caminho de “{goal}”. Você pode acompanhar meu progresso aqui:", gv_friend_again: "Enviar o link de novo", gv_friend_stop: "Parar de compartilhar", gv_friend_stopped: "Compartilhamento encerrado – o link não funciona mais", gv_friend_update: "Atualizar meu amigo", gv_friend_update_text: "Passei por um marco em “{goal}”: {station} ✓", gshare_on_way: "A caminho de uma meta", gshare_reached_eyebrow: "Meta alcançada", gshare_reached: "Meta alcançada! 🏆", gshare_since: "A caminho desde {date}", gshare_stations: "Marcos", gshare_made_with: "Feito com NOT10.ai", gshare_missing: "Este link não está mais ativo", faq_q_goal_friend: "Como compartilho uma meta com um amigo de apoio?", faq_a_goal_friend: "Em Minhas Metas, abaixo do caminho, toque em “👥 Amigo de apoio”. É criado um link só de visualização (sem conta) que mostra apenas esta meta: seus marcos, os últimos 7 dias e as últimas 12 semanas – nada mais sobre você. Envie pelo WhatsApp ou como preferir. Ao concluir um marco, dá para mandar uma atualização ao amigo com um toque, e “Parar de compartilhar” desativa o link na hora.",
     gv_review_btn: "Revisão semanal de 1 minuto", gv_review_past: "Revisões", gv_review_q1: "O que funcionou?", gv_review_q2: "O que foi difícil?", gv_review_q3: "Qual é o próximo passo?", gv_review_saved: "Salvo", gv_station_q: "O que ajudou você a chegar a este marco?", gv_letter_title: "Semana {n} da jornada", gv_letter_from_review: "Na semana passada você escreveu que o próximo passo é: {next}", gv_letter_generic: "Uma semana nova pela frente. Um pequeno passo hoje basta.",
+    gv_eve_title: "Como foi hoje?", gv_eve_btn: "Escrever como foi", gv_eve_good: "Foi bem", gv_eve_ok: "Foi ok", gv_eve_hard: "Foi difícil", gv_eve_note_label: "Uma nota – como foi?", gv_eve_help_label: "O que poderia ajudar?", gv_eve_help_ph: "Por exemplo: sentar à mesa, sem celular", gv_eve_days: "Dias anteriores", gv_eve_pick: "Escolha como foi ou escreva algo", gv_eve_saved: "Salvo",
     gv_strength_label: "Força do hábito", gv_heat_label: "12 semanas",
     gv_did_today_done: "✓ Feito hoje",
     gv_did_today_btn: "✓ Fiz hoje",
@@ -3500,6 +3502,7 @@ translations.pt = {
     goal_share_heading: "Alcancei uma meta!",
     share_footer_sent_from: "Enviado pelo NOT10.ai",
     faq_a_goal_days_challenge: "Em Minhas Metas, toque em ＋ (ou no exemplo pronto '🔥 8 dias'), escolha '📆 Desafio de dias', informe quantos dias e adicione o que você faz todo dia (ex.: 'Uma caminhada de 30 minutos', 'Comer conforme meu cardápio'). Todo dia, marque as tarefas daquele dia abaixo do caminho do desafio – quando todas estiverem marcadas, o dia conta, o caminho avança uma pedra e sua sequência 🔥 cresce (sem tarefas diárias, há um único botão '✓ Cumpri hoje'). O botão 🔁 ao lado de uma tarefa a adiciona à Minha Rotina no horário que você escolher: marcar lá também marca na meta, e vice-versa. Os marcos de uma meta comum podem ser adicionados à Minha Rotina do mesmo jeito.",
+    faq_q_goal_evening: "Posso escrever como foi cada dia de uma meta?", faq_a_goal_evening: "Sim – em metas como “Comer devagar e com atenção” (na biblioteca de metas, em Peso e nutrição → Comer bem). Toda noite a meta pergunta “Como foi hoje?”: toque em Foi bem, Foi ok ou Foi difícil, adicione uma nota se quiser e “O que poderia ajudar?” – texto livre. Foi bem e Foi ok também contam o dia na meta. À noite aparece uma 🌙 ao lado da tarefa da meta em Meu Dia, e dentro da meta você vê todos os dias anteriores com o que escreveu.",
     faq_q_goal_days_challenge: "Como crio um desafio como '8 dias de caminhada e alimentação saudável' e o conecto à Minha Rotina?",
     vision_routine_added_toast: "Adicionado à Minha Rotina ✓",
     vision_routine_add_btn: "Adicionar à rotina",
@@ -4298,4 +4301,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '615';

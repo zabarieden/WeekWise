@@ -2290,6 +2290,7 @@ translations.nl = {
     glib_tpl_cook_home_s1: "De maaltijden voor één week plannen",
     glib_tpl_cook_home_s2: "3 keer per week thuis koken",
     glib_tpl_cook_home_s3: "10 favoriete recepten van thuis 🎉",
+    glib_tpl_mindful_eating: "Langzaam en bewust eten", glib_tpl_mindful_eating_t1: "Langzaam en bewust eten, op een fijne plek – niet op een stressvolle",
     glib_tpl_cut_expense: "Eén vaste uitgave verlagen",
     glib_tpl_cut_expense_daily: "Eén vaste betaling nakijken",
     glib_tpl_cut_expense_s1: "Alle abonnementen en vaste betalingen opschrijven",
@@ -2581,6 +2582,7 @@ translations.nl = {
     gv_week_label: "Laatste 7 dagen",
     gv_friend_btn: "Steunvriend", gv_friend_on: "Gedeeld met een vriend", gv_friend_text: "Ik ben op weg naar ‘{goal}’. Hier kun je mijn voortgang volgen:", gv_friend_again: "Link opnieuw sturen", gv_friend_stop: "Stoppen met delen", gv_friend_stopped: "Delen gestopt – de link werkt niet meer", gv_friend_update: "Mijn vriend een update sturen", gv_friend_update_text: "Ik heb een mijlpaal bereikt in ‘{goal}’: {station} ✓", gshare_on_way: "Op weg naar een doel", gshare_reached_eyebrow: "Een doel bereikt", gshare_reached: "Doel bereikt! 🏆", gshare_since: "Onderweg sinds {date}", gshare_stations: "Mijlpalen", gshare_made_with: "Gemaakt met NOT10.ai", gshare_missing: "Deze link is niet meer actief", faq_q_goal_friend: "Hoe deel ik een doel met een steunvriend?", faq_a_goal_friend: "Tik in Mijn Doelen onder het pad op ‘👥 Steunvriend’. Er komt een alleen-lezen link (geen account nodig) die alleen dit doel laat zien: de mijlpalen, de laatste 7 dagen en de laatste 12 weken – verder niets over jou. Stuur hem via WhatsApp of hoe je wilt. Als je een mijlpaal bereikt, kun je je vriend met één tik een update sturen, en ‘Stoppen met delen’ zet de link meteen uit.",
     gv_review_btn: "Weekoverzicht in 1 minuut", gv_review_past: "Overzichten", gv_review_q1: "Wat werkte?", gv_review_q2: "Wat was moeilijk?", gv_review_q3: "Wat is de volgende stap?", gv_review_saved: "Opgeslagen", gv_station_q: "Wat hielp je om deze mijlpaal te bereiken?", gv_letter_title: "Week {n} van de reis", gv_letter_from_review: "Vorige week schreef je dat de volgende stap is: {next}", gv_letter_generic: "Een nieuwe week onderweg. Eén kleine stap vandaag is genoeg.",
+    gv_eve_title: "Hoe was vandaag?", gv_eve_btn: "Opschrijven hoe het ging", gv_eve_good: "Ging goed", gv_eve_ok: "Ging oké", gv_eve_hard: "Was lastig", gv_eve_note_label: "Een notitie – hoe was het?", gv_eve_help_label: "Wat zou kunnen helpen?", gv_eve_help_ph: "Bijvoorbeeld: aan tafel zitten, zonder telefoon", gv_eve_days: "Eerdere dagen", gv_eve_pick: "Kies hoe het ging of schrijf iets", gv_eve_saved: "Opgeslagen",
     gv_strength_label: "Kracht van de gewoonte", gv_heat_label: "12 weken",
     gv_did_today_done: "✓ Gedaan vandaag",
     gv_did_today_btn: "✓ Vandaag gedaan",
@@ -3500,6 +3502,7 @@ translations.nl = {
     goal_share_heading: "Ik heb een doel bereikt!",
     share_footer_sent_from: "Verstuurd via NOT10.ai",
     faq_a_goal_days_challenge: "Tik in Mijn Doelen op ＋ (of op het kant-en-klare voorbeeld '🔥 8 dagen'), kies '📆 Dagenuitdaging', vul het aantal dagen in en voeg toe wat je elke dag doet (bijv. '30 minuten wandelen', 'Eten volgens mijn menu'). Vink elke dag de taken van die dag af onder het pad van de uitdaging – als ze allemaal zijn afgevinkt, telt de dag, schuift het pad één steen op en groeit je 🔥-reeks (zonder dagelijkse taken is er één knop: '✓ Vandaag gelukt'). De 🔁-knop naast een taak voegt die toe aan Mijn Routine op een uur dat je kiest: afvinken daar vinkt hem ook af in het doel, en andersom. Mijlpalen van een gewoon doel kun je op dezelfde manier aan Mijn Routine toevoegen.",
+    faq_q_goal_evening: "Kan ik bij een doel opschrijven hoe elke dag ging?", faq_a_goal_evening: "Ja – bij doelen zoals ‘Langzaam en bewust eten’ (in de doelenbibliotheek onder Gewicht & voeding → Goed eten). Elke avond vraagt het doel ‘Hoe was vandaag?’: tik op Ging goed, Ging oké of Was lastig, voeg eventueel een notitie toe en ‘Wat zou kunnen helpen?’ – vrije tekst. Ging goed en Ging oké tellen de dag ook mee in het doel. ’s Avonds verschijnt er een 🌙 naast de taak van het doel in Mijn Dag, en in het doel zie je alle eerdere dagen met wat je schreef.",
     faq_q_goal_days_challenge: "Hoe stel ik een uitdaging in zoals '8 dagen wandelen en gezond eten', en koppel ik die aan Mijn Routine?",
     vision_routine_added_toast: "Toegevoegd aan Mijn Routine ✓",
     vision_routine_add_btn: "Toevoegen aan routine",
@@ -4300,4 +4303,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '615';

@@ -10859,7 +10859,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_total', 'receipt_view', 'finance_monthly_balance'] },
-    { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'goal_small_steps', 'goal_friend', 'goal_library', 'glib_friends', 'monthly_goal_explain', 'vision_board_today', 'goal_days_challenge', 'goal_tasks_peek'] },
+    { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'goal_small_steps', 'goal_friend', 'goal_library', 'glib_friends', 'monthly_goal_explain', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_monthly_limits', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', 'food_not_fried_default'] },
@@ -23569,6 +23569,8 @@ function renderGoalPanel(goal) {
     panel.appendChild(buildGoalPath(goal, milestones, prog, { animate: visionAnimatePath }));
     visionAnimatePath = false;
     if (!goal.is_achieved) panel.appendChild(buildGoalActionCard(goal, milestones));
+    const eve = buildGoalEveningCard(goal);
+    if (eve) panel.appendChild(eve);
     const plan = buildGoalPlan(goal, milestones, prog);
     if (plan) panel.appendChild(plan);
     // 📝 סיכום שבועי של דקה (כמו סקירה שבועית ב-Notion, רעיון 16 שבחרה) + כל הסיכומים
@@ -23590,8 +23592,93 @@ async function saveVisionGoalNote(row) {
     visionNotesCache.unshift(data);
     return data;
 }
+// --- 🌙 ערב לכל יום (בקשה מפורשת 2026-12-01, היעד "לאכול לאט ובהתבוננות"): איך היה - ✓ היה טוב / בסדר / היה קשה,
+// הערה, ומה יכול לעזור מחר. שורה אחת ליעד וליום (vision_goal_notes kind 'day'). ✓ / בסדר מסמנים גם את היום ביעד ---
+const GOAL_EVE_MOODS = [['good', '✓'], ['ok', ''], ['hard', '']];
+function visionGoalReflects(goal) {
+    if (!goal || goal.is_achieved || !goal.template_key || typeof GLIB_TEMPLATES === 'undefined') return false;
+    const tpl = GLIB_TEMPLATES.find(x => x.id === goal.template_key);
+    return !!(tpl && tpl.reflect);
+}
+function visionDayNotes(goalId) { return visionGoalNotes(goalId).filter(n => n.kind === 'day' && n.note_date).sort((a, b) => String(b.note_date).localeCompare(String(a.note_date))); }
+function visionDayNote(goalId, date) { return visionDayNotes(goalId).find(n => String(n.note_date).slice(0, 10) === date) || null; }
+function goalEveMoodLabel(mood) { return t(mood === 'good' ? 'gv_eve_good' : mood === 'ok' ? 'gv_eve_ok' : 'gv_eve_hard'); }
+function goalEveLineHtml(n, withDate) {
+    const icon = (GOAL_EVE_MOODS.find(([m]) => m === n.mood) || [])[1] || '';
+    const date = withDate ? `<span class="gv-eve-date">${visionEsc(new Date(String(n.note_date).slice(0, 10) + 'T12:00:00').toLocaleDateString(currentLang, { weekday: 'short', day: 'numeric', month: 'numeric' }))}</span>` : '';
+    return `${date}${n.mood ? `<span class="gv-eve-mood is-${visionEsc(n.mood)}">${icon ? visionEsc(icon) + ' ' : ''}${visionEsc(goalEveMoodLabel(n.mood))}</span>` : ''}${n.worked ? `<span class="gv-eve-note">${visionEsc(n.worked)}</span>` : ''}${n.next_step ? `<span class="gv-eve-help"><b>${visionEsc(t('gv_eve_help_label'))}</b> ${visionEsc(n.next_step)}</span>` : ''}`;
+}
+function buildGoalEveningCard(goal) {
+    if (!visionGoalReflects(goal)) return null;
+    const today = getLocalDateString();
+    const mine = visionDayNote(goal.id, today);
+    const past = visionDayNotes(goal.id).filter(n => String(n.note_date).slice(0, 10) !== today);
+    const card = document.createElement('div');
+    card.className = 'gv-eve';
+    card.innerHTML = `<div class="gv-eve-head">🌙 ${visionEsc(t('gv_eve_title'))}</div>
+        ${mine ? `<div class="gv-eve-today">${goalEveLineHtml(mine, false)}<button type="button" class="gv-eve-edit" aria-label="${visionEsc(t('edit_btn'))}">✏️</button></div>` : `<button type="button" class="gv-eve-btn">${visionEsc(t('gv_eve_btn'))}</button>`}
+        ${past.length ? `<details class="gv-eve-past"><summary>${visionEsc(t('gv_eve_days'))} · ${past.length}</summary><ul>${past.map(n => `<li>${goalEveLineHtml(n, true)}</li>`).join('')}</ul></details>` : ''}`;
+    card.querySelectorAll('.gv-eve-btn, .gv-eve-edit').forEach(b => b.onclick = () => openGoalEveSheet(goal.id));
+    return card;
+}
+function openGoalEveSheet(goalId) {
+    const goal = visionGoalsCache.find(g => g.id === goalId);
+    if (!goal) return;
+    const today = getLocalDateString();
+    const cur = visionDayNote(goalId, today);
+    let mood = cur ? cur.mood : null;
+    document.querySelectorAll('.gv-eve-ov').forEach(x => x.remove());
+    const ov = document.createElement('div');
+    ov.className = 'gv-eve-ov';
+    ov.innerHTML = `<form class="gv-eve-sheet" role="dialog" aria-modal="true" aria-label="${visionEsc(t('gv_eve_title'))}">
+        <h3>🌙 ${visionEsc(t('gv_eve_title'))}</h3>
+        <p class="gv-eve-goal">${visionEsc(visionGoalIcon(goal))} ${visionEsc(goal.title)}</p>
+        <div class="gv-eve-moods" role="radiogroup" aria-label="${visionEsc(t('gv_eve_title'))}">${GOAL_EVE_MOODS.map(([m, icon]) => `<button type="button" role="radio" class="gv-eve-mood-btn is-${m}${mood === m ? ' active' : ''}" data-mood="${m}" aria-checked="${mood === m}">${icon ? visionEsc(icon) + ' ' : ''}${visionEsc(goalEveMoodLabel(m))}</button>`).join('')}</div>
+        <label><span>${visionEsc(t('gv_eve_note_label'))}</span><textarea name="worked" rows="2" maxlength="400">${visionEsc(cur && cur.worked || '')}</textarea></label>
+        <label><span>${visionEsc(t('gv_eve_help_label'))}</span><textarea name="next_step" rows="2" maxlength="400" placeholder="${visionEsc(t('gv_eve_help_ph'))}">${visionEsc(cur && cur.next_step || '')}</textarea></label>
+        <div class="gv-eve-actions"><button type="submit" class="btn-primary">${visionEsc(t('save_generic'))}</button><button type="button" class="btn-clear-specific" data-eve-close>${visionEsc(t('close_btn'))}</button></div>
+    </form>`;
+    const close = () => ov.remove();
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-eve-close]')) close(); });
+    ov.querySelectorAll('[data-mood]').forEach(b => b.onclick = () => {
+        mood = mood === b.dataset.mood ? null : b.dataset.mood;
+        ov.querySelectorAll('[data-mood]').forEach(x => { const on = x.dataset.mood === mood; x.classList.toggle('active', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    });
+    ov.querySelector('form').onsubmit = async e => {
+        e.preventDefault();
+        const f = e.target;
+        const worked = f.worked.value.trim().slice(0, 400) || null;
+        const help = f.next_step.value.trim().slice(0, 400) || null;
+        if (!mood && !worked && !help) { showAppToast(t('gv_eve_pick'), 'error'); return; }
+        f.querySelector('[type="submit"]').disabled = true;
+        const ok = await saveGoalDayNote(goal, today, { mood, worked, next_step: help });
+        if (!ok) { f.querySelector('[type="submit"]').disabled = false; return; }
+        close();
+        showAppToast(t('gv_eve_saved'));
+    };
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+}
+async function saveGoalDayNote(goal, date, fields) {
+    if (!supabaseClient || !currentUserId) return false;
+    const cur = visionDayNote(goal.id, date);
+    let res;
+    if (cur) res = await supabaseClient.from('vision_goal_notes').update(fields).eq('id', cur.id).eq('user_id', currentUserId).select('*').maybeSingle();
+    else res = await supabaseClient.from('vision_goal_notes').insert({ user_id: currentUserId, goal_id: goal.id, kind: 'day', note_date: date, ...fields }).select('*').maybeSingle();
+    if (res.error || !res.data) { showAppToast(t('nm_save_error'), 'error'); return false; }
+    visionNotesCache = [res.data].concat(visionNotesCache.filter(n => n.id !== res.data.id));
+    // ✓ היה טוב / בסדר = היום נחשב ביעד (כל המשימות של היום שעוד לא סומנו)
+    if (fields.mood === 'good' || fields.mood === 'ok') {
+        const ms = visionSortedMilestones(goal.id);
+        if (ms.length) { for (const m of ms) if (!visionCheckedToday(goal.id, m.id)) await toggleVisionDayCheck(goal.id, m.id, true); }
+        else if (!visionCheckedToday(goal.id, null)) await toggleVisionDayCheck(goal.id, null, true);
+    }
+    renderVisionGoalsList();
+    if (typeof loadTodayTasks === 'function') loadTodayTasks();
+    return true;
+}
 function buildGoalReviewCard(goal, milestones) {
-    const notes = visionGoalNotes(goal.id);
+    // 🌙 הערב של כל יום - בכרטיס משלו (buildGoalEveningCard), לא בסיכומים השבועיים
+    const notes = visionGoalNotes(goal.id).filter(n => n.kind !== 'day');
     if (goal.is_achieved && !notes.length) return null;
     const last = visionLastReview(goal.id);
     const due = !goal.is_achieved && visionJourneyDay(goal) >= 7 && (!last || visionDaysSince(last.created_at) >= 6);
@@ -24434,10 +24521,12 @@ function getPeekGoalTaskItems() {
         const icon = visionGoalIcon(goal);
         if (goal.track_type === 'days') {
             const tasks = visionSortedMilestones(goal.id);
+            // 🌙 "איך היה היום?" ליד המשימה, מהערב (יעדים עם ערב לכל יום, כמו "לאכול לאט ובהתבוננות")
+            const eve = visionGoalReflects(goal) ? { eve: () => openGoalEveSheet(goal.id), eveDone: !!visionDayNote(goal.id, getLocalDateString()) } : {};
             if (tasks.length) {
-                tasks.forEach(m => items.push({ goalId: goal.id, milestoneId: m.id, icon, text: m.title, tag: goal.title, done: visionCheckedToday(goal.id, m.id), toggle: checked => toggleVisionDayCheck(goal.id, m.id, checked) }));
+                tasks.forEach((m, i) => items.push({ goalId: goal.id, milestoneId: m.id, icon, text: m.title, tag: goal.title, done: visionCheckedToday(goal.id, m.id), toggle: checked => toggleVisionDayCheck(goal.id, m.id, checked), ...(i === 0 ? eve : {}) }));
             } else {
-                items.push({ goalId: goal.id, icon, text: goal.title, tag: null, done: visionCheckedToday(goal.id, null), toggle: checked => toggleVisionDayCheck(goal.id, null, checked) });
+                items.push({ goalId: goal.id, icon, text: goal.title, tag: null, done: visionCheckedToday(goal.id, null), toggle: checked => toggleVisionDayCheck(goal.id, null, checked), ...eve });
             }
         } else if (goal.reminder_freq) {
             // 👣 הצעד הקטן של כל יעד אחר (תחנות / ספירה / משקל) - כל יום, או בשבוע ביום שנבחר
@@ -24468,6 +24557,17 @@ function buildPeekGoalTaskRow(item) {
         tag.className = 'today-goal-task-tag';
         tag.textContent = item.tag;
         row.appendChild(tag);
+    }
+    // 🌙 ערב לכל יום: מ-17:00 (או כשכבר נכתב משהו היום) - "איך היה היום?"
+    if (item.eve && (new Date().getHours() >= 17 || item.eveDone)) {
+        const eve = document.createElement('button');
+        eve.type = 'button';
+        eve.className = 'today-goal-task-eve' + (item.eveDone ? ' is-done' : '');
+        eve.textContent = '🌙';
+        eve.title = t('gv_eve_title');
+        eve.setAttribute('aria-label', t('gv_eve_title'));
+        eve.onclick = e => { e.stopPropagation(); item.eve(); };
+        row.appendChild(eve);
     }
     // ⓘ קטן (אתגרי New Me): "מה בדיוק נחשב?" נפתח בלי לצאת מההצצה
     if (item.info) {

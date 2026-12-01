@@ -2291,6 +2291,7 @@ translations.he = {
     glib_tpl_cook_home_s1: "לתכנן ארוחות לשבוע אחד",
     glib_tpl_cook_home_s2: "לבשל בבית 3 פעמים בשבוע",
     glib_tpl_cook_home_s3: "10 מתכונים ביתיים אהובים 🎉",
+    glib_tpl_mindful_eating: "לאכול לאט ובהתבוננות", glib_tpl_mindful_eating_t1: "לאכול לאט ובהתבוננות, במקום נעים – לא במקום שמלחיץ",
     glib_tpl_cut_expense: "לצמצם הוצאה קבועה אחת",
     glib_tpl_cut_expense_daily: "לבדוק תשלום קבוע אחד",
     glib_tpl_cut_expense_s1: "לרשום את כל המנויים והתשלומים הקבועים",
@@ -2582,6 +2583,7 @@ translations.he = {
     gv_week_label: "7 הימים האחרונים",
     gv_friend_btn: "חבר מלווה", gv_friend_on: "משותף עם חבר", gv_friend_text: "אני בדרך ל\"{goal}\". אפשר לראות כאן את ההתקדמות שלי:", gv_friend_again: "לשלוח שוב את הקישור", gv_friend_stop: "להפסיק לשתף", gv_friend_stopped: "השיתוף הופסק – הקישור כבר לא פעיל", gv_friend_update: "לעדכן את החבר", gv_friend_update_text: "עברתי תחנה ביעד \"{goal}\": {station} ✓", gshare_on_way: "בדרך ליעד", gshare_reached_eyebrow: "יעד שהושג", gshare_reached: "היעד הושג! 🏆", gshare_since: "בדרך מאז {date}", gshare_stations: "תחנות", gshare_made_with: "נוצר ב-NOT10.ai", gshare_missing: "הקישור הזה כבר לא פעיל", faq_q_goal_friend: "איך משתפים יעד עם חבר מלווה?", faq_a_goal_friend: "ב\"היעדים שלי\", מתחת לשביל, נוגעים ב\"👥 חבר מלווה\". נוצר קישור לצפייה בלבד (בלי חשבון) שמראה רק את היעד הזה: התחנות, 7 הימים האחרונים ו-12 השבועות האחרונים – בלי שום פרט אחר. שולחים אותו בוואטסאפ או בכל דרך. כשמסיימים תחנה אפשר לשלוח לחבר עדכון בנגיעה אחת, ו\"להפסיק לשתף\" מבטל את הקישור מיד.",
     gv_review_btn: "סיכום שבועי של דקה", gv_review_past: "הסיכומים", gv_review_q1: "מה עבד?", gv_review_q2: "מה היה קשה?", gv_review_q3: "מה הצעד הבא?", gv_review_saved: "נשמר", gv_station_q: "מה עזר לך להגיע לתחנה הזו?", gv_letter_title: "שבוע {n} במסע", gv_letter_from_review: "בשבוע שעבר נכתב שהצעד הבא הוא: {next}", gv_letter_generic: "שבוע חדש בדרך. צעד קטן אחד היום מספיק.",
+    gv_eve_title: "איך היה היום?", gv_eve_btn: "לכתוב איך היה", gv_eve_good: "היה טוב", gv_eve_ok: "היה בסדר", gv_eve_hard: "היה קשה", gv_eve_note_label: "הערה – איך היה?", gv_eve_help_label: "מה יכול לעזור?", gv_eve_help_ph: "למשל: לשבת ליד השולחן, בלי טלפון", gv_eve_days: "הימים הקודמים", gv_eve_pick: "בוחרים איך היה או כותבים משהו", gv_eve_saved: "נשמר",
     gv_strength_label: "כוח ההרגל", gv_heat_label: "12 שבועות",
     gv_did_today_done: "✓ נעשה היום",
     gv_did_today_btn: "✓ עשיתי היום",
@@ -3501,6 +3503,7 @@ translations.he = {
     goal_share_heading: "השגתי יעד!",
     share_footer_sent_from: "נשלח מ-NOT10.ai",
     faq_a_goal_days_challenge: "ב'היעדים שלי' לוחצים על ＋ (או על הדוגמה המוכנה '🔥 8 ימים'), בוחרים '📆 אתגר ימים', כותבים כמה ימים ומוסיפים מה עושים כל יום (למשל 'הליכה 30 דקות', 'לאכול לפי התפריט'). כל יום מסמנים מתחת לשביל של האתגר את המשימות של אותו יום – כשכולן מסומנות היום נספר, השביל מתקדם באבן אחת והרצף 🔥 גדל (בלי משימות יומיות יש כפתור אחד '✓ עמדתי היום'). הכפתור 🔁 ליד משימה מוסיף אותה ל'השגרה שלי' בשעה שבוחרים: סימון ✓ שם מסמן גם ביעד, ולהפך. גם תחנות של יעד רגיל אפשר להוסיף לשגרה באותה דרך.",
+    faq_q_goal_evening: "אפשר לכתוב איך היה כל יום ביעד?", faq_a_goal_evening: "כן – ביעדים כמו ״לאכול לאט ובהתבוננות״ (בספריית היעדים, תחת משקל ותזונה ← לאכול טוב). בכל ערב היעד שואל ״איך היה היום?״: נוגעים ב״היה טוב״, ״היה בסדר״ או ״היה קשה״, אפשר להוסיף הערה, ו״מה יכול לעזור?״ – כתיבה חופשית. ״היה טוב״ ו״היה בסדר״ גם מסמנים את היום ביעד. בערב מופיע 🌙 ליד המשימה של היעד ב״היום שלי״, ובתוך היעד רואים את כל הימים הקודמים עם מה שנכתב.",
     faq_q_goal_days_challenge: "איך מגדירים אתגר כמו '8 ימים של הליכה ותפריט' ומחברים אותו לשגרה שלי?",
     vision_routine_added_toast: "נוסף לשגרה שלי ✓",
     vision_routine_add_btn: "הוספה לשגרה",
@@ -4291,4 +4294,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '615';

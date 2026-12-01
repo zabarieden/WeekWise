@@ -2290,6 +2290,7 @@ translations.fi = {
     glib_tpl_cook_home_s1: "Suunnitella yhden viikon ateriat",
     glib_tpl_cook_home_s2: "Kokata kotona 3 kertaa viikossa",
     glib_tpl_cook_home_s3: "10 lempireseptiä kotikeittiöstä 🎉",
+    glib_tpl_mindful_eating: "Syö hitaasti ja tietoisesti", glib_tpl_mindful_eating_t1: "Syö hitaasti ja tietoisesti, mukavassa paikassa – ei stressaavassa",
     glib_tpl_cut_expense: "Pienentää yhtä kiinteää menoa",
     glib_tpl_cut_expense_daily: "Tarkistaa yksi kiinteä maksu",
     glib_tpl_cut_expense_s1: "Kirjata kaikki tilaukset ja kiinteät maksut",
@@ -2581,6 +2582,7 @@ translations.fi = {
     gv_week_label: "Viimeiset 7 päivää",
     gv_friend_btn: "Tukiystävä", gv_friend_on: "Jaettu ystävälle", gv_friend_text: "Olen matkalla kohti tavoitetta ”{goal}”. Täältä näet edistymiseni:", gv_friend_again: "Lähetä linkki uudelleen", gv_friend_stop: "Lopeta jakaminen", gv_friend_stopped: "Jakaminen lopetettu – linkki ei enää toimi", gv_friend_update: "Kerro ystävälle", gv_friend_update_text: "Suoritin vaiheen tavoitteessa ”{goal}”: {station} ✓", gshare_on_way: "Matkalla kohti tavoitetta", gshare_reached_eyebrow: "Saavutettu tavoite", gshare_reached: "Tavoite saavutettu! 🏆", gshare_since: "Matkalla {date} alkaen", gshare_stations: "Vaiheet", gshare_made_with: "Tehty NOT10.ai:lla", gshare_missing: "Tämä linkki ei ole enää käytössä", faq_q_goal_friend: "Miten jaan tavoitteen tukiystävälle?", faq_a_goal_friend: "Napauta Omissa Tavoitteissa polun alla ”👥 Tukiystävä”. Syntyy pelkkä katselulinkki (tiliä ei tarvita), joka näyttää vain tämän tavoitteen: sen vaiheet, viimeiset 7 päivää ja viimeiset 12 viikkoa – ei mitään muuta sinusta. Lähetä se WhatsAppissa tai miten haluat. Kun saat vaiheen valmiiksi, voit lähettää ystävälle päivityksen yhdellä napautuksella, ja ”Lopeta jakaminen” sulkee linkin heti.",
     gv_review_btn: "Minuutin viikkokatsaus", gv_review_past: "Katsaukset", gv_review_q1: "Mikä toimi?", gv_review_q2: "Mikä oli vaikeaa?", gv_review_q3: "Mikä on seuraava askel?", gv_review_saved: "Tallennettu", gv_station_q: "Mikä auttoi sinua pääsemään tähän vaiheeseen?", gv_letter_title: "Matkan {n}. viikko", gv_letter_from_review: "Viime viikolla kirjoitit, että seuraava askel on: {next}", gv_letter_generic: "Uusi viikko matkan varrella. Yksi pieni askel tänään riittää.",
+    gv_eve_title: "Millainen päivä oli?", gv_eve_btn: "Kirjoita, miten meni", gv_eve_good: "Meni hyvin", gv_eve_ok: "Meni ok", gv_eve_hard: "Oli vaikeaa", gv_eve_note_label: "Muistiinpano – miten meni?", gv_eve_help_label: "Mikä voisi auttaa?", gv_eve_help_ph: "Esimerkiksi: istu pöydän ääressä, ilman puhelinta", gv_eve_days: "Aiemmat päivät", gv_eve_pick: "Valitse, miten meni, tai kirjoita jotain", gv_eve_saved: "Tallennettu",
     gv_strength_label: "Tavan voima", gv_heat_label: "12 viikkoa",
     gv_did_today_done: "✓ Tehty tänään",
     gv_did_today_btn: "✓ Tein sen tänään",
@@ -3500,6 +3502,7 @@ translations.fi = {
     goal_share_heading: "Saavutin tavoitteen!",
     share_footer_sent_from: "Lähetetty NOT10.ai-sovelluksesta",
     faq_a_goal_days_challenge: "Napauta kohdassa Omat Tavoitteet ＋ (tai valmista esimerkkiä '🔥 8 päivää'), valitse '📆 Päivähaaste', anna päivien määrä ja lisää, mitä teet joka päivä (esim. '30 minuutin kävely', 'Syödä ruokalistani mukaan'). Merkitse joka päivä haasteen polun alta sen päivän tehtävät – kun kaikki on merkitty, päivä lasketaan, polku etenee yhden kiven ja 🔥-putkesi kasvaa (ilman päivittäisiä tehtäviä on vain yksi painike, '✓ Tein sen tänään'). Tehtävän vieressä oleva 🔁-painike lisää sen kohtaan Rutiinini valitsemaasi tuntiin: kun merkitset sen siellä, se merkitään myös tavoitteessa, ja päinvastoin. Tavallisen tavoitteen vaiheet voi lisätä kohtaan Rutiinini samalla tavalla.",
+    faq_q_goal_evening: "Voinko kirjoittaa tavoitteeseen, miten kukin päivä meni?", faq_a_goal_evening: "Voit – tavoitteissa kuten ”Syö hitaasti ja tietoisesti” (tavoitekirjastossa kohdassa Paino ja ravinto → Hyvä syöminen). Joka ilta tavoite kysyy ”Millainen päivä oli?”: napauta Meni hyvin, Meni ok tai Oli vaikeaa, lisää halutessasi muistiinpano ja ”Mikä voisi auttaa?” – vapaata tekstiä. Meni hyvin ja Meni ok laskevat päivän myös tavoitteeseen. Illalla Päiväni-näkymässä tavoitteen tehtävän viereen ilmestyy 🌙, ja tavoitteessa näet kaikki aiemmat päivät kirjoituksineen.",
     faq_q_goal_days_challenge: "Miten luon haasteen, kuten '8 päivää kävelyä ja terveellistä syömistä', ja yhdistän sen kohtaan Rutiinini?",
     vision_routine_added_toast: "Lisätty kohtaan Rutiinini ✓",
     vision_routine_add_btn: "Lisää rutiiniin",
@@ -4300,4 +4303,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '615';

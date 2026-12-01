@@ -2290,6 +2290,7 @@ translations.it = {
     glib_tpl_cook_home_s1: "Pianificare i pasti di una settimana",
     glib_tpl_cook_home_s2: "Cucinare a casa 3 volte a settimana",
     glib_tpl_cook_home_s3: "10 ricette di casa preferite 🎉",
+    glib_tpl_mindful_eating: "Mangiare lentamente e con consapevolezza", glib_tpl_mindful_eating_t1: "Mangiare lentamente e con consapevolezza, in un posto piacevole – non in uno stressante",
     glib_tpl_cut_expense: "Ridurre una spesa fissa",
     glib_tpl_cut_expense_daily: "Controllare un pagamento fisso",
     glib_tpl_cut_expense_s1: "Elencare tutti gli abbonamenti e i pagamenti fissi",
@@ -2581,6 +2582,7 @@ translations.it = {
     gv_week_label: "Ultimi 7 giorni",
     gv_friend_btn: "Amico di supporto", gv_friend_on: "Condiviso con un amico", gv_friend_text: "Sono in cammino verso «{goal}». Qui puoi seguire i miei progressi:", gv_friend_again: "Invia di nuovo il link", gv_friend_stop: "Smetti di condividere", gv_friend_stopped: "Condivisione interrotta – il link non funziona più", gv_friend_update: "Aggiorna il mio amico", gv_friend_update_text: "Ho superato una tappa in «{goal}»: {station} ✓", gshare_on_way: "In cammino verso un obiettivo", gshare_reached_eyebrow: "Obiettivo raggiunto", gshare_reached: "Obiettivo raggiunto! 🏆", gshare_since: "In cammino dal {date}", gshare_stations: "Tappe", gshare_made_with: "Fatto con NOT10.ai", gshare_missing: "Questo link non è più attivo", faq_q_goal_friend: "Come condivido un obiettivo con un amico di supporto?", faq_a_goal_friend: "In I Miei Obiettivi, sotto il percorso, tocca «👥 Amico di supporto». Si crea un link di sola lettura (senza account) che mostra solo questo obiettivo: le sue tappe, gli ultimi 7 giorni e le ultime 12 settimane – nient'altro su di te. Invialo su WhatsApp o come preferisci. Quando finisci una tappa puoi aggiornare l'amico con un tocco, e «Smetti di condividere» disattiva subito il link.",
     gv_review_btn: "Riepilogo settimanale di 1 minuto", gv_review_past: "Riepiloghi", gv_review_q1: "Cosa ha funzionato?", gv_review_q2: "Cosa è stato difficile?", gv_review_q3: "Qual è il prossimo passo?", gv_review_saved: "Salvato", gv_station_q: "Cosa ti ha aiutato ad arrivare a questa tappa?", gv_letter_title: "Settimana {n} del percorso", gv_letter_from_review: "La settimana scorsa hai scritto che il prossimo passo è: {next}", gv_letter_generic: "Una nuova settimana in cammino. Un piccolo passo oggi basta.",
+    gv_eve_title: "Com'è andata oggi?", gv_eve_btn: "Scrivi com'è andata", gv_eve_good: "È andata bene", gv_eve_ok: "È andata così così", gv_eve_hard: "È stato difficile", gv_eve_note_label: "Una nota: com'è andata?", gv_eve_help_label: "Cosa potrebbe aiutare?", gv_eve_help_ph: "Per esempio: sedersi a tavola, senza telefono", gv_eve_days: "Giorni precedenti", gv_eve_pick: "Scegli com'è andata o scrivi qualcosa", gv_eve_saved: "Salvato",
     gv_strength_label: "Forza dell'abitudine", gv_heat_label: "12 settimane",
     gv_did_today_done: "✓ Oggi è fatto",
     gv_did_today_btn: "✓ Fatto oggi",
@@ -3500,6 +3502,7 @@ translations.it = {
     goal_share_heading: "Ho raggiunto un obiettivo!",
     share_footer_sent_from: "Inviato da NOT10.ai",
     faq_a_goal_days_challenge: "In 'I Miei Obiettivi' tocca ＋ (o l'esempio pronto '🔥 8 giorni'), scegli '📆 Sfida quotidiana', inserisci quanti giorni e aggiungi cosa fai ogni giorno (es. 'Una camminata di 30 minuti', 'Mangiare secondo il mio menu'). Ogni giorno spunta le attività di quel giorno sotto il sentiero della sfida – quando sono tutte spuntate il giorno conta, il sentiero avanza di un sasso e la tua serie 🔥 cresce (senza attività giornaliere c'è un solo pulsante '✓ Oggi ce l'ho fatta'). Il pulsante 🔁 accanto a un'attività la aggiunge a La Mia Routine all'orario che scegli: spuntarla lì la spunta anche nell'obiettivo, e viceversa. I traguardi di un obiettivo normale si possono aggiungere a La Mia Routine allo stesso modo.",
+    faq_q_goal_evening: "Posso scrivere com'è andato ogni giorno di un obiettivo?", faq_a_goal_evening: "Sì, negli obiettivi come «Mangiare lentamente e con consapevolezza» (nella libreria degli obiettivi, in Peso e alimentazione → Mangiare bene). Ogni sera l'obiettivo chiede «Com'è andata oggi?»: tocca È andata bene, È andata così così o È stato difficile, aggiungi una nota se vuoi e «Cosa potrebbe aiutare?» in testo libero. È andata bene ed È andata così così contano anche il giorno nell'obiettivo. La sera compare una 🌙 accanto al compito dell'obiettivo in La Mia Giornata, e nell'obiettivo vedi tutti i giorni precedenti con quello che hai scritto.",
     faq_q_goal_days_challenge: "Come creo una sfida come '8 giorni di camminate e alimentazione sana' e la collego a La Mia Routine?",
     vision_routine_added_toast: "Aggiunto a La Mia Routine ✓",
     vision_routine_add_btn: "Aggiungi alla routine",
@@ -4298,4 +4301,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '615';

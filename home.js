@@ -326,7 +326,8 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
                 row.classList.add('myday-row', 'myday-kind-task');
                 if (gi.done) row.classList.add('is-done');
                 const cb = row.querySelector('input.day-detail-checkbox');
-                const info = row.querySelector('.today-goal-task-info');
+                // 🌙 "איך היה היום?" (יעד עם ערב לכל יום) - באותה עמודה של ⓘ
+                const info = row.querySelector('.today-goal-task-info') || row.querySelector('.today-goal-task-eve');
                 const main = document.createElement('span');
                 main.className = 'myday-main';
                 row.querySelectorAll('.today-tasks-text, .today-goal-task-tag').forEach(el => main.appendChild(el));

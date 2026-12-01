@@ -2290,6 +2290,7 @@ translations.ja = {
     glib_tpl_cook_home_s1: "1週間分の献立を立てる",
     glib_tpl_cook_home_s2: "週3回自炊する",
     glib_tpl_cook_home_s3: "お気に入りの家庭料理10品 🎉",
+    glib_tpl_mindful_eating: "ゆっくり味わって食べる", glib_tpl_mindful_eating_t1: "ゆっくり味わって食べる、落ち着ける場所で(ストレスのかかる場所ではなく)",
     glib_tpl_cut_expense: "固定費を1つ減らす",
     glib_tpl_cut_expense_daily: "固定の支払いを1つ見直す",
     glib_tpl_cut_expense_s1: "サブスクと固定の支払いをすべて書き出す",
@@ -2581,6 +2582,7 @@ translations.ja = {
     gv_week_label: "直近7日間",
     gv_friend_btn: "見守りフレンド", gv_friend_on: "フレンドと共有中", gv_friend_text: "「{goal}」に向かっています。進み具合はここで見られます：", gv_friend_again: "リンクをもう一度送る", gv_friend_stop: "共有をやめる", gv_friend_stopped: "共有をやめました。リンクはもう使えません", gv_friend_update: "フレンドに知らせる", gv_friend_update_text: "「{goal}」のチェックポイントを通過：{station} ✓", gshare_on_way: "目標に向かって", gshare_reached_eyebrow: "達成した目標", gshare_reached: "目標達成！🏆", gshare_since: "{date}から進行中", gshare_stations: "チェックポイント", gshare_made_with: "NOT10.aiで作成", gshare_missing: "このリンクはもう有効ではありません", faq_q_goal_friend: "見守りフレンドと目標を共有するには？", faq_a_goal_friend: "マイ目標で道のりの下の「👥 見守りフレンド」をタップします。閲覧専用のリンク（アカウント不要）ができ、この目標だけ（チェックポイント、直近7日、直近12週間）が表示され、ほかの情報は見えません。WhatsAppなどで送れます。チェックポイントを終えたらワンタップでフレンドに知らせられ、「共有をやめる」でリンクはすぐに無効になります。",
     gv_review_btn: "1分の週ふり返り", gv_review_past: "ふり返り", gv_review_q1: "うまくいったことは？", gv_review_q2: "大変だったことは？", gv_review_q3: "次の一歩は？", gv_review_saved: "保存しました", gv_station_q: "このチェックポイントに着くまで、何が助けになりましたか？", gv_letter_title: "道のり{n}週目", gv_letter_from_review: "先週、次の一歩はこう書きました：{next}", gv_letter_generic: "新しい1週間のはじまり。今日は小さな一歩ひとつで十分です。",
+    gv_eve_title: "今日はどうでしたか?", gv_eve_btn: "どうだったか書く", gv_eve_good: "うまくいった", gv_eve_ok: "まあまあ", gv_eve_hard: "むずかしかった", gv_eve_note_label: "メモ – どうでしたか?", gv_eve_help_label: "何が助けになりそう?", gv_eve_help_ph: "例:テーブルに座る、スマホなしで", gv_eve_days: "これまでの日", gv_eve_pick: "どうだったか選ぶか、何か書いてください", gv_eve_saved: "保存しました",
     gv_strength_label: "習慣の強さ", gv_heat_label: "12週間",
     gv_did_today_done: "✓ 今日は完了",
     gv_did_today_btn: "✓ 今日やった",
@@ -3500,6 +3502,7 @@ translations.ja = {
     goal_share_heading: "目標を達成しました！",
     share_footer_sent_from: "NOT10.aiから送信",
     faq_a_goal_days_challenge: "マイ目標で ＋（または用意された例「🔥 8日間」）をタップし、「📆 日数チャレンジ」を選んで日数を入力し、毎日やることを追加します（例：「30分のウォーキング」「献立どおりに食べる」）。毎日、チャレンジの道のりの下でその日のタスクにチェックを付けます。すべてにチェックが付くとその日がカウントされ、道のりが石ひとつ分進み、🔥 連続記録が伸びます（毎日のタスクがない場合は「✓ 今日はできた」ボタンが1つだけ表示されます）。タスクの横の 🔁 ボタンを押すと、選んだ時間にマイルーティンへ追加されます。そこでチェックすると目標側にもチェックが付き、逆も同じです。通常の目標のチェックポイントも同じ方法でマイルーティンに追加できます。",
+    faq_q_goal_evening: "目標で、毎日どうだったかを書けますか?", faq_a_goal_evening: "はい。「ゆっくり味わって食べる」などの目標で書けます(目標ライブラリの 体重と食事 → バランスよく食べる にあります)。毎晩、目標が「今日はどうでしたか?」とたずねます。「うまくいった」「まあまあ」「むずかしかった」をタップし、必要ならメモと「何が助けになりそう?」を自由に書きます。「うまくいった」と「まあまあ」はその日を目標の達成日にも数えます。夜には「わたしの一日」の目標のタスクの横に 🌙 が表示され、目標の中では書いた内容とともにこれまでの日をすべて見られます。",
     faq_q_goal_days_challenge: "「8日間のウォーキングと健康的な食事」のようなチャレンジを設定して、マイルーティンとつなげるには？",
     vision_routine_added_toast: "マイルーティンに追加しました ✓",
     vision_routine_add_btn: "ルーティンに追加",
@@ -4298,4 +4301,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '615';

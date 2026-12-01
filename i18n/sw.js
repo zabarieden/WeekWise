@@ -2290,6 +2290,7 @@ translations.sw = {
     glib_tpl_cook_home_s1: "Kupanga milo ya wiki moja",
     glib_tpl_cook_home_s2: "Kupika nyumbani mara 3 kwa wiki",
     glib_tpl_cook_home_s3: "Mapishi 10 ya nyumbani ninayoyapenda 🎉",
+    glib_tpl_mindful_eating: "Kula polepole na kwa umakini", glib_tpl_mindful_eating_t1: "Kula polepole na kwa umakini, mahali pazuri – si mahali penye msongo",
     glib_tpl_cut_expense: "Kupunguza matumizi moja ya kudumu",
     glib_tpl_cut_expense_daily: "Kukagua malipo moja ya kudumu",
     glib_tpl_cut_expense_s1: "Kuorodhesha usajili na malipo yote ya kudumu",
@@ -2581,6 +2582,7 @@ translations.sw = {
     gv_week_label: "Siku 7 zilizopita",
     gv_friend_btn: "Rafiki wa kuunga mkono", gv_friend_on: "Imeshirikiwa na rafiki", gv_friend_text: "Niko njiani kuelekea “{goal}”. Unaweza kuona maendeleo yangu hapa:", gv_friend_again: "Tuma kiungo tena", gv_friend_stop: "Acha kushiriki", gv_friend_stopped: "Kushiriki kumesimamishwa – kiungo hakifanyi kazi tena", gv_friend_update: "Mjulishe rafiki yangu", gv_friend_update_text: "Nimepita kituo kwenye “{goal}”: {station} ✓", gshare_on_way: "Njiani kuelekea lengo", gshare_reached_eyebrow: "Lengo lililofikiwa", gshare_reached: "Lengo limefikiwa! 🏆", gshare_since: "Njiani tangu {date}", gshare_stations: "Vituo", gshare_made_with: "Imetengenezwa kwa NOT10.ai", gshare_missing: "Kiungo hiki hakifanyi kazi tena", faq_q_goal_friend: "Ninashirikije lengo na rafiki wa kuunga mkono?", faq_a_goal_friend: "Kwenye Malengo Yangu, chini ya njia, gusa “👥 Rafiki wa kuunga mkono”. Kiungo cha kutazama tu (bila akaunti) huundwa, kinachoonyesha lengo hili pekee: vituo vyake, siku 7 zilizopita na wiki 12 zilizopita – hakuna kingine kukuhusu. Kitume kwa WhatsApp au njia yoyote. Ukimaliza kituo unaweza kumtumia rafiki taarifa kwa mguso mmoja, na “Acha kushiriki” huzima kiungo mara moja.",
     gv_review_btn: "Tathmini ya wiki ya dakika 1", gv_review_past: "Tathmini", gv_review_q1: "Nini kilifanya kazi?", gv_review_q2: "Nini kilikuwa kigumu?", gv_review_q3: "Hatua inayofuata ni ipi?", gv_review_saved: "Imehifadhiwa", gv_station_q: "Nini kilikusaidia kufika kituo hiki?", gv_letter_title: "Wiki ya {n} ya safari", gv_letter_from_review: "Wiki iliyopita uliandika kwamba hatua inayofuata ni: {next}", gv_letter_generic: "Wiki mpya njiani. Hatua moja ndogo leo inatosha.",
+    gv_eve_title: "Leo ilikuwaje?", gv_eve_btn: "Andika ilivyokwenda", gv_eve_good: "Ilienda vizuri", gv_eve_ok: "Ilikuwa sawa", gv_eve_hard: "Ilikuwa ngumu", gv_eve_note_label: "Dokezo – ilikuwaje?", gv_eve_help_label: "Nini kingesaidia?", gv_eve_help_ph: "Kwa mfano: kukaa mezani, bila simu", gv_eve_days: "Siku zilizopita", gv_eve_pick: "Chagua ilivyokwenda au andika kitu", gv_eve_saved: "Imehifadhiwa",
     gv_strength_label: "Nguvu ya tabia", gv_heat_label: "Wiki 12",
     gv_did_today_done: "✓ Imefanyika leo",
     gv_did_today_btn: "✓ Leo nimefanya",
@@ -3500,6 +3502,7 @@ translations.sw = {
     goal_share_heading: "Nimefikia lengo!",
     share_footer_sent_from: "Imetumwa kutoka NOT10.ai",
     faq_a_goal_days_challenge: "Katika Malengo Yangu gusa ＋ (au mfano ulio tayari '🔥 Siku 8'), chagua '📆 Changamoto ya siku', weka idadi ya siku na uongeze unachofanya kila siku (mfano 'Kutembea dakika 30', 'Kula kulingana na menyu yangu'). Kila siku, weka alama kwenye kazi za siku hiyo chini ya njia ya changamoto – zote zikiwekwa alama siku inahesabiwa, njia inasonga mbele jiwe moja na mfululizo wako wa 🔥 unakua (bila kazi za kila siku kuna kitufe kimoja tu '✓ Leo nimeweza'). Kitufe cha 🔁 kando ya kazi huiongeza kwenye Ratiba Yangu kwa saa unayochagua: kuweka alama huko kunaweka alama kwenye lengo pia, na kinyume chake. Vituo vya lengo la kawaida vinaweza kuongezwa kwenye Ratiba Yangu kwa njia hiyo hiyo.",
+    faq_q_goal_evening: "Naweza kuandika kila siku ilivyokwenda kwenye lengo?", faq_a_goal_evening: "Ndiyo – katika malengo kama “Kula polepole na kwa umakini” (kwenye maktaba ya malengo, chini ya Uzito na lishe → Kula vizuri). Kila jioni lengo huuliza “Leo ilikuwaje?”: gusa Ilienda vizuri, Ilikuwa sawa au Ilikuwa ngumu, ongeza dokezo ukipenda, na “Nini kingesaidia?” – maandishi huru. Ilienda vizuri na Ilikuwa sawa pia huhesabu siku kwenye lengo. Jioni 🌙 huonekana kando ya kazi ya lengo kwenye Siku Yangu, na ndani ya lengo unaona siku zote zilizopita pamoja na ulichoandika.",
     faq_q_goal_days_challenge: "Ninawekaje changamoto kama 'Siku 8 za kutembea na kula kiafya' na kuiunganisha na Ratiba Yangu?",
     vision_routine_added_toast: "Imeongezwa kwenye Ratiba Yangu ✓",
     vision_routine_add_btn: "Ongeza kwenye ratiba",
@@ -4300,4 +4303,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '615';

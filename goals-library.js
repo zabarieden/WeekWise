@@ -43,6 +43,8 @@ const GLIB_TEMPLATES = [
     { id: 'gain_weight', sub: 'weight_gain', icon: '💪', track: 'weight', direction: 'gain' },
     { id: 'regular_meals', sub: 'weight_gain', icon: '🍽️', track: 'days', days: 21, tasks: 3, at: [8, 13, 19] },
     { id: 'cook_home', sub: 'weight_eat', icon: '🍲', track: 'steps', weeks: 6, stations: 3 },
+    // 🌿 לאכול לאט ובהתבוננות, במקום נעים (בקשה מפורשת 2026-12-01) - reflect: בכל ערב "איך היה?" (✓ / בסדר / קשה + מה יכול לעזור)
+    { id: 'mindful_eating', sub: 'weight_eat', icon: '🌿', track: 'days', days: 21, tasks: 1, at: [20], reflect: true },
 
     { id: 'guitar', sub: 'arts_play', icon: '🎸', track: 'steps', weeks: 8, stations: 4, minutes: 15 },
     { id: 'piano', sub: 'arts_play', icon: '🎹', track: 'steps', weeks: 10, stations: 4, minutes: 15 },

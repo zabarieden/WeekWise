@@ -2290,6 +2290,7 @@ translations.yo = {
     glib_tpl_cook_home_s1: "Ṣíṣètò oúnjẹ ọ̀sẹ̀ kan",
     glib_tpl_cook_home_s2: "Sísè nílé ní ẹ̀ẹ̀mẹta lọ́sẹ̀",
     glib_tpl_cook_home_s3: "Ìlànà oúnjẹ ilé 10 tí mo fẹ́ràn 🎉",
+    glib_tpl_mindful_eating: "Láti máa jẹun díẹ̀díẹ̀ pẹ̀lú àfiyèsí", glib_tpl_mindful_eating_t1: "Láti máa jẹun díẹ̀díẹ̀ pẹ̀lú àfiyèsí, ní ibi tó dùn – kì í ṣe ibi tó ń kó ìdààmú bá ni",
     glib_tpl_cut_expense: "Dídín ìnáwó déédéé kan kù",
     glib_tpl_cut_expense_daily: "Ṣíṣàyẹ̀wò ìsanwó déédéé kan",
     glib_tpl_cut_expense_s1: "Kíkọ gbogbo àsansílẹ̀ àti ìsanwó déédéé",
@@ -2581,6 +2582,7 @@ translations.yo = {
     gv_week_label: "Ọjọ́ 7 tó kọjá",
     gv_friend_btn: "Ọ̀rẹ́ alátìlẹyìn", gv_friend_on: "A ti pín in pẹ̀lú ọ̀rẹ́", gv_friend_text: "Mo wà lójú ọ̀nà sí “{goal}”. O lè wo ìtẹ̀síwájú mi níbí:", gv_friend_again: "Tún fi ìjápọ̀ ránṣẹ́", gv_friend_stop: "Dá pípín dúró", gv_friend_stopped: "A ti dá pípín dúró – ìjápọ̀ náà kò ṣiṣẹ́ mọ́", gv_friend_update: "Sọ fún ọ̀rẹ́ mi", gv_friend_update_text: "Mo kọjá ibùdó kan nínú “{goal}”: {station} ✓", gshare_on_way: "Lójú ọ̀nà sí góńgó kan", gshare_reached_eyebrow: "Góńgó tí a dé", gshare_reached: "A ti dé góńgó! 🏆", gshare_since: "Lójú ọ̀nà láti {date}", gshare_stations: "Àwọn ibùdó", gshare_made_with: "A fi NOT10.ai ṣe é", gshare_missing: "Ìjápọ̀ yìí kò ṣiṣẹ́ mọ́", faq_q_goal_friend: "Báwo ni mo ṣe lè pín góńgó pẹ̀lú ọ̀rẹ́ alátìlẹyìn?", faq_a_goal_friend: "Nínú Àwọn Góńgó Mi, lábẹ́ ọ̀nà, fọwọ́ kan “👥 Ọ̀rẹ́ alátìlẹyìn”. A ó ṣẹ̀dá ìjápọ̀ fún wíwò nìkan (láìsí àkọọ́lẹ̀) tí ó ń fi góńgó yìí nìkan hàn: àwọn ibùdó rẹ̀, ọjọ́ 7 tó kọjá àti ọ̀sẹ̀ 12 tó kọjá – kò sí nǹkan mìíràn nípa rẹ. Fi ránṣẹ́ lórí WhatsApp tàbí ọ̀nà èyíkéyìí. Nígbà tí o bá parí ibùdó, o lè fi ìròyìn ránṣẹ́ sí ọ̀rẹ́ rẹ pẹ̀lú fífọwọ́kan ẹ̀ẹ̀kan, “Dá pípín dúró” sì máa pa ìjápọ̀ náà lójú ẹsẹ̀.",
     gv_review_btn: "Àyẹ̀wò ọ̀sẹ̀ ìṣẹ́jú kan", gv_review_past: "Àwọn àyẹ̀wò", gv_review_q1: "Kí ló ṣiṣẹ́?", gv_review_q2: "Kí ló le?", gv_review_q3: "Kí ni ìgbésẹ̀ tó kàn?", gv_review_saved: "A ti fi pamọ́", gv_station_q: "Kí ló ràn ọ́ lọ́wọ́ láti dé ibùdó yìí?", gv_letter_title: "Ọ̀sẹ̀ {n} ìrìn-àjò", gv_letter_from_review: "Ní ọ̀sẹ̀ tó kọjá o kọ pé ìgbésẹ̀ tó kàn ni: {next}", gv_letter_generic: "Ọ̀sẹ̀ tuntun lójú ọ̀nà. Ìgbésẹ̀ kékeré kan lónìí ti tó.",
+    gv_eve_title: "Báwo ni òní ṣe rí?", gv_eve_btn: "Kọ bí ó ṣe lọ", gv_eve_good: "Ó lọ dáadáa", gv_eve_ok: "Ó dára díẹ̀", gv_eve_hard: "Ó ṣòro", gv_eve_note_label: "Àkọsílẹ̀ kan – báwo ló ṣe rí?", gv_eve_help_label: "Kí ló lè ṣèrànwọ́?", gv_eve_help_ph: "Fún àpẹẹrẹ: jókòó sídìí tábìlì, láìsí fóònù", gv_eve_days: "Àwọn ọjọ́ tó ti kọjá", gv_eve_pick: "Yan bí ó ṣe lọ tàbí kọ nǹkan", gv_eve_saved: "A ti fi pamọ́",
     gv_strength_label: "Agbára àṣà", gv_heat_label: "Ọ̀sẹ̀ 12",
     gv_did_today_done: "✓ A ti ṣe é lónìí",
     gv_did_today_btn: "✓ Mo ṣe é lónìí",
@@ -3500,6 +3502,7 @@ translations.yo = {
     goal_share_heading: "Mo ti dé góńgó kan!",
     share_footer_sent_from: "A fi ránṣẹ́ láti NOT10.ai",
     faq_a_goal_days_challenge: "Nínú Àwọn Góńgó Mi, tẹ ＋ (tàbí àpẹẹrẹ tí a ti pèsè '🔥 Ọjọ́ 8'), yan '📆 Ìpèníjà ọjọ́', tẹ iye ọjọ́, kí o sì fi ohun tí o máa ṣe lójoojúmọ́ kún un (àpẹẹrẹ 'Rírìn ìṣẹ́jú 30', 'Jẹun gẹ́gẹ́ bí ètò oúnjẹ mi'). Lójoojúmọ́, sàmì sí àwọn iṣẹ́ ọjọ́ náà nísàlẹ̀ ọ̀nà ìpèníjà náà – nígbà tí gbogbo wọn bá ti ní àmì, a ó ka ọjọ́ náà, ọ̀nà náà yóò tẹ̀síwájú ní òkúta kan, àkọsílẹ̀ ọjọ́ 🔥 rẹ yóò sì pọ̀ sí i (tí kò bá sí iṣẹ́ ojoojúmọ́, bọ́tìnnì kan ṣoṣo ló wà: '✓ Mo ṣe é lónìí'). Bọ́tìnnì 🔁 lẹ́gbẹ̀ẹ́ iṣẹ́ kan ń fi í kún Ìlànà Mi ní wákàtí tí o yàn: sísàmì sí i níbẹ̀ tún ń sàmì sí i nínú góńgó, àti ní ìdàkejì. A lè fi àwọn ibùdó góńgó lásán kún Ìlànà Mi ní ọ̀nà kan náà.",
+    faq_q_goal_evening: "Ṣé mo lè kọ bí ọjọ́ kọ̀ọ̀kan ṣe lọ nínú àfojúsùn?", faq_a_goal_evening: "Bẹ́ẹ̀ ni – nínú àwọn àfojúsùn bíi “Láti máa jẹun díẹ̀díẹ̀ pẹ̀lú àfiyèsí” (nínú ilé-ìkàwé àfojúsùn, lábẹ́ Ìwúwo àti oúnjẹ → Jíjẹun dáadáa). Ní gbogbo ìrọ̀lẹ́, àfojúsùn náà máa béèrè “Báwo ni òní ṣe rí?”: tẹ Ó lọ dáadáa, Ó dára díẹ̀ tàbí Ó ṣòro, fi àkọsílẹ̀ kún un tí o bá fẹ́, àti “Kí ló lè ṣèrànwọ́?” – ọ̀rọ̀ òmìnira. Ó lọ dáadáa àti Ó dára díẹ̀ tún ń ka ọjọ́ náà nínú àfojúsùn. Ní ìrọ̀lẹ́, 🌙 máa hàn lẹ́gbẹ̀ẹ́ iṣẹ́ àfojúsùn nínú Ọjọ́ Mi, àti nínú àfojúsùn náà o máa rí gbogbo ọjọ́ tó ti kọjá pẹ̀lú ohun tí o kọ.",
     faq_q_goal_days_challenge: "Báwo ni mo ṣe lè ṣètò ìpèníjà bí 'Ọjọ́ 8 ti rírìn àti jíjẹun dáadáa', kí n sì so ó pọ̀ mọ́ Ìlànà Mi?",
     vision_routine_added_toast: "A ti fi kún Ìlànà Mi ✓",
     vision_routine_add_btn: "Fi kún ìlànà",
@@ -4300,4 +4303,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '615';

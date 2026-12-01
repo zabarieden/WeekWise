@@ -2296,6 +2296,7 @@ translations.pl = {
     glib_tpl_cook_home_s1: "Zaplanować posiłki na tydzień",
     glib_tpl_cook_home_s2: "Gotować w domu 3 razy w tygodniu",
     glib_tpl_cook_home_s3: "10 ulubionych domowych przepisów 🎉",
+    glib_tpl_mindful_eating: "Jeść powoli i uważnie", glib_tpl_mindful_eating_t1: "Jeść powoli i uważnie, w przyjemnym miejscu – nie w stresującym",
     glib_tpl_cut_expense: "Obniżyć jeden stały wydatek",
     glib_tpl_cut_expense_daily: "Sprawdzić jedną stałą opłatę",
     glib_tpl_cut_expense_s1: "Spisać wszystkie subskrypcje i stałe opłaty",
@@ -2587,6 +2588,7 @@ translations.pl = {
     gv_week_label: "Ostatnie 7 dni",
     gv_friend_btn: "Przyjaciel wsparcia", gv_friend_on: "Udostępnione przyjacielowi", gv_friend_text: "Jestem w drodze do „{goal}”. Mój postęp można zobaczyć tutaj:", gv_friend_again: "Wyślij link jeszcze raz", gv_friend_stop: "Przestań udostępniać", gv_friend_stopped: "Udostępnianie zatrzymane – link już nie działa", gv_friend_update: "Daj znać przyjacielowi", gv_friend_update_text: "Zaliczony etap w „{goal}”: {station} ✓", gshare_on_way: "W drodze do celu", gshare_reached_eyebrow: "Osiągnięty cel", gshare_reached: "Cel osiągnięty! 🏆", gshare_since: "W drodze od {date}", gshare_stations: "Etapy", gshare_made_with: "Zrobione w NOT10.ai", gshare_missing: "Ten link nie jest już aktywny", faq_q_goal_friend: "Jak udostępnić cel przyjacielowi wsparcia?", faq_a_goal_friend: "W Moich Celach, pod ścieżką, dotknij „👥 Przyjaciel wsparcia”. Powstaje link tylko do podglądu (bez konta), który pokazuje wyłącznie ten cel: jego etapy, ostatnie 7 dni i ostatnie 12 tygodni – nic więcej o tobie. Wyślij go przez WhatsApp albo w dowolny sposób. Po ukończeniu etapu można jednym dotknięciem wysłać przyjacielowi wiadomość, a „Przestań udostępniać” od razu wyłącza link.",
     gv_review_btn: "Tygodniowe podsumowanie w minutę", gv_review_past: "Podsumowania", gv_review_q1: "Co zadziałało?", gv_review_q2: "Co było trudne?", gv_review_q3: "Jaki jest następny krok?", gv_review_saved: "Zapisano", gv_station_q: "Co pomogło dojść do tego etapu?", gv_letter_title: "Tydzień {n} drogi", gv_letter_from_review: "W zeszłym tygodniu zapisano, że następny krok to: {next}", gv_letter_generic: "Nowy tydzień w drodze. Jeden mały krok dziś wystarczy.",
+    gv_eve_title: "Jak minął dzień?", gv_eve_btn: "Zapisz, jak poszło", gv_eve_good: "Poszło dobrze", gv_eve_ok: "Było w porządku", gv_eve_hard: "Było trudno", gv_eve_note_label: "Notatka – jak było?", gv_eve_help_label: "Co mogłoby pomóc?", gv_eve_help_ph: "Na przykład: siedzieć przy stole, bez telefonu", gv_eve_days: "Wcześniejsze dni", gv_eve_pick: "Wybierz, jak było, albo coś napisz", gv_eve_saved: "Zapisano",
     gv_strength_label: "Siła nawyku", gv_heat_label: "12 tygodni",
     gv_did_today_done: "✓ Dziś odhaczone",
     gv_did_today_btn: "✓ Zrobione dziś",
@@ -3506,6 +3508,7 @@ translations.pl = {
     goal_share_heading: "Cel osiągnięty!",
     share_footer_sent_from: "Wysłano z NOT10.ai",
     faq_a_goal_days_challenge: "W sekcji Moje Cele dotknij ＋ (lub gotowego przykładu „🔥 8 dni”), wybierz „📆 Wyzwanie codzienne”, wpisz liczbę dni i dodaj, co robisz każdego dnia (np. „30-minutowy spacer”, „Jeść według mojego menu”). Każdego dnia odhaczaj zadania z danego dnia pod ścieżką wyzwania – gdy wszystkie są odhaczone, dzień się liczy, ścieżka przesuwa się o jeden kamień i rośnie Twoja seria 🔥 (bez codziennych zadań jest jeden przycisk „✓ Dziś się udało”). Przycisk 🔁 obok zadania dodaje je do Mojej Rutyny o wybranej godzinie: odhaczenie tam odhacza je też w celu, i odwrotnie. Etapy zwykłego celu można dodać do Mojej Rutyny w ten sam sposób.",
+    faq_q_goal_evening: "Czy mogę zapisywać, jak minął każdy dzień celu?", faq_a_goal_evening: "Tak – w celach takich jak „Jeść powoli i uważnie” (w bibliotece celów, w sekcji Waga i odżywianie → Dobrze jeść). Każdego wieczoru cel pyta „Jak minął dzień?”: dotknij Poszło dobrze, Było w porządku albo Było trudno, dodaj notatkę, jeśli chcesz, i „Co mogłoby pomóc?” – dowolny tekst. Poszło dobrze i Było w porządku liczą też dzień w celu. Wieczorem przy zadaniu celu w sekcji „Mój Dzień” pojawia się 🌙, a w samym celu widać wszystkie wcześniejsze dni z tym, co zapisano.",
     faq_q_goal_days_challenge: "Jak ustawić wyzwanie typu „8 dni spacerów i zdrowego jedzenia” i połączyć je z Moją Rutyną?",
     vision_routine_added_toast: "Dodano do Mojej Rutyny ✓",
     vision_routine_add_btn: "Dodaj do rutyny",
@@ -4305,4 +4308,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '615';

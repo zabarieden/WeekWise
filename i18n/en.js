@@ -2291,6 +2291,7 @@ translations.en = {
     glib_tpl_cook_home_s1: "Plan meals for one week",
     glib_tpl_cook_home_s2: "Cook at home 3 times a week",
     glib_tpl_cook_home_s3: "10 favorite home recipes 🎉",
+    glib_tpl_mindful_eating: "Eat slowly and mindfully", glib_tpl_mindful_eating_t1: "Eat slowly and mindfully, in a pleasant place – not a stressful one",
     glib_tpl_cut_expense: "Cut one fixed expense",
     glib_tpl_cut_expense_daily: "Check one fixed payment",
     glib_tpl_cut_expense_s1: "List all subscriptions and fixed payments",
@@ -2582,6 +2583,7 @@ translations.en = {
     gv_week_label: "Last 7 days",
     gv_friend_btn: "Accountability friend", gv_friend_on: "Shared with a friend", gv_friend_text: "I'm on the way to \"{goal}\". You can follow my progress here:", gv_friend_again: "Send the link again", gv_friend_stop: "Stop sharing", gv_friend_stopped: "Sharing stopped – the link no longer works", gv_friend_update: "Update my friend", gv_friend_update_text: "I passed a station in \"{goal}\": {station} ✓", gshare_on_way: "On the way to a goal", gshare_reached_eyebrow: "A goal reached", gshare_reached: "Goal reached! 🏆", gshare_since: "On the way since {date}", gshare_stations: "Stations", gshare_made_with: "Made with NOT10.ai", gshare_missing: "This link isn't active anymore", faq_q_goal_friend: "How do I share a goal with an accountability friend?", faq_a_goal_friend: "In My Goals, under the path, tap '👥 Accountability friend'. It creates a view-only link (no account needed) that shows only this goal: its stations, the last 7 days and the last 12 weeks – nothing else about you. Send it on WhatsApp or anywhere. When you finish a station you can send your friend an update with one tap, and 'Stop sharing' turns the link off right away.",
     gv_review_btn: "A 1-minute weekly review", gv_review_past: "Reviews", gv_review_q1: "What worked?", gv_review_q2: "What was hard?", gv_review_q3: "What's the next step?", gv_review_saved: "Saved", gv_station_q: "What helped you reach this station?", gv_letter_title: "Week {n} of the journey", gv_letter_from_review: "Last week you wrote that the next step is: {next}", gv_letter_generic: "A new week on the way. One small step today is enough.",
+    gv_eve_title: "How was today?", gv_eve_btn: "Write how it went", gv_eve_good: "Went well", gv_eve_ok: "It was OK", gv_eve_hard: "It was hard", gv_eve_note_label: "A note – how was it?", gv_eve_help_label: "What could help?", gv_eve_help_ph: "For example: sit at the table, no phone", gv_eve_days: "Earlier days", gv_eve_pick: "Pick how it went or write something", gv_eve_saved: "Saved",
     gv_strength_label: "Habit strength", gv_heat_label: "12 weeks",
     gv_did_today_done: "✓ Done today",
     gv_did_today_btn: "✓ I did it today",
@@ -3501,6 +3503,7 @@ translations.en = {
     goal_share_heading: "I reached a goal!",
     share_footer_sent_from: "Sent from NOT10.ai",
     faq_a_goal_days_challenge: "In My Goals tap ＋ (or the ready-made '🔥 8 days' example), choose '📆 Days challenge', enter how many days, and add what you do every day (e.g. 'A 30-minute walk', 'Eat according to my menu'). Every day, tick that day's tasks under the challenge's path – when all of them are ticked the day counts, the path moves one stone forward and your 🔥 streak grows (with no daily tasks there's a single '✓ I did it today' button). The 🔁 button next to a task adds it to My Routine at an hour you choose: ticking it there also ticks it in the goal, and the other way round. Stations of a regular goal can be added to My Routine the same way.",
+    faq_q_goal_evening: "Can I write how each day went for a goal?", faq_a_goal_evening: "Yes – in goals like “Eat slowly and mindfully” (in the goal library under Weight & nutrition → Eat well). Every evening the goal asks “How was today?”: tap Went well, It was OK or It was hard, add a note if you like, and “What could help?” – free text. Went well and It was OK also count the day in the goal. In the evening a 🌙 appears next to the goal's task in My Day, and in the goal itself you see every earlier day with what you wrote.",
     faq_q_goal_days_challenge: "How do I set a challenge like '8 days of walking and healthy eating', and connect it to My Routine?",
     vision_routine_added_toast: "Added to My Routine ✓",
     vision_routine_add_btn: "Add to routine",
@@ -4291,4 +4294,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '615';

@@ -2290,6 +2290,7 @@ translations.da = {
     glib_tpl_cook_home_s1: "Planlægge måltiderne for en uge",
     glib_tpl_cook_home_s2: "Lave mad derhjemme 3 gange om ugen",
     glib_tpl_cook_home_s3: "10 yndlingsopskrifter hjemmefra 🎉",
+    glib_tpl_mindful_eating: "Spise langsomt og opmærksomt", glib_tpl_mindful_eating_t1: "Spise langsomt og opmærksomt, et rart sted – ikke et stressende sted",
     glib_tpl_cut_expense: "Skære én fast udgift ned",
     glib_tpl_cut_expense_daily: "Tjekke én fast betaling",
     glib_tpl_cut_expense_s1: "Skrive alle abonnementer og faste betalinger ned",
@@ -2581,6 +2582,7 @@ translations.da = {
     gv_week_label: "Seneste 7 dage",
     gv_friend_btn: "Støtteven", gv_friend_on: "Delt med en ven", gv_friend_text: "Jeg er på vej mod »{goal}«. Her kan du følge mine fremskridt:", gv_friend_again: "Send linket igen", gv_friend_stop: "Stop med at dele", gv_friend_stopped: "Deling stoppet – linket virker ikke længere", gv_friend_update: "Opdater min ven", gv_friend_update_text: "Jeg har nået en milepæl i »{goal}«: {station} ✓", gshare_on_way: "På vej mod et mål", gshare_reached_eyebrow: "Nået mål", gshare_reached: "Målet er nået! 🏆", gshare_since: "På vej siden {date}", gshare_stations: "Milepæle", gshare_made_with: "Lavet med NOT10.ai", gshare_missing: "Dette link er ikke aktivt længere", faq_q_goal_friend: "Hvordan deler jeg et mål med en støtteven?", faq_a_goal_friend: "Tryk på »👥 Støtteven« under stien i Mine Mål. Der laves et link kun til visning (ingen konto nødvendig), der kun viser dette mål: milepælene, de seneste 7 dage og de seneste 12 uger – intet andet om dig. Send det på WhatsApp eller som du vil. Når du når en milepæl, kan du sende din ven en opdatering med ét tryk, og »Stop med at dele« slår linket fra med det samme.",
     gv_review_btn: "Ugeopsamling på 1 minut", gv_review_past: "Opsamlinger", gv_review_q1: "Hvad virkede?", gv_review_q2: "Hvad var svært?", gv_review_q3: "Hvad er næste skridt?", gv_review_saved: "Gemt", gv_station_q: "Hvad hjalp dig med at nå denne milepæl?", gv_letter_title: "Uge {n} af rejsen", gv_letter_from_review: "I sidste uge skrev du, at næste skridt er: {next}", gv_letter_generic: "En ny uge på vej. Ét lille skridt i dag er nok.",
+    gv_eve_title: "Hvordan var i dag?", gv_eve_btn: "Skriv, hvordan det gik", gv_eve_good: "Det gik godt", gv_eve_ok: "Det var okay", gv_eve_hard: "Det var svært", gv_eve_note_label: "En note – hvordan var det?", gv_eve_help_label: "Hvad kunne hjælpe?", gv_eve_help_ph: "For eksempel: sid ved bordet, uden telefon", gv_eve_days: "Tidligere dage", gv_eve_pick: "Vælg, hvordan det gik, eller skriv noget", gv_eve_saved: "Gemt",
     gv_strength_label: "Vanens styrke", gv_heat_label: "12 uger",
     gv_did_today_done: "✓ Færdig i dag",
     gv_did_today_btn: "✓ Gjort i dag",
@@ -3500,6 +3502,7 @@ translations.da = {
     goal_share_heading: "Jeg har nået et mål!",
     share_footer_sent_from: "Sendt fra NOT10.ai",
     faq_a_goal_days_challenge: "Tryk på ＋ i Mine Mål (eller på det færdige eksempel '🔥 8 dage'), vælg '📆 Dagesudfordring', angiv antal dage, og tilføj, hvad du gør hver dag (f.eks. 'En gåtur på 30 minutter', 'Spis efter min menu'). Sæt hver dag kryds ved dagens opgaver under udfordringens sti – når alle har kryds, tæller dagen, stien rykker én sten frem, og din 🔥-stribe vokser (uden daglige opgaver er der én knap, '✓ Jeg klarede det i dag'). Knappen 🔁 ved siden af en opgave føjer den til Min Rutine på en time, du vælger: sætter du kryds dér, får den også kryds i målet, og omvendt. Milepæle i et almindeligt mål kan føjes til Min Rutine på samme måde.",
+    faq_q_goal_evening: "Kan jeg skrive, hvordan hver dag gik for et mål?", faq_a_goal_evening: "Ja – i mål som “Spise langsomt og opmærksomt” (i målbiblioteket under Vægt & kost → Spise godt). Hver aften spørger målet “Hvordan var i dag?”: tryk på Det gik godt, Det var okay eller Det var svært, tilføj en note, hvis du vil, og “Hvad kunne hjælpe?” – fri tekst. Det gik godt og Det var okay tæller også dagen i målet. Om aftenen vises en 🌙 ved målets opgave i Min Dag, og i selve målet ser du alle tidligere dage med det, du skrev.",
     faq_q_goal_days_challenge: "Hvordan opretter jeg en udfordring som '8 dage med gåture og sund kost' og forbinder den med Min Rutine?",
     vision_routine_added_toast: "Tilføjet til Min Rutine ✓",
     vision_routine_add_btn: "Tilføj til rutinen",
@@ -4300,4 +4303,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '615';

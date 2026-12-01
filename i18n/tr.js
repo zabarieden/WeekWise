@@ -2290,6 +2290,7 @@ translations.tr = {
     glib_tpl_cook_home_s1: "Bir haftanın yemeklerini planlamak",
     glib_tpl_cook_home_s2: "Haftada 3 kez evde yemek yapmak",
     glib_tpl_cook_home_s3: "10 favori ev tarifi 🎉",
+    glib_tpl_mindful_eating: "Yavaş ve farkındalıkla yemek", glib_tpl_mindful_eating_t1: "Yavaş ve farkındalıkla yemek, hoş bir yerde – stresli bir yerde değil",
     glib_tpl_cut_expense: "Bir sabit gideri azaltmak",
     glib_tpl_cut_expense_daily: "Bir sabit ödemeyi kontrol etmek",
     glib_tpl_cut_expense_s1: "Tüm abonelikleri ve sabit ödemeleri yazmak",
@@ -2581,6 +2582,7 @@ translations.tr = {
     gv_week_label: "Son 7 gün",
     gv_friend_btn: "Destek arkadaşı", gv_friend_on: "Bir arkadaşla paylaşıldı", gv_friend_text: "“{goal}” hedefine doğru yoldayım. İlerlememi buradan görebilirsin:", gv_friend_again: "Bağlantıyı yeniden gönder", gv_friend_stop: "Paylaşmayı durdur", gv_friend_stopped: "Paylaşım durduruldu – bağlantı artık çalışmıyor", gv_friend_update: "Arkadaşıma haber ver", gv_friend_update_text: "“{goal}” hedefinde bir durağı geçtim: {station} ✓", gshare_on_way: "Bir hedefe doğru", gshare_reached_eyebrow: "Ulaşılan hedef", gshare_reached: "Hedefe ulaşıldı! 🏆", gshare_since: "{date} tarihinden beri yolda", gshare_stations: "Duraklar", gshare_made_with: "NOT10.ai ile yapıldı", gshare_missing: "Bu bağlantı artık etkin değil", faq_q_goal_friend: "Bir hedefi destek arkadaşıyla nasıl paylaşırım?", faq_a_goal_friend: "Hedeflerim'de yolun altındaki “👥 Destek arkadaşı”na dokun. Yalnızca görüntüleme için bir bağlantı (hesap gerekmez) oluşur ve sadece bu hedefi gösterir: durakları, son 7 gün ve son 12 hafta – senin hakkında başka hiçbir şey. WhatsApp ya da istediğin yolla gönder. Bir durağı bitirince tek dokunuşla arkadaşına haber verebilirsin; “Paylaşmayı durdur” bağlantıyı hemen kapatır.",
     gv_review_btn: "1 dakikalık haftalık değerlendirme", gv_review_past: "Değerlendirmeler", gv_review_q1: "Ne işe yaradı?", gv_review_q2: "Ne zordu?", gv_review_q3: "Sonraki adım ne?", gv_review_saved: "Kaydedildi", gv_station_q: "Bu durağa ulaşmana ne yardım etti?", gv_letter_title: "Yolculuğun {n}. haftası", gv_letter_from_review: "Geçen hafta sonraki adımı şöyle yazmıştın: {next}", gv_letter_generic: "Yolda yeni bir hafta. Bugün küçük bir adım yeter.",
+    gv_eve_title: "Bugün nasıldı?", gv_eve_btn: "Nasıl geçtiğini yaz", gv_eve_good: "İyi geçti", gv_eve_ok: "Fena değildi", gv_eve_hard: "Zordu", gv_eve_note_label: "Bir not – nasıldı?", gv_eve_help_label: "Ne yardımcı olabilir?", gv_eve_help_ph: "Örneğin: masaya oturmak, telefonsuz", gv_eve_days: "Önceki günler", gv_eve_pick: "Nasıl geçtiğini seç ya da bir şey yaz", gv_eve_saved: "Kaydedildi",
     gv_strength_label: "Alışkanlık gücü", gv_heat_label: "12 hafta",
     gv_did_today_done: "✓ Bugün tamam",
     gv_did_today_btn: "✓ Bugün yaptım",
@@ -3500,6 +3502,7 @@ translations.tr = {
     goal_share_heading: "Bir hedefime ulaştım!",
     share_footer_sent_from: "NOT10.ai ile gönderildi",
     faq_a_goal_days_challenge: "Hedeflerim'de ＋ simgesine (ya da hazır '🔥 8 gün' örneğine) dokunun, '📆 Günlük meydan okuma' seçeneğini seçin, gün sayısını girin ve her gün ne yapacağınızı ekleyin (örn. '30 dakikalık yürüyüş', 'Menüme göre beslenmek'). Her gün meydan okumanın yolunun altında o günün görevlerini işaretleyin – hepsi işaretlendiğinde gün sayılır, yol bir taş ilerler ve 🔥 seriniz uzar (günlük görev yoksa tek bir '✓ Bugün yaptım' düğmesi vardır). Bir görevin yanındaki 🔁 düğmesi onu seçtiğiniz saatte Rutinim'e ekler: orada işaretlemek hedefte de işaretler, tersi de geçerlidir. Normal bir hedefin durakları da aynı şekilde Rutinim'e eklenebilir.",
+    faq_q_goal_evening: "Bir hedefte her günün nasıl geçtiğini yazabilir miyim?", faq_a_goal_evening: "Evet – “Yavaş ve farkındalıkla yemek” gibi hedeflerde (hedef kitaplığında Kilo ve beslenme → İyi beslenmek altında). Her akşam hedef “Bugün nasıldı?” diye sorar: İyi geçti, Fena değildi ya da Zordu'ya dokun, istersen not ekle ve “Ne yardımcı olabilir?” – serbest metin. İyi geçti ve Fena değildi günü hedefte de sayar. Akşam, Günüm'de hedefin görevinin yanında bir 🌙 çıkar; hedefin içinde de önceki tüm günleri yazdıklarınla görürsün.",
     faq_q_goal_days_challenge: "'8 gün yürüyüş ve sağlıklı beslenme' gibi bir meydan okumayı nasıl oluşturur ve Rutinim'e bağlarım?",
     vision_routine_added_toast: "Rutinim'e eklendi ✓",
     vision_routine_add_btn: "Rutine ekle",
@@ -4298,4 +4301,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaşın butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '614';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '615';
