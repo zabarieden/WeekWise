@@ -18936,18 +18936,38 @@ async function openNotesArchiveModal(type) {
 async function loadNotesArchiveList(type) {
     if (!supabaseClient || !currentUserId) return;
     const listEl = document.getElementById('notes-archive-modal-list');
-    const { data } = await supabaseClient.from('my_center_tasks').select('*').eq('user_id', currentUserId).eq('task_type', type).eq('is_deleted', true).order('deleted_at', { ascending: false });
+    const { data } = await supabaseClient.from('my_center_tasks').select('*').eq('user_id', currentUserId).eq('task_type', type).eq('is_deleted', true).order('deleted_at', { ascending: false, nullsFirst: false });
     listEl.innerHTML = '';
     if (!data || !data.length) {
         listEl.innerHTML = `<p class="today-tasks-empty">${t('notes_archive_empty_hint')}</p>`;
         return;
     }
-    data.forEach(item => {
+    // 🗑️ ממש לפי הסדר (בקשה מפורשת 2026-12-01: "לפי הסדר מלמטה ללמעלה... ורק תאריך בקטנה ממש"): כמו ערימה בפח -
+    // מה שנזרק אחרון למעלה, הראשון למטה. פריטים ישנים בלי deleted_at קפצו קודם לראש הרשימה - עכשיו לפי העדכון האחרון שלהם
+    const when = it => Date.parse(it.deleted_at || it.updated_at || it.created_at || 0) || 0;
+    const rows = data.slice().sort((a, b) => when(b) - when(a));
+    const thisYear = new Date().getFullYear();
+    const dateText = ms => {
+        const d = new Date(ms);
+        try { return d.toLocaleDateString(currentLang, d.getFullYear() === thisYear ? { day: 'numeric', month: 'numeric' } : { day: 'numeric', month: 'numeric', year: '2-digit' }); } catch { return getLocalDateString(d); }
+    };
+    rows.forEach(item => {
         const li = document.createElement('li');
         li.className = 'archive-item';
+        const body = document.createElement('div');
+        body.className = 'archive-item-body';
         const textSpan = document.createElement('span');
         textSpan.className = 'center-list-item-text';
         textSpan.textContent = item.content;
+        body.appendChild(textSpan);
+        const ms = when(item);
+        if (ms) {
+            const date = document.createElement('time');
+            date.className = 'archive-item-date';
+            date.dateTime = new Date(ms).toISOString();
+            date.textContent = dateText(ms);
+            body.appendChild(date);
+        }
         const restoreBtn = document.createElement('button');
         restoreBtn.type = 'button';
         restoreBtn.className = 'btn-edit-item';
@@ -18959,7 +18979,7 @@ async function loadNotesArchiveList(type) {
         deleteBtn.className = 'btn-delete-item';
         deleteBtn.textContent = '✕';
         deleteBtn.onclick = () => permanentlyDeleteArchivedNote(item.id, type);
-        li.appendChild(textSpan);
+        li.appendChild(body);
         li.appendChild(restoreBtn);
         li.appendChild(deleteBtn);
         listEl.appendChild(li);
