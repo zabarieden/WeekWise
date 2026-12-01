@@ -13185,6 +13185,9 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .water-inv-arrow { position: absolute; top: 100%; left: var(--arrow-x, 50%); width: 16px; height: 16px; margin-top: -8px; background: var(--bg-sheet); border-right: 1.5px solid #38bdf8; border-bottom: 1.5px solid #38bdf8; transform: rotate(45deg); }
 .water-inv.is-below .water-inv-arrow { top: auto; bottom: 100%; margin: 0 0 -8px; transform: rotate(225deg); }
 .myday-water-tile.water-inv-ring, .myday-water-add.water-inv-ring { animation: waterInvRing 1.6s ease-in-out infinite; }
+/* ⏱️ חלון פריט בשגרה: "בלי שעה" ← בהתחלה / בסוף מתחת (routineItemSyncNoTimeChip) */
+.routine-item-notime-pos { justify-content: center; margin: 2px 0 10px; }
+.board-notime-add { border-style: dashed; }
 /* 📅 עורך אימון שחוזר בכמה ימים: כל הימים / רק ביום הזה (workouts.js, data-wk-scope) */
 .wk-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--text-primary) 7%, transparent); margin-bottom: 4px; }
 .wk-scope-btn { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 6px; border: none; border-radius: 12px; background: none; color: var(--text-secondary); font: inherit; font-size: .86rem; font-weight: 700; line-height: 1.25; text-align: center; cursor: pointer; overflow-wrap: anywhere; }

@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=689" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=690" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -4115,6 +4115,8 @@
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
                 <h3 id="routine-item-modal-title" data-i18n="daily_board_add_item_title">Add item</h3>
                 <div class="routine-item-time-row"><button type="button" class="nm-time-btn" id="routine-item-time-btn" data-time-id="routine-item" aria-expanded="false" data-i18n-aria-label="nm_time_hour" aria-label="Time" onclick="nmToggleTimePicker(this)"><bdi dir="ltr">--:--</bdi></button><button type="button" class="routine-item-notime" id="routine-item-notime" aria-pressed="false" onclick="routineItemToggleNoTime()" data-i18n="routine_item_no_time">No time</button></div>
+                <!-- ⏱️ פריט בלי שעה: בהתחלה / בסוף - אותה בחירה כמו ב-⚙️ (calPrefs.noTimeLast), גם כאן (בקשה מפורשת 2026-12-01) -->
+                <div class="daily-board-hours-chips routine-item-notime-pos hidden" id="routine-item-notime-pos" role="group" data-i18n-aria-label="routine_notime_pos" aria-label="Where do items without a time go?"></div>
                 <input type="text" id="routine-item-title-input" autocomplete="off" data-i18n-placeholder="daily_board_item_title_placeholder" placeholder="e.g. Breakfast">
                 <!-- ✨ במקום להקליד - עוזר השגרה, עם שם הטאב הנוכחי (לפי בקשה מפורשת, 2026-11-15: "שיהיה בתוך ההוספה") -->
                 <button type="button" class="routine-item-ai-link" onclick="openRoutineAiModal(routineActiveTabName())"><i class="ic-spark" aria-hidden="true"></i> <span data-i18n="routine_ai_item_link">Or tell the routine assistant</span></button>
@@ -4886,10 +4888,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=611"></script>
+    <script src="i18n/core.js?v=612"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=16"></script>
-    <script src="app.js?v=711"></script>
+    <script src="app.js?v=712"></script>
     <script src="calendar-views.js?v=6"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>

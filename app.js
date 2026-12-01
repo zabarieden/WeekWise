@@ -19346,7 +19346,10 @@ function renderRoutineNoTimeChips() {
     wrap.innerHTML = [['start', 'routine_notime_start'], ['end', 'routine_notime_end']].map(([v, key]) => {
         const on = (v === 'end') === last;
         return `<button type="button" class="board-hour-chip${on ? ' active' : ''}" aria-pressed="${on}" data-notime="${v}">${escapeHtmlForReport(t(key))}</button>`;
-    }).join('');
+    }).join('') + `<button type="button" class="board-hour-chip board-notime-add" data-notime-add>${escapeHtmlForReport(t('routine_notime_add'))}</button>`;
+    // ➕ להוסיף פריט בלי שעה ישר מכאן (בקשה מפורשת 2026-12-01: "בהגדרות כתוב בלי שעה אבל אין איך להוסיף")
+    const add = wrap.querySelector('[data-notime-add]');
+    if (add) add.onclick = () => openAddRoutineItemModal('');
     wrap.querySelectorAll('[data-notime]').forEach(b => b.onclick = async () => {
         if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
         if (typeof calSavePrefs === 'function') calSavePrefs({ noTimeLast: b.dataset.notime === 'end' });
@@ -25425,7 +25428,9 @@ async function renderDailyBoard() {
         // השורות: השעות שנבחרו לטאב + כל שעה שיש בה פריט (גם מדויקת, כמו 16:10) - כך פריט לא נעלם לעולם
         const slots = new Set((customHours[key] || []).map(routineSlotTime));
         boardItems.forEach(it => { const tm = String(it.time || '').slice(0, 5); if (tm && routineBucketOfHour(tm) === key) slots.add(tm); });
-        if (key === 'anytime' && (itemsByTime[''] || []).length) slots.add('');
+        // ⏱️ "בלי שעה" תמיד מופיע עם שורה ריקה להוספה (בקשה מפורשת 2026-12-01: "פריט בלי שעה לא ניתן להוסיף") -
+        // עד עכשיו הוא הופיע רק אחרי שכבר היה בו פריט, ולא היה איפה לגעת
+        if (key === 'anytime') slots.add('');
         const bucketTimes = [...slots].sort((a, b) => routineSlotMinutes(a) - routineSlotMinutes(b));
         if (!bucketTimes.length) return;
         const section = document.createElement('div');
@@ -25539,6 +25544,8 @@ async function renderDailyBoard() {
             }
             rowFor(item, timeStr, section);
         }));
+        // ...וגם כשיש בו כבר פריטים - שורת "+" בסוף, להוספת עוד אחד בלי שעה
+        if (key === 'anytime' && (itemsByTime[''] || []).length && !routineBlockPick) rowFor(null, '', section);
         body.appendChild(section);
     });
     // 🔗 "לבחור בעצמי": פס קבוע למטה - כמה נבחרו, "לחבר" ו"ביטול"
@@ -25669,6 +25676,24 @@ function routineItemSyncNoTimeChip() {
     if (chip) { chip.classList.toggle('on', none); chip.setAttribute('aria-pressed', none ? 'true' : 'false'); }
     const btn = document.getElementById('routine-item-time-btn');
     if (btn) btn.classList.toggle('is-off', none);
+    // ⏱️ בלי שעה - מיד מתחת: בהתחלה / בסוף של השגרה (אותה בחירה כמו ב-⚙️)
+    const pos = document.getElementById('routine-item-notime-pos');
+    if (pos) {
+        pos.classList.toggle('hidden', !none);
+        if (none) {
+            const last = routineNoTimeLast();
+            pos.innerHTML = [['start', 'routine_notime_start'], ['end', 'routine_notime_end']].map(([v, key]) => {
+                const on = (v === 'end') === last;
+                return `<button type="button" class="board-hour-chip${on ? ' active' : ''}" aria-pressed="${on}" data-notime="${v}">${escapeHtmlForReport(t(key))}</button>`;
+            }).join('');
+            pos.querySelectorAll('[data-notime]').forEach(b => b.onclick = async () => {
+                if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
+                if (typeof calSavePrefs === 'function') calSavePrefs({ noTimeLast: b.dataset.notime === 'end' });
+                routineItemSyncNoTimeChip();
+                renderRoutineNoTimeChips();
+            });
+        }
+    }
 }
 function routineItemToggleNoTime() {
     if (typeof nmCloseTimePickers === 'function') nmCloseTimePickers();
@@ -25847,10 +25872,13 @@ async function saveRoutineItem() {
     hideRoutineClash();
     const payload = { title, time: pendingRoutineItemTime || null, days_of_week: itemDays.join(','), block_name: routineItemBlockValue() };
     if (editingRoutineItemId) {
+        const before = dailyBoardItemsCache.find(it => it.id === editingRoutineItemId);
+        const prevTime = before ? String(before.time || '').slice(0, 5) : '';
         await supabaseClient.from('routine_items').update(payload).eq('id', editingRoutineItemId);
         if (typeof syncRoutineEditToWorkout === 'function') await syncRoutineEditToWorkout(editingRoutineItemId, payload);
+        if (prevTime && prevTime !== String(payload.time || '').slice(0, 5)) await routineDropEmptyHour(prevTime, editingRoutineItemId);
     } else {
-        await supabaseClient.from('routine_items').insert({ ...payload, tab_id: activeDailyBoardTabId, user_id: currentUserId });
+        await supabaseClient.from('routine_items').insert({ ...payload, kind: 'scheduled', tab_id: activeDailyBoardTabId, user_id: currentUserId });
     }
     closeModal('modal-add-routine-item');
     await renderDailyBoard();
@@ -25863,6 +25891,23 @@ async function saveRoutineItem() {
         await snoozeRoutineNudgeItems(nudged.itemIds, 3);
         refreshRoutineNudge();
     }
+}
+
+// ⏰ שינוי שעה של פריט מחליף את השעה הישנה (בקשה מפורשת 2026-12-01: "היום הישנה נשארת וצריך למחוק ידנית"): השורה
+// הריקה של השעה הקודמת יוצאת משעות הטאב - רק כשזו שעה עגולה של הטאב ואין בה עוד אף פריט (בשום יום)
+async function routineDropEmptyHour(time, movedId) {
+    if (!/^\d{2}:00$/.test(time) || !activeDailyBoardTabId || !supabaseClient) return;
+    if (dailyBoardItemsCache.some(it => it.id !== movedId && String(it.time || '').slice(0, 5) === time)) return;
+    const hours = getDailyBoardCustomHours(activeDailyBoardTabId);
+    let changed = false;
+    Object.keys(hours).forEach(b => {
+        const next = (hours[b] || []).filter(h => routineSlotTime(h) !== time);
+        if (next.length !== (hours[b] || []).length) { hours[b] = next; changed = true; }
+    });
+    if (!changed) return;
+    const tab = dailyBoardTabs.find(tb => tb.id === activeDailyBoardTabId);
+    const { error } = await supabaseClient.from('routine_tabs').update({ custom_hours: hours }).eq('id', activeDailyBoardTabId);
+    if (!error && tab) tab.custom_hours = hours;
 }
 
 async function deleteRoutineItemFromModal() {
