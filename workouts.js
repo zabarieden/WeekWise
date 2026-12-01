@@ -461,7 +461,7 @@ function wkReadyChipsHtml() {
 // editTime: בכרטיס של היום השעה היא כפתור שפותח ישר את בחירת השעה (ובלי שעה - "🕐 להוסיף שעה")
 function wkMetaLine(w, minutesOverride, editTime) {
     const parts = [];
-    if (editTime) parts.push(`<button type="button" class="wk-time-edit${w.time ? '' : ' is-empty'}" data-wk-edit-time="${w.id}" aria-label="${wkEsc(t('workout_time_label'))}${w.time ? ': ' + wkEsc(w.time) : ''}">${WK_ICONS.clock}${w.time ? `<bdi dir="ltr">${wkEsc(w.time)}</bdi>` : `<span>${wkEsc(t('workout_add_time'))}</span>`}</button>`);
+    if (editTime) parts.push(`<button type="button" class="wk-time-edit${w.time ? '' : ' is-empty'}" data-wk-edit-time="${w.id}" data-wk-day-ctx="${new Date().getDay()}" aria-label="${wkEsc(t('workout_time_label'))}${w.time ? ': ' + wkEsc(w.time) : ''}">${WK_ICONS.clock}${w.time ? `<bdi dir="ltr">${wkEsc(w.time)}</bdi>` : `<span>${wkEsc(t('workout_add_time'))}</span>`}</button>`);
     else if (w.time) parts.push(`<bdi dir="ltr">${wkEsc(w.time)}</bdi>`);
     const min = minutesOverride || w.duration_minutes;
     if (min) parts.push(`${min} ${wkEsc(t('sport_minutes_unit'))}`);
@@ -513,7 +513,7 @@ function wkTodayHtml() {
     }
     return `
         <div class="wk-today${done ? ' is-done' : ''}"${wkCVar(main)}>
-            <div class="wk-today-top"><span class="wk-today-when">${wkEsc(whenLabel)}</span><button type="button" class="wk-edit-btn" data-wk-edit="${main.id}" aria-label="${wkEsc(t('workout_edit_title'))}: ${wkEsc(wkName(main))}">${WK_ICONS.pen}<span>${wkEsc(t('edit_btn'))}</span></button></div>
+            <div class="wk-today-top"><span class="wk-today-when">${wkEsc(whenLabel)}</span><button type="button" class="wk-edit-btn" data-wk-edit="${main.id}" data-wk-day-ctx="${todayIdx}" aria-label="${wkEsc(t('workout_edit_title'))}: ${wkEsc(wkName(main))}">${WK_ICONS.pen}<span>${wkEsc(t('edit_btn'))}</span></button></div>
             <span class="wk-today-icon" aria-hidden="true">${wkDayStar(main, today, null)}</span>
             <b class="wk-today-name">${wkEsc(wkName(main))}</b>
             <span class="wk-today-meta">${wkMetaLine(main, null, !timed)}${main.intensity ? ' ' + wkIntensityChip(main.intensity) : ''}</span>
@@ -558,8 +558,8 @@ function wkTimelineHtml() {
                 <li class="wk-row${isToday ? ' is-today' : ''}${done ? ' is-done' : ''}${rest ? ' is-rest' : ''}${isPast ? ' is-past' : ''}" data-day="${dayIdx}"${wkCVarDay(w, items)}>
                     <b class="wk-day">${i === 0 ? dayLabel : ''}</b>
                     ${rest ? '<span class="wk-dot" aria-hidden="true"></span>' : `<span class="wk-node" aria-hidden="true">${wkDayStar(w, date, items)}</span>`}
-                    ${rest ? '<span class="wk-time"></span>' : `<button type="button" class="wk-time wk-time-btn${w.time ? '' : ' is-empty'}" data-wk-edit-time="${w.id}" aria-label="${wkEsc(t('workout_time_label'))} – ${wkEsc(wkName(w))}${w.time ? ': ' + wkEsc(w.time) : ''}">${w.time ? `<bdi dir="ltr">${wkEsc(w.time)}</bdi>` : WK_ICONS.clock}</button>`}
-                    <button type="button" class="wk-row-main" data-wk-edit="${w.id}" aria-label="${wkEsc(t('workout_edit_title'))}: ${wkEsc(wkName(w))}, ${wkEsc(t(dayNameKeys[dayIdx]))}">
+                    ${rest ? '<span class="wk-time"></span>' : `<button type="button" class="wk-time wk-time-btn${w.time ? '' : ' is-empty'}" data-wk-edit-time="${w.id}" data-wk-day-ctx="${dayIdx}" aria-label="${wkEsc(t('workout_time_label'))} – ${wkEsc(wkName(w))}${w.time ? ': ' + wkEsc(w.time) : ''}">${w.time ? `<bdi dir="ltr">${wkEsc(w.time)}</bdi>` : WK_ICONS.clock}</button>`}
+                    <button type="button" class="wk-row-main" data-wk-edit="${w.id}" data-wk-day-ctx="${dayIdx}" aria-label="${wkEsc(t('workout_edit_title'))}: ${wkEsc(wkName(w))}, ${wkEsc(t(dayNameKeys[dayIdx]))}">
                         <span class="wk-row-name">${wkEsc(wkName(w))}${!rest && w.duration_minutes ? ` · <bdi dir="ltr">${w.duration_minutes}′</bdi>` : ''}</span>
                         ${!rest && w.intensity ? `<span class="wk-int-dot wk-int-${w.intensity}" title="${wkEsc(t('workout_int_' + w.intensity))}"></span>` : ''}
                         <span class="wk-row-pen" aria-hidden="true">${WK_ICONS.pen}</span>
@@ -574,8 +574,9 @@ function wkTimelineHtml() {
 function wkBindCard(body) {
     body.querySelectorAll('[data-wk-add]').forEach(b => b.addEventListener('click', () => openWorkoutEditor(null)));
     body.querySelectorAll('[data-wk-add-day]').forEach(b => b.addEventListener('click', () => openWorkoutEditor(null, Number(b.dataset.wkAddDay))));
-    body.querySelectorAll('[data-wk-edit]').forEach(b => b.addEventListener('click', () => openWorkoutEditor(b.dataset.wkEdit)));
-    body.querySelectorAll('[data-wk-edit-time]').forEach(b => b.addEventListener('click', () => openWorkoutEditor(b.dataset.wkEditTime, null, true)));
+    const wkCtx = b => (b.dataset.wkDayCtx != null && b.dataset.wkDayCtx !== '' ? Number(b.dataset.wkDayCtx) : null);
+    body.querySelectorAll('[data-wk-edit]').forEach(b => b.addEventListener('click', () => openWorkoutEditor(b.dataset.wkEdit, wkCtx(b))));
+    body.querySelectorAll('[data-wk-edit-time]').forEach(b => b.addEventListener('click', () => openWorkoutEditor(b.dataset.wkEditTime, wkCtx(b), true)));
     body.querySelectorAll('[data-wk-check]').forEach(b => b.addEventListener('click', () => { b.disabled = true; toggleWorkoutDone(b.dataset.wkCheck, b.dataset.wkDate); }));
     body.querySelectorAll('[data-wk-start]').forEach(b => b.addEventListener('click', () => startWorkoutTimer(b.dataset.wkStart)));
     body.querySelectorAll('[data-wk-timer-toggle]').forEach(b => b.addEventListener('click', toggleWorkoutTimerPause));
@@ -648,7 +649,7 @@ function wkBindBoard(board) {
     if (!board) return;
     board.querySelectorAll('.wk-card').forEach(card => card.addEventListener('pointerdown', e => wkDragArm(e, card)));
     // ✓ / עריכה מהמקלדת: Enter על כרטיס פותח אותו (הגרירה היא רק לעכבר ולמגע)
-    board.querySelectorAll('.wk-card').forEach(card => card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); openWorkoutEditor(card.dataset.wkCard); } }));
+    board.querySelectorAll('.wk-card').forEach(card => card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); openWorkoutEditor(card.dataset.wkCard, Number(card.dataset.day)); } }));
     const todayCol = board.querySelector('.wk-col.is-today');
     if (todayCol) board.scrollLeft = todayCol.offsetLeft - (board.clientWidth - todayCol.offsetWidth) / 2;
 }
@@ -712,7 +713,7 @@ function wkDragEnd(e) {
     const col = d.started ? wkColAt(e.clientX, e.clientY) : null;
     const tap = !d.started;
     wkDragCleanup();
-    if (tap) { openWorkoutEditor(d.id); return; }
+    if (tap) { openWorkoutEditor(d.id, d.fromDay); return; }
     if (col && Number(col.dataset.day) !== d.fromDay) moveWorkoutDay(d.id, d.fromDay, Number(col.dataset.day));
 }
 function wkDragCleanup() {
@@ -1413,13 +1414,16 @@ async function wkAiApply(mode) {
 // ---------- הוספה / עריכה ----------
 let workoutDraft = null;
 // focusTime: נפתח מנגיעה בשעה - בחירת השעה נפתחת מיד
+// dayIdx: באימון חדש - היום שבו הוא נוצר; באימון קיים - היום שממנו נפתח (ואז אפשר לשנות "רק ביום הזה")
 function openWorkoutEditor(id, dayIdx, focusTime) {
     const row = id ? workoutPlan.find(w => w.id === id) : null;
+    const fromDay = row && dayIdx != null && !Number.isNaN(Number(dayIdx)) && wkDays(row).length > 1 && wkDays(row).includes(Number(dayIdx)) ? Number(dayIdx) : null;
     workoutDraft = row ? {
         id: row.id, kind: row.kind, custom_name: row.custom_name || '', days: new Set(wkDays(row)), time: row.time || null,
         duration: row.duration_minutes || '', intensity: row.intensity || null, place: row.place || null,
         exercises: Array.isArray(row.exercises) ? row.exercises.map(e => ({ name: e.name || '', sets: e.sets || '', reps: e.reps || '' })) : [],
         notes: row.notes || '', inRoutine: !!row.routine_item_id, reminder: row.reminder_minutes || 0,
+        fromDay, scope: 'all', origDays: wkDays(row),
     } : {
         id: null, kind: 'running', custom_name: '', days: new Set(dayIdx != null ? [dayIdx] : [new Date().getDay()]), time: null,
         duration: 30, intensity: null, place: null, exercises: [], notes: '', inRoutine: false, reminder: 0,
@@ -1456,11 +1460,20 @@ function renderWorkoutEditor() {
     ].join('');
     const intensities = WORKOUT_INTENSITIES.map(k => `<button type="button" class="color-filter-option wk-int-pick wk-int-${k}${d.intensity === k ? ' active' : ''}" data-wk-int="${k}" aria-pressed="${d.intensity === k}">${wkEsc(t('workout_int_' + k))}</button>`).join('');
     const showEx = !rest && wkHasExercises({ kind: d.kind });
-    box.innerHTML = `
+    // 📅 אימון שחוזר בכמה ימים ונפתח מיום מסוים (בקשה מפורשת 2026-12-01: "למחוק תרגילים ביום אחד בלי למחוק הכל"):
+    // כל הימים / רק ביום הזה. ביום אחד - השמירה מפצלת אותו לאימון נפרד ליום הזה, והמחיקה מורידה רק אותו
+    const oneDay = d.id && d.fromDay != null && d.scope === 'day';
+    const shortDays = list => list.slice().sort((a, b) => a - b).map(i => t(weekdayShortKeys[i])).join(' ');
+    const scope = d.id && d.fromDay != null ? `
+        <div class="wk-scope" role="radiogroup" aria-label="${wkEsc(t('workout_scope_aria'))}">
+            <button type="button" role="radio" class="wk-scope-btn${oneDay ? '' : ' active'}" data-wk-scope="all" aria-checked="${!oneDay}"><span>${wkEsc(t('workout_scope_all'))}</span><small>${wkEsc(shortDays(d.origDays))}</small></button>
+            <button type="button" role="radio" class="wk-scope-btn${oneDay ? ' active' : ''}" data-wk-scope="day" aria-checked="${!!oneDay}"><span>${wkEsc(t('workout_scope_day'))}</span><small>${wkEsc(t(weekdayShortKeys[d.fromDay]))}</small></button>
+        </div>` : '';
+    box.innerHTML = `${scope}
         <div class="ai-brain-tabs wk-kinds">${kindChips}</div>
         <input type="text" class="wk-custom-name${customOn ? '' : ' hidden'}" id="wk-custom-name" maxlength="40" autocomplete="off" value="${wkEsc(customOn ? d.custom_name : '')}" placeholder="${wkEsc(t('workout_custom_ph'))}">
-        <span class="wk-label">${wkEsc(t('workout_days_label'))}</span>
-        <div class="daily-board-hours-chips wk-days">${days}</div>
+        ${oneDay ? '' : `<span class="wk-label">${wkEsc(t('workout_days_label'))}</span>
+        <div class="daily-board-hours-chips wk-days">${days}</div>`}
         ${rest ? '' : `
         <div class="wk-two nm-rem-row">
             <div class="wk-field"><span class="wk-label">${wkEsc(t('workout_time_label'))}</span>
@@ -1498,7 +1511,7 @@ function renderWorkoutEditor() {
         ${pv ? '' : `<label class="settings-toggle-row wk-routine-row"><span>${wkEsc(t('workout_routine_toggle'))}</span><span class="switch"><input type="checkbox" id="wk-in-routine"${d.inRoutine ? ' checked' : ''}><span class="slider"></span></span></label>`}`}
         <div class="action-buttons-wrap wk-editor-actions">
             <button type="button" class="btn-primary" data-wk-save>${wkEsc(t(pv ? 'workout_pv_save' : 'save_generic'))}</button>
-            ${d.id ? `<button type="button" class="btn-clear-specific wk-delete" data-wk-delete>✕ ${wkEsc(t('workout_delete_btn'))}</button>` : ''}
+            ${d.id ? `<button type="button" class="btn-clear-specific wk-delete" data-wk-delete>✕ ${wkEsc(t(oneDay ? 'workout_delete_day_btn' : 'workout_delete_btn'))}</button>` : ''}
             ${pv ? `<button type="button" class="btn-clear-specific" data-wk-pv-back>${wkEsc(t('cancel_btn'))}</button>` : `<button type="button" class="btn-clear-specific" onclick="closeModal('modal-workout-plan')">${wkEsc(t('close_btn'))}</button>`}
         </div>`;
     if (typeof nmTimePickHandlers !== 'undefined') nmTimePickHandlers.workout = v => {
@@ -1566,8 +1579,14 @@ function renderWorkoutEditor() {
     box.querySelector('[data-wk-save]').addEventListener('click', saveWorkoutDraft);
     const pvBack = box.querySelector('[data-wk-pv-back]');
     if (pvBack) pvBack.addEventListener('click', wkPvBack);
+    box.querySelectorAll('[data-wk-scope]').forEach(b => b.addEventListener('click', () => { wkCaptureDraft(); d.scope = b.dataset.wkScope === 'day' ? 'day' : 'all'; renderWorkoutEditor(); }));
     const del = box.querySelector('[data-wk-delete]');
-    if (del) del.addEventListener('click', () => {
+    if (del && oneDay) del.addEventListener('click', () => {
+        closeModal('modal-workout-plan');
+        const day = d.fromDay;
+        showDangerConfirm(t('workout_delete_title'), t('workout_delete_day_confirm').replace('{day}', t(dayNameKeys[day])), () => removeWorkoutDay(d.id, day), t('workout_delete_day_btn'));
+    });
+    else if (del) del.addEventListener('click', () => {
         closeModal('modal-workout-plan');
         showDangerConfirm(t('workout_delete_title'), t((workoutPlan.find(w => w.id === d.id) || {}).routine_item_id ? 'workout_delete_confirm_routine' : 'workout_delete_confirm'), () => deleteWorkout(d.id));
     });
@@ -1629,6 +1648,7 @@ async function saveWorkoutDraft() {
         reminder_minutes: reminderMinutes,
     };
     Object.assign(row, wkReminderTexts(row));
+    if (d.id && d.scope === 'day' && d.fromDay != null) { await wkSaveOneDay(d, row); return; }
     let error;
     let savedId = d.id;
     if (d.id) ({ error } = await supabaseClient.from('workout_plan').update(row).eq('id', d.id).eq('user_id', currentUserId));
@@ -1649,6 +1669,57 @@ async function saveWorkoutDraft() {
     renderWorkoutPlan();
     renderMyDayWorkoutChip();
     scheduleWorkoutGcalSync();
+}
+// 📅 "רק ביום הזה": היום יוצא מהאימון המקורי (שאר הימים נשארים כמו שהם) ונכנס כאימון נפרד עם השינויים.
+// ✓ של השבוע ביום הזה, והטיימר אם הוא רץ עליו היום, עוברים לאימון החדש; בשגרה - כל אחד בפריט משלו
+function wkDateOfDay(dayIdx) { return wkWeekDates().find(ds => wkDayIdxOf(ds) === dayIdx) || null; }
+async function wkMoveDayHistory(oldId, newId, dayIdx) {
+    const date = wkDateOfDay(dayIdx);
+    if (!date) return;
+    await supabaseClient.from('sport_sessions').update({ source_workout_id: newId }).eq('user_id', currentUserId).eq('source_workout_id', oldId).eq('session_date', date);
+    const tm = workoutTimer();
+    if (tm && tm.id === oldId && date === getLocalDateString()) saveWorkoutTimer({ ...tm, id: newId });
+}
+async function wkSaveOneDay(d, row) {
+    const orig = workoutPlan.find(w => w.id === d.id);
+    if (!orig) return;
+    const restDays = wkDays(orig).filter(x => x !== d.fromDay);
+    const res = await supabaseClient.from('workout_plan').insert({ ...row, days: [d.fromDay], sort_order: orig.sort_order != null ? orig.sort_order : workoutPlan.length }).select().single();
+    if (res.error || !res.data) { showAppToast(t('sport_add_failed'), 'error'); return; }
+    const { error } = await supabaseClient.from('workout_plan').update({ days: restDays, updated_at: new Date().toISOString() }).eq('id', orig.id).eq('user_id', currentUserId);
+    if (error) {
+        await supabaseClient.from('workout_plan').delete().eq('id', res.data.id).eq('user_id', currentUserId);
+        showAppToast(t('sport_add_failed'), 'error');
+        return;
+    }
+    await wkMoveDayHistory(orig.id, res.data.id, d.fromDay);
+    closeModal('modal-workout-plan');
+    if (orig.routine_item_id) await syncWorkoutToRoutine({ ...orig, days: restDays }, true);
+    if (row.kind !== 'rest' && d.inRoutine) await syncWorkoutToRoutine({ ...res.data, routine_item_id: null }, true);
+    workoutDraft = null;
+    await loadWorkoutPlan();
+    await loadWorkoutWeek();
+    await loadWorkoutStreak();
+    renderWorkoutPlan();
+    renderMyDayWorkoutChip();
+    scheduleWorkoutGcalSync();
+    showAppToast(t('workout_day_saved'));
+}
+async function removeWorkoutDay(id, dayIdx) {
+    if (!supabaseClient || !currentUserId) return;
+    const w = workoutPlan.find(x => x.id === id);
+    if (!w) return;
+    const restDays = wkDays(w).filter(x => x !== dayIdx);
+    if (!restDays.length) { await deleteWorkout(id); return; }
+    const { error } = await supabaseClient.from('workout_plan').update({ days: restDays, updated_at: new Date().toISOString() }).eq('id', id).eq('user_id', currentUserId);
+    if (error) { showAppToast(t('sport_add_failed'), 'error'); return; }
+    w.days = restDays;
+    if (w.routine_item_id) await syncWorkoutToRoutine(w, true);
+    await loadWorkoutPlan();
+    renderWorkoutPlan();
+    renderMyDayWorkoutChip();
+    scheduleWorkoutGcalSync();
+    showAppToast(t('workout_day_removed'));
 }
 async function deleteWorkout(id) {
     if (!supabaseClient || !currentUserId) return;
