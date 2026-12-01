@@ -13185,6 +13185,8 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .water-inv-arrow { position: absolute; top: 100%; left: var(--arrow-x, 50%); width: 16px; height: 16px; margin-top: -8px; background: var(--bg-sheet); border-right: 1.5px solid #38bdf8; border-bottom: 1.5px solid #38bdf8; transform: rotate(45deg); }
 .water-inv.is-below .water-inv-arrow { top: auto; bottom: 100%; margin: 0 0 -8px; transform: rotate(225deg); }
 .myday-water-tile.water-inv-ring, .myday-water-add.water-inv-ring { animation: waterInvRing 1.6s ease-in-out infinite; }
+/* 📝 פתק ארוך: התיבה גדלה עם הטקסט (growCenterItemInput ב-app.js), לפחות 4 שורות */
+#center-item-input { min-height: 7.5em; }
 /* 🗑️ ארכיון הפתקים: הטקסט ומתחתיו רק תאריך, קטן ממש */
 .archive-item .archive-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .archive-item-date { font-size: .62rem; line-height: 1.2; color: var(--text-secondary); opacity: .7; font-variant-numeric: tabular-nums; }

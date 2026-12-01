@@ -332,6 +332,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('center-item-input').addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitCenterItem();
     });
+    document.getElementById('center-item-input').addEventListener('input', growCenterItemInput);
     document.getElementById('btn-connect-health').addEventListener('click', connectHealthData);
     document.getElementById('btn-ai-quick-add').addEventListener('click', handleAIQuickAdd);
 });
@@ -3903,7 +3904,19 @@ function openCenterAdder(type) {
     resetCenterItemColorPickers();
     if (typeof shopModalOpen === 'function') shopModalOpen(type, null);
     openModal('modal-add-center-item');
+    requestAnimationFrame(growCenterItemInput);
     setTimeout(() => input.focus(), 150);
+}
+
+// 📝 פתק ארוך (בקשה מפורשת 2026-12-01: "גם 500 מילים, כמה שאנשים רוצים"): אין מגבלת אורך, והתיבה גדלה עם הטקסט
+// עד בערך חצי מסך - משם גוללים בתוכה. ברשימה פתק ארוך מראה 3 שורות, ולחיצה פותחת את כולו
+function growCenterItemInput() {
+    const el = document.getElementById('center-item-input');
+    if (!el || !el.isConnected) return;
+    el.style.height = 'auto';
+    const max = Math.round(window.innerHeight * 0.55);
+    el.style.height = Math.min(el.scrollHeight + 2, max) + 'px';
+    el.style.overflowY = el.scrollHeight + 2 > max ? 'auto' : 'hidden';
 }
 
 // נקרא מכפתור העריכה (✏️) בכל שורת פתק/משימה - קורא את הטקסט הנוכחי ואת
@@ -3920,7 +3933,10 @@ function openCenterItemEditor(btn, type) {
     syncCenterItemUrgent();
     // התצוגה המקדימה באותו צבע נייר כמו הפתק ברשימה (צהוב/ורוד/מנטה לפי המקום שלו)
     centerItemPreviewPaper = type === 'weekly' ? getComputedStyle(li).getPropertyValue('--paper').trim() : '';
-    const currentText = li.querySelector('.center-list-item-text').textContent.trim();
+    // בלי התווית "דחוף" שיושבת בתוך שורת הטקסט - אחרת היא נכנסת לתוכן הפתק בשמירה
+    const textEl = li.querySelector('.center-list-item-text').cloneNode(true);
+    textEl.querySelectorAll('.note-urgent-tag').forEach(x => x.remove());
+    const currentText = textEl.textContent.trim();
     document.getElementById('center-item-modal-title').textContent = t('edit_item_title');
     setCenterItemSaveLabel(true);
     const input = document.getElementById('center-item-input');
@@ -3936,6 +3952,7 @@ function openCenterItemEditor(btn, type) {
     updateCenterItemPreview();
     if (typeof shopModalOpen === 'function') shopModalOpen(type, editingCenterItemId);
     openModal('modal-add-center-item');
+    requestAnimationFrame(growCenterItemInput);
     setTimeout(() => input.focus(), 150);
 }
 
@@ -10834,7 +10851,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
-    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics'] },
+    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'books_deadline', 'books_home_chip', 'book_quotes'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
