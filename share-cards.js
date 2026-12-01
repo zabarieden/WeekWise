@@ -5,7 +5,6 @@
 //  1 השביל ביעד            2 המדף בפינת הקריאה + כרטיס ציטוט     3 השגרה כ-PDF למקרר
 //  4 רשימת הקניות           5 כרטיס מתכון (+ PDF)                  6 התפריט של NOT10 Nourish+ (+ שבוע ב-PDF עם קניות)
 //  7 השבוע / החודש ביומן    8 3 דברים טובים מהשבוע                 9 המים של החודש בטיפות
-//  10 השנה שלי ב-NOT10
 // ============================================================================
 const SC_W = 1080;
 const SC_PAD = 64;
@@ -986,80 +985,3 @@ async function scShareWaterMonth() {
     await scOpenShare(canvas, text, `water-${key}.jpg`, `${title} · ${sub}`);
 }
 
-// ============================================================================
-// 10 · השנה שלי ב-NOT10 - תמונה בגודל סטורי
-// ============================================================================
-async function scYearStats(year) {
-    const from = `${year}-01-01`, to = `${year}-12-31`;
-    const q = (table, cols, dateCol) => fetchAllRows(supabaseClient.from(table).select(cols).eq('user_id', currentUserId).gte(dateCol, from).lte(dateCol, to)).then(r => r.data || []).catch(() => []);
-    const [sport, water, good, checks, goals, books] = await Promise.all([
-        q('sport_sessions', 'id, duration_minutes', 'session_date'),
-        q('water_logs', 'id, amount_ml', 'log_date'),
-        q('good_things', 'id, items', 'day'),
-        q('routine_item_checkins', 'item_id, checkin_date', 'checkin_date'),
-        supabaseClient.from('vision_goals').select('id, achieved_at').eq('user_id', currentUserId).eq('is_achieved', true).gte('achieved_at', from).lte('achieved_at', `${to}T23:59:59`).then(r => r.data || []).catch(() => []),
-        supabaseClient.from('books').select('id, total_pages, finished_at').eq('user_id', currentUserId).eq('status', 'read').gte('finished_at', from).lte('finished_at', `${to}T23:59:59`).then(r => r.data || []).catch(() => []),
-    ]);
-    return {
-        workouts: sport.length,
-        minutes: sport.reduce((a, r) => a + (Number(r.duration_minutes) || 0), 0),
-        books: books.length,
-        pages: books.reduce((a, r) => a + (Number(r.total_pages) || 0), 0),
-        goals: goals.length,
-        good: good.filter(r => Array.isArray(r.items) && r.items.some(Boolean)).length,
-        water: Math.round(water.reduce((a, r) => a + (Number(r.amount_ml) || 0), 0) / 1000),
-        routine: checks.length,
-    };
-}
-async function scShareYear() {
-    if (!supabaseClient || !currentUserId) return;
-    const now = new Date();
-    // בתחילת ינואר - עדיין השנה שהסתיימה
-    const year = now.getMonth() === 0 && now.getDate() <= 10 ? now.getFullYear() - 1 : now.getFullYear();
-    showAppToast(t('sc_y_working'));
-    const [st0] = await Promise.all([scYearStats(year), scFontsReady()]);
-    const tiles = [
-        ['workouts', st0.workouts, 'sc_y_workouts'], ['minutes', st0.minutes, 'sc_y_minutes'],
-        ['books', st0.books, 'sc_y_books'], ['goals', st0.goals, 'sc_y_goals'],
-        ['routine', st0.routine, 'sc_y_routine'], ['good', st0.good, 'sc_y_good'],
-        ['water', st0.water, 'sc_y_water'],
-    ].filter(x => x[1] > 0);
-    if (!tiles.length) { showAppToast(t('sc_y_empty')); return; }
-    const H = 1920;
-    const { canvas, ctx, s } = scStart(H);
-    // כותרת גדולה באמצע למעלה
-    ctx.textAlign = 'center';
-    ctx.fillStyle = wkRgba(s.pink, 1);
-    ctx.font = scF(s, 800, 150);
-    scLtr(ctx, s, String(year), SC_W / 2, 250);
-    ctx.fillStyle = s.ink;
-    ctx.font = scF(s, 800, 62);
-    scWrap(ctx, t('sc_y_title'), SC_W - SC_PAD * 2, 2).forEach((l, i) => ctx.fillText(l, SC_W / 2, 390 + i * 74));
-    const tim = await achTrophyImage();
-    if (tim) ctx.drawImage(tim, SC_W / 2 - 60, 470, 120, 120);
-    const cols = 2, tw = (SC_W - SC_PAD * 2 - 24) / cols, th = 230;
-    const top = 640;
-    tiles.forEach(([k, v, label], i) => {
-        const c = i % cols, r = Math.floor(i / cols);
-        const lastOdd = i === tiles.length - 1 && tiles.length % 2 === 1;
-        const w = lastOdd ? SC_W - SC_PAD * 2 : tw;
-        const x = lastOdd ? SC_PAD : (s.rtl ? SC_W - SC_PAD - tw - c * (tw + 24) : SC_PAD + c * (tw + 24));
-        const y = top + r * (th + 24);
-        scGlass(ctx, s, x, y, w, th, 34);
-        ctx.fillStyle = s.ink;
-        ctx.font = scF(s, 800, 92);
-        scLtr(ctx, s, Number(v).toLocaleString(currentLang), x + w / 2, y + 96);
-        ctx.fillStyle = s.sub;
-        ctx.font = scF(s, 600, 32);
-        ctx.textAlign = 'center';
-        ctx.fillText(wkFitText(ctx, t(label), w - 40), x + w / 2, y + 176);
-    });
-    scFoot(ctx, s, H);
-    const text = [`🏆 ${shareBold(t('sc_y_title'))} · ${year}`, '', ...tiles.map(([, v, label]) => `${Number(v).toLocaleString(currentLang)} ${t(label)}`), '', '💜'].join('\n');
-    await scOpenShare(canvas, text, `my-year-${year}.jpg`, `${t('sc_y_title')} · ${year}`);
-}
-// בצ'יפים של מסך הבית: בדצמבר ועד 10 בינואר
-function scYearChipVisible() {
-    const d = new Date();
-    return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 10);
-}

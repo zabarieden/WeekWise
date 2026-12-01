@@ -9,7 +9,7 @@
 const CAL_PREFS_KEY = 'weekwise_cal_prefs_v1';
 const CAL_VIEWS = ['month', 'week', '3day', 'day', 'year', 'list'];
 // noTimeLast: איפה "בלי שעה" ב"השגרה שלי" וב"היום שלי" - בסוף הרשימה (true) או בהתחלה (ברירת המחדל), לפי בקשה מפורשת 2026-11-26
-const CAL_DEFAULTS = { view: 'month', firstDay: 0, clock: '24', weekNums: false, days: [0, 1, 2, 3, 4, 5, 6], tz2: '', dur: 60, rem: 0, morning: '', evening: '', noTimeLast: false };
+const CAL_DEFAULTS = { view: 'month', firstDay: 0, clock: '24', weekNums: false, days: [0, 1, 2, 3, 4, 5, 6], tz2: '', dur: 60, rem: 0, morning: '', evening: '', noTimeLast: false, hol: 'auto', wx: true };
 const CAL_HOUR_PX = 48;
 const CAL_INTERNAL_SOURCES = '(today_celebrated,daily_focus,daily_focus_dismissed)';
 let calPrefs = calLoadPrefs();
@@ -36,6 +36,9 @@ function calCleanPrefs(p) {
     out.morning = /^([01]\d|2[0-3]):[0-5]\d$/.test(out.morning || '') ? out.morning : '';
     out.evening = /^([01]\d|2[0-3]):[0-5]\d$/.test(out.evening || '') ? out.evening : '';
     out.noTimeLast = !!out.noTimeLast;
+    // 🎉 יומן שלב 4: חגים - 'auto' (לפי אזור הזמן / השפה), '' (בלי), או קוד מדינה; ☀️ מזג אוויר ליד כל יום
+    out.hol = out.hol === '' || out.hol === 'auto' || /^[A-Z]{2}$/.test(out.hol || '') ? out.hol : 'auto';
+    out.wx = out.wx !== false;
     return out;
 }
 function calSavePrefs(patch) {
@@ -146,7 +149,8 @@ async function calFetchRange(start, end) {
     if (!supabaseClient || !currentUserId) return { events: [], fixed: [] };
     // 📅 יומן שלב 2 (calendar-details.js): גם אירוע של כמה ימים שנכנס לטווח, ובלי יומנים שהוסתרו
     const hasCalx = typeof calxRange === 'function';
-    let q = supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId);
+    let q = supabaseClient.from('calendar_events').select('*');
+    q = typeof calxMine === 'function' ? calxMine(q) : q.eq('user_id', currentUserId);
     q = hasCalx ? calxRange(q, start, end) : q.gte('event_date', start).lte('event_date', end);
     const [{ data: events }, { data: fixed }] = await Promise.all([
         q.not('source', 'in', CAL_INTERNAL_SOURCES),
@@ -591,7 +595,7 @@ async function calRunSearch() {
     const seq = ++calSearchSeq;
     const like = `%${q}%`;
     const [{ data: events }, { data: fixed }] = await Promise.all([
-        supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId).not('source', 'in', CAL_INTERNAL_SOURCES)
+        (typeof calxMine === 'function' ? calxMine(supabaseClient.from('calendar_events').select('*')) : supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId)).not('source', 'in', CAL_INTERNAL_SOURCES)
             .or(`event_title.ilike.${like},notes.ilike.${like},location.ilike.${like},meeting_with.ilike.${like}`).order('event_date', { ascending: true }).limit(80),
         supabaseClient.from('weekly_schedule').select('*').eq('user_id', currentUserId).ilike('task_title', like).limit(20),
     ]);

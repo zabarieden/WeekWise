@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=681" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=682" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3254,8 +3254,6 @@
                     <button type="button" class="btn-secondary btn-settings-drawer-feature" onclick="closeModal('modal-settings-drawer'); openAiBrainModal('schedule');" data-i18n="schedule_ai_planner_drawer_btn">🧠 AI Schedule Planner (Premium)</button>
                     <button type="button" class="btn-secondary" style="width: 100%; margin-top: 8px;" onclick="openModal('modal-change-password')" data-i18n="settings_change_password_btn">🔑 Change Password</button>
                     <button type="button" class="btn-secondary" style="width: 100%; margin-top: 8px;" onclick="openReportSectionPicker()" data-i18n="settings_export_data_btn">📄 Download Personal Report (PDF)</button>
-                    <!-- 🏆 השנה שלי ב-NOT10 - תמונה בגודל סטורי (share-cards.js) -->
-                    <button type="button" class="btn-secondary" style="width: 100%; margin-top: 8px;" onclick="closeModal('modal-settings-drawer'); scShareYear();"><span aria-hidden="true">🏆</span> <span data-i18n="sc_y_title">My year in NOT10</span></button>
 
                     <!-- ניהול המנוי: מוצג רק כשבפועל פרימיום (renderSettingsSubscriptionSection) -->
                     <div id="settings-subscription-section" class="hidden">
@@ -4493,6 +4491,8 @@
                         <div class="calx-files" id="calx-files"></div>
                         <label class="calx-attach-btn"><input type="file" accept="image/*,application/pdf" multiple class="hidden" onchange="calxPickFiles(this)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg><span data-i18n="calx_attach_btn">Attach a file</span></label>
                     </div>
+                    <!-- 👥 יומן שלב 5: הזמנת אנשים לאירוע ומי מגיע (calendar-extras.js) -->
+                    <div id="calxt-invite" class="calxt-invite hidden"></div>
                     <button type="button" id="btn-duplicate-calendar-event" class="btn-secondary hidden" style="margin-bottom: 8px;" onclick="duplicateCalendarEvent()" data-i18n="glance_edit_task_duplicate_btn">Duplicate</button>
                     <button type="button" id="btn-delete-calendar-event" class="btn-clear-week hidden" style="margin-bottom: 8px;" onclick="if (typeof calxDeleteFromModal === 'function') calxDeleteFromModal(); else { deleteCalendarEvent(editingCalendarEventId); closeModal('modal-add-calendar-event'); resetCalendarEventModal(); }" data-i18n="glance_edit_task_delete_btn">Delete task</button>
                     <div class="action-buttons-wrap">
@@ -4881,13 +4881,14 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=601"></script>
+    <script src="i18n/core.js?v=602"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=15"></script>
-    <script src="app.js?v=702"></script>
-    <script src="calendar-views.js?v=5"></script>
+    <script src="nourish-loader.js?v=16"></script>
+    <script src="app.js?v=703"></script>
+    <script src="calendar-views.js?v=6"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
-    <script src="calendar-details.js?v=2"></script>
+    <script src="calendar-details.js?v=3"></script>
+    <script src="calendar-extras.js?v=1"></script>
     <script src="ai-chat.js?v=11"></script>
     <script src="goals-library.js?v=6"></script>
     <script src="change.js?v=2"></script>
@@ -4896,10 +4897,10 @@
     <script src="workouts.js?v=20"></script>
     <script src="workout-log.js?v=1"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
-    <script src="share-cards.js?v=1"></script>
+    <script src="share-cards.js?v=2"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=11"></script>
-    <script src="home.js?v=46"></script>
+    <script src="home.js?v=47"></script>
     <script src="water.js?v=3"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=1"></script>

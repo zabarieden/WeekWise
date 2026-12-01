@@ -12825,7 +12825,6 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 .nm-menu-share { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; margin-inline-start: auto; border-radius: 50%; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); cursor: pointer; flex: none; }
 .nm-menu-share .sport-share-ico { width: 16px; height: 16px; }
 .nm-section-head .nm-menu-share + .nm-total-chip { margin-inline-start: 0; }
-.home-chip-year .ach-trophy.is-chip { width: 1.3em; height: 1.3em; }
 
 /* 📅 יומן שלב 2 (calendar-details.js): כל היום, עד תאריך, יומנים בצבע, סמל, פנוי/עסוק, מקום, קבצים, חזרות */
 .calx-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
@@ -13160,6 +13159,75 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .ic-dumbbell { display: block; width: 1.2em; height: 1.2em; }
 .hamburger-drawer-item-icon .ic-dumbbell { width: 1.3rem; height: 1.3rem; }
 .categories-tile-icon .ic-dumbbell { width: 1.3em; height: 1.3em; margin-inline: auto; }
+
+/* 📅 יומן שלבים 4 + 5 (calendar-extras.js) */
+.calxt-pop { position: fixed; inset: 0; z-index: 2550; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.calxt-pop-card { width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto; overflow-x: hidden; padding: 16px; border-radius: 20px; background: var(--bg-sheet); border: 1px solid var(--border-color); color: var(--text-primary); box-shadow: 0 10px 40px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+.calxt-pop.is-tall .calxt-pop-card { max-height: 90vh; }
+.calxt-pop-card h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; overflow-wrap: anywhere; }
+.calxt-pop-card p { margin: 0; overflow-wrap: anywhere; }
+.calxt-pop-card input[type="text"], .calxt-pop-card input[type="url"], .calxt-pop-card input[type="number"] { width: 100%; box-sizing: border-box; margin: 0 !important; }
+.calxt-close { width: 100%; margin: 4px 0 0 !important; }
+.calxt-muted { color: var(--text-secondary); font-size: .84rem; }
+.calxt-notes { white-space: pre-wrap; font-size: .88rem; }
+.calxt-from { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--text-secondary); }
+.calxt-from .calx-dot, .calxt-pop-card h3 .calx-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--calx-c); flex-shrink: 0; }
+.calxt-actions { flex-wrap: wrap; }
+.calxt-actions a.calx-chip { text-decoration: none; display: inline-flex; align-items: center; }
+.calxt-link { font-size: .78rem; direction: ltr; }
+/* 🎉 חג ו-☀️ מזג אוויר בתא של היום בלוח החודשי */
+.monthly-calendar-cell .calh-mark { position: absolute; top: 3px; inset-inline-start: 3px; width: 6px; height: 6px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 0 2px color-mix(in srgb, #fbbf24 30%, transparent); }
+.monthly-calendar-cell .calh-mark.is-memorial { background: #94a3b8; box-shadow: 0 0 0 2px color-mix(in srgb, #94a3b8 30%, transparent); }
+.monthly-calendar-cell .calw { position: absolute; top: 2px; inset-inline-end: 2px; display: inline-flex; align-items: center; gap: 1px; font-size: .52rem; line-height: 1; color: var(--text-secondary); pointer-events: none; }
+.monthly-calendar-cell .calw i { font-style: normal; font-size: .62rem; }
+.monthly-calendar-cell .calw b { font-weight: 700; }
+.calw { display: inline-flex; align-items: center; gap: 2px; font-size: .66rem; color: var(--text-secondary); white-space: nowrap; }
+.calw i { font-style: normal; }
+.calw small { font-size: .9em; opacity: .75; }
+.cal-tg-dayhead .calw { font-size: .6rem; }
+.calxt-dayinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 8px; }
+.calxt-wx-day { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: var(--bg-row); border: 1px solid var(--border-color); font-size: .8rem; font-weight: 700; }
+.calh-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: color-mix(in srgb, #fbbf24 18%, transparent); border: 1px solid color-mix(in srgb, #fbbf24 45%, transparent); overflow-wrap: anywhere; }
+.calh-chip.is-memorial { background: color-mix(in srgb, #94a3b8 16%, transparent); border-color: color-mix(in srgb, #94a3b8 45%, transparent); }
+/* בשבוע בטלפון (7 עמודות צרות) - מילה ארוכה נשברת עם מקף לפי השפה, לא באמצע בלי סימן */
+.cal-tg-week .cal-tg-chip, .cal-tg-week .cal-ev-title, .cal-tg-3day .cal-tg-chip, .cal-tg-3day .cal-ev-title { -webkit-hyphens: auto; hyphens: auto; }
+.cal-tg-chip.calh-item, .cal-list-item.calh-item { background: color-mix(in srgb, #fbbf24 16%, var(--bg-row)) !important; border-color: color-mix(in srgb, #fbbf24 45%, transparent) !important; }
+/* 🎂 ימי הולדת */
+.calb-list, .calsh-members { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.calb-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; background: var(--bg-row); border: 1px solid var(--border-color); }
+.calb-ic { font-size: 1.2rem; flex-shrink: 0; }
+.calb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.calb-main small { color: var(--text-secondary); font-size: .78rem; }
+.calb-del { flex-shrink: 0; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; padding: 0; font: inherit; }
+.calb-del svg { width: 18px; height: 18px; }
+.calb-empty { text-align: center; padding: 6px 0; }
+.calb-form { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; border-top: 1px dashed var(--border-color); }
+.calb-months { display: flex; flex-wrap: wrap; gap: 6px; }
+.calb-months .cal-chip { flex: 1 1 auto; min-width: 52px; text-align: center; }
+.calb-nums { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.calb-nums label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; font-weight: 700; color: var(--text-secondary); min-width: 0; }
+.calsh-members li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--bg-row); overflow-wrap: anywhere; }
+/* 👥 שיתוף / ↻ / לעזוב בניהול היומנים */
+.calxt-row-act { flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; min-width: 32px; height: 32px; justify-content: center; padding: 0 8px; border-radius: 999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.calxt-row-act.is-on { border-color: var(--calx-c); background: color-mix(in srgb, var(--calx-c) 18%, transparent); }
+.calx-cal-row.is-shared-in .calx-cal-name { opacity: .9; }
+.calxt-sub-open { margin-top: 10px; }
+/* 👥 הזמנה לאירוע ומי מגיע (בחלון האירוע) */
+.calxt-invite { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; padding: 10px; border-radius: 14px; background: var(--bg-row); border: 1px solid var(--border-color); }
+.calxt-invite-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.calxt-invite-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent-purple, #a78bfa); background: color-mix(in srgb, var(--accent-purple, #a78bfa) 14%, transparent); color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
+.calxt-rsvp-sum { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.calxt-rsvp-sum b { padding: 2px 9px; border-radius: 999px; font-size: .78rem; }
+.calxt-rsvp-sum .is-yes, .calxt-rsvps .is-yes .calxt-rsvp-ic { background: color-mix(in srgb, #34d399 20%, transparent); }
+.calxt-rsvp-sum .is-maybe, .calxt-rsvps .is-maybe .calxt-rsvp-ic { background: color-mix(in srgb, #fbbf24 22%, transparent); }
+.calxt-rsvp-sum .is-no, .calxt-rsvps .is-no .calxt-rsvp-ic { background: color-mix(in srgb, #94a3b8 22%, transparent); }
+.calxt-rsvps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.calxt-rsvps li { display: flex; align-items: flex-start; gap: 8px; font-size: .86rem; overflow-wrap: anywhere; }
+.calxt-rsvps li > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.calxt-rsvps small { color: var(--text-secondary); font-size: .76rem; }
+.calxt-rsvp-ic { flex-shrink: 0; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-weight: 900; font-size: .76rem; }
+.calxt-invite-off { align-self: flex-start; background: none; border: none; color: var(--text-secondary); font: inherit; font-size: .78rem; text-decoration: underline; cursor: pointer; padding: 0; }
+.calxt-set { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
 
 /* 🏋️ סוגי האימון בעורך - יורדים שורה במקום שורה אחת שנחתכת (בקשה מפורשת: "אי אפשר לגרור... להגיע לאחר") */
 .wk-kinds { flex-wrap: wrap; }

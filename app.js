@@ -6822,7 +6822,7 @@ async function loadTodayTasks() {
     const [{ data, error }, { data: eventRows }, completedScheduleIds, { data: celebratedRows }, routine] = await Promise.all([
         supabaseClient.from('weekly_schedule').select('*').eq('user_id', currentUserId).eq('day_of_week', todayDbDay),
         // 📅 יומן שלב 2: גם אירוע של כמה ימים שנמשך היום (חופשה, כנס)
-        (typeof calxRange === 'function' ? calxRange(supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId), todayStr, todayStr) : supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId).eq('event_date', todayStr)).not('source', 'in', '(today_celebrated,daily_focus_dismissed)'),
+        (typeof calxRange === 'function' ? calxRange(typeof calxMine === 'function' ? calxMine(supabaseClient.from('calendar_events').select('*')) : supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId), todayStr, todayStr) : supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId).eq('event_date', todayStr)).not('source', 'in', '(today_celebrated,daily_focus_dismissed)'),
         getScheduleCompletionsForDate(todayStr),
         supabaseClient.from('calendar_events').select('id').eq('user_id', currentUserId).eq('event_date', todayStr).eq('source', 'today_celebrated').limit(1),
         typeof loadMyDayRoutine === 'function' ? loadMyDayRoutine(todayStr) : Promise.resolve({ items: [], doneIds: new Set(), checksOn: false }),
@@ -7321,7 +7321,8 @@ async function loadMonthlyCalendarGrid() {
     // שגרם לנקודה להופיע כמעט על כל יום בחודש בלי קשר אם יש בו משהו אמיתי
     // 📅 יומן שלב 2: אירוע של כמה ימים מסומן בכל הימים שלו, כל נקודה בצבע של היומן שלה, ויומן מוסתר לא מסומן
     const hasCalx = typeof calxRange === 'function';
-    let monthQuery = supabaseClient.from('calendar_events').select(hasCalx ? 'event_date, end_date, calendar_id' : 'event_date').eq('user_id', currentUserId);
+    let monthQuery = supabaseClient.from('calendar_events').select(hasCalx ? 'event_date, end_date, calendar_id' : 'event_date');
+    monthQuery = typeof calxMine === 'function' ? calxMine(monthQuery) : monthQuery.eq('user_id', currentUserId);
     monthQuery = hasCalx ? calxRange(monthQuery, firstStr, lastStr) : monthQuery.gte('event_date', firstStr).lte('event_date', lastStr);
     const [{ data }, { data: recurringData }] = await Promise.all([
         monthQuery.not('source', 'in', '(today_celebrated,daily_focus_dismissed,daily_focus)'),
@@ -7415,7 +7416,8 @@ async function renderWeeklyTable() {
     const fmt = (s, opts) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(currentLang, opts); };
     label.textContent = `${fmt(start, { day: 'numeric', month: 'short' })} – ${fmt(end, { day: 'numeric', month: 'short' })}`;
     const hasCalx = typeof calxRange === 'function';
-    let wtQuery = supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId);
+    let wtQuery = supabaseClient.from('calendar_events').select('*');
+    wtQuery = typeof calxMine === 'function' ? calxMine(wtQuery) : wtQuery.eq('user_id', currentUserId);
     wtQuery = hasCalx ? calxRange(wtQuery, start, end) : wtQuery.gte('event_date', start).lte('event_date', end);
     const [{ data: eventsAll }, { data: fixed }] = await Promise.all([
         wtQuery.not('source', 'in', '(today_celebrated,daily_focus,daily_focus_dismissed)'),
@@ -7594,7 +7596,8 @@ async function renderSelectedCalendarDay() {
     const [y, m, d] = selectedCalendarDay.split('-').map(Number);
     const dayOfWeek = dbDaysMap[new Date(y, m - 1, d).getDay()];
     // 📅 יומן שלב 2: גם אירוע של כמה ימים שהתחיל קודם ונמשך עד היום הזה, ובלי יומנים שהוסתרו
-    let dayQuery = supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId);
+    let dayQuery = supabaseClient.from('calendar_events').select('*');
+    dayQuery = typeof calxMine === 'function' ? calxMine(dayQuery) : dayQuery.eq('user_id', currentUserId);
     dayQuery = typeof calxRange === 'function' ? calxRange(dayQuery, selectedCalendarDay, selectedCalendarDay) : dayQuery.eq('event_date', selectedCalendarDay);
     const [{ data: dataRawAll }, { data: recurringDataRaw }] = await Promise.all([
         dayQuery.not('source', 'in', '(today_celebrated,daily_focus_dismissed)').order('day_sort_order', { ascending: true, nullsFirst: false }),
@@ -8046,7 +8049,7 @@ async function loadCalendarEvents() {
     // לא רק על הבא בתור. בלי זה, מופע שכבר עבר "נעלם" ואי אפשר לסמן אותו
     // רק מה שבאמת מוצג (2026-11-07): קודם כל מה שמהיום והלאה, ואז את העבר רק של סדרות חוזרות שעדיין פעילות.
     // פעם נשלפו כל האירועים שהיו אי פעם - רשימה שגדלה כל שנה (ונחתכה ב-1,000 שורות)
-    const eventsBase = () => supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId).eq('source', 'calendar');
+    const eventsBase = () => { const q = supabaseClient.from('calendar_events').select('*'); return (typeof calxMine === 'function' ? calxMine(q) : q.eq('user_id', currentUserId)).eq('source', 'calendar'); };
     const upcoming = await fetchAllRows(eventsBase().gte('event_date', today).order('event_date'));
     let { data, error } = upcoming;
     const activeSeries = [...new Set((data || []).map(e => e.recurrence_group_id).filter(Boolean))];
@@ -10831,7 +10834,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'books_deadline', 'books_home_chip', 'book_quotes'] },
-    { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
+    { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_log', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more'] },

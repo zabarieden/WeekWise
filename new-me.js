@@ -4226,7 +4226,7 @@ function updateNewMeShortcut() {
     // לחיצה על תזכורת ארוחה (?open=newme) - נפתח ברגע שמצב הרכישה נטען
     if (nmPendingDeepLink && hasNewMe) { nmPendingDeepLink = false; openNewMe(); }
     // האתגרים הפעילים מופיעים בהצצה להיום גם בלי לפתוח את New Me
-    if (hasNewMe && !nmChallengesLoaded) nmLoadChallenges().then(() => { if (nmChActive().length && typeof loadTodayTasks === 'function') loadTodayTasks(); });
+    if (hasNewMe && typeof nmChallengesLoaded !== 'undefined' && !nmChallengesLoaded && typeof nmLoadChallenges === 'function') nmLoadChallenges().then(() => { if (nmChActive().length && typeof loadTodayTasks === 'function') loadTodayTasks(); });
 }
 
 // התפריט של היום נמצא עכשיו ישירות במסך הראשי של New Me

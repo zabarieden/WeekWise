@@ -6,7 +6,7 @@
 // ⚠️ When one of these files changes, bump its ?v= HERE (they are no longer in index.html).
 const NOURISH_SCRIPTS = [
     'new-me-data.js?v=28',
-    'new-me.js?v=94',
+    'new-me.js?v=95',
     'new-me-challenges.js?v=15',
     'secret-room.js?v=39',
     'secret-places.js?v=36',
@@ -15,7 +15,10 @@ const NOURISH_SCRIPTS = [
     'world-map.js?v=1',
 ];
 let nourishPromise = null;
-function nourishLoaded() { return typeof renderNewMe === 'function'; }
+// true only after ALL the files ran (Sentry JAVASCRIPT-5: new-me.js was already there but new-me-challenges.js not yet,
+// and updateNewMeShortcut touched nmChallengesLoaded in that gap)
+let nourishReady = false;
+function nourishLoaded() { return nourishReady; }
 function nourishOwnerKey() { return `weekwise_has_nourish_${typeof currentUserId !== 'undefined' ? currentUserId : ''}`; }
 function loadScriptOnce(src) {
     return new Promise((resolve, reject) => {
@@ -33,6 +36,7 @@ function ensureNourish() {
     if (!nourishPromise) {
         nourishPromise = NOURISH_SCRIPTS.reduce((p, src) => p.then(() => loadScriptOnce(src)), Promise.resolve())
             .then(() => {
+                nourishReady = true;
                 if (window.__nmDeepLink && typeof nmPendingDeepLink !== 'undefined') { nmPendingDeepLink = true; window.__nmDeepLink = false; }
                 document.dispatchEvent(new CustomEvent('nourish-loaded'));
                 return true;

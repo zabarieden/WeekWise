@@ -20,10 +20,15 @@ let calxCalendarsLoaded = false;
 async function calxLoadCalendars(force) {
     if (calxCalendarsLoaded && !force) return calxCalendars;
     if (!supabaseClient || !currentUserId) return calxCalendars;
-    const { data, error } = await supabaseClient.from('user_calendars').select('*').eq('user_id', currentUserId).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
-    if (!error) { calxCalendars = data || []; calxCalendarsLoaded = true; }
+    // בלי סינון לפי משתמש: ההרשאות בשרת מחזירות את היומנים שלי + יומנים ששיתפו איתי (יומן שלב 5) - שלי קודם
+    const { data, error } = await supabaseClient.from('user_calendars').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+    if (!error) { calxCalendars = (data || []).sort((a, b) => (a.user_id === currentUserId ? 0 : 1) - (b.user_id === currentUserId ? 0 : 1)); calxCalendarsLoaded = true; }
+    if (typeof calxtAfterCalendars === 'function') calxtAfterCalendars();
     return calxCalendars;
 }
+// 👨‍👩‍👧 יומן משותף (שלב 5): כשיש יומן משותף - בלי סינון לפי משתמש (ההרשאות בשרת מחזירות רק את האירועים שלי
+// ואת אלה של היומנים המשותפים); בלי יומן משותף - כמו קודם
+function calxMine(q) { return typeof calxtSharingOn === 'function' && calxtSharingOn() ? q : q.eq('user_id', currentUserId); }
 function calxEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
 function calxCalOf(row) { return row && row.calendar_id ? calxCalendars.find(c => c.id === row.calendar_id) || null : null; }
 function calxColorOf(row) { const c = calxCalOf(row); return c ? c.color : null; }

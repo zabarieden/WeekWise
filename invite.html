@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>NOT10.ai</title>
+<link rel="icon" href="favicon.png?v=12">
+<link rel="stylesheet" href="fonts-goal.css?v=1">
+<style>
+/* An invited guest's page (calendar stage 5, her pick 34): the event, and "coming / maybe / can't" - no account needed */
+:root { --bg: #f7f2fc; --card: #ffffff; --ink: #2a1c42; --muted: #6f6485; --line: #ece4f6; --a1: #9b5de5; --a2: #e0739f; --yes: #34d399; --maybe: #fbbf24; --no: #94a3b8; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #140e1d; --card: #1f182b; --ink: #f2ebfb; --muted: #ab9fc1; --line: #2e2541; color-scheme: dark; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; background: radial-gradient(ellipse 80% 50% at 20% 0%, color-mix(in srgb, var(--a1) 22%, transparent), transparent 70%), radial-gradient(ellipse 70% 50% at 90% 100%, color-mix(in srgb, var(--a2) 18%, transparent), transparent 70%), var(--bg); color: var(--ink); font-family: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif; padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+main { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px; box-shadow: 0 14px 40px -18px color-mix(in srgb, var(--a1) 45%, transparent); }
+.eyebrow { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.head { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.icon { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 1.8rem; background: linear-gradient(140deg, color-mix(in srgb, var(--a1) 25%, var(--card)), color-mix(in srgb, var(--a2) 22%, var(--card))); }
+h1 { margin: 0; font-size: 1.35rem; line-height: 1.25; overflow-wrap: anywhere; }
+.meta { margin: 12px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: .95rem; }
+.meta span { overflow-wrap: anywhere; }
+.meta a { color: var(--a1); font-weight: 700; }
+.counts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.counts b { padding: 4px 12px; border-radius: 999px; font-size: .85rem; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+h2 { margin: 0 0 12px; font-size: 1.05rem; }
+label { display: block; font-size: .82rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+input, textarea { width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: color-mix(in srgb, var(--ink) 4%, var(--card)); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+textarea { resize: vertical; min-height: 60px; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.choice { font: inherit; font-weight: 800; font-size: .92rem; padding: 12px 6px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; overflow-wrap: anywhere; }
+.choice i { display: block; font-style: normal; font-size: 1.2rem; margin-bottom: 2px; }
+.choice[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 20%, var(--card)); }
+.send { width: 100%; margin-top: 12px; font: inherit; font-weight: 800; font-size: 1rem; color: #fff; border: none; border-radius: 16px; padding: 13px; background: linear-gradient(135deg, var(--a1), var(--a2)); cursor: pointer; }
+.send:disabled { opacity: .6; }
+.done { text-align: center; font-weight: 800; padding: 6px 0; }
+.link-btn { display: block; text-align: center; margin-top: 10px; font: inherit; font-weight: 700; color: var(--a1); background: none; border: none; cursor: pointer; text-decoration: none; width: 100%; }
+.err { color: var(--a2); font-size: .88rem; font-weight: 700; min-height: 1.2em; margin: 8px 0 0; }
+.foot { text-align: center; font-size: .85rem; color: var(--muted); }
+.foot a { color: var(--a1); font-weight: 800; text-decoration: none; }
+.missing { text-align: center; padding: 40px 18px; }
+.skeleton { height: 220px; }
+</style>
+</head>
+<body>
+<main id="g"><div class="card skeleton" aria-hidden="true"></div></main>
+<script src="i18n/core.js?v=602"></script>
+<script>
+(function () {
+    var API = 'https://fncssznyigwlltoqlfwh.supabase.co/functions/v1/calendar-public';
+    var q = new URLSearchParams(location.search);
+    var token = q.get('t') || '';
+    var langs = (navigator.languages || [navigator.language || 'en']).map(function (l) { return String(l).slice(0, 2).toLowerCase(); });
+    var lang = langs.find(function (l) { return SUPPORTED_LANGUAGES.indexOf(l) >= 0; }) || 'en';
+    var s = document.createElement('script');
+    s.src = 'i18n/' + lang + '.js?v=' + (typeof I18N_V !== 'undefined' ? I18N_V : '0');
+    s.onload = s.onerror = function () { currentLang = translations[lang] ? lang : 'en'; start(); };
+    document.head.appendChild(s);
+
+    function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    // a random id for this guest, kept in this browser, so the same person can change their answer
+    function guestKey() {
+        var k = '';
+        try { k = localStorage.getItem('not10_guest_key') || ''; } catch (e) {}
+        if (!/^[A-Za-z0-9_-]{16,64}$/.test(k)) {
+            var a = new Uint8Array(24); crypto.getRandomValues(a);
+            k = btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            try { localStorage.setItem('not10_guest_key', k); } catch (e) {}
+        }
+        return k;
+    }
+    function fmtDate(ds, opts) { var p = ds.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(currentLang, opts); }
+    var COLORS = { yes: 'var(--yes)', maybe: 'var(--maybe)', no: 'var(--no)' };
+    var ICONS = { yes: '✓', maybe: '?', no: '✕' };
+    function start() {
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = ['he', 'ar', 'ur'].indexOf(currentLang) >= 0 ? 'rtl' : 'ltr';
+        var root = document.getElementById('g');
+        var foot = '<p class="foot"><a href="https://app.not10.ai/">' + esc(t('gshare_made_with')) + '</a></p>';
+        var missing = function () { root.innerHTML = '<div class="card missing">' + esc(t('inv_missing')) + '</div>' + foot; };
+        if (!/^[A-Za-z0-9_-]{24,64}$/.test(token)) { missing(); return; }
+        var g = guestKey();
+        fetch(API + '?invite=' + encodeURIComponent(token) + '&g=' + encodeURIComponent(g)).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (data) {
+            if (!data || !data.event) { missing(); return; }
+            var ev = data.event, mine = data.mine, counts = data.counts || {}, editing = !mine;
+            document.title = ev.title + ' · NOT10.ai';
+            var when = fmtDate(ev.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            if (ev.end_date && ev.end_date > ev.date) when += ' – ' + fmtDate(ev.end_date, { day: 'numeric', month: 'long' });
+            var time = ev.all_day || !ev.time ? t('calv_allday') : ev.time + (ev.end_time ? '–' + ev.end_time : '');
+            var place = ev.location ? (/^https?:\/\//i.test(ev.location) ? '<a href="' + esc(ev.location) + '" target="_blank" rel="noopener noreferrer">' + esc(ev.location) + '</a>' : '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ev.location) + '" target="_blank" rel="noopener noreferrer">' + esc(ev.location) + '</a>') : '';
+            var status = mine ? mine.status : '';
+            function draw() {
+                var html = '<div class="card"><div class="eyebrow">' + esc(t('inv_invited')) + '</div>'
+                    + '<div class="head"><span class="icon" aria-hidden="true">' + esc(ev.icon || '📅') + '</span><h1>' + esc(ev.title) + '</h1></div>'
+                    + '<div class="meta"><span>🗓️ ' + esc(when) + '</span><span>🕐 <bdi dir="ltr">' + esc(time) + '</bdi></span>' + (place ? '<span>📍 ' + place + '</span>' : '') + '</div>'
+                    + '<div class="counts">' + ['yes', 'maybe', 'no'].map(function (k) { return '<b style="--c:' + COLORS[k] + '">' + ICONS[k] + ' ' + (counts[k] || 0) + ' ' + esc(t('inv_' + k)) + '</b>'; }).join('') + '</div></div>';
+                if (editing) {
+                    html += '<div class="card"><h2>' + esc(t('inv_q')) + '</h2>'
+                        + '<label for="nm">' + esc(t('inv_your_name')) + '</label><input id="nm" maxlength="60" autocomplete="name" value="' + esc(mine ? mine.name : '') + '">'
+                        + '<div class="choices" role="radiogroup">' + ['yes', 'maybe', 'no'].map(function (k) { return '<button type="button" class="choice" style="--c:' + COLORS[k] + '" data-s="' + k + '" role="radio" aria-pressed="' + (status === k) + '" aria-checked="' + (status === k) + '"><i aria-hidden="true">' + ICONS[k] + '</i>' + esc(t('inv_' + k)) + '</button>'; }).join('') + '</div>'
+                        + '<textarea id="nt" maxlength="200" placeholder="' + esc(t('inv_note_ph')) + '" aria-label="' + esc(t('inv_note_ph')) + '">' + esc(mine && mine.note ? mine.note : '') + '</textarea>'
+                        + '<button type="button" class="send" id="go">' + esc(t('inv_send')) + '</button><p class="err" id="er" role="alert"></p></div>';
+                } else {
+                    html += '<div class="card"><p class="done">' + ICONS[status] + ' ' + esc(t('inv_thanks')) + '</p>'
+                        + '<button type="button" class="link-btn" id="chg">' + esc(t('inv_change')) + '</button>'
+                        + '<a class="link-btn" href="' + API + '?invite=' + encodeURIComponent(token) + '&ics=1">' + esc(t('inv_add_cal')) + '</a></div>';
+                }
+                root.innerHTML = html + foot;
+                var chg = document.getElementById('chg');
+                if (chg) chg.onclick = function () { editing = true; draw(); };
+                root.querySelectorAll('[data-s]').forEach(function (b) {
+                    b.onclick = function () { status = b.dataset.s; root.querySelectorAll('[data-s]').forEach(function (x) { var on = x === b; x.setAttribute('aria-pressed', on); x.setAttribute('aria-checked', on); }); };
+                });
+                var go = document.getElementById('go');
+                if (go) go.onclick = function () {
+                    var name = document.getElementById('nm').value.trim(), er = document.getElementById('er');
+                    if (!name || !status) { er.textContent = t('inv_name_needed'); return; }
+                    go.disabled = true;
+                    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ invite: token, g: g, name: name, status: status, note: document.getElementById('nt').value }) })
+                        .then(function (r) { return r.json(); }).then(function (out) {
+                            if (!out || !out.ok) { go.disabled = false; er.textContent = t('inv_missing'); return; }
+                            counts = out.counts || counts; mine = { name: name, status: status }; editing = false; draw();
+                        }).catch(function () { go.disabled = false; er.textContent = t('inv_missing'); });
+                };
+            }
+            draw();
+        });
+    }
+})();
+</script>
+</body>
+</html>

@@ -7,8 +7,9 @@
 // User-Agent, as their terms require. The browser sends coordinates already rounded to 2
 // decimals (about 1 km); nothing is stored, and MET Norway never sees the user's IP.
 //
-// Body: { lat, lon }  →  { sky: "clear" | "partly" | "clouds" | "rain" | "snow" | "storm" | "fog", day, symbol, temp, tmax }
-// (temp = °C now, tmax = the highest °C in the next 12 hours - used for the water tracker's "hot day")
+// Body: { lat, lon, tz? }  →  { sky: "clear" | "partly" | "clouds" | "rain" | "snow" | "storm" | "fog", day, symbol, temp, tmax, daily }
+// (temp = °C now, tmax = the highest °C in the next 12 hours - used for the water tracker's "hot day";
+//  daily = [{ d: "YYYY-MM-DD", hi, lo, sky }] per local day in tz, about 9 days - the calendar's weather by day)
 //
 // Deploy: supabase functions deploy weather   (JWT verified by the gateway - logged-in users only)
 
@@ -71,11 +72,32 @@ Deno.serve(async (req) => {
         const until = now + 12 * 3600 * 1000;
         const ahead = series.filter((p) => { const at = Date.parse(p.time); return at >= now - 3600 * 1000 && at <= until; }).map(tempOf).filter(Number.isFinite);
         const tmax = ahead.length ? Math.max(...ahead) : temp;
+        // 📅 weather next to each day in the calendar (calendar stage 4, her pick 45): per LOCAL day (the browser sends its
+        // IANA time zone) - highest / lowest °C and the sky around midday (or the first 6-hour summary of that day)
+        let tz = "UTC";
+        try { if (typeof body?.tz === "string" && body.tz.length < 64) { new Intl.DateTimeFormat("en", { timeZone: body.tz }); tz = body.tz; } } catch { tz = "UTC"; }
+        const dayOf = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" });
+        const hourOf = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", hourCycle: "h23" });
+        const days = new Map<string, { hi: number; lo: number; sym: string; symDist: number }>();
+        series.forEach((p) => {
+            const at = new Date(p.time);
+            const d = dayOf.format(at);
+            const tC = tempOf(p);
+            const sym: string = p?.data?.next_6_hours?.summary?.symbol_code || p?.data?.next_1_hours?.summary?.symbol_code || "";
+            const cur = days.get(d) || { hi: -Infinity, lo: Infinity, sym: "", symDist: 99 };
+            if (Number.isFinite(tC)) { cur.hi = Math.max(cur.hi, tC); cur.lo = Math.min(cur.lo, tC); }
+            const dist = Math.abs(Number(hourOf.format(at)) - 12);
+            if (sym && dist < cur.symDist) { cur.sym = sym; cur.symDist = dist; }
+            days.set(d, cur);
+        });
+        const daily = [...days.entries()].filter(([, v]) => Number.isFinite(v.hi) && v.sym).slice(0, 10)
+            .map(([d, v]) => ({ d, hi: Math.round(v.hi), lo: Math.round(v.lo), sky: skyFromSymbol(v.sym) }));
         return jsonResponse(
             {
                 sky: skyFromSymbol(symbol), day: !/_night$/.test(symbol), symbol,
                 ...(Number.isFinite(temp) ? { temp: Math.round(temp) } : {}),
                 ...(Number.isFinite(tmax) ? { tmax: Math.round(tmax) } : {}),
+                daily,
             },
             200,
             { "Cache-Control": "private, max-age=1800" },
