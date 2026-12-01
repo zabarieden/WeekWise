@@ -41,6 +41,8 @@ function waterClean(p) {
     o.bottle = { on: !!b.on, ml: Math.min(3000, Math.max(100, Math.round(Number(b.ml) || 750))) };
     // 💧 "איך הולך?" אחרי שבוע - התשובה והתאריך ("great:2026-12-01"), נשאל פעם אחת
     o.checkin = typeof o.checkin === 'string' ? o.checkin.slice(0, 40) : '';
+    // ✦ ה"חדש" של היום השלישי ("yes:2026-12-03" / "no:…" / "had" = כבר רשמו מים) - פעם אחת
+    o.invite = typeof o.invite === 'string' ? o.invite.slice(0, 40) : '';
     return o;
 }
 function waterP() {
@@ -658,6 +660,94 @@ function waterCheckinTips(ov) {
         <button type="button" class="btn-clear-specific" data-ci-close>${waterEsc(t('close_btn'))}</button>`;
 }
 
+// ---------- ✦ ביום השלישי באפליקציה: "חדש" שמצביע בדיוק על המים ב"היום שלי" (בקשה מפורשת 2026-12-01) ----------
+// פעם אחת (water_prefs.invite), רק למי שעוד לא רשם מים: כמה רוצים לשתות ביום? 1.5 / 2 / 2.5 / 3 ליטר או "אחר".
+// אחרי הבחירה - הבועה עוברת ל-"+" ומראה איפה מוסיפים
+const WATER_INVITE_GOALS = [1500, 2000, 2500, 3000];
+let waterInviteAsked = false;
+function waterAppDay() {
+    if (!currentUserCreatedAt) return 0;
+    const born = getLocalDateString(new Date(currentUserCreatedAt));
+    return Math.round((Date.parse(getLocalDateString() + 'T12:00:00') - Date.parse(born + 'T12:00:00')) / 86400000) + 1;
+}
+async function waterInvite() {
+    if (waterInviteAsked || !supabaseClient || !currentUserId) return;
+    waterInviteAsked = true;
+    if (waterAppDay() < 3) return;
+    await waterLoadPrefs();
+    if (waterP().invite) return;
+    const { data, error } = await supabaseClient.from('water_logs').select('id').eq('user_id', currentUserId).limit(1);
+    if (error) return;
+    if (data && data.length) { await waterSavePrefs({ invite: 'had' }); return; }
+    const tile = document.getElementById('myday-water-tile');
+    if (!tile || tile.classList.contains('hidden') || !tile.getClientRects().length) return;
+    if (document.querySelector('.tab-content.active-tab, .water-cups-ov, .apple-modal.open, .app-tour-spot, .water-inv')) return;
+    waterInviteOpen(tile);
+}
+function waterInviteOpen(tile) {
+    document.querySelectorAll('.water-inv').forEach(x => x.remove());
+    const pop = document.createElement('div');
+    pop.className = 'water-inv';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', t('water_inv_q'));
+    let target = tile;
+    const place = () => {
+        if (!target.isConnected) { done(); return; }
+        const r = target.getBoundingClientRect();
+        const w = Math.min(320, innerWidth - 32);
+        pop.style.width = w + 'px';
+        const h = pop.offsetHeight;
+        const cx = r.left + r.width / 2;
+        const left = Math.min(Math.max(16, cx - w / 2), innerWidth - 16 - w);
+        const above = r.top > h + 24;
+        pop.style.left = left + 'px';
+        pop.style.top = (above ? r.top - h - 14 : r.bottom + 14) + 'px';
+        pop.classList.toggle('is-below', !above);
+        pop.style.setProperty('--arrow-x', Math.min(Math.max(14, cx - left - 8), w - 30) + 'px');
+    };
+    const done = () => {
+        pop.remove(); tile.classList.remove('water-inv-ring'); target.classList.remove('water-inv-ring');
+        removeEventListener('resize', place); document.removeEventListener('scroll', place, true);
+        document.removeEventListener('click', outside, true);
+    };
+    const outside = e => {
+        if (pop.contains(e.target)) return;
+        if (!pop.classList.contains('is-done')) waterSavePrefs({ invite: `no:${getLocalDateString()}` });
+        done();
+    };
+    const choose = async ml => {
+        if (!(ml >= 250)) return;
+        await waterSavePrefs({ invite: `yes:${getLocalDateString()}`, goal: Math.min(10000, ml) });
+        if (typeof loadMyDayWater === 'function') await loadMyDayWater();
+        // שלב 2: הבועה עוברת ל-"+" - כאן מוסיפים
+        target = tile.querySelector('.myday-water-add') || tile;
+        tile.classList.remove('water-inv-ring'); target.classList.add('water-inv-ring');
+        pop.classList.add('is-done');
+        pop.innerHTML = `<p class="water-inv-q">${waterEsc(t('water_inv_plus').replace('{amount}', waterBig(getWaterDailyGoal())))}</p><i class="water-inv-arrow" aria-hidden="true"></i>`;
+        place();
+        setTimeout(done, 6000);
+    };
+    pop.innerHTML = `<span class="water-inv-new">${waterEsc(t('water_inv_new'))}</span>
+        <p class="water-inv-q">${waterEsc(t('water_inv_q'))}</p>
+        <div class="water-inv-goals">${WATER_INVITE_GOALS.map(ml => `<button type="button" data-inv-goal="${ml}">${waterEsc(waterBig(ml))}</button>`).join('')}<button type="button" data-inv-other>${waterEsc(t('water_drink_other'))}</button></div>
+        <form class="water-inv-own hidden"><input type="number" inputmode="decimal" min="0" step="any" aria-label="${waterEsc(t('water_goal_label_unit').replace('{unit}', waterUnitLabel()))}" placeholder="${waterEsc(t('water_custom_ph_unit').replace('{unit}', waterUnitLabel()))}"><button type="submit" class="btn-primary" aria-label="${waterEsc(t('water_inv_q'))}">✓</button></form>
+        <button type="button" class="water-inv-no" data-inv-no>${waterEsc(t('water_inv_no'))}</button>
+        <i class="water-inv-arrow" aria-hidden="true"></i>`;
+    pop.addEventListener('click', e => {
+        const g = e.target.closest('[data-inv-goal]');
+        if (g) { choose(Number(g.dataset.invGoal)); return; }
+        if (e.target.closest('[data-inv-other]')) { const f = pop.querySelector('.water-inv-own'); f.classList.remove('hidden'); f.querySelector('input').focus(); place(); return; }
+        if (e.target.closest('[data-inv-no]')) { waterSavePrefs({ invite: `no:${getLocalDateString()}` }); done(); return; }
+        if (pop.classList.contains('is-done')) done();
+    });
+    pop.querySelector('.water-inv-own').addEventListener('submit', e => { e.preventDefault(); choose(waterToMl(e.target.querySelector('input').value)); });
+    document.body.appendChild(pop);
+    tile.classList.add('water-inv-ring');
+    place();
+    addEventListener('resize', place); document.addEventListener('scroll', place, true);
+    setTimeout(() => document.addEventListener('click', outside, true), 0);
+}
+
 // 🍶 במסך הבית ("היום שלי"): במצב בקבוק - בקבוק שמתמלא, "1.5/4", ו"+" מוסיף בקבוק שלם
 let myDayWaterCupHtml = null;
 if (typeof loadMyDayWater === 'function') {
@@ -667,6 +757,8 @@ if (typeof loadMyDayWater === 'function') {
         const b = waterBottle();
         // שבוע אחרי ההתחלה - פעם אחת, כמה שניות אחרי שהבית נטען
         if (!waterCheckinAsked) setTimeout(() => { waterCheckin().catch(() => {}); }, 4000);
+        // ביום השלישי - "חדש" שמצביע על המים (רק למי שעוד לא רשם מים)
+        if (!waterInviteAsked) setTimeout(() => { waterInvite().catch(() => {}); }, 2500);
         const icon = tile && tile.querySelector('svg');
         if (icon && myDayWaterCupHtml === null && !icon.classList.contains('water-bottle-ic')) myDayWaterCupHtml = icon.outerHTML;
         const tip = document.getElementById('myday-water-tip');

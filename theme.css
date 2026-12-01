@@ -13170,6 +13170,24 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .water-ci-tips li { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; border-radius: 14px; background: var(--bg-row); border: 1px solid var(--border-color); font-size: .88rem; line-height: 1.45; overflow-wrap: anywhere; }
 .water-ci-act { padding: 6px 12px; border-radius: 999px; border: 1px solid #38bdf8; background: color-mix(in srgb, #38bdf8 16%, transparent); color: var(--text-primary); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
 .water-ci-act:disabled { opacity: .85; cursor: default; }
+/* ✦ היום השלישי: בועת "חדש" שמצביעה על המים ב"היום שלי" (water.js waterInviteOpen) */
+.water-inv { position: fixed; z-index: 4200; box-sizing: border-box; padding: 14px 14px 12px; border-radius: 18px; background: var(--bg-sheet); color: var(--text-primary); border: 1.5px solid #38bdf8; box-shadow: 0 10px 30px rgba(0, 0, 0, .35), 0 0 0 4px color-mix(in srgb, #38bdf8 14%, transparent); display: flex; flex-direction: column; gap: 10px; animation: waterInvIn .35s cubic-bezier(.2, .8, .2, 1); }
+.water-inv-new { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: #38bdf8; color: #06223a; font-size: .72rem; font-weight: 900; letter-spacing: .04em; }
+.water-inv-q { margin: 0; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.water-inv.is-done .water-inv-q { font-weight: 700; }
+.water-inv-goals { display: flex; flex-wrap: wrap; gap: 6px; }
+.water-inv-goals button { flex: 1 1 56px; min-width: 0; padding: 8px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, #38bdf8 60%, transparent); background: color-mix(in srgb, #38bdf8 14%, transparent); color: var(--text-primary); font: inherit; font-size: .85rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.water-inv-own { display: flex; gap: 6px; }
+.water-inv-own.hidden { display: none; }
+.water-inv-own input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border-color, rgba(255, 255, 255, .2)); background: var(--bg-row); color: var(--text-primary); font: inherit; }
+.water-inv-own .btn-primary { flex: none; width: 44px; padding: 0; border-radius: 12px; }
+.water-inv-no { align-self: center; padding: 4px 10px; border: none; background: none; color: var(--text-secondary); font: inherit; font-size: .82rem; cursor: pointer; }
+.water-inv-arrow { position: absolute; top: 100%; left: var(--arrow-x, 50%); width: 16px; height: 16px; margin-top: -8px; background: var(--bg-sheet); border-right: 1.5px solid #38bdf8; border-bottom: 1.5px solid #38bdf8; transform: rotate(45deg); }
+.water-inv.is-below .water-inv-arrow { top: auto; bottom: 100%; margin: 0 0 -8px; transform: rotate(225deg); }
+.myday-water-tile.water-inv-ring, .myday-water-add.water-inv-ring { animation: waterInvRing 1.6s ease-in-out infinite; }
+@keyframes waterInvIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes waterInvRing { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, #38bdf8 60%, transparent); } 50% { box-shadow: 0 0 0 7px color-mix(in srgb, #38bdf8 0%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .water-inv, .myday-water-tile.water-inv-ring { animation: none; } .myday-water-tile.water-inv-ring { box-shadow: 0 0 0 3px #38bdf8; } }
 
 /* 🍶 בקבוק במקום כוסות (water.js) */
 .water-bottle-ic { width: 16px; height: 28px; color: #38bdf8; flex-shrink: 0; }
