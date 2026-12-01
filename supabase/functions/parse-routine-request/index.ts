@@ -96,6 +96,106 @@ function cleanTabs(raw: any[], forcedDays: number[] | null) {
     return tabs;
 }
 
+// --- 🗓️ "שאלות לפני הבנייה" (בקשה מפורשת 2026-12-01, סעיף 8 - הבחירה שלה 1 + 2 + 4 + 7): איך רוצים שהשבוע ייראה, המטרות,
+// והצעדים. כאן המודל *מציע* צעדים קטנים וברורים לכל מטרה - מה, כמה, באילו ימים ובאיזו שעה - והאפליקציה מראה אותם
+// לבחירה ובתצוגת שבוע לפני שמירה. goal = מספר המטרה ברשימה (1…), 0 = בשביל איך שהשבוע מרגיש (מנוחה, משפחה...) ---
+type Step = { goal: number; title: string; time: string | null; days: number[] };
+type PlanCtx = { userId: string; email: string; isPremium: boolean; monthKey: string; monthUsed: number; lifetimeUsed: number };
+const cleanList = (v: unknown, max: number, len: number) => (Array.isArray(v) ? v : []).map((s) => String(s ?? "").trim().slice(0, len)).filter(Boolean).slice(0, max);
+
+async function handlePlan(body: any, ctx: PlanCtx) {
+    const lang = String(body?.lang || "").slice(0, 5);
+    const feel = cleanList(body?.week, 8, 60);
+    const goals = cleanList(body?.goals, 6, 100);
+    const busy = cleanList(body?.busy, 40, 60);
+    const note = String(body?.note || "").trim().slice(0, 500);
+    const allowed = Array.isArray(body?.weekdays) && body.weekdays.length
+        ? [...new Set(body.weekdays.map((d: unknown) => Number(d)).filter((d: number) => Number.isInteger(d) && d >= 0 && d <= 6))].sort((a: number, b: number) => a - b)
+        : [0, 1, 2, 3, 4, 5, 6];
+    if (!goals.length && !feel.length && !note) return jsonResponse({ error: "missing_text" }, 400);
+
+    const anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({
+            model: ANTHROPIC_MODEL,
+            max_tokens: 1500,
+            messages: [{
+                role: "user",
+                content:
+                    "Help a person plan their week in a daily-planner app. Write every title in the person's language" +
+                    (lang ? ` (the app language is "${lang}")` : "") + ", short, with no emoji. Address no one - just name the step.\n\n" +
+                    `How they want this week to feel: ${feel.length ? feel.join("; ") : "-"}\n` +
+                    `Their goals:\n${goals.length ? goals.map((g, i) => `${i + 1}) ${g}`).join("\n") : "-"}\n` +
+                    (note ? `Something they added: ${note}\n` : "") +
+                    (busy.length ? `Already in their routine (do not put a step at these exact times): ${busy.join("; ")}\n` : "") +
+                    `The routine covers these days: ${allowed.map((d) => DAY_NAMES[d]).join(", ")} (0 = Sunday ... 6 = Saturday).\n\n` +
+                    "For each goal, suggest 2-3 small, concrete, realistic steps for this week: exactly what to do, with the amount " +
+                    "or minutes when it helps (\"Easy 20-minute run\", \"10 minutes of Spanish on the app\"), on which days (numbers, only " +
+                    "from the routine's days) and at what time (\"HH:MM\", 24-hour, 06:00-22:30, at a natural time of day for that " +
+                    "activity; \"\" only for something with no natural time). Keep it kind and doable: a calm week means fewer and shorter " +
+                    "steps; never more than 12 steps in total; never two steps at the same time on the same day. If the way they want the " +
+                    "week to feel asks for something no goal covers (rest, family, time for themselves, sleep), you may add up to 2 steps " +
+                    "for it with goal = 0. Steps for a goal use that goal's number.",
+            }],
+            tools: [{
+                name: "suggest_steps",
+                description: "Suggest small weekly steps for the person's goals.",
+                input_schema: {
+                    type: "object",
+                    properties: {
+                        steps: {
+                            type: "array",
+                            items: {
+                                type: "object",
+                                properties: {
+                                    goal: { type: "integer", minimum: 0, maximum: 6, description: "The goal's number (1...), or 0 for the week's feel" },
+                                    title: { type: "string" },
+                                    time: { type: "string", description: "HH:MM 24-hour, or empty" },
+                                    days: { type: "array", items: { type: "integer", minimum: 0, maximum: 6 } },
+                                },
+                                required: ["goal", "title", "time", "days"],
+                            },
+                        },
+                    },
+                    required: ["steps"],
+                },
+            }],
+            tool_choice: { type: "tool", name: "suggest_steps" },
+        }),
+    });
+    if (!anthropicRes.ok) await noteAiProviderError(supabase, "parse-routine-request", anthropicRes.clone());
+    if (!anthropicRes.ok) return jsonResponse({ error: "ai_provider_error", detail: await anthropicRes.text() }, 502);
+    const anthropicJson = await anthropicRes.json();
+    const toolUse = (anthropicJson.content || []).find((b: any) => b.type === "tool_use");
+    if (!toolUse) return jsonResponse({ error: "no_extraction" }, 502);
+
+    await supabase.from("user_ai_usage").upsert(
+        ctx.isPremium
+            ? { user_id: ctx.userId, username: ctx.email, premium_schedule_ai_month_key: ctx.monthKey, premium_schedule_ai_month_used: ctx.monthUsed + 1 }
+            : { user_id: ctx.userId, username: ctx.email, schedule_ai_lifetime_used: ctx.lifetimeUsed + 1 },
+        { onConflict: "user_id" },
+    );
+
+    const steps: Step[] = [];
+    const slots = new Set<string>();
+    for (const s of (Array.isArray(toolUse.input?.steps) ? toolUse.input.steps : []).slice(0, 14)) {
+        const title = String(s?.title || "").trim().slice(0, 60);
+        if (!title) continue;
+        const goal = Number.isInteger(Number(s?.goal)) && Number(s.goal) >= 0 && Number(s.goal) <= goals.length ? Number(s.goal) : 0;
+        const time = String(s?.time ?? "").trim() ? cleanTime(s) : null;
+        let days = [...new Set((Array.isArray(s?.days) ? s.days : []).map((d: unknown) => Number(d)).filter((d: number) => allowed.includes(d)))].sort((a, b) => a - b) as number[];
+        if (!days.length) days = allowed.slice(0, 1);
+        if (time) days = days.filter((d) => !slots.has(`${d}|${time}`));
+        if (!days.length) continue;
+        if (time) days.forEach((d) => slots.add(`${d}|${time}`));
+        steps.push({ goal, title, time, days });
+        if (steps.length >= 12) break;
+    }
+    if (!steps.length) return jsonResponse({ error: "no_items" }, 422);
+    return jsonResponse({ ok: true, steps });
+}
+
 Deno.serve(async (req) => {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
     if (req.method !== "POST") return jsonResponse({ error: "method_not_allowed" }, 405);
@@ -125,6 +225,9 @@ Deno.serve(async (req) => {
         }
 
         const body = await req.json();
+        if (body?.mode === "plan") {
+            return await handlePlan(body, { userId, email: userData.user.email || "", isPremium, monthKey, monthUsed, lifetimeUsed });
+        }
         const text = String(body?.text || "").trim().slice(0, MAX_TEXT);
         if (!text) return jsonResponse({ error: "missing_text" }, 400);
         const lang = String(body?.lang || "").slice(0, 5);

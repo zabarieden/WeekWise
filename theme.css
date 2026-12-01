@@ -13185,6 +13185,59 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .water-inv-arrow { position: absolute; top: 100%; left: var(--arrow-x, 50%); width: 16px; height: 16px; margin-top: -8px; background: var(--bg-sheet); border-right: 1.5px solid #38bdf8; border-bottom: 1.5px solid #38bdf8; transform: rotate(45deg); }
 .water-inv.is-below .water-inv-arrow { top: auto; bottom: 100%; margin: 0 0 -8px; transform: rotate(225deg); }
 .myday-water-tile.water-inv-ring, .myday-water-add.water-inv-ring { animation: waterInvRing 1.6s ease-in-out infinite; }
+/* 🗓️ עוזר השגרה - שאלות, צעדים, תצוגת שבוע ושיחת סוף שבוע (routine-plan.js) */
+.rp-progress { margin: 0 0 6px; text-align: center; font-size: .78rem; font-weight: 700; color: var(--text-secondary); }
+.rp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.rp-chip { max-width: 100%; white-space: normal; text-align: start; overflow-wrap: anywhere; }
+.rp-chip.on { background: var(--accent-purple); border-color: var(--accent-purple); color: #fff; }
+.rp-chip small { opacity: .8; font-variant-numeric: tabular-nums; }
+.rp-other { margin-top: 2px; }
+.rp-other.hidden { display: none; }
+.rp-actions { margin-top: 12px; }
+.rp-myself { display: block; margin: 10px auto 0; }
+.rp-add-goal { display: flex; gap: 6px; margin: 6px 0; }
+.rp-add-goal input { flex: 1; min-width: 0; }
+.rp-add-goal button { flex: none; width: 46px; padding: 0; font-size: 1.2rem; }
+.rp-group { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.rp-group-head { font-weight: 800; font-size: .9rem; padding-inline-start: 10px; border-inline-start: 4px solid var(--rp-c); overflow-wrap: anywhere; }
+.rp-step { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--border-color, rgba(255, 255, 255, .14)); background: var(--bg-row); color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
+.rp-step:not(.on) { opacity: .55; }
+.rp-check { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--accent-purple); display: inline-grid; place-items: center; font-weight: 800; font-size: .8rem; }
+.rp-step.on .rp-check { background: var(--accent-purple); color: #fff; }
+.rp-step-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rp-step-main b { font-size: .9rem; overflow-wrap: anywhere; }
+.rp-step-main small { color: var(--text-secondary); font-size: .76rem; }
+.rp-week { display: grid; grid-template-columns: repeat(var(--rp-cols, 7), minmax(0, 1fr)); gap: 4px; margin: 8px 0 4px; }
+.rp-day { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.rp-day > b { text-align: center; font-size: .74rem; color: var(--text-secondary); }
+.rp-blk { min-width: 0; min-height: 26px; padding: 4px 1px; border-radius: 7px; border: none; background: color-mix(in srgb, var(--rp-c) 80%, transparent); color: #06222b; font: inherit; font-size: .62rem; font-weight: 800; line-height: 1.1; cursor: pointer; font-variant-numeric: tabular-nums; }
+.rp-blk.sel { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+.rp-free { text-align: center; color: var(--text-secondary); font-size: .8rem; }
+.rp-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .74rem; color: var(--text-secondary); }
+.rp-legend span { min-width: 0; overflow-wrap: anywhere; }
+.rp-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--rp-c); margin-inline-end: 4px; vertical-align: middle; }
+.rp-edit { margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 6%, transparent); display: flex; flex-direction: column; gap: 8px; }
+.rp-edit-title { overflow-wrap: anywhere; }
+.rp-edit-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rp-quick { margin-top: 10px; }
+.rp-talk-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 10px; border-radius: 16px; background: color-mix(in srgb, var(--accent-purple) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 35%, transparent); }
+.rp-talk-icon { font-size: 1.3rem; }
+.rp-talk-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: .85rem; overflow-wrap: anywhere; }
+.rp-talk-text span { color: var(--text-secondary); font-size: .78rem; }
+.rp-talk-card { flex-shrink: 0; flex-wrap: wrap; }
+.rp-talk-card .rp-talk-text { flex: 1 1 150px; }
+.rp-talk-card .btn-primary { flex: none; width: auto; padding: 8px 14px; }
+.rp-edit-row .btn-secondary, .rp-edit-row .btn-clear-specific, .rp-talk-fix-acts .btn-secondary, .rp-talk-fix-acts .btn-clear-specific { flex: 0 0 auto; width: auto; padding: 8px 14px; }
+.rp-talk-x { flex: none; border: none; background: none; color: var(--text-secondary); font-size: 1rem; cursor: pointer; padding: 4px; }
+.rp-talk-score { margin: -4px 0 0; text-align: center; font-weight: 800; }
+.rp-talk-q { font-weight: 800; font-size: .9rem; }
+.rp-talk-good { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-talk-good span { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent-purple) 18%, transparent); font-size: .8rem; overflow-wrap: anywhere; }
+.rp-talk-none { margin: 0; color: var(--text-secondary); }
+.rp-talk-fix { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
+.rp-talk-fix b { overflow-wrap: anywhere; }
+.rp-talk-fix small { color: var(--text-secondary); }
+.rp-talk-fix-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 /* 💎 שגרה ← Nourish+ (סעיף 18) ו"איזו שעה היא כל ארוחה" + סיכום הקלוריות (סעיף 19, new-me.js) */
 .routine-item-to-nourish .rnm-ic { display: inline-flex; width: 18px; height: 18px; }
 .routine-item-to-nourish .rnm-ic svg { width: 18px; height: 18px; }
