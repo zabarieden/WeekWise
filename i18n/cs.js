@@ -759,6 +759,7 @@ translations.cs = {
     faq_q_myday_water_toggle: "Můžu skrýt vodu v Mém Dni?",
     myday_water_toggle_label: "Zobrazit vodu v Mém Dni",
     faq_a_routine_newme_sync: "S NOT10 Nourish+ má ⚙️ v Mé Rutině přepínač „Synchronizovat s NOT10 Nourish+“. Když je zapnutý (výchozí), dnešní jídla NOT10 Nourish+ se zobrazují v Mém Dni i v Mé Rutině – místo jídel rutiny, která byla skryta. Když je vypnutý, jídla NOT10 Nourish+ z obou zmizí a rutina je přesně taková jako dřív. Nic se nemaže – opětovné zapnutí vše vrátí a zeptá se, která jídla v rutině skrýt.",
+    faq_q_nm_routine_link: "Jak propojím Moji Rutinu s NOT10 Nourish+‎?", faq_a_nm_routine_link: "Dvěma způsoby. V „Moje Rutina“ otevři položku s jídlem, klepni na „Propojit s jídlem v NOT10 Nourish+‎“ a vyber, které jídlo to je (s kaloriemi): od té doby se jídlo z NOT10 Nourish+‎ zobrazuje v „Moje Rutina“ i v „Můj Den“ s kaloriemi, v čase z rutiny. Nebo v NOT10 Nourish+‎ → „Časy jídel“ zvol „Ano, vzít je z mé rutiny“: pod každým jídlem vybereš, který čas z rutiny to je (jídlo 1, 2, 3…). Na konci uvidíš každé jídlo s časem a kaloriemi a součet za den – klepni na „Kalorie sedí“ nebo „Změnit nebo přidat v jídelníčku“.",
     faq_q_routine_newme_sync: "Jak zapnout nebo vypnout synchronizaci NOT10 Nourish+ s Mou Rutinou a Mým Dnem?",
     routine_newme_sync_label: "Synchronizovat s NOT10 Nourish+",
     routine_newme_sync_off_toast: "Synchronizace je vypnutá – jídla NOT10 Nourish+ zmizela z Mého Dne a rutina je zase jako dřív",
@@ -854,6 +855,7 @@ translations.cs = {
     faq_q_sport_workout_board: "Jak přesunu trénink na jiný den a propojím ho s Mou Rutinou?",
     routine_in_workouts_btn: "Otevřít v mých trénincích",
     routine_to_workout_btn: "Přidat do mých tréninků",
+    routine_nm_link_btn: "Propojit s jídlem v {name}", routine_nm_linked_toast: "Propojeno: {meal} – v čase z tvé rutiny",
     routine_to_workout_done: "Přidáno do mých tréninků 💪",
     workout_delete_confirm_routine: "Zmizí z plánu i z Mé Rutiny. Tréninky už zapsané v historii zůstanou.",
     workout_moved: "Přesunuto na: {day}",
@@ -1390,6 +1392,7 @@ translations.cs = {
     nm_times_none_found: "V rutině zatím nejsou žádná jídla – vyberte tady, kolik a kdy.",
     nm_times_q: "Má vaše rutina pevné časy na jídlo?",
     nm_times_saved: "Časy jídel uloženy",
+    nm_rt_q: "V rutině je jídlo – který čas je které jídlo?", nm_rt_pick_aria: "Z rutiny: {meal}", nm_kc_title: "Dnešní kalorie – sedí to?", nm_kc_total: "Celkem za den", nm_kc_ok: "Kalorie sedí", nm_kc_fix: "Změnit nebo přidat v jídelníčku", nm_kc_thanks: "Skvělé – vše je propojené",
     nm_times_title: "Časy jídel",
     faq_a_routine_exact_time: "Ano. Když AI popíšeš rutinu s přesným časem (třeba „16:10 trading“), uloží se přesně tak – bez zaokrouhlení na celou hodinu. Všechno, co je v rutině zapsané, se na tabuli zobrazí vždy, i když ta hodina není vybraná v nastavení hodin, a odebrání hodiny, ve které něco je, se nejdřív zeptá. Čas jde změnit i ručně: klepni na čas v okně položky a vyber hodinu a minuty. Změna času položky ji přesune: prázdný řádek staré hodiny zmizí, pokud v něm není nic dalšího.",
     faq_q_routine_exact_time: "Může mít moje rutina přesný čas, třeba 16:10?",
@@ -4307,4 +4310,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '616';

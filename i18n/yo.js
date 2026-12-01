@@ -759,6 +759,7 @@ translations.yo = {
     faq_q_myday_water_toggle: "Ṣé a lè fi omi pamọ́ nínú 'Ọjọ́ Mi'?",
     myday_water_toggle_label: "Ṣàfihàn omi nínú 'Ọjọ́ Mi'",
     faq_a_routine_newme_sync: "Tí o bá ní NOT10 Nourish+, ⚙️ Ìlànà Mi ní ìyípadà 'Ṣe ìbámu pẹ̀lú NOT10 Nourish+'. Tí ó bá wà ní títàn (àtilẹ̀wá), oúnjẹ NOT10 Nourish+ ti òní ń hàn nínú Ọjọ́ Mi àti nínú Ìlànà Mi – ní ipò àwọn oúnjẹ ìlànà tí a fi pamọ́. Tí ó bá wà ní pípa, oúnjẹ NOT10 Nourish+ máa kúrò nínú méjèèjì, ìlànà náà sì máa padà sí bí ó ṣe wà gẹ́lẹ́. Kò sí ohun tí a pa rẹ́ – títàn án padà máa mú gbogbo rẹ̀ padà, yóò sì béèrè oúnjẹ ìlànà wo ni kí a fi pamọ́.",
+    faq_q_nm_routine_link: "Báwo ni mo ṣe lè so Ìlànà Mi mọ́ NOT10 Nourish+‎?", faq_a_nm_routine_link: "Ní ọ̀nà méjì. Nínú “Ìlànà Mi”, ṣí nǹkan oúnjẹ kan, tẹ “So mọ́ oúnjẹ kan nínú NOT10 Nourish+‎”, kí o sì yan oúnjẹ wo ló jẹ́ (pẹ̀lú kálórì rẹ̀): láti ìgbà náà, oúnjẹ NOT10 Nourish+‎ máa hàn nínú “Ìlànà Mi” àti nínú “Ọjọ́ Mi” pẹ̀lú kálórì rẹ̀, ní àkókò ìlànà. Tàbí nínú NOT10 Nourish+‎ → “Àkókò oúnjẹ”, yan “Bẹ́ẹ̀ ni, mú wọn láti inú ìlànà mi”: lábẹ́ oúnjẹ kọ̀ọ̀kan o máa yan àkókò wo nínú ìlànà ló jẹ́ (oúnjẹ 1, 2, 3…). Ní ìparí o máa rí oúnjẹ kọ̀ọ̀kan pẹ̀lú àkókò àti kálórì rẹ̀ àti àpapọ̀ ọjọ́ – tẹ “Kálórì náà tọ̀nà” tàbí “Yí padà tàbí fi kún un nínú àkójọ oúnjẹ”.",
     faq_q_routine_newme_sync: "Báwo ni mo ṣe lè tan tàbí pa ìbámu NOT10 Nourish+ pẹ̀lú Ìlànà Mi àti Ọjọ́ Mi?",
     routine_newme_sync_label: "Ṣe ìbámu pẹ̀lú NOT10 Nourish+",
     routine_newme_sync_off_toast: "Ìbámu ti pa – oúnjẹ NOT10 Nourish+ ti kúrò nínú Ọjọ́ Mi, ìlànà rẹ sì ti padà sí bí ó ṣe wà",
@@ -854,6 +855,7 @@ translations.yo = {
     faq_q_sport_workout_board: "Báwo ni mo ṣe ń gbé eré-ìmárale lọ sí ọjọ́ míì, tí mo sì ń so ó mọ́ Ìlànà Mi?",
     routine_in_workouts_btn: "Ṣí i nínú eré-ìmárale mi",
     routine_to_workout_btn: "Fi kún eré-ìmárale mi",
+    routine_nm_link_btn: "So mọ́ oúnjẹ kan nínú {name}", routine_nm_linked_toast: "A ti so ó: {meal} – ní àkókò láti inú ìlànà rẹ",
     routine_to_workout_done: "A ti fi kún eré-ìmárale mi 💪",
     workout_delete_confirm_routine: "Yóò kúrò nínú ètò àti nínú Ìlànà Mi. Àwọn eré-ìmárale tí a ti kọ sínú ìtàn yóò dúró.",
     workout_moved: "A ti gbé e lọ sí {day}",
@@ -1390,6 +1392,7 @@ translations.yo = {
     nm_times_none_found: "Kò sí oúnjẹ nínú ìlànà rẹ síbẹ̀ – yan níbí iye rẹ̀ àti ìgbà.",
     nm_times_q: "Ṣé ìlànà rẹ ní àkókò pàtó fún jíjẹun?",
     nm_times_saved: "A ti fi àkókò oúnjẹ pamọ́",
+    nm_rt_q: "Oúnjẹ wà nínú ìlànà rẹ – àkókò wo ni oúnjẹ kọ̀ọ̀kan?", nm_rt_pick_aria: "Láti inú ìlànà: {meal}", nm_kc_title: "Kálórì òní – ṣé ó tọ̀nà?", nm_kc_total: "Àpapọ̀ ọjọ́", nm_kc_ok: "Kálórì náà tọ̀nà", nm_kc_fix: "Yí padà tàbí fi kún un nínú àkójọ oúnjẹ", nm_kc_thanks: "Ó dára – gbogbo rẹ̀ ti so pọ̀",
     nm_times_title: "Àkókò oúnjẹ",
     faq_a_routine_exact_time: "Bẹ́ẹ̀ ni. Nígbà tí o bá ṣàlàyé ìṣe ojoojúmọ́ fún AI pẹ̀lú àkókò gangan (bíi \"16:10 ìṣòwò\"), a máa fi pamọ́ gẹ́lẹ́ bẹ́ẹ̀ – a kò ní yí i padà sí wákàtí pípé. Ohunkóhun tí a kọ sínú ìṣe ojoojúmọ́ rẹ máa ń hàn lórí pátákó nígbà gbogbo, kódà bí a kò bá yan wákàtí rẹ̀ nínú ètò àwọn wákàtí, àti pé yíyọ wákàtí tí ohun kan wà nínú rẹ̀ máa béèrè lákọ̀ọ́kọ́. O tún lè yí àkókò padà fúnra rẹ: fọwọ́ kan àkókò nínú fèrèsé nǹkan náà, kí o sì yan wákàtí àti ìṣẹ́jú. Yíyí àkókò nǹkan kan padà ń gbé e lọ: ìlà òfìfo wákàtí àtijọ́ máa pòórá, àfi tí nǹkan míì bá wà nínú rẹ̀.",
     faq_q_routine_exact_time: "Ṣé ìṣe ojoojúmọ́ mi lè ní àkókò gangan, bíi 16:10?",
@@ -4303,4 +4306,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '616';

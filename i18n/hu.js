@@ -759,6 +759,7 @@ translations.hu = {
     faq_q_myday_water_toggle: "Elrejthető a víz A Napomban?",
     myday_water_toggle_label: "Víz megjelenítése A Napomban",
     faq_a_routine_newme_sync: "NOT10 Nourish+-szal a Rutinom ⚙️ menüjében van egy „Szinkronizálás a NOT10 Nourish+-szal” kapcsoló. Bekapcsolva (alapértelmezés) a mai NOT10 Nourish+ étkezések megjelennek A Napomban és a Rutinomban – az elrejtett rutinétkezések helyén. Kikapcsolva a NOT10 Nourish+ étkezései mindkettőből kikerülnek, a rutin pedig pontosan visszaáll a korábbira. Semmi sem törlődik – az újbóli bekapcsolás mindent visszahoz, és megkérdezi, mely rutinétkezéseket rejtse el.",
+    faq_q_nm_routine_link: "Hogyan kapcsolom össze a Rutinomat a NOT10 Nourish+‎-szal?", faq_a_nm_routine_link: "Kétféleképpen. A(z) „Rutinom” részben nyiss meg egy étel-tételt, koppints a(z) „Összekapcsolás egy NOT10 Nourish+‎-étkezéssel” gombra, és válaszd ki, melyik étkezés az (a kalóriájával): ettől kezdve a NOT10 Nourish+‎-étkezés kalóriával együtt megjelenik itt: „Rutinom” és „A Napom”, a rutin időpontjában. Vagy a NOT10 Nourish+‎ → „Étkezési időpontok” résznél válaszd ezt: „Igen, vedd át a rutinomból”: minden étkezés alatt kiválasztod, melyik rutinidőpont az (1., 2., 3. étkezés…). A végén látod az összes étkezést időponttal és kalóriával, és a napi összeget – koppints erre: „A kalória rendben van” vagy erre: „Módosítás vagy hozzáadás a menüben”.",
     faq_q_routine_newme_sync: "Hogyan kapcsolom be vagy ki a NOT10 Nourish+ szinkronizálását a Rutinommal és A Napommal?",
     routine_newme_sync_label: "Szinkronizálás a NOT10 Nourish+-szal",
     routine_newme_sync_off_toast: "A szinkronizálás ki van kapcsolva – a NOT10 Nourish+ étkezései kikerültek A Napomból, és a rutinod visszaállt a korábbira",
@@ -854,6 +855,7 @@ translations.hu = {
     faq_q_sport_workout_board: "Hogyan teszek át egy edzést másik napra, és hogyan kötöm a Rutinomhoz?",
     routine_in_workouts_btn: "Megnyitás az edzéseimben",
     routine_to_workout_btn: "Hozzáadás az edzéseimhez",
+    routine_nm_link_btn: "Összekapcsolás egy {name}-étkezéssel", routine_nm_linked_toast: "Összekapcsolva: {meal} – a rutinod időpontjában",
     routine_to_workout_done: "Hozzáadva az edzéseimhez 💪",
     workout_delete_confirm_routine: "Kikerül a tervből és a Rutinomból. Az előzményekben már rögzített edzések megmaradnak.",
     workout_moved: "Áthelyezve ide: {day}",
@@ -1390,6 +1392,7 @@ translations.hu = {
     nm_times_none_found: "A rutinodban még nincs étkezés – válaszd ki itt, hányszor és mikor.",
     nm_times_q: "Vannak a rutinodban állandó étkezési időpontok?",
     nm_times_saved: "Az étkezési időpontok elmentve",
+    nm_rt_q: "Van étel a rutinodban – melyik időpont melyik étkezés?", nm_rt_pick_aria: "A rutinból: {meal}", nm_kc_title: "A mai kalória – így rendben?", nm_kc_total: "Napi összesen", nm_kc_ok: "A kalória rendben van", nm_kc_fix: "Módosítás vagy hozzáadás a menüben", nm_kc_thanks: "Szuper – minden össze van kapcsolva",
     nm_times_title: "Étkezési időpontok",
     faq_a_routine_exact_time: "Igen. Ha pontos időponttal írod le a rutint az AI-nak (például „16:10 trading”), pontosan így mentődik el – nem kerekítődik egész órára. Minden, ami a rutinodban szerepel, mindig látszik a táblán, akkor is, ha az órája nincs kiválasztva az órabeállításokban, és ha olyan órát veszel ki, amelyben van valami, előbb rákérdez. Az időpontot kézzel is módosíthatod: koppints az időpontra az elem ablakában, és válaszd ki az órát és a percet. Ha módosítod egy elem időpontját, átkerül: a régi óra üres sora eltűnik, hacsak nincs benne más.",
     faq_q_routine_exact_time: "Lehet a rutinomban pontos időpont, például 16:10?",
@@ -4303,4 +4306,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '616';

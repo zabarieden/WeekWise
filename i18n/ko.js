@@ -759,6 +759,7 @@ translations.ko = {
     faq_q_myday_water_toggle: "‘나의 하루’의 물을 숨길 수 있나요?",
     myday_water_toggle_label: "‘나의 하루’에 물 표시",
     faq_a_routine_newme_sync: "NOT10 Nourish+가 있으면 내 루틴의 ⚙️에 ‘NOT10 Nourish+와 동기화’ 스위치가 있어요. 켜져 있으면(기본값) 오늘의 NOT10 Nourish+ 식사가 나의 하루와 내 루틴에 나와요 – 숨긴 루틴 식사 대신에요. 끄면 NOT10 Nourish+ 식사가 두 곳 모두에서 빠지고 루틴은 원래 모습 그대로 돌아와요. 아무것도 삭제되지 않아요 – 다시 켜면 모두 돌아오고, 루틴에서 어떤 식사를 숨길지 물어봐요.",
+    faq_q_nm_routine_link: "나의 루틴을 NOT10 Nourish+‎과 어떻게 연결하나요?", faq_a_nm_routine_link: "두 가지 방법이 있어요. “내 루틴”에서 음식 항목을 열고 “NOT10 Nourish+‎ 식사와 연결”를 누른 뒤 어떤 식사인지(칼로리와 함께) 고르세요. 그다음부터 NOT10 Nourish+‎의 식사가 “내 루틴”과 “나의 하루”에 칼로리와 함께, 루틴의 시간으로 보여요. 또는 NOT10 Nourish+‎ → “식사 시간”에서 “네, 루틴에서 가져오기”을 고르세요. 각 식사 아래에서 루틴의 어떤 시간인지 고르면 돼요(식사 1, 2, 3…). 마지막에 각 식사의 시간과 칼로리, 하루 합계가 보여요 – “칼로리가 맞아요” 또는 “메뉴에서 바꾸거나 추가”를 누르세요.",
     faq_q_routine_newme_sync: "NOT10 Nourish+와 내 루틴, 나의 하루의 동기화는 어떻게 켜고 끄나요?",
     routine_newme_sync_label: "NOT10 Nourish+와 동기화",
     routine_newme_sync_off_toast: "동기화가 꺼졌어요 – NOT10 Nourish+ 식사는 나의 하루에서 빠지고, 루틴은 원래대로 돌아왔어요",
@@ -854,6 +855,7 @@ translations.ko = {
     faq_q_sport_workout_board: "운동을 다른 요일로 옮기고 내 루틴과 연결하려면?",
     routine_in_workouts_btn: "나의 운동에서 열기",
     routine_to_workout_btn: "나의 운동에 추가",
+    routine_nm_link_btn: "{name} 식사와 연결", routine_nm_linked_toast: "연결됨: {meal} – 루틴의 시간으로",
     routine_to_workout_done: "나의 운동에 추가됐어요 💪",
     workout_delete_confirm_routine: "플랜과 내 루틴에서 사라져요. 기록에 이미 남은 운동은 그대로 있어요.",
     workout_moved: "{day}으로 옮겼어요",
@@ -1390,6 +1392,7 @@ translations.ko = {
     nm_times_none_found: "루틴에 아직 식사가 없어요. 여기서 몇 번, 언제 먹을지 골라 주세요.",
     nm_times_q: "루틴에 정해진 식사 시간이 있나요?",
     nm_times_saved: "식사 시간이 저장됐어요",
+    nm_rt_q: "루틴에 음식이 있어요 – 어떤 시간이 어떤 식사인가요?", nm_rt_pick_aria: "루틴에서: {meal}", nm_kc_title: "오늘의 칼로리 – 맞나요?", nm_kc_total: "하루 합계", nm_kc_ok: "칼로리가 맞아요", nm_kc_fix: "메뉴에서 바꾸거나 추가", nm_kc_thanks: "좋아요 – 모두 연결됐어요",
     nm_times_title: "식사 시간",
     faq_a_routine_exact_time: "네. AI에게 정확한 시간과 함께 루틴을 설명하면(예: \"16:10 트레이딩\") 정각으로 반올림하지 않고 그대로 저장돼요. 루틴에 적힌 내용은 시간 설정에서 그 시간이 선택되지 않았더라도 항상 보드에 보이고, 무언가 적힌 시간을 빼려고 하면 먼저 확인을 물어요. 시간은 직접 바꿀 수도 있어요: 항목 창에서 시간을 누르고 시와 분을 고르면 돼요. 항목의 시간을 바꾸면 그 항목이 옮겨지고, 이전 시간의 빈 줄은 다른 것이 없으면 사라져요.",
     faq_q_routine_exact_time: "루틴에 16:10처럼 정확한 시간을 넣을 수 있나요?",
@@ -4301,4 +4304,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '616';

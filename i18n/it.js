@@ -759,6 +759,7 @@ translations.it = {
     faq_q_myday_water_toggle: "Posso nascondere l'acqua in “La Mia Giornata”?",
     myday_water_toggle_label: "Mostra l'acqua in “La Mia Giornata”",
     faq_a_routine_newme_sync: "Con NOT10 Nourish+, l'⚙️ di La Mia Routine ha un interruttore “Sincronizza con NOT10 Nourish+”. Acceso (predefinito), i pasti di oggi di NOT10 Nourish+ compaiono in La Mia Giornata e in La Mia Routine – al posto dei pasti della routine che sono stati nascosti. Spento, i pasti di NOT10 Nourish+ escono da entrambe e la routine torna esattamente com'era. Non si cancella nulla: riaccenderlo riporta tutto e chiede quali pasti della routine nascondere.",
+    faq_q_nm_routine_link: "Come collego La Mia Routine a NOT10 Nourish+‎?", faq_a_nm_routine_link: "In due modi. In «La Mia Routine» apri un elemento di cibo, tocca «Collega a un pasto di NOT10 Nourish+‎» e scegli quale pasto è (con le sue calorie): da allora il pasto di NOT10 Nourish+‎ compare in «La Mia Routine» e in «La Mia Giornata» con le sue calorie, all'orario della routine. Oppure in NOT10 Nourish+‎ → «Orari dei pasti» scegli «Sì, prendili dalla mia routine»: sotto ogni pasto scegli quale orario della routine è (pasto 1, 2, 3…). Alla fine vedi ogni pasto con orario e calorie e il totale della giornata: tocca «Le calorie sono giuste» oppure «Cambia o aggiungi nel menu».",
     faq_q_routine_newme_sync: "Come attivo o disattivo la sincronizzazione di NOT10 Nourish+ con La Mia Routine e La Mia Giornata?",
     routine_newme_sync_label: "Sincronizza con NOT10 Nourish+",
     routine_newme_sync_off_toast: "Sincronizzazione spenta – i pasti di NOT10 Nourish+ sono usciti da La Mia Giornata e la tua routine è tornata com'era",
@@ -854,6 +855,7 @@ translations.it = {
     faq_q_sport_workout_board: "Come sposto un allenamento a un altro giorno e lo collego a La Mia Routine?",
     routine_in_workouts_btn: "Apri nei miei allenamenti",
     routine_to_workout_btn: "Aggiungi ai miei allenamenti",
+    routine_nm_link_btn: "Collega a un pasto di {name}", routine_nm_linked_toast: "Collegato: {meal}, all'orario della tua routine",
     routine_to_workout_done: "Aggiunto ai miei allenamenti 💪",
     workout_delete_confirm_routine: "Verrà tolto dal piano e da La Mia Routine. Gli allenamenti già registrati nello storico restano.",
     workout_moved: "Spostato a {day}",
@@ -1390,6 +1392,7 @@ translations.it = {
     nm_times_none_found: "La tua routine non ha ancora pasti: scegli qui quanti e quando.",
     nm_times_q: "La tua routine ha orari fissi per mangiare?",
     nm_times_saved: "Orari dei pasti salvati",
+    nm_rt_q: "Nella routine c'è del cibo: che ora è ogni pasto?", nm_rt_pick_aria: "Dalla routine: {meal}", nm_kc_title: "Le calorie di oggi: giuste?", nm_kc_total: "Totale della giornata", nm_kc_ok: "Le calorie sono giuste", nm_kc_fix: "Cambia o aggiungi nel menu", nm_kc_thanks: "Ottimo, è tutto collegato",
     nm_times_title: "Orari dei pasti",
     faq_a_routine_exact_time: "Sì. Quando descrivi una routine all'IA con un orario preciso (come \"16:10 trading\"), viene salvato esattamente così, senza arrotondare all'ora piena. Tutto ciò che è scritto nella routine compare sempre sulla bacheca, anche se quell'ora non è scelta nelle impostazioni delle ore, e togliere un'ora che contiene qualcosa chiede prima conferma. Puoi anche cambiare un orario a mano: tocca l'orario nella finestra dell'elemento e scegli ora e minuti. Cambiare l'orario di un elemento lo sposta: la riga vuota dell'ora precedente sparisce, a meno che non ci sia altro.",
     faq_q_routine_exact_time: "La mia routine può avere un orario preciso, come 16:10?",
@@ -4301,4 +4304,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '616';

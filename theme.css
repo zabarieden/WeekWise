@@ -13185,6 +13185,19 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .water-inv-arrow { position: absolute; top: 100%; left: var(--arrow-x, 50%); width: 16px; height: 16px; margin-top: -8px; background: var(--bg-sheet); border-right: 1.5px solid #38bdf8; border-bottom: 1.5px solid #38bdf8; transform: rotate(45deg); }
 .water-inv.is-below .water-inv-arrow { top: auto; bottom: 100%; margin: 0 0 -8px; transform: rotate(225deg); }
 .myday-water-tile.water-inv-ring, .myday-water-add.water-inv-ring { animation: waterInvRing 1.6s ease-in-out infinite; }
+/* 💎 שגרה ← Nourish+ (סעיף 18) ו"איזו שעה היא כל ארוחה" + סיכום הקלוריות (סעיף 19, new-me.js) */
+.routine-item-to-nourish .rnm-ic { display: inline-flex; width: 18px; height: 18px; }
+.routine-item-to-nourish .rnm-ic svg { width: 18px; height: 18px; }
+.routine-item-nm-picks { margin: 2px 0 8px; }
+.routine-item-nm-picks .board-hour-chip { white-space: normal; text-align: start; }
+.daily-board-nm-kcal { white-space: nowrap; }
+.nm-rt-q { margin-top: 4px; }
+.nm-rt-picks { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 10px; }
+.nm-rt-pick { max-width: 100%; padding: 5px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--text-primary) 22%, transparent); background: none; color: inherit; font: inherit; font-size: .8rem; line-height: 1.3; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.nm-rt-pick.selected { background: var(--accent-purple); border-color: var(--accent-purple); color: #fff; }
+.nm-kc-time { color: var(--text-secondary); font-size: .85em; }
+.nm-kc-kcal { flex: none; font-weight: 700; white-space: nowrap; }
+.nm-kc-total { border-top: 1px dashed color-mix(in srgb, var(--text-primary) 25%, transparent); margin-top: 4px; padding-top: 8px; }
 /* 🌙 ערב לכל יום ביעד (buildGoalEveningCard / openGoalEveSheet ב-app.js) */
 .gv-eve { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--accent-purple) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); }
 .gv-eve-head { font-weight: 800; font-size: .95rem; }

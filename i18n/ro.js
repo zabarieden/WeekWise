@@ -759,6 +759,7 @@ translations.ro = {
     faq_q_myday_water_toggle: "Pot ascunde apa din Ziua Mea?",
     myday_water_toggle_label: "Afișează apa în Ziua Mea",
     faq_a_routine_newme_sync: "Cu NOT10 Nourish+, ⚙️ din Rutina Mea are un comutator „Sincronizare cu NOT10 Nourish+”. Pornit (implicit), mesele de azi din NOT10 Nourish+ apar în Ziua Mea și în Rutina Mea – în locul meselor din rutină care au fost ascunse. Oprit, mesele NOT10 Nourish+ ies din amândouă și rutina revine exact cum era. Nu se șterge nimic – repornirea aduce totul înapoi și întreabă ce mese din rutină să ascunzi.",
+    faq_q_nm_routine_link: "Cum leg Rutina Mea de NOT10 Nourish+‎?", faq_a_nm_routine_link: "În două feluri. În „Rutina Mea” deschide un element cu mâncare, atinge „Leagă de o masă din NOT10 Nourish+‎” și alege ce masă este (cu caloriile ei): de atunci masa din NOT10 Nourish+‎ apare în „Rutina Mea” și în „Ziua Mea” cu caloriile ei, la ora din rutină. Sau în NOT10 Nourish+‎ → „Orele meselor” alege „Da, ia-le din rutina mea”: sub fiecare masă alegi ce oră din rutină este (masa 1, 2, 3…). La final vezi fiecare masă cu ora și caloriile și totalul zilei – atinge „Caloriile sunt corecte” sau „Schimbă sau adaugă în meniu”.",
     faq_q_routine_newme_sync: "Cum pornesc sau opresc sincronizarea NOT10 Nourish+ cu Rutina Mea și Ziua Mea?",
     routine_newme_sync_label: "Sincronizare cu NOT10 Nourish+",
     routine_newme_sync_off_toast: "Sincronizarea e oprită – mesele NOT10 Nourish+ au ieșit din Ziua Mea, iar rutina ta a revenit cum era",
@@ -854,6 +855,7 @@ translations.ro = {
     faq_q_sport_workout_board: "Cum mut un antrenament în altă zi și îl leg de Rutina Mea?",
     routine_in_workouts_btn: "Deschide în antrenamentele mele",
     routine_to_workout_btn: "Adaugă la antrenamentele mele",
+    routine_nm_link_btn: "Leagă de o masă din {name}", routine_nm_linked_toast: "Legat: {meal} – la ora din rutina ta",
     routine_to_workout_done: "Adăugat la antrenamentele mele 💪",
     workout_delete_confirm_routine: "Va fi scos din plan și din Rutina Mea. Antrenamentele deja înregistrate în istoric rămân.",
     workout_moved: "Mutat pe {day}",
@@ -1390,6 +1392,7 @@ translations.ro = {
     nm_times_none_found: "Rutina ta nu are încă mese – alege aici câte și când.",
     nm_times_q: "Rutina ta are ore fixe pentru mâncat?",
     nm_times_saved: "Orele meselor au fost salvate",
+    nm_rt_q: "Există mâncare în rutina ta – ce oră e fiecare masă?", nm_rt_pick_aria: "Din rutină: {meal}", nm_kc_title: "Caloriile de azi – sunt corecte?", nm_kc_total: "Total pe zi", nm_kc_ok: "Caloriile sunt corecte", nm_kc_fix: "Schimbă sau adaugă în meniu", nm_kc_thanks: "Super – totul e legat",
     nm_times_title: "Orele meselor",
     faq_a_routine_exact_time: "Da. Când descrii AI-ului o rutină cu o oră exactă (de exemplu „16:10 trading”), ea se salvează exact așa – fără rotunjire la ora fixă. Tot ce e scris în rutină apare mereu pe panou, chiar dacă ora respectivă nu e aleasă în setările orelor, iar eliminarea unei ore în care e ceva scris cere mai întâi confirmare. Poți schimba și manual o oră: atinge ora în fereastra elementului și alege ora și minutele. Când schimbi ora unui element, acesta se mută: rândul gol al orei vechi dispare, dacă nu mai e altceva în el.",
     faq_q_routine_exact_time: "Poate rutina mea să aibă o oră exactă, cum ar fi 16:10?",
@@ -4306,4 +4309,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '616';

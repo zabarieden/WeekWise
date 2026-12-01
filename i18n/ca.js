@@ -759,6 +759,7 @@ translations.ca = {
     faq_q_myday_water_toggle: "Puc amagar l'aigua a El Meu Dia?",
     myday_water_toggle_label: "Mostra l'aigua a El Meu Dia",
     faq_a_routine_newme_sync: "Amb NOT10 Nourish+, el ⚙️ de La Meva Rutina té un interruptor «Sincronitzar amb NOT10 Nourish+». Activat (per defecte), els àpats d'avui de NOT10 Nourish+ apareixen a El Meu Dia i a La Meva Rutina – al lloc dels àpats de la rutina que s'han amagat. Desactivat, els àpats de NOT10 Nourish+ surten de tots dos llocs i la rutina torna a ser exactament com era. No s'esborra res: tornar-lo a activar ho recupera tot i pregunta quins àpats de la rutina amagar.",
+    faq_q_nm_routine_link: "Com connecto La Meva Rutina amb NOT10 Nourish+‎?", faq_a_nm_routine_link: "De dues maneres. A «La Meva Rutina», obre un element de menjar, toca «Connectar amb un àpat de NOT10 Nourish+‎» i tria quin àpat és (amb les calories): des d'aleshores l'àpat de NOT10 Nourish+‎ apareix a «La Meva Rutina» i a «El Meu Dia» amb les calories, a l'hora de la rutina. O a NOT10 Nourish+‎ → «Hores dels àpats», tria «Sí, agafa-les de la meva rutina»: sota cada àpat tries quina hora de la rutina és (àpat 1, 2, 3…). Al final veus cada àpat amb l'hora i les calories i el total del dia: toca «Les calories estan bé» o «Canviar o afegir al menú».",
     faq_q_routine_newme_sync: "Com activo o desactivo la sincronització de NOT10 Nourish+ amb La Meva Rutina i El Meu Dia?",
     routine_newme_sync_label: "Sincronitzar amb NOT10 Nourish+",
     routine_newme_sync_off_toast: "Sincronització desactivada: els àpats de NOT10 Nourish+ han sortit d'El Meu Dia i la teva rutina torna a ser com era",
@@ -854,6 +855,7 @@ translations.ca = {
     faq_q_sport_workout_board: "Com moc un entrenament a un altre dia i l'enllaço amb La Meva Rutina?",
     routine_in_workouts_btn: "Obre als meus entrenaments",
     routine_to_workout_btn: "Afegeix als meus entrenaments",
+    routine_nm_link_btn: "Connectar amb un àpat de {name}", routine_nm_linked_toast: "Connectat: {meal}, a l'hora de la teva rutina",
     routine_to_workout_done: "Afegit als meus entrenaments 💪",
     workout_delete_confirm_routine: "Es traurà del pla i de La Meva Rutina. Els entrenaments ja registrats a l'historial es queden.",
     workout_moved: "Mogut a {day}",
@@ -1390,6 +1392,7 @@ translations.ca = {
     nm_times_none_found: "La teva rutina encara no té àpats: tria aquí quants i quan.",
     nm_times_q: "La teva rutina té hores fixes per menjar?",
     nm_times_saved: "Hores dels àpats desades",
+    nm_rt_q: "Hi ha menjar a la teva rutina: quina hora és cada àpat?", nm_rt_pick_aria: "De la rutina: {meal}", nm_kc_title: "Les calories d'avui, estan bé?", nm_kc_total: "Total del dia", nm_kc_ok: "Les calories estan bé", nm_kc_fix: "Canviar o afegir al menú", nm_kc_thanks: "Molt bé, tot està connectat",
     nm_times_title: "Hores dels àpats",
     faq_a_routine_exact_time: "Sí. Quan descrius una rutina a la IA amb una hora exacta (com \"16:10 trading\"), es desa exactament així, sense arrodonir a l'hora en punt. Tot el que hi ha escrit a la rutina apareix sempre al tauler, encara que aquella hora no estigui triada a la configuració d'hores, i treure una hora que té alguna cosa escrita demana confirmació primer. També pots canviar una hora a mà: toca l'hora a la finestra de l'element i tria l'hora i els minuts. Canviar l'hora d'un element el mou: la fila buida de l'hora anterior desapareix, tret que hi hagi alguna altra cosa.",
     faq_q_routine_exact_time: "La meva rutina pot tenir una hora exacta, com 16:10?",
@@ -4303,4 +4306,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '616';

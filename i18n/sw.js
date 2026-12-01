@@ -759,6 +759,7 @@ translations.sw = {
     faq_q_myday_water_toggle: "Je, naweza kuficha maji katika 'Siku Yangu'?",
     myday_water_toggle_label: "Onyesha maji katika 'Siku Yangu'",
     faq_a_routine_newme_sync: "Ukiwa na NOT10 Nourish+, ⚙️ ya Ratiba Yangu ina swichi ya 'Sawazisha na NOT10 Nourish+'. Ikiwa imewashwa (chaguo-msingi), milo ya NOT10 Nourish+ ya leo inaonekana kwenye Siku Yangu na kwenye Ratiba Yangu – mahali pa milo ya ratiba iliyofichwa. Ikiwa imezimwa, milo ya NOT10 Nourish+ inatoka sehemu zote mbili na ratiba inarudi kama ilivyokuwa kabisa. Hakuna kinachofutwa – kuiwasha tena kunarudisha kila kitu na kuuliza ni milo gani ya ratiba ya kuficha.",
+    faq_q_nm_routine_link: "Ninaunganishaje Ratiba Yangu na NOT10 Nourish+‎?", faq_a_nm_routine_link: "Kwa njia mbili. Kwenye “Ratiba Yangu” fungua kipengee cha chakula, gusa “Unganisha na mlo wa NOT10 Nourish+‎” na uchague ni mlo upi (pamoja na kalori zake): tangu hapo mlo wa NOT10 Nourish+‎ huonekana kwenye “Ratiba Yangu” na kwenye “Siku Yangu” pamoja na kalori zake, kwa saa ya ratiba. Au kwenye NOT10 Nourish+‎ → “Saa za milo” chagua “Ndiyo, chukua kutoka kwenye ratiba yangu”: chini ya kila mlo unachagua ni saa ipi ya ratiba (mlo 1, 2, 3…). Mwishoni unaona kila mlo na saa na kalori zake na jumla ya siku – gusa “Kalori ziko sahihi” au “Badilisha au ongeza kwenye menyu”.",
     faq_q_routine_newme_sync: "Ninawashaje au kuzima usawazishaji wa NOT10 Nourish+ na Ratiba Yangu na Siku Yangu?",
     routine_newme_sync_label: "Sawazisha na NOT10 Nourish+",
     routine_newme_sync_off_toast: "Usawazishaji umezimwa – milo ya NOT10 Nourish+ imetoka kwenye Siku Yangu, na ratiba yako imerudi kama ilivyokuwa",
@@ -854,6 +855,7 @@ translations.sw = {
     faq_q_sport_workout_board: "Ninahamishaje zoezi kwenda siku nyingine, na kuliunganisha na Ratiba Yangu?",
     routine_in_workouts_btn: "Fungua kwenye mazoezi yangu",
     routine_to_workout_btn: "Ongeza kwenye mazoezi yangu",
+    routine_nm_link_btn: "Unganisha na mlo wa {name}", routine_nm_linked_toast: "Imeunganishwa: {meal} – kwa saa ya ratiba yako",
     routine_to_workout_done: "Imeongezwa kwenye mazoezi yangu 💪",
     workout_delete_confirm_routine: "Litaondolewa kwenye mpango na kwenye Ratiba Yangu. Mazoezi yaliyorekodiwa kwenye historia yanabaki.",
     workout_moved: "Limehamishiwa {day}",
@@ -1390,6 +1392,7 @@ translations.sw = {
     nm_times_none_found: "Ratiba yako bado haina milo – chagua hapa ni mingapi na lini.",
     nm_times_q: "Je, ratiba yako ina saa maalum za kula?",
     nm_times_saved: "Saa za milo zimehifadhiwa",
+    nm_rt_q: "Kuna chakula kwenye ratiba yako – saa ipi ni mlo upi?", nm_rt_pick_aria: "Kutoka kwenye ratiba: {meal}", nm_kc_title: "Kalori za leo – ziko sahihi?", nm_kc_total: "Jumla ya siku", nm_kc_ok: "Kalori ziko sahihi", nm_kc_fix: "Badilisha au ongeza kwenye menyu", nm_kc_thanks: "Safi – kila kitu kimeunganishwa",
     nm_times_title: "Saa za milo",
     faq_a_routine_exact_time: "Ndiyo. Unapoieleza AI utaratibu wenye saa kamili (kama \"16:10 biashara\"), huhifadhiwa hivyo hasa – bila kuzungushwa kuwa saa nzima. Chochote kilichoandikwa kwenye utaratibu wako huonekana kwenye ubao kila wakati, hata kama saa yake haijachaguliwa kwenye mipangilio ya saa, na kuondoa saa yenye kitu ndani yake huuliza kwanza. Unaweza pia kubadilisha saa kwa mkono: gusa saa kwenye dirisha la kipengee kisha uchague saa na dakika. Ukibadilisha saa ya kipengee, kinahamia: mstari mtupu wa saa ya zamani hutoweka, isipokuwa kama kuna kitu kingine ndani yake.",
     faq_q_routine_exact_time: "Je, utaratibu wangu unaweza kuwa na saa kamili, kama 16:10?",
@@ -4303,4 +4306,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '616';

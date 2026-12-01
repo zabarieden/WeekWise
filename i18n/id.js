@@ -759,6 +759,7 @@ translations.id = {
     faq_q_myday_water_toggle: "Bisakah air di 'Hariku' disembunyikan?",
     myday_water_toggle_label: "Tampilkan air di 'Hariku'",
     faq_a_routine_newme_sync: "Dengan NOT10 Nourish+, ⚙️ di Rutinitas Saya punya sakelar 'Sinkronkan dengan NOT10 Nourish+'. Saat menyala (bawaan), makanan NOT10 Nourish+ hari ini muncul di Hariku dan di Rutinitas Saya – menggantikan makanan rutinitas yang disembunyikan. Saat mati, makanan NOT10 Nourish+ keluar dari keduanya dan rutinitas kembali persis seperti semula. Tidak ada yang dihapus – menyalakannya lagi mengembalikan semuanya dan menanyakan makanan rutinitas mana yang disembunyikan.",
+    faq_q_nm_routine_link: "Bagaimana menghubungkan Rutinitasku ke NOT10 Nourish+‎?", faq_a_nm_routine_link: "Ada dua cara. Di “Rutinitas Saya”, buka item makanan, ketuk “Hubungkan ke makanan NOT10 Nourish+‎”, lalu pilih makanan yang mana (dengan kalorinya): sejak itu makanan NOT10 Nourish+‎ tampil di “Rutinitas Saya” dan di “Hariku” dengan kalorinya, pada jam dari rutinitas. Atau di NOT10 Nourish+‎ → “Jam makan”, pilih “Ya, ambil dari rutinku”: di bawah setiap makanan kamu memilih jam mana di rutinitas (makanan 1, 2, 3…). Di akhir kamu melihat setiap makanan dengan jam dan kalorinya serta total hari itu – ketuk “Kalorinya benar” atau “Ubah atau tambah di menu”.",
     faq_q_routine_newme_sync: "Bagaimana menyalakan atau mematikan sinkronisasi NOT10 Nourish+ dengan Rutinitas Saya dan Hariku?",
     routine_newme_sync_label: "Sinkronkan dengan NOT10 Nourish+",
     routine_newme_sync_off_toast: "Sinkronisasi mati – makanan NOT10 Nourish+ keluar dari Hariku, dan rutinitasmu kembali seperti semula",
@@ -854,6 +855,7 @@ translations.id = {
     faq_q_sport_workout_board: "Bagaimana memindahkan latihan ke hari lain dan menghubungkannya ke Rutinitas Saya?",
     routine_in_workouts_btn: "Buka di latihanku",
     routine_to_workout_btn: "Tambahkan ke latihanku",
+    routine_nm_link_btn: "Hubungkan ke makanan {name}", routine_nm_linked_toast: "Terhubung: {meal} – pada jam dari rutinitasmu",
     routine_to_workout_done: "Ditambahkan ke latihanku 💪",
     workout_delete_confirm_routine: "Latihan ini akan dihapus dari rencana dan dari Rutinitas Saya. Latihan yang sudah tercatat di riwayat tetap ada.",
     workout_moved: "Dipindah ke {day}",
@@ -1390,6 +1392,7 @@ translations.id = {
     nm_times_none_found: "Rutinmu belum punya waktu makan – pilih di sini berapa kali dan kapan.",
     nm_times_q: "Apakah rutinmu punya jam makan yang tetap?",
     nm_times_saved: "Jam makan disimpan",
+    nm_rt_q: "Ada makanan di rutinitasmu – jam mana untuk tiap makanan?", nm_rt_pick_aria: "Dari rutinitas: {meal}", nm_kc_title: "Kalori hari ini – sudah benar?", nm_kc_total: "Total hari ini", nm_kc_ok: "Kalorinya benar", nm_kc_fix: "Ubah atau tambah di menu", nm_kc_thanks: "Mantap – semuanya terhubung",
     nm_times_title: "Jam makan",
     faq_a_routine_exact_time: "Bisa. Saat kamu menjelaskan rutin ke AI dengan jam yang tepat (misalnya \"16:10 trading\"), jam itu disimpan persis begitu – tidak dibulatkan ke jam penuh. Apa pun yang tertulis di rutinmu selalu tampil di papan, meski jamnya tidak dipilih di pengaturan jam, dan menghapus jam yang berisi sesuatu akan bertanya dulu. Kamu juga bisa mengubah jam secara manual: sentuh jam di jendela item lalu pilih jam dan menitnya. Mengubah jam sebuah item akan memindahkannya: baris kosong jam lama hilang, kecuali masih ada hal lain di dalamnya.",
     faq_q_routine_exact_time: "Bisakah rutinku punya jam yang tepat, seperti 16:10?",
@@ -4301,4 +4304,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '616';

@@ -759,6 +759,7 @@ translations.nl = {
     faq_q_myday_water_toggle: "Kan ik het water in 'Mijn Dag' verbergen?",
     myday_water_toggle_label: "Toon water in 'Mijn Dag'",
     faq_a_routine_newme_sync: "Met NOT10 Nourish+ heeft het ⚙️ van Mijn Routine een schakelaar 'Synchroniseren met NOT10 Nourish+'. Staat hij aan (standaard), dan staan de NOT10 Nourish+-maaltijden van vandaag in Mijn Dag en in Mijn Routine – op de plek van de verborgen routinemaaltijden. Staat hij uit, dan verdwijnen de NOT10 Nourish+-maaltijden uit allebei en is de routine weer precies zoals hij was. Er wordt niets verwijderd – opnieuw aanzetten brengt alles terug en vraagt welke routinemaaltijden je wilt verbergen.",
+    faq_q_nm_routine_link: "Hoe koppel ik Mijn Routine aan NOT10 Nourish+‎?", faq_a_nm_routine_link: "Op twee manieren. Open in ‘Mijn Routine’ een eet-item, tik op ‘Koppelen aan een NOT10 Nourish+‎-maaltijd’ en kies welke maaltijd het is (met de calorieën): vanaf dan staat de NOT10 Nourish+‎-maaltijd in ‘Mijn Routine’ en in ‘Mijn Dag’ met de calorieën, op de tijd uit de routine. Of kies in NOT10 Nourish+‎ → ‘Etenstijden’ voor ‘Ja, neem ze uit mijn routine’: onder elke maaltijd kies je welke tijd uit de routine het is (maaltijd 1, 2, 3…). Aan het eind zie je elke maaltijd met tijd en calorieën en het dagtotaal – tik op ‘De calorieën kloppen’ of ‘Wijzigen of toevoegen in het menu’.",
     faq_q_routine_newme_sync: "Hoe zet ik de synchronisatie van NOT10 Nourish+ met Mijn Routine en Mijn Dag aan of uit?",
     routine_newme_sync_label: "Synchroniseren met NOT10 Nourish+",
     routine_newme_sync_off_toast: "Synchronisatie uit – de NOT10 Nourish+-maaltijden zijn uit Mijn Dag gehaald, en je routine is weer zoals hij was",
@@ -854,6 +855,7 @@ translations.nl = {
     faq_q_sport_workout_board: "Hoe verplaats ik een training naar een andere dag, en koppel ik hem aan Mijn Routine?",
     routine_in_workouts_btn: "Openen in mijn trainingen",
     routine_to_workout_btn: "Toevoegen aan mijn trainingen",
+    routine_nm_link_btn: "Koppelen aan een {name}-maaltijd", routine_nm_linked_toast: "Gekoppeld: {meal} – op de tijd uit je routine",
     routine_to_workout_done: "Toegevoegd aan mijn trainingen 💪",
     workout_delete_confirm_routine: "Hij verdwijnt uit het schema en uit Mijn Routine. Trainingen die al in de geschiedenis staan, blijven.",
     workout_moved: "Verplaatst naar {day}",
@@ -1390,6 +1392,7 @@ translations.nl = {
     nm_times_none_found: "Je routine heeft nog geen maaltijden – kies hier hoeveel en wanneer.",
     nm_times_q: "Heeft je routine vaste tijden om te eten?",
     nm_times_saved: "Etenstijden opgeslagen",
+    nm_rt_q: "Er zit eten in je routine – welke tijd is welke maaltijd?", nm_rt_pick_aria: "Uit de routine: {meal}", nm_kc_title: "De calorieën van vandaag – klopt dat?", nm_kc_total: "Totaal van de dag", nm_kc_ok: "De calorieën kloppen", nm_kc_fix: "Wijzigen of toevoegen in het menu", nm_kc_thanks: "Top – alles is gekoppeld",
     nm_times_title: "Etenstijden",
     faq_a_routine_exact_time: "Ja. Als je de AI een routine met een exacte tijd beschrijft (zoals \"16:10 traden\"), wordt die precies zo opgeslagen – niet afgerond op het hele uur. Alles wat in je routine staat, is altijd op het bord te zien, ook als dat uur niet gekozen is in de uurinstellingen, en bij het weghalen van een uur waar iets in staat, wordt eerst gevraagd. Je kunt een tijd ook met de hand wijzigen: tik in het venster van het item op de tijd en kies het uur en de minuten. Als je de tijd van een item wijzigt, verhuist het: de lege regel van het oude uur verdwijnt, tenzij er nog iets anders in staat.",
     faq_q_routine_exact_time: "Kan mijn routine een exacte tijd hebben, zoals 16:10?",
@@ -4303,4 +4306,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '616';

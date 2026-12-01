@@ -759,6 +759,7 @@ translations.zh = {
     faq_q_myday_water_toggle: "可以隐藏「我的一天」里的喝水吗？",
     myday_water_toggle_label: "在「我的一天」显示喝水",
     faq_a_routine_newme_sync: "有 NOT10 Nourish+ 时，「我的日常」的 ⚙️ 里有一个「与 NOT10 Nourish+ 同步」开关。开启时（默认），今天的 NOT10 Nourish+ 餐食会显示在「我的一天」和「我的日常」里——代替被隐藏的日常餐食。关闭后，NOT10 Nourish+ 的餐食会从两处移出，日常完全恢复原样。不会删除任何内容——再次开启会恢复一切，并询问要隐藏日常中的哪些餐食。",
+    faq_q_nm_routine_link: "怎样把我的日常和 NOT10 Nourish+‎ 连接起来?", faq_a_nm_routine_link: "有两种方式。在“我的日常”里打开一个饮食事项,点“连接到 NOT10 Nourish+‎ 的一餐”,再选这是哪一餐(含热量):之后 NOT10 Nourish+‎ 的这一餐会带着热量显示在“我的日常”和“我的一天”里,时间就是日常里的时间。或者在 NOT10 Nourish+‎ →“用餐时间”里选“有，从日常里导入”:在每一餐下面选它对应日常里的哪个时间(第 1、2、3…餐)。最后能看到每一餐的时间和热量,以及全天合计——点“热量没问题”或“在菜单中修改或添加”。",
     faq_q_routine_newme_sync: "如何开启或关闭 NOT10 Nourish+ 与「我的日常」和「我的一天」的同步？",
     routine_newme_sync_label: "与 NOT10 Nourish+ 同步",
     routine_newme_sync_off_toast: "同步已关闭——NOT10 Nourish+ 的餐食已移出「我的一天」，你的日常恢复原样",
@@ -854,6 +855,7 @@ translations.zh = {
     faq_q_sport_workout_board: "怎样把锻炼挪到另一天，并和我的日常连起来？",
     routine_in_workouts_btn: "在我的锻炼中打开",
     routine_to_workout_btn: "添加到我的锻炼",
+    routine_nm_link_btn: "连接到 {name} 的一餐", routine_nm_linked_toast: "已连接:{meal}——使用日常里的时间",
     routine_to_workout_done: "已添加到我的锻炼 💪",
     workout_delete_confirm_routine: "它会从计划和我的日常中移除。已记录在历史里的锻炼会保留。",
     workout_moved: "已移到{day}",
@@ -1390,6 +1392,7 @@ translations.zh = {
     nm_times_none_found: "你的日常里还没有用餐——在这里选择吃几餐、什么时候吃。",
     nm_times_q: "你的日常里有固定的吃饭时间吗？",
     nm_times_saved: "用餐时间已保存",
+    nm_rt_q: "你的日常里有饮食——哪个时间是哪一餐?", nm_rt_pick_aria: "来自日常:{meal}", nm_kc_title: "今天的热量——对吗?", nm_kc_total: "全天合计", nm_kc_ok: "热量没问题", nm_kc_fix: "在菜单中修改或添加", nm_kc_thanks: "太好了——全部连接好了",
     nm_times_title: "用餐时间",
     faq_a_routine_exact_time: "可以。用精确时间向 AI 描述日常时（例如\"16:10 交易\"），会原样保存，不会四舍五入到整点。日常里写下的内容一定会显示在面板上，即使那个小时没有在时间设置里选中；删除有内容的时间时，会先询问。也可以手动修改时间：在条目的窗口里点一下时间，选择小时和分钟。 修改事项的时间会把它移过去:原来那个小时的空行会消失,除非里面还有别的事项。",
     faq_q_routine_exact_time: "我的日常可以设定精确时间吗？比如 16:10？",
@@ -4301,4 +4304,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '616';

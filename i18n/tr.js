@@ -759,6 +759,7 @@ translations.tr = {
     faq_q_myday_water_toggle: "'Günüm' içindeki suyu gizleyebilir miyim?",
     myday_water_toggle_label: "'Günüm' içinde suyu göster",
     faq_a_routine_newme_sync: "NOT10 Nourish+ varsa Rutinim'in ⚙️ menüsünde 'NOT10 Nourish+ ile senkronize et' anahtarı bulunur. Açıkken (varsayılan) bugünün NOT10 Nourish+ öğünleri Günüm'de ve Rutinim'de görünür – gizlenen rutin öğünlerinin yerinde. Kapalıyken NOT10 Nourish+ öğünleri ikisinden de çıkar ve rutin tam olarak eski haline döner. Hiçbir şey silinmez – yeniden açmak her şeyi geri getirir ve rutindeki hangi öğünlerin gizleneceğini sorar.",
+    faq_q_nm_routine_link: "Rutinimi NOT10 Nourish+‎ ile nasıl bağlarım?", faq_a_nm_routine_link: "İki şekilde. “Rutinim” bölümünde bir yemek öğesini aç, “NOT10 Nourish+‎ öğünüyle bağla” seçeneğine dokun ve hangi öğün olduğunu seç (kalorisiyle): o andan itibaren NOT10 Nourish+‎ öğünü “Rutinim” ve “Günüm” içinde kalorisiyle, rutindeki saatte görünür. Ya da NOT10 Nourish+‎ → “Öğün saatleri” bölümünde “Evet, rutinimden al” seçeneğini seç: her öğünün altında rutindeki hangi saat olduğunu seçersin (öğün 1, 2, 3…). Sonunda her öğünü saati ve kalorisiyle ve günün toplamını görürsün – “Kaloriler doğru” ya da “Menüde değiştir ya da ekle” seçeneğine dokun.",
     faq_q_routine_newme_sync: "NOT10 Nourish+'ın Rutinim ve Günüm ile senkronizasyonunu nasıl açıp kapatırım?",
     routine_newme_sync_label: "NOT10 Nourish+ ile senkronize et",
     routine_newme_sync_off_toast: "Senkronizasyon kapalı – NOT10 Nourish+ öğünleri Günüm'den çıktı ve rutinin eski haline döndü",
@@ -854,6 +855,7 @@ translations.tr = {
     faq_q_sport_workout_board: "Bir antrenmanı başka güne nasıl taşırım ve Rutinim'e nasıl bağlarım?",
     routine_in_workouts_btn: "Antrenmanlarımda aç",
     routine_to_workout_btn: "Antrenmanlarıma ekle",
+    routine_nm_link_btn: "{name} öğünüyle bağla", routine_nm_linked_toast: "Bağlandı: {meal} – rutinindeki saatte",
     routine_to_workout_done: "Antrenmanlarıma eklendi 💪",
     workout_delete_confirm_routine: "Plandan ve Rutinim'den kaldırılacak. Geçmişe kaydedilmiş antrenmanlar kalır.",
     workout_moved: "{day} gününe taşındı",
@@ -1390,6 +1392,7 @@ translations.tr = {
     nm_times_none_found: "Rutininde henüz öğün yok – burada kaç öğün ve ne zaman olduğunu seç.",
     nm_times_q: "Rutininde yemek için sabit saatler var mı?",
     nm_times_saved: "Öğün saatleri kaydedildi",
+    nm_rt_q: "Rutininde yemek var – hangi saat hangi öğün?", nm_rt_pick_aria: "Rutinden: {meal}", nm_kc_title: "Bugünün kalorileri – doğru mu?", nm_kc_total: "Günün toplamı", nm_kc_ok: "Kaloriler doğru", nm_kc_fix: "Menüde değiştir ya da ekle", nm_kc_thanks: "Harika – her şey bağlandı",
     nm_times_title: "Öğün saatleri",
     faq_a_routine_exact_time: "Evet. Yapay zekâya tam saatli bir rutin anlattığında (ör. \"16:10 trade\"), saat tam olarak böyle kaydedilir; tam saate yuvarlanmaz. Rutinine yazılan her şey, o saat saat ayarlarında seçili olmasa bile panoda her zaman görünür; içinde bir şey yazılı olan bir saati kaldırmadan önce de soru sorulur. Bir saati elle de değiştirebilirsin: öğenin penceresinde saate dokun, saati ve dakikayı seç. Bir öğenin saatini değiştirince öğe taşınır: eski saatin boş satırı, içinde başka bir şey yoksa kaybolur.",
     faq_q_routine_exact_time: "Rutinimde 16:10 gibi tam bir saat olabilir mi?",
@@ -4301,4 +4304,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaşın butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '616';

@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=692" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=693" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -4137,6 +4137,9 @@
                 </div>
                 <!-- 🏋️ פריט קיים: להוסיף לטבלת האימונים (או לפתוח אותו שם) - routineItemToWorkout ב-workouts.js -->
                 <button type="button" class="routine-item-to-workout hidden" id="routine-item-to-workout" onclick="routineItemToWorkout()"></button>
+                <!-- 💎 פריט אוכל ← ארוחה ב-Nourish+ (סעיף 18, 2026-12-01) - renderRoutineItemNourishBtn / routineItemToNourish ב-app.js -->
+                <button type="button" class="routine-item-to-workout routine-item-to-nourish hidden" id="routine-item-to-nourish" onclick="routineItemToNourish()" aria-expanded="false"></button>
+                <div class="daily-board-hours-chips routine-item-nm-picks hidden" id="routine-item-nm-picks" role="group"></div>
                 <!-- מוצג רק כשהגיעו מ"🌱 להקטין" בכרטיס של 3 ימים בלי ✓ -->
                 <!-- ⏰ השעה תפוסה באותם ימים: להחליף (ולהעביר את השני) / גם וגם -->
                 <div class="routine-clash hidden" id="routine-clash-panel" role="group">
@@ -4890,10 +4893,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=615"></script>
+    <script src="i18n/core.js?v=616"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=16"></script>
-    <script src="app.js?v=713"></script>
+    <script src="nourish-loader.js?v=17"></script>
+    <script src="app.js?v=714"></script>
     <script src="calendar-views.js?v=6"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
@@ -4909,7 +4912,7 @@
     <script src="share-cards.js?v=3"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=11"></script>
-    <script src="home.js?v=49"></script>
+    <script src="home.js?v=50"></script>
     <script src="water.js?v=6"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=1"></script>

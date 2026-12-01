@@ -759,6 +759,7 @@ translations.da = {
     faq_q_myday_water_toggle: "Kan jeg skjule vandet i 'Min Dag'?",
     myday_water_toggle_label: "Vis vand i 'Min Dag'",
     faq_a_routine_newme_sync: "Med NOT10 Nourish+ har ⚙️ i Min Rutine en kontakt 'Synkroniser med NOT10 Nourish+'. Når den er slået til (standard), vises dagens NOT10 Nourish+-måltider i Min Dag og i Min Rutine – i stedet for de rutinemåltider, der blev skjult. Når den er slået fra, forsvinder NOT10 Nourish+-måltiderne fra begge, og rutinen er præcis som før. Intet slettes – slår du den til igen, kommer alt tilbage, og du bliver spurgt, hvilke rutinemåltider der skal skjules.",
+    faq_q_nm_routine_link: "Hvordan forbinder jeg Min Rutine med NOT10 Nourish+‎?", faq_a_nm_routine_link: "På to måder. Åbn et madpunkt i “Min Rutine”, tryk på “Forbind med et måltid i NOT10 Nourish+‎”, og vælg, hvilket måltid det er (med kalorierne): derefter vises måltidet fra NOT10 Nourish+‎ i “Min Rutine” og i “Min Dag” med kalorierne, på tidspunktet fra rutinen. Eller vælg i NOT10 Nourish+‎ → “Måltidstider” muligheden “Ja, hent dem fra min rutine”: under hvert måltid vælger du, hvilket tidspunkt i rutinen det er (måltid 1, 2, 3…). Til sidst ser du hvert måltid med tidspunkt og kalorier og dagens total – tryk på “Kalorierne passer” eller “Ret eller tilføj i menuen”.",
     faq_q_routine_newme_sync: "Hvordan slår jeg synkroniseringen af NOT10 Nourish+ med Min Rutine og Min Dag til eller fra?",
     routine_newme_sync_label: "Synkroniser med NOT10 Nourish+",
     routine_newme_sync_off_toast: "Synkroniseringen er slået fra – NOT10 Nourish+-måltiderne er ude af Min Dag, og din rutine er som før",
@@ -854,6 +855,7 @@ translations.da = {
     faq_q_sport_workout_board: "Hvordan flytter jeg en træning til en anden dag og forbinder den med Min Rutine?",
     routine_in_workouts_btn: "Åbn i mine træninger",
     routine_to_workout_btn: "Tilføj til mine træninger",
+    routine_nm_link_btn: "Forbind med et måltid i {name}", routine_nm_linked_toast: "Forbundet: {meal} – på tidspunktet fra din rutine",
     routine_to_workout_done: "Tilføjet til mine træninger 💪",
     workout_delete_confirm_routine: "Den fjernes fra planen og fra Min Rutine. Træninger, der allerede er registreret i historikken, bliver.",
     workout_moved: "Flyttet til {day}",
@@ -1390,6 +1392,7 @@ translations.da = {
     nm_times_none_found: "Din rutine har ingen måltider endnu – vælg her hvor mange og hvornår.",
     nm_times_q: "Har din rutine faste tider til at spise?",
     nm_times_saved: "Måltidstiderne er gemt",
+    nm_rt_q: "Der er mad i din rutine – hvilket tidspunkt er hvert måltid?", nm_rt_pick_aria: "Fra rutinen: {meal}", nm_kc_title: "Dagens kalorier – passer det?", nm_kc_total: "I alt for dagen", nm_kc_ok: "Kalorierne passer", nm_kc_fix: "Ret eller tilføj i menuen", nm_kc_thanks: "Skønt – alt er forbundet",
     nm_times_title: "Måltidstider",
     faq_a_routine_exact_time: "Ja. Når du beskriver en rutine for AI'en med et præcist klokkeslæt (som \"16:10 trading\"), gemmes det præcis sådan – uden at blive rundet af til hel time. Alt, der står i din rutine, vises altid på tavlen, også selvom timen ikke er valgt i timeindstillingerne, og når du fjerner en time, hvor der står noget, bliver du spurgt først. Du kan også ændre et tidspunkt manuelt: tryk på tidspunktet i elementets vindue, og vælg time og minutter. Når du ændrer tidspunktet for et punkt, flytter det: den tomme linje for den gamle time forsvinder, medmindre der er andet i den.",
     faq_q_routine_exact_time: "Kan min rutine have et præcist klokkeslæt, som 16:10?",
@@ -4303,4 +4306,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '616';

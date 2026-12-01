@@ -759,6 +759,7 @@ translations.pl = {
     faq_q_myday_water_toggle: "Czy można ukryć wodę w Moim Dniu?",
     myday_water_toggle_label: "Pokaż wodę w Moim Dniu",
     faq_a_routine_newme_sync: "Z NOT10 Nourish+ w ⚙️ Mojej Rutyny jest przełącznik „Synchronizuj z NOT10 Nourish+”. Gdy jest włączony (domyślnie), dzisiejsze posiłki NOT10 Nourish+ pojawiają się w Moim Dniu i w Mojej Rutynie – w miejscu ukrytych posiłków z rutyny. Gdy jest wyłączony, posiłki NOT10 Nourish+ znikają z obu miejsc, a rutyna wraca dokładnie do poprzedniego stanu. Nic nie jest usuwane – ponowne włączenie przywraca wszystko i pyta, które posiłki z rutyny ukryć.",
+    faq_q_nm_routine_link: "Jak połączyć Moją Rutynę z NOT10 Nourish+‎?", faq_a_nm_routine_link: "Na dwa sposoby. W „Moja Rutyna” otwórz pozycję z jedzeniem, dotknij „Połącz z posiłkiem w NOT10 Nourish+‎” i wybierz, który to posiłek (z kaloriami): od tej pory posiłek z NOT10 Nourish+‎ pojawia się w „Moja Rutyna” i w „Mój Dzień” z kaloriami, o godzinie z rutyny. Albo w NOT10 Nourish+‎ → „Pory posiłków” wybierz „Tak, weź je z mojej rutyny”: pod każdym posiłkiem wybierasz, która to godzina z rutyny (posiłek 1, 2, 3…). Na końcu widać każdy posiłek z godziną i kaloriami oraz sumę dnia – dotknij „Kalorie się zgadzają” albo „Zmień lub dodaj w menu”.",
     faq_q_routine_newme_sync: "Jak włączyć lub wyłączyć synchronizację NOT10 Nourish+ z Moją Rutyną i Moim Dniem?",
     routine_newme_sync_label: "Synchronizuj z NOT10 Nourish+",
     routine_newme_sync_off_toast: "Synchronizacja wyłączona – posiłki NOT10 Nourish+ zniknęły z Mojego Dnia, a rutyna wróciła do poprzedniego stanu",
@@ -854,6 +855,7 @@ translations.pl = {
     faq_q_sport_workout_board: "Jak przenieść trening na inny dzień i połączyć go z Moją Rutyną?",
     routine_in_workouts_btn: "Otwórz w moich treningach",
     routine_to_workout_btn: "Dodaj do moich treningów",
+    routine_nm_link_btn: "Połącz z posiłkiem w {name}", routine_nm_linked_toast: "Połączono: {meal} – o godzinie z rutyny",
     routine_to_workout_done: "Dodano do moich treningów 💪",
     workout_delete_confirm_routine: "Zniknie z planu i z Mojej Rutyny. Treningi zapisane już w historii zostają.",
     workout_moved: "Przeniesiono na: {day}",
@@ -1390,6 +1392,7 @@ translations.pl = {
     nm_times_none_found: "W rutynie nie ma jeszcze posiłków – wybierz tutaj ile i kiedy.",
     nm_times_q: "Czy w twojej rutynie są stałe pory jedzenia?",
     nm_times_saved: "Pory posiłków zapisane",
+    nm_rt_q: "W rutynie jest jedzenie – która godzina to który posiłek?", nm_rt_pick_aria: "Z rutyny: {meal}", nm_kc_title: "Dzisiejsze kalorie – zgadza się?", nm_kc_total: "Razem w ciągu dnia", nm_kc_ok: "Kalorie się zgadzają", nm_kc_fix: "Zmień lub dodaj w menu", nm_kc_thanks: "Świetnie – wszystko połączone",
     nm_times_title: "Pory posiłków",
     faq_a_routine_exact_time: "Tak. Gdy opisujesz AI rutynę z dokładną godziną (np. „16:10 trading”), zapisuje się dokładnie tak – bez zaokrąglania do pełnej godziny. Wszystko, co jest wpisane w rutynę, zawsze widać na tablicy, nawet jeśli ta godzina nie jest wybrana w ustawieniach godzin, a usunięcie godziny, w której coś jest, najpierw pyta o potwierdzenie. Godzinę można też zmienić ręcznie: dotknij godziny w oknie elementu i wybierz godzinę oraz minuty. Zmiana godziny elementu przenosi go: pusty wiersz starej godziny znika, chyba że jest w nim coś jeszcze.",
     faq_q_routine_exact_time: "Czy moja rutyna może mieć dokładną godzinę, np. 16:10?",
@@ -4308,4 +4311,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '616';

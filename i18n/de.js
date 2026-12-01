@@ -759,6 +759,7 @@ translations.de = {
     faq_q_myday_water_toggle: "Kann ich das Wasser in 'Mein Tag' ausblenden?",
     myday_water_toggle_label: "Wasser in 'Mein Tag' anzeigen",
     faq_a_routine_newme_sync: "Mit NOT10 Nourish+ hat das ⚙️ von Meine Routine einen Schalter „Mit NOT10 Nourish+ synchronisieren“. Eingeschaltet (Standard) erscheinen die heutigen NOT10-Nourish+-Mahlzeiten in Mein Tag und in Meine Routine – an der Stelle der Routine-Mahlzeiten, die ausgeblendet wurden. Ausgeschaltet verschwinden die NOT10-Nourish+-Mahlzeiten aus beiden, und die Routine ist wieder genau wie vorher. Nichts wird gelöscht – erneutes Einschalten bringt alles zurück und fragt, welche Routine-Mahlzeiten ausgeblendet werden sollen.",
+    faq_q_nm_routine_link: "Wie verbinde ich Meine Routine mit NOT10 Nourish+‎?", faq_a_nm_routine_link: "Auf zwei Wegen. Öffne in „Meine Routine“ einen Essens-Eintrag, tippe auf „Mit einer NOT10 Nourish+‎-Mahlzeit verbinden“ und wähle, welche Mahlzeit es ist (mit ihren Kalorien): Ab dann erscheint die NOT10 Nourish+‎-Mahlzeit in „Meine Routine“ und in „Mein Tag“ mit ihren Kalorien, zur Uhrzeit aus der Routine. Oder wähle in NOT10 Nourish+‎ → „Essenszeiten“ die Option „Ja, aus meiner Routine übernehmen“: Unter jeder Mahlzeit wählst du, welche Uhrzeit der Routine es ist (Mahlzeit 1, 2, 3 …). Am Ende siehst du jede Mahlzeit mit Uhrzeit und Kalorien und die Tagessumme – tippe auf „Die Kalorien stimmen“ oder „Im Menü ändern oder ergänzen“.",
     faq_q_routine_newme_sync: "Wie schalte ich die Synchronisierung von NOT10 Nourish+ mit Meine Routine und Mein Tag ein oder aus?",
     routine_newme_sync_label: "Mit NOT10 Nourish+ synchronisieren",
     routine_newme_sync_off_toast: "Synchronisierung aus – die NOT10-Nourish+-Mahlzeiten sind nicht mehr in Mein Tag, und deine Routine ist wieder wie vorher",
@@ -854,6 +855,7 @@ translations.de = {
     faq_q_sport_workout_board: "Wie verschiebe ich ein Training auf einen anderen Tag und verbinde es mit Meiner Routine?",
     routine_in_workouts_btn: "In meinen Trainings öffnen",
     routine_to_workout_btn: "Zu meinen Trainings hinzufügen",
+    routine_nm_link_btn: "Mit einer {name}-Mahlzeit verbinden", routine_nm_linked_toast: "Verbunden: {meal} – zur Uhrzeit aus deiner Routine",
     routine_to_workout_done: "Zu meinen Trainings hinzugefügt 💪",
     workout_delete_confirm_routine: "Es wird aus dem Plan und aus Meiner Routine entfernt. Bereits im Verlauf eingetragene Trainings bleiben.",
     workout_moved: "Verschoben auf {day}",
@@ -1390,6 +1392,7 @@ translations.de = {
     nm_times_none_found: "In deiner Routine gibt es noch keine Mahlzeiten – wähle hier, wie viele und wann.",
     nm_times_q: "Hat deine Routine feste Zeiten zum Essen?",
     nm_times_saved: "Essenszeiten gespeichert",
+    nm_rt_q: "In deiner Routine gibt es Essen – welche Uhrzeit ist welche Mahlzeit?", nm_rt_pick_aria: "Aus der Routine: {meal}", nm_kc_title: "Die Kalorien von heute – stimmt das?", nm_kc_total: "Summe des Tages", nm_kc_ok: "Die Kalorien stimmen", nm_kc_fix: "Im Menü ändern oder ergänzen", nm_kc_thanks: "Super – alles ist verbunden",
     nm_times_title: "Essenszeiten",
     faq_a_routine_exact_time: "Ja. Wenn du der KI eine Routine mit genauer Uhrzeit beschreibst (wie „16:10 Trading“), wird sie genau so gespeichert – nicht auf die volle Stunde gerundet. Alles, was in deiner Routine steht, erscheint immer auf der Tafel, auch wenn die Stunde in den Stunden-Einstellungen nicht ausgewählt ist, und beim Entfernen einer Stunde, in der etwas steht, wird zuerst nachgefragt. Du kannst eine Uhrzeit auch von Hand ändern: Tippe im Fenster des Eintrags auf die Uhrzeit und wähle Stunde und Minuten. Wenn du die Uhrzeit eines Eintrags änderst, wandert er: Die leere Zeile der alten Stunde verschwindet, außer es steht noch etwas darin.",
     faq_q_routine_exact_time: "Kann meine Routine eine genaue Uhrzeit haben, wie 16:10?",
@@ -4301,4 +4304,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '616';

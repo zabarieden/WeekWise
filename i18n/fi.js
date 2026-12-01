@@ -759,6 +759,7 @@ translations.fi = {
     faq_q_myday_water_toggle: "Voinko piilottaa veden Päiväni-näkymästä?",
     myday_water_toggle_label: "Näytä vesi Päiväni-näkymässä",
     faq_a_routine_newme_sync: "NOT10 Nourish+ -ohjelman kanssa Rutiinini-näkymän ⚙️-valikossa on kytkin ”Synkronoi NOT10 Nourish+ -ohjelman kanssa”. Kun se on päällä (oletus), päivän NOT10 Nourish+ -ateriat näkyvät Päiväni- ja Rutiinini-näkymissä – piilotettujen rutiiniaterioiden tilalla. Kun se on pois päältä, NOT10 Nourish+ -ateriat poistuvat molemmista ja rutiini on täsmälleen ennallaan. Mitään ei poisteta – kun kytkin laitetaan uudelleen päälle, kaikki palaa ja sovellus kysyy, mitkä rutiinin ateriat piilotetaan.",
+    faq_q_nm_routine_link: "Miten yhdistän Rutiinini NOT10 Nourish+‎-ohjelmaan?", faq_a_nm_routine_link: "Kahdella tavalla. Avaa kohdassa ”Rutiinini” ruokakohde, napauta ”Yhdistä NOT10 Nourish+‎-ateriaan” ja valitse, mikä ateria se on (kaloreineen): siitä lähtien NOT10 Nourish+‎-ateria näkyy kohdissa ”Rutiinini” ja ”Päiväni” kaloreineen, rutiinin aikaan. Tai valitse NOT10 Nourish+‎ → ”Ruoka-ajat” → ”Kyllä, ota ne rutiinistani”: jokaisen aterian alta valitset, mikä rutiinin aika se on (ateria 1, 2, 3…). Lopuksi näet jokaisen aterian ajan ja kalorit sekä päivän yhteismäärän – napauta ”Kalorit ovat oikein” tai ”Muuta tai lisää ruokalistassa”.",
     faq_q_routine_newme_sync: "Miten NOT10 Nourish+ -ohjelman synkronointi Rutiinini- ja Päiväni-näkymän kanssa kytketään päälle tai pois?",
     routine_newme_sync_label: "Synkronoi NOT10 Nourish+ -ohjelman kanssa",
     routine_newme_sync_off_toast: "Synkronointi on pois päältä – NOT10 Nourish+ -ateriat poistuivat Päiväni-näkymästä, ja rutiinisi on ennallaan",
@@ -854,6 +855,7 @@ translations.fi = {
     faq_q_sport_workout_board: "Miten siirrän treenin toiselle päivälle ja yhdistän sen Rutiiniini?",
     routine_in_workouts_btn: "Avaa omissa treeneissä",
     routine_to_workout_btn: "Lisää omiin treeneihin",
+    routine_nm_link_btn: "Yhdistä {name}-ateriaan", routine_nm_linked_toast: "Yhdistetty: {meal} – rutiinisi kellonaikaan",
     routine_to_workout_done: "Lisätty omiin treeneihin 💪",
     workout_delete_confirm_routine: "Se poistuu ohjelmasta ja Rutiinistasi. Historiaan jo kirjatut treenit säilyvät.",
     workout_moved: "Siirretty: {day}",
@@ -1390,6 +1392,7 @@ translations.fi = {
     nm_times_none_found: "Rutiinissasi ei ole vielä aterioita – valitse tässä, montako ja milloin.",
     nm_times_q: "Onko rutiinissasi kiinteät ajat syömiselle?",
     nm_times_saved: "Ruoka-ajat tallennettu",
+    nm_rt_q: "Rutiinissasi on ruokaa – mikä kellonaika on mikin ateria?", nm_rt_pick_aria: "Rutiinista: {meal}", nm_kc_title: "Päivän kalorit – menikö oikein?", nm_kc_total: "Päivän yhteensä", nm_kc_ok: "Kalorit ovat oikein", nm_kc_fix: "Muuta tai lisää ruokalistassa", nm_kc_thanks: "Hienoa – kaikki on yhdistetty",
     nm_times_title: "Ruoka-ajat",
     faq_a_routine_exact_time: "Voi. Kun kuvailet tekoälylle rutiinin tarkalla kellonajalla (esimerkiksi \"16:10 treidaus\"), se tallentuu juuri niin – sitä ei pyöristetä tasatuntiin. Kaikki rutiiniin kirjoitettu näkyy aina taululla, vaikka sen tuntia ei olisi valittu tuntiasetuksissa, ja kun poistat tunnin, jossa on jotain, sinulta kysytään ensin. Ajan voi vaihtaa myös käsin: napauta aikaa kohteen ikkunassa ja valitse tunti ja minuutit. Kun muutat kohteen aikaa, se siirtyy: vanhan tunnin tyhjä rivi katoaa, ellei siinä ole muuta.",
     faq_q_routine_exact_time: "Voiko rutiinissani olla tarkka kellonaika, kuten 16:10?",
@@ -4303,4 +4306,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '616';

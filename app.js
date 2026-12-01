@@ -10864,7 +10864,7 @@ const HELP_FAQ_GROUPS = [
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', 'food_not_fried_default'] },
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
-    { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_tracking', 'new_me_swap', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_month', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync'] },
+    { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_tracking', 'new_me_swap', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_month', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link'] },
     { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'new_me_week_challenge', 'new_me_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'new_me_advanced', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar'] },
     { tab: 'settings', head: 'settings_cat_appearance', ids: ['change_language', 'night_mode', 'theme_mode', 'settings_folds', 'ai_icon'] },
     { tab: 'settings', head: 'settings_cat_personalization', ids: ['myday_water_toggle'] },
@@ -25743,7 +25743,15 @@ function routineNewMeRow(m, checksOn) {
     tag.innerHTML = typeof NM_ICON_SVG !== 'undefined' ? NM_ICON_SVG : '';
     tag.title = NM_NAME;
     tag.setAttribute('aria-label', NM_NAME);
-    row.append(timeSpan, titleBtn, tag);
+    row.append(timeSpan, titleBtn);
+    // 💎 הקלוריות של הארוחה (סעיף 18, 2026-12-01)
+    if (m.kcal) {
+        const kcal = document.createElement('span');
+        kcal.className = 'daily-board-item-days daily-board-nm-kcal';
+        kcal.textContent = `${Number(m.kcal).toLocaleString(currentLang)} ${t('calories_unit')}`;
+        row.appendChild(kcal);
+    }
+    row.appendChild(tag);
     return row;
 }
 // פריט שגרה שהוסתר כי הוא ארוחה שכבר בתפריט של New Me (ר' nmCheckRoutineMeals) - רק כש-New Me פעיל;
@@ -25881,6 +25889,7 @@ function openAddRoutineItemModal(time) {
     renderRoutineItemBlockChips();
     document.getElementById('routine-item-delete-btn').classList.add('hidden');
     if (typeof renderRoutineItemWorkoutBtn === 'function') renderRoutineItemWorkoutBtn();
+    renderRoutineItemNourishBtn();
     openModalOverDailyBoard('modal-add-routine-item');
     setTimeout(() => document.getElementById('routine-item-title-input').focus(), 50);
 }
@@ -25901,7 +25910,45 @@ function openEditRoutineItemModal(item, opts = {}) {
     renderRoutineItemBlockChips();
     document.getElementById('routine-item-delete-btn').classList.remove('hidden');
     if (typeof renderRoutineItemWorkoutBtn === 'function') renderRoutineItemWorkoutBtn();
+    renderRoutineItemNourishBtn();
     openModalOverDailyBoard('modal-add-routine-item');
+}
+
+// 💎 פריט אוכל בשגרה ← ארוחה ב-Nourish+ (בקשה מפורשת 2026-12-01, סעיף 18): רק למי שיש Nourish+, ורק לפריט קיים עם שעה.
+// נגיעה פותחת את הארוחות (שם · קלוריות), ובחירה מחברת (nmLinkRoutineItem ב-new-me.js)
+function renderRoutineItemNourishBtn() {
+    const btn = document.getElementById('routine-item-to-nourish');
+    const picks = document.getElementById('routine-item-nm-picks');
+    if (!btn) return;
+    const item = editingRoutineItemId ? dailyBoardItemsCache.find(it => it.id === editingRoutineItemId) : null;
+    const show = !!item && typeof hasNewMe !== 'undefined' && hasNewMe && /^\d{2}:\d{2}/.test(String(item.time || ''));
+    btn.classList.toggle('hidden', !show);
+    btn.setAttribute('aria-expanded', 'false');
+    if (picks) { picks.classList.add('hidden'); picks.innerHTML = ''; }
+    if (!show) return;
+    btn.innerHTML = `<span class="rnm-ic" aria-hidden="true">${typeof NM_ICON_SVG !== 'undefined' ? NM_ICON_SVG : '💎'}</span><span>${escapeHtmlForReport(t('routine_nm_link_btn').replace('{name}', typeof NM_NAME !== 'undefined' ? NM_NAME : 'Nourish+'))}</span>`;
+}
+async function routineItemToNourish() {
+    const item = editingRoutineItemId ? dailyBoardItemsCache.find(it => it.id === editingRoutineItemId) : null;
+    const btn = document.getElementById('routine-item-to-nourish');
+    const picks = document.getElementById('routine-item-nm-picks');
+    if (!item || !picks) return;
+    if (!picks.classList.contains('hidden')) { picks.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); return; }
+    if (typeof ensureNourish === 'function') { try { await ensureNourish(); } catch {} }
+    if (typeof nmEnsureHomeData !== 'function' || !(await nmEnsureHomeData())) return;
+    const meals = myDayNewMeItems(true).filter(m => m.slot !== 'side');
+    picks.innerHTML = meals.map(m => `<button type="button" class="board-hour-chip" data-nm-slot="${escapeHtmlForReport(m.slot)}"><b>${escapeHtmlForReport(nmSlotName(m.slot))}</b> · <bdi dir="ltr">${Number(m.kcal || 0).toLocaleString(currentLang)}</bdi> ${escapeHtmlForReport(t('calories_unit'))}</button>`).join('');
+    picks.classList.remove('hidden');
+    btn.setAttribute('aria-expanded', 'true');
+    picks.querySelectorAll('[data-nm-slot]').forEach(b => b.onclick = async () => {
+        picks.querySelectorAll('button').forEach(x => { x.disabled = true; });
+        const slot = b.dataset.nmSlot;
+        if (!(await nmLinkRoutineItem(item, slot))) { picks.querySelectorAll('button').forEach(x => { x.disabled = false; }); return; }
+        showAppToast(t('routine_nm_linked_toast').replace('{meal}', nmSlotName(slot)));
+        closeModal('modal-add-routine-item');
+        await renderDailyBoard();
+        if (typeof loadTodayTasks === 'function') loadTodayTasks();
+    });
 }
 
 // ⏰ שעה תפוסה באותם ימים: במקום הודעת שגיאה - בוחרים (לפי בקשה מפורשת: "לשים אפשרויות - להחליף? ומתי לשים את הדבר

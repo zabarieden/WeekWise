@@ -759,6 +759,7 @@ translations.nb = {
     faq_q_myday_water_toggle: "Kan jeg skjule vannet i 'Min Dag'?",
     myday_water_toggle_label: "Vis vann i 'Min Dag'",
     faq_a_routine_newme_sync: "Med NOT10 Nourish+ har ⚙️ i Min Rutine en bryter 'Synkroniser med NOT10 Nourish+'. Når den er på (standard), vises dagens NOT10 Nourish+-måltider i Min Dag og i Min Rutine – i stedet for rutinemåltidene som ble skjult. Når den er av, forsvinner NOT10 Nourish+-måltidene fra begge, og rutinen blir akkurat som før. Ingenting slettes – slår du den på igjen, kommer alt tilbake, og du blir spurt hvilke rutinemåltider som skal skjules.",
+    faq_q_nm_routine_link: "Hvordan kobler jeg Min Rutine til NOT10 Nourish+‎?", faq_a_nm_routine_link: "På to måter. Åpne et matpunkt i «Min Rutine», trykk på «Koble til et måltid i NOT10 Nourish+‎», og velg hvilket måltid det er (med kaloriene): fra da av vises måltidet fra NOT10 Nourish+‎ i «Min Rutine» og i «Min Dag» med kaloriene, på tiden fra rutinen. Eller velg i NOT10 Nourish+‎ → «Måltidstider» valget «Ja, hent dem fra rutinen min»: under hvert måltid velger du hvilken tid i rutinen det er (måltid 1, 2, 3…). Til slutt ser du hvert måltid med tid og kalorier og totalen for dagen – trykk på «Kaloriene stemmer» eller «Endre eller legg til i menyen».",
     faq_q_routine_newme_sync: "Hvordan slår jeg synkroniseringen av NOT10 Nourish+ med Min Rutine og Min Dag på eller av?",
     routine_newme_sync_label: "Synkroniser med NOT10 Nourish+",
     routine_newme_sync_off_toast: "Synkroniseringen er av – NOT10 Nourish+-måltidene er ute av Min Dag, og rutinen din er som før",
@@ -854,6 +855,7 @@ translations.nb = {
     faq_q_sport_workout_board: "Hvordan flytter jeg en økt til en annen dag og kobler den til Min Rutine?",
     routine_in_workouts_btn: "Åpne i mine treningsøkter",
     routine_to_workout_btn: "Legg til i mine treningsøkter",
+    routine_nm_link_btn: "Koble til et måltid i {name}", routine_nm_linked_toast: "Koblet: {meal} – på tiden fra rutinen din",
     routine_to_workout_done: "Lagt til i mine treningsøkter 💪",
     workout_delete_confirm_routine: "Den fjernes fra planen og fra Min Rutine. Økter som allerede er logget i historikken, blir værende.",
     workout_moved: "Flyttet til {day}",
@@ -1390,6 +1392,7 @@ translations.nb = {
     nm_times_none_found: "Rutinen din har ingen måltider ennå – velg her hvor mange og når.",
     nm_times_q: "Har rutinen din faste tider for å spise?",
     nm_times_saved: "Måltidstidene er lagret",
+    nm_rt_q: "Det er mat i rutinen din – hvilken tid er hvert måltid?", nm_rt_pick_aria: "Fra rutinen: {meal}", nm_kc_title: "Dagens kalorier – stemmer det?", nm_kc_total: "Totalt for dagen", nm_kc_ok: "Kaloriene stemmer", nm_kc_fix: "Endre eller legg til i menyen", nm_kc_thanks: "Flott – alt er koblet",
     nm_times_title: "Måltidstider",
     faq_a_routine_exact_time: "Ja. Når du beskriver en rutine for AI-en med et eksakt klokkeslett (som «16:10 trading»), lagres det akkurat slik – uten å rundes av til hel time. Alt som står i rutinen, vises alltid på tavlen, selv om timen ikke er valgt i timeinnstillingene, og når du fjerner en time det står noe i, blir du spurt først. Du kan også endre et klokkeslett for hånd: trykk på klokkeslettet i vinduet til elementet og velg time og minutter. Når du endrer tiden for et punkt, flyttes det: den tomme raden for den gamle timen forsvinner, med mindre det er noe annet i den.",
     faq_q_routine_exact_time: "Kan rutinen min ha et eksakt klokkeslett, som 16:10?",
@@ -4303,4 +4306,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '616';

@@ -759,6 +759,7 @@ translations.sv = {
     faq_q_myday_water_toggle: "Kan jag dölja vattnet i 'Min Dag'?",
     myday_water_toggle_label: "Visa vatten i 'Min Dag'",
     faq_a_routine_newme_sync: "Med NOT10 Nourish+ har ⚙️ i Min Rutin en brytare 'Synka med NOT10 Nourish+'. När den är på (standard) visas dagens NOT10 Nourish+-måltider i Min Dag och i Min Rutin – i stället för de rutinmåltider som dolts. När den är av försvinner NOT10 Nourish+-måltiderna från båda och rutinen blir precis som förut. Inget raderas – slår du på den igen kommer allt tillbaka och du får frågan vilka rutinmåltider som ska döljas.",
+    faq_q_nm_routine_link: "Hur kopplar jag Min Rutin till NOT10 Nourish+‎?", faq_a_nm_routine_link: "På två sätt. Öppna en matpunkt i ”Min Rutin”, tryck på ”Koppla till en måltid i NOT10 Nourish+‎” och välj vilken måltid det är (med kalorierna): därefter visas måltiden från NOT10 Nourish+‎ i ”Min Rutin” och i ”Min Dag” med kalorierna, på tiden från rutinen. Eller välj i NOT10 Nourish+‎ → ”Måltidstider” alternativet ”Ja, ta dem från min rutin”: under varje måltid väljer du vilken tid i rutinen det är (måltid 1, 2, 3…). Till sist ser du varje måltid med tid och kalorier och dagens totalt – tryck på ”Kalorierna stämmer” eller ”Ändra eller lägg till i menyn”.",
     faq_q_routine_newme_sync: "Hur slår jag på eller av synkningen av NOT10 Nourish+ med Min Rutin och Min Dag?",
     routine_newme_sync_label: "Synka med NOT10 Nourish+",
     routine_newme_sync_off_toast: "Synkningen är av – NOT10 Nourish+-måltiderna har lämnat Min Dag, och din rutin är som förut",
@@ -854,6 +855,7 @@ translations.sv = {
     faq_q_sport_workout_board: "Hur flyttar jag ett pass till en annan dag och kopplar det till Min Rutin?",
     routine_in_workouts_btn: "Öppna i mina träningspass",
     routine_to_workout_btn: "Lägg till i mina träningspass",
+    routine_nm_link_btn: "Koppla till en måltid i {name}", routine_nm_linked_toast: "Kopplad: {meal} – på tiden från din rutin",
     routine_to_workout_done: "Tillagt i mina träningspass 💪",
     workout_delete_confirm_routine: "Det tas bort från programmet och från Min Rutin. Pass som redan finns i historiken stannar kvar.",
     workout_moved: "Flyttat till {day}",
@@ -1390,6 +1392,7 @@ translations.sv = {
     nm_times_none_found: "Din rutin har inga måltider än – välj här hur många och när.",
     nm_times_q: "Har din rutin fasta tider för att äta?",
     nm_times_saved: "Måltidstiderna sparades",
+    nm_rt_q: "Det finns mat i din rutin – vilken tid är varje måltid?", nm_rt_pick_aria: "Från rutinen: {meal}", nm_kc_title: "Dagens kalorier – stämmer det?", nm_kc_total: "Totalt för dagen", nm_kc_ok: "Kalorierna stämmer", nm_kc_fix: "Ändra eller lägg till i menyn", nm_kc_thanks: "Toppen – allt är kopplat",
     nm_times_title: "Måltidstider",
     faq_a_routine_exact_time: "Ja. När du beskriver en rutin för AI:n med en exakt tid (som \"16:10 trading\") sparas den precis så – utan att avrundas till hel timme. Allt som står i rutinen syns alltid på tavlan, även om timmen inte är vald i timinställningarna, och att ta bort en timme där det står något frågar först. Du kan också ändra en tid för hand: tryck på tiden i objektets fönster och välj timme och minuter. När du ändrar tiden för en punkt flyttas den: den tomma raden för den gamla timmen försvinner, om inget annat finns i den.",
     faq_q_routine_exact_time: "Kan min rutin ha en exakt tid, som 16:10?",
@@ -4303,4 +4306,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '615';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '616';
