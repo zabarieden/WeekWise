@@ -2779,6 +2779,7 @@ function nmRenderDay(root) {
                 ${nmFreeMealRowHtml()}
                 ${nmDrinksHtml()}
                 ${nmExtrasHtml()}
+                <button type="button" class="nm-hunger-btn" onclick="nmOpenHunger()"><span aria-hidden="true">🥒</span> ${nmEsc(t('nm_hunger_btn'))}</button>
                 ${nmGoalReminderHtml()}
             </section>
             ${nmCheckinHtml()}
@@ -5303,8 +5304,19 @@ async function nmChangePlan(p) {
 
 // ---------- "דגשי תזונה": כרטיסי סטורי (אחד לכל נושא, איור + נקודה מרכזית) ----------
 // הקשה בצד הקריאה / החלקה / חיצים עוברים כרטיס. 3 הטיפים של התוכנית (מה-PDF) נכנסו לכאן
-const NEW_ME_STORIES = ['cover', 'tip_water', 'tip_veggies', 'tip_personal', 'tip_spread', 'tip_pita', 'tip_salad', 'raw', 'pot', 'after', 'weekly', 'out', 'estimate', 'control', 'outro'];
+const NEW_ME_STORIES = ['cover', 'tip_water', 'tip_hunger', 'tip_veggies', 'tip_personal', 'tip_spread', 'tip_pita', 'tip_salad', 'raw', 'pot', 'after', 'weekly', 'out', 'estimate', 'control', 'outro'];
+// 🥒 רעב בין הארוחות (בקשה מפורשת 2026-12-01, סעיף 20: "לחתוך ירקות ולשבת לאכול / לשתות מים / קפה על בסיס מים -
+// לשים הצעות אלה בנוריש"): כפתור מתחת לתפריט של היום שפותח את שלושת הטיפים, וגם כרטיס ב"דגשי תזונה"
+const NM_HUNGER_TIPS = [['🥒', 'nm_hunger_veg'], ['💧', 'nm_hunger_water'], ['☕', 'nm_hunger_coffee']];
+function nmOpenHunger() {
+    nmOpenSheet(`
+        <h4>🥒 ${nmEsc(t('nm_hunger_title'))}</h4>
+        <ul class="nm-hunger-list">${NM_HUNGER_TIPS.map(([icon, key]) => `<li><span class="nm-hunger-ic" aria-hidden="true">${icon}</span><span>${nmEsc(t(key))}</span></li>`).join('')}</ul>
+        <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>`, 'nm-hunger-sheet');
+}
 const NEW_ME_STORY_ART = {
+    // 🥒 קרש חיתוך עם פרוסות מלפפון וכוס מים
+    tip_hunger: '<circle cx="80" cy="82" r="56" class="sa-soft"/><rect x="30" y="86" width="74" height="30" rx="8" class="sa-fill"/><rect x="30" y="86" width="74" height="30" rx="8" class="sa-line"/><circle cx="48" cy="100" r="8" class="sa-accent-soft"/><circle cx="66" cy="100" r="8" class="sa-accent-soft"/><circle cx="84" cy="100" r="8" class="sa-accent-soft"/><circle cx="48" cy="100" r="8" class="sa-line sa-thin"/><circle cx="66" cy="100" r="8" class="sa-line sa-thin"/><circle cx="84" cy="100" r="8" class="sa-line sa-thin"/><path d="M110 58h22l-3 56a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5z" class="sa-fill"/><path d="M111 80h20l-2 34a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5z" class="sa-accent-soft"/><path d="M110 58h22l-3 56a5 5 0 0 1-5 5h-6a5 5 0 0 1-5-5z" class="sa-line"/>',
     tip_spread: '<circle cx="80" cy="82" r="56" class="sa-soft"/><rect x="52" y="62" width="56" height="58" rx="10" class="sa-fill"/><rect x="52" y="62" width="56" height="58" rx="10" class="sa-line"/><rect x="48" y="50" width="64" height="14" rx="5" class="sa-accent"/><path d="M62 92h36" class="sa-line sa-thin"/><path d="M104 36l-26 44" class="sa-line"/><ellipse cx="76" cy="84" rx="8" ry="5" class="sa-accent-soft"/>',
     tip_pita: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M34 98a46 46 0 0 1 92 0z" class="sa-fill"/><path d="M34 98a46 46 0 0 1 92 0z" class="sa-line"/><path d="M50 98a30 30 0 0 1 60 0" class="sa-line sa-thin"/><circle cx="64" cy="80" r="3" class="sa-accent"/><circle cx="86" cy="72" r="3" class="sa-accent"/><circle cx="100" cy="88" r="3" class="sa-accent"/>',
     tip_salad: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M36 86h88a44 32 0 0 1-88 0z" class="sa-fill"/><path d="M36 86h88a44 32 0 0 1-88 0z" class="sa-line"/><path d="M56 86c-4-14 4-24 14-26 2 12-4 20-14 26z" class="sa-accent-soft"/><path d="M78 86c0-16 10-24 20-24 0 12-8 20-20 24z" class="sa-accent-soft"/><circle cx="98" cy="82" r="6" class="sa-accent"/>',
@@ -5322,6 +5334,7 @@ const NEW_ME_STORY_ART = {
     outro: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M80 124s-34-20-42-42c-6-16 4-32 20-32 10 0 16 6 22 14 6-8 12-14 22-14 16 0 26 16 20 32-8 22-42 42-42 42z" class="sa-accent-soft"/><path d="M80 124s-34-20-42-42c-6-16 4-32 20-32 10 0 16 6 22 14 6-8 12-14 22-14 16 0 26 16 20 32-8 22-42 42-42 42z" class="sa-line"/><path d="M122 34l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="sa-accent"/><path d="M34 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" class="sa-accent"/>'
 };
 function nmStoryContent(k) {
+    if (k === 'tip_hunger') return { title: t('nm_hunger_btn'), text: NM_HUNGER_TIPS.map(([icon, key]) => `${icon} ${t(key)}`).join('\n') };
     if (k.startsWith('tip_')) {
         const txt = newMeText(k);
         const idx = txt.search(/[:：]/);

@@ -760,6 +760,7 @@ translations.ko = {
     myday_water_toggle_label: "‘나의 하루’에 물 표시",
     faq_a_routine_newme_sync: "NOT10 Nourish+가 있으면 내 루틴의 ⚙️에 ‘NOT10 Nourish+와 동기화’ 스위치가 있어요. 켜져 있으면(기본값) 오늘의 NOT10 Nourish+ 식사가 나의 하루와 내 루틴에 나와요 – 숨긴 루틴 식사 대신에요. 끄면 NOT10 Nourish+ 식사가 두 곳 모두에서 빠지고 루틴은 원래 모습 그대로 돌아와요. 아무것도 삭제되지 않아요 – 다시 켜면 모두 돌아오고, 루틴에서 어떤 식사를 숨길지 물어봐요.",
     faq_q_nm_routine_link: "나의 루틴을 NOT10 Nourish+‎과 어떻게 연결하나요?", faq_a_nm_routine_link: "두 가지 방법이 있어요. “내 루틴”에서 음식 항목을 열고 “NOT10 Nourish+‎ 식사와 연결”를 누른 뒤 어떤 식사인지(칼로리와 함께) 고르세요. 그다음부터 NOT10 Nourish+‎의 식사가 “내 루틴”과 “나의 하루”에 칼로리와 함께, 루틴의 시간으로 보여요. 또는 NOT10 Nourish+‎ → “식사 시간”에서 “네, 루틴에서 가져오기”을 고르세요. 각 식사 아래에서 루틴의 어떤 시간인지 고르면 돼요(식사 1, 2, 3…). 마지막에 각 식사의 시간과 칼로리, 하루 합계가 보여요 – “칼로리가 맞아요” 또는 “메뉴에서 바꾸거나 추가”를 누르세요.",
+    nm_hunger_btn: "식사 사이에 배고파요?", nm_hunger_title: "식사 사이 배고픔에 도움이 되는 것", nm_hunger_veg: "신선한 채소를 썰어서 앉아 천천히 먹기 – 양은 많고 칼로리는 적게", nm_hunger_water: "큰 컵으로 물 마시기 – 배고픔이 아니라 목마름일 때도 있어요", nm_hunger_coffee: "물로 내린 커피(우유·설탕 없이) – 칼로리가 거의 없어요", faq_q_nm_hunger: "식사 사이에 배고플 때 도움이 되는 건?", faq_a_nm_hunger: "NOT10 Nourish+‎의 오늘 메뉴 아래에 “식사 사이에 배고파요?”이 있고, 세 가지 팁이 있어요: 신선한 채소를 썰어 앉아서 천천히 먹기, 큰 컵으로 물 마시기(배고픔이 아니라 목마름일 때도 있어요), 우유와 설탕 없이 물로 내린 커피. 같은 팁이 “영양 하이라이트”에도 있어요.",
     faq_q_routine_newme_sync: "NOT10 Nourish+와 내 루틴, 나의 하루의 동기화는 어떻게 켜고 끄나요?",
     routine_newme_sync_label: "NOT10 Nourish+와 동기화",
     routine_newme_sync_off_toast: "동기화가 꺼졌어요 – NOT10 Nourish+ 식사는 나의 하루에서 빠지고, 루틴은 원래대로 돌아왔어요",
@@ -4306,4 +4307,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '617';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '618';

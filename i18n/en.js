@@ -760,6 +760,7 @@ translations.en = {
     myday_water_toggle_label: "Show water in 'My Day'",
     faq_a_routine_newme_sync: "With NOT10 Nourish+, My Routine's ⚙️ has a 'Sync with NOT10 Nourish+' switch. On (the default), today's NOT10 Nourish+ meals appear in My Day and in My Routine – in place of the routine meals that were hidden. Off, the NOT10 Nourish+ meals leave both and the routine is back exactly as it was. Nothing is deleted – turning it on again brings everything back and asks which routine meals to hide.",
     faq_q_nm_routine_link: "How do I connect My Routine to NOT10 Nourish+‎?", faq_a_nm_routine_link: "Two ways. In “My Routine”, open a food item, tap “Connect to a NOT10 Nourish+‎ meal” and pick which meal it is (with its calories): from then on the NOT10 Nourish+‎ meal shows in “My Routine” and in “My Day” with its calories, at the time from the routine. Or in NOT10 Nourish+‎ → “Meal times”, choose “Yes, take them from my routine”: under each meal you pick which time in the routine it is (meal 1, 2, 3…). At the end you see every meal with its time and calories and the day's total – tap “The calories are right” or “Change or add in the menu”.",
+    nm_hunger_btn: "Hungry between meals?", nm_hunger_title: "Hungry between meals? What helps", nm_hunger_veg: "Cut some fresh vegetables and sit down to eat them slowly – lots of volume, few calories", nm_hunger_water: "Drink a big glass of water – sometimes it's thirst, not hunger", nm_hunger_coffee: "Water-based coffee (no milk or sugar) – almost no calories", faq_q_nm_hunger: "What helps with hunger between meals?", faq_a_nm_hunger: "Under the day's menu in NOT10 Nourish+‎ there's “Hungry between meals?” with three tips: cut fresh vegetables and sit down to eat them slowly, drink a big glass of water (sometimes it's thirst, not hunger), or water-based coffee without milk or sugar. The same tips are also in “Nutrition Highlights”.",
     faq_q_routine_newme_sync: "How do I turn the NOT10 Nourish+ sync with My Routine and My Day on or off?",
     routine_newme_sync_label: "Sync with NOT10 Nourish+",
     routine_newme_sync_off_toast: "Sync is off – NOT10 Nourish+ meals left My Day, and your routine is back as it was",
@@ -4299,4 +4300,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '617';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '618';
