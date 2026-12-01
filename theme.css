@@ -12946,6 +12946,7 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 .water-talk-ic { font-size: 1.4rem; }
 .water-talk-x { border: none; background: none; color: var(--text-secondary); cursor: pointer; font-size: .9rem; padding: 4px 6px; }
 .water-cups { flex-wrap: wrap; }
+.water-cups .ai-brain-tab { flex: 1 1 88px; min-width: 0; }
 .water-cup-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.15; }
 .water-cup-btn small { font-size: .68rem; font-weight: 600; opacity: .75; max-width: 120px; overflow-wrap: anywhere; }
 .water-drinks { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
@@ -13159,6 +13160,22 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .ic-dumbbell { display: block; width: 1.2em; height: 1.2em; }
 .hamburger-drawer-item-icon .ic-dumbbell { width: 1.3rem; height: 1.3rem; }
 .categories-tile-icon .ic-dumbbell { width: 1.3em; height: 1.3em; margin-inline: auto; }
+
+/* 🍶 בקבוק במקום כוסות (water.js) */
+.water-bottle-ic { width: 16px; height: 28px; color: #38bdf8; flex-shrink: 0; }
+.water-bottle-ic.is-inline { width: 11px; height: 19px; vertical-align: -4px; }
+.water-bottle-ic.is-tile { width: 11px; height: 19px; }
+.water-bottles { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 6px; margin-top: 10px; }
+.water-bottles .water-bottle-ic { width: 20px; height: 35px; }
+.water-bottles span { font-weight: 800; font-size: .95rem; margin-inline-start: 4px; color: var(--text-primary); }
+.water-bottle-set { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px; }
+.water-bottle-lbl { font-size: .8rem; font-weight: 700; color: var(--text-secondary); }
+.water-bottle-sizes { flex-wrap: wrap; }
+.water-bottle-set input { width: 100%; box-sizing: border-box; margin: 0 !important; }
+.water-bottle-step { display: flex; align-items: center; gap: 10px; }
+.water-bottle-step button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer; padding: 0; }
+.water-bottle-step b { min-width: 1.6em; text-align: center; font-size: 1.15rem; }
+.water-bottle-step small { color: var(--text-secondary); font-size: .82rem; }
 
 /* 🧾 תמונת קבלה בגדול (openReceiptViewer ב-app.js) - מתחת לחלון השיתוף (2000) */
 .receipt-thumb-btn { flex-shrink: 0; padding: 0; border: none; background: none; cursor: zoom-in; border-radius: 8px; line-height: 0; }
