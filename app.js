@@ -2430,6 +2430,8 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     appTourKeepScreen = !!opts.keepScreen;
     appTourStartId = opts.startId || null;
     appTourQuick = !!opts.quick;
+    // 🎁 מסע הגילויים (discover.js) לא מופיע ביום שהיה בו סיור
+    try { localStorage.setItem('weekwise_tour_day', getLocalDateString()); } catch {}
     if (opts.quick) appTourSteps = appTourQuickSteps();
     if (!opts.steps) markAppTourSeen();
     // מתחילים ממסך בית נקי - סוגרים כל חלון/מגירה שפתוחים (הסיור של "השגרה שלי" נשאר בתוכה)
@@ -10872,7 +10874,7 @@ document.addEventListener('pointerdown', e => {
     setTimeout(() => host.classList.remove('bin-open'), 650);
 }, { passive: true });
 const HELP_FAQ_GROUPS = [
-    { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'menu_groups', 'switch_daily_weekly_monthly', 'other_manual_option', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
+    { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'switch_daily_weekly_monthly', 'other_manual_option', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
