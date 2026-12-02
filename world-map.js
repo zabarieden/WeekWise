@@ -36,7 +36,7 @@ function wmReduce() { return !!(window.matchMedia && window.matchMedia('(prefers
 function wmEsc(s) { return typeof nmEsc === 'function' ? nmEsc(s) : escapeHtmlForReport(s == null ? '' : String(s)); }
 function wmFmt(n) { return typeof nmFmt === 'function' ? nmFmt(n) : String(n); }
 function wmPlaceName(p) { return t('wm_place_' + p.key); }
-function wmGoal() { return (typeof nmProfile !== 'undefined' && nmProfile && Number(nmProfile.plan)) || 1300; }
+function wmGoal() { return (typeof nmProfile !== 'undefined' && nmProfile && (typeof nmGoal === 'function' ? nmGoal() : Number(nmProfile.plan))) || 1300; }
 function wmSeenKey() { return `weekwise_wm_seen_${currentUserId}`; }
 function wmDoneKey() { return `weekwise_wm_done_${currentUserId}`; }
 

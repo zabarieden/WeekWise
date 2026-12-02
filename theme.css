@@ -13664,6 +13664,26 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .app-tour-demo-block { --text-primary: var(--tour-card-fg); --text-secondary: var(--tour-muted); --focus-neon: var(--tour-accent); --focus-glass: var(--tour-tint); --focus-glass-line: var(--tour-line); text-align: start; }
 .app-tour-demo-block .hf-list { margin: 0; }
 .app-tour-demo-block .hf-mini.on { color: var(--tour-card-bg); }
+/* 🎯 קלוריות אחרות (NOT10 Nourish+): הכרטיס השלישי לרוחב, ההערה העדינה, והשאלה בסוף התפריט (new-me.js nmGoalGapHtml) */
+.nm-plan-card.nm-plan-custom { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; padding: 14px 12px; }
+.nm-plan-custom-label { font-weight: 700; font-size: .95rem; overflow-wrap: anywhere; }
+.nm-plan-custom-num { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-pink-text); }
+.nm-custom-note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 6px 0 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent-purple) 9%, var(--bg-row)); border: 1px solid color-mix(in srgb, var(--accent-purple) 22%, transparent); text-align: start; }
+.nm-custom-note-ic { font-size: 1.4rem; line-height: 1.2; flex-shrink: 0; }
+.nm-custom-note > div { min-width: 0; }
+.nm-custom-note b { display: block; margin-bottom: 2px; color: var(--text-primary); }
+.nm-custom-note p { margin: 0; font-size: .86rem; line-height: 1.55; color: var(--text-secondary); }
+.nm-custom-sheet .nm-field { margin-bottom: 14px; }
+.nm-custom-sheet .nm-field input { font-size: 1.2rem; text-align: center; font-variant-numeric: tabular-nums; }
+.nm-gap { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent-pink) 8%, var(--bg-row)); border: 1px dashed color-mix(in srgb, var(--accent-pink) 35%, transparent); }
+.nm-gap.is-kept { background: color-mix(in srgb, var(--accent-purple) 8%, var(--bg-row)); border-style: solid; border-color: color-mix(in srgb, var(--accent-purple) 22%, transparent); }
+.nm-gap-line { margin: 0; font-weight: 700; color: var(--text-primary); }
+.nm-gap-ask { margin: 4px 0 0; color: var(--text-secondary); font-size: .9rem; }
+.nm-gap-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.nm-gap-actions > button { flex: 1 1 140px; min-width: 0; width: auto; padding: 12px 14px; }
+.nm-adj-chip.nm-pulse { animation: nmGapPulse .9s ease 2; }
+@keyframes nmGapPulse { 50% { transform: scale(1.25); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-purple) 18%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .nm-adj-chip.nm-pulse { animation: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

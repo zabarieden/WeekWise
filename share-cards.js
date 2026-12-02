@@ -680,7 +680,7 @@ async function scShareNmMenu() {
     ctx.textAlign = 'center';
     ctx.fillStyle = s.ink;
     ctx.font = scF(s, 800, 38);
-    scLtr(ctx, s, `~${nmFmt(total)} / ${nmFmt(nmProfile.plan)}`, SC_W / 2, y + 40);
+    scLtr(ctx, s, `~${nmFmt(total)} / ${nmFmt(nmGoal())}`, SC_W / 2, y + 40);
     scFoot(ctx, s, H);
     const text = [`🍽️ ${shareBold(title)}`, sub, '', ...meals.map(x => `${x.slotName}${x.time ? ` (${x.time})` : ''}: ${x.name} · ~${nmFmt(x.kcal)}`), '', '💜'].join('\n');
     await scOpenShare(canvas, text, 'my-menu.jpg', title, scPrintNmWeek);
@@ -714,7 +714,7 @@ function scPrintNmWeek() {
         return {
             // השם בסוף השורה (שה-+ שלו לא יקפוץ לתחילת הכותרת בעברית ובערבית)
             title: t('sc_nm_week_title'),
-            sub: `${nmShortDate(days[0])} – ${nmShortDate(days[6])} · ${nmFmt(nmProfile.plan)} ${t('calories_unit')} · ${scNmName()}`,
+            sub: `${nmShortDate(days[0])} – ${nmShortDate(days[6])} · ${nmFmt(nmGoal())} ${t('calories_unit')} · ${scNmName()}`,
             body: `<table class="week"><tr><th></th>${slots.map(sl => `<th>${scEsc(nmSlotName(sl))}</th>`).join('')}</tr>${rows}</table>
                 ${shopHtml ? `<h2>${scEsc(t(NEW_ME_VIEW_TITLES.shop || 'nm_tile_shop'))}</h2>${shopHtml}` : ''}`,
             css: `table.week td, table.week th { font-size: 0.86rem; } th.dayh { white-space: nowrap; color: #4c3b63; } .small { font-size: 0.78rem; } h3 { margin: 12px 0 4px; font-size: 0.95rem; color: #7c3aed; }`,

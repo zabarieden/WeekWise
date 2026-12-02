@@ -79,7 +79,7 @@ function nmgRenderHud() {
     if (typeof hasNewMe === 'undefined' || !hasNewMe || !nmProfile) { if (hud) hud.remove(); return; }
     if (!hud) { hud = document.createElement('div'); hud.id = 'nm-hud'; hud.className = 'nmg-hud'; hud.setAttribute('dir', document.documentElement.dir || 'rtl'); wrap.appendChild(hud); }
     const eaten = nmEatenToday();
-    const goal = nmProfile.plan + (typeof nmBurnedToday !== 'undefined' ? nmBurnedToday : 0);
+    const goal = nmGoal() + (typeof nmBurnedToday !== 'undefined' ? nmBurnedToday : 0);
     const pct = Math.max(0, Math.min(100, Math.round(eaten.kcal / goal * 100)));
     const st = nmStreaks();
     const next = nmgNextSlot();

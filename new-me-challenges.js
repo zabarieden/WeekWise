@@ -483,7 +483,7 @@ function nmChallengeCardHtml(c, mode) {
     const pct = Math.min(100, Math.round((st.done / Math.max(1, st.needed)) * 100));
     const extra = [];
     if (def.budget && nmProfile && !full) {
-        const left = nmProfile.plan + (nmBurnedToday || 0) - nmEatenToday().kcal;
+        const left = nmGoal() + (nmBurnedToday || 0) - nmEatenToday().kcal;
         extra.push(`<div class="nm-ch-extra">${nmTpl(left >= 0 ? 'nm_ch_budget_left' : 'nm_ch_budget_over', { n: nmFmt(Math.abs(Math.round(left))) })}</div>`);
     }
     if (def.weight) {
@@ -1325,7 +1325,7 @@ function nmRenderStats(body) {
         body.innerHTML = `<p class="nm-empty">${nmEsc(t('nm_god_desc'))}</p>`;
         return;
     }
-    const plan = nmProfile.plan;
+    const plan = nmGoal();
     const today = getLocalDateString();
     const rows = nmStats.filter(r => r.day <= today);
     const last30 = rows.slice(-30);

@@ -12,7 +12,16 @@
 const NEW_ME_DISCLAIMER_VERSION = '2026-09-29';
 // קובצי ה-PDF נוצרים מהטקסט המתוקן שבאפליקציה (לא מהקבצים המקוריים, שבהם היו טעויות
 // תרגום) - שפה בלי קובץ מקבלת אנגלית (ר' new-me-pdf-url)
-function nmPdfEnabled() { return true; }
+function nmPdfEnabled() { return !nmIsCustomGoal(); }
+// 🎯 קלוריות אחרות (בקשתה 2026-12-02): מספר משלך במקום 1,300 / 1,500. plan נשאר 1300 / 1500 - האפשרויות של התוכנית
+// הקרובה (מתחת ל-1,400 של 1,300, ומעל של 1,500) - ו-kcal_goal הוא המספר שהיום מסתכם אליו (nmBalance). בלי PDF: הוא
+// בנוי רק לשתי התוכניות
+const NM_GOAL_MIN = 1200, NM_GOAL_MAX = 4000;
+function nmBasePlan(n) { return Number(n) < 1400 ? 1300 : 1500; }
+function nmGoalOk(n) { n = Number(n); return Number.isFinite(n) && n >= NM_GOAL_MIN && n <= NM_GOAL_MAX; }
+function nmIsCustomGoal(p) { p = p === undefined ? (typeof nmProfile !== 'undefined' ? nmProfile : null) : p; return !!(p && p.kcal_goal != null && nmGoalOk(p.kcal_goal) && Number(p.kcal_goal) !== Number(p.plan)); }
+// יעד הקלוריות של היום: המספר שנבחר, או התוכנית
+function nmGoal(p) { p = p === undefined ? (typeof nmProfile !== 'undefined' ? nmProfile : null) : p; if (!p) return 1300; return nmIsCustomGoal(p) ? Number(p.kcal_goal) : (Number(p.plan) || 1300); }
 // משבצת New Me → meal_type הקיים במעקב הארוחות (meal_4 = נשנוש 1, שם היסטורי)
 const NEW_ME_TRACKER_SLOT = { meal1: 'meal_1', snack1: 'meal_4', meal2: 'meal_2', snack2: 'snack' };
 // קטגוריית "ארוחה שמורה" לפי שעת היום של המיקום (בוקר / נשנוש / צהריים / נשנוש ערב)
@@ -26,7 +35,7 @@ function nmTiles() {
     const extra = [];
     if (typeof nmChAllDone === 'function' && nmChAllDone()) extra.push('gift');
     if (nmGodMode()) extra.push('stats');
-    return NEW_ME_TILES.slice(0, 1).concat(extra, NEW_ME_TILES.slice(1));
+    return NEW_ME_TILES.slice(0, 1).concat(extra, NEW_ME_TILES.slice(1)).filter(k => k !== 'pdf' || nmPdfEnabled());
 }
 // הישגים: אייקון + סוג (תנאי). הטקסטים ב-i18n (nm_badge_*); streak/day/kg משתמשים בטקסט אחד עם {n}
 const NEW_ME_BADGES = [
@@ -373,8 +382,9 @@ function nmLateChoicesHtml(current, onPick) {
 // לי או בשתיה" + "מה לגבי השתיה לכל היום איפה זה נכנס כקלוריות?" + "שהכל יסתכם ב1300 \ 1500"): הארוחות + ~150 לשתייה (גם
 // המשקה של 21:00 מהן) + ~100 ל"משהו קטן" ב-21:00 (יורדות מהארוחות - ר' nmBalance) = בדיוק התוכנית. בשאלון ובכרטיס של 21:00.
 // menu (בשאלון): { chosen: סך האפשרויות שנבחרו, adj: סך התיקונים } - שורה קטנה מתחת לארוחות
-function nmBudgetBoxHtml(plan, late, menu) {
-    const p = NEW_ME_PLANS[plan] ? Number(plan) : 1300;
+// goal = יעד הקלוריות של היום (1,300 / 1,500 או מספר משלך - ר' nmGoal)
+function nmBudgetBoxHtml(goal, late, menu) {
+    const p = Number(goal) || 1300;
     const lateKcal = nmLateKcal(late || null);
     // השעה של הערב - מה שנבחר (בשאלון או בתזכורות), לא תמיד 21:00
     const lateTime = nmQuiz ? (nmQuiz.lateTime || NEW_ME_LATE_TIME) : nmLateTime();
@@ -994,7 +1004,7 @@ function nmOpenKcalConfirm() {
     const ov = nmOpenSheet(`
         <h4>${nmEsc(t('nm_kc_title'))}</h4>
         <div class="nm-card nm-times-list">${rows}
-            <div class="nm-rem-row nm-kc-total"><span class="nm-rem-text"><b>${nmEsc(t('nm_kc_total'))}</b></span><span class="nm-kc-kcal"><bdi dir="ltr">${nmFmt(nmMenuTotal())}</bdi> / <bdi dir="ltr">${nmFmt(nmProfile.plan)}</bdi> ${nmEsc(t('calories_unit'))}</span></div>
+            <div class="nm-rem-row nm-kc-total"><span class="nm-rem-text"><b>${nmEsc(t('nm_kc_total'))}</b></span><span class="nm-kc-kcal"><bdi dir="ltr">${nmFmt(nmMenuTotal())}</bdi> / <bdi dir="ltr">${nmFmt(nmGoal())}</bdi> ${nmEsc(t('calories_unit'))}</span></div>
         </div>
         <p class="nm-soft-warn nm-kc-ai">${nmEsc(t('nm_ai_note'))}</p>
         <button type="button" class="nm-btn-primary" data-ok>✓ ${nmEsc(t('nm_kc_ok'))}</button>
@@ -1640,6 +1650,9 @@ function nmStartQuiz(fromSettings, fresh) {
         weight: '',
         goal: p && p.goal_weight != null ? String(p.goal_weight) : '',
         plan: p ? p.plan : 1300,
+        // 🎯 קלוריות אחרות: custom = נבחר מספר משלך, kcal = המספר (plan = התוכנית הקרובה, שממנה האפשרויות)
+        custom: !!(p && nmIsCustomGoal(p)),
+        kcal: p && nmIsCustomGoal(p) ? Number(p.kcal_goal) : null,
         choices: Object.fromEntries(NEW_ME_SLOTS.map(s => [s, p ? nmChoice(s) : 'A'])),
         choices2: Object.fromEntries(NEW_ME_SLOTS.map(s => [s, p ? nmChoice2(s) : null])),
         fromSettings: !!fromSettings,
@@ -1674,11 +1687,13 @@ function nmQuizSteps() {
 }
 function nmQuizTotal() { return nmQuizSteps().length; }
 function nmQuizStepId() { return nmQuiz ? nmQuizSteps()[nmQuiz.step] : null; }
-function nmStartMenuQuiz(from) {
+function nmStartMenuQuiz(from, atMenu) {
     if (!nmProfile) return;
     nmStartQuiz(true);
     nmQuiz.menuOnly = true;
     nmQuiz.returnTo = from || 'settings';
+    // אחרי "קלוריות אחרות" בהגדרות - ישר לשלב התפריט
+    if (atMenu) nmQuiz.step = nmQuizSteps().indexOf('menu');
     nmTimes = null;
     renderNewMe();
     nmScrollTop();
@@ -1698,7 +1713,7 @@ function nmQuizDraftKey() { return `weekwise_nm_quiz_draft_${currentUserId || 'x
 function nmQuizSaveDraft() {
     const q = nmQuiz;
     if (!q || q.menuOnly || q.fromSettings) return;
-    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'choices', 'choices2', 'fresh', 'withLetter', 'letter', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip'];
+    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'withLetter', 'letter', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip'];
     const data = { at: Date.now(), q: Object.fromEntries(keep.map(k => [k, q[k]])), times: nmTimes && nmTimes.inQuiz ? nmTimes : null };
     try { localStorage.setItem(nmQuizDraftKey(), JSON.stringify(data)); } catch { /* פרטי */ }
 }
@@ -1752,13 +1767,15 @@ function nmRenderQuiz(root) {
             <h3 class="nm-step-title">${nmEsc(t('nm_q_plan_title'))}</h3>
             <div class="nm-plan-cards">
                 ${[1300, 1500].map(p => `
-                    <button type="button" class="nm-plan-card${q.plan === p ? ' selected' : ''}" onclick="nmQuiz.plan = ${p}; nmRenderQuiz(nmRoot())">
+                    <button type="button" class="nm-plan-card${!q.custom && q.plan === p ? ' selected' : ''}" onclick="nmQuizSetPlan(${p})">
                         <span class="nm-plan-num">${nmFmt(p)}</span>
                         <span class="nm-plan-unit">${nmEsc(t('calories_unit'))}</span>
                         <span class="nm-plan-desc">${nmEsc(t('nm_plan_' + p + '_desc'))}</span>
                     </button>`).join('')}
+                ${nmCustomPlanCardHtml(q.custom, q.kcal, "nmOpenCustomGoal('quiz')")}
             </div>
             <p class="nm-fine">${nmEsc(t('nm_q_plan_note'))}</p>`;
+        canContinue = !q.custom || nmGoalOk(q.kcal);
     } else if (id === 'times') {
         // שעות האוכל: מהשגרה, או כמה ארוחות ומתי (ר' nmTimesBodyHtml)
         if (!nmTimes) nmTimesStart({ fresh: q.fresh, inQuiz: true });
@@ -1847,7 +1864,7 @@ function nmQuizMenuHtml(q) {
     const sideQuiz = active.includes('meal1') && nmQuizItem(q, 'meal1').small;
     const sideShown = active.includes('meal1') && [q.choices.meal1, q.choices2 && q.choices2.meal1].some(k => k && NEW_ME_PLANS[q.plan].meal1.options[k] && NEW_ME_PLANS[q.plan].meal1.options[k].small);
     if (sideQuiz) qSlots.push({ slot: 'side', kcal: nmSideInfo().kcal, small: true, fixed: true });
-    const qBal = nmBalance(q.plan, qSlots, q.late);
+    const qBal = nmBalance(q.plan, qSlots, q.late, nmQuizGoal(q));
     const qMenu = { chosen: qSlots.reduce((a, s) => a + s.kcal, 0), adj: qSlots.reduce((a, s) => a + (qBal[s.slot] || 0), 0) };
     // ✍️ ארוחה משלי: התקציב של כל ארוחה = הארוחה שנבחרה בה עכשיו + האיזון שלה
     q.slotTarget = Object.fromEntries(qSlots.filter(s => s.slot !== 'side').map(s => [s.slot, s.kcal + (qBal[s.slot] || 0)]));
@@ -1865,11 +1882,104 @@ function nmQuizMenuHtml(q) {
                     <button type="button" class="nm-own-meal-btn" onclick="nmOwnMealOpen('${slot}')">${nmEsc(t('nm_own_meal_btn'))}</button>
                     ${slot === 'meal1' && sideShown ? nmQuizSideHtml() : ''}
                 </div>`).join('')}
-            <div class="nm-quiz-slot">${nmBudgetBoxHtml(q.plan, q.late, qMenu)}</div>
+            <div class="nm-quiz-slot">${nmBudgetBoxHtml(nmQuizGoal(q), q.late, qMenu)}${nmGoalGapHtml(q, qMenu)}</div>
             <div class="nm-quiz-slot nm-quiz-drinks"><div class="nm-slot-name">☕ ${nmEsc(t('nm_budget_drinks'))}</div>${nmPicksPanelHtml(['drink'], 'quiz', 'drink')}</div>
             ${nmOtherFoodNoteHtml()}
             <p class="nm-ai-note">${nmEsc(t('nm_ai_note'))}</p>`,
     };
+}
+// 🎯 קלוריות אחרות בשאלון (ר' nmGoal)
+function nmQuizGoal(q) { return q && q.custom && nmGoalOk(q.kcal) ? Number(q.kcal) : (q ? q.plan : 1300); }
+function nmQuizKcalRow(q) { return q.custom && nmGoalOk(q.kcal) && Number(q.kcal) !== Number(q.plan) ? Math.round(Number(q.kcal)) : null; }
+function nmQuizSetPlan(p) { if (!nmQuiz) return; Object.assign(nmQuiz, { plan: p, custom: false, fitAt: null }); nmRenderQuiz(nmRoot()); }
+// הכרטיס השלישי, לרוחב, מתחת ל-1,300 / 1,500: "✏️ קלוריות אחרות" - ואחרי שנבחר, גם המספר
+function nmCustomPlanCardHtml(on, n, action) {
+    const has = !!on && nmGoalOk(n);
+    return `<button type="button" class="nm-plan-card nm-plan-custom${has ? ' selected' : ''}" aria-pressed="${has}" onclick="${action}">
+        <span class="nm-plan-custom-label">✏️ ${nmEsc(t('nm_custom_card'))}</span>
+        ${has ? `<span class="nm-plan-custom-num"><bdi dir="ltr">${nmFmt(n)}</bdi> ${nmEsc(t('calories_unit'))}</span>` : ''}
+    </button>`;
+}
+// נגיעה ב"קלוריות אחרות" (בקשתה 2026-12-02: "אזהרה חמודה ולא מבהילה... לפי bmi... ואולי תזונאי... כסת"ח"): הערה עדינה
+// ומספר בין 1,200 ל-4,000. בשאלון - חוזרים לשלב התוכנית; בהגדרות - נשמר ומשם ישר לשלב התפריט, ובסופו כמה חסר או עודף
+function nmOpenCustomGoal(from) {
+    const inQuiz = from === 'quiz';
+    const cur = inQuiz ? (nmQuiz && nmQuiz.custom && nmGoalOk(nmQuiz.kcal) ? nmQuiz.kcal : '') : (nmIsCustomGoal() ? nmProfile.kcal_goal : '');
+    const ov = nmOpenSheet(`
+        <h4>${nmEsc(t('nm_custom_title'))}</h4>
+        <div class="nm-custom-note">
+            <span class="nm-custom-note-ic" aria-hidden="true">🌿</span>
+            <div><b>${nmEsc(t('nm_custom_note_title'))}</b><p>${nmEsc(t('nm_custom_note'))}</p></div>
+        </div>
+        <label class="nm-field"><span>${nmEsc(t('nm_custom_label'))}</span>
+            <input type="number" class="nm-custom-input" inputmode="numeric" min="${NM_GOAL_MIN}" max="${NM_GOAL_MAX}" step="10" value="${nmEsc(String(cur))}"></label>
+        <div class="nm-quiz-actions">
+            <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_back'))}</button>
+            <button type="button" class="nm-btn-primary" data-ok>${nmEsc(t(inQuiz ? 'nm_continue' : 'nm_custom_build'))}</button>
+        </div>`, 'nm-custom-sheet');
+    const input = ov.querySelector('.nm-custom-input');
+    const ok = ov.querySelector('[data-ok]');
+    const go = async () => {
+        const n = Math.round(Number(input.value));
+        if (!String(input.value).trim() || !nmGoalOk(n)) {
+            showAppToast(t('nm_custom_range').replace('{min}', nmFmt(NM_GOAL_MIN)).replace('{max}', nmFmt(NM_GOAL_MAX)), 'error');
+            input.focus();
+            return;
+        }
+        if (inQuiz) {
+            ov.remove();
+            if (!nmQuiz) return;
+            Object.assign(nmQuiz, { custom: true, kcal: n, plan: nmBasePlan(n), fitAt: null });
+            nmRenderQuiz(nmRoot());
+            return;
+        }
+        ok.disabled = true;
+        const saved = await nmChangePlan(nmBasePlan(n), n);
+        ok.disabled = false;
+        if (!saved) return;
+        ov.remove();
+        nmStartMenuQuiz('settings', true);
+    };
+    ok.addEventListener('click', go);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    setTimeout(() => input.focus(), 60);
+}
+// בסוף התפריט, כשנבחר מספר משלך (בקשתה 2026-12-02: "בסוף שיהיה רשום חסרים... או יש יותר מידי קלוריות לפי המספר שבחרת
+// אם תרצה לשנות לקלוריות האלה? ואם כן שילחץ על שינוי ואם לא שיוסיף / יוריד"): כמה חסר או עודף בתפריט שנבחר לעומת המספר.
+// "שינוי" - המספר = הסך של התפריט; "להוסיף / להוריד" - המספר נשאר, וליד כל ארוחה כתוב כמה (nmBalance). שינוי בבחירות
+// אחר כך (הפרש אחר) - שואלים שוב
+function nmGoalGapHtml(q, menu) {
+    if (!q.custom || !nmGoalOk(q.kcal) || !menu) return '';
+    const goal = Number(q.kcal);
+    const total = menu.chosen + NEW_ME_DRINKS_KCAL + nmLateKcal(q.late || null);
+    const gap = goal - total;
+    if (Math.abs(gap) < 5) return '';
+    if (q.fitAt === gap) return `<div class="nm-gap is-kept"><p class="nm-gap-line">✓ ${nmTpl('nm_gap_kept', { goal: nmFmt(goal) })}</p></div>`;
+    const canChange = nmGoalOk(total);
+    return `<div class="nm-gap" role="group" aria-live="polite">
+        <p class="nm-gap-line">${nmTpl(gap > 0 ? 'nm_gap_missing' : 'nm_gap_over', { n: nmFmt(Math.abs(gap)), goal: nmFmt(goal) })}</p>
+        ${canChange ? `<p class="nm-gap-ask">${nmTpl('nm_gap_ask', { total: nmFmt(total) })}</p>` : ''}
+        <div class="nm-gap-actions">
+            ${canChange ? `<button type="button" class="nm-btn-primary" data-gap-change onclick="nmGoalGapChange(${total})">${nmTpl('nm_gap_change', { total: nmFmt(total) })}</button>` : ''}
+            <button type="button" class="nm-btn-ghost" data-gap-fit onclick="nmGoalGapFit(${gap})">${nmEsc(t('nm_gap_fit'))}</button>
+        </div>
+    </div>`;
+}
+function nmGoalGapChange(total) {
+    if (!nmQuiz || !nmGoalOk(total)) return;
+    Object.assign(nmQuiz, { kcal: total, fitAt: null });
+    nmRenderQuiz(nmRoot());
+    showAppToast(t('nm_gap_changed').replace('{n}', nmFmt(total)));
+}
+function nmGoalGapFit(gap) {
+    if (!nmQuiz) return;
+    nmQuiz.fitAt = gap;
+    nmRenderQuiz(nmRoot());
+    // מראים איפה: ה-+ / − ליד הארוחות
+    const chips = document.querySelectorAll('.nm-quiz .nm-adj-chip');
+    if (!chips.length) return;
+    chips[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    chips.forEach(c => { c.classList.remove('nm-pulse'); void c.offsetWidth; c.classList.add('nm-pulse'); });
 }
 // ✍️ ארוחה משלי בבניית התפריט (בקשתה 2026-11-24: "לעשות ארוחות שאני רוצה עם AI ממש ברגע אחרי שקונים, ולוודא קלוריות"):
 // כותבים מה רוצים, ה-AI משאיר את המאכלים ומתאים את הכמויות לתקציב של הארוחה (new-me-meal-kcal עם fit), והיא נכנסת
@@ -1943,12 +2053,16 @@ async function nmQuizFinishMenuOnly(q) {
     const row = { picks: nmQuizPicksRow(q), ...nmQuizSideRow(q), updated_at: new Date().toISOString() };
     NEW_ME_SLOTS.forEach(slot => { row['choice_' + slot] = q.choices[slot]; row['choice2_' + slot] = (q.choices2 && q.choices2[slot]) || null; });
     if (q.late) row.late_choice = q.late;
+    // 🎯 מספר משלך - אם בסוף התפריט נבחר "שינוי", נשמר המספר החדש
+    const goalBefore = nmGoal();
+    if (q.custom) row.kcal_goal = nmQuizKcalRow(q);
     if (timesState) Object.assign(row, nmTimesProfileRow());
     const { data, error } = await supabaseClient.from('new_me_profile').update(row).eq('user_id', currentUserId).select().maybeSingle();
     if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
     nmProfile = data || { ...nmProfile, ...row };
     if (timesState) await nmTimesApplyAfterSave(timesState);
     await nmQuizAfterSave(q);
+    if (nmGoal() !== goalBefore) await nmSyncCalorieGoal();
     nmTimes = null;
     nmQuiz = null;
     nmView = 'home';
@@ -1997,6 +2111,7 @@ async function nmQuizNext() {
     const row = {
         user_id: currentUserId,
         plan: q.plan,
+        kcal_goal: nmQuizKcalRow(q),
         start_weight: startWeight,
         goal_weight: goal > 0 ? goal : null,
         disclaimer_accepted_at: new Date().toISOString(),
@@ -2041,12 +2156,13 @@ async function nmQuizNext() {
 // יעד הקלוריות היומי של האפליקציה = התוכנית, כדי שהצצה להיום/מדדי קלוריות יתאימו
 async function nmSyncCalorieGoal() {
     if (!nmProfile) return;
-    cachedCalorieGoal = nmProfile.plan;
-    localStorage.setItem(calorieDailyGoalKey(), String(nmProfile.plan));
+    const goal = nmGoal();
+    cachedCalorieGoal = goal;
+    localStorage.setItem(calorieDailyGoalKey(), String(goal));
     const input = document.getElementById('calorie-daily-goal-input');
-    if (input) input.value = nmProfile.plan;
+    if (input) input.value = goal;
     updateNutritionGoalProgress();
-    await supabaseClient.from('nutrition_goals').upsert({ user_id: currentUserId, username: currentUsername, calorie_goal: nmProfile.plan, protein_goal: getProteinDailyGoal() }, { onConflict: 'user_id' });
+    await supabaseClient.from('nutrition_goals').upsert({ user_id: currentUserId, username: currentUsername, calorie_goal: goal, protein_goal: getProteinDailyGoal() }, { onConflict: 'user_id' });
 }
 
 // ---------- נתוני יום ----------
@@ -2131,8 +2247,9 @@ function nmSmallGap(slot) {
 // slots: [{ slot, kcal, small, free, fixed }] - הארוחות שבתפריט (בלי אלה שירדו). מחזיר { slot: ±קלוריות }
 // + מה שנבחר בשאלה השבועית ("יותר מדי" / "פחות מדי" - nmProfile.meal_adjust): הארוחה מקבלת / נותנת את הקלוריות,
 // ושאר הארוחות מאזנות בדיוק, כך שסך היום לא משתנה
-function nmBalance(plan, slots, late) {
-    const out = nmBalanceBase(plan, slots, late);
+// goal = המספר שהיום מסתכם אליו (קלוריות אחרות); בלי - התוכנית עצמה
+function nmBalance(plan, slots, late, goal) {
+    const out = nmBalanceBase(plan, slots, late, goal);
     const adj = (nmProfile && nmProfile.meal_adjust) || {};
     const kc = s => Number(s.kcal) || 0;
     const movable = slots.filter(s => !s.free && !s.small && !s.fixed && kc(s) >= 50);
@@ -2148,12 +2265,12 @@ function nmBalance(plan, slots, late) {
     if (rest) { const big = others.reduce((m, s) => (kc(s) > kc(m) ? s : m)); out[big.slot] += rest; }
     return out;
 }
-function nmBalanceBase(plan, slots, late) {
+function nmBalanceBase(plan, slots, late, goal) {
     const P = NEW_ME_PLANS[plan] || NEW_ME_PLANS[1300];
     const kc = s => Number(s.kcal) || 0;
     const out = {};
     slots.forEach(s => { out[s.slot] = 0; });
-    let diff = (Number(plan) || 1300) - NEW_ME_DRINKS_KCAL - nmLateKcal(late || null)
+    let diff = (Number(goal) || Number(plan) || 1300) - NEW_ME_DRINKS_KCAL - nmLateKcal(late || null)
         - slots.reduce((a, s) => a + (s.free ? (P[s.slot] ? P[s.slot].target : 0) : kc(s)), 0);
     let pool = slots.filter(s => !s.free && !s.small && !s.fixed && kc(s) >= 50);
     const shares = () => { const w = pool.reduce((a, s) => a + kc(s), 0); return pool.map(s => diff * kc(s) / w); };
@@ -2258,7 +2375,7 @@ function nmBalanceSlots(overrides) {
     if (nmSideOn(overrides)) slots.push({ slot: 'side', small: true, fixed: true, kcal: nmSideKcal() });
     return slots;
 }
-function nmTodayBalance(overrides) { return nmProfile ? nmBalance(nmProfile.plan, nmBalanceSlots(overrides), nmLateChoice()) : {}; }
+function nmTodayBalance(overrides) { return nmProfile ? nmBalance(nmProfile.plan, nmBalanceSlots(overrides), nmLateChoice(), nmGoal()) : {}; }
 // התיקון של ארוחה היום (+ נוסף לה / − יורד ממנה). ארוחה שכבר סומנה - מה שנרשם בה לעומת הארוחה עצמה
 function nmSlotExtra(slot) {
     if (!nmProfile || nmIsFree(slot) || nmHiddenSlots().includes(slot)) return 0;
@@ -2282,18 +2399,18 @@ function nmExtraLineHtml(slot) {
     // תיקון קטן (פחות מ-40) - רק כמה, בלי רעיונות (פרי שלם על 15 קלוריות לא מתאים): החלק שלפני המקף
     let tpl = nmEsc(t(key));
     if (Math.abs(n) < 40 && tpl.includes('–')) tpl = tpl.split('–')[0].trim();
-    return `<div class="nm-extra-line${n < 0 ? ' less' : ''}" data-extra="${n}">${tpl.replace('{n}', nmSignedHtml(n)).replace('{plan}', nmFmt(nmProfile.plan)).replace('{time}', nmEsc(nmLateTime())).replace('{ideas}', nmEsc(ideas))}</div>`;
+    return `<div class="nm-extra-line${n < 0 ? ' less' : ''}" data-extra="${n}">${tpl.replace('{n}', nmSignedHtml(n)).replace('{plan}', nmFmt(nmGoal())).replace('{time}', nmEsc(nmLateTime())).replace('{ideas}', nmEsc(ideas))}</div>`;
 }
 // סה"כ התפריט של היום (כולל החלפות, ארוחה חופשית והתיקונים) + תקציב השתייה + 21:00 - מול יעד התוכנית
 function nmMenuTotal(overrides) {
     if (!nmProfile) return 0;
     const slots = nmBalanceSlots(overrides);
-    const bal = nmBalance(nmProfile.plan, slots, nmLateChoice());
+    const bal = nmBalance(nmProfile.plan, slots, nmLateChoice(), nmGoal());
     // ארוחה שכבר סומנה נספרת כמו שנרשמה (גם כשהיא לא בדיוק אותה ארוחה)
     return slots.reduce((a, s) => a + s.kcal + (bal[s.slot] || 0), 0) + NEW_ME_DRINKS_KCAL + nmLateKcal();
 }
 // כמה קלוריות פנויות בתפריט של היום עד סך התוכנית (אחרי שהוסרה ארוחה או נבחרה ארוחה קטנה יותר)
-function nmMenuRoom() { return Math.max(0, nmProfile.plan - nmMenuTotal()); }
+function nmMenuRoom() { return Math.max(0, nmGoal() - nmMenuTotal()); }
 function nmRound5(n) { return Math.max(5, Math.round((Number(n) || 0) / 5) * 5); }
 
 // אחרי כל שינוי - מרעננים את מעקב הארוחות/ההצצה להיום (אותו סכום בכל מקום)
@@ -2311,7 +2428,7 @@ function nmJourneyDay() { return Math.max(1, nmDaysBetween(nmStartDay(), getLoca
 // יום טוב: ✓ על 3 ארוחות לפחות ובלי לעבור את יעד הקלוריות ביותר מ-10%. ביום של ארוחה
 // חופשית מתוכננת היום נספר גם אם עבר את היעד (לפי בקשה מפורשת)
 // עם פחות ארוחות בתפריט (למשל 2 + נשנוש) - מספיק לסמן את כולן; שריפה באימונים מגדילה את התקרה
-function nmIsGoodDay(r) { return r.checks >= nmGoodDayChecks() && (r.free || r.kcal <= (nmProfile.plan + (Number(r.burned) || 0)) * 1.1); }
+function nmIsGoodDay(r) { return r.checks >= nmGoodDayChecks() && (r.free || r.kcal <= (nmGoal() + (Number(r.burned) || 0)) * 1.1); }
 function nmStreaks() {
     const today = getLocalDateString();
     const rows = nmStats.filter(r => r.day >= nmStartDay() && r.day <= today);
@@ -2732,7 +2849,7 @@ function nmOpenHallMore() { nmOpenBackpack(); }
 
 // "כל היום" - מה שהיה המסך הראשי עד המסדרון (בלי שינוי): טבעת, אתגרים, התפריט, שתייה, תוספות ואריחים
 function nmRenderDay(root) {
-    const plan = nmProfile.plan;
+    const plan = nmGoal();
     const eaten = nmEatenToday();
     const active = nmActiveOrder();
     const done = active.filter(s => nmTodayCheckins[s]).length;
@@ -3200,7 +3317,7 @@ function nmOpenSwap(slot, startTab, opts) {
         // אחרי ההחלפה היום מתאזן מחדש (nmBalance): ההפרש מתחלק בין הארוחות, והסה"כ נשאר התוכנית
         const newTotal = nmMenuTotal({ [slot]: key });
         const absorbed = d - (newTotal - nmMenuTotal());
-        const big = !god && (Math.abs(d) >= 60 || newTotal > nmProfile.plan * 1.08) && newTotal > nmProfile.plan;
+        const big = !god && (Math.abs(d) >= 60 || newTotal > nmGoal() * 1.08) && newTotal > nmGoal();
         sheet.innerHTML = `
             <span class="nm-sheet-grip" aria-hidden="true"></span>
             <h4>${nmEsc(t('nm_swap_title').replace('{slot}', nmSlotName(slot)))}</h4>
@@ -3211,8 +3328,8 @@ function nmOpenSwap(slot, startTab, opts) {
             </div>
             <div class="nm-swap-balance">
                 <span class="nm-swap-balance-diff ${d > 0 ? 'up' : d < 0 ? 'down' : 'eq'}">${d === 0 ? nmEsc(t('nm_swap_same_kcal')) : nmTpl(d > 0 ? 'nm_swap_more_kcal' : 'nm_swap_less_kcal', { n: nmFmt(Math.abs(d)) })}</span>
-                ${absorbed ? `<span class="nm-fine nm-swap-balanced">${nmTpl('nm_swap_balanced', { n: nmSigned(-absorbed), plan: nmFmt(nmProfile.plan) })}</span>` : ''}
-                <span class="nm-fine">${nmTpl('nm_swap_day_total', { total: nmFmt(newTotal), plan: nmFmt(nmProfile.plan) })}</span>
+                ${absorbed ? `<span class="nm-fine nm-swap-balanced">${nmTpl('nm_swap_balanced', { n: nmSigned(-absorbed), plan: nmFmt(nmGoal()) })}</span>` : ''}
+                <span class="nm-fine">${nmTpl('nm_swap_day_total', { total: nmFmt(newTotal), plan: nmFmt(nmGoal()) })}</span>
             </div>
             ${big ? `<p class="nm-soft-warn">💛 ${nmEsc(t('nm_swap_big_warn'))}</p>` : ''}
             <div class="nm-sheet-label">${nmEsc(t('nm_swap_how_long'))}</div>
@@ -5064,7 +5181,7 @@ function nmRenderReminders(body) {
         <div class="nm-card nm-late-card">
             <div class="nm-slot-name">🌙 ${nmEsc(t('nm_late_title'))}</div>
             ${nmLateChoicesHtml(late, 'nmSetLateChoice')}
-            ${nmLatePicksHtml(late, 'day')}${nmBudgetBoxHtml(nmProfile.plan, late)}
+            ${nmLatePicksHtml(late, 'day')}${nmBudgetBoxHtml(nmGoal(), late)}
         </div>`;
         return;
     }
@@ -5097,7 +5214,7 @@ function nmRenderReminders(body) {
             ${late === 'none' ? `<div class="nm-late-picked">${nmEsc(nmLateLabel('none'))}</div>` : ''}` : `
             <div class="nm-slot-name">🌙 ${nmEsc(t('nm_late_title'))}</div>
             ${nmLateChoicesHtml(late, 'nmSetLateChoice')}`}
-            ${nmLatePicksHtml(late, 'day')}${nmBudgetBoxHtml(nmProfile.plan, late)}
+            ${nmLatePicksHtml(late, 'day')}${nmBudgetBoxHtml(nmGoal(), late)}
             ${late === 'eat' || late === 'drink' ? `
             <div class="nm-rem-row${on ? '' : ' is-off'}">
                 <div class="nm-rem-text"><b>${nmEsc(nmLateLabel(late))}</b><span>${nmEsc(t(late === 'eat' ? 'nm_late_row_eat' : 'nm_late_row_drink').replace('{kcal}', nmFmt(nmLateKcal(late))))}</span></div>
@@ -5135,6 +5252,8 @@ async function nmSetReminderEnabled(i, on) {
 
 // ---------- PDF / הגדרות ----------
 async function nmOpenPdf(btn) {
+    // מספר משלך - בלי PDF (הוא בנוי רק ל-1,300 / 1,500)
+    if (!nmPdfEnabled()) return;
     // חלון נפתח מיד (בתוך אירוע הלחיצה) כדי שדפדפנים לא יחסמו אותו כחלון קופץ
     const win = window.open('', '_blank');
     showAppToast(t('nm_pdf_opening'));
@@ -5190,10 +5309,11 @@ function nmRenderSettings(body) {
             <div class="nm-slot-name">${nmEsc(t('nm_settings_plan'))}</div>
             <div class="nm-plan-cards">
                 ${[1300, 1500].map(p => `
-                    <button type="button" class="nm-plan-card${nmProfile.plan === p ? ' selected' : ''}" onclick="nmChangePlan(${p})">
+                    <button type="button" class="nm-plan-card${!nmIsCustomGoal() && nmProfile.plan === p ? ' selected' : ''}" onclick="nmChangePlan(${p})">
                         <span class="nm-plan-num">${nmFmt(p)}</span>
                         <span class="nm-plan-unit">${nmEsc(t('calories_unit'))}</span>
                     </button>`).join('')}
+                ${nmCustomPlanCardHtml(nmIsCustomGoal(), nmProfile.kcal_goal, "nmOpenCustomGoal('settings')")}
             </div>
             <p class="nm-fine">${nmEsc(t('nm_q_plan_note'))}</p>
         </div>
@@ -5284,22 +5404,25 @@ function nmQueueTour() {
     setTimeout(attempt, 700);
 }
 
-async function nmChangePlan(p) {
-    if (nmProfile.plan === p) return;
+// goal = מספר משלך (קלוריות אחרות); 1,300 / 1,500 בלי goal מוחקים אותו. מחזיר true כשנשמר (או שאין מה לשנות)
+async function nmChangePlan(p, goal) {
+    const g = nmGoalOk(goal) && Math.round(Number(goal)) !== p ? Math.round(Number(goal)) : null;
+    if (nmProfile.plan === p && (nmIsCustomGoal() ? Number(nmProfile.kcal_goal) : null) === g) return true;
     const old = nmProfile.plan;
     // החלפה קבועה מהתוכנית הקודמת עוברת לאותה מנה בתוכנית החדשה (המנות מותאמות לתוכנית)
-    const updates = { plan: p, updated_at: new Date().toISOString() };
-    NEW_ME_SLOTS.forEach(slot => {
+    const updates = { plan: p, kcal_goal: g, updated_at: new Date().toISOString() };
+    if (old !== p) NEW_ME_SLOTS.forEach(slot => {
         const it = nmParseItem(nmProfile['choice_' + slot]);
         if (it && it.plan === old) updates['choice_' + slot] = it.slot === slot ? it.opt : nmItemKey(p, it.slot, it.opt);
     });
     const { error } = await supabaseClient.from('new_me_profile').update(updates).eq('user_id', currentUserId);
-    if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
+    if (error) { showAppToast(t('nm_save_error'), 'error'); return false; }
     Object.assign(nmProfile, updates);
     await nmSyncCalorieGoal();
     showAppToast(t('nm_plan_changed_toast'));
     nmRenderView(nmRoot());
     if (nmProfile.reminders_on) nmSyncReminders();
+    return true;
 }
 
 // ---------- "דגשי תזונה": כרטיסי סטורי (אחד לכל נושא, איור + נקודה מרכזית) ----------
