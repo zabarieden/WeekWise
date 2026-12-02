@@ -23282,7 +23282,11 @@ function renderVisionGoalsList() {
             card.className = 'gv-achieved-card' + (selected && selected.id === goal.id ? ' selected' : '');
             const date = goal.achieved_at ? new Date(goal.achieved_at).toLocaleDateString(currentLang, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
             card.innerHTML = `<span class="gv-achieved-trophy" aria-hidden="true">${achTrophyHtml()}</span><span class="gv-achieved-icon" aria-hidden="true">${visionEsc(visionGoalIcon(goal))}</span><span class="gv-achieved-name">${visionEsc(goal.title)}</span>${date ? `<span class="gv-achieved-date">${visionEsc(date)}</span>` : ''}`;
-            card.onclick = () => selectVisionGoal(goal.id, true);
+            // 🏆 נגיעה פותחת את הזכוכית של ההישג, כמו בהישגים, עם שיתוף (בקשתה 2026-12-02); השביל של היעד נבחר מאחוריה
+            card.onclick = () => {
+                selectVisionGoal(goal.id, true);
+                if (typeof openGlassAchievement === 'function') openGlassAchievement({ eyebrow: t('vision_goals_achieved_title'), title: `${visionGoalIcon(goal)} ${goal.title}`, desc: date ? t('gv_achieved_on').replace('{date}', date) : '' });
+            };
             achievedList.appendChild(card);
         });
     }
@@ -24132,7 +24136,9 @@ function buildGoalActionCard(goal, milestones) {
     } else {
         const step = visionSmallStepText(goal);
         const freq = goal.reminder_freq ? visionSmallStepFreqText(goal) : '';
-        head.innerHTML = `<span>👣 ${visionEsc(t('gv_small_step_label'))}</span>${freq ? `<span class="gv-step-freq">${visionEsc(freq)}</span>` : ''}`;
+        // ℹ️ "מזה הצעד הקטן? האם הוא קשור ליעדים שלי?" (בקשתה 2026-12-02): i קטן שמסביר, ובלי צעד מוגדר - רק "להגדיר"
+        head.innerHTML = `<span>👣 ${visionEsc(t('gv_small_step_label'))}</span><button type="button" class="gv-step-info" aria-label="${visionEsc(t('gv_small_step_info'))}" title="${visionEsc(t('gv_small_step_info'))}">i</button>${freq ? `<span class="gv-step-freq">${visionEsc(freq)}</span>` : ''}`;
+        head.querySelector('.gv-step-info').onclick = () => showAppToast(t('gv_small_step_info'));
         card.appendChild(head);
         if (step) {
             card.insertAdjacentHTML('beforeend', `<div class="gv-step-text">${visionEsc(step)}</div><div class="gv-step-hint">${visionEsc(t('gv_small_ok'))}</div>`);
@@ -24143,6 +24149,8 @@ function buildGoalActionCard(goal, milestones) {
             setBtn.textContent = t('gv_add_small_step');
             setBtn.onclick = () => openVisionGoalModal(goal.id, null, { focusSmallStep: true });
             card.appendChild(setBtn);
+            // עוד אין צעד ואין ימים שסומנו - בלי "עשיתי היום", 7 הימים, כוח ההרגל ו-12 השבועות (שבלי צעד רק מבלבלים)
+            if (!visionGoalDayDates(goal).length) return card;
         }
         // 🔁 הצעד הקטן היומי ב"השגרה שלי" - ואם כבר שם, השעה שלו (✓ באחד מסמן גם בשני)
         const routineLink = visionGoalRoutineLinkFor(goal.id);
@@ -24451,9 +24459,23 @@ async function toggleVisionMilestoneDone(milestoneId, goalId, checked) {
     // סנכרון הפוך: ✓ ביעד מסמן גם את המשימות ביומן שמקושרות לצעד (ובתזכורת שבועית - מוחק את השבועות הבאים)
     await syncStepEventsDone(milestoneId, checked);
     await syncRoutineChecksForMilestone(milestoneId, checked, getLocalDateString());
+    if (!checked) await visionUndoAchievedToday(goalId);
     await checkAndMarkGoalAchieved(goalId);
-    // 💬 שאלה אחת אחרי תחנה (כמו Reflectly, רעיון 19 שבחרה)
+    // 💬 שאלה אחת אחרי תחנה (רעיון 19 שבחרה)
     if (checked) setTimeout(() => showStationReflection(goalId, milestoneId), 500);
+}
+// ↩️ טעות של רגע (בקשתה 2026-12-02: "בטעות לחצתי על תחנה 2 איך אפשר לחזור אחורה?"): יעד שהושג היום וה-✓ שהשלים
+// אותו בוטל - חוזר להיות יעד פעיל. יעד שהושג ביום אחר נשאר "הושג" לתמיד, כמו קודם
+async function visionUndoAchievedToday(goalId) {
+    const goal = visionGoalsCache.find(g => g.id === goalId);
+    if (!goal || !goal.is_achieved || !goal.achieved_at) return;
+    if (getLocalDateString(new Date(goal.achieved_at)) !== getLocalDateString()) return;
+    const { error } = await supabaseClient.from('vision_goals').update({ is_achieved: false, achieved_at: null }).eq('id', goalId).eq('user_id', currentUserId);
+    if (error) return;
+    goal.is_achieved = false;
+    goal.achieved_at = null;
+    renderVisionGoalsList();
+    renderPeekFocusGoal();
 }
 
 // ✓ על משימה יומית מקושרת → התחנה בלוח החזון מסומנת/מבוטלת בהתאם
@@ -24464,6 +24486,7 @@ async function setVisionMilestoneDoneFromTask(milestoneId, checked) {
     // שאר המשימות של הצעד (מופעים קודמים / השבועות הבאים בתזכורת שבועית) מתיישרות לפי ה-✓
     await syncStepEventsDone(milestoneId, checked);
     if (m && m.goal_id) {
+        if (!checked) await visionUndoAchievedToday(m.goal_id);
         renderVisionGoalsList();
         await checkAndMarkGoalAchieved(m.goal_id);
     }
@@ -24577,6 +24600,7 @@ async function toggleVisionDayCheck(goalId, milestoneId, checked) {
         del = milestoneId ? del.eq('milestone_id', milestoneId) : del.is('milestone_id', null);
         await del;
         visionCheckinsCache = visionCheckinsCache.filter(ch => !(ch.goal_id === goalId && (ch.milestone_id || null) === (milestoneId || null) && ch.checkin_date === today));
+        await visionUndoAchievedToday(goalId);
     }
     if (milestoneId) await syncRoutineChecksForMilestone(milestoneId, checked, today);
     else await syncRoutineChecksForGoal(goalId, checked, today);

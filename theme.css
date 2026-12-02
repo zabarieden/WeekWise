@@ -13661,6 +13661,11 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .app-tour-demo-block { --text-primary: var(--tour-card-fg); --text-secondary: var(--tour-muted); --focus-neon: var(--tour-accent); --focus-glass: var(--tour-tint); --focus-glass-line: var(--tour-line); text-align: start; }
 .app-tour-demo-block .hf-list { margin: 0; }
 .app-tour-demo-block .hf-mini.on { color: var(--tour-card-bg); }
+/* 🏆 "2 שבועות" במקום ×2 בתגים של השבוע (progress.js) */
+.pg-times { display: inline-flex; align-items: center; gap: 3px; max-width: calc(100% - 14px); line-height: 1.25; }
+.pg-times .ach-trophy.is-mini { width: 1.1em; height: 1.1em; flex-shrink: 0; }
+/* ℹ️ i קטן ליד "הצעד הקטן" ביעדים - הסבר בנגיעה (app.js buildGoalActionCard) */
+.gv-step-info { width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; font: italic 800 .68rem/1 Georgia, serif; display: grid; place-items: center; padding: 0; cursor: pointer; margin-inline-end: auto; opacity: .85; }
 /* ☕ תפריט הפינוקים (treats.js): כרטיס כמו תפריט של בית קפה - נייר חם, קווים מנוקדים בין השם להזמנה, חותמות "נהניתי!".
    כמו יומן החלומות - חפץ עם צבעים קבועים בכל ערכה */
 .gv-me-row { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -348,8 +348,11 @@ async function progRender() {
         const done = weekNow[b.k] || 0, target = b.target();
         const times = (progEarned.get(b.k) || new Set()).size;
         const got = done >= target;
+        // "למה ימי תנועה רשום 0 אבל בפועל רשום כפול 2" (2026-12-02): ×N היה מספר השבועות שהתג הושג בהם בעבר - עכשיו כתוב
+        // במילים ("2 שבועות"), ובלי שבוע כזה אין תגית בכלל
+        const timesTxt = times === 1 ? t('prog_times_one') : t('prog_times_n').replace('{n}', times);
         return `<button type="button" class="pg-tile${wide ? ' is-wide' : ''}${got ? ' is-got' : ''}${times ? '' : ' is-new'}" data-pg-badge="${b.k}">
-            <span class="pg-times"><bdi>×${times}</bdi></span>${achTrophyHtml('is-tile')}
+            ${times ? `<span class="pg-times">${achTrophyHtml('is-mini')}<bdi>${progEsc(timesTxt)}</bdi></span>` : ''}${achTrophyHtml('is-tile')}
             <b>${progEsc(progBadgeName(b.k))}</b>
             <span class="pg-tile-st">${progEsc(t(got ? 'prog_b_got' : 'prog_b_status').replace('{done}', Math.min(done, 7)).replace('{target}', target))}</span>
             ${progWeekDots(days, b)}</button>`;
