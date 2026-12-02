@@ -5,6 +5,10 @@
 
 // hue/sat - צבע הנושא (אריחים, כותרת, תגיות). category - הקטגוריה הקיימת של היעד שנוצר
 const GLIB_TOPICS = [
+    // 🌈 יעדים שבועיים (בקשתה 2026-12-02: "קטגוריה של מטרות \ יעדים שבועיים... שבוע שלם שאני רק אופטימית... ועוד 50 מטרות
+    // קטנות ושיהיה הישגים קטנים לזה במקום הזה ממש חמוד"; הבחירה שלה: שביל של 7 אבנים, ו-50 היעדים כפי שאושרו). ראשון -
+    // שיראו אותו מיד. כל יעד = אתגר של 7 ימים בלי משימות (הסימון היומי הוא היעד עצמו), ההישגים הקטנים - glibWeeklyBadges
+    { id: 'weekly', icon: '🌈', hue: 290, sat: 58, category: 'personal', subs: [['wk_mind', '🌞'], ['wk_body', '💪'], ['wk_people', '💛'], ['wk_home', '🏡'], ['wk_joy', '🌸']] },
     { id: 'health', icon: '💪', hue: 150, sat: 62, category: 'health', subs: [['health_move', '🚶'], ['health_body', '🧘'], ['health_check', '🩺']] },
     { id: 'weight', icon: '⚖️', hue: 38, sat: 70, category: 'health', subs: [['weight_lose', '⬇️'], ['weight_gain', '⬆️'], ['weight_eat', '🥗']] },
     { id: 'arts', icon: '🎵', hue: 275, sat: 60, category: 'personal', subs: [['arts_play', '🎸'], ['arts_sing', '🎤'], ['arts_create', '🎨']] },
@@ -14,9 +18,8 @@ const GLIB_TOPICS = [
     { id: 'buy', icon: '🛍️', hue: 330, sat: 65, category: 'finance', subs: [['buy_big', '🚗'], ['buy_wants', '🎁'], ['buy_smart', '🛒']] },
     { id: 'mind', icon: '🧘', hue: 172, sat: 55, category: 'personal', subs: [['mind_calm', '🌬️'], ['mind_screen', '📵'], ['mind_thanks', '🙏'], ['mind_conf', '🦋']] },
     { id: 'family', icon: '❤️', hue: 355, sat: 60, category: 'relationships', subs: [['family_time', '👨‍👩‍👧'], ['family_couple', '💑'], ['family_friends', '🤝']] },
-    // 🤝 חברים וקרבה (לפי בקשה מפורשת, 2026-10-20: "להוסיף למצוא חברים או משהו יותר נעים ביעדים - שיהיה קטגוריה גם על זה ואיך /
-    // שיהיה גם אפשר לקשר את זה לספר של כיצד לרכוש ידידים והשפעה לא להעתיק אפשר לקחת משם דבר או שניים"). מהספר רק שני רעיונות:
-    // לזכור שמות, ולהתעניין באמת (לשאול ולהקשיב) - השאר מנוסח מחדש. book: כרטיס הספר בנושא ובתוכניות שלו
+    // 🤝 חברים וקרבה (לפי בקשה מפורשת, 2026-10-20: "להוסיף למצוא חברים או משהו יותר נעים ביעדים - שיהיה קטגוריה גם על זה").
+    // book: כרטיס ספר מומלץ בנושא ובתוכניות שלו (נגיעה מוסיפה אותו לפינת הקריאה)
     { id: 'friends', icon: '🤝', hue: 42, sat: 72, category: 'relationships', book: true, subs: [['friends_new', '🌱'], ['friends_close', '💛'], ['friends_warm', '😊']] },
     { id: 'home', icon: '🏠', hue: 28, sat: 38, category: 'personal', subs: [['home_tidy', '🧹'], ['home_projects', '🛠️'], ['home_routine', '🗓️']] },
     { id: 'travel', icon: '✈️', hue: 222, sat: 65, category: 'travel', subs: [['travel_trips', '🧳'], ['travel_exp', '🌟']] },
@@ -28,6 +31,14 @@ const GLIB_TOPICS = [
 // minutes - תגית "X דק׳ ביום". freq: 'weekly' - הצעד הקטן פעם בשבוע. kids: 'for' / 'with'.
 // הסדר בתוך נושא קובע מה בחינם (2 הראשונות מסוג תחנות/ימים)
 const GLIB_TEMPLATES = [
+    // 🌈 50 היעדים השבועיים (שבוע = 7 ימים, הסימון היומי הוא היעד עצמו)
+    ...[
+        ['wk_mind', [['optimism', '🌞'], ['yes', '👍'], ['no_complain', '🤐'], ['smile', '😊'], ['thanks', '🙏'], ['kind_self', '💗'], ['patience', '🐢'], ['now', '⚡'], ['curious', '🔍'], ['brave', '🦁']]],
+        ['wk_body', [['workout_smile', '🏋️'], ['water', '💧'], ['walk', '🚶'], ['sleep', '😴'], ['stretch', '🤸'], ['no_sweet', '🍬'], ['veggies', '🥦'], ['stairs', '🪜'], ['slow_eat', '🍽️'], ['posture', '🧍']]],
+        ['wk_people', [['compliment', '💐'], ['listen', '👂'], ['how_are_you', '💬'], ['good_message', '📱'], ['family_time', '👨‍👩‍👧'], ['good_deed', '💝'], ['no_gossip', '🤫'], ['let_go', '🕊️'], ['no_phone_talk', '📵'], ['thank_aloud', '🗣️']]],
+        ['wk_home', [['bed', '🛏️'], ['tidy10', '🧺'], ['sink', '🧽'], ['plan_tomorrow', '📝'], ['no_snooze', '⏰'], ['no_screen_bed', '🌙'], ['morning_no_phone', '🌅'], ['important_first', '🎯'], ['no_extra_buy', '🛍️'], ['log_spend', '🧾']]],
+        ['wk_joy', [['feel_good', '🌷'], ['song', '🎶'], ['read10', '📖'], ['outside', '🌳'], ['breathe', '🌬️'], ['journal', '📓'], ['new_thing', '🌟'], ['laugh', '😂'], ['kind_no', '🛡️'], ['cook_self', '🍲']]],
+    ].flatMap(([sub, list]) => list.map(([id, icon]) => ({ id: 'wk_' + id, sub, icon, track: 'days', days: 7, tasks: 0, week: true }))),
     { id: 'walk_daily', sub: 'health_move', icon: '🚶', track: 'days', days: 30, tasks: 1, minutes: 20, at: [18] },
     { id: 'run_5k', sub: 'health_move', icon: '🏃', track: 'steps', weeks: 8, stations: 4, minutes: 10, at: [18] },
     // 🌿 התחלה רגועה (לפי בקשה מפורשת, 2026-12-02: "3 הליכות של לפחות חצי שעה - 45 דק לבחירה, אם אפשר יוגה ואימון כח אחד בשבוע"):
@@ -340,6 +351,8 @@ function glibBuildTopicPage(tp) {
     tp.subs.forEach(([sub, icon]) => addChip(sub, `${icon} ${t('glib_sub_' + sub)}`));
     hero.appendChild(subs);
     page.appendChild(hero);
+    // 🏅 ההישגים הקטנים - ממש כאן, בראש היעדים השבועיים
+    if (tp.id === 'weekly') page.insertAdjacentHTML('beforeend', glibWeeklyBadgesHtml());
 
     const list = document.createElement('div');
     list.className = 'glib-list';
@@ -353,7 +366,55 @@ function glibBuildTopicPage(tp) {
     return page;
 }
 
-// 📖 הספר שנתן השראה לנושא: כרטיס קטן, ונגיעה מוסיפה אותו לפינת הקריאה (לקריאה) - פעם אחת, ואז הכרטיס נעלם מהיעדים
+// 🏅 ההישגים הקטנים של היעדים השבועיים - נספרים מהיעדים השבועיים שהושלמו (template_key שמתחיל ב-wk_). נגיעה בהישג
+// אומרת איך מקבלים אותו. הישג חדש - חגיגת זכוכית קטנה אחרי חגיגת היעד (glibWeeklyAfterAchieved)
+const GLIB_WK_BADGES = [
+    { id: 'first', icon: '🌱', ok: s => s.done >= 1 },
+    { id: 'three', icon: '🌈', ok: s => s.done >= 3 },
+    { id: 'five_kinds', icon: '🎨', ok: s => s.kinds >= 5 },
+    { id: 'ten', icon: '🎈', ok: s => s.done >= 10 },
+    { id: 'all_groups', icon: '💛', ok: s => s.groups >= 5 },
+    { id: 'smile', icon: '😊', ok: s => s.keys.has('wk_smile') || s.keys.has('wk_workout_smile') },
+    { id: 'yes', icon: '👍', ok: s => s.keys.has('wk_yes') },
+    { id: 'season', icon: '🍂', ok: s => s.done >= 13 },
+];
+function glibWeeklyStats() {
+    const goals = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).filter(g => g.is_achieved && /^wk_/.test(g.template_key || ''));
+    const keys = new Set(goals.map(g => g.template_key));
+    const groups = new Set([...keys].map(k => (GLIB_TEMPLATES.find(x => x.id === k) || {}).sub).filter(Boolean));
+    return { done: goals.length, kinds: keys.size, groups: groups.size, keys };
+}
+function glibWeeklyUnlocked() { const s = glibWeeklyStats(); return GLIB_WK_BADGES.filter(b => b.ok(s)).map(b => b.id); }
+function glibWeeklyBadgesHtml() {
+    const on = glibWeeklyUnlocked();
+    return `<div class="glib-wk-badges">
+        <span class="glib-wk-badges-title">${glibEsc(t('glib_wk_badges'))} <bdi dir="ltr">${on.length}/${GLIB_WK_BADGES.length}</bdi></span>
+        <div class="glib-wk-badge-row" role="list">${GLIB_WK_BADGES.map(b => `<button type="button" role="listitem" class="glib-wk-badge${on.includes(b.id) ? ' on' : ''}" onclick="showAppToast(this.dataset.how)" data-how="${glibEsc(t('glib_wkb_' + b.id + '_d'))}" aria-label="${glibEsc(t('glib_wkb_' + b.id))}"><span class="glib-wk-badge-ic" aria-hidden="true">${b.icon}</span><span class="glib-wk-badge-name">${glibEsc(t('glib_wkb_' + b.id))}</span></button>`).join('')}</div>
+    </div>`;
+}
+// אחרי שיעד שבועי הושלם: הישג חדש - חגיגת זכוכית, אחרי שחלון החגיגה של היעד נסגר. מה שכבר נראה - במכשיר, לכל משתמש
+function glibWeeklySeenKey() { return `weekwise_wk_badges_${currentUserId || 'x'}`; }
+function glibWeeklyAfterAchieved() {
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(glibWeeklySeenKey()) || '[]'); } catch {}
+    const fresh = glibWeeklyUnlocked().filter(id => !seen.includes(id));
+    if (!fresh.length) return;
+    try { localStorage.setItem(glibWeeklySeenKey(), JSON.stringify(seen.concat(fresh))); } catch {}
+    let tries = 0;
+    const show = () => {
+        const modal = document.getElementById('modal-goal-celebration');
+        if (modal && modal.classList.contains('open') && ++tries < 240) { setTimeout(show, 500); return; }
+        if (typeof openGlassAchievement !== 'function') return;
+        const [first, ...rest] = fresh;
+        openGlassAchievement({
+            eyebrow: t('glib_wk_badges'), title: `${GLIB_WK_BADGES.find(b => b.id === first).icon} ${t('glib_wkb_' + first)}`, desc: t('glib_wkb_' + first + '_d'),
+            more: rest.map(id => ({ title: t('glib_wkb_' + id) })), shareLabel: t('nm_share'),
+        });
+    };
+    setTimeout(show, 900);
+}
+
+// 📖 ספר מומלץ לנושא: כרטיס קטן, ונגיעה מוסיפה אותו לפינת הקריאה (לקריאה) - פעם אחת, ואז הכרטיס נעלם מהיעדים
 function glibBookKey() { return `weekwise_glib_book_${currentUserId || 'x'}`; }
 function glibBookAdded() {
     try { if (localStorage.getItem(glibBookKey()) === '1') return true; } catch { /* פרטי */ }
@@ -449,6 +510,9 @@ function glibBuildTemplatePage(tpl) {
     if (tpl.track === 'steps') {
         plan.insertAdjacentHTML('beforeend', `<span class="glib-plan-title">${glibEsc(t('gv_plan_title'))}</span>`);
         titles.forEach((title, i) => plan.insertAdjacentHTML('beforeend', `<div class="glib-plan-row"><span class="glib-plan-num">${i + 1}</span><span class="glib-plan-text"><span class="glib-plan-when">${glibEsc(glibWeekRange(i + 1, titles.length, tpl.weeks))}</span><span class="glib-plan-what">${glibEsc(title)}</span></span></div>`));
+    } else if (tpl.week) {
+        // 🌈 יעד שבועי: שביל של 7 אבנים - כל יום שעומדים ביעד מדליק אבן
+        plan.insertAdjacentHTML('beforeend', `<span class="glib-plan-title">${glibEsc(t('gv_progress_title'))}</span><div class="glib-wk-stones" aria-hidden="true">${glibRange(7).map(() => '<i></i>').join('')}<span>🏁</span></div><span class="glib-plan-note">${glibEsc(t('glib_wk_note'))}</span>`);
     } else if (tpl.track === 'days') {
         plan.insertAdjacentHTML('beforeend', `<span class="glib-plan-title">${glibEsc(t('vision_days_tasks_title'))}</span>`);
         titles.forEach((title, i) => plan.insertAdjacentHTML('beforeend', `<div class="glib-plan-row"><span class="glib-plan-num">${i + 1}</span><span class="glib-plan-text"><span class="glib-plan-what">${glibEsc(title)}</span></span></div>`));

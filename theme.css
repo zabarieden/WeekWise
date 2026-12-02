@@ -13661,6 +13661,18 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .app-tour-demo-block { --text-primary: var(--tour-card-fg); --text-secondary: var(--tour-muted); --focus-neon: var(--tour-accent); --focus-glass: var(--tour-tint); --focus-glass-line: var(--tour-line); text-align: start; }
 .app-tour-demo-block .hf-list { margin: 0; }
 .app-tour-demo-block .hf-mini.on { color: var(--tour-card-bg); }
+/* 🌈 יעדים שבועיים (goals-library.js): ההישגים הקטנים בראש הקטגוריה, ושביל 7 האבנים בדף היעד */
+.glib-wk-badges { margin: 0 14px; padding: 12px 10px; border-radius: 20px; background: var(--glib-tint); border: 1px solid var(--glib-line); }
+.glib-wk-badges-title { display: block; font-weight: 800; font-size: .92rem; margin: 0 4px 8px; color: var(--glib-ink); }
+.glib-wk-badge-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.glib-wk-badge { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border-radius: 16px; border: none; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; min-width: 0; }
+.glib-wk-badge-ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 23px; background: var(--bg-row); border: 2px dashed var(--glib-line); filter: grayscale(1); opacity: .55; transition: transform .25s ease; }
+.glib-wk-badge.on .glib-wk-badge-ic { filter: none; opacity: 1; border-style: solid; border-color: var(--glib-solid); background: var(--glib-tint); box-shadow: 0 0 14px var(--glib-line); transform: rotate(-6deg); }
+.glib-wk-badge-name { font-size: .7rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; hyphens: auto; max-width: 100%; }
+.glib-wk-badge.on .glib-wk-badge-name { color: var(--glib-ink); font-weight: 700; }
+.glib-wk-stones { display: flex; align-items: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+.glib-wk-stones i { width: 22px; height: 16px; border-radius: 50%; background: var(--glib-tint); border: 2px solid var(--glib-solid); }
+.glib-wk-stones span { font-size: 18px; }
 /* ✏️ "אחר" בבחירות של הערב (new-me.js nmOpenPickOther) */
 .nm-pick-chip.nm-pick-other { border-style: dashed; }
 .nm-pick-other-sheet .nm-ai-input { margin-bottom: 8px; }

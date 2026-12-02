@@ -2192,6 +2192,7 @@ translations.zh = {
     faq_q_my_bag: "什么是“我的包”？",
     premium_benefit_bag: "我的包 – 装着你自己的笔记本和表格的口袋",
     faq_a_goal_library: "在我的目标里点击 ＋（还没有目标时点一个主题）即可打开目标库：12 个主题——健康、体重、音乐、学习、金钱、家庭等——每个主题再分成几个方向，里面是现成的计划。每个计划按周显示里程碑（或天数挑战、计数、体重目标）以及每日小小一步。“开始这个目标”会立即创建，“先编辑”可以先随意修改，“添加到我的日常”开关会把每日一步放进日常的空闲时段（点一下时间可以换成别的时段）——在一处打 ✓，另一处也会同步打上。也可以搜索（“吉他”“考试”），“✏️ 我自己的目标”随时可选。每个主题有 2 个计划免费，整个目标库随高级版开放 ⭐。 新增:“轻松开始”——先每周散步 3 次(每次 30 或 45 分钟,可选),然后每周一次瑜伽,再加每周一次力量训练。",
+    faq_q_weekly_goals: "什么是每周目标？", faq_a_weekly_goals: "在目标库里有“每周目标”分类：50 个只做一周的小目标 – 比如乐观的一周、不抱怨的一周或每天一句赞美的一周。每完成一天目标就打 ✓，小路上会亮起一块石头 – 7 块石头就是整整一周。分类顶部是你的小成就：第一周、3 周、5 种不同目标等。点一下成就就能看到怎么获得。",
     faq_q_goal_library: "什么是目标库？如何用现成计划开始一个目标？",
     glib_all: "全部",
     glib_cat_arts: "音乐与创作",
@@ -2200,6 +2201,7 @@ translations.zh = {
     glib_cat_family: "家庭与伴侣",
     glib_cat_habits: "好习惯",
     glib_cat_health: "健康与健身",
+    glib_cat_weekly: "每周目标", glib_sub_wk_mind: "心态与情绪", glib_sub_wk_body: "身体与运动", glib_sub_wk_people: "人与关系", glib_sub_wk_home: "整理与习惯", glib_sub_wk_joy: "平静与快乐", glib_tpl_wk_optimism: "乐观的一周 – 只想好的事", glib_tpl_wk_yes: "对好事说“好”的一周", glib_tpl_wk_no_complain: "不抱怨的一周", glib_tpl_wk_smile: "真心微笑的一周", glib_tpl_wk_thanks: "感恩的一周 – 每晚 3 件好事", glib_tpl_wk_kind_self: "温柔地对自己说话的一周", glib_tpl_wk_patience: "耐心的一周", glib_tpl_wk_now: "“现在就做”的一周 – 小事不拖延", glib_tpl_wk_curious: "好奇的一周 – 每天一个新问题", glib_tpl_wk_brave: "小勇气的一周 – 每天做一件有点害怕的事", glib_tpl_wk_workout_smile: "按自己的时间锻炼的一周 – 不抱怨，甚至带着微笑", glib_tpl_wk_water: "每天 8 杯水的一周", glib_tpl_wk_walk: "每天散步的一周", glib_tpl_wk_sleep: "按时睡觉的一周", glib_tpl_wk_stretch: "早晨拉伸的一周", glib_tpl_wk_no_sweet: "晚饭后不吃甜食的一周", glib_tpl_wk_veggies: "每餐都有蔬菜的一周", glib_tpl_wk_stairs: "走楼梯不坐电梯的一周", glib_tpl_wk_slow_eat: "坐着慢慢吃饭的一周", glib_tpl_wk_posture: "挺直腰背的一周", glib_tpl_wk_compliment: "每天一句赞美的一周", glib_tpl_wk_listen: "倾听的一周 – 不打断", glib_tpl_wk_how_are_you: "真心问“你好吗？”的一周", glib_tpl_wk_good_message: "每天给某人发一条暖心消息的一周", glib_tpl_wk_family_time: "和家人共度好时光的一周", glib_tpl_wk_good_deed: "每天一件小善事的一周", glib_tpl_wk_no_gossip: "不说闲话的一周", glib_tpl_wk_let_go: "在小事上让一步的一周", glib_tpl_wk_no_phone_talk: "聊天时手里不拿手机的一周", glib_tpl_wk_thank_aloud: "对一切大声说“谢谢”的一周", glib_tpl_wk_bed: "整理床铺的一周", glib_tpl_wk_tidy10: "每天整理 10 分钟的一周", glib_tpl_wk_sink: "晚上清空水槽的一周", glib_tpl_wk_plan_tomorrow: "晚上计划明天的一周", glib_tpl_wk_no_snooze: "不按“再睡一会”起床的一周", glib_tpl_wk_no_screen_bed: "睡前半小时不看屏幕的一周", glib_tpl_wk_morning_no_phone: "早上前 15 分钟不碰手机的一周", glib_tpl_wk_important_first: "先做重要任务的一周", glib_tpl_wk_no_extra_buy: "不乱买东西的一周", glib_tpl_wk_log_spend: "记下每笔开销的一周", glib_tpl_wk_feel_good: "每天做一件让自己舒服的事的一周", glib_tpl_wk_song: "每天早上听最爱的歌的一周", glib_tpl_wk_read10: "每天读书 10 分钟的一周", glib_tpl_wk_outside: "到户外走走的一周", glib_tpl_wk_breathe: "每天呼吸练习 3 分钟的一周", glib_tpl_wk_journal: "每天写一行日记的一周", glib_tpl_wk_new_thing: "尝试新事物的一周", glib_tpl_wk_laugh: "欢笑的一周 – 每天一件好笑的事", glib_tpl_wk_kind_no: "温和说“不”的一周 – 守护我的时间", glib_tpl_wk_cook_self: "给自己做点好吃的的一周", glib_wk_flag: "整整一周！", glib_wk_note: "每完成一天目标，小路上就亮起一块石头。7 块石头 – 整整一周。", glib_wk_badges: "我的小成就", glib_wkb_first: "第一周", glib_wkb_first_d: "完成第一个每周目标", glib_wkb_three: "3 周", glib_wkb_three_d: "完成 3 个每周目标", glib_wkb_five_kinds: "5 种", glib_wkb_five_kinds_d: "5 个不同的每周目标", glib_wkb_ten: "10 周", glib_wkb_ten_d: "完成 10 个每周目标", glib_wkb_all_groups: "样样都有", glib_wkb_all_groups_d: "5 个分组各完成一个每周目标", glib_wkb_smile: "微笑的一周", glib_wkb_smile_d: "真心微笑或带着微笑锻炼的一周", glib_wkb_yes: "说好的一周", glib_wkb_yes_d: "对好事说“好”的一周", glib_wkb_season: "整整一季", glib_wkb_season_d: "完成 13 个每周目标",
     glib_cat_home: "家居与整理",
     glib_cat_learning: "学习与考试",
     glib_cat_mind: "心灵与平静",
@@ -4319,4 +4321,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '633';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '634';
