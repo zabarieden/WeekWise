@@ -3624,6 +3624,7 @@ translations.es = {
     apptour_m_goal_text: "Una meta para el mes, con barra de progreso y una recompensa al lograrla.",
     apptour_m_shopping_link: "Añade productos desde Nota Rápida en un segundo.",
     apptour_m_shopping_text: "Tu lista de compras – marca los productos en la tienda.",
+    work_title: "Tareas de trabajo", apptour_m_work_text: "Una lista aparte para las cosas del trabajo: marca ✓ lo hecho.", faq_q_work_tasks: "¿Dónde anoto las tareas del trabajo?", faq_a_work_tasks: "En el menú → «Tareas de trabajo»: una lista aparte con ➕ para añadir, ✓ para lo hecho, editar y borrar a la papelera. Las notas y la lista de la compra siguen aparte.",
     apptour_m_notes_link: "Arrastra una nota a Hoy, Mañana u Otra Fecha para convertirla en tarea; las notas borradas esperan en el archivo 🗑️.",
     apptour_m_notes_text: "Notas e ideas en una sola lista.",
     apptour_m_tables_link: "El Asistente de IA puede diseñar una tabla automáticamente.",
@@ -4312,4 +4313,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '626';

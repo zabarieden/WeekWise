@@ -3624,6 +3624,7 @@ translations.vi = {
     apptour_m_goal_text: "Một mục tiêu cho tháng, có thanh tiến độ và phần thưởng khi đạt được.",
     apptour_m_shopping_link: "Thêm món từ Ghi Chú Nhanh chỉ trong tích tắc.",
     apptour_m_shopping_text: "Danh sách mua sắm – đánh dấu món đồ ngay tại cửa hàng.",
+    work_title: "Việc công việc", apptour_m_work_text: "Một danh sách riêng cho việc công ty – đánh ✓ việc đã xong.", faq_q_work_tasks: "Ghi việc công việc ở đâu?", faq_a_work_tasks: "Trong menu → “Việc công việc”: một danh sách riêng có ➕ để thêm, ✓ cho việc đã xong, sửa và xóa vào thùng rác. Ghi chú và danh sách mua sắm vẫn tách riêng.",
     apptour_m_notes_link: "Kéo ghi chú vào Hôm Nay, Ngày Mai hoặc ngày khác để biến nó thành nhiệm vụ; ghi chú đã xóa nằm chờ trong 🗑️ Lưu trữ.",
     apptour_m_notes_text: "Ghi chú và ý tưởng trong một danh sách.",
     apptour_m_tables_link: "Trợ Lý AI có thể tự động thiết kế bảng.",
@@ -4312,4 +4313,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '626';

@@ -3624,6 +3624,7 @@ translations.it = {
     apptour_m_goal_text: "Un obiettivo per il mese, con barra di avanzamento e un premio quando lo raggiungi.",
     apptour_m_shopping_link: "Aggiungi articoli dalla Nota Rapida in un attimo.",
     apptour_m_shopping_text: "La tua lista della spesa – spunta gli articoli in negozio.",
+    work_title: "Attività di lavoro", apptour_m_work_text: "Una lista a parte per il lavoro: spunta ✓ ciò che è fatto.", faq_q_work_tasks: "Dove scrivo le attività di lavoro?", faq_a_work_tasks: "Nel menu → «Attività di lavoro»: una lista a parte con ➕ per aggiungere, ✓ per ciò che è fatto, modifica ed eliminazione nel cestino. Note e lista della spesa restano separate.",
     apptour_m_notes_link: "Trascina una nota su Oggi, Domani o Altra Data per trasformarla in attività; le note eliminate aspettano nell'archivio 🗑️.",
     apptour_m_notes_text: "Note e idee in un unico elenco.",
     apptour_m_tables_link: "L'Assistente AI può progettare una tabella automaticamente.",
@@ -4312,4 +4313,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '626';

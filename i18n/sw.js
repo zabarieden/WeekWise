@@ -3624,6 +3624,7 @@ translations.sw = {
     apptour_m_goal_text: "Lengo moja kwa mwezi, lenye upau wa maendeleo na zawadi unapolifikia.",
     apptour_m_shopping_link: "Ongeza vitu kutoka Maelezo ya Haraka kwa sekunde.",
     apptour_m_shopping_text: "Orodha yako ya ununuzi – weka alama kwenye vitu ukiwa dukani.",
+    work_title: "Kazi za ofisini", apptour_m_work_text: "Orodha tofauti ya mambo ya kazi – weka ✓ kwa yaliyokamilika.", faq_q_work_tasks: "Ninaandika wapi kazi za ofisini?", faq_a_work_tasks: "Kwenye menyu → “Kazi za ofisini”: orodha tofauti yenye ➕ kuongeza, ✓ kwa yaliyokamilika, kuhariri na kufuta kwenye pipa. Madokezo na orodha ya ununuzi hubaki tofauti.",
     apptour_m_notes_link: "Buruta ujumbe hadi 'Leo', 'Kesho' au tarehe nyingine kuugeuza kuwa kazi; jumbe zilizofutwa husubiri katika 🗑️ kumbukumbu.",
     apptour_m_notes_text: "Maelezo na mawazo katika orodha moja.",
     apptour_m_tables_link: "Msaidizi wa AI anaweza kubuni jedwali kiotomatiki.",
@@ -4314,4 +4315,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '626';

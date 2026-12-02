@@ -612,7 +612,8 @@ async function syncShopItemToTable(id, bought) {
 }
 
 function loadAllCenterItems() {
-    ['weekly', 'general'].forEach(type => loadCenterItems(type));
+    // 💼 'work' - משימות לעבודה (2026-12-02)
+    ['weekly', 'general', 'work'].forEach(type => loadCenterItems(type));
 }
 
 async function loadCenterItems(type) {
@@ -2290,6 +2291,7 @@ const APP_TOUR_STEPS = [
     { id: 'nb_pocket', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#notebooks-section .bag-new-pocket', titleKey: 'nb_add_shelf_btn', text: 'apptour_nb_pocket_text', when: () => !!isPremiumUser },
     { id: 'm_notes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-notes"]', text: 'apptour_m_notes_text' },
     { id: 'm_shopping', ch: 'menu', ctx: 'menu', target: '[data-tour="m-shopping"]', text: 'apptour_m_shopping_text', link: 'apptour_m_shopping_link' },
+    { id: 'm_work', ch: 'menu', ctx: 'menu', target: '[data-tour="m-work"]', text: 'apptour_m_work_text' },
     { id: 'm_recipes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-recipes"]', text: 'apptour_m_recipes_text', link: 'apptour_m_recipes_link' },
     { id: 'm_presets', ch: 'menu', ctx: 'menu', target: '[data-tour="m-presets"]', text: 'apptour_m_presets_text' },
     { id: 'm_meals', ch: 'menu', ctx: 'menu', target: '[data-tour="m-meals"]', text: 'apptour_m_meals_text', link: 'apptour_m_meals_link' },
@@ -10879,7 +10881,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
-    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics'] },
+    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'work_tasks'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'books_deadline', 'books_home_chip', 'book_quotes'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },

@@ -3624,6 +3624,7 @@ translations.fr = {
     apptour_m_goal_text: "Un objectif pour le mois, avec une barre de progression et une récompense une fois atteint.",
     apptour_m_shopping_link: "Ajoutez des articles depuis Note Rapide en une seconde.",
     apptour_m_shopping_text: "Votre liste de courses – cochez les articles au magasin.",
+    work_title: "Tâches pro", apptour_m_work_text: "Une liste à part pour le travail – cochez ✓ ce qui est fait.", faq_q_work_tasks: "Où noter mes tâches de travail ?", faq_a_work_tasks: "Dans le menu → « Tâches pro » : une liste à part avec ➕ pour ajouter, ✓ pour ce qui est fait, modifier, et supprimer vers la corbeille. Les notes et la liste de courses restent séparées.",
     apptour_m_notes_link: "Glissez une note sur Aujourd'hui, Demain ou Autre Date pour en faire une tâche ; les notes supprimées attendent dans l'archive 🗑️.",
     apptour_m_notes_text: "Notes et idées dans une seule liste.",
     apptour_m_tables_link: "L'Assistant IA peut concevoir un tableau automatiquement.",
@@ -4312,4 +4313,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '626';

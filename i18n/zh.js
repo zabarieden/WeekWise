@@ -3624,6 +3624,7 @@ translations.zh = {
     apptour_m_goal_text: "每月一个目标，配有进度条，达成时还有奖励。",
     apptour_m_shopping_link: "从「快速笔记」一秒添加物品。",
     apptour_m_shopping_text: "购物清单，在商店里边买边勾选。",
+    work_title: "工作任务", apptour_m_work_text: "工作事项的单独清单——完成的打 ✓。", faq_q_work_tasks: "工作任务写在哪里?", faq_a_work_tasks: "在菜单 → “工作任务”:一个单独的清单,用 ➕ 添加,完成的打 ✓,可编辑,也可删到回收站。笔记和购物清单仍然分开。",
     apptour_m_notes_link: "把笔记拖到「今天」「明天」或其他日期，即可变成任务；删除的笔记会留在 🗑️ 存档中。",
     apptour_m_notes_text: "笔记和想法集中在一个列表里。",
     apptour_m_tables_link: "AI助手可以自动设计表格。",
@@ -4312,4 +4313,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '626';

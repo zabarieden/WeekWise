@@ -3628,6 +3628,7 @@ translations.cs = {
     apptour_m_goal_text: "Jeden cíl na měsíc – s ukazatelem pokroku a odměnou, když ho splníte.",
     apptour_m_shopping_link: "Položky přidáte z okna Rychlá Poznámka za vteřinu.",
     apptour_m_shopping_text: "Váš nákupní seznam – odškrtávejte položky přímo v obchodě.",
+    work_title: "Pracovní úkoly", apptour_m_work_text: "Samostatný seznam pro práci – zaškrtněte ✓, co je hotové.", faq_q_work_tasks: "Kam si zapsat pracovní úkoly?", faq_a_work_tasks: "V nabídce → „Pracovní úkoly“: samostatný seznam s ➕ pro přidání, ✓ pro hotové, úpravou a smazáním do koše. Poznámky a nákupní seznam zůstávají zvlášť.",
     apptour_m_notes_link: "Přetáhněte poznámku na dnešek, zítřek nebo jiné datum a stane se z ní úkol; smazané poznámky čekají v archivu 🗑️.",
     apptour_m_notes_text: "Poznámky a nápady v jednom seznamu.",
     apptour_m_tables_link: "AI Asistent umí tabulku navrhnout automaticky.",
@@ -4318,4 +4319,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '626';

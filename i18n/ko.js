@@ -3624,6 +3624,7 @@ translations.ko = {
     apptour_m_goal_text: "한 달에 하나의 목표. 진행률 바와 달성 보상이 있습니다.",
     apptour_m_shopping_link: "'빠른 메모'에서 순식간에 항목을 추가하세요.",
     apptour_m_shopping_text: "쇼핑 목록. 매장에서 항목을 체크하세요.",
+    work_title: "업무 할 일", apptour_m_work_text: "업무만을 위한 별도 목록 – 끝난 일에 ✓.", faq_q_work_tasks: "업무 할 일은 어디에 적나요?", faq_a_work_tasks: "메뉴 → “업무 할 일”: ➕로 추가하고, 끝난 일은 ✓, 수정과 휴지통 삭제가 되는 별도 목록이에요. 메모와 장보기 목록은 따로 있어요.",
     apptour_m_notes_link: "메모를 '오늘', '내일' 또는 다른 날짜로 끌어다 놓으면 할 일이 됩니다. 삭제한 메모는 🗑️ 보관함에 남습니다.",
     apptour_m_notes_text: "메모와 아이디어를 하나의 목록에.",
     apptour_m_tables_link: "AI 어시스턴트가 테이블을 자동으로 설계할 수 있습니다.",
@@ -4312,4 +4313,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '626';

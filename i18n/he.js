@@ -3625,6 +3625,7 @@ translations.he = {
     apptour_m_goal_text: "יעד אחד לחודש, עם מד התקדמות ופרס כשמגיעים אליו.",
     apptour_m_shopping_link: "מוסיפים פריטים מהפתק המהיר בשנייה.",
     apptour_m_shopping_text: "רשימת הקניות – מסמנים פריטים תוך כדי קנייה.",
+    work_title: "משימות לעבודה", apptour_m_work_text: "רשימה נפרדת לדברים של העבודה – מסמנים ✓ על מה שנעשה.", faq_q_work_tasks: "איפה רושמים משימות לעבודה?", faq_a_work_tasks: "בתפריט ← ״משימות לעבודה״: רשימה נפרדת עם ➕ להוספה, ✓ על מה שנעשה, עריכה ומחיקה לסל. הפתקים ורשימת הקניות נשארים בנפרד.",
     apptour_m_notes_link: "גוררים פתק ל'היום', 'מחר' או תאריך אחר והוא הופך למשימה; פתקים שנמחקו מחכים בארכיון 🗑️.",
     apptour_m_notes_text: "פתקים ורעיונות ברשימה אחת.",
     apptour_m_tables_link: "עוזר ה-AI יכול לתכנן טבלה אוטומטית.",
@@ -4305,4 +4306,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '626';

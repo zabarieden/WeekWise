@@ -3624,6 +3624,7 @@ translations.tr = {
     apptour_m_goal_text: "Ay için tek bir hedef – ilerleme çubuğu ve ona ulaştığında bir ödülle.",
     apptour_m_shopping_link: "Hızlı Not'tan bir saniyede ürün ekle.",
     apptour_m_shopping_text: "Alışveriş listen – ürünleri mağazada işaretle.",
+    work_title: "İş görevleri", apptour_m_work_text: "İş için ayrı bir liste – yapılanları ✓ ile işaretle.", faq_q_work_tasks: "İş görevlerini nereye yazarım?", faq_a_work_tasks: "Menüde → “İş görevleri”: eklemek için ➕, yapılanlar için ✓, düzenleme ve çöpe silme olan ayrı bir liste. Notlar ve alışveriş listesi ayrı kalır.",
     apptour_m_notes_link: "Bir notu göreve dönüştürmek için bugüne, yarına ya da başka bir tarihe sürükle; silinen notlar 🗑️ arşivde bekler.",
     apptour_m_notes_text: "Notlar ve fikirler tek bir listede.",
     apptour_m_tables_link: "AI Asistan otomatik olarak bir tablo tasarlayabilir.",
@@ -4312,4 +4313,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaşın butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '626';

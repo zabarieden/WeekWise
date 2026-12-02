@@ -3625,6 +3625,7 @@ translations.en = {
     apptour_m_goal_text: "One goal for the month, with a progress bar and a reward when you reach it.",
     apptour_m_shopping_link: "Add items from Quick Note in a second.",
     apptour_m_shopping_text: "Your shopping list – check items off at the store.",
+    work_title: "Work tasks", apptour_m_work_text: "A separate list for work things – tick ✓ what's done.", faq_q_work_tasks: "Where do I write work tasks?", faq_a_work_tasks: "In the menu → “Work tasks”: a separate list with ➕ to add, ✓ for what's done, edit, and delete to the bin. Notes and the shopping list stay separate.",
     apptour_m_notes_link: "Drag a note to Today, Tomorrow or another date to turn it into a task; deleted notes wait in the 🗑️ archive.",
     apptour_m_notes_text: "Notes and ideas in one list.",
     apptour_m_tables_link: "The AI assistant can design a table automatically.",
@@ -4305,4 +4306,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '626';

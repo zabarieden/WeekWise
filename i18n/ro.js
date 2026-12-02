@@ -3627,6 +3627,7 @@ translations.ro = {
     apptour_m_goal_text: "Un obiectiv pentru lună, cu bară de progres și o recompensă când îl atingi.",
     apptour_m_shopping_link: "Adaugă produse din Notițe Rapide într-o secundă.",
     apptour_m_shopping_text: "Lista ta de cumpărături – bifează produsele în magazin.",
+    work_title: "Sarcini de serviciu", apptour_m_work_text: "O listă separată pentru serviciu – bifează ✓ ce e gata.", faq_q_work_tasks: "Unde notez sarcinile de serviciu?", faq_a_work_tasks: "În meniu → „Sarcini de serviciu”: o listă separată cu ➕ pentru adăugare, ✓ pentru ce e gata, editare și ștergere în coș. Notițele și lista de cumpărături rămân separate.",
     apptour_m_notes_link: "Trage o notiță pe „Azi”, „Mâine” sau „Altă Dată” ca s-o transformi în sarcină; notițele șterse așteaptă în arhiva 🗑️.",
     apptour_m_notes_text: "Notițe și idei într-o singură listă.",
     apptour_m_tables_link: "Asistentul AI poate proiecta automat un tabel.",
@@ -4317,4 +4318,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '626';

@@ -3624,6 +3624,7 @@ translations.sv = {
     apptour_m_goal_text: "Ett mål för månaden, med förloppsindikator och en belöning när du når det.",
     apptour_m_shopping_link: "Lägg till varor från Snabbanteckning på en sekund.",
     apptour_m_shopping_text: "Din inköpslista – bocka av varor i butiken.",
+    work_title: "Arbetsuppgifter", apptour_m_work_text: "En egen lista för jobbet – bocka ✓ för det som är klart.", faq_q_work_tasks: "Var skriver jag arbetsuppgifter?", faq_a_work_tasks: "I menyn → ”Arbetsuppgifter”: en egen lista med ➕ för att lägga till, ✓ för det som är klart, redigera och radera till papperskorgen. Anteckningar och inköpslistan är separata.",
     apptour_m_notes_link: "Dra en anteckning till Idag, Imorgon eller Annat Datum för att göra den till en uppgift; raderade anteckningar väntar i arkivet 🗑️.",
     apptour_m_notes_text: "Anteckningar och idéer i en lista.",
     apptour_m_tables_link: "AI-assistenten kan utforma en tabell automatiskt.",
@@ -4314,4 +4315,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '626';

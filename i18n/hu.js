@@ -3624,6 +3624,7 @@ translations.hu = {
     apptour_m_goal_text: "Egy cél a hónapra, haladásjelző sávval és jutalommal, amikor eléred.",
     apptour_m_shopping_link: "Adj hozzá tételeket a Gyors Jegyzetből egy pillanat alatt.",
     apptour_m_shopping_text: "A bevásárlólistád – pipáld ki a tételeket a boltban.",
+    work_title: "Munkahelyi teendők", apptour_m_work_text: "Külön lista a munkához – pipáld ki ✓, ami kész.", faq_q_work_tasks: "Hová írjam a munkahelyi teendőket?", faq_a_work_tasks: "A menüben → „Munkahelyi teendők”: külön lista ➕ hozzáadással, ✓ a kész dolgokhoz, szerkesztéssel és törléssel a kukába. A jegyzetek és a bevásárlólista külön maradnak.",
     apptour_m_notes_link: "Húzz egy jegyzetet a mára, a holnapra vagy más dátumra, és feladat lesz belőle; a törölt jegyzetek a 🗑️ archívumban várnak.",
     apptour_m_notes_text: "Jegyzetek és ötletek egy listában.",
     apptour_m_tables_link: "Az AI Asszisztens automatikusan megtervezhet egy táblázatot.",
@@ -4314,4 +4315,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '626';

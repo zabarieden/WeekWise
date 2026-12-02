@@ -957,6 +957,19 @@
                     </div>
                     </div>
 
+                    <!-- 💼 משימות לעבודה (2026-12-02): רשימה עם ✓, עריכה ומחיקה לסל - task_type 'work' ב-my_center_tasks -->
+                    <div class="subview-panel" data-subview="work">
+                    <div class="card expanded">
+                        <div class="card-title-row collapsible-header" onclick="toggleCardSection(this)"><h2 data-i18n="work_title">Work tasks</h2><div class="card-header-actions"><button class="btn-floating-add" onclick="event.stopPropagation(); openCenterAdder('work')">➕</button><span class="card-toggle-icon">▼</span></div></div>
+                        <div class="card-body">
+                            <ul id="work-list" class="center-list"></ul>
+                            <button type="button" class="notes-archive-icon-btn hidden" id="archive-toggle-work" onclick="openNotesArchiveModal('work')" data-i18n-title="notes_archive_toggle_label" title="Archive">
+                                <span aria-hidden="true" class="bin-slot"></span><span id="archive-count-work" class="notes-archive-count-badge"></span>
+                            </button>
+                        </div>
+                    </div>
+                    </div>
+
                     <div class="subview-panel" data-subview="progress">
                     <button class="btn-subview-back" onclick="closeSubView('my-center-section')"><span aria-hidden="true">←</span> <span data-i18n="recipe_back_btn">Back</span></button>
                     <div class="card expanded">
@@ -1632,6 +1645,11 @@
                     <button type="button" data-tour="m-shopping" class="hamburger-drawer-item" onclick="navigateFromMenu('my-center-section', 'shopping')">
                         <span class="hamburger-drawer-item-icon">🛒</span>
                         <span class="hamburger-drawer-item-title" data-i18n="general_title">Shopping List</span>
+                    </button>
+                    <!-- 💼 משימות לעבודה (לפי בקשה מפורשת, 2026-12-02: "להוסיף מקום של משימות לעבודה") - רשימה עם ✓, כמו רשימה בפתקים -->
+                    <button type="button" data-tour="m-work" class="hamburger-drawer-item" onclick="navigateFromMenu('my-center-section', 'work')">
+                        <span class="hamburger-drawer-item-icon">💼</span>
+                        <span class="hamburger-drawer-item-title" data-i18n="work_title">Work tasks</span>
                     </button>
                     <!-- 🪶 היומן מ-New Me - רק למי שבחר/ה להוסיף אותו לתפריט (אפשר רק אחרי שהיומן נפתח בחדר), ר' updateDiaryMenuItem -->
                     <button type="button" class="hamburger-drawer-item hidden" id="hamburger-diary-item" onclick="closeHamburgerMenu(); openDiaryFromMenu();">
@@ -4914,10 +4932,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=625"></script>
+    <script src="i18n/core.js?v=626"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=18"></script>
-    <script src="app.js?v=720"></script>
+    <script src="app.js?v=721"></script>
     <script src="calendar-views.js?v=6"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>

@@ -3624,6 +3624,7 @@ translations.de = {
     apptour_m_goal_text: "Ein Ziel für den Monat, mit Fortschrittsbalken und einer Belohnung, wenn du es erreichst.",
     apptour_m_shopping_link: "Füge Artikel in Sekundenschnelle über Schnelle Notiz hinzu.",
     apptour_m_shopping_text: "Deine Einkaufsliste – hake Artikel im Laden ab.",
+    work_title: "Arbeitsaufgaben", apptour_m_work_text: "Eine eigene Liste für die Arbeit – hake ✓ ab, was erledigt ist.", faq_q_work_tasks: "Wo notiere ich Aufgaben für die Arbeit?", faq_a_work_tasks: "Im Menü → „Arbeitsaufgaben“: eine eigene Liste mit ➕ zum Hinzufügen, ✓ für Erledigtes, Bearbeiten und Löschen in den Papierkorb. Notizen und Einkaufsliste bleiben getrennt.",
     apptour_m_notes_link: "Zieh eine Notiz auf Heute, Morgen oder Anderes Datum, um sie zur Aufgabe zu machen; gelöschte Notizen warten im Archiv 🗑️.",
     apptour_m_notes_text: "Notizen und Ideen in einer Liste.",
     apptour_m_tables_link: "Der KI-Assistent kann automatisch eine Tabelle entwerfen.",
@@ -4312,4 +4313,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '626';

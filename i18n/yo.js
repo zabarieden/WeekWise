@@ -3624,6 +3624,7 @@ translations.yo = {
     apptour_m_goal_text: "Góńgó kan fún oṣù, pẹ̀lú ọ̀pá ìtẹ̀síwájú àti ẹ̀bùn nígbà tí o bá dé ibẹ̀.",
     apptour_m_shopping_link: "Fi àwọn nǹkan kún un láti Àkọsílẹ̀ Kíákíá ní ìṣẹ́jú-àáyá kan.",
     apptour_m_shopping_text: "Àtòjọ ọjà rẹ – sàmì sí àwọn nǹkan nígbà tí o bá wà ní ṣọ́ọ̀bù.",
+    work_title: "Iṣẹ́ ibi-iṣẹ́", apptour_m_work_text: "Àkójọ ọ̀tọ̀ fún nǹkan iṣẹ́ – fi ✓ sí ohun tí a ti ṣe.", faq_q_work_tasks: "Níbo ni mo ti lè kọ iṣẹ́ ibi-iṣẹ́?", faq_a_work_tasks: "Nínú àkójọ ìyànsílẹ̀ → “Iṣẹ́ ibi-iṣẹ́”: àkójọ ọ̀tọ̀ pẹ̀lú ➕ láti fi kún un, ✓ fún ohun tí a ti ṣe, àtúnṣe àti pípa sí àpótí ìdọ̀tí. Àwọn àkọsílẹ̀ àti àkójọ ohun-ìrajà wà lọ́tọ̀.",
     apptour_m_notes_link: "Fa àkọsílẹ̀ kan sí Lónìí, Ọ̀la tàbí ọjọ́ mìíràn láti sọ ọ́ di iṣẹ́; àwọn àkọsílẹ̀ tí a pa rẹ́ ń dúró nínú 🗑️ àkójọ.",
     apptour_m_notes_text: "Àwọn àkọsílẹ̀ àti èrò nínú àtòjọ kan.",
     apptour_m_tables_link: "Olùrànlọ́wọ́ AI lè ṣe tábìlì kan láìfọwọ́kàn.",
@@ -4314,4 +4315,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '626';

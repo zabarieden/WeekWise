@@ -3624,6 +3624,7 @@ translations.nb = {
     apptour_m_goal_text: "Ett mål for måneden, med fremdriftslinje og en belønning når du når det.",
     apptour_m_shopping_link: "Legg til varer fra Hurtignotat på et øyeblikk.",
     apptour_m_shopping_text: "Handlelisten din – kryss av varer i butikken.",
+    work_title: "Arbeidsoppgaver", apptour_m_work_text: "En egen liste for jobben – huk av ✓ det som er gjort.", faq_q_work_tasks: "Hvor skriver jeg arbeidsoppgaver?", faq_a_work_tasks: "I menyen → «Arbeidsoppgaver»: en egen liste med ➕ for å legge til, ✓ for det som er gjort, redigering og sletting til papirkurven. Notater og handlelisten holdes atskilt.",
     apptour_m_notes_link: "Dra et notat til I Dag, I Morgen eller Annen Dato for å gjøre det til en oppgave; slettede notater venter i arkivet 🗑️.",
     apptour_m_notes_text: "Notater og ideer i én liste.",
     apptour_m_tables_link: "AI-assistenten kan utforme en tabell automatisk.",
@@ -4314,4 +4315,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '626';

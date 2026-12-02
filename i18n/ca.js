@@ -3624,6 +3624,7 @@ translations.ca = {
     apptour_m_goal_text: "Un objectiu per al mes, amb barra de progrés i una recompensa quan l'aconsegueixis.",
     apptour_m_shopping_link: "Afegeix productes des de Notes Ràpides en un segon.",
     apptour_m_shopping_text: "La teva llista de compres – marca els productes a la botiga.",
+    work_title: "Tasques de feina", apptour_m_work_text: "Una llista a part per a la feina: marca ✓ el que està fet.", faq_q_work_tasks: "On anoto les tasques de la feina?", faq_a_work_tasks: "Al menú → «Tasques de feina»: una llista a part amb ➕ per afegir, ✓ per al que està fet, editar i esborrar a la paperera. Les notes i la llista de la compra queden a part.",
     apptour_m_notes_link: "Arrossega una nota a «Avui», «Demà» o «Una Altra Data» per convertir-la en tasca; les notes esborrades esperen a l'arxiu 🗑️.",
     apptour_m_notes_text: "Notes i idees en una sola llista.",
     apptour_m_tables_link: "L'Assistent d'IA pot dissenyar una taula automàticament.",
@@ -4314,4 +4315,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '626';

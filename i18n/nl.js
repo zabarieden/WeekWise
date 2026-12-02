@@ -3624,6 +3624,7 @@ translations.nl = {
     apptour_m_goal_text: "Eén doel voor de maand, met een voortgangsbalk en een beloning als je het haalt.",
     apptour_m_shopping_link: "Voeg in een handomdraai artikelen toe via Snelle Notities.",
     apptour_m_shopping_text: "Je boodschappenlijst – vink artikelen af in de winkel.",
+    work_title: "Werktaken", apptour_m_work_text: "Een aparte lijst voor werk – vink ✓ af wat klaar is.", faq_q_work_tasks: "Waar schrijf ik werktaken op?", faq_a_work_tasks: "In het menu → ‘Werktaken’: een aparte lijst met ➕ om toe te voegen, ✓ voor wat klaar is, bewerken en verwijderen naar de prullenbak. Notities en de boodschappenlijst blijven apart.",
     apptour_m_notes_link: "Sleep een notitie naar ‘Vandaag’, ‘Morgen’ of ‘Andere Datum’ om er een taak van te maken; verwijderde notities wachten in het archief 🗑️.",
     apptour_m_notes_text: "Notities en ideeën in één lijst.",
     apptour_m_tables_link: "De AI-Assistent kan automatisch een tabel ontwerpen.",
@@ -4314,4 +4315,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '626';

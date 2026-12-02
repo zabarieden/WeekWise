@@ -3624,6 +3624,7 @@ translations.id = {
     apptour_m_goal_text: "Satu target untuk sebulan, dengan bilah progres dan hadiah saat tercapai.",
     apptour_m_shopping_link: "Tambahkan barang dari Catatan Cepat dalam sekejap.",
     apptour_m_shopping_text: "Daftar belanja Anda – centang barang saat di toko.",
+    work_title: "Tugas kerja", apptour_m_work_text: "Daftar terpisah untuk urusan kerja – centang ✓ yang sudah selesai.", faq_q_work_tasks: "Di mana menulis tugas kerja?", faq_a_work_tasks: "Di menu → “Tugas kerja”: daftar terpisah dengan ➕ untuk menambah, ✓ untuk yang selesai, edit, dan hapus ke tempat sampah. Catatan dan daftar belanja tetap terpisah.",
     apptour_m_notes_link: "Seret catatan ke Hari Ini, Besok, atau tanggal lain untuk menjadikannya tugas; catatan yang dihapus menunggu di 🗑️ arsip.",
     apptour_m_notes_text: "Catatan dan ide dalam satu daftar.",
     apptour_m_tables_link: "Asisten AI bisa merancang tabel secara otomatis.",
@@ -4312,4 +4313,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '626';

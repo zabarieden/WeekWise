@@ -3630,6 +3630,7 @@ translations.pl = {
     apptour_m_goal_text: "Jeden cel na miesiąc – z paskiem postępu i nagrodą, gdy go osiągniesz.",
     apptour_m_shopping_link: "Dodawaj produkty z okna Szybka Notatka w sekundę.",
     apptour_m_shopping_text: "Twoja lista zakupów – odhaczaj produkty w sklepie.",
+    work_title: "Zadania do pracy", apptour_m_work_text: "Osobna lista na sprawy zawodowe – zaznacz ✓ to, co zrobione.", faq_q_work_tasks: "Gdzie zapisywać zadania do pracy?", faq_a_work_tasks: "W menu → „Zadania do pracy”: osobna lista z ➕ do dodawania, ✓ dla zrobionych, edycją i usuwaniem do kosza. Notatki i lista zakupów pozostają osobno.",
     apptour_m_notes_link: "Przeciągnij notatkę na dziś, jutro lub inną datę, by zamienić ją w zadanie; usunięte notatki czekają w archiwum 🗑️.",
     apptour_m_notes_text: "Notatki i pomysły na jednej liście.",
     apptour_m_tables_link: "Asystent AI może automatycznie zaprojektować tabelę.",
@@ -4319,4 +4320,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '625';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '626';
