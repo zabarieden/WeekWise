@@ -1542,6 +1542,21 @@ function homeWeatherParts(sky, night) {
     if (sky === 'fog') return '<i class="wx-mist"></i><i class="wx-mist wx-mist2"></i>';
     return '';
 }
+function homeWeatherGlass(on) {
+    const box = document.querySelector('.home-greeting-row.home-greeting-center');
+    if (!box) return;
+    box.classList.toggle('wx-glass', !!on);
+    box.querySelectorAll(':scope > .wx-glass-drip').forEach(d => { if (!on) d.remove(); });
+    if (on && !box.querySelector(':scope > .wx-glass-drip')) {
+        [16, 41, 67, 88].forEach((x, i) => {
+            const d = document.createElement('i');
+            d.className = 'wx-glass-drip';
+            d.setAttribute('aria-hidden', 'true');
+            d.style.cssText = `left:${x}%;animation-delay:${(i * 0.8).toFixed(1)}s`;
+            box.appendChild(d);
+        });
+    }
+}
 function applyHomeWeather(state) {
     const sky = state && (state.preview || isHomeWeatherOn()) ? state.sky : null;
     const night = !!(sky && state.day === false);
@@ -1555,6 +1570,10 @@ function applyHomeWeather(state) {
             layer.innerHTML = sky ? homeWeatherParts(sky, night) : '';
         }
     }
+    // ☔ כיפת זכוכית בגשם ובסערה (הבחירה שלה, 2026-12-02: 1 "כיפת זכוכית" + "ששום דבר לא יצא מהצדדים... שיהיה הכל תמיד בתוך
+    // הזכוכית" + "ואם אין גשם או ברקים אז בלי כיפת זכוכית שיהיה רגיל"): התאריך, הצ'יפים ושורת הפתק בתוך זכוכית אחת - הגשם
+    // עובר מאחוריה מטושטש וטיפות קטנות מחליקות על הקצה התחתון. בכל מזג אוויר אחר - בלי זכוכית
+    homeWeatherGlass(sky === 'rain' || sky === 'storm');
     // בהגדרות, מתחת למתג: מה יש עכשיו בחוץ - כדי שיהיה ברור למה בשמיים יש, למשל, גם שמש וגם עננים (מעונן חלקית)
     const nowEl = document.getElementById('home-weather-now');
     if (nowEl) {
