@@ -13220,6 +13220,12 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .disc-switch-row .switch { flex: none; }
 .disc-board-close { align-self: center; }
 .disc-settings-btn { display: flex; align-items: center; gap: 8px; width: 100%; margin: 2px 0 10px; padding: 10px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent); background: color-mix(in srgb, var(--text-primary) 5%, transparent); color: var(--text-primary); font: inherit; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+/* 🍶 כמה בקבוקים ביום - בועה מהספירה ב"היום שלי" (water.js waterBottlePickOpen) */
+.water-bp-open { cursor: pointer; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.water-bp-open:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; border-radius: 6px; }
+.water-bp .water-inv-goals button { flex: 1 1 34px; }
+.water-bp .water-inv-goals button.on { border-color: transparent; background: #38bdf8; color: #06223a; }
+.water-bp .water-inv-goals [data-bp-other] { flex: 1 1 100%; }
 /* 🎁 המתנה הסגולה של מסע הגילויים (discover.js GIFT_SVG) - זכוכית כמו הפח, והמכסה עם הפפיון קופץ בנגיעה ובמעבר עכבר */
 .ic-gift { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.22em; overflow: visible; flex: none; }
 .ic-gift .gift-body { fill: url(#bin-glass); stroke: var(--bin-stroke); stroke-width: 1.2; stroke-linejoin: round; }
@@ -13235,6 +13241,18 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 @media (hover: hover) { :is(button, a, [role="button"]):hover .ic-gift .gift-lid { transform: translateY(-2.5px) rotate(-9deg); } }
 @media (prefers-reduced-motion: reduce) { .ic-gift.is-pop, .ic-gift.is-pop .gift-lid { animation: none; } .ic-gift .gift-lid { transition: none; } }
 .gift-slot { display: inline-flex; }
+/* רגע הפתיחה של גילוי (הבחירה שלה: 1 - מתנה שנפתחת): המתנה במקום, המכסה עף, נצנצים זהב, והבועה עולה */
+.disc-open-fx { position: fixed; z-index: 4250; width: 0; height: 0; pointer-events: none; }
+.disc-fx-gift { position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; display: grid; place-items: center; animation: discFxIn .35s cubic-bezier(.2, .8, .2, 1), discFxOut .3s ease .62s forwards; }
+.disc-fx-gift .ic-gift { width: 76px; height: 76px; filter: drop-shadow(0 8px 18px rgba(139, 92, 246, .45)); }
+.disc-fx-gift .gift-lid { animation: discFxLid .5s ease-in .26s forwards; }
+.disc-fx-sp { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; background: #f5c35b; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: discFxSp .7s ease-out forwards; }
+@keyframes discFxIn { from { transform: scale(.3) translateY(10px); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes discFxOut { to { transform: scale(.8); opacity: 0; } }
+@keyframes discFxLid { to { transform: translate(10px, -24px) rotate(-38deg); opacity: 0; } }
+@keyframes discFxSp { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1); } }
+.disc-pop.is-from-gift { animation: discPopRise .42s cubic-bezier(.2, .8, .2, 1); }
+@keyframes discPopRise { from { opacity: 0; transform: translateY(16px) scale(.9); } to { opacity: 1; transform: none; } }
 .disc-board h3 .ic-gift, .disc-settings-btn .ic-gift { width: 1.35em; height: 1.35em; }
 .disc-win-ic .ic-gift { width: 1.5em; height: 1.5em; }
 /* ☔ כיפת זכוכית במסך הבית - רק בגשם ובסערה (home.js homeWeatherGlass, הבחירה שלה 2026-12-02): הכל תמיד בתוך הזכוכית */

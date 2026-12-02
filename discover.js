@@ -141,7 +141,25 @@ let discPopCleanup = null;
 function discClosePop() { if (discPopCleanup) { const f = discPopCleanup; discPopCleanup = null; f(); } }
 // opts.replay - חזרה לגילוי מהאלבום (לפי בקשה מפורשת, 2026-12-02: "כל פעם שלוחצים על משהו שכבר נפתח זה יכול להראות שוב את
 // הסיור שלו"): אותה בועה בלי לשנות את מצב המסע, ומה שיש לו שלבים בסיור - "לסיור קצר" מריץ אותם
-function discShow(step, opts = {}) {
+// 🎁 רגע הפתיחה (הבחירה שלה, 2026-12-02: "פתיחת גילוי: 1" מתוך 10): המתנה הסגולה מופיעה במקום, המכסה עף, נצנצים זהב
+// מתפזרים - ואז הבועה עולה מתוך הקופסה. בלי תנועה (prefers-reduced-motion) - ישר לבועה
+function discOpenFx(target) {
+    return new Promise(res => {
+        try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { res(); return; } } catch {}
+        const r = target.getBoundingClientRect();
+        const fx = document.createElement('div');
+        fx.className = 'disc-open-fx';
+        fx.setAttribute('aria-hidden', 'true');
+        fx.style.left = `${Math.min(Math.max(48, r.left + r.width / 2), innerWidth - 48)}px`;
+        fx.style.top = `${Math.min(Math.max(70, r.top + r.height / 2), innerHeight - 90)}px`;
+        const sparks = [[-52, -46], [54, -50], [-64, 10], [62, 16], [0, -72], [-28, 56], [32, 58], [-10, -40]]
+            .map(([x, y], i) => `<i class="disc-fx-sp" style="--dx:${x}px;--dy:${y}px;animation-delay:${(0.36 + i * 0.03).toFixed(2)}s"></i>`).join('');
+        fx.innerHTML = `<span class="disc-fx-gift">${GIFT_SVG}</span>${sparks}`;
+        document.body.appendChild(fx);
+        setTimeout(() => { fx.remove(); res(); }, 950);
+    });
+}
+async function discShow(step, opts = {}) {
     discClosePop();
     const today = getLocalDateString();
     const replay = !!opts.replay;
@@ -152,12 +170,13 @@ function discShow(step, opts = {}) {
     // 💧 המים - ההזמנה הקיימת של היום השלישי (כמה לשתות ואיפה מוסיפים)
     if (step.kind === 'water' && !replay) {
         const tile = step.at();
-        if (tile && typeof waterInviteOpen === 'function') { mark(step.id, 'seen'); waterInviteOpen(tile); return; }
+        if (tile && typeof waterInviteOpen === 'function') { mark(step.id, 'seen'); await discOpenFx(tile); waterInviteOpen(tile); return; }
     }
     const target = (step.at && step.at()) || discMenuBtn();
     if (!target) { if (!replay) discSave({ last: '' }); return; }
+    if (!replay) await discOpenFx(target);
     const pop = document.createElement('div');
-    pop.className = 'disc-pop';
+    pop.className = 'disc-pop' + (replay ? '' : ' is-from-gift');
     pop.setAttribute('role', 'dialog');
     const title = t(step.title);
     pop.setAttribute('aria-label', title);
