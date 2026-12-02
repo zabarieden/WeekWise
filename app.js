@@ -19377,11 +19377,9 @@ function routineNoTimeLast() { return typeof calPrefs !== 'undefined' && !!calPr
 function renderRoutineNoTimeChips() {
     const wrap = document.getElementById('board-notime-pos');
     if (!wrap) return;
-    const last = routineNoTimeLast();
-    wrap.innerHTML = [['start', 'routine_notime_start'], ['end', 'routine_notime_end']].map(([v, key]) => {
-        const on = (v === 'end') === last;
-        return `<button type="button" class="board-hour-chip${on ? ' active' : ''}" aria-pressed="${on}" data-notime="${v}">${escapeHtmlForReport(t(key))}</button>`;
-    }).join('') + `<button type="button" class="board-hour-chip board-notime-add" data-notime-add>${escapeHtmlForReport(t('routine_notime_add'))}</button>`;
+    // "בהתחלה" / "בסוף" רק בתוך "+ להוסיף בלי שעה" (בקשתה 2026-12-02: "בהתחלה ובסוף יהיה רק בתוך להוסיף בלי שעה") -
+    // בחלון הפריט, מתחת ל"בלי שעה" (routineItemSyncNoTimeChip)
+    wrap.innerHTML = `<button type="button" class="board-hour-chip board-notime-add" data-notime-add>${escapeHtmlForReport(t('routine_notime_add'))}</button>`;
     // ➕ להוסיף פריט בלי שעה ישר מכאן (בקשה מפורשת 2026-12-01: "בהגדרות כתוב בלי שעה אבל אין איך להוסיף")
     const add = wrap.querySelector('[data-notime-add]');
     if (add) add.onclick = () => openAddRoutineItemModal('');
