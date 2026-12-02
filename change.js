@@ -1,29 +1,31 @@
 // --- 🔄 "מה מפריע לי" (לפי בקשה מפורשת, 2026-11-18: "לעשות קטגוריה ביעדים של מה מפריע לך ומה תרצה לשנות? בוא נעשה
 // צעדים ושיהיה באמת ממש חכם ועוזר"; ההחלטות שלה: AI - שניהם, כפתור משלו ב"היעדים שלי", השם "מה מפריע לי"; נוספו
-// נראות, בדידות וחברים ועוד נושאים מוכרים מאפליקציות אחרות).
+// נראות, בדידות וחברים ועוד נושאים).
 // הזרימה: מה מפריע → מתי זה קורה (והשעה) → מה במקום ולמה זה חשוב → התוכנית: "כש… אז…", "ואם בכל זאת…", סולם של 3
 // שלבים. נוצר יעד רגיל (vision_goals, track 'steps') עם הצעד הקטן היומי, ✓ ב"השגרה שלי" בשעה של הרגע, ו-change_plan
 // (הרגע, השעה, ה"במקום", תוכנית ב׳, השלב בסולם, הבדיקות השבועיות). כל שבוע: "איך הלך השבוע?" - בדיוק → שלב הבא,
-// קל מדי → מדלגים שלב, קשה → נשארים. שיטות ידועות: כוונות יישום "אם–אז" (Gollwitzer) ו-WOOP (Oettingen) - קרדיט בדף הפרטיות ---
+// קל מדי → מדלגים שלב, קשה → נשארים. ---
+// time: null - נושא שאין לו שעה (בקשתה 2026-12-02: "נגיד שאין חברים זה שואל באיזה שעה - ואין קשר לשעה - תעבור אחד אחד"):
+// בלי שורת השעה, ה-✓ בשגרה נכנס ל"בלי שעה"
 const CHG_TOPICS = [
     { id: 'phone_bed', icon: '📱', category: 'personal', time: '22:30', moments: ['bedtime', 'evening', 'bored'], insteads: ['phone_out', 'read10', 'calm_music', 'journal'] },
     { id: 'procrastination', icon: '⏳', category: 'career', time: '09:00', moments: ['morning', 'work', 'bored', 'tired'], insteads: ['two_min', 'one_task', 'pomodoro', 'list_evening'] },
     { id: 'snacking', icon: '🍪', category: 'health', time: '21:00', moments: ['evening', 'bored', 'tired', 'stressed'], insteads: ['tea', 'fruit', 'kitchen_closed', 'walk5'] },
     { id: 'late_sleep', icon: '🌙', category: 'health', time: '22:30', moments: ['bedtime', 'evening'], insteads: ['screens_off', 'alarm_bed', 'same_time', 'wind_down'] },
-    { id: 'looks', icon: '🪞', category: 'personal', time: '08:00', moments: ['mirror', 'social', 'morning'], insteads: ['kind_line', 'three_good', 'comfy_clothes', 'care10'] },
-    { id: 'lonely', icon: '🤝', category: 'relationships', time: '19:00', moments: ['evening', 'weekend', 'alone'], insteads: ['message_one', 'class_group', 'call', 'say_yes'] },
+    { id: 'looks', icon: '🪞', category: 'personal', time: null, moments: ['mirror', 'social', 'morning'], insteads: ['kind_line', 'three_good', 'comfy_clothes', 'care10'] },
+    { id: 'lonely', icon: '🤝', category: 'relationships', time: null, moments: ['evening', 'weekend', 'alone'], insteads: ['message_one', 'class_group', 'call', 'say_yes'] },
     { id: 'overthinking', icon: '🌀', category: 'personal', time: '21:30', moments: ['bedtime', 'stressed', 'alone'], insteads: ['write_down', 'worry_time', 'breaths', 'walk_out'] },
-    { id: 'comparison', icon: '📲', category: 'personal', time: '08:00', moments: ['social', 'morning', 'bedtime'], insteads: ['app_limit', 'unfollow', 'no_phone_morning', 'gratitude'] },
-    { id: 'self_critic', icon: '🗣️', category: 'personal', time: '21:00', moments: ['work', 'mirror', 'evening'], insteads: ['friend_voice', 'small_win', 'not_ten', 'kind_note'] },
-    { id: 'anger', icon: '😤', category: 'relationships', time: '18:00', moments: ['stressed', 'tired', 'work'], insteads: ['breaths5', 'count10', 'step_out', 'say_feel'] },
-    { id: 'spending', icon: '💸', category: 'finance', time: '20:00', moments: ['shopping', 'social', 'bored', 'stressed'], insteads: ['wait24', 'list_only', 'week_sum', 'unsubscribe'] },
+    { id: 'comparison', icon: '📲', category: 'personal', time: null, moments: ['social', 'morning', 'bedtime'], insteads: ['app_limit', 'unfollow', 'no_phone_morning', 'gratitude'] },
+    { id: 'self_critic', icon: '🗣️', category: 'personal', time: null, moments: ['work', 'mirror', 'evening'], insteads: ['friend_voice', 'small_win', 'not_ten', 'kind_note'] },
+    { id: 'anger', icon: '😤', category: 'relationships', time: null, moments: ['stressed', 'tired', 'work'], insteads: ['breaths5', 'count10', 'step_out', 'say_feel'] },
+    { id: 'spending', icon: '💸', category: 'finance', time: null, moments: ['shopping', 'social', 'bored', 'stressed'], insteads: ['wait24', 'list_only', 'week_sum', 'unsubscribe'] },
     { id: 'not_moving', icon: '🚶', category: 'health', time: '18:00', moments: ['morning', 'after_work', 'work'], insteads: ['walk10', 'stairs', 'stretch5', 'dance'] },
-    { id: 'sweets', icon: '🍫', category: 'health', time: '16:00', moments: ['meals', 'evening', 'stressed', 'tired'], insteads: ['fruit2', 'one_square', 'not_home', 'protein'] },
+    { id: 'sweets', icon: '🍫', category: 'health', time: null, moments: ['meals', 'evening', 'stressed', 'tired'], insteads: ['fruit2', 'one_square', 'not_home', 'protein'] },
     { id: 'low_energy', icon: '🔋', category: 'health', time: '08:00', moments: ['morning', 'after_work', 'tired'], insteads: ['water_morning', 'sun10', 'same_sleep', 'short_walk'] },
     { id: 'messy_home', icon: '🧺', category: 'personal', time: '20:00', moments: ['evening', 'morning', 'weekend'], insteads: ['tidy5', 'dishes', 'one_place', 'one_drawer'] },
     { id: 'no_me_time', icon: '🌿', category: 'personal', time: '21:00', moments: ['evening', 'weekend', 'morning'], insteads: ['me15', 'hobby_week', 'walk_alone', 'say_no'] },
     { id: 'late', icon: '⏰', category: 'career', time: '07:30', moments: ['morning', 'work'], insteads: ['leave10', 'prep_evening', 'alarm_early', 'buffer'] },
-    { id: 'smoking', icon: '🚭', category: 'health', time: '10:00', moments: ['stressed', 'meals', 'morning', 'social'], insteads: ['walk_instead', 'water_gum', 'one_less', 'delay10'] },
+    { id: 'smoking', icon: '🚭', category: 'health', time: null, moments: ['stressed', 'meals', 'morning', 'social'], insteads: ['walk_instead', 'water_gum', 'one_less', 'delay10'] },
 ];
 let chg = null;
 function chgEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
@@ -83,7 +85,7 @@ function chgRender() {
         const other = chg.momentOther || (chg.moment && !opts.includes(chg.moment));
         body = `<h2 class="chg-q">${chgEsc(t('chg_q_moment'))}</h2>${chgChips('moment', opts, chg.moment, other)}
             ${other ? `<textarea class="chg-input chg-grow" id="chg-moment-own" rows="1" maxlength="60" placeholder="${chgEsc(t('chg_moment_ph'))}" aria-label="${chgEsc(t('chg_moment_ph'))}">${chgEsc(opts.includes(chg.moment) ? '' : chg.moment)}</textarea>` : ''}
-            <div class="chg-time-row"><span>${chgEsc(t('chg_time_label'))}</span>${typeof nmTimeBtnHtml === 'function' ? nmTimeBtnHtml('chg-time', chg.time, t('chg_time_label'), v => { chg.time = v; }) : `<input type="time" id="chg-time-native" value="${chgEsc(chg.time)}">`}</div>`;
+            ${chg.time ? `<div class="chg-time-row"><span>${chgEsc(t('chg_time_label'))}</span>${typeof nmTimeBtnHtml === 'function' ? nmTimeBtnHtml('chg-time', chg.time, t('chg_time_label'), v => { chg.time = v; }) : `<input type="time" id="chg-time-native" value="${chgEsc(chg.time)}">`}</div>` : ''}`;
     } else if (chg.step === 'instead') {
         const opts = tp ? tp.insteads.map(k => t('chg_i_' + k)) : [];
         const other = chg.insteadOther || !opts.length || (chg.instead && !opts.includes(chg.instead));
@@ -94,10 +96,10 @@ function chgRender() {
         if (!chg.planB && tp) chg.planB = t('chg_b_' + tp.id);
         const rungs = [t('chg_rung').replace('{week}', 1).replace('{n}', 3), t('chg_rung').replace('{week}', 2).replace('{n}', 5), t('chg_rung_daily').replace('{week}', 3)];
         body = `<h2 class="chg-q">${chgEsc(t('chg_plan_title'))}</h2>
-            <div class="chg-card-in chg-ifthen"><span>${chgEsc(t('chg_if'))}</span><b>${chgEsc(chg.moment)} · <bdi dir="ltr">${chgEsc(chg.time)}</bdi></b><span>${chgEsc(t('chg_then'))}</span><b>${chgEsc(chg.instead)}</b></div>
+            <div class="chg-card-in chg-ifthen"><span>${chgEsc(t('chg_if'))}</span><b>${chgEsc(chg.moment)}${chg.time ? ` · <bdi dir="ltr">${chgEsc(chg.time)}</bdi>` : ''}</b><span>${chgEsc(t('chg_then'))}</span><b>${chgEsc(chg.instead)}</b></div>
             <label class="chg-label">${chgEsc(t('chg_planb_label'))}<textarea class="chg-input chg-grow" id="chg-planb" rows="1" maxlength="120">${chgEsc(chg.planB)}</textarea></label>
             <div class="chg-card-in"><b>${chgEsc(t('chg_ladder_title'))}</b><ol class="chg-ladder">${rungs.map((r, i) => `<li class="${i === 0 ? 'now' : ''}">${chgEsc(r)}</li>`).join('')}</ol></div>
-            <label class="chg-switch"><input type="checkbox" id="chg-routine" ${chg.routine ? 'checked' : ''}><span>${chgEsc(t('chg_routine_label').replace('{time}', chg.time))}</span></label>`;
+            <label class="chg-switch"><input type="checkbox" id="chg-routine" ${chg.routine ? 'checked' : ''}><span>${chgEsc(chg.time ? t('chg_routine_label').replace('{time}', chg.time) : t('chg_routine_label_notime'))}</span></label>`;
     }
     const nextLabel = chg.step === 'plan' ? t('chg_create_btn') : t('chg_next');
     layer.innerHTML = `<div class="chg-sheet">${head}<div class="chg-body">${body}</div><button type="button" class="chg-next" data-act="next">${chgEsc(nextLabel)}</button></div>`;
@@ -160,7 +162,7 @@ async function chgCreate(btn) {
     const tp = chgTopic();
     const today = getLocalDateString();
     const end = new Date(); end.setDate(end.getDate() + 21);
-    const plan = { v: 1, topic: tp ? tp.id : 'own', bother: chg.bother, moment: chg.moment, time: chg.time, instead: chg.instead, plan_b: chg.planB, level: 1, week_start: today, checkins: [] };
+    const plan = { v: 1, topic: tp ? tp.id : 'own', bother: chg.bother, moment: chg.moment, time: chg.time || null, instead: chg.instead, plan_b: chg.planB, level: 1, week_start: today, checkins: [] };
     const payload = {
         user_id: currentUserId, title: chg.instead, icon: tp ? tp.icon : '🔄', category: tp ? tp.category : 'personal', track_type: 'steps',
         reminder_freq: 'daily', reminder_text: chg.instead, template_key: `change:${plan.topic}`, target_date: getLocalDateString(end),
@@ -174,7 +176,7 @@ async function chgCreate(btn) {
     if (chg.routine && typeof glibRoutineTabs === 'function') {
         const tabs = glibTargetTabs(await glibRoutineTabs());
         if (tabs.length) {
-            const { error: rErr } = await supabaseClient.from('routine_items').insert(tabs.map(tb => ({ tab_id: tb.id, user_id: currentUserId, title: `🎯 ${chg.instead}`, time: chg.time, kind: 'scheduled', vision_goal_id: goal.id })));
+            const { error: rErr } = await supabaseClient.from('routine_items').insert(tabs.map(tb => ({ tab_id: tb.id, user_id: currentUserId, title: `🎯 ${chg.instead}`, time: chg.time || null, kind: 'scheduled', vision_goal_id: goal.id })));
             routineAdded = !rErr;
         }
     }
