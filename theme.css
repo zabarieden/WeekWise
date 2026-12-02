@@ -13270,7 +13270,7 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .glib-pick-label { flex: 1 1 100%; font-size: .86rem; font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; }
 .glib-pick-chip { padding: 7px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--text-primary) 22%, transparent); background: none; color: var(--text-primary); font: inherit; font-weight: 800; font-size: .88rem; cursor: pointer; }
 .glib-pick-chip.on { border-color: transparent; background: hsl(var(--h, 270) var(--s, 60%) 55%); color: #fff; }
-/* 🎯 היעדים שלי במבט מהיר (goals-peek.js) - כרטיס קטן מלמעלה, כמו מבט מהיר באפליקציית בנק */
+/* 🎯 היעדים שלי במבט מהיר (goals-peek.js) - כרטיס קטן מלמעלה */
 .gp-ov { position: fixed; inset: 0; z-index: 4300; display: flex; align-items: flex-start; justify-content: center; padding: calc(70px + env(safe-area-inset-top, 0px)) 14px 14px; box-sizing: border-box; background: rgba(0, 0, 0, .45); }
 .gp-sheet { box-sizing: border-box; width: min(100%, 440px); max-height: 80vh; overflow-y: auto; padding: 14px 14px 12px; border-radius: 20px; background: var(--bg-sheet); color: var(--text-primary); box-shadow: 0 16px 40px rgba(0, 0, 0, .4); display: flex; flex-direction: column; gap: 10px; animation: waterInvIn .3s cubic-bezier(.2, .8, .2, 1); }
 .gp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

@@ -41,7 +41,22 @@ function calCleanPrefs(p) {
     out.wx = out.wx !== false;
     return out;
 }
+// 🔒 המטמון במכשיר שייך למשתמש אחד (2026-12-02: "תוודא שכל מסע במשתמש שלו"): אם נכנס משתמש אחר באותו מכשיר -
+// מתחילים מברירות המחדל ומה שבחשבון שלו, בלי שום דבר מהמשתמש הקודם (גם לא נשמר לחשבון שלו)
+const CAL_PREFS_UID_KEY = 'weekwise_cal_prefs_uid';
+function calEnsureOwner() {
+    if (typeof currentUserId === 'undefined' || !currentUserId) return;
+    let uid = null;
+    try { uid = localStorage.getItem(CAL_PREFS_UID_KEY); } catch {}
+    if (uid === currentUserId) return;
+    if (uid) {
+        calPrefs = calCleanPrefs({ ...CAL_DEFAULTS });
+        try { localStorage.removeItem(CAL_PREFS_KEY); } catch {}
+    }
+    try { localStorage.setItem(CAL_PREFS_UID_KEY, currentUserId); } catch {}
+}
 function calSavePrefs(patch) {
+    calEnsureOwner();
     calPrefs = calCleanPrefs({ ...calPrefs, ...patch });
     try { localStorage.setItem(CAL_PREFS_KEY, JSON.stringify(calPrefs)); } catch {}
     if (calServerPrefsOk && supabaseClient && currentUserId) {
@@ -50,6 +65,7 @@ function calSavePrefs(patch) {
 }
 // ההגדרות נשמרות גם בשרת (user_premium.calendar_prefs) כשהעמודה קיימת - כך הן זהות בכל המכשירים
 async function calLoadServerPrefs() {
+    calEnsureOwner();
     if (calServerPrefsOk !== null || !supabaseClient || !currentUserId) return;
     calServerPrefsOk = false;
     try {

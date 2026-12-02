@@ -91,7 +91,7 @@ function discBusy() {
     if (typeof appTourActive !== 'undefined' && appTourActive) return true;
     if (document.querySelector('.app-tour-layer, .water-inv, .glass-ach-overlay, .apple-modal.open, .nm-story-overlay, .hamburger-drawer-overlay.open, .goals-view.open, .disc-pop, .disc-board-ov, .nm1-stage, .tab-content.active-tab')) return true;
     const today = getLocalDateString();
-    try { if (localStorage.getItem('weekwise_tour_day') === today) return true; } catch {}
+    try { if (localStorage.getItem(`weekwise_tour_day_${currentUserId || 'x'}`) === today) return true; } catch {}
     // הזמנת המים של היום השלישי כבר הופיעה היום
     try { if (typeof waterP === 'function' && String(waterP().invite || '').endsWith(today)) return true; } catch {}
     return false;

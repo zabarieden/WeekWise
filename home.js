@@ -1462,6 +1462,12 @@ async function homeWeatherSyncFromAccount() {
     homeWxSynced = true;
     await calLoadServerPrefs();
     const acc = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.homeWx : undefined;
+    // 🔒 ההדלקה במכשיר שייכת למשתמש מסוים - משתמש אחר באותו מכשיר לא יורש אותה (וגם לא מעביר אותה לחשבון שלו)
+    let owner = null;
+    try { owner = localStorage.getItem('weekwise_weather_uid'); localStorage.setItem('weekwise_weather_uid', currentUserId); } catch {}
+    if (owner && owner !== currentUserId) {
+        try { localStorage.setItem(HOME_WEATHER_KEY, 'false'); localStorage.removeItem(HOME_WEATHER_CACHE_KEY); } catch {}
+    }
     const local = isHomeWeatherOn();
     // פעם ראשונה: מה שהיה רק במכשיר עובר לחשבון
     if (acc === undefined || acc === null) { if (local) calSavePrefs({ homeWx: true }); return; }
@@ -1471,9 +1477,9 @@ async function homeWeatherSyncFromAccount() {
         return;
     }
     let asked = false;
-    try { asked = localStorage.getItem('weekwise_weather_asked') === '1'; } catch {}
+    try { asked = localStorage.getItem(`weekwise_weather_asked_${currentUserId}`) === '1'; } catch {}
     if (asked) return;
-    try { localStorage.setItem('weekwise_weather_asked', '1'); } catch {}
+    try { localStorage.setItem(`weekwise_weather_asked_${currentUserId}`, '1'); } catch {}
     const coords = await homeWeatherLocate();
     if (!coords) return;
     try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); } catch {}
@@ -1493,7 +1499,7 @@ async function toggleHomeWeather() {
         showAppToast(t('weather_location_denied'), 'error');
         return;
     }
-    try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); } catch {}
+    try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); localStorage.setItem('weekwise_weather_uid', currentUserId); } catch {}
     homeWeatherSaveAccount(true);
     await refreshHomeWeather(true);
 }

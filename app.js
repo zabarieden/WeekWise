@@ -2433,7 +2433,7 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     appTourStartId = opts.startId || null;
     appTourQuick = !!opts.quick;
     // 🎁 מסע הגילויים (discover.js) לא מופיע ביום שהיה בו סיור
-    try { localStorage.setItem('weekwise_tour_day', getLocalDateString()); } catch {}
+    try { localStorage.setItem(`weekwise_tour_day_${currentUserId || 'x'}`, getLocalDateString()); } catch {}
     if (opts.quick) appTourSteps = appTourQuickSteps();
     if (!opts.steps) markAppTourSeen();
     // מתחילים ממסך בית נקי - סוגרים כל חלון/מגירה שפתוחים (הסיור של "השגרה שלי" נשאר בתוכה)
@@ -3074,6 +3074,9 @@ async function initAppAfterAuth(user) {
     currentUserId = user.id;
     currentUsername = user.email;
     currentUserCreatedAt = user.created_at;
+    // 🔒 כל משתמש עם ההגדרות שלו (לפי בקשה מפורשת, 2026-12-02: "תוודא שכל מסע במשתמש שלו"): מטמון היומן במכשיר
+    // (מסע הגילויים, היעדים במבט מהיר, מזג האוויר...) לא עובר ממשתמש אחד לאחר באותו מכשיר
+    if (typeof calEnsureOwner === 'function') calEnsureOwner();
     requestPersistentStorage();
     setErrorReportingUser(user.id);
     nourishPreloadIfOwner();
@@ -19431,12 +19434,14 @@ async function openDailyBoardModal() {
 // 🧭 הסיור של "השגרה שלי" בכניסה הראשונה אליה (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים
 // והכל"): בסיור של הכניסה לאפליקציה השגרה כבר בפנים; מי שעבר/ה את הסיור לפני כן (או דילג/ה לפני השגרה) מקבל/ת פעם אחת,
 // בכניסה הבאה ל"השגרה שלי", רק את השלבים שלה - ונשאר/ת בה בסוף
-const ROUTINE_TOUR_KEY = 'weekwise_routine_tour_v1';
+// לכל משתמש בנפרד (גם כשכמה משתמשים חולקים מכשיר)
+const ROUTINE_TOUR_KEY_BASE = 'weekwise_routine_tour_v1';
 function routineTourSteps() { return APP_TOUR_STEPS.filter(st => st.ch === 'routine'); }
 function routineTourMaybe() {
     try {
-        if (localStorage.getItem(ROUTINE_TOUR_KEY)) return;
-        localStorage.setItem(ROUTINE_TOUR_KEY, '1');
+        const key = `${ROUTINE_TOUR_KEY_BASE}_${currentUserId || 'x'}`;
+        if (localStorage.getItem(key)) return;
+        localStorage.setItem(key, '1');
     } catch { return; }
     // בתוך סיור (הקצר או המלא) השגרה כבר מוסברת
     if (appTourActive) return;
@@ -23102,7 +23107,7 @@ function visionDoneDays(goal) {
     return dates.sort();
 }
 // רצף: ימים רצופים עד היום (אם היום עוד לא הושלם - עד אתמול)
-// 🧊 יום חופש ששומר על הרצף (כמו Duolingo, הבחירה שלה - רעיון 1): יום אחד בלי צעד בכל 7 ימים לא שובר את הרצף
+// 🧊 יום חופש ששומר על הרצף (הבחירה שלה - רעיון 1): יום אחד בלי צעד בכל 7 ימים לא שובר את הרצף
 // (הוא פשוט לא נספר). שני ימים כאלה בתוך שבוע - הרצף נגמר שם
 function visionStreak(goal) {
     const done = new Set(visionGoalDayDates(goal));
@@ -23351,7 +23356,7 @@ function buildGoalsTodayCard(item) {
     return card;
 }
 
-// 🗓️ טווח של יעד (כמו Things 3, רעיון 17 שבחרה): לפי התאריך שלו - עד סוף החודש = "החודש", עד סוף השנה = "השנה",
+// 🗓️ טווח של יעד (רעיון 17 שבחרה): לפי התאריך שלו - עד סוף החודש = "החודש", עד סוף השנה = "השנה",
 // אחרת (או בלי תאריך) = "לכל החיים". יעד שהתאריך שלו עבר נשאר ב"החודש"
 const VISION_HORIZON_KEY = 'weekwise_goals_horizon';
 function visionHorizon(goal) {
@@ -23628,7 +23633,7 @@ function renderGoalPanel(goal) {
     // 💭 ה"למה" חוזר ברגע הקשה (כמו Way of Life, רעיון 8 שבחרה): אחרי כמה ימים בלי צעד ליעד הוא עולה לראש היעד
     const whyPop = buildGoalWhyPop(goal);
     if (whyPop) panel.appendChild(whyPop);
-    // ✉️ מכתב בתחילת כל שבוע במסע (כמו Fabulous, רעיון 6 שבחרה) - מה שנכתב בסיכום של השבוע שעבר
+    // ✉️ מכתב בתחילת כל שבוע במסע (רעיון 6 שבחרה) - מה שנכתב בסיכום של השבוע שעבר
     const letter = buildGoalWeekLetter(goal);
     if (letter) panel.appendChild(letter);
     // 🔄 "מה מפריע לי" (2026-11-18): התוכנית - כש… אז…, ואם בכל זאת, והבדיקה השבועית (change.js)
@@ -23643,7 +23648,7 @@ function renderGoalPanel(goal) {
     if (eve) panel.appendChild(eve);
     const plan = buildGoalPlan(goal, milestones, prog);
     if (plan) panel.appendChild(plan);
-    // 📝 סיכום שבועי של דקה (כמו סקירה שבועית ב-Notion, רעיון 16 שבחרה) + כל הסיכומים
+    // 📝 סיכום שבועי של דקה (רעיון 16 שבחרה) + כל הסיכומים
     const review = buildGoalReviewCard(goal, milestones);
     if (review) panel.appendChild(review);
     if (goal.why) panel.appendChild(buildGoalNoteRow('gv-why', '💭', t('vision_why_label'), goal.why));
