@@ -1767,11 +1767,11 @@ html.light-mode .premium-benefits-list li {
     box-shadow: 0 0 12px rgba(168, 85, 247, 0.12);
 }
 body {
-    /* var(--user-font) - נקבע ב-JS (applyGlobalFont) כשנבחר פונט פרימיום אחר.
-       ברירת המחדל לכולם היא Playpen Sans Hebrew (נטען ב-<head>) - המראה של
-       האפליקציה כפי שהוגדר, לפי בקשה מפורשת. שפות שהוא לא מכסה (ערבית, CJK,
-       תאית וכו') נופלות אוטומטית לפונט המערכת לכל תו */
-    font-family: var(--user-font, "Playpen Sans Hebrew", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    /* var(--user-font) - נקבע ב-JS (applyGlobalFont) כשנבחר פונט אחר.
+       ברירת המחדל לכולם מ-2026-12-02 היא Rubik (הבחירה שלה: "גופן ברירת מחדל: 2 (Rubik)") - ניטרלי ונעים, ספרות ברורות,
+       עברית + לטינית + קירילית + ערבית (fonts.css). עד אז היה Playpen Sans Hebrew - הוא נשאר במקומות הקסומים (החדר הסודי וכו')
+       ובבוחר הגופנים. שפות שהוא לא מכסה (CJK, תאית, דוואנגרי...) נופלות אוטומטית לפונט המערכת לכל תו */
+    font-family: var(--user-font, "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
     background-color: #07060a;
     color: var(--text-primary);
     margin: 0;
