@@ -13215,9 +13215,6 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .disc-win.is-today { box-shadow: 0 0 0 2px var(--accent-purple, #a78bfa), 0 0 18px -4px var(--accent-purple, #a78bfa); }
 .disc-win-ic { font-size: 1.35rem; line-height: 1; }
 .disc-win-t { max-width: 100%; font-size: .72rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
-.disc-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 6%, transparent); font-weight: 700; font-size: .9rem; }
-.disc-switch-row > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.disc-switch-row .switch { flex: none; }
 .disc-board-close { align-self: center; }
 .disc-settings-btn { display: flex; align-items: center; gap: 8px; width: 100%; margin: 2px 0 10px; padding: 10px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent); background: color-mix(in srgb, var(--text-primary) 5%, transparent); color: var(--text-primary); font: inherit; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
 /* 🍶 כמה בקבוקים ביום - בועה מהספירה ב"היום שלי" (water.js waterBottlePickOpen) */

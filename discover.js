@@ -107,9 +107,9 @@ async function discMaybeShow() {
     discChecking = true;
     try {
         if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
-        syncDiscSettingsToggle();
         const st = discState();
-        if (st.off || st.last === today) { discCheckedDay = today; return; }
+        // בלי מתג (בקשתה 2026-12-02: "שלא תהיה להם בחירה להוריד את המתג הזה") - המסע תמיד פועל, גם למי שכיבה קודם
+        if (st.last === today) { discCheckedDay = today; return; }
         const opens = await discOpenDays();
         if (opens === null) return;
         let start = Number(st.start) || 0;
@@ -268,7 +268,6 @@ function discOpenBoard() {
                     ? `<button type="button" class="disc-win is-open${isToday ? ' is-today' : ''}" data-disc-win="${s.id}"><span class="disc-win-ic" aria-hidden="true">${s.icon}</span><span class="disc-win-t">${discEsc(t(s.title))}</span></button>`
                     : `<span class="disc-win" aria-label="${discEsc(t('disc_soon'))}"><b><bdi>${i + 1}</bdi></b></span>`;
             }).join('')}</div>
-            <label class="disc-switch-row"><span>${discEsc(t('disc_switch'))}</span><span class="switch"><input type="checkbox" data-disc-switch${st.off ? '' : ' checked'}><span class="switch-slider"></span></span></label>
             <button type="button" class="btn-clear-specific disc-board-close" data-disc-close>${discEsc(t('close_btn'))}</button>
         </div>`;
     };
@@ -287,20 +286,7 @@ function discOpenBoard() {
             setTimeout(() => discShow(s, { replay: true }), 380);
         }
     });
-    ov.addEventListener('change', e => {
-        if (e.target.matches('[data-disc-switch]')) { discSave({ off: !e.target.checked }); syncDiscSettingsToggle(); }
-    });
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
-}
-// המתג בהגדרות (18)
-function syncDiscSettingsToggle() { const tg = document.getElementById('disc-toggle'); if (tg) tg.checked = !discState().off; }
-async function toggleDiscSetting() {
-    // קודם קוראים את המתג, ואז טוענים מהחשבון (calSavePrefs שומר בשרת רק אחרי שההגדרות משם נטענו)
-    const tg = document.getElementById('disc-toggle');
-    const off = !(tg && tg.checked);
-    if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
-    discSave({ off });
-    syncDiscSettingsToggle();
 }
 
 // מתחיל כמה שניות אחרי שמסך הבית נטען (אחרי שהסיור / הזמנת המים / החגיגות כבר החליטו אם להופיע)
@@ -312,4 +298,3 @@ if (typeof loadMyDayWater === 'function') {
         return out;
     };
 }
-document.addEventListener('DOMContentLoaded', () => { try { syncDiscSettingsToggle(); } catch {} });
