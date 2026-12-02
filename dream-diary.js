@@ -3,6 +3,9 @@
 // שנפתח). כריכה מנצנצת שנפתחת לדפים עם שורות: שורה לכל חלום, ואם רוצים - "מתי / אחרי מה" קטן מתחתיו. ✓ זהב כשהחלום מתגשם,
 // והוא עובר ל"התגשמו". מתחיל נקי: שתי דוגמאות אפורות עד החלום הראשון. הכפתור - בראש "היעדים שלי". נשמר ב-dream_items
 // (כל משתמש רואה רק את שלו)
+// ✕ מצויר (התו לא יושב באמצע העיגול) ונצנצים חיים במקום האייקון (בקשתה 2026-12-02: "האיקס לא ממורכז - ובמקום האימוגי של הנצנצים תעשה נצנצים אמיתיים שנוצצים שם כל הזמן")
+const DREAM_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const DREAM_SPARKLES = '<span class="dream-sparkles" aria-hidden="true"><i></i><i></i><i></i></span>';
 let dreamItems = [];
 let dreamLoadedFor = null;
 let dreamEditId = null;
@@ -56,7 +59,7 @@ function dreamRowHtml(d) {
                 <input type="text" class="dream-in" maxlength="200" value="${dreamEsc(d.text)}" aria-label="${dreamEsc(t('dream_add_ph'))}">
                 <input type="text" class="dream-in dream-in-note" maxlength="80" value="${dreamEsc(d.note || '')}" placeholder="${dreamEsc(t('dream_note_ph'))}" aria-label="${dreamEsc(t('dream_note_ph'))}">
                 <div class="dream-edit-actions">
-                    <button type="button" class="dream-del" data-del="${d.id}" aria-label="${dreamEsc(t('dream_delete'))}" title="${dreamEsc(t('dream_delete'))}">✕</button>
+                    <button type="button" class="dream-del" data-del="${d.id}" aria-label="${dreamEsc(t('dream_delete'))}" title="${dreamEsc(t('dream_delete'))}">${DREAM_X}</button>
                     <button type="button" class="dream-save" data-save="${d.id}">${dreamEsc(t('save_generic'))}</button>
                 </div>
             </div>
@@ -79,8 +82,8 @@ function dreamRender() {
     const examples = !dreamItems.length ? [['dream_ex1', 'dream_ex1_note', '✈️'], ['dream_ex2', null, '🌸']].map(([k, n, ic]) => `<li class="dream-row is-example"><span class="dream-check" aria-hidden="true"></span><span class="dream-text"><span class="dream-line">${ic} ${dreamEsc(t(k))}</span>${n ? `<span class="dream-note">${dreamEsc(t(n))}</span>` : ''}</span><span class="dream-ex-tag">${dreamEsc(t('dream_example'))}</span></li>`).join('') : '';
     page.innerHTML = `
         <div class="dream-head">
-            <h3 class="dream-h">${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''} ${dreamEsc(t('dream_cover'))}</h3>
-            <button type="button" class="dream-close" aria-label="${dreamEsc(t('close_btn'))}" title="${dreamEsc(t('close_btn'))}">✕</button>
+            <h3 class="dream-h">${DREAM_SPARKLES} ${dreamEsc(t('dream_cover'))}</h3>
+            <button type="button" class="dream-close" aria-label="${dreamEsc(t('close_btn'))}" title="${dreamEsc(t('close_btn'))}">${DREAM_X}</button>
         </div>
         <ul class="dream-list">${examples}${open.map(dreamRowHtml).join('')}</ul>
         <form class="dream-add" autocomplete="off">
@@ -88,7 +91,7 @@ function dreamRender() {
             <input type="text" class="dream-in dream-in-note" id="dream-new-note" maxlength="80" placeholder="${dreamEsc(t('dream_note_ph'))}" aria-label="${dreamEsc(t('dream_note_ph'))}">
             <button type="submit" class="dream-add-btn">＋ ${dreamEsc(t('dream_add'))}</button>
         </form>
-        ${done.length ? `<h4 class="dream-done-h">${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''} ${dreamEsc(t('dream_done_title'))} <bdi dir="ltr">${done.length}</bdi></h4><ul class="dream-list is-done-list">${done.map(dreamRowHtml).join('')}</ul>` : ''}`;
+        ${done.length ? `<h4 class="dream-done-h">${DREAM_SPARKLES} ${dreamEsc(t('dream_done_title'))} <bdi dir="ltr">${done.length}</bdi></h4><ul class="dream-list is-done-list">${done.map(dreamRowHtml).join('')}</ul>` : ''}`;
     page.querySelector('.dream-close').onclick = closeDreamDiary;
     page.querySelector('.dream-add').onsubmit = e => { e.preventDefault(); dreamAdd(); };
     page.onclick = e => {

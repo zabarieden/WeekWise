@@ -106,7 +106,9 @@ async function discMaybeShow() {
     if (discCheckedDay === today) return;
     discChecking = true;
     try {
-        if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
+        // מה שכבר הופיע היום במכשיר אחר (טלפון / מחשב) - מהחשבון, לא מהמטמון של המכשיר
+        if (typeof calRefreshServerPrefs === 'function') await calRefreshServerPrefs(true);
+        else if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
         const st = discState();
         // בלי מתג (בקשתה 2026-12-02: "שלא תהיה להם בחירה להוריד את המתג הזה") - המסע תמיד פועל, גם למי שכיבה קודם
         if (st.last === today) { discCheckedDay = today; return; }

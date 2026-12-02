@@ -72,12 +72,37 @@ async function calLoadServerPrefs() {
         const { data, error } = await supabaseClient.from('user_premium').select('calendar_prefs').eq('user_id', currentUserId).maybeSingle();
         if (error) return;
         calServerPrefsOk = true;
+        calServerPrefsAt = Date.now();
         if (data && data.calendar_prefs && typeof data.calendar_prefs === 'object') {
             calPrefs = calCleanPrefs({ ...calPrefs, ...data.calendar_prefs, view: calPrefs.view });
             try { localStorage.setItem(CAL_PREFS_KEY, JSON.stringify(calPrefs)); } catch {}
         }
     } catch {}
 }
+// 🔄 רענון מהחשבון (בקשתה 2026-12-02: "שיהיה מסונכרן עם המחשב"): האפליקציה בטלפון נשארת פתוחה ימים, אז ההגדרות נטענות
+// רק פעם אחת לא מספיק - מה שקרה במחשב (למשל גילוי של היום במסע הגילויים) לא הגיע, ושמירה מהטלפון דרסה אותו. עכשיו: לפני
+// החלטות שתלויות במכשיר אחר (force) ובכל חזרה לאפליקציה (לכל היותר פעם בדקה) - טוענים מחדש מהחשבון
+let calServerPrefsAt = 0;
+async function calRefreshServerPrefs(force) {
+    if (!supabaseClient || !currentUserId) return;
+    if (calServerPrefsOk === null) { await calLoadServerPrefs(); return; }
+    if (!calServerPrefsOk || (!force && Date.now() - calServerPrefsAt < 60000)) return;
+    calEnsureOwner();
+    calServerPrefsAt = Date.now();
+    try {
+        const { data, error } = await supabaseClient.from('user_premium').select('calendar_prefs').eq('user_id', currentUserId).maybeSingle();
+        if (error || !data || !data.calendar_prefs || typeof data.calendar_prefs !== 'object') return;
+        calPrefs = calCleanPrefs({ ...calPrefs, ...data.calendar_prefs, view: calPrefs.view });
+        try { localStorage.setItem(CAL_PREFS_KEY, JSON.stringify(calPrefs)); } catch {}
+    } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || typeof currentUserId === 'undefined' || !currentUserId) return;
+    calRefreshServerPrefs().then(() => {
+        if (typeof gpRenderBtn === 'function') gpRenderBtn();
+        if (typeof homeWeatherSyncFromAccount === 'function') homeWeatherSyncFromAccount();
+    });
+});
 function calTzValid(tz) {
     if (!tz) return false;
     try { new Intl.DateTimeFormat('en', { timeZone: tz }); return true; } catch { return false; }

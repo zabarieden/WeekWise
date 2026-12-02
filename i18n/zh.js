@@ -515,6 +515,7 @@ translations.zh = {
     nm_ch_g_brave_ask_title: "问一个一直不好意思问的问题",
     nm_ch_g_brave_dream_desc: "查一查、打个电话、写下第一行——小事就好。",
     nm_ch_g_brave_dream_title: "朝着梦想迈出一小步",
+    treat_title: "宠爱自己菜单", treat_small: "小份 · 5 分钟", treat_medium: "中份 · 半小时", treat_big: "大份 · 一整天", treat_week_none: "这周还没宠爱自己 – 点什么？", treat_week_done: "这周已经宠爱过自己了 💛", treat_order: "点单", treat_in_order: "已点", treat_ordered: "本周的点单", treat_done_btn: "完成 ✓", treat_enjoyed: "很享受！", treat_add_ph: "我自己的小宠爱…", treat_add: "添加", treat_remove: "从菜单移除", treat_edit: "编辑菜单", treat_weeks: "有宠爱的周：{n}", treat_song: "大声放最爱的歌", treat_tea: "安静地喝杯茶", treat_sun: "晒 5 分钟太阳", treat_stretch: "舒服地长长伸展", treat_scent: "喜欢的香味 – 乳霜或香水", treat_bath: "泡个热水澡", treat_nature: "在大自然里散步", treat_book: "读一章好书", treat_coffee: "和亲爱的人喝咖啡", treat_nap: "小睡一会儿", treat_sea: "海边的一天", treat_spa: "水疗的一天", treat_trip: "一次小旅行", treat_free_day: "没有计划的一天", treat_movies: "电影和毯子的一天", glib_wkb_treat1: "宠爱的一周", glib_wkb_treat1_d: "有一次菜单里的宠爱的一周", glib_wkb_treat4: "4 周宠爱", glib_wkb_treat4_d: "4 周都有菜单里的宠爱",
     nm_ch_g_brave_hello_desc: "一声问候、一个微笑、一个问题。",
     nm_ch_g_brave_hello_title: "和一个新认识的人聊几句",
     nm_ch_g_brave_mistake_desc: "出错是学习的一部分。",
@@ -2194,6 +2195,7 @@ translations.zh = {
     faq_a_goal_library: "在我的目标里点击 ＋（还没有目标时点一个主题）即可打开目标库：12 个主题——健康、体重、音乐、学习、金钱、家庭等——每个主题再分成几个方向，里面是现成的计划。每个计划按周显示里程碑（或天数挑战、计数、体重目标）以及每日小小一步。“开始这个目标”会立即创建，“先编辑”可以先随意修改，“添加到我的日常”开关会把每日一步放进日常的空闲时段（点一下时间可以换成别的时段）——在一处打 ✓，另一处也会同步打上。也可以搜索（“吉他”“考试”），“✏️ 我自己的目标”随时可选。每个主题有 2 个计划免费，整个目标库随高级版开放 ⭐。 新增:“轻松开始”——先每周散步 3 次(每次 30 或 45 分钟,可选),然后每周一次瑜伽,再加每周一次力量训练。",
     faq_q_weekly_goals: "什么是每周目标？", faq_a_weekly_goals: "在目标库里有“每周目标”分类：50 个只做一周的小目标 – 比如乐观的一周、不抱怨的一周或每天一句赞美的一周。每完成一天目标就打 ✓，小路上会亮起一块石头 – 7 块石头就是整整一周。分类顶部是你的小成就：第一周、3 周、5 种不同目标等。点一下成就就能看到怎么获得。",
     faq_q_dream_diary: "什么是梦想日记？", faq_a_dream_diary: "在我的目标顶部有“梦想日记”：一本闪闪发亮的小日记，打开就是带横线的页面。把梦想写进去——比如“等我有了这笔钱……”——愿意的话也写上什么时候或在什么之后。点一行可以编辑（✕ 删除），金色 ✓ 表示梦想实现了——它会移到“已实现”。日记一开始是空的，每个人只能看到自己的梦想。",
+    faq_q_treat_menu: "什么是宠爱自己菜单？", faq_a_treat_menu: "在我的目标顶部有“宠爱自己菜单”：像咖啡馆一样的菜单，有小份宠爱（5 分钟）、中份（半小时）和大份（一整天）。每周选一个，点“点单”，做完后点“完成 ✓”，就会盖上一个章。目标：每周至少一次。✏️ 可以添加自己的宠爱，移除不合适的。有宠爱的一周会计入每周目标的小成就。",
     faq_q_goal_library: "什么是目标库？如何用现成计划开始一个目标？",
     glib_all: "全部",
     glib_cat_arts: "音乐与创作",
@@ -4323,4 +4325,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '635';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '637';

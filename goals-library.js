@@ -351,8 +351,14 @@ function glibBuildTopicPage(tp) {
     tp.subs.forEach(([sub, icon]) => addChip(sub, `${icon} ${t('glib_sub_' + sub)}`));
     hero.appendChild(subs);
     page.appendChild(hero);
-    // 🏅 ההישגים הקטנים - ממש כאן, בראש היעדים השבועיים
-    if (tp.id === 'weekly') page.insertAdjacentHTML('beforeend', glibWeeklyBadgesHtml());
+    // 🏅 ההישגים הקטנים - ממש כאן, בראש היעדים השבועיים (והפינוקים - אחרי שהשבועות שלהם נטענו)
+    if (tp.id === 'weekly') {
+        page.insertAdjacentHTML('beforeend', glibWeeklyBadgesHtml());
+        if (typeof treatLoadLog === 'function') treatLoadLog().then(changed => {
+            const old = page.querySelector('.glib-wk-badges');
+            if (changed && old && old.isConnected) old.outerHTML = glibWeeklyBadgesHtml();
+        });
+    }
 
     const list = document.createElement('div');
     list.className = 'glib-list';
@@ -377,12 +383,16 @@ const GLIB_WK_BADGES = [
     { id: 'smile', icon: '😊', ok: s => s.keys.has('wk_smile') || s.keys.has('wk_workout_smile') },
     { id: 'yes', icon: '👍', ok: s => s.keys.has('wk_yes') },
     { id: 'season', icon: '🍂', ok: s => s.done >= 13 },
+    // ☕ תפריט הפינוקים (treats.js): שבוע שבו נעשה פינוק מהתפריט
+    { id: 'treat1', icon: '☕', ok: s => s.treats >= 1 },
+    { id: 'treat4', icon: '🧁', ok: s => s.treats >= 4 },
 ];
 function glibWeeklyStats() {
     const goals = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).filter(g => g.is_achieved && /^wk_/.test(g.template_key || ''));
     const keys = new Set(goals.map(g => g.template_key));
     const groups = new Set([...keys].map(k => (GLIB_TEMPLATES.find(x => x.id === k) || {}).sub).filter(Boolean));
-    return { done: goals.length, kinds: keys.size, groups: groups.size, keys };
+    const treats = typeof treatWeeksDone === 'function' ? treatWeeksDone() : 0;
+    return { done: goals.length, kinds: keys.size, groups: groups.size, keys, treats };
 }
 function glibWeeklyUnlocked() { const s = glibWeeklyStats(); return GLIB_WK_BADGES.filter(b => b.ok(s)).map(b => b.id); }
 function glibWeeklyBadgesHtml() {
