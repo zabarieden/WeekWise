@@ -2187,7 +2187,7 @@ translations.fr = {
     faq_q_bag_pockets: "Comment déplacer ou supprimer des choses dans Mon sac ?",
     faq_q_my_bag: "Qu'est-ce que Mon sac ?",
     premium_benefit_bag: "Mon sac – des poches avec vos propres cahiers et tableaux",
-    faq_a_goal_library: "Dans Mes Objectifs, appuyez sur ＋ (ou sur un thème, s'il n'y a pas encore d'objectif) pour ouvrir la bibliothèque d'objectifs : 12 thèmes – santé, poids, musique, études, argent, famille et plus – chacun divisé en domaines avec des plans prêts. Chaque plan montre ses étapes semaine après semaine (ou un défi de jours, un compteur ou un objectif de poids) et son petit pas quotidien. « Commencer cet objectif » le crée tout de suite, « Modifier d'abord » l'ouvre pour tout changer, et l'interrupteur « Ajouter à Ma Routine » place le pas du jour dans votre routine à une heure libre (touchez l'heure pour en choisir une autre) – un ✓ d'un côté coche aussi l'autre. Vous pouvez aussi chercher (« guitare », « examen »), et « ✏️ Mon propre objectif » est toujours là. 2 plans par thème sont gratuits, et toute la bibliothèque est incluse dans Premium ⭐.",
+    faq_a_goal_library: "Dans Mes Objectifs, appuyez sur ＋ (ou sur un thème, s'il n'y a pas encore d'objectif) pour ouvrir la bibliothèque d'objectifs : 12 thèmes – santé, poids, musique, études, argent, famille et plus – chacun divisé en domaines avec des plans prêts. Chaque plan montre ses étapes semaine après semaine (ou un défi de jours, un compteur ou un objectif de poids) et son petit pas quotidien. « Commencer cet objectif » le crée tout de suite, « Modifier d'abord » l'ouvre pour tout changer, et l'interrupteur « Ajouter à Ma Routine » place le pas du jour dans votre routine à une heure libre (touchez l'heure pour en choisir une autre) – un ✓ d'un côté coche aussi l'autre. Vous pouvez aussi chercher (« guitare », « examen »), et « ✏️ Mon propre objectif » est toujours là. 2 plans par thème sont gratuits, et toute la bibliothèque est incluse dans Premium ⭐. Nouveau : « Un départ en douceur » – d'abord 3 marches par semaine (30 ou 45 minutes chacune, au choix), puis du yoga une fois par semaine, puis une séance de renforcement par semaine.",
     faq_q_goal_library: "Qu'est-ce que la bibliothèque d'objectifs, et comment démarrer un objectif à partir d'un plan prêt ?",
     glib_all: "Tout",
     glib_cat_arts: "Musique et créativité",
@@ -2481,6 +2481,7 @@ translations.fr = {
     glib_tpl_regular_meals_t2: "Déjeuner",
     glib_tpl_regular_meals_t3: "Dîner",
     glib_tpl_run_5k: "Courir 5 km",
+    glib_tpl_calm_start: "Un départ en douceur", glib_tpl_calm_start_s1: "3 marches par semaine, {min} minutes chacune", glib_tpl_calm_start_s2: "Ajouter du yoga une fois par semaine, si possible", glib_tpl_calm_start_s3: "Ajouter une séance de renforcement par semaine 🎉", glib_tpl_calm_start_daily: "3 marches de {min} minutes cette semaine", glib_pick_label: "Combien de temps pour chaque marche ?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minutes de course légère",
     glib_tpl_run_5k_s1: "Marche rapide 3 fois par semaine",
     glib_tpl_run_5k_s2: "Courir 1 km sans s'arrêter",
@@ -4311,4 +4312,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '624';

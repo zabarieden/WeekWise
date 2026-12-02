@@ -2187,7 +2187,7 @@ translations.sv = {
     faq_q_bag_pockets: "Hur flyttar eller tar jag bort saker i Min väska?",
     faq_q_my_bag: "Vad är Min väska?",
     premium_benefit_bag: "Min väska – fack med egna anteckningsböcker och tabeller",
-    faq_a_goal_library: "Tryck på ＋ i Mina Mål (eller på ett tema, när du inte har några mål än) för att öppna målbiblioteket: 12 teman – hälsa, vikt, musik, studier, pengar, familj och mer – vart och ett indelat i områden med färdiga planer. Varje plan visar sina milstolpar vecka för vecka (eller en dagsutmaning, en räknare eller ett viktmål) och sitt lilla dagliga steg. 'Starta det här målet' skapar det direkt, 'Redigera först' öppnar det så att du kan ändra vad du vill, och reglaget 'Lägg till i Min Rutin' lägger dagens steg i din rutin på en ledig timme (tryck på tiden för att välja en annan) – en ✓ på ett ställe bockar av det andra också. Du kan också söka ('gitarr', 'prov'), och '✏️ Mitt eget mål' finns alltid. 2 planer i varje tema är gratis, och hela biblioteket ingår i Premium ⭐.",
+    faq_a_goal_library: "Tryck på ＋ i Mina Mål (eller på ett tema, när du inte har några mål än) för att öppna målbiblioteket: 12 teman – hälsa, vikt, musik, studier, pengar, familj och mer – vart och ett indelat i områden med färdiga planer. Varje plan visar sina milstolpar vecka för vecka (eller en dagsutmaning, en räknare eller ett viktmål) och sitt lilla dagliga steg. 'Starta det här målet' skapar det direkt, 'Redigera först' öppnar det så att du kan ändra vad du vill, och reglaget 'Lägg till i Min Rutin' lägger dagens steg i din rutin på en ledig timme (tryck på tiden för att välja en annan) – en ✓ på ett ställe bockar av det andra också. Du kan också söka ('gitarr', 'prov'), och '✏️ Mitt eget mål' finns alltid. 2 planer i varje tema är gratis, och hela biblioteket ingår i Premium ⭐. Nytt: ”En lugn start” – först 3 promenader i veckan (30 eller 45 minuter var, valfritt), sedan yoga en gång i veckan och sedan ett styrkepass i veckan.",
     faq_q_goal_library: "Vad är målbiblioteket, och hur startar jag ett mål från en färdig plan?",
     glib_all: "Alla",
     glib_cat_arts: "Musik & kreativitet",
@@ -2481,6 +2481,7 @@ translations.sv = {
     glib_tpl_regular_meals_t2: "Lunch",
     glib_tpl_regular_meals_t3: "Middag",
     glib_tpl_run_5k: "Springa 5 km",
+    glib_tpl_calm_start: "En lugn start", glib_tpl_calm_start_s1: "3 promenader i veckan, {min} minuter var", glib_tpl_calm_start_s2: "Lägg till yoga en gång i veckan, om det går", glib_tpl_calm_start_s3: "Lägg till ett styrkepass i veckan 🎉", glib_tpl_calm_start_daily: "3 promenader på {min} minuter den här veckan", glib_pick_label: "Hur lång är varje promenad?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minuter lätt löpning",
     glib_tpl_run_5k_s1: "Rask promenad 3 gånger i veckan",
     glib_tpl_run_5k_s2: "Springa 1 km utan att stanna",
@@ -4313,4 +4314,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '624';

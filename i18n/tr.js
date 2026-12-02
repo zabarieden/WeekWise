@@ -2187,7 +2187,7 @@ translations.tr = {
     faq_q_bag_pockets: "Çantam'da bir şeyi nasıl taşırım veya silerim?",
     faq_q_my_bag: "Çantam nedir?",
     premium_benefit_bag: "Çantam – size ait defterler ve tablolarla cepler",
-    faq_a_goal_library: "Hedeflerim'de ＋ simgesine (henüz hedef yoksa bir konuya) dokunun; hedef kütüphanesi açılır: sağlık, kilo, müzik, okul, para, aile ve daha fazlası olmak üzere 12 konu, her biri hazır planlar içeren alanlara ayrılmış. Her plan duraklarını hafta hafta (veya bir gün meydan okumasını, bir sayacı ya da kilo hedefini) ve günlük küçük adımını gösterir. 'Bu hedefi başlat' onu hemen oluşturur, 'Önce düzenle' istediğiniz her şeyi değiştirebilmeniz için açar, 'Rutinim'e ekle' anahtarı da günlük adımı rutininize boş bir saate yerleştirir (başka bir saat seçmek için saate dokunun) – bir yerde ✓ koymak diğerinde de işaretler. Arama da yapabilirsiniz ('gitar', 'sınav') ve '✏️ Kendi hedefim' her zaman orada. Her konuda 2 plan ücretsiz, kütüphanenin tamamı Premium ile gelir ⭐.",
+    faq_a_goal_library: "Hedeflerim'de ＋ simgesine (henüz hedef yoksa bir konuya) dokunun; hedef kütüphanesi açılır: sağlık, kilo, müzik, okul, para, aile ve daha fazlası olmak üzere 12 konu, her biri hazır planlar içeren alanlara ayrılmış. Her plan duraklarını hafta hafta (veya bir gün meydan okumasını, bir sayacı ya da kilo hedefini) ve günlük küçük adımını gösterir. 'Bu hedefi başlat' onu hemen oluşturur, 'Önce düzenle' istediğiniz her şeyi değiştirebilmeniz için açar, 'Rutinim'e ekle' anahtarı da günlük adımı rutininize boş bir saate yerleştirir (başka bir saat seçmek için saate dokunun) – bir yerde ✓ koymak diğerinde de işaretler. Arama da yapabilirsiniz ('gitar', 'sınav') ve '✏️ Kendi hedefim' her zaman orada. Her konuda 2 plan ücretsiz, kütüphanenin tamamı Premium ile gelir ⭐. Yeni: “Sakin bir başlangıç” – önce haftada 3 yürüyüş (her biri 30 ya da 45 dakika, seçime göre), sonra haftada bir yoga, ardından haftada bir kuvvet antrenmanı.",
     faq_q_goal_library: "Hedef kütüphanesi nedir ve hazır bir plandan nasıl hedef başlatırım?",
     glib_all: "Tümü",
     glib_cat_arts: "Müzik ve yaratıcılık",
@@ -2481,6 +2481,7 @@ translations.tr = {
     glib_tpl_regular_meals_t2: "Öğle yemeği",
     glib_tpl_regular_meals_t3: "Akşam yemeği",
     glib_tpl_run_5k: "5 km koşmak",
+    glib_tpl_calm_start: "Sakin bir başlangıç", glib_tpl_calm_start_s1: "Haftada 3 yürüyüş, her biri {min} dakika", glib_tpl_calm_start_s2: "Mümkünse haftada bir yoga ekle", glib_tpl_calm_start_s3: "Haftada bir kuvvet antrenmanı ekle 🎉", glib_tpl_calm_start_daily: "Bu hafta {min} dakikalık 3 yürüyüş", glib_pick_label: "Her yürüyüş ne kadar sürsün?", glib_min_n: "{n} dk",
     glib_tpl_run_5k_daily: "10 dakika hafif koşu",
     glib_tpl_run_5k_s1: "Haftada 3 kez tempolu yürüyüş",
     glib_tpl_run_5k_s2: "Durmadan 1 km koşmak",
@@ -4311,4 +4312,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaşın butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '624';

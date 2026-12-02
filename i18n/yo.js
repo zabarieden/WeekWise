@@ -2187,7 +2187,7 @@ translations.yo = {
     faq_q_bag_pockets: "Báwo ni mo ṣe lè gbé nǹkan lọ tàbí pa á rẹ́ nínú Àpò Mi?",
     faq_q_my_bag: "Kí ni Àpò Mi?",
     premium_benefit_bag: "Àpò Mi – àwọn àpò kékeré pẹ̀lú ìwé àti tábìlì tìrẹ",
-    faq_a_goal_library: "Nínú Àwọn Góńgó Mi, tẹ ＋ (tàbí kókó kan, nígbà tí kò sí góńgó síbẹ̀) láti ṣí ilé-ìkàwé àwọn góńgó: kókó 12 – ìlera, ìwúwo, orin, ẹ̀kọ́, owó, ìdílé àti àwọn mìíràn – ọ̀kọ̀ọ̀kan pín sí àwọn ẹ̀ka tí ó ní àwọn ètò tí a pèsè. Ètò kọ̀ọ̀kan ń fi àwọn ibùdó rẹ̀ hàn ní ọ̀sẹ̀ dé ọ̀sẹ̀ (tàbí ìpèníjà ọjọ́, kíkà, tàbí góńgó ìwúwo) àti ìgbésẹ̀ kékeré ojoojúmọ́ rẹ̀. 'Bẹ̀rẹ̀ góńgó yìí' ń ṣẹ̀dá rẹ̀ lẹ́sẹ̀kẹsẹ̀, 'Ṣàtúnṣe kọ́kọ́' ń ṣí i kí o lè yí ohunkóhun padà, ìyípadà 'Fi kún Ìlànà Mi' sì ń fi ìgbésẹ̀ ojoojúmọ́ sínú ìlànà rẹ ní wákàtí tí ó ṣófo (tẹ wákàtí náà láti yan òmíràn) – ✓ ní ibì kan ń sàmì sí ibì kejì náà. O tún lè wá nǹkan ('gìtá', 'ìdánwò'), '✏️ Góńgó tèmi' sì máa ń wà níbẹ̀ nígbà gbogbo. Ètò 2 nínú kókó kọ̀ọ̀kan jẹ́ ọ̀fẹ́, gbogbo ilé-ìkàwé náà sì wà pẹ̀lú Premium ⭐.",
+    faq_a_goal_library: "Nínú Àwọn Góńgó Mi, tẹ ＋ (tàbí kókó kan, nígbà tí kò sí góńgó síbẹ̀) láti ṣí ilé-ìkàwé àwọn góńgó: kókó 12 – ìlera, ìwúwo, orin, ẹ̀kọ́, owó, ìdílé àti àwọn mìíràn – ọ̀kọ̀ọ̀kan pín sí àwọn ẹ̀ka tí ó ní àwọn ètò tí a pèsè. Ètò kọ̀ọ̀kan ń fi àwọn ibùdó rẹ̀ hàn ní ọ̀sẹ̀ dé ọ̀sẹ̀ (tàbí ìpèníjà ọjọ́, kíkà, tàbí góńgó ìwúwo) àti ìgbésẹ̀ kékeré ojoojúmọ́ rẹ̀. 'Bẹ̀rẹ̀ góńgó yìí' ń ṣẹ̀dá rẹ̀ lẹ́sẹ̀kẹsẹ̀, 'Ṣàtúnṣe kọ́kọ́' ń ṣí i kí o lè yí ohunkóhun padà, ìyípadà 'Fi kún Ìlànà Mi' sì ń fi ìgbésẹ̀ ojoojúmọ́ sínú ìlànà rẹ ní wákàtí tí ó ṣófo (tẹ wákàtí náà láti yan òmíràn) – ✓ ní ibì kan ń sàmì sí ibì kejì náà. O tún lè wá nǹkan ('gìtá', 'ìdánwò'), '✏️ Góńgó tèmi' sì máa ń wà níbẹ̀ nígbà gbogbo. Ètò 2 nínú kókó kọ̀ọ̀kan jẹ́ ọ̀fẹ́, gbogbo ilé-ìkàwé náà sì wà pẹ̀lú Premium ⭐. Tuntun: “Ìbẹ̀rẹ̀ pẹ̀lẹ́” – kọ́kọ́ ìrìn 3 lọ́sẹ̀ (ìṣẹ́jú 30 tàbí 45 ọ̀kọ̀ọ̀kan, bí o bá ṣe yàn), lẹ́yìn náà yoga lẹ́ẹ̀kan lọ́sẹ̀, lẹ́yìn náà eré-ìmárale agbára kan lọ́sẹ̀.",
     faq_q_goal_library: "Kí ni ilé-ìkàwé àwọn góńgó, báwo sì ni mo ṣe lè bẹ̀rẹ̀ góńgó láti inú ètò tí a pèsè?",
     glib_all: "Gbogbo rẹ̀",
     glib_cat_arts: "Orin àti ìṣẹ̀dá",
@@ -2481,6 +2481,7 @@ translations.yo = {
     glib_tpl_regular_meals_t2: "Oúnjẹ ọ̀sán",
     glib_tpl_regular_meals_t3: "Oúnjẹ alẹ́",
     glib_tpl_run_5k: "Sísáré 5 km",
+    glib_tpl_calm_start: "Ìbẹ̀rẹ̀ pẹ̀lẹ́", glib_tpl_calm_start_s1: "Ìrìn 3 lọ́sẹ̀, ìṣẹ́jú {min} ọ̀kọ̀ọ̀kan", glib_tpl_calm_start_s2: "Fi yoga kún un lẹ́ẹ̀kan lọ́sẹ̀, bí ó bá ṣeé ṣe", glib_tpl_calm_start_s3: "Fi eré-ìmárale agbára kan kún un lọ́sẹ̀ 🎉", glib_tpl_calm_start_daily: "Ìrìn 3 ti ìṣẹ́jú {min} lọ́sẹ̀ yìí", glib_pick_label: "Báwo ni ìrìn kọ̀ọ̀kan ṣe máa pẹ́ tó?", glib_min_n: "Ìṣẹ́jú {n}",
     glib_tpl_run_5k_daily: "Ìṣẹ́jú 10 ti sísáré pẹ̀lẹ́",
     glib_tpl_run_5k_s1: "Rírìn kíákíá ní ẹ̀ẹ̀mẹta lọ́sẹ̀",
     glib_tpl_run_5k_s2: "Sísáré 1 km láì dúró",
@@ -4313,4 +4314,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '624';

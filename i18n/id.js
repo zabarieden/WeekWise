@@ -2187,7 +2187,7 @@ translations.id = {
     faq_q_bag_pockets: "Bagaimana cara memindahkan atau menghapus sesuatu di Tas Saya?",
     faq_q_my_bag: "Apa itu Tas Saya?",
     premium_benefit_bag: "Tas Saya – kantong berisi buku catatan dan tabel milikmu sendiri",
-    faq_a_goal_library: "Di Target Saya, ketuk ＋ (atau sebuah topik, jika belum ada target) untuk membuka perpustakaan target: 12 topik – kesehatan, berat badan, musik, belajar, uang, keluarga, dan lainnya – masing-masing dibagi ke bidang-bidang berisi rencana siap pakai. Setiap rencana menunjukkan tonggaknya minggu demi minggu (atau tantangan hari, hitungan, atau target berat badan) dan langkah kecil hariannya. 'Mulai target ini' langsung membuatnya, 'Edit dulu' membukanya agar bisa diubah apa saja, dan sakelar 'Tambahkan ke Rutinitas Saya' memasukkan langkah harian ke rutinitas pada jam yang kosong (ketuk jamnya untuk memilih jam lain) – ✓ di satu tempat juga mencentang tempat lainnya. Bisa juga mencari ('gitar', 'ujian'), dan '✏️ Target saya sendiri' selalu tersedia. 2 rencana di setiap topik gratis, dan seluruh perpustakaan tersedia dengan Premium ⭐.",
+    faq_a_goal_library: "Di Target Saya, ketuk ＋ (atau sebuah topik, jika belum ada target) untuk membuka perpustakaan target: 12 topik – kesehatan, berat badan, musik, belajar, uang, keluarga, dan lainnya – masing-masing dibagi ke bidang-bidang berisi rencana siap pakai. Setiap rencana menunjukkan tonggaknya minggu demi minggu (atau tantangan hari, hitungan, atau target berat badan) dan langkah kecil hariannya. 'Mulai target ini' langsung membuatnya, 'Edit dulu' membukanya agar bisa diubah apa saja, dan sakelar 'Tambahkan ke Rutinitas Saya' memasukkan langkah harian ke rutinitas pada jam yang kosong (ketuk jamnya untuk memilih jam lain) – ✓ di satu tempat juga mencentang tempat lainnya. Bisa juga mencari ('gitar', 'ujian'), dan '✏️ Target saya sendiri' selalu tersedia. 2 rencana di setiap topik gratis, dan seluruh perpustakaan tersedia dengan Premium ⭐. Baru: “Awal yang santai” – mula-mula 3 kali jalan kaki seminggu (masing-masing 30 atau 45 menit, bisa dipilih), lalu yoga seminggu sekali, lalu satu latihan kekuatan seminggu.",
     faq_q_goal_library: "Apa itu perpustakaan target, dan bagaimana memulai target dari rencana siap pakai?",
     glib_all: "Semua",
     glib_cat_arts: "Musik & kreativitas",
@@ -2481,6 +2481,7 @@ translations.id = {
     glib_tpl_regular_meals_t2: "Makan siang",
     glib_tpl_regular_meals_t3: "Makan malam",
     glib_tpl_run_5k: "Lari 5 km",
+    glib_tpl_calm_start: "Awal yang santai", glib_tpl_calm_start_s1: "3 kali jalan kaki seminggu, masing-masing {min} menit", glib_tpl_calm_start_s2: "Tambah yoga seminggu sekali, kalau bisa", glib_tpl_calm_start_s3: "Tambah satu latihan kekuatan seminggu 🎉", glib_tpl_calm_start_daily: "3 kali jalan kaki {min} menit minggu ini", glib_pick_label: "Berapa lama setiap jalan kaki?", glib_min_n: "{n} mnt",
     glib_tpl_run_5k_daily: "10 menit lari santai",
     glib_tpl_run_5k_s1: "Jalan cepat 3 kali seminggu",
     glib_tpl_run_5k_s2: "Lari 1 km tanpa berhenti",
@@ -4311,4 +4312,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '624';

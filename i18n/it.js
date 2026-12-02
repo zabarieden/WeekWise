@@ -2187,7 +2187,7 @@ translations.it = {
     faq_q_bag_pockets: "Come sposto o elimino le cose in La mia borsa?",
     faq_q_my_bag: "Cos'è La mia borsa?",
     premium_benefit_bag: "La mia borsa – tasche con quaderni e tabelle tutti tuoi",
-    faq_a_goal_library: "In I Miei Obiettivi tocca ＋ (o un tema, se non hai ancora obiettivi) per aprire la libreria degli obiettivi: 12 temi – salute, peso, musica, studio, soldi, famiglia e altro – ognuno diviso in aree con piani pronti. Ogni piano mostra i suoi traguardi settimana per settimana (oppure una sfida di giorni, un conteggio o un obiettivo di peso) e il suo piccolo passo quotidiano. 'Inizia questo obiettivo' lo crea subito, 'Modifica prima' lo apre per cambiare ciò che vuoi, e l'interruttore 'Aggiungi a La Mia Routine' mette il passo quotidiano nella tua routine in un'ora libera (tocca l'ora per sceglierne un'altra) – un ✓ da una parte spunta anche l'altra. Puoi anche cercare ('chitarra', 'esame'), e '✏️ Un obiettivo mio' c'è sempre. 2 piani per tema sono gratis, e tutta la libreria è inclusa in Premium ⭐.",
+    faq_a_goal_library: "In I Miei Obiettivi tocca ＋ (o un tema, se non hai ancora obiettivi) per aprire la libreria degli obiettivi: 12 temi – salute, peso, musica, studio, soldi, famiglia e altro – ognuno diviso in aree con piani pronti. Ogni piano mostra i suoi traguardi settimana per settimana (oppure una sfida di giorni, un conteggio o un obiettivo di peso) e il suo piccolo passo quotidiano. 'Inizia questo obiettivo' lo crea subito, 'Modifica prima' lo apre per cambiare ciò che vuoi, e l'interruttore 'Aggiungi a La Mia Routine' mette il passo quotidiano nella tua routine in un'ora libera (tocca l'ora per sceglierne un'altra) – un ✓ da una parte spunta anche l'altra. Puoi anche cercare ('chitarra', 'esame'), e '✏️ Un obiettivo mio' c'è sempre. 2 piani per tema sono gratis, e tutta la libreria è inclusa in Premium ⭐. Novità: «Un inizio tranquillo» – prima 3 camminate a settimana (30 o 45 minuti ciascuna, a scelta), poi yoga una volta a settimana, poi un allenamento di forza a settimana.",
     faq_q_goal_library: "Cos'è la libreria degli obiettivi e come inizio un obiettivo da un piano pronto?",
     glib_all: "Tutto",
     glib_cat_arts: "Musica e creatività",
@@ -2481,6 +2481,7 @@ translations.it = {
     glib_tpl_regular_meals_t2: "Pranzo",
     glib_tpl_regular_meals_t3: "Cena",
     glib_tpl_run_5k: "Correre 5 km",
+    glib_tpl_calm_start: "Un inizio tranquillo", glib_tpl_calm_start_s1: "3 camminate a settimana, {min} minuti ciascuna", glib_tpl_calm_start_s2: "Aggiungere yoga una volta a settimana, se possibile", glib_tpl_calm_start_s3: "Aggiungere un allenamento di forza a settimana 🎉", glib_tpl_calm_start_daily: "3 camminate da {min} minuti questa settimana", glib_pick_label: "Quanto dura ogni camminata?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minuti di corsa leggera",
     glib_tpl_run_5k_s1: "Camminata veloce 3 volte a settimana",
     glib_tpl_run_5k_s2: "Correre 1 km senza fermarsi",
@@ -4311,4 +4312,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '624';

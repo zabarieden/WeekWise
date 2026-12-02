@@ -2193,7 +2193,7 @@ translations.pl = {
     faq_q_bag_pockets: "Jak przenosić lub usuwać rzeczy w Mojej torbie?",
     faq_q_my_bag: "Czym jest Moja torba?",
     premium_benefit_bag: "Moja torba – kieszenie z własnymi zeszytami i tabelami",
-    faq_a_goal_library: "W Moich Celach dotknij ＋ (lub tematu, gdy nie masz jeszcze celów), aby otworzyć bibliotekę celów: 12 tematów – zdrowie, waga, muzyka, nauka, pieniądze, rodzina i więcej – każdy podzielony na obszary z gotowymi planami. Każdy plan pokazuje swoje etapy tydzień po tygodniu (albo wyzwanie dni, licznik lub cel wagowy) i swój mały codzienny krok. „Zacznij ten cel” od razu go tworzy, „Najpierw edytuj” otwiera go, żeby zmienić co tylko chcesz, a przełącznik „Dodaj do Mojej Rutyny” wstawia codzienny krok do rutyny o wolnej godzinie (dotknij godziny, aby wybrać inną) – ✓ w jednym miejscu zaznacza też drugie. Możesz też wyszukiwać („gitara”, „egzamin”), a „✏️ Mój własny cel” jest zawsze pod ręką. 2 plany w każdym temacie są za darmo, a cała biblioteka jest w Premium ⭐.",
+    faq_a_goal_library: "W Moich Celach dotknij ＋ (lub tematu, gdy nie masz jeszcze celów), aby otworzyć bibliotekę celów: 12 tematów – zdrowie, waga, muzyka, nauka, pieniądze, rodzina i więcej – każdy podzielony na obszary z gotowymi planami. Każdy plan pokazuje swoje etapy tydzień po tygodniu (albo wyzwanie dni, licznik lub cel wagowy) i swój mały codzienny krok. „Zacznij ten cel” od razu go tworzy, „Najpierw edytuj” otwiera go, żeby zmienić co tylko chcesz, a przełącznik „Dodaj do Mojej Rutyny” wstawia codzienny krok do rutyny o wolnej godzinie (dotknij godziny, aby wybrać inną) – ✓ w jednym miejscu zaznacza też drugie. Możesz też wyszukiwać („gitara”, „egzamin”), a „✏️ Mój własny cel” jest zawsze pod ręką. 2 plany w każdym temacie są za darmo, a cała biblioteka jest w Premium ⭐. Nowość: „Spokojny start” – najpierw 3 spacery w tygodniu (po 30 lub 45 minut, do wyboru), potem joga raz w tygodniu, a potem jeden trening siłowy w tygodniu.",
     faq_q_goal_library: "Czym jest biblioteka celów i jak zacząć cel z gotowego planu?",
     glib_all: "Wszystko",
     glib_cat_arts: "Muzyka i twórczość",
@@ -2487,6 +2487,7 @@ translations.pl = {
     glib_tpl_regular_meals_t2: "Obiad",
     glib_tpl_regular_meals_t3: "Kolacja",
     glib_tpl_run_5k: "Przebiec 5 km",
+    glib_tpl_calm_start: "Spokojny start", glib_tpl_calm_start_s1: "3 spacery w tygodniu, po {min} minut", glib_tpl_calm_start_s2: "Dodaj jogę raz w tygodniu, jeśli się da", glib_tpl_calm_start_s3: "Dodaj jeden trening siłowy w tygodniu 🎉", glib_tpl_calm_start_daily: "3 spacery po {min} minut w tym tygodniu", glib_pick_label: "Ile trwa każdy spacer?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minut lekkiego biegu",
     glib_tpl_run_5k_s1: "Szybki marsz 3 razy w tygodniu",
     glib_tpl_run_5k_s2: "Przebiec 1 km bez zatrzymywania",
@@ -4318,4 +4319,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '624';

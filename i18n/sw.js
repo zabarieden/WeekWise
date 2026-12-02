@@ -2187,7 +2187,7 @@ translations.sw = {
     faq_q_bag_pockets: "Ninawezaje kuhamisha au kufuta vitu kwenye Mkoba Wangu?",
     faq_q_my_bag: "Mkoba Wangu ni nini?",
     premium_benefit_bag: "Mkoba Wangu – mifuko yenye madaftari na majedwali yako mwenyewe",
-    faq_a_goal_library: "Katika Malengo Yangu, gusa ＋ (au mada, ikiwa bado hakuna malengo) ili kufungua maktaba ya malengo: mada 12 – afya, uzito, muziki, masomo, pesa, familia na zaidi – kila moja imegawanywa katika nyanja zenye mipango tayari. Kila mpango unaonyesha vituo vyake wiki kwa wiki (au changamoto ya siku, hesabu au lengo la uzito) na hatua yake ndogo ya kila siku. 'Anza lengo hili' hulitengeneza mara moja, 'Hariri kwanza' hulifungua ili ubadilishe chochote, na swichi ya 'Ongeza kwenye Ratiba Yangu' huweka hatua ya kila siku kwenye ratiba yako katika saa iliyo wazi (gusa saa ili kuchagua nyingine) – ✓ mahali pamoja huweka alama mahali pengine pia. Unaweza pia kutafuta ('gitaa', 'mtihani'), na '✏️ Lengo langu mwenyewe' lipo kila wakati. Mipango 2 katika kila mada ni bure, na maktaba yote inapatikana kwa Premium ⭐.",
+    faq_a_goal_library: "Katika Malengo Yangu, gusa ＋ (au mada, ikiwa bado hakuna malengo) ili kufungua maktaba ya malengo: mada 12 – afya, uzito, muziki, masomo, pesa, familia na zaidi – kila moja imegawanywa katika nyanja zenye mipango tayari. Kila mpango unaonyesha vituo vyake wiki kwa wiki (au changamoto ya siku, hesabu au lengo la uzito) na hatua yake ndogo ya kila siku. 'Anza lengo hili' hulitengeneza mara moja, 'Hariri kwanza' hulifungua ili ubadilishe chochote, na swichi ya 'Ongeza kwenye Ratiba Yangu' huweka hatua ya kila siku kwenye ratiba yako katika saa iliyo wazi (gusa saa ili kuchagua nyingine) – ✓ mahali pamoja huweka alama mahali pengine pia. Unaweza pia kutafuta ('gitaa', 'mtihani'), na '✏️ Lengo langu mwenyewe' lipo kila wakati. Mipango 2 katika kila mada ni bure, na maktaba yote inapatikana kwa Premium ⭐. Mpya: “Mwanzo mtulivu” – kwanza matembezi 3 kwa wiki (dakika 30 au 45 kila moja, kwa kuchagua), kisha yoga mara moja kwa wiki, kisha zoezi moja la nguvu kwa wiki.",
     faq_q_goal_library: "Maktaba ya malengo ni nini, na ninaanzaje lengo kutoka kwa mpango ulio tayari?",
     glib_all: "Yote",
     glib_cat_arts: "Muziki na ubunifu",
@@ -2481,6 +2481,7 @@ translations.sw = {
     glib_tpl_regular_meals_t2: "Chakula cha mchana",
     glib_tpl_regular_meals_t3: "Chakula cha jioni",
     glib_tpl_run_5k: "Kukimbia km 5",
+    glib_tpl_calm_start: "Mwanzo mtulivu", glib_tpl_calm_start_s1: "Matembezi 3 kwa wiki, dakika {min} kila moja", glib_tpl_calm_start_s2: "Ongeza yoga mara moja kwa wiki, ikiwezekana", glib_tpl_calm_start_s3: "Ongeza zoezi moja la nguvu kwa wiki 🎉", glib_tpl_calm_start_daily: "Matembezi 3 ya dakika {min} wiki hii", glib_pick_label: "Kila matembezi ni ya muda gani?", glib_min_n: "Dak. {n}",
     glib_tpl_run_5k_daily: "Dakika 10 za kukimbia taratibu",
     glib_tpl_run_5k_s1: "Kutembea haraka mara 3 kwa wiki",
     glib_tpl_run_5k_s2: "Kukimbia km 1 bila kusimama",
@@ -4313,4 +4314,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '624';

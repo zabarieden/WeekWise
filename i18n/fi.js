@@ -2187,7 +2187,7 @@ translations.fi = {
     faq_q_bag_pockets: "Miten siirrän tai poistan asioita Omassa laukussa?",
     faq_q_my_bag: "Mikä on Oma laukku?",
     premium_benefit_bag: "Oma laukku – taskut omille vihoille ja taulukoille",
-    faq_a_goal_library: "Napauta Omissa Tavoitteissa ＋ (tai aihetta, jos tavoitteita ei vielä ole), niin tavoitekirjasto avautuu: 12 aihetta – terveys, paino, musiikki, opiskelu, raha, perhe ja paljon muuta – jokainen jaettu alueisiin, joissa on valmiita suunnitelmia. Jokainen suunnitelma näyttää vaiheensa viikko viikolta (tai päivähaasteen, laskurin tai painotavoitteen) ja pienen päivittäisen askeleensa. 'Aloita tämä tavoite' luo sen heti, 'Muokkaa ensin' avaa sen, jotta voit muuttaa mitä tahansa, ja 'Lisää kohtaan Rutiinini' -kytkin lisää päivän askeleen rutiiniisi vapaalle tunnille (napauta kellonaikaa valitaksesi toisen) – ✓ yhdessä paikassa merkitsee myös toisen. Voit myös hakea ('kitara', 'koe'), ja '✏️ Oma tavoite' on aina tarjolla. Jokaisesta aiheesta 2 suunnitelmaa on ilmaisia, ja koko kirjasto kuuluu Premiumiin ⭐.",
+    faq_a_goal_library: "Napauta Omissa Tavoitteissa ＋ (tai aihetta, jos tavoitteita ei vielä ole), niin tavoitekirjasto avautuu: 12 aihetta – terveys, paino, musiikki, opiskelu, raha, perhe ja paljon muuta – jokainen jaettu alueisiin, joissa on valmiita suunnitelmia. Jokainen suunnitelma näyttää vaiheensa viikko viikolta (tai päivähaasteen, laskurin tai painotavoitteen) ja pienen päivittäisen askeleensa. 'Aloita tämä tavoite' luo sen heti, 'Muokkaa ensin' avaa sen, jotta voit muuttaa mitä tahansa, ja 'Lisää kohtaan Rutiinini' -kytkin lisää päivän askeleen rutiiniisi vapaalle tunnille (napauta kellonaikaa valitaksesi toisen) – ✓ yhdessä paikassa merkitsee myös toisen. Voit myös hakea ('kitara', 'koe'), ja '✏️ Oma tavoite' on aina tarjolla. Jokaisesta aiheesta 2 suunnitelmaa on ilmaisia, ja koko kirjasto kuuluu Premiumiin ⭐. Uutta: ”Rauhallinen alku” – ensin 3 kävelyä viikossa (30 tai 45 minuuttia kerrallaan, valinnan mukaan), sitten joogaa kerran viikossa ja sitten yksi lihaskuntotreeni viikossa.",
     faq_q_goal_library: "Mikä on tavoitekirjasto, ja miten aloitan tavoitteen valmiista suunnitelmasta?",
     glib_all: "Kaikki",
     glib_cat_arts: "Musiikki ja luovuus",
@@ -2481,6 +2481,7 @@ translations.fi = {
     glib_tpl_regular_meals_t2: "Lounas",
     glib_tpl_regular_meals_t3: "Päivällinen",
     glib_tpl_run_5k: "Juosta 5 km",
+    glib_tpl_calm_start: "Rauhallinen alku", glib_tpl_calm_start_s1: "3 kävelyä viikossa, {min} minuuttia kerrallaan", glib_tpl_calm_start_s2: "Lisää joogaa kerran viikossa, jos mahdollista", glib_tpl_calm_start_s3: "Lisää yksi lihaskuntotreeni viikossa 🎉", glib_tpl_calm_start_daily: "3 kävelyä à {min} minuuttia tällä viikolla", glib_pick_label: "Kuinka pitkä kukin kävely on?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minuuttia kevyttä juoksua",
     glib_tpl_run_5k_s1: "Reipas kävely 3 kertaa viikossa",
     glib_tpl_run_5k_s2: "Juosta 1 km pysähtymättä",
@@ -4313,4 +4314,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '624';

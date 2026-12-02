@@ -2187,7 +2187,7 @@ translations.vi = {
     faq_q_bag_pockets: "Làm sao để chuyển hoặc xóa đồ trong Túi của tôi?",
     faq_q_my_bag: "Túi của tôi là gì?",
     premium_benefit_bag: "Túi của tôi – các ngăn chứa sổ và bảng của riêng bạn",
-    faq_a_goal_library: "Trong Mục Tiêu Của Tôi, nhấn ＋ (hoặc một chủ đề, khi chưa có mục tiêu) để mở thư viện mục tiêu: 12 chủ đề – sức khỏe, cân nặng, âm nhạc, học tập, tiền bạc, gia đình và nhiều hơn – mỗi chủ đề chia thành các lĩnh vực với kế hoạch sẵn có. Mỗi kế hoạch hiển thị các cột mốc theo từng tuần (hoặc thử thách theo ngày, đếm số hay mục tiêu cân nặng) và bước nhỏ mỗi ngày. 'Bắt đầu mục tiêu này' tạo ngay, 'Chỉnh sửa trước' mở ra để thay đổi bất cứ điều gì, và công tắc 'Thêm vào Thói Quen Của Tôi' đặt bước mỗi ngày vào thói quen vào một giờ trống (nhấn vào giờ để chọn giờ khác) – đánh ✓ ở một nơi thì nơi kia cũng được đánh dấu. Bạn cũng có thể tìm kiếm ('guitar', 'kỳ thi'), và '✏️ Mục tiêu của riêng tôi' luôn có sẵn. Mỗi chủ đề có 2 kế hoạch miễn phí, và toàn bộ thư viện đi kèm Premium ⭐.",
+    faq_a_goal_library: "Trong Mục Tiêu Của Tôi, nhấn ＋ (hoặc một chủ đề, khi chưa có mục tiêu) để mở thư viện mục tiêu: 12 chủ đề – sức khỏe, cân nặng, âm nhạc, học tập, tiền bạc, gia đình và nhiều hơn – mỗi chủ đề chia thành các lĩnh vực với kế hoạch sẵn có. Mỗi kế hoạch hiển thị các cột mốc theo từng tuần (hoặc thử thách theo ngày, đếm số hay mục tiêu cân nặng) và bước nhỏ mỗi ngày. 'Bắt đầu mục tiêu này' tạo ngay, 'Chỉnh sửa trước' mở ra để thay đổi bất cứ điều gì, và công tắc 'Thêm vào Thói Quen Của Tôi' đặt bước mỗi ngày vào thói quen vào một giờ trống (nhấn vào giờ để chọn giờ khác) – đánh ✓ ở một nơi thì nơi kia cũng được đánh dấu. Bạn cũng có thể tìm kiếm ('guitar', 'kỳ thi'), và '✏️ Mục tiêu của riêng tôi' luôn có sẵn. Mỗi chủ đề có 2 kế hoạch miễn phí, và toàn bộ thư viện đi kèm Premium ⭐. Mới: “Khởi đầu nhẹ nhàng” – trước tiên đi bộ 3 lần mỗi tuần (mỗi lần 30 hoặc 45 phút, tùy chọn), sau đó yoga mỗi tuần một lần, rồi một buổi tập sức mạnh mỗi tuần.",
     faq_q_goal_library: "Thư viện mục tiêu là gì, và làm sao bắt đầu mục tiêu từ một kế hoạch sẵn có?",
     glib_all: "Tất cả",
     glib_cat_arts: "Âm nhạc & sáng tạo",
@@ -2481,6 +2481,7 @@ translations.vi = {
     glib_tpl_regular_meals_t2: "Bữa trưa",
     glib_tpl_regular_meals_t3: "Bữa tối",
     glib_tpl_run_5k: "Chạy 5 km",
+    glib_tpl_calm_start: "Khởi đầu nhẹ nhàng", glib_tpl_calm_start_s1: "Đi bộ 3 lần mỗi tuần, mỗi lần {min} phút", glib_tpl_calm_start_s2: "Thêm yoga mỗi tuần một lần, nếu được", glib_tpl_calm_start_s3: "Thêm một buổi tập sức mạnh mỗi tuần 🎉", glib_tpl_calm_start_daily: "3 lần đi bộ {min} phút trong tuần này", glib_pick_label: "Mỗi lần đi bộ bao lâu?", glib_min_n: "{n} phút",
     glib_tpl_run_5k_daily: "10 phút chạy nhẹ",
     glib_tpl_run_5k_s1: "Đi bộ nhanh 3 lần một tuần",
     glib_tpl_run_5k_s2: "Chạy 1 km không dừng",
@@ -4311,4 +4312,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '624';

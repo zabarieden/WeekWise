@@ -30,6 +30,9 @@ const GLIB_TOPICS = [
 const GLIB_TEMPLATES = [
     { id: 'walk_daily', sub: 'health_move', icon: '🚶', track: 'days', days: 30, tasks: 1, minutes: 20, at: [18] },
     { id: 'run_5k', sub: 'health_move', icon: '🏃', track: 'steps', weeks: 8, stations: 4, minutes: 10, at: [18] },
+    // 🌿 התחלה רגועה (לפי בקשה מפורשת, 2026-12-02: "3 הליכות של לפחות חצי שעה - 45 דק לבחירה, אם אפשר יוגה ואימון כח אחד בשבוע"):
+    // בונים בהדרגה - קודם 3 הליכות בשבוע, אחר כך גם יוגה, ואז גם אימון כוח. pick = כמה דקות כל הליכה ({min} בטקסטים)
+    { id: 'calm_start', sub: 'health_move', icon: '🌿', track: 'steps', weeks: 6, stations: 3, pick: [30, 45], freq: 'weekly' },
     { id: 'home_workout', sub: 'health_move', icon: '🏋️', track: 'steps', weeks: 6, stations: 3, minutes: 10 },
     { id: 'stretch', sub: 'health_body', icon: '🤸', track: 'days', days: 21, tasks: 1, minutes: 5 },
     { id: 'sleep_better', sub: 'health_body', icon: '😴', track: 'steps', weeks: 4, stations: 3, at: [22] },
@@ -142,12 +145,15 @@ function glibCanUse(tpl) { return isPremiumUser || glibIsFree(tpl); }
 function glibEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
 function glibHueStyle(tp) { return `--h: ${tp.hue}; --s: ${tp.sat}%;`; }
 function glibRange(n) { return Array.from({ length: n || 0 }, (_, i) => i + 1); }
+// תוכנית עם בחירה (pick, למשל 30 / 45 דקות להליכה) - מה שנבחר בדף התוכנית, ובהתחלה הראשון
+function glibPickMin(tpl) { return tpl.pick ? (tpl.pick.includes(glibState && glibState.pickMin) ? glibState.pickMin : tpl.pick[0]) : null; }
+function glibFill(tpl, s) { return tpl.pick ? String(s).replace(/\{min\}/g, glibPickMin(tpl)) : s; }
 function glibStationTitles(tpl) {
-    if (tpl.track === 'steps') return glibRange(tpl.stations).map(i => t(`glib_tpl_${tpl.id}_s${i}`));
-    if (tpl.track === 'days') return glibRange(tpl.tasks).map(i => t(`glib_tpl_${tpl.id}_t${i}`));
+    if (tpl.track === 'steps') return glibRange(tpl.stations).map(i => glibFill(tpl, t(`glib_tpl_${tpl.id}_s${i}`)));
+    if (tpl.track === 'days') return glibRange(tpl.tasks).map(i => glibFill(tpl, t(`glib_tpl_${tpl.id}_t${i}`)));
     return [];
 }
-function glibDailyText(tpl) { return tpl.track === 'days' ? null : t(`glib_tpl_${tpl.id}_daily`); }
+function glibDailyText(tpl) { return tpl.track === 'days' ? null : glibFill(tpl, t(`glib_tpl_${tpl.id}_daily`)); }
 
 // התגיות של תוכנית: משך / אתגר ימים / ספירה / משקל, דקות ביום, מספר תחנות, לילדים, פרימיום
 function glibTagsHtml(tpl, withPremium) {
@@ -426,6 +432,16 @@ function glibBuildTemplatePage(tpl) {
     const body = document.createElement('div');
     body.className = 'glib-tpl-body';
     body.insertAdjacentHTML('beforeend', `<h2 class="glib-tpl-title">${glibEsc(t('glib_tpl_' + tpl.id))}</h2>${glibTagsHtml(tpl, true)}`);
+    // ⏱️ בחירה בתוך התוכנית (התחלה רגועה: 30 או 45 דקות כל הליכה) - הטקסטים של התחנות מתעדכנים
+    if (tpl.pick) {
+        const pick = document.createElement('div');
+        pick.className = 'glib-pick';
+        pick.setAttribute('role', 'group');
+        pick.setAttribute('aria-label', t('glib_pick_label'));
+        pick.innerHTML = `<span class="glib-pick-label">${glibEsc(t('glib_pick_label'))}</span>${tpl.pick.map(m => `<button type="button" class="glib-pick-chip${m === glibPickMin(tpl) ? ' on' : ''}" data-glib-pick="${m}" aria-pressed="${m === glibPickMin(tpl)}">${glibEsc(t('glib_min_n').replace('{n}', m))}</button>`).join('')}`;
+        pick.onclick = (e) => { const b = e.target.closest('[data-glib-pick]'); if (!b) return; glibState.pickMin = Number(b.dataset.glibPick); renderGoalsLibrary(); };
+        body.appendChild(pick);
+    }
 
     const plan = document.createElement('div');
     plan.className = 'glib-plan';

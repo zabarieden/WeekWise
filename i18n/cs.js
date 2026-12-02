@@ -2191,7 +2191,7 @@ translations.cs = {
     faq_q_bag_pockets: "Jak v Mé tašce něco přesunout nebo smazat?",
     faq_q_my_bag: "Co je Moje taška?",
     premium_benefit_bag: "Moje taška – kapsy s vlastními sešity a tabulkami",
-    faq_a_goal_library: "V Mých Cílech klepněte na ＋ (nebo na téma, když ještě žádné cíle nemáte) a otevře se knihovna cílů: 12 témat – zdraví, hmotnost, hudba, učení, peníze, rodina a další – každé rozdělené do oblastí s hotovými plány. Každý plán ukazuje své etapy týden po týdnu (nebo výzvu na dny, počítadlo či cíl hmotnosti) a svůj malý denní krok. „Začít tento cíl“ ho hned vytvoří, „Nejdřív upravit“ ho otevře, abyste mohli cokoli změnit, a přepínač „Přidat do Mé Rutiny“ vloží denní krok do vaší rutiny na volnou hodinu (klepnutím na hodinu vyberete jinou) – ✓ na jednom místě odškrtne i to druhé. Můžete také hledat („kytara“, „zkouška“) a „✏️ Vlastní cíl“ je vždy po ruce. 2 plány v každém tématu jsou zdarma a celá knihovna je součástí Premium ⭐.",
+    faq_a_goal_library: "V Mých Cílech klepněte na ＋ (nebo na téma, když ještě žádné cíle nemáte) a otevře se knihovna cílů: 12 témat – zdraví, hmotnost, hudba, učení, peníze, rodina a další – každé rozdělené do oblastí s hotovými plány. Každý plán ukazuje své etapy týden po týdnu (nebo výzvu na dny, počítadlo či cíl hmotnosti) a svůj malý denní krok. „Začít tento cíl“ ho hned vytvoří, „Nejdřív upravit“ ho otevře, abyste mohli cokoli změnit, a přepínač „Přidat do Mé Rutiny“ vloží denní krok do vaší rutiny na volnou hodinu (klepnutím na hodinu vyberete jinou) – ✓ na jednom místě odškrtne i to druhé. Můžete také hledat („kytara“, „zkouška“) a „✏️ Vlastní cíl“ je vždy po ruce. 2 plány v každém tématu jsou zdarma a celá knihovna je součástí Premium ⭐. Nové: „Klidný začátek“ – nejdřív 3 procházky týdně (po 30 nebo 45 minutách, podle výběru), pak jóga jednou týdně a pak jeden silový trénink týdně.",
     faq_q_goal_library: "Co je knihovna cílů a jak začít cíl z hotového plánu?",
     glib_all: "Vše",
     glib_cat_arts: "Hudba a tvoření",
@@ -2485,6 +2485,7 @@ translations.cs = {
     glib_tpl_regular_meals_t2: "Oběd",
     glib_tpl_regular_meals_t3: "Večeře",
     glib_tpl_run_5k: "Uběhnout 5 km",
+    glib_tpl_calm_start: "Klidný začátek", glib_tpl_calm_start_s1: "3 procházky týdně, každá {min} minut", glib_tpl_calm_start_s2: "Přidat jógu jednou týdně, pokud to jde", glib_tpl_calm_start_s3: "Přidat jeden silový trénink týdně 🎉", glib_tpl_calm_start_daily: "3 procházky po {min} minutách tento týden", glib_pick_label: "Jak dlouhá bude každá procházka?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minut lehkého běhu",
     glib_tpl_run_5k_s1: "Svižná chůze 3krát týdně",
     glib_tpl_run_5k_s2: "Uběhnout 1 km bez zastavení",
@@ -4317,4 +4318,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '624';

@@ -2190,7 +2190,7 @@ translations.ro = {
     faq_q_bag_pockets: "Cum mut sau șterg lucruri în Geanta mea?",
     faq_q_my_bag: "Ce este Geanta mea?",
     premium_benefit_bag: "Geanta mea – buzunare cu propriile caiete și tabele",
-    faq_a_goal_library: "În Obiectivele Mele, atinge ＋ (sau o temă, când încă nu ai obiective) ca să deschizi biblioteca de obiective: 12 teme – sănătate, greutate, muzică, studiu, bani, familie și altele – fiecare împărțită în domenii cu planuri gata făcute. Fiecare plan își arată reperele săptămână cu săptămână (sau o provocare de zile, o numărătoare ori un obiectiv de greutate) și pasul mic zilnic. „Începe acest obiectiv” îl creează pe loc, „Editează mai întâi” îl deschide ca să schimbi orice, iar comutatorul „Adaugă în Rutina Mea” pune pasul zilnic în rutina ta la o oră liberă (atinge ora ca să alegi alta) – un ✓ într-un loc îl bifează și în celălalt. Poți și să cauți („chitară”, „examen”), iar „✏️ Obiectivul meu” e mereu acolo. 2 planuri din fiecare temă sunt gratuite, iar toată biblioteca vine cu Premium ⭐.",
+    faq_a_goal_library: "În Obiectivele Mele, atinge ＋ (sau o temă, când încă nu ai obiective) ca să deschizi biblioteca de obiective: 12 teme – sănătate, greutate, muzică, studiu, bani, familie și altele – fiecare împărțită în domenii cu planuri gata făcute. Fiecare plan își arată reperele săptămână cu săptămână (sau o provocare de zile, o numărătoare ori un obiectiv de greutate) și pasul mic zilnic. „Începe acest obiectiv” îl creează pe loc, „Editează mai întâi” îl deschide ca să schimbi orice, iar comutatorul „Adaugă în Rutina Mea” pune pasul zilnic în rutina ta la o oră liberă (atinge ora ca să alegi alta) – un ✓ într-un loc îl bifează și în celălalt. Poți și să cauți („chitară”, „examen”), iar „✏️ Obiectivul meu” e mereu acolo. 2 planuri din fiecare temă sunt gratuite, iar toată biblioteca vine cu Premium ⭐. Nou: „Un început liniștit” – mai întâi 3 plimbări pe săptămână (câte 30 sau 45 de minute, la alegere), apoi yoga o dată pe săptămână, apoi un antrenament de forță pe săptămână.",
     faq_q_goal_library: "Ce este biblioteca de obiective și cum încep un obiectiv dintr-un plan gata făcut?",
     glib_all: "Toate",
     glib_cat_arts: "Muzică și creativitate",
@@ -2484,6 +2484,7 @@ translations.ro = {
     glib_tpl_regular_meals_t2: "Prânzul",
     glib_tpl_regular_meals_t3: "Cina",
     glib_tpl_run_5k: "Să alerg 5 km",
+    glib_tpl_calm_start: "Un început liniștit", glib_tpl_calm_start_s1: "3 plimbări pe săptămână, câte {min} minute", glib_tpl_calm_start_s2: "Adaugă yoga o dată pe săptămână, dacă se poate", glib_tpl_calm_start_s3: "Adaugă un antrenament de forță pe săptămână 🎉", glib_tpl_calm_start_daily: "3 plimbări de {min} minute săptămâna aceasta", glib_pick_label: "Cât durează fiecare plimbare?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minute de alergare ușoară",
     glib_tpl_run_5k_s1: "Mers alert de 3 ori pe săptămână",
     glib_tpl_run_5k_s2: "Să alerg 1 km fără oprire",
@@ -4316,4 +4317,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '624';

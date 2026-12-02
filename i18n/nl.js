@@ -2187,7 +2187,7 @@ translations.nl = {
     faq_q_bag_pockets: "Hoe verplaats of verwijder ik dingen in Mijn tas?",
     faq_q_my_bag: "Wat is Mijn tas?",
     premium_benefit_bag: "Mijn tas – vakken met je eigen schriften en tabellen",
-    faq_a_goal_library: "Tik in Mijn Doelen op ＋ (of op een thema, als je nog geen doelen hebt) om de doelenbibliotheek te openen: 12 thema's – gezondheid, gewicht, muziek, leren, geld, familie en meer – elk verdeeld in gebieden met kant-en-klare plannen. Elk plan toont zijn mijlpalen week voor week (of een dagenuitdaging, een teller of een gewichtsdoel) en zijn kleine dagelijkse stap. 'Dit doel starten' maakt het meteen aan, 'Eerst bewerken' opent het zodat je alles kunt aanpassen, en de schakelaar 'Toevoegen aan Mijn Routine' zet de dagelijkse stap op een vrij uur in je routine (tik op het uur om een ander te kiezen) – een ✓ op de ene plek vinkt ook de andere af. Je kunt ook zoeken ('gitaar', 'examen'), en '✏️ Mijn eigen doel' is er altijd. 2 plannen per thema zijn gratis, en de hele bibliotheek zit bij Premium ⭐.",
+    faq_a_goal_library: "Tik in Mijn Doelen op ＋ (of op een thema, als je nog geen doelen hebt) om de doelenbibliotheek te openen: 12 thema's – gezondheid, gewicht, muziek, leren, geld, familie en meer – elk verdeeld in gebieden met kant-en-klare plannen. Elk plan toont zijn mijlpalen week voor week (of een dagenuitdaging, een teller of een gewichtsdoel) en zijn kleine dagelijkse stap. 'Dit doel starten' maakt het meteen aan, 'Eerst bewerken' opent het zodat je alles kunt aanpassen, en de schakelaar 'Toevoegen aan Mijn Routine' zet de dagelijkse stap op een vrij uur in je routine (tik op het uur om een ander te kiezen) – een ✓ op de ene plek vinkt ook de andere af. Je kunt ook zoeken ('gitaar', 'examen'), en '✏️ Mijn eigen doel' is er altijd. 2 plannen per thema zijn gratis, en de hele bibliotheek zit bij Premium ⭐. Nieuw: ‘Een rustige start’ – eerst 3 wandelingen per week (elk 30 of 45 minuten, naar keuze), dan één keer per week yoga en dan één krachttraining per week.",
     faq_q_goal_library: "Wat is de doelenbibliotheek, en hoe start ik een doel vanuit een kant-en-klaar plan?",
     glib_all: "Alles",
     glib_cat_arts: "Muziek & creativiteit",
@@ -2481,6 +2481,7 @@ translations.nl = {
     glib_tpl_regular_meals_t2: "Lunch",
     glib_tpl_regular_meals_t3: "Avondeten",
     glib_tpl_run_5k: "5 km hardlopen",
+    glib_tpl_calm_start: "Een rustige start", glib_tpl_calm_start_s1: "3 wandelingen per week, elk {min} minuten", glib_tpl_calm_start_s2: "Eén keer per week yoga erbij, als het kan", glib_tpl_calm_start_s3: "Eén krachttraining per week erbij 🎉", glib_tpl_calm_start_daily: "3 wandelingen van {min} minuten deze week", glib_pick_label: "Hoe lang duurt elke wandeling?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minuten rustig hardlopen",
     glib_tpl_run_5k_s1: "3 keer per week stevig wandelen",
     glib_tpl_run_5k_s2: "1 km hardlopen zonder te stoppen",
@@ -4313,4 +4314,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '624';

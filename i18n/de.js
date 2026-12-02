@@ -2187,7 +2187,7 @@ translations.de = {
     faq_q_bag_pockets: "Wie verschiebe oder lösche ich etwas in Meine Tasche?",
     faq_q_my_bag: "Was ist Meine Tasche?",
     premium_benefit_bag: "Meine Tasche – Fächer mit eigenen Heften und Tabellen",
-    faq_a_goal_library: "Tippe in Meine Ziele auf ＋ (oder auf ein Thema, solange es noch keine Ziele gibt), um die Ziele-Bibliothek zu öffnen: 12 Themen – Gesundheit, Gewicht, Musik, Lernen, Geld, Familie und mehr – jedes in Bereiche mit fertigen Plänen unterteilt. Jeder Plan zeigt seine Meilensteine Woche für Woche (oder eine Tage-Challenge, einen Zähler oder ein Gewichtsziel) und seinen kleinen täglichen Schritt. „Dieses Ziel starten“ legt es sofort an, „Erst bearbeiten“ öffnet es, damit du alles ändern kannst, und der Schalter „Zu ‚Meine Routine‘ hinzufügen“ setzt den täglichen Schritt zu einer freien Stunde in deine Routine (tippe auf die Uhrzeit, um eine andere zu wählen) – ein ✓ an einer Stelle hakt auch die andere ab. Du kannst auch suchen („Gitarre“, „Prüfung“), und „✏️ Mein eigenes Ziel“ ist immer da. 2 Pläne pro Thema sind kostenlos, und die ganze Bibliothek gibt es mit Premium ⭐.",
+    faq_a_goal_library: "Tippe in Meine Ziele auf ＋ (oder auf ein Thema, solange es noch keine Ziele gibt), um die Ziele-Bibliothek zu öffnen: 12 Themen – Gesundheit, Gewicht, Musik, Lernen, Geld, Familie und mehr – jedes in Bereiche mit fertigen Plänen unterteilt. Jeder Plan zeigt seine Meilensteine Woche für Woche (oder eine Tage-Challenge, einen Zähler oder ein Gewichtsziel) und seinen kleinen täglichen Schritt. „Dieses Ziel starten“ legt es sofort an, „Erst bearbeiten“ öffnet es, damit du alles ändern kannst, und der Schalter „Zu ‚Meine Routine‘ hinzufügen“ setzt den täglichen Schritt zu einer freien Stunde in deine Routine (tippe auf die Uhrzeit, um eine andere zu wählen) – ein ✓ an einer Stelle hakt auch die andere ab. Du kannst auch suchen („Gitarre“, „Prüfung“), und „✏️ Mein eigenes Ziel“ ist immer da. 2 Pläne pro Thema sind kostenlos, und die ganze Bibliothek gibt es mit Premium ⭐. Neu: „Ein ruhiger Start“ – zuerst 3 Spaziergänge pro Woche (je 30 oder 45 Minuten, zur Wahl), dann einmal pro Woche Yoga und dann ein Krafttraining pro Woche.",
     faq_q_goal_library: "Was ist die Ziele-Bibliothek, und wie starte ich ein Ziel aus einem fertigen Plan?",
     glib_all: "Alle",
     glib_cat_arts: "Musik & Kreativität",
@@ -2481,6 +2481,7 @@ translations.de = {
     glib_tpl_regular_meals_t2: "Mittagessen",
     glib_tpl_regular_meals_t3: "Abendessen",
     glib_tpl_run_5k: "5 km laufen",
+    glib_tpl_calm_start: "Ein ruhiger Start", glib_tpl_calm_start_s1: "3 Spaziergänge pro Woche, je {min} Minuten", glib_tpl_calm_start_s2: "Einmal pro Woche Yoga dazu, wenn möglich", glib_tpl_calm_start_s3: "Ein Krafttraining pro Woche dazu 🎉", glib_tpl_calm_start_daily: "3 Spaziergänge à {min} Minuten diese Woche", glib_pick_label: "Wie lange dauert jeder Spaziergang?", glib_min_n: "{n} Min.",
     glib_tpl_run_5k_daily: "10 Minuten lockeres Laufen",
     glib_tpl_run_5k_s1: "3-mal pro Woche zügig gehen",
     glib_tpl_run_5k_s2: "1 km ohne Pause laufen",
@@ -4311,4 +4312,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '624';

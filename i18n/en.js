@@ -2188,7 +2188,7 @@ translations.en = {
     faq_q_bag_pockets: "How do I move or delete things in My Bag?",
     faq_q_my_bag: "What is My Bag?",
     premium_benefit_bag: "My Bag – pockets with notebooks and tables of your own",
-    faq_a_goal_library: "In My Goals, tap ＋ (or a topic, when there are no goals yet) to open the goal library: 12 topics – health, weight, music, learning, money, family and more – each split into areas with ready plans. Every plan shows its stations week by week (or a days challenge, a count or a weight goal) and its daily small step. 'Start this goal' creates it right away, 'Edit first' opens it so you can change anything, and the 'Add to My Routine' switch puts the daily step into your routine at a free hour (tap the hour to pick another) – a ✓ in one place checks the other too. You can also search ('guitar', 'exam'), and '✏️ My own goal' is always there. 2 plans in every topic are free, and the whole library comes with Premium ⭐.",
+    faq_a_goal_library: "In My Goals, tap ＋ (or a topic, when there are no goals yet) to open the goal library: 12 topics – health, weight, music, learning, money, family and more – each split into areas with ready plans. Every plan shows its stations week by week (or a days challenge, a count or a weight goal) and its daily small step. 'Start this goal' creates it right away, 'Edit first' opens it so you can change anything, and the 'Add to My Routine' switch puts the daily step into your routine at a free hour (tap the hour to pick another) – a ✓ in one place checks the other too. You can also search ('guitar', 'exam'), and '✏️ My own goal' is always there. 2 plans in every topic are free, and the whole library comes with Premium ⭐. New: “A calm start” – first 3 walks a week (30 or 45 minutes each, to choose), then yoga once a week, then one strength workout a week.",
     faq_q_goal_library: "What is the goal library, and how do I start a goal from a ready plan?",
     glib_all: "All",
     glib_cat_arts: "Music & creativity",
@@ -2482,6 +2482,7 @@ translations.en = {
     glib_tpl_regular_meals_t2: "Lunch",
     glib_tpl_regular_meals_t3: "Dinner",
     glib_tpl_run_5k: "Run 5 km",
+    glib_tpl_calm_start: "A calm start", glib_tpl_calm_start_s1: "3 walks a week, {min} minutes each", glib_tpl_calm_start_s2: "Add yoga once a week, if possible", glib_tpl_calm_start_s3: "Add one strength workout a week 🎉", glib_tpl_calm_start_daily: "3 walks of {min} minutes this week", glib_pick_label: "How long is each walk?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minutes of easy running",
     glib_tpl_run_5k_s1: "Brisk walking 3 times a week",
     glib_tpl_run_5k_s2: "Run 1 km without stopping",
@@ -4304,4 +4305,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '624';

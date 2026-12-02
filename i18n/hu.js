@@ -2187,7 +2187,7 @@ translations.hu = {
     faq_q_bag_pockets: "Hogyan helyezhetek át vagy törölhetek dolgokat a Táskámban?",
     faq_q_my_bag: "Mi az a Táskám?",
     premium_benefit_bag: "Táskám – zsebek saját füzetekkel és táblázatokkal",
-    faq_a_goal_library: "A Céljaimban koppints a ＋ gombra (vagy egy témára, ha még nincs célod), és megnyílik a célkönyvtár: 12 téma – egészség, testsúly, zene, tanulás, pénz, család és még sok más –, mindegyik kész terveket tartalmazó területekre osztva. Minden terv hétről hétre mutatja a mérföldköveit (vagy egy napos kihívást, számlálót vagy testsúlycélt) és a kis napi lépését. A „Cél indítása” azonnal létrehozza, az „Előbb szerkesztem” megnyitja, hogy bármit módosíthass, a „Hozzáadás a Rutinomhoz” kapcsoló pedig egy szabad órára beteszi a napi lépést a rutinodba (az időpontra koppintva másikat választhatsz) – egy ✓ az egyik helyen a másikat is kipipálja. Kereshetsz is („gitár”, „vizsga”), és a „✏️ Saját cél” mindig ott van. Minden témában 2 terv ingyenes, a teljes könyvtár pedig a Prémium része ⭐.",
+    faq_a_goal_library: "A Céljaimban koppints a ＋ gombra (vagy egy témára, ha még nincs célod), és megnyílik a célkönyvtár: 12 téma – egészség, testsúly, zene, tanulás, pénz, család és még sok más –, mindegyik kész terveket tartalmazó területekre osztva. Minden terv hétről hétre mutatja a mérföldköveit (vagy egy napos kihívást, számlálót vagy testsúlycélt) és a kis napi lépését. A „Cél indítása” azonnal létrehozza, az „Előbb szerkesztem” megnyitja, hogy bármit módosíthass, a „Hozzáadás a Rutinomhoz” kapcsoló pedig egy szabad órára beteszi a napi lépést a rutinodba (az időpontra koppintva másikat választhatsz) – egy ✓ az egyik helyen a másikat is kipipálja. Kereshetsz is („gitár”, „vizsga”), és a „✏️ Saját cél” mindig ott van. Minden témában 2 terv ingyenes, a teljes könyvtár pedig a Prémium része ⭐. Új: „Nyugodt kezdés” – előbb heti 3 séta (egyenként 30 vagy 45 perc, választható), aztán heti egy jóga, majd heti egy erősítő edzés.",
     faq_q_goal_library: "Mi a célkönyvtár, és hogyan indíthatok célt egy kész tervből?",
     glib_all: "Mind",
     glib_cat_arts: "Zene és alkotás",
@@ -2481,6 +2481,7 @@ translations.hu = {
     glib_tpl_regular_meals_t2: "Ebéd",
     glib_tpl_regular_meals_t3: "Vacsora",
     glib_tpl_run_5k: "Lefutni 5 km-t",
+    glib_tpl_calm_start: "Nyugodt kezdés", glib_tpl_calm_start_s1: "Heti 3 séta, egyenként {min} perc", glib_tpl_calm_start_s2: "Heti egy jóga hozzá, ha lehet", glib_tpl_calm_start_s3: "Heti egy erősítő edzés hozzá 🎉", glib_tpl_calm_start_daily: "3 séta, egyenként {min} perc ezen a héten", glib_pick_label: "Mennyi legyen egy séta?", glib_min_n: "{n} perc",
     glib_tpl_run_5k_daily: "10 perc könnyű futás",
     glib_tpl_run_5k_s1: "Gyors séta hetente 3-szor",
     glib_tpl_run_5k_s2: "1 km megállás nélkül",
@@ -4313,4 +4314,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '624';

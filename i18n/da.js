@@ -2187,7 +2187,7 @@ translations.da = {
     faq_q_bag_pockets: "Hvordan flytter eller sletter jeg ting i Min taske?",
     faq_q_my_bag: "Hvad er Min taske?",
     premium_benefit_bag: "Min taske – lommer med dine egne notesbøger og tabeller",
-    faq_a_goal_library: "Tryk på ＋ i Mine Mål (eller på et tema, når du ikke har nogen mål endnu) for at åbne målbiblioteket: 12 temaer – sundhed, vægt, musik, studier, penge, familie og mere – hvert opdelt i områder med færdige planer. Hver plan viser sine milepæle uge for uge (eller en dagsudfordring, en tæller eller et vægtmål) og sit lille daglige skridt. 'Start dette mål' opretter det med det samme, 'Redigér først' åbner det, så du kan ændre, hvad du vil, og kontakten 'Tilføj til Min Rutine' lægger dagens skridt ind i din rutine på en ledig time (tryk på tidspunktet for at vælge et andet) – et ✓ det ene sted krydser også af det andet. Du kan også søge ('guitar', 'eksamen'), og '✏️ Mit eget mål' er der altid. 2 planer i hvert tema er gratis, og hele biblioteket følger med Premium ⭐.",
+    faq_a_goal_library: "Tryk på ＋ i Mine Mål (eller på et tema, når du ikke har nogen mål endnu) for at åbne målbiblioteket: 12 temaer – sundhed, vægt, musik, studier, penge, familie og mere – hvert opdelt i områder med færdige planer. Hver plan viser sine milepæle uge for uge (eller en dagsudfordring, en tæller eller et vægtmål) og sit lille daglige skridt. 'Start dette mål' opretter det med det samme, 'Redigér først' åbner det, så du kan ændre, hvad du vil, og kontakten 'Tilføj til Min Rutine' lægger dagens skridt ind i din rutine på en ledig time (tryk på tidspunktet for at vælge et andet) – et ✓ det ene sted krydser også af det andet. Du kan også søge ('guitar', 'eksamen'), og '✏️ Mit eget mål' er der altid. 2 planer i hvert tema er gratis, og hele biblioteket følger med Premium ⭐. Nyt: »En rolig start« – først 3 gåture om ugen (30 eller 45 minutter hver, efter valg), så yoga én gang om ugen og så én styrketræning om ugen.",
     faq_q_goal_library: "Hvad er målbiblioteket, og hvordan starter jeg et mål fra en færdig plan?",
     glib_all: "Alle",
     glib_cat_arts: "Musik & kreativitet",
@@ -2481,6 +2481,7 @@ translations.da = {
     glib_tpl_regular_meals_t2: "Frokost",
     glib_tpl_regular_meals_t3: "Aftensmad",
     glib_tpl_run_5k: "Løbe 5 km",
+    glib_tpl_calm_start: "En rolig start", glib_tpl_calm_start_s1: "3 gåture om ugen, {min} minutter hver", glib_tpl_calm_start_s2: "Tilføj yoga én gang om ugen, hvis det kan lade sig gøre", glib_tpl_calm_start_s3: "Tilføj én styrketræning om ugen 🎉", glib_tpl_calm_start_daily: "3 gåture på {min} minutter i denne uge", glib_pick_label: "Hvor lang er hver gåtur?", glib_min_n: "{n} min.",
     glib_tpl_run_5k_daily: "10 minutters rolig løb",
     glib_tpl_run_5k_s1: "Rask gang 3 gange om ugen",
     glib_tpl_run_5k_s2: "Løbe 1 km uden at stoppe",
@@ -4313,4 +4314,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '624';

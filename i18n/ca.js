@@ -2187,7 +2187,7 @@ translations.ca = {
     faq_q_bag_pockets: "Com moc o esborro coses a La meva bossa?",
     faq_q_my_bag: "Què és La meva bossa?",
     premium_benefit_bag: "La meva bossa – butxaques amb llibretes i taules pròpies",
-    faq_a_goal_library: "A Els Meus Objectius, toca ＋ (o un tema, si encara no tens objectius) per obrir la biblioteca d'objectius: 12 temes – salut, pes, música, estudis, diners, família i més – cadascun dividit en àrees amb plans a punt. Cada pla mostra les seves fites setmana a setmana (o un repte de dies, un comptador o un objectiu de pes) i el seu petit pas diari. 'Començar aquest objectiu' el crea de seguida, 'Editar primer' l'obre perquè canviïs el que vulguis, i l'interruptor 'Afegir a La Meva Rutina' posa el pas diari a la teva rutina en una hora lliure (tocant l'hora en pots triar una altra) – un ✓ en un lloc marca també l'altre. També pots cercar ('guitarra', 'examen'), i '✏️ Un objectiu meu' sempre hi és. 2 plans de cada tema són gratis, i tota la biblioteca ve amb Premium ⭐.",
+    faq_a_goal_library: "A Els Meus Objectius, toca ＋ (o un tema, si encara no tens objectius) per obrir la biblioteca d'objectius: 12 temes – salut, pes, música, estudis, diners, família i més – cadascun dividit en àrees amb plans a punt. Cada pla mostra les seves fites setmana a setmana (o un repte de dies, un comptador o un objectiu de pes) i el seu petit pas diari. 'Començar aquest objectiu' el crea de seguida, 'Editar primer' l'obre perquè canviïs el que vulguis, i l'interruptor 'Afegir a La Meva Rutina' posa el pas diari a la teva rutina en una hora lliure (tocant l'hora en pots triar una altra) – un ✓ en un lloc marca també l'altre. També pots cercar ('guitarra', 'examen'), i '✏️ Un objectiu meu' sempre hi és. 2 plans de cada tema són gratis, i tota la biblioteca ve amb Premium ⭐. Nou: «Un començament tranquil»: primer 3 caminades a la setmana (de 30 o 45 minuts, a triar), després ioga un cop per setmana i després un entrenament de força a la setmana.",
     faq_q_goal_library: "Què és la biblioteca d'objectius i com començo un objectiu amb un pla a punt?",
     glib_all: "Tot",
     glib_cat_arts: "Música i creativitat",
@@ -2481,6 +2481,7 @@ translations.ca = {
     glib_tpl_regular_meals_t2: "Dinar",
     glib_tpl_regular_meals_t3: "Sopar",
     glib_tpl_run_5k: "Córrer 5 km",
+    glib_tpl_calm_start: "Un començament tranquil", glib_tpl_calm_start_s1: "3 caminades a la setmana, de {min} minuts cadascuna", glib_tpl_calm_start_s2: "Afegir ioga un cop per setmana, si es pot", glib_tpl_calm_start_s3: "Afegir un entrenament de força a la setmana 🎉", glib_tpl_calm_start_daily: "3 caminades de {min} minuts aquesta setmana", glib_pick_label: "Quant dura cada caminada?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minuts de cursa suau",
     glib_tpl_run_5k_s1: "Caminar ràpid 3 cops per setmana",
     glib_tpl_run_5k_s2: "Córrer 1 km sense parar",
@@ -4313,4 +4314,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '624';

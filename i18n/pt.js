@@ -2187,7 +2187,7 @@ translations.pt = {
     faq_q_bag_pockets: "Como mover ou excluir coisas em Minha bolsa?",
     faq_q_my_bag: "O que é Minha bolsa?",
     premium_benefit_bag: "Minha bolsa – bolsos com seus próprios cadernos e tabelas",
-    faq_a_goal_library: "Em Minhas Metas, toque em ＋ (ou em um tema, quando ainda não houver metas) para abrir a biblioteca de metas: 12 temas – saúde, peso, música, estudos, dinheiro, família e mais – cada um dividido em áreas com planos prontos. Cada plano mostra seus marcos semana a semana (ou um desafio de dias, uma contagem ou uma meta de peso) e seu pequeno passo diário. 'Começar esta meta' cria a meta na hora, 'Editar antes' abre para você mudar o que quiser, e a chave 'Adicionar à Minha Rotina' coloca o passo diário na sua rotina em um horário livre (toque no horário para escolher outro) – um ✓ em um lugar marca também o outro. Você também pode buscar ('violão', 'prova'), e '✏️ Minha própria meta' está sempre lá. 2 planos de cada tema são grátis, e a biblioteca inteira vem com Premium ⭐.",
+    faq_a_goal_library: "Em Minhas Metas, toque em ＋ (ou em um tema, quando ainda não houver metas) para abrir a biblioteca de metas: 12 temas – saúde, peso, música, estudos, dinheiro, família e mais – cada um dividido em áreas com planos prontos. Cada plano mostra seus marcos semana a semana (ou um desafio de dias, uma contagem ou uma meta de peso) e seu pequeno passo diário. 'Começar esta meta' cria a meta na hora, 'Editar antes' abre para você mudar o que quiser, e a chave 'Adicionar à Minha Rotina' coloca o passo diário na sua rotina em um horário livre (toque no horário para escolher outro) – um ✓ em um lugar marca também o outro. Você também pode buscar ('violão', 'prova'), e '✏️ Minha própria meta' está sempre lá. 2 planos de cada tema são grátis, e a biblioteca inteira vem com Premium ⭐. Novo: “Um começo tranquilo” – primeiro 3 caminhadas por semana (30 ou 45 minutos cada, à escolha), depois ioga uma vez por semana e então um treino de força por semana.",
     faq_q_goal_library: "O que é a biblioteca de metas e como começo uma meta a partir de um plano pronto?",
     glib_all: "Tudo",
     glib_cat_arts: "Música e criatividade",
@@ -2481,6 +2481,7 @@ translations.pt = {
     glib_tpl_regular_meals_t2: "Almoço",
     glib_tpl_regular_meals_t3: "Jantar",
     glib_tpl_run_5k: "Correr 5 km",
+    glib_tpl_calm_start: "Um começo tranquilo", glib_tpl_calm_start_s1: "3 caminhadas por semana, {min} minutos cada", glib_tpl_calm_start_s2: "Incluir ioga uma vez por semana, se possível", glib_tpl_calm_start_s3: "Incluir um treino de força por semana 🎉", glib_tpl_calm_start_daily: "3 caminhadas de {min} minutos nesta semana", glib_pick_label: "Quanto tempo cada caminhada?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minutos de corrida leve",
     glib_tpl_run_5k_s1: "Caminhada rápida 3 vezes por semana",
     glib_tpl_run_5k_s2: "Correr 1 km sem parar",
@@ -4311,4 +4312,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '624';

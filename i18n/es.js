@@ -2187,7 +2187,7 @@ translations.es = {
     faq_q_bag_pockets: "¿Cómo muevo o elimino cosas en Mi bolso?",
     faq_q_my_bag: "¿Qué es Mi bolso?",
     premium_benefit_bag: "Mi bolso – bolsillos con tus propios cuadernos y tablas",
-    faq_a_goal_library: "En Mis Metas, toca ＋ (o un tema, si aún no tienes metas) para abrir la biblioteca de metas: 12 temas – salud, peso, música, estudios, dinero, familia y más – cada uno dividido en áreas con planes listos. Cada plan muestra sus hitos semana a semana (o un reto de días, un conteo o una meta de peso) y su pequeño paso diario. 'Empezar esta meta' la crea al instante, 'Editar primero' la abre para cambiar lo que quieras, y el interruptor 'Añadir a Mi Rutina' pone el paso diario en tu rutina a una hora libre (toca la hora para elegir otra) – un ✓ en un lugar marca también el otro. También puedes buscar ('guitarra', 'examen'), y '✏️ Mi propia meta' siempre está ahí. 2 planes de cada tema son gratis, y toda la biblioteca viene con Premium ⭐.",
+    faq_a_goal_library: "En Mis Metas, toca ＋ (o un tema, si aún no tienes metas) para abrir la biblioteca de metas: 12 temas – salud, peso, música, estudios, dinero, familia y más – cada uno dividido en áreas con planes listos. Cada plan muestra sus hitos semana a semana (o un reto de días, un conteo o una meta de peso) y su pequeño paso diario. 'Empezar esta meta' la crea al instante, 'Editar primero' la abre para cambiar lo que quieras, y el interruptor 'Añadir a Mi Rutina' pone el paso diario en tu rutina a una hora libre (toca la hora para elegir otra) – un ✓ en un lugar marca también el otro. También puedes buscar ('guitarra', 'examen'), y '✏️ Mi propia meta' siempre está ahí. 2 planes de cada tema son gratis, y toda la biblioteca viene con Premium ⭐. Nuevo: «Un comienzo tranquilo»: primero 3 paseos a la semana (de 30 o 45 minutos, a elegir), después yoga una vez por semana y luego un entrenamiento de fuerza a la semana.",
     faq_q_goal_library: "¿Qué es la biblioteca de metas y cómo empiezo una meta con un plan listo?",
     glib_all: "Todo",
     glib_cat_arts: "Música y creatividad",
@@ -2481,6 +2481,7 @@ translations.es = {
     glib_tpl_regular_meals_t2: "Almuerzo",
     glib_tpl_regular_meals_t3: "Cena",
     glib_tpl_run_5k: "Correr 5 km",
+    glib_tpl_calm_start: "Un comienzo tranquilo", glib_tpl_calm_start_s1: "3 paseos a la semana, de {min} minutos cada uno", glib_tpl_calm_start_s2: "Añadir yoga una vez por semana, si se puede", glib_tpl_calm_start_s3: "Añadir un entrenamiento de fuerza a la semana 🎉", glib_tpl_calm_start_daily: "3 paseos de {min} minutos esta semana", glib_pick_label: "¿Cuánto dura cada paseo?", glib_min_n: "{n} min",
     glib_tpl_run_5k_daily: "10 minutos de trote suave",
     glib_tpl_run_5k_s1: "Caminar rápido 3 veces por semana",
     glib_tpl_run_5k_s2: "Correr 1 km sin parar",
@@ -4311,4 +4312,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '623';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '624';
