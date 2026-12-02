@@ -745,6 +745,19 @@ async function scCalRange() {
     const end = addDaysToDateStr(start, 6);
     return { kind: 'week', start, end, label: formatWeekRangeLabel(start) };
 }
+function scIsHoliday(it) { return !!(it && it.row && it.row.source === 'holiday'); }
+// קו דק וקצר בין משימה למשימה בתמונת היומן (משימה ארוכה נשברת לכמה שורות - שלא יתערבבו)
+function scItemRule(ctx, s, x, y, w) {
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.strokeStyle = s.sub;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + w, y);
+    ctx.stroke();
+    ctx.restore();
+}
 function scCalItemLine(it) { return `${it.start !== null && it.start !== undefined ? calFmtTime(calFromMin(it.start)) + ' ' : ''}${it.title}`; }
 async function scShareCalendar(forced) {
     scCalForced = forced && forced.kind ? forced : null;
@@ -755,17 +768,32 @@ async function scShareCalendar(forced) {
     const st = scStyle();
     const title = t(r.kind === 'month' ? 'monthly_calendar_title' : 'calv_title_week');
     let canvas, ctx, s;
+    // ✂️ בלי לחתוך (לפי בקשה מפורשת, 2026-12-02: "שיראו מה כתוב אפילו בקטן ושזה לא יחתוך אפילו רק את ה-3 משימות הראשונות ואם זה
+    // ממש ממש ארוך רק את ה-1"): כל משימה במלואה, בשורות; עד 3 ביום בחודש (4 בשבוע), ואם הן ארוכות מאוד - רק הראשונה; השאר "+N".
+    // הגובה של כל שורה גדל לפי מה שכתוב בה
     if (r.kind === 'week') {
         const dates = Array.from({ length: 7 }, (_, i) => addDaysToDateStr(r.start, i)).filter(calIsShown);
-        const perDay = dates.map(ds => calItemsForDate(ds, data));
-        const rowH = it => 70 + Math.max(1, Math.min(4, it.length)) * 46;
-        const H = Math.max(1350, scHeadHeight(st, title, r.label) + perDay.reduce((a, it) => a + rowH(it) + 14, 0) + 110);
+        const WK_FONT = 30, WK_LH = 40, WK_GAP = 8, wkMaxW = SC_W - SC_PAD * 2 - 60;
+        const wm = scMeasurer(scF(st, 600, WK_FONT));
+        const plans = dates.map(ds => {
+            const all = calItemsForDate(ds, data);
+            // חג - שורה קטנה משלו שלא נספרת בין המשימות
+            const hol = all.filter(scIsHoliday);
+            const items = all.filter(it => !scIsHoliday(it));
+            const holLines = hol.length ? scWrap(wm, hol.map(h => `${h.icon ? h.icon + ' ' : ''}${h.title}`).join(' · '), wkMaxW) : [];
+            const wrapN = n => items.slice(0, n).map(it => ({ it, lines: scWrap(wm, `${it.icon ? it.icon + ' ' : ''}${scCalItemLine(it)}`, wkMaxW) }));
+            let blocks = wrapN(Math.min(4, items.length));
+            if (blocks.reduce((a, b) => a + b.lines.length, 0) > 9) blocks = wrapN(1);
+            return { items, holLines, blocks, more: items.length - blocks.length };
+        });
+        const rowH = p => 70 + Math.max(1, p.holLines.length + p.blocks.reduce((a, b) => a + b.lines.length, 0) + (p.more ? 1 : 0)) * WK_LH + Math.max(0, p.blocks.length - 1 + (p.holLines.length ? 1 : 0)) * WK_GAP + 14;
+        const H = Math.max(1350, scHeadHeight(st, title, r.label) + plans.reduce((a, p) => a + rowH(p) + 14, 0) + 110);
         ({ canvas, ctx, s } = scStart(H));
         let y = scHead(ctx, s, title, r.label);
         const today = getLocalDateString();
         dates.forEach((ds, i) => {
-            const items = perDay[i];
-            const h = rowH(items);
+            const p = plans[i];
+            const h = rowH(p);
             scGlass(ctx, s, SC_PAD, y, SC_W - SC_PAD * 2, h, 28);
             if (ds === today) { wkRoundRect(ctx, SC_PAD, y, SC_W - SC_PAD * 2, h, 28); ctx.strokeStyle = 'rgba(251, 191, 36, 0.95)'; ctx.lineWidth = 4; ctx.stroke(); }
             const sx = s.rtl ? SC_W - SC_PAD - 30 : SC_PAD + 30;
@@ -773,14 +801,17 @@ async function scShareCalendar(forced) {
             ctx.fillStyle = s.ink;
             ctx.font = scF(s, 800, 34);
             ctx.fillText(calFmtDate(ds, { weekday: 'long', day: 'numeric', month: 'short' }), sx, y + 40);
-            ctx.font = scF(s, 600, 32);
-            const shown = items.slice(0, 4);
-            if (!shown.length) { ctx.fillStyle = s.sub; ctx.fillText('—', sx, y + 90); }
-            shown.forEach((it, k) => {
-                const line = k === 3 && items.length > 4 ? `+${items.length - 3}` : scCalItemLine(it);
-                ctx.fillStyle = it.done ? s.sub : s.ink;
-                ctx.fillText(wkFitText(ctx, `${it.icon ? it.icon + ' ' : ''}${line}`, SC_W - SC_PAD * 2 - 60), sx, y + 90 + k * 46);
+            ctx.font = scF(s, 600, WK_FONT);
+            if (!p.blocks.length && !p.holLines.length) { ctx.fillStyle = s.sub; ctx.fillText('—', sx, y + 90); }
+            let ly = y + 90;
+            if (p.holLines.length) { ctx.fillStyle = s.sub; p.holLines.forEach(line => { ctx.fillText(line, sx, ly); ly += WK_LH; }); ly += WK_GAP; }
+            p.blocks.forEach((b, k) => {
+                if (k) scItemRule(ctx, s, s.rtl ? sx - 40 : sx, ly - WK_LH / 2 - WK_GAP / 2, 40);
+                ctx.fillStyle = b.it.done ? s.sub : s.ink;
+                b.lines.forEach(line => { ctx.fillText(line, sx, ly); ly += WK_LH; });
+                ly += WK_GAP;
             });
+            if (p.more) { ctx.fillStyle = s.sub; scLtr(ctx, s, `+${p.more}`, sx, ly, s.rtl ? 'right' : 'left'); }
             y += h + 14;
         });
         scFoot(ctx, s, H);
@@ -790,8 +821,29 @@ async function scShareCalendar(forced) {
         const daysIn = new Date(yy, mm, 0).getDate();
         const lead = (first.getDay() - (calPrefs.firstDay || 0) + 7) % 7;
         const rows = Math.ceil((lead + daysIn) / 7);
-        const cellW = (SC_W - SC_PAD * 2) / 7, cellH = 170;
-        const H = Math.max(1350, scHeadHeight(st, title, r.label) + 60 + rows * cellH + 110);
+        const cellW = (SC_W - SC_PAD * 2) / 7;
+        const M_FONT = 19, M_LH = 24, M_GAP = 11, M_HEAD = 52, M_MIN = 150, mMaxW = cellW - 18;
+        const mmz = scMeasurer(scF(st, 600, M_FONT));
+        const dayPlan = [];
+        const rowH = Array(rows).fill(M_MIN);
+        for (let d = 1; d <= daysIn; d++) {
+            const ds = `${r.key}-${String(d).padStart(2, '0')}`;
+            const all = calItemsForDate(ds, data, false);
+            // חג - שורה קטנה משלו שלא נספרת בין 3 המשימות
+            const hol = all.filter(scIsHoliday);
+            const items = all.filter(it => !scIsHoliday(it));
+            const holLines = hol.length ? scWrap(mmz, hol.map(h => h.title).join(' · '), mMaxW) : [];
+            const wrapN = n => items.slice(0, n).map(it => ({ it, lines: scWrap(mmz, it.title, mMaxW) }));
+            let blocks = wrapN(Math.min(3, items.length));
+            if (blocks.reduce((a, b) => a + b.lines.length, 0) > 8) blocks = wrapN(1);
+            const more = items.length - blocks.length;
+            const h = M_HEAD + (holLines.length + blocks.reduce((a, b) => a + b.lines.length, 0)) * M_LH + Math.max(0, blocks.length - 1 + (holLines.length && blocks.length ? 1 : 0)) * M_GAP + (more ? M_LH : 0) + 16;
+            dayPlan[d] = { ds, items: all, holLines, blocks, more };
+            const rr = Math.floor((lead + d - 1) / 7);
+            rowH[rr] = Math.max(rowH[rr], h);
+        }
+        const rowTop = rowH.map((_, i) => rowH.slice(0, i).reduce((a, b) => a + b, 0));
+        const H = Math.max(1350, scHeadHeight(st, title, r.label) + 60 + rowH.reduce((a, b) => a + b, 0) + 110);
         ({ canvas, ctx, s } = scStart(H));
         const y0 = scHead(ctx, s, title, r.label);
         const colX = c => (s.rtl ? SC_W - SC_PAD - (c + 1) * cellW : SC_PAD + c * cellW);
@@ -802,9 +854,9 @@ async function scShareCalendar(forced) {
         const today = getLocalDateString();
         for (let d = 1; d <= daysIn; d++) {
             const pos = lead + d - 1, c = pos % 7, rr = Math.floor(pos / 7);
-            const x = colX(c), y = y0 + 50 + rr * cellH;
-            const ds = `${r.key}-${String(d).padStart(2, '0')}`;
-            const items = calItemsForDate(ds, data, false);
+            const cellH = rowH[rr];
+            const x = colX(c), y = y0 + 50 + rowTop[rr];
+            const { ds, items, holLines, blocks, more } = dayPlan[d];
             wkRoundRect(ctx, x + 4, y + 4, cellW - 8, cellH - 8, 16);
             ctx.fillStyle = items.length ? s.glass : (s.light ? 'rgba(255, 255, 255, 0.3)' : 'rgba(255, 255, 255, 0.04)');
             ctx.fill();
@@ -815,12 +867,16 @@ async function scShareCalendar(forced) {
             ctx.font = scF(s, 800, 28);
             ctx.textAlign = 'center';
             scLtr(ctx, s, String(d), x + cellW / 2, y + 30);
-            ctx.font = scF(s, 600, 22);
-            items.slice(0, 3).forEach((it, k) => {
-                const line = k === 2 && items.length > 3 ? `+${items.length - 2}` : it.title;
-                ctx.fillStyle = it.done ? s.sub : s.ink;
-                ctx.fillText(wkFitText(ctx, line, cellW - 18), x + cellW / 2, y + 66 + k * 30);
+            ctx.font = scF(s, 600, M_FONT);
+            let ly = y + 64;
+            if (holLines.length) { ctx.fillStyle = s.sub; holLines.forEach(line => { ctx.fillText(line, x + cellW / 2, ly); ly += M_LH; }); if (blocks.length) ly += M_GAP; }
+            blocks.forEach((b, k) => {
+                if (k || holLines.length) scItemRule(ctx, s, x + cellW / 2 - 13, ly - M_LH / 2 - M_GAP / 2, 26);
+                ctx.fillStyle = b.it.done ? s.sub : s.ink;
+                b.lines.forEach(line => { ctx.fillText(line, x + cellW / 2, ly); ly += M_LH; });
+                ly += M_GAP;
             });
+            if (more) { ctx.fillStyle = s.sub; scLtr(ctx, s, `+${more}`, x + cellW / 2, ly); }
         }
         scFoot(ctx, s, H);
     }
