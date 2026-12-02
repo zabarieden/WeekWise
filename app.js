@@ -6996,7 +6996,11 @@ function openGlassAchievement(o) {
         </div>
     </div>`;
     const close = () => { ov.remove(); if (o.onClose) o.onClose(); };
-    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) close(); });
+    // o.onOk - הכפתור הראשי עושה עוד משהו אחרי הסגירה (למשל "איזה כיף! לראות בהישגים" פותח את הלשונית)
+    ov.addEventListener('click', e => {
+        const okBtn = e.target.closest('[data-close]');
+        if (e.target === ov || okBtn) { close(); if (okBtn && o.onOk) o.onOk(); }
+    });
     ov.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     ov.querySelector('[data-share]').addEventListener('click', async e => {
         const btn = e.currentTarget;
@@ -23425,12 +23429,30 @@ function renderPeekFocusGoal() {
     const goal = visionGoalsCache.find(visionIsFocus);
     if (!goal) { el.classList.add('hidden'); el.innerHTML = ''; return; }
     const prog = visionGoalProgress(goal);
-    const daysText = visionDaysLeftText(visionDaysLeft(visionEffectiveDeadline(goal)));
+    // 2026-12-02 (לפי בקשה מפורשת: "לא הבנתי למה זה עוד 52 יום... 1 מתוך 2 זה לא נראה מובן... שיראו את הצעדים שעשינו עליהם
+    // וי ממש בקטנה"): התאריך עצמו ("עד 23 בינו׳") במקום ספירת ימים, "1 מתוך 2 תחנות" במקום 1 / 2 ו-50%, והתחנות בקטן עם ✓
+    const deadline = visionEffectiveDeadline(goal);
+    const left = visionDaysLeft(deadline);
+    let when = '';
+    if (deadline && left !== null) {
+        if (left > 1) {
+            const [y, m, d] = deadline.split('-').map(Number);
+            const opts = { day: 'numeric', month: 'short' };
+            if (y !== new Date().getFullYear()) opts.year = 'numeric';
+            when = t('calx_until_label').replace('{date}', new Date(y, m - 1, d).toLocaleDateString(currentLang, opts));
+        } else when = visionDaysLeftText(left);
+    }
+    const steps = (goal.track_type || 'steps') === 'steps'
+        ? visionMilestonesCache.filter(m => m.goal_id === goal.id).sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)) : [];
+    const meta = steps.length ? t('gv_stations_progress').replace('{done}', steps.filter(m => m.is_done).length).replace('{total}', steps.length) : prog.label;
+    const SHOW = 4;
+    const stepsHtml = steps.length ? `<span class="peek-focus-goal-steps">${steps.slice(0, SHOW).map(m => `<span class="pfg-step${m.is_done ? ' is-done' : ''}"><span class="pfg-dot" aria-hidden="true">${m.is_done ? '✓' : ''}</span><span class="pfg-step-t">${visionEsc(m.title)}</span></span>`).join('')}${steps.length > SHOW ? `<span class="pfg-more"><bdi dir="ltr">+${steps.length - SHOW}</bdi></span>` : ''}</span>` : '';
     el.innerHTML = `
-        <span class="peek-focus-goal-top"><span class="peek-focus-goal-label">${visionEsc(t('vision_focus_ribbon'))}</span>${daysText ? `<span class="peek-focus-goal-days">📅 ${visionEsc(daysText)}</span>` : ''}</span>
+        <span class="peek-focus-goal-top"><span class="peek-focus-goal-label">${visionEsc(t('vision_focus_ribbon'))}</span>${when ? `<span class="peek-focus-goal-days">📅 ${visionEsc(when)}</span>` : ''}</span>
         <span class="peek-focus-goal-title">${visionEsc(goal.title)}</span>
         <span class="peek-focus-goal-bar"><span style="width:${prog.pct}%"></span></span>
-        <span class="peek-focus-goal-meta"><span>${visionEsc(prog.label)}</span><span>${prog.pct}%</span></span>`;
+        <span class="peek-focus-goal-meta"><span>${visionEsc(meta)}</span></span>
+        ${stepsHtml}`;
     // נפתח ישר על השביל של יעד החודש
     el.onclick = () => { closeTodayPeekPanel(); openGoalsVisionDrawer(goal.id); };
     el.classList.remove('hidden');

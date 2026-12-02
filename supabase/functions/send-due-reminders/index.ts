@@ -231,9 +231,11 @@ async function handleRequest(): Promise<Response> {
                 try {
                     // urgency: 'high' - בלי זה FCM/הדפדפן מרשים לעצמם לדחות מסרים "רגילים"
                     // כשהמכשיר ב-Doze/חיסכון סוללה (דווח בפועל כתזכורת שהגיעה באיחור ניכר)
+                    // sentAt: הטלפון (sw.js) מוותר בשקט על התראה שהגיעה יותר מחצי שעה אחרי שנשלחה - חיסכון סוללה
+                    // שמחזיק את ההודעה ומשחרר אותה רק כשהמסך נדלק (דווח 2026-12-02: "אימון 07:00" הגיע ב-09:30)
                     await webpush.sendNotification(
                         { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-                        JSON.stringify(payload),
+                        JSON.stringify({ ...(payload as Record<string, unknown>), sentAt: Date.now() }),
                         options,
                     );
                     ok = true;

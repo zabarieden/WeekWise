@@ -27,12 +27,23 @@ self.addEventListener('fetch', (event) => {
     }
 });
 
+// ⏱️ התראה שהטלפון החזיק (חיסכון סוללה) ושוחררה יותר מחצי שעה אחרי שהשרת שלח אותה - כבר לא רלוונטית
+// (לפי בקשה מפורשת, 2026-12-02: "זה הודיע לי שעתיים וחצי אחרי הזמן בתזכורות לסדר את זה"). sentAt מגיע מ-send-due-reminders
+const PUSH_STALE_MS = 30 * 60 * 1000;
 self.addEventListener('push', (event) => {
     let payload = { title: 'NOT10.ai', body: '' };
     if (event.data) {
         try { payload = event.data.json(); } catch { payload.body = event.data.text(); }
     }
     const title = payload.title || 'NOT10.ai';
+    if (payload.sentAt && Date.now() - Number(payload.sentAt) > PUSH_STALE_MS) {
+        // בכל push חייבים להציג התראה (אחרת הדפדפן מציג הודעה כללית משלו) - מציגים בשקט וסוגרים מיד
+        event.waitUntil(self.registration.showNotification(title, { tag: 'weekwise-stale', silent: true })
+            .then(() => self.registration.getNotifications({ tag: 'weekwise-stale' }))
+            .then((list) => list.forEach((n) => n.close()))
+            .catch(() => {}));
+        return;
+    }
     const options = {
         body: payload.body || '',
         icon: 'icon-192.png',

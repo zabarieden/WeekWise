@@ -13185,6 +13185,15 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .water-inv-arrow { position: absolute; top: 100%; left: var(--arrow-x, 50%); width: 16px; height: 16px; margin-top: -8px; background: var(--bg-sheet); border-right: 1.5px solid #38bdf8; border-bottom: 1.5px solid #38bdf8; transform: rotate(45deg); }
 .water-inv.is-below .water-inv-arrow { top: auto; bottom: 100%; margin: 0 0 -8px; transform: rotate(225deg); }
 .myday-water-tile.water-inv-ring, .myday-water-add.water-inv-ring { animation: waterInvRing 1.6s ease-in-out infinite; }
+/* 🎯 יעד החודש ב"היום שלי" (app.js renderPeekFocusGoal, 2026-12-02): כותרת שלמה, והתחנות בקטן עם ✓ למה שנעשה */
+.peek-focus-goal-title { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.peek-focus-goal-steps { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 1px; text-align: start; }
+.pfg-step { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; font-size: .72rem; font-weight: 600; color: var(--text-secondary); }
+.pfg-step-t { min-width: 0; overflow-wrap: anywhere; }
+.pfg-dot { flex: none; width: 13px; height: 13px; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--text-primary) 35%, transparent); font-size: .56rem; font-weight: 900; line-height: 1; }
+.pfg-step.is-done .pfg-dot { border: none; background: var(--accent-pink, #ec4899); color: #fff; }
+.pfg-step.is-done .pfg-step-t { opacity: .8; }
+.pfg-more { font-size: .7rem; font-weight: 800; color: var(--text-secondary); }
 /* 🥒 Nourish+: רעב בין הארוחות (new-me.js nmOpenHunger) */
 .nm-hunger-btn { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--text-primary) 28%, transparent); background: none; color: inherit; font: inherit; font-weight: 700; font-size: .9rem; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
 .nm-hunger-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }

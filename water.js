@@ -6,9 +6,12 @@
 // 13 כוס מים אחרי אימון. נטען אחרי app.js ו-home.js ומחליף את פונקציות המים שלהם
 
 // סוגי משקאות: קלוריות וחלבון ל-100 מ״ל (הערכה). 'other' - שם וקלוריות שכותבים לבד
+// ☕ קפה על בסיס מים / על בסיס חלב (לפי בקשה מפורשת, 2026-12-02: "לבסיס חלב בסיס מים וגם קלוריות לוודא שזה נכון"):
+// שחור / אמריקנו / נמס במים ≈ 1–2 קק״ל; הפוך / לאטה עם חלב 3% ≈ 45–54 קק״ל ל-100 מ״ל (טבלת המזון הנורווגית Matvaretabellen,
+// נתוני USDA FoodData Central) - 50, וחלבון ≈ 2.9 (חלב 3% = 60 קק״ל ו-3.3 ג׳ חלבון). קודם היה 25 - חצי מהנכון
 const WATER_DRINKS = [
     { k: 'water', ic: '💧', kcal: 0 }, { k: 'sparkling', ic: '🫧', kcal: 0 }, { k: 'tea', ic: '🍵', kcal: 0 },
-    { k: 'coffee', ic: '☕', kcal: 2 }, { k: 'coffee_milk', ic: '☕', kcal: 25, p: 1.2 }, { k: 'milk', ic: '🥛', kcal: 60, p: 3.3 },
+    { k: 'coffee', ic: '☕', kcal: 2 }, { k: 'coffee_milk', ic: '☕', kcal: 50, p: 2.9 }, { k: 'milk', ic: '🥛', kcal: 60, p: 3.3 },
     { k: 'plant_milk', ic: '🌾', kcal: 35, p: 1 }, { k: 'juice', ic: '🧃', kcal: 45 }, { k: 'soda', ic: '🥤', kcal: 42 },
     { k: 'diet_soda', ic: '🥤', kcal: 0 }, { k: 'iced_tea', ic: '🧊', kcal: 30 }, { k: 'smoothie', ic: '🫐', kcal: 60, p: 1 },
     { k: 'cocoa', ic: '🍫', kcal: 80, p: 3 }, { k: 'soup', ic: '🍲', kcal: 35, p: 1.5 }, { k: 'sports', ic: '⚡', kcal: 25 },

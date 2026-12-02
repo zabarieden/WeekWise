@@ -205,14 +205,16 @@ function progCelebrateBadge(b) {
     openGlassAchievement({
         eyebrow: t('nm_badge_new'), icon: '🏆', title: `${progBadgeName(b.k)} ×${n}`,
         desc: t('prog_badge_new_desc').replace('{name}', progBadgeName(b.k)).replace('{n}', n),
-        shareText: `🏅 ${progBadgeName(b.k)} ×${n}`, file: 'not10-badge.png', shareLabel: t('nm_share'), okLabel: t('nm_celebrate_ok'),
+        shareText: `🏅 ${progBadgeName(b.k)} ×${n}`, file: 'not10-badge.png', shareLabel: t('nm_share'), okLabel: t('prog_see_ok'), onOk: progSeeAchievements,
     });
 }
+// "איזה כיף! לראות בהישגים" (לפי בקשה מפורשת, 2026-12-02, במקום "יש!"): פותח את לשונית ההישגים - שם רואים מה זה יום התקדמות
+function progSeeAchievements() { if (typeof openAchievements === 'function') setTimeout(openAchievements, 60); }
 function progCelebrateLevel(lvl, total) {
     const name = progLevelName(lvl - 1);
     openGlassAchievement({
         eyebrow: t('ach_level_up'), icon: '🏆', title: name, desc: t('prog_level_desc').replace('{n}', total),
-        shareText: `🏅 ${t('prog_level_share').replace('{name}', name).replace('{n}', total)}`, file: 'not10-level.png', shareLabel: t('nm_share'), okLabel: t('nm_celebrate_ok'),
+        shareText: `🏅 ${t('prog_level_share').replace('{name}', name).replace('{n}', total)}`, file: 'not10-level.png', shareLabel: t('nm_share'), okLabel: t('prog_see_ok'), onOk: progSeeAchievements,
     });
 }
 // בדיקה ברקע (מ"היום שלי" ומהיעדים): תג השבוע שהושג עכשיו או דרגה חדשה - כרטיס הזכוכית עם הנצנצים
