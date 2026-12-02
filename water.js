@@ -763,6 +763,11 @@ if (typeof loadMyDayWater === 'function') {
         if (icon && myDayWaterCupHtml === null && !icon.classList.contains('water-bottle-ic')) myDayWaterCupHtml = icon.outerHTML;
         const tip = document.getElementById('myday-water-tip');
         const add = tile && tile.querySelector('.myday-water-add');
+        // ⓘ רק בכוסות ("8 כוסות ≈ 2 ליטר"); בבקבוקים בלי הסבר - "2 בקבוקים של 750 = 1,500" ברור מאליו
+        // (לפי בקשה מפורשת, 2026-12-02: "לא לרשום את זה את הבקבוקים זה ברור שזה 1500 מל")
+        const info = document.querySelector('.myday-water-info');
+        if (info) info.style.display = b ? 'none' : '';
+        if (b && tip && !tip.classList.contains('hidden')) toggleMyDayWaterInfo();
         if (!b) {
             if (icon && icon.classList.contains('water-bottle-ic') && myDayWaterCupHtml) icon.outerHTML = myDayWaterCupHtml;
             if (tip) tip.textContent = t('myday_water_info');
@@ -776,7 +781,6 @@ if (typeof loadMyDayWater === 'function') {
         if (value) value.textContent = `${waterBottleCount(total).toLocaleString(currentLang)}/${goalN}`;
         const cur = tile.querySelector('svg');
         if (cur) cur.outerHTML = waterBottleSvg(total / (goalN * b.ml), 'is-tile');
-        if (tip) tip.textContent = t('water_bottle_tip').replace('{n}', goalN).replace('{size}', waterFmt(b.ml)).replace('{total}', waterFmt(goalN * b.ml));
         if (add) add.setAttribute('aria-label', t('water_bottle_add_aria'));
     };
 }
