@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=701" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=702" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -305,6 +305,8 @@
                 <div class="home-top-tools">
                     <button type="button" class="home-tool-btn home-newme-btn hidden" id="btn-newme-shortcut" onclick="openNewMeFromHome()" aria-label="NOT10 Nourish+" title="NOT10 Nourish+"><svg class="nm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M8.5 4 12 9l3.5-5M12 9v11"/></svg></button>
                     <button type="button" class="home-tool-btn" id="btn-home-focus" onclick="toggleHomeFocus()" data-i18n-aria-label="home_focus_label" data-i18n-title="home_focus_label" aria-label="Focus mode" title="Focus mode"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+                    <!-- 🎯 היעדים שלי במבט מהיר (goals-peek.js) - רק למי שמדליק בהגדרות -->
+                    <button type="button" class="home-tool-btn hidden" id="btn-home-goals" onclick="openGoalsPeek()" data-i18n-aria-label="vision_board_menu_label" data-i18n-title="vision_board_menu_label" aria-label="My Goals" title="My Goals"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
                     <!-- 📝🛒 כניסה מהירה לפתקים / לרשימת הקניות (לפי בקשה מפורשת, 2026-10-20: "עוד כפתור קטן") - תפריט קטן -->
                     <button type="button" class="home-tool-btn" id="btn-home-lists" onclick="toggleHomeListsMenu(event)" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="home_lists_label" data-i18n-title="home_lists_label" aria-label="Notes and shopping list" title="Notes and shopping list"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></button>
                     <!-- שני כפתורים קטנים עם ציורים סגולים במקום שורות כתובות (לפי בקשה מפורשת, 2026-10-20: "שיהיה 2 כפתורים קטנים
@@ -3131,6 +3133,14 @@
                         </label>
                     </div>
                     <button type="button" class="disc-settings-btn" onclick="discOpenBoard()"><span aria-hidden="true">🎁</span> <span data-i18n="disc_board_title">Discovery journey</span></button>
+                    <!-- 🎯 כפתור "היעדים שלי" במבט מהיר במסך הבית (goals-peek.js) - כבוי כברירת מחדל -->
+                    <div class="settings-toggle-row">
+                        <label class="settings-label" data-i18n="gp_toggle_label" for="goals-peek-toggle">My Goals at a glance on the home screen</label>
+                        <label class="switch">
+                            <input type="checkbox" id="goals-peek-toggle" onchange="toggleGoalsPeekSetting()">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
                     <!-- 🌙 "3 דברים טובים מהיום" בערב - דלוק כברירת מחדל -->
                     <div class="settings-toggle-row">
                         <label class="settings-label" data-i18n="settings_good_things_label" for="good-things-toggle">"3 good things" in the evening</label>
@@ -4216,7 +4226,7 @@
                             <svg class="date-picker-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line></svg>
                             <span id="book-deadline-input-display" data-placeholder=""></span>
                         </button>
-                        <button type="button" id="book-deadline-clear" class="vision-goal-date-clear hidden" onclick="clearBookDeadline()" data-i18n-aria-label="vision_date_clear" aria-label="Remove date">✕</button>
+                        <button type="button" id="book-deadline-clear" class="vision-goal-date-clear hidden" onclick="clearBookDeadline()" data-i18n-aria-label="vision_date_clear" aria-label="Remove date"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                     </div>
                     <input type="date" id="book-deadline-input" class="date-picker-hidden-input" onchange="onBookDeadlineChange()">
                     <p class="vision-goal-field-hint" data-i18n="books_deadline_hint">You'll see how many pages a day you need – and a daily reading task shows up in A Peek at Today.</p>
@@ -4672,7 +4682,7 @@
                             <svg class="date-picker-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line></svg>
                             <span id="vision-goal-date-input-display" data-placeholder=""></span>
                         </button>
-                        <button type="button" id="vision-goal-date-clear" class="vision-goal-date-clear hidden" onclick="clearVisionGoalDate()" data-i18n-aria-label="vision_date_clear" aria-label="Remove date">✕</button>
+                        <button type="button" id="vision-goal-date-clear" class="vision-goal-date-clear hidden" onclick="clearVisionGoalDate()" data-i18n-aria-label="vision_date_clear" aria-label="Remove date"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
                     </div>
                     <input type="date" id="vision-goal-date-input" class="date-picker-hidden-input" onchange="onVisionGoalDateChange()">
 
@@ -4904,10 +4914,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=622"></script>
+    <script src="i18n/core.js?v=623"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=18"></script>
-    <script src="app.js?v=719"></script>
+    <script src="app.js?v=720"></script>
     <script src="calendar-views.js?v=6"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
@@ -4929,7 +4939,8 @@
     <script src="progress.js?v=2"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=1"></script>
-    <script src="discover.js?v=1"></script>
+    <script src="discover.js?v=2"></script>
+    <script src="goals-peek.js?v=2"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>
     <script src="shop.js?v=10"></script>

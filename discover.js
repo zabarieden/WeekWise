@@ -233,7 +233,14 @@ function discOpenBoard() {
 }
 // המתג בהגדרות (18)
 function syncDiscSettingsToggle() { const tg = document.getElementById('disc-toggle'); if (tg) tg.checked = !discState().off; }
-function toggleDiscSetting() { const tg = document.getElementById('disc-toggle'); discSave({ off: !(tg && tg.checked) }); }
+async function toggleDiscSetting() {
+    // קודם קוראים את המתג, ואז טוענים מהחשבון (calSavePrefs שומר בשרת רק אחרי שההגדרות משם נטענו)
+    const tg = document.getElementById('disc-toggle');
+    const off = !(tg && tg.checked);
+    if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
+    discSave({ off });
+    syncDiscSettingsToggle();
+}
 
 // מתחיל כמה שניות אחרי שמסך הבית נטען (אחרי שהסיור / הזמנת המים / החגיגות כבר החליטו אם להופיע)
 if (typeof loadMyDayWater === 'function') {
