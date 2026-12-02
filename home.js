@@ -1447,12 +1447,44 @@ function homeWeatherLocate() {
         );
     });
 }
+// ☁️ מסונכרן עם החשבון (לפי בקשה מפורשת, 2026-12-02: "ששמים מזג אוויר הוא לא נשאר... שישאר בסגירה ופתיחה של האפליקציה ושיהיה
+// מסונכרן עם הדפדפן"): ההדלקה נשמרת גם ב-calendar_prefs.homeWx - כך היא זהה באפליקציה המותקנת, בדפדפן ובכל מכשיר (לאפליקציה
+// המותקנת ולדפדפן יש אחסון נפרד במכשיר). המיקום עצמו נשאר רק במכשיר: במכשיר שעוד אין בו מיקום - בקשת אישור מיקום פעם אחת
+let homeWxSynced = false;
+async function homeWeatherSaveAccount(on) {
+    if (typeof calLoadServerPrefs !== 'function' || typeof calSavePrefs !== 'function') return;
+    await calLoadServerPrefs();
+    homeWxSynced = true;
+    calSavePrefs({ homeWx: !!on });
+}
+async function homeWeatherSyncFromAccount() {
+    if (homeWxSynced || typeof calLoadServerPrefs !== 'function' || !currentUserId) return;
+    homeWxSynced = true;
+    await calLoadServerPrefs();
+    const acc = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.homeWx : undefined;
+    const local = isHomeWeatherOn();
+    // פעם ראשונה: מה שהיה רק במכשיר עובר לחשבון
+    if (acc === undefined || acc === null) { if (local) calSavePrefs({ homeWx: true }); return; }
+    if (!!acc === local) return;
+    if (!acc) {
+        try { localStorage.setItem(HOME_WEATHER_KEY, 'false'); localStorage.removeItem(HOME_WEATHER_COORDS_KEY); localStorage.removeItem(HOME_WEATHER_CACHE_KEY); } catch {}
+        return;
+    }
+    let asked = false;
+    try { asked = localStorage.getItem('weekwise_weather_asked') === '1'; } catch {}
+    if (asked) return;
+    try { localStorage.setItem('weekwise_weather_asked', '1'); } catch {}
+    const coords = await homeWeatherLocate();
+    if (!coords) return;
+    try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); } catch {}
+}
 async function toggleHomeWeather() {
     const toggle = document.getElementById('home-weather-toggle');
     const on = toggle ? toggle.checked : !isHomeWeatherOn();
     if (!on) {
         try { localStorage.setItem(HOME_WEATHER_KEY, 'false'); localStorage.removeItem(HOME_WEATHER_COORDS_KEY); localStorage.removeItem(HOME_WEATHER_CACHE_KEY); } catch {}
         applyHomeWeather(null);
+        homeWeatherSaveAccount(false);
         return;
     }
     const coords = await homeWeatherLocate();
@@ -1462,10 +1494,12 @@ async function toggleHomeWeather() {
         return;
     }
     try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); } catch {}
+    homeWeatherSaveAccount(true);
     await refreshHomeWeather(true);
 }
 async function refreshHomeWeather(force) {
     if (homeWeatherPreview) { applyHomeWeather(homeWeatherPreview); return; }
+    if (!homeWxSynced) { try { await homeWeatherSyncFromAccount(); } catch {} }
     if (!isHomeWeatherOn()) { applyHomeWeather(null); return; }
     let cache = null;
     try { cache = JSON.parse(localStorage.getItem(HOME_WEATHER_CACHE_KEY) || 'null'); } catch {}

@@ -1956,7 +1956,7 @@ translations.en = {
     myday_water_info: "8 medium / small glasses of water are about 2 liters on average",
     faq_a_good_things: "In the evening (from 6 PM) a small question shows up under the date – 'Yes' opens it: write up to 3 good things that happened today – even one is enough. They're saved, and 'Previous days' shows what you wrote before. 'No' (or 'Not tonight') hides it until tomorrow, and you can turn it off completely in Settings > Personalization & Calendar. Available with Premium – it opens a week after Premium starts.",
     faq_a_home_countdown: "Mark an event with ⭐ in the calendar (the star next to it in the events list). The nearest starred event in the next 100 days shows under the date – '3 days to go · Mom's birthday', 'Tomorrow · …' or 'Today · …'. Tap it to jump to that day in the calendar.",
-    faq_a_home_weather: "Turn on 'Weather in the home screen sky' in Settings > Personalization & Calendar and allow location. The home screen sky then shows the real weather where you are – sun (or moon and stars at night), clouds, rain, snow, a storm or fog – in every theme, updated about every 40 minutes. Your approximate location (rounded to about 1 km) stays only on your device and is checked through our server with MET Norway. It's off by default. Under the switch it says what's outside right now – for example ⛅ Partly cloudy, which is why the sky shows both a sun and clouds.",
+    faq_a_home_weather: "Turn on 'Weather in the home screen sky' in Settings > Personalization & Calendar and allow location. The home screen sky then shows the real weather where you are – sun (or moon and stars at night), clouds, rain, snow, a storm or fog – in every theme, updated about every 40 minutes. Your approximate location (rounded to about 1 km) stays only on your device and is checked through our server with MET Norway. It's off by default. Under the switch it says what's outside right now – for example ⛅ Partly cloudy, which is why the sky shows both a sun and clouds. Once it's on, it stays on after closing the app and is the same in the installed app, in the browser and on every device – a new device only asks for location permission once.",
     faq_q_good_things: "What is \"3 good things from today\"?",
     faq_q_home_countdown: "How do I get a countdown on the home screen?",
     faq_q_home_weather: "How do I get the weather in the home screen sky?",
@@ -4305,4 +4305,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '624';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '625';
