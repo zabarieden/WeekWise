@@ -10,6 +10,21 @@
 // המצב נשמר בחשבון (calendar_prefs.disc) - אותו מסע בכל המכשירים. נטען אחרי app.js, home.js, water.js ו-progress.js
 'use strict';
 
+// 🎁 מתנה סגולה מצוירת במקום האימוג'י (לפי בקשה מפורשת, 2026-12-02: "האייקון של המתנות שיהיה בצבע סגול וחמוד וקופץ שנוגעים בו
+// כמו הפח") - אותה זכוכית סגולה כמו הפח (#bin-glass), והמכסה עם הפפיון קופץ בנגיעה (is-pop) ובמעבר עכבר
+const GIFT_SVG = '<svg class="ic-gift" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="gift-body" x="4.6" y="11.2" width="14.8" height="9.6" rx="2"/><path class="gift-rib" d="M12 11.2v9.6"/><path class="gift-shine" d="M6.8 13.4v4.4"/><g class="gift-lid"><rect x="3.4" y="7.7" width="17.2" height="3.9" rx="1.5"/><path d="M12 7.7v3.9"/><path class="gift-bow" d="M12 7.5c-1.5-2.8-5-3.2-5-1.2 0 1.2 1.7 1.4 5 1.2zM12 7.5c1.5-2.8 5-3.2 5-1.2 0 1.2-1.7 1.4-5 1.2z"/></g></svg>';
+function discGiftPop(root) {
+    const ic = root && (root.classList && root.classList.contains('ic-gift') ? root : root.querySelector && root.querySelector('.ic-gift'));
+    if (!ic) return;
+    ic.classList.remove('is-pop');
+    void ic.getBoundingClientRect();
+    ic.classList.add('is-pop');
+}
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('button, a, [role="button"]'); if (b) discGiftPop(b); }, true);
+document.addEventListener('DOMContentLoaded', () => { document.querySelectorAll('.gift-slot').forEach(s => { s.innerHTML = GIFT_SVG; }); });
+// 🔄 גרסת המסע: 2 = מתחילים מחדש מהיום (לפי בקשה מפורשת, 2026-12-02: "ותתחיל את מסע הגילויים מעכשיו כאילו רק פתחתי")
+const DISC_V = 2;
+
 function discEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function discQ(sel) { const el = document.querySelector(sel); return el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' ? el : null; }
 function discMenuBtn() { return discQ('#btn-hamburger-menu') || discQ('#btn-categories-menu'); }
@@ -44,12 +59,23 @@ const DISC_STEPS = [
     { id: 'themes', icon: '🎨', title: 'disc_t_themes', go: () => { openSettingsDrawer(); setTimeout(() => { if (typeof openSettingsSubscreen === 'function') openSettingsSubscreen('appearance'); }, 320); }, used: async () => /sparkle/.test(document.documentElement.getAttribute('data-color-theme') || '') },
     { id: 'notelook', icon: '🗒️', title: 'disc_t_notelook', go: () => navigateFromMenu('my-center-section', 'notes'), used: discNo },
     { id: 'ai', icon: '🌟', title: 'ai_brain_fab_title', at: () => discQ('#btn-ai-brain-fab'), go: () => { if (typeof openAiChat === 'function') openAiChat(); }, used: discNo },
-    { id: 'all', icon: '🎁', title: 'disc_t_all', kind: 'all', used: discNo },
+    { id: 'all', icon: GIFT_SVG, title: 'disc_t_all', kind: 'all', used: discNo },
 ];
+// "לסיור קצר" כשחוזרים לגילוי מהאלבום: שלבי הסיור של האפליקציה ששייכים לו (אם יש)
+function discTourSteps(step) {
+    if (typeof APP_TOUR_STEPS === 'undefined') return null;
+    const pick = f => { const list = APP_TOUR_STEPS.filter(f); return list.length ? list : null; };
+    if (step.id === 'routine') return pick(s => s.ch === 'routine');
+    if (step.id === 'focus') return pick(s => s.ctx === 'focus');
+    if (step.id === 'goals') return pick(s => s.ch === 'goals');
+    if (step.id === 'bag') return pick(s => s.ctx === 'notebooks');
+    if (step.id === 'ai') return pick(s => s.ch === 'ai');
+    return null;
+}
 
 // ---------- המצב ----------
-function discState() { const d = typeof calPrefs !== 'undefined' && calPrefs && calPrefs.disc; return d && typeof d === 'object' ? d : {}; }
-function discSave(patch) { if (typeof calSavePrefs === 'function') calSavePrefs({ disc: { ...discState(), ...patch } }); }
+function discState() { const d = typeof calPrefs !== 'undefined' && calPrefs && calPrefs.disc; return d && typeof d === 'object' && d.v === DISC_V ? d : {}; }
+function discSave(patch) { if (typeof calSavePrefs === 'function') calSavePrefs({ disc: { ...discState(), ...patch, v: DISC_V } }); }
 function discMark(id, val) { discSave({ shown: { ...(discState().shown || {}), [id]: val } }); }
 // כמה תחנות כבר אפשר לראות ביום n של המסע: שבוע ראשון - כל יום, אחר כך כל יומיים
 function discAllowed(n) { return n <= 7 ? n : 7 + Math.floor((n - 7) / 2); }
@@ -113,29 +139,35 @@ async function discMaybeShow() {
 // ---------- הבועה (1) ----------
 let discPopCleanup = null;
 function discClosePop() { if (discPopCleanup) { const f = discPopCleanup; discPopCleanup = null; f(); } }
-function discShow(step) {
+// opts.replay - חזרה לגילוי מהאלבום (לפי בקשה מפורשת, 2026-12-02: "כל פעם שלוחצים על משהו שכבר נפתח זה יכול להראות שוב את
+// הסיור שלו"): אותה בועה בלי לשנות את מצב המסע, ומה שיש לו שלבים בסיור - "לסיור קצר" מריץ אותם
+function discShow(step, opts = {}) {
     discClosePop();
     const today = getLocalDateString();
-    discSave({ last: today, lastId: step.id });
+    const replay = !!opts.replay;
+    const tour = replay ? discTourSteps(step) : null;
+    // בחזרה מהאלבום - שום דבר לא נשמר במסע
+    const mark = (id, val) => { if (!replay) discMark(id, val); };
+    if (!replay) discSave({ last: today, lastId: step.id });
     // 💧 המים - ההזמנה הקיימת של היום השלישי (כמה לשתות ואיפה מוסיפים)
-    if (step.kind === 'water') {
+    if (step.kind === 'water' && !replay) {
         const tile = step.at();
-        if (tile && typeof waterInviteOpen === 'function') { discMark(step.id, 'seen'); waterInviteOpen(tile); return; }
+        if (tile && typeof waterInviteOpen === 'function') { mark(step.id, 'seen'); waterInviteOpen(tile); return; }
     }
     const target = (step.at && step.at()) || discMenuBtn();
-    if (!target) { discSave({ last: '' }); return; }
+    if (!target) { if (!replay) discSave({ last: '' }); return; }
     const pop = document.createElement('div');
     pop.className = 'disc-pop';
     pop.setAttribute('role', 'dialog');
     const title = t(step.title);
     pop.setAttribute('aria-label', title);
     const bag = step.kind === 'bag';
-    const goLabel = step.kind === 'weather' ? t('disc_keep') : bag ? t('disc_peek') : step.kind === 'all' ? t('disc_album') : t('disc_try');
-    pop.innerHTML = `${bag ? `<span class="disc-bag" aria-hidden="true">🎒</span>` : `<span class="disc-new">${discEsc(t('water_inv_new'))}</span>`}
+    const goLabel = tour ? t('disc_tour') : step.kind === 'weather' ? t('disc_keep') : bag ? t('disc_peek') : step.kind === 'all' ? t('disc_album') : t('disc_try');
+    pop.innerHTML = `${bag ? `<span class="disc-bag" aria-hidden="true">🎒</span>` : replay ? '' : `<span class="disc-new">${discEsc(t('water_inv_new'))}</span>`}
         <p class="disc-title">${bag ? '' : `<span aria-hidden="true">${step.icon}</span> `}${discEsc(bag ? t('disc_bag_q') : title)}</p>
         <p class="disc-text">${discEsc(t('disc_x_' + step.id))}</p>
         <div class="disc-btns"><button type="button" class="disc-go" data-disc-go>${discEsc(goLabel)}</button><button type="button" class="disc-later" data-disc-later>${discEsc(t('water_inv_no'))}</button></div>
-        <button type="button" class="disc-album-link" data-disc-board>🎁 ${discEsc(t('disc_board_title'))}</button>
+        <button type="button" class="disc-album-link" data-disc-board>${GIFT_SVG} ${discEsc(t('disc_board_title'))}</button>
         <i class="disc-arrow" aria-hidden="true"></i>`;
     // ⛅ מזג אוויר: השמיים מראים דוגמה כל עוד הבועה פתוחה
     const wxPreview = step.kind === 'weather' && typeof applyHomeWeather === 'function';
@@ -154,7 +186,7 @@ function discShow(step) {
         pop.classList.toggle('is-below', !above);
         pop.style.setProperty('--arrow-x', Math.min(Math.max(14, cx - left - 8), w - 30) + 'px');
     };
-    const outside = e => { if (!pop.contains(e.target)) { discMark(step.id, 'seen'); cleanup(); } };
+    const outside = e => { if (!pop.contains(e.target)) { mark(step.id, 'seen'); cleanup(); } };
     const cleanup = (keepWx) => {
         pop.remove();
         target.classList.remove('disc-ring');
@@ -166,10 +198,18 @@ function discShow(step) {
     };
     discPopCleanup = cleanup;
     pop.addEventListener('click', async e => {
-        if (e.target.closest('[data-disc-later]')) { discMark(step.id, `later:${today}`); cleanup(); return; }
-        if (e.target.closest('[data-disc-board]')) { discMark(step.id, 'seen'); cleanup(); discOpenBoard(); return; }
+        if (e.target.closest('[data-disc-later]')) { mark(step.id, `later:${today}`); cleanup(); return; }
+        if (e.target.closest('[data-disc-board]')) { mark(step.id, 'seen'); cleanup(); discOpenBoard(); return; }
         if (!e.target.closest('[data-disc-go]')) return;
-        discMark(step.id, 'tried');
+        mark(step.id, 'tried');
+        if (tour) {
+            cleanup();
+            const keep = step.id === 'routine';
+            if (keep && typeof openDailyBoardModal === 'function') await openDailyBoardModal();
+            if (typeof openAppTour === 'function') openAppTour(true, null, { steps: tour, keepScreen: keep });
+            return;
+        }
+        if (step.kind === 'water' && replay) { cleanup(); navigateFromMenu('nutrition-section', 'water'); return; }
         if (step.kind === 'weather') {
             cleanup(true);
             const tg = document.getElementById('home-weather-toggle');
@@ -199,7 +239,7 @@ function discOpenBoard() {
         const shown = st.shown || {};
         const today = getLocalDateString();
         ov.innerHTML = `<div class="disc-board" role="dialog" aria-modal="true" aria-label="${discEsc(t('disc_board_title'))}">
-            <h3>🎁 ${discEsc(t('disc_board_title'))}</h3>
+            <h3>${GIFT_SVG} ${discEsc(t('disc_board_title'))}</h3>
             <p class="disc-board-sub">${discEsc(t('disc_board_sub'))}</p>
             <div class="disc-grid">${DISC_STEPS.map((s, i) => {
                 const v = shown[s.id];
@@ -218,12 +258,14 @@ function discOpenBoard() {
         if (e.target === ov || e.target.closest('[data-disc-close]')) { ov.remove(); return; }
         const w = e.target.closest('[data-disc-win]');
         if (w) {
+            // חלון שכבר נפתח - הבועה שלו מופיעה שוב במקום עצמו (ו"לסיור קצר" כשיש לו שלבים בסיור)
             const s = DISC_STEPS.find(x => x.id === w.dataset.discWin);
+            if (!s || s.kind === 'all') return;
             ov.remove();
-            if (s && s.kind === 'all') { discOpenBoard(); return; }
-            if (s && s.kind === 'weather') { openSettingsDrawer(); return; }
-            if (s && s.kind === 'water') { navigateFromMenu('nutrition-section', 'water'); return; }
-            try { if (s && s.go) s.go(); } catch {}
+            const settings = document.getElementById('modal-settings-drawer');
+            if (settings && settings.classList.contains('open')) { if (typeof backToSettingsMain === 'function') backToSettingsMain(); closeModal('modal-settings-drawer'); }
+            if (typeof goHome === 'function') goHome();
+            setTimeout(() => discShow(s, { replay: true }), 380);
         }
     });
     ov.addEventListener('change', e => {

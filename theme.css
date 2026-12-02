@@ -13220,6 +13220,23 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .disc-switch-row .switch { flex: none; }
 .disc-board-close { align-self: center; }
 .disc-settings-btn { display: flex; align-items: center; gap: 8px; width: 100%; margin: 2px 0 10px; padding: 10px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent); background: color-mix(in srgb, var(--text-primary) 5%, transparent); color: var(--text-primary); font: inherit; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+/* 🎁 המתנה הסגולה של מסע הגילויים (discover.js GIFT_SVG) - זכוכית כמו הפח, והמכסה עם הפפיון קופץ בנגיעה ובמעבר עכבר */
+.ic-gift { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.22em; overflow: visible; flex: none; }
+.ic-gift .gift-body { fill: url(#bin-glass); stroke: var(--bin-stroke); stroke-width: 1.2; stroke-linejoin: round; }
+.ic-gift .gift-rib, .ic-gift .gift-lid path { fill: none; stroke: var(--bin-stroke); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.ic-gift .gift-lid rect { fill: var(--bin-a); fill-opacity: .9; stroke: var(--bin-stroke); stroke-width: 1; }
+.ic-gift .gift-lid .gift-bow { fill: var(--bin-b); fill-opacity: .85; }
+.ic-gift .gift-shine { fill: none; stroke: #fff; stroke-opacity: .7; stroke-width: 1.3; stroke-linecap: round; }
+.ic-gift .gift-lid { transform-box: view-box; transform-origin: 12px 11.6px; transition: transform .22s ease; }
+@keyframes giftLidPop { 0% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-4.5px) rotate(-12deg); } 55% { transform: translateY(-2px) rotate(7deg); } 78% { transform: translateY(-.6px) rotate(-3deg); } 100% { transform: translateY(0) rotate(0); } }
+@keyframes giftHop { 0%, 100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-3px) scale(1.08); } 65% { transform: translateY(0) scale(.97); } }
+.ic-gift.is-pop { animation: giftHop .55s ease; }
+.ic-gift.is-pop .gift-lid { animation: giftLidPop .7s ease; }
+@media (hover: hover) { :is(button, a, [role="button"]):hover .ic-gift .gift-lid { transform: translateY(-2.5px) rotate(-9deg); } }
+@media (prefers-reduced-motion: reduce) { .ic-gift.is-pop, .ic-gift.is-pop .gift-lid { animation: none; } .ic-gift .gift-lid { transition: none; } }
+.gift-slot { display: inline-flex; }
+.disc-board h3 .ic-gift, .disc-settings-btn .ic-gift { width: 1.35em; height: 1.35em; }
+.disc-win-ic .ic-gift { width: 1.5em; height: 1.5em; }
 /* ☔ כיפת זכוכית במסך הבית - רק בגשם ובסערה (home.js homeWeatherGlass, הבחירה שלה 2026-12-02): הכל תמיד בתוך הזכוכית */
 .home-greeting-row.home-greeting-center.wx-glass { position: relative; z-index: 2; box-sizing: border-box; width: min(calc(100% - 24px), 460px); max-width: calc(100% - 24px); margin-inline: auto; padding: 16px 14px 14px; border-radius: 28px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 18px 40px rgba(0, 0, 0, .3); }
 html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: rgba(255, 255, 255, .42); border-color: rgba(255, 255, 255, .7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 14px 32px rgba(40, 30, 60, .16); }
