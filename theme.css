@@ -13661,6 +13661,51 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .app-tour-demo-block { --text-primary: var(--tour-card-fg); --text-secondary: var(--tour-muted); --focus-neon: var(--tour-accent); --focus-glass: var(--tour-tint); --focus-glass-line: var(--tour-line); text-align: start; }
 .app-tour-demo-block .hf-list { margin: 0; }
 .app-tour-demo-block .hf-mini.on { color: var(--tour-card-bg); }
+/* 📔 יומן החלומות (dream-diary.js): כפתור בראש "היעדים שלי", וכריכה מנצנצת שנפתחת לדפים עם שורות. היומן הוא חפץ -
+   הצבעים שלו קבועים בכל ערכה (נייר שמנת, כריכה סגולה-זהב) */
+.gv-dream-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin: 2px 0; padding: 8px 16px 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, #f4c95d 55%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--accent-purple) 18%, transparent), color-mix(in srgb, #f4c95d 16%, transparent)); color: var(--text-primary); font: inherit; font-weight: 800; cursor: pointer; overflow-wrap: anywhere; text-align: start; max-width: 100%; }
+.dream-mini { width: 20px; height: 24px; border-radius: 3px 6px 6px 3px; background: linear-gradient(150deg, #7c3aed, #c026d3 60%, #e9b44c); box-shadow: inset 3px 0 0 rgba(0, 0, 0, .22), 0 0 10px rgba(244, 201, 93, .45); position: relative; flex-shrink: 0; }
+.dream-mini::after { content: ""; position: absolute; top: 6px; left: 7px; width: 8px; height: 8px; background: #fff3c4; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.dream-ov { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px)); background: rgba(10, 6, 24, .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-sizing: border-box; }
+.dream-book { position: relative; width: min(420px, 100%); height: min(640px, 100%); perspective: 1600px; }
+.dream-pages { position: absolute; inset: 0; border-radius: 10px 18px 18px 10px; background: #fffaf0; box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 14px 0 18px -12px rgba(80, 50, 20, .35); overflow: hidden; }
+[dir="rtl"] .dream-pages, [dir="rtl"] .dream-cover { border-radius: 18px 10px 10px 18px; }
+.dream-page { height: 100%; overflow-y: auto; padding: 18px 18px 26px; box-sizing: border-box; color: #3b2a4a; background-image: repeating-linear-gradient(transparent 0 33px, #eadfcb 33px 34px); background-attachment: local; text-align: start; }
+.dream-cover { position: absolute; inset: 0; border: none; border-radius: 10px 18px 18px 10px; cursor: pointer; transform-origin: left center; background: linear-gradient(150deg, #5b21b6, #9d23b5 55%, #c98a1b); box-shadow: 0 24px 60px rgba(0, 0, 0, .5); transition: transform 1s cubic-bezier(.6, .05, .25, 1), opacity .25s .85s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff7dc; font: inherit; overflow: hidden; backface-visibility: hidden; }
+[dir="rtl"] .dream-cover { transform-origin: right center; }
+.dream-cover::before { content: ""; position: absolute; inset: 12px; border: 2px solid rgba(255, 233, 168, .55); border-radius: inherit; pointer-events: none; }
+.dream-ov.is-open .dream-cover { transform: rotateY(-160deg); opacity: 0; pointer-events: none; }
+[dir="rtl"] .dream-ov.is-open .dream-cover { transform: rotateY(160deg); }
+.dream-cover-title { position: relative; font-family: "Playpen Sans Hebrew", var(--user-font, inherit), sans-serif; font-size: 1.7rem; font-weight: 800; text-shadow: 0 2px 10px rgba(0, 0, 0, .3); padding: 0 24px; text-align: center; overflow-wrap: anywhere; }
+.dream-cover-spark { position: relative; font-size: 40px; color: #ffe9a8; filter: drop-shadow(0 0 10px rgba(255, 220, 140, .8)); }
+.dream-cover-band { position: absolute; inset-block: 0; inset-inline-start: 30px; width: 12px; background: linear-gradient(#e9b44c, #fff1c2, #d99a2b); opacity: .85; }
+.dream-cover-glitter i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 6px #ffe08a; animation: dreamTwinkle 2.4s ease-in-out infinite; }
+@keyframes dreamTwinkle { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.25); } }
+.dream-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.dream-h { margin: 0; font-family: "Playpen Sans Hebrew", var(--user-font, inherit), sans-serif; font-size: 1.3rem; color: #5b2a86; display: flex; gap: 6px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.dream-h .ic-spark, .dream-done-h .ic-spark { color: #d99a2b; }
+.dream-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #e3d4f5; background: #fff; color: #5b2a86; font-size: 1rem; line-height: 1; padding: 0; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+.dream-list { list-style: none; margin: 0; padding: 0; }
+.dream-row { display: flex; align-items: flex-start; gap: 10px; min-height: 34px; padding: 2px 0; }
+.dream-check { width: 26px; height: 26px; margin-top: 4px; flex-shrink: 0; border-radius: 50%; border: 2px solid #c9b2e6; background: #fff; color: transparent; display: grid; place-items: center; cursor: pointer; font-weight: 900; font-size: .85rem; padding: 0; }
+.dream-row.is-done .dream-check { background: radial-gradient(circle at 35% 30%, #fff1c2, #e9b44c 60%, #c98a1b); border-color: #c98a1b; color: #fff; box-shadow: 0 0 10px rgba(233, 180, 76, .6); }
+.dream-text { flex: 1; min-width: 0; text-align: start; border: none; background: none; padding: 3px 0; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; }
+.dream-line { max-width: 100%; font-family: "Playpen Sans Hebrew", var(--user-font, inherit), sans-serif; font-size: 1.02rem; line-height: 1.6; overflow-wrap: anywhere; }
+.dream-note { font-size: .8rem; color: #8a6aa8; overflow-wrap: anywhere; }
+.dream-row.is-done .dream-line { color: #8a6a2a; background: linear-gradient(transparent 68%, rgba(244, 201, 93, .5) 68%); }
+.dream-row.is-example { opacity: .5; }
+.dream-ex-tag { font-size: .68rem; border: 1px dashed #b9a3d3; border-radius: 999px; padding: 1px 8px; color: #7c5ba0; align-self: center; flex-shrink: 0; }
+.dream-add { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.dream-in { flex: 1 1 100%; min-width: 0; box-sizing: border-box; border: none; border-bottom: 2px dashed #d8c6ef; background: transparent; padding: 6px 2px; font: inherit; color: #3b2a4a; font-size: 1rem; }
+.dream-in::placeholder { color: #a99abd; }
+.dream-in:focus { outline: none; border-bottom-color: #8b5cf6; }
+.dream-in-note { font-size: .85rem; }
+.dream-add-btn, .dream-save { margin-inline-start: auto; border: none; border-radius: 999px; padding: 8px 16px; background: linear-gradient(135deg, #7c3aed, #b56cf5); color: #fff; font: inherit; font-weight: 800; cursor: pointer; max-width: 100%; }
+.dream-edit { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.dream-edit-actions { display: flex; align-items: center; gap: 8px; }
+.dream-del { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #e3d4f5; background: #fff; color: #7c5ba0; cursor: pointer; flex-shrink: 0; }
+.dream-done-h { margin: 18px 0 4px; color: #a87a1e; font-size: 1rem; display: flex; gap: 6px; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .dream-cover { transition: opacity .2s; } .dream-cover-glitter i { animation: none; opacity: .8; } }
 /* 🌈 יעדים שבועיים (goals-library.js): ההישגים הקטנים בראש הקטגוריה, ושביל 7 האבנים בדף היעד */
 .glib-wk-badges { margin: 0 14px; padding: 12px 10px; border-radius: 20px; background: var(--glib-tint); border: 1px solid var(--glib-line); }
 .glib-wk-badges-title { display: block; font-weight: 800; font-size: .92rem; margin: 0 4px 8px; color: var(--glib-ink); }

@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=712" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=713" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1731,6 +1731,8 @@
                     <div class="gv-top-row"><p id="gv-date" class="gv-date"></p><button type="button" id="gv-level-chip" class="gv-level-chip hidden" onclick="openAchievements()"></button></div>
                     <!-- 🔄 "מה מפריע לי" - כפתור משלו בראש "היעדים שלי" (ההחלטה שלה, 2026-11-18) - change.js -->
                     <button type="button" id="gv-change-btn" class="gv-change-btn" onclick="openChangeFlow()" data-i18n="chg_btn">🔄 What bothers me</button>
+                    <!-- 📔 יומן החלומות (dream-diary.js) - יומן נוצץ קטן שנפתח -->
+                    <button type="button" id="gv-dream-btn" class="gv-dream-btn" onclick="openDreamDiary()"><span class="dream-mini" aria-hidden="true"></span><span data-i18n="dream_title">Dream diary</span></button>
                     <!-- הצעדים הקטנים של היום מכל היעדים, עם ✓ מהיר (אותם פריטים כמו בהצצה להיום) -->
                     <section id="gv-today" class="gv-today hidden">
                         <div class="gv-section-head">
@@ -4925,16 +4927,17 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=634"></script>
+    <script src="i18n/core.js?v=635"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=21"></script>
-    <script src="app.js?v=725"></script>
+    <script src="app.js?v=726"></script>
     <script src="calendar-views.js?v=7"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
     <script src="calendar-extras.js?v=1"></script>
     <script src="ai-chat.js?v=13"></script>
     <script src="goals-library.js?v=9"></script>
+    <script src="dream-diary.js?v=1"></script>
     <script src="change.js?v=2"></script>
     <script src="bag.js?v=10"></script>
     <script src="tables.js?v=5"></script>
