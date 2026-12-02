@@ -46,6 +46,16 @@ function waterClean(p) {
     o.checkin = typeof o.checkin === 'string' ? o.checkin.slice(0, 40) : '';
     // ✦ ה"חדש" של היום השלישי ("yes:2026-12-03" / "no:…" / "had" = כבר רשמו מים) - פעם אחת
     o.invite = typeof o.invite === 'string' ? o.invite.slice(0, 40) : '';
+    // 💧 השאלון (waterQuizCalc): התשובות והיעד שיצא - נשמר בחשבון עד שממלאים שוב
+    const qz = o.quiz && typeof o.quiz === 'object' ? o.quiz : null;
+    o.quiz = qz && Number(qz.ml) > 0 ? {
+        kg: Math.round(Number(qz.kg) * 10) / 10 || 0,
+        move: [0, 1, 2, 3].includes(Number(qz.move)) ? Number(qz.move) : 0,
+        heat: !!qz.heat,
+        preg: [0, 1, 2].includes(Number(qz.preg)) ? Number(qz.preg) : 0,
+        ml: Math.min(5000, Math.max(1500, Math.round(Number(qz.ml)))),
+        at: String(qz.at || '').slice(0, 10),
+    } : null;
     return o;
 }
 function waterP() {
@@ -364,10 +374,110 @@ async function waterSuggest() {
 async function waterRenderSuggest(goal) {
     const box = document.getElementById('water-suggest');
     if (!box) return;
+    // 💧 אחרי השאלון - היעד הוא מה שהשאלון קבע, בלי "יעד מומלץ להיום"
+    if (waterQuizActive()) { box.innerHTML = ''; return; }
     const s = await waterSuggest();
     if (!s.ml || Math.abs(s.ml - goal) < 100) { box.innerHTML = ''; return; }
     box.innerHTML = `<span>${waterEsc(t('water_suggest').replace('{amount}', waterFmt(s.ml)))}</span><small>${s.why.map(k => waterEsc(t('water_suggest_' + k))).join(' · ')}</small><button type="button" class="water-suggest-use">${waterEsc(t('water_suggest_use'))}</button>`;
     box.querySelector('.water-suggest-use').addEventListener('click', async () => { await waterSavePrefs({ goal: s.ml }); loadWaterData(); if (typeof loadMyDayWater === 'function') loadMyDayWater(); });
+}
+
+// ---------- 💧 שאלון קטן ליעד מדויק (בקשה מפורשת 2026-12-02, סעיף 20): ממש למטה במעקב המים, למי שרוצה ----------
+// משקל × 30 מ״ל (בין 1,500 ל-3,000), ועוד: תנועה ביום (כחצי שעה +350, כשעה +700, יותר משעה +1,000), חם או לח רוב
+// הימים +500, הריון +300, הנקה +700. מעוגל ל-50, בין 1,500 ל-5,000. נשמר ב-water_prefs.quiz (בחשבון, בכל המכשירים),
+// והיעד נשאר מה שהשאלון קבע - בלי "יעד מומלץ להיום" ובלי הזמנות - עד שממלאים שוב (או משנים את היעד ביד)
+const WATER_QUIZ_MOVE = [0, 350, 700, 1000];
+const WATER_QUIZ_PREG = [0, 300, 700];
+const WATER_LB = 0.45359237;
+let waterQuizOpen = false;
+let waterQuizDraft = null;
+function waterQuizCalc(q) {
+    const kg = Number(q && q.kg);
+    if (!(kg >= 25 && kg <= 400) || q.move == null || q.heat == null || q.preg == null) return 0;
+    let ml = Math.min(3000, Math.max(1500, kg * 30));
+    ml += WATER_QUIZ_MOVE[q.move] || 0;
+    if (q.heat) ml += 500;
+    ml += WATER_QUIZ_PREG[q.preg] || 0;
+    return Math.min(5000, Math.max(1500, Math.round(ml / 50) * 50));
+}
+function waterQuizActive() { const p = waterP(); return !!(p.quiz && p.quiz.ml === p.goal); }
+async function waterRenderQuiz() {
+    const box = document.getElementById('water-quiz');
+    if (!box) return;
+    const p = waterP();
+    if (!waterQuizOpen) {
+        const done = waterQuizActive();
+        box.innerHTML = `<button type="button" class="water-quiz-head${done ? ' is-done' : ''}" data-wq-open aria-expanded="false">
+            <span class="water-quiz-ic" aria-hidden="true">💧</span>
+            <span class="water-quiz-label">${waterEsc(done ? t('water_quiz_done').replace('{amount}', waterFmt(p.quiz.ml)) : t('water_quiz_title'))}</span>
+            <span class="water-quiz-go">${done ? waterEsc(t('water_quiz_redo')) : '<span aria-hidden="true">›</span>'}</span>
+        </button>`;
+        box.querySelector('[data-wq-open]').addEventListener('click', () => { waterQuizOpen = true; waterQuizDraft = null; waterRenderQuiz(); });
+        return;
+    }
+    if (!waterQuizDraft) {
+        const prev = p.quiz;
+        let kg = prev ? prev.kg : 0;
+        if (!kg && supabaseClient && currentUserId) {
+            try {
+                const { data: w } = await supabaseClient.from('weight_tracker').select('weight_value').eq('user_id', currentUserId).order('weight_date', { ascending: false }).limit(1).maybeSingle();
+                kg = Number(w && w.weight_value) || 0;
+            } catch {}
+        }
+        waterQuizDraft = { kg, move: prev ? prev.move : null, heat: prev ? prev.heat : null, preg: prev ? prev.preg : null };
+    }
+    const d = waterQuizDraft;
+    const lb = waterUnit() === 'oz';
+    const shownW = d.kg ? (lb ? Math.round(d.kg / WATER_LB) : Math.round(d.kg * 10) / 10) : '';
+    const chips = (key, labels) => `<div class="water-quiz-chips" role="radiogroup" aria-label="${waterEsc(t('water_quiz_' + key))}">${labels.map((lbl, i) => {
+        const v = key === 'heat' ? !!i : i;
+        const on = d[key] === v;
+        return `<button type="button" role="radio" aria-checked="${on}" class="${on ? 'on' : ''}" data-wq="${key}" data-v="${i}">${waterEsc(t(lbl))}</button>`;
+    }).join('')}</div>`;
+    box.innerHTML = `<div class="water-quiz-card">
+        <div class="water-quiz-top"><b><span aria-hidden="true">💧</span> ${waterEsc(t('water_quiz_title'))}</b><button type="button" class="water-quiz-x" data-wq-close aria-label="${waterEsc(t('close_btn'))}">✕</button></div>
+        <label class="water-quiz-q" for="water-quiz-kg">${waterEsc(t('water_quiz_weight'))}</label>
+        <div class="water-quiz-kg"><input type="number" id="water-quiz-kg" inputmode="decimal" min="1" step="any" value="${waterEsc(shownW)}"><span>${waterEsc(t(lb ? 'water_quiz_lb' : 'nm_unit_kg'))}</span></div>
+        <div class="water-quiz-q">${waterEsc(t('water_quiz_move'))}</div>
+        ${chips('move', ['water_quiz_move_0', 'water_quiz_move_1', 'water_quiz_move_2', 'water_quiz_move_3'])}
+        <div class="water-quiz-q">${waterEsc(t('water_quiz_heat'))}</div>
+        ${chips('heat', ['water_quiz_heat_0', 'water_quiz_heat_1'])}
+        <div class="water-quiz-q">${waterEsc(t('water_quiz_preg'))}</div>
+        ${chips('preg', ['water_quiz_preg_0', 'water_quiz_preg_1', 'water_quiz_preg_2'])}
+        <div class="water-quiz-result" aria-live="polite"></div>
+        <button type="button" class="water-quiz-save" data-wq-save disabled>${waterEsc(t('water_quiz_save'))}</button>
+        <p class="water-quiz-note">${waterEsc(t('water_quiz_note'))}</p>
+    </div>`;
+    const result = box.querySelector('.water-quiz-result');
+    const save = box.querySelector('[data-wq-save]');
+    const refresh = () => {
+        const ml = waterQuizCalc(d);
+        result.innerHTML = ml ? `<span>${waterEsc(t('water_quiz_result'))}</span> <b><bdi>${waterEsc(waterFmt(ml))}</bdi></b>` : '';
+        save.disabled = !ml;
+    };
+    refresh();
+    box.querySelector('#water-quiz-kg').addEventListener('input', e => {
+        const n = parseFloat(e.target.value);
+        d.kg = n > 0 ? Math.round((lb ? n * WATER_LB : n) * 10) / 10 : 0;
+        refresh();
+    });
+    box.querySelectorAll('[data-wq]').forEach(b => b.addEventListener('click', () => {
+        const key = b.dataset.wq, i = Number(b.dataset.v);
+        d[key] = key === 'heat' ? !!i : i;
+        waterRenderQuiz();
+    }));
+    box.querySelector('[data-wq-close]').addEventListener('click', () => { waterQuizOpen = false; waterQuizDraft = null; waterRenderQuiz(); });
+    save.addEventListener('click', async () => {
+        const ml = waterQuizCalc(d);
+        if (!ml) return;
+        save.disabled = true;
+        await waterSavePrefs({ goal: ml, quiz: { kg: d.kg, move: d.move, heat: !!d.heat, preg: d.preg, ml, at: getLocalDateString() } });
+        waterQuizOpen = false;
+        waterQuizDraft = null;
+        showAppToast(t('water_quiz_saved').replace('{amount}', waterFmt(ml)));
+        loadWaterData();
+        if (typeof loadMyDayWater === 'function') loadMyDayWater();
+    });
 }
 
 // ---------- 7. גרף שבוע ----------
@@ -473,6 +583,7 @@ async function loadWaterData() {
     }
     if (typeof celebrateWaterGoalIfNeeded === 'function') celebrateWaterGoalIfNeeded(todayTotal, goal, today);
     waterRenderSuggest(goal);
+    waterRenderQuiz();
     waterRenderMonths(goal);
     const monthBody = document.getElementById('water-month-body');
     if (monthBody && !monthBody.classList.contains('hidden') && typeof renderWaterMonth === 'function') renderWaterMonth();
@@ -728,7 +839,7 @@ async function waterInvite() {
     waterInviteAsked = true;
     if (waterAppDay() < 3) return;
     await waterLoadPrefs();
-    if (waterP().invite) return;
+    if (waterP().invite || waterP().quiz) return;
     const { data, error } = await supabaseClient.from('water_logs').select('id').eq('user_id', currentUserId).limit(1);
     if (error) return;
     if (data && data.length) { await waterSavePrefs({ invite: 'had' }); return; }
