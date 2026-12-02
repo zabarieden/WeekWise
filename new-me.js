@@ -649,6 +649,24 @@ function nmMealWordsRe() {
     ['nm_pos_1', 'nm_pos_2', 'nm_pos_3', 'nm_pos_4', 'nm_pos_dinner'].forEach(k => i18nAllValues(k).forEach(v => words.add(String(v).toLowerCase())));
     return new RegExp([...words].filter(w => w.length >= 2).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
 }
+// 🍽️ "אוכל" / "לאכול" (בקשה מפורשת 2026-12-02, סעיף 19: "כתבתי אוכל בשגרה"): מילים של אוכל בשפה של האפליקציה, באנגלית
+// ובעברית - כמילה שלמה (גם עם ה/ו/ל/ב… בעברית), כדי ש-"mat" או "eat" לא יתפסו בתוך מילה אחרת. ביפנית / סינית / תאית /
+// קוריאנית אין רווחים - שם בודקים בתוך הטקסט
+function nmFoodWords() {
+    const pick = l => String((typeof I18N_CROSS !== 'undefined' && I18N_CROSS.nm_food_words ? I18N_CROSS.nm_food_words[l] : translations[l] && translations[l].nm_food_words) || '');
+    const langs = [typeof currentLang !== 'undefined' ? currentLang : 'en', 'en', 'he'];
+    return [...new Set(langs.map(pick).join(',').toLowerCase().split(',').map(w => w.trim()).filter(Boolean))];
+}
+function nmFoodHit(title) {
+    const low = String(title || '').toLowerCase();
+    if (!low) return false;
+    const toks = low.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+    return nmFoodWords().some(w => {
+        if (w.includes(' ') || /[฀-๿぀-ヿ㐀-鿿가-힯]/.test(w)) return low.includes(w);
+        return toks.some(tk => tk === w || (/^[֐-׿]/.test(w) && tk.length === w.length + 1 && 'הולבמשכ'.includes(tk[0]) && tk.slice(1) === w));
+    });
+}
+function nmIsMealTitle(title, re) { return (re || nmMealWordsRe()).test(title || '') || nmFoodHit(title); }
 async function nmCheckRoutineMeals(fromSettings, ask) {
     if (!nmProfile || !supabaseClient || !currentUserId) return;
     if (!fromSettings && !ask && nmProfile.routine_meals_checked) return;
@@ -657,7 +675,7 @@ async function nmCheckRoutineMeals(fromSettings, ask) {
         supabaseClient.from('routine_tabs').select('id, name').eq('user_id', currentUserId),
     ]);
     const re = nmMealWordsRe();
-    const all = (items || []).filter(it => re.test(it.title || ''));
+    const all = (items || []).filter(it => nmIsMealTitle(it.title, re));
     const meals = (fromSettings ? all : all.filter(it => !it.hidden_by_new_me)).sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
     if (!meals.length) {
         if (fromSettings) showAppToast(t('nm_routine_none'));
@@ -836,25 +854,34 @@ function nmWordsRe(keys, extra) {
 }
 // הארוחות שבשגרה - בטאב של היום (ואם אין בו ארוחות, בטאב הראשון שיש בו) → { times: { slot: 'HH:MM' }, items }
 async function nmRoutineMealTimes() {
-    if (!supabaseClient || !currentUserId) return { times: {}, items: [] };
+    if (!supabaseClient || !currentUserId) return { times: {}, items: [], all: [], timed: [] };
     const [{ data: tabs }, { data: items }] = await Promise.all([
         supabaseClient.from('routine_tabs').select('id, weekdays, sort_order').eq('user_id', currentUserId),
         supabaseClient.from('routine_items').select('id, tab_id, title, time, hidden_by_new_me').eq('user_id', currentUserId).eq('kind', 'scheduled'),
     ]);
     const re = nmMealWordsRe();
-    const meals = (items || []).filter(it => /^\d{2}:\d{2}/.test(String(it.time || '')) && re.test(it.title || ''));
-    if (!meals.length) return { times: {}, items: [] };
+    const timedAll = (items || []).filter(it => /^\d{2}:\d{2}/.test(String(it.time || '')));
+    const meals = timedAll.filter(it => nmIsMealTitle(it.title, re));
     const today = new Date().getDay();
     const days = tb => (Array.isArray(tb.weekdays) ? tb.weekdays.map(Number) : []);
     const sorted = (tabs || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
-    const tab = [sorted.find(tb => days(tb).includes(today)), sorted.find(tb => !days(tb).length), ...sorted].filter(Boolean).find(tb => meals.some(it => it.tab_id === tb.id));
-    const list = meals.filter(it => !tab || it.tab_id === tab.id).sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    const tabOf = pool => [sorted.find(tb => days(tb).includes(today)), sorted.find(tb => !days(tb).length), ...sorted].filter(Boolean).find(tb => pool.some(it => it.tab_id === tb.id));
+    const byTime = (a, b) => String(a.time).localeCompare(String(b.time));
+    // timed: כל השעות של השגרה בטאב הזה (בקשה מפורשת 2026-12-02, סעיף 18: "יש פשוט בכתב כל שעה ומאכל") - כשאין מילים של
+    // ארוחה, בוחרים מהן לכל ארוחה; וכשיש - "עוד מהשגרה" פותח גם אותן
+    if (!meals.length) {
+        const tb = tabOf(timedAll);
+        return { times: {}, items: [], all: [], timed: timedAll.filter(it => !tb || it.tab_id === tb.id).sort(byTime) };
+    }
+    const tab = tabOf(meals);
+    const list = meals.filter(it => !tab || it.tab_id === tab.id).sort(byTime);
+    const timed = timedAll.filter(it => !tab || it.tab_id === tab.id).sort(byTime);
     const types = NM_TIME_TYPES.map(([slot, keys, extra]) => [slot, nmWordsRe(keys, extra)]);
     const times = {}, used = [];
     list.forEach(it => { const ty = types.find(([slot, r]) => !times[slot] && r.test(it.title || '')); if (ty) { times[ty[0]] = String(it.time).slice(0, 5); used.push(it); } });
     list.filter(it => !used.includes(it)).forEach(it => { const slot = NEW_ME_DEFAULT_ORDER.find(s => !times[s]); if (slot) { times[slot] = String(it.time).slice(0, 5); used.push(it); } });
     // all: כל האוכל שבשגרה (בטאב הזה) - לבחירה "איזו שעה היא ארוחה 1 / 2..." (סעיף 19, 2026-12-01)
-    return { times, items: used, all: list };
+    return { times, items: used, all: list, timed };
 }
 function nmTimesStart(opts = {}) {
     // fresh: כמו בפעם הראשונה (תצוגת השאלון של מנהלת המוצר) - בלי מה שכבר נשמר
@@ -883,7 +910,7 @@ function nmTimesBodyHtml() {
         </div>`;
     if (!s.noTimes) html += `<p class="nm-times-q">${nmEsc(t('nm_times_q'))}</p><div class="nm-times-picks">${pick('routine', 'nm_times_from_routine')}${pick('manual', 'nm_times_manual')}</div>`;
     if (!s.mode) return html;
-    if (!s.noTimes && s.mode === 'routine' && !s.found.length) html += `<p class="nm-soft-warn">${nmEsc(t('nm_times_none_found'))}</p>`;
+    if (!s.noTimes && s.mode === 'routine' && !(s.routineAll || []).length) html += `<p class="nm-soft-warn">${nmEsc(t('nm_times_none_found'))}</p>`;
     const struct = nmStructureId(s.hidden, s.dessert);
     const count = nmTimesCountNow();
     const subs = count === 2 || count === 3 ? NM_COUNT_STRUCTS[count] : [];
@@ -892,7 +919,7 @@ function nmTimesBodyHtml() {
         <div class="nm-count-picks" role="radiogroup" aria-label="${nmEsc(t('nm_times_count'))}">${[2, 3, 4, 5].map(n => `<button type="button" role="radio" class="nm-count-pick${count === n ? ' selected' : ''}" aria-checked="${count === n}" data-count="${n}" onclick="nmTimesCount(${n})">${n}</button>`).join('')}</div>
         ${subs.length ? `<div class="nm-struct-picks" role="radiogroup" aria-label="${nmEsc(t('nm_struct_q'))}">${subs.map(id => `<button type="button" role="radio" class="nm-struct-pick${struct === id ? ' selected' : ''}" aria-checked="${struct === id}" data-struct="${id}" onclick="nmTimesStructure('${id}')">${nmEsc(t('nm_struct_' + id))}</button>`).join('')}</div>` : ''}
         <p class="nm-times-tip nm-times-same">${nmEsc(t('nm_times_same_kcal'))}</p>
-        ${!s.noTimes && s.mode === 'routine' && (s.routineAll || []).length ? `<p class="nm-times-q nm-rt-q">${nmEsc(t('nm_rt_q'))}</p>` : ''}
+        ${!s.noTimes && s.mode === 'routine' && (s.routineAll || []).length ? `<p class="nm-times-q nm-rt-q">${nmEsc(t(s.found.length ? 'nm_rt_q' : 'nm_rt_q_all'))}</p>` : ''}
         <div class="nm-card nm-times-list">${nmTimesActive().map(slot => `
             <div class="nm-rem-row">
                 <span class="nm-rem-text"><b>${nmEsc(nmSlotName(slot))}</b></span>
@@ -900,7 +927,7 @@ function nmTimesBodyHtml() {
             </div>${nmTimesRoutinePicksHtml(slot)}`).join('')}${count === 5 ? `<div class="nm-rem-row"><span class="nm-rem-text"><b>🌙 ${nmEsc(nmLateLabel('eat'))}</b></span></div>` : ''}</div>`;
     // טיפ קטן (לפי בקשה מפורשת): אפשר לשים את השעה הכי מאוחרת שבה אוכלים כל ארוחה
     if (!s.noTimes) html += `<p class="nm-times-tip">${nmEsc(t('nm_times_hint'))}</p>`;
-    if (!s.noTimes && s.mode === 'routine' && s.found.length) html += `<label class="nm-agree nm-times-hide"><input type="checkbox" ${s.hide ? 'checked' : ''} onchange="nmTimes.hide = this.checked"><span>${nmEsc(t('nm_times_hide'))}</span></label>`;
+    if (!s.noTimes && s.mode === 'routine' && nmTimesHideIds(s).length) html += `<label class="nm-agree nm-times-hide"><input type="checkbox" ${s.hide ? 'checked' : ''} onchange="nmTimes.hide = this.checked"><span>${nmEsc(t('nm_times_hide'))}</span></label>`;
     // בשאלון: גם משהו קטן בערב ובאיזו שעה (לפי בקשה מפורשת: "ואם יש נשנוש גם בערב ובאיזה שעה בערך") - לפני התפריט
     if (s.inQuiz && nmQuiz) html += nmQuizLateHtml();
     return html;
@@ -1000,9 +1027,11 @@ function nmTimesRerender() {
 async function nmTimesPick(mode) {
     if (!nmTimes) return;
     if (mode === 'routine') {
-        const { times, items, all } = await nmRoutineMealTimes();
+        const { times, items, all, timed } = await nmRoutineMealTimes();
         nmTimes.found = items;
-        nmTimes.routineAll = all || items;
+        nmTimes.routineTimed = timed || [];
+        nmTimes.routineAll = (all && all.length) ? all : nmTimes.routineTimed;
+        nmTimes.rtMore = {};
         nmTimes.pick = {};
         nmTimes.routineTimes = times;
         Object.assign(nmTimes.times, times);
@@ -1051,7 +1080,7 @@ function nmTimesSet(slot, value) {
 // 🍽️ "בשגרה יש אוכל - איזו שעה היא כל ארוחה?" (בקשה מפורשת 2026-12-01, סעיף 19): נגיעה באוכל מהשגרה = השעה של הארוחה הזו
 function nmTimesPickRoutine(slot, id) {
     if (!nmTimes || !nmTimes.routineAll) return;
-    const it = nmTimes.routineAll.find(x => String(x.id) === String(id));
+    const it = [...nmTimes.routineAll, ...(nmTimes.routineTimed || [])].find(x => String(x.id) === String(id));
     if (!it) return;
     nmTimes.times[slot] = String(it.time).slice(0, 5);
     nmTimes.edited = { ...(nmTimes.edited || {}), [slot]: true };
@@ -1062,11 +1091,29 @@ function nmTimesRoutinePicksHtml(slot) {
     const s = nmTimes;
     if (!s || s.noTimes || s.mode !== 'routine' || !(s.routineAll || []).length) return '';
     const label = t('nm_rt_pick_aria').replace('{meal}', nmSlotName(slot));
-    return `<div class="nm-rt-picks" role="group" aria-label="${nmEsc(label)}">${s.routineAll.map(it => {
+    const timed = s.routineTimed || [];
+    // ＋ עוד מהשגרה: כשיש בשגרה גם שעות אחרות (לא מילים של ארוחה) - פותח את כולן לארוחה הזו
+    const more = !!(s.rtMore && s.rtMore[slot]) || (s.pick && s.pick[slot] && !s.routineAll.some(x => String(x.id) === String(s.pick[slot])));
+    const list = more ? timed : s.routineAll;
+    const moreBtn = !more && timed.length > s.routineAll.length ? `<button type="button" class="nm-rt-pick nm-rt-more" onclick="nmTimesRoutineMore('${nmEsc(slot)}')">＋ ${nmEsc(t('nm_rt_more'))}</button>` : '';
+    return `<div class="nm-rt-picks" role="group" aria-label="${nmEsc(label)}">${list.map(it => {
         const tm = String(it.time).slice(0, 5);
         const on = s.pick && s.pick[slot] ? String(s.pick[slot]) === String(it.id) : s.times[slot] === tm;
         return `<button type="button" class="nm-rt-pick${on ? ' selected' : ''}" aria-pressed="${on}" onclick="nmTimesPickRoutine('${nmEsc(slot)}','${nmEsc(String(it.id))}')"><bdi dir="ltr">${nmEsc(tm)}</bdi> ${nmEsc(String(it.title || '').slice(0, 40))}</button>`;
-    }).join('')}</div>`;
+    }).join('')}${moreBtn}</div>`;
+}
+function nmTimesRoutineMore(slot) {
+    if (!nmTimes) return;
+    nmTimes.rtMore = { ...(nmTimes.rtMore || {}), [slot]: true };
+    nmTimesRerender();
+}
+// הפריטים מהשגרה שמתחלפים בארוחות (בקשה מפורשת 2026-12-02, סעיף 19: "שהוא בוחר פשוט שיוסיף קלוריות"): ארוחות שזוהו, וגם כל
+// פריט שנבחר לארוחה - במקומו מופיעה הארוחה של Nourish+ עם הקלוריות, בלי כפילות
+function nmTimesHideIds(s) {
+    if (!s) return [];
+    const active = NEW_ME_DEFAULT_ORDER.filter(x => !(s.hidden || []).includes(x));
+    const picked = Object.entries(s.pick || {}).filter(([slot]) => active.includes(slot)).map(([, id]) => id);
+    return [...new Set([...(s.found || []).map(it => it.id), ...picked].map(String))];
 }
 // ✅ סיכום הקלוריות מול המשתמש (סעיף 19 - הבחירה שלה "סיכום בסוף ההגדרה"): אחרי ששעות הארוחות חוברו לשגרה - כל ארוחה, השעה
 // והקלוריות, וסך היום מול התוכנית; "✓ הקלוריות נכונות" או "לשנות / להוסיף" (לתפריט), עם המשפט שה-AI עלול לטעות (nm_ai_note).
@@ -1098,7 +1145,7 @@ function nmTimesProfileRow() {
     const s = nmTimes;
     const order = NEW_ME_DEFAULT_ORDER.slice().sort((a, b) => s.times[a].localeCompare(s.times[b]) || NEW_ME_DEFAULT_ORDER.indexOf(a) - NEW_ME_DEFAULT_ORDER.indexOf(b));
     const row = { hidden_slots: nmHiddenSlotsValue(s.hidden, s.dessert, s.noTimes, s.naming || 'day'), meal_order: order.join(','), meal_times_set_at: new Date().toISOString() };
-    if (!s.noTimes && s.mode === 'routine' && s.found.length && s.hide) row.routine_meals_checked = true;
+    if (!s.noTimes && s.mode === 'routine' && nmTimesHideIds(s).length && s.hide) row.routine_meals_checked = true;
     // 5 ארוחות מחוץ לשאלון: "משהו קטן בערב" נשמר יחד עם השאר (בשאלון זה עובר דרך nmQuiz.late)
     if (!nmQuiz && s.late && s.late !== nmLateChoice()) row.late_choice = s.late;
     return row;
@@ -1108,8 +1155,14 @@ async function nmTimesApplyAfterSave(s) {
     await nmSyncReminders({ times: s.times });
     // ✅ שעות מהשגרה - בסוף מאשרים את הקלוריות מול המשתמש (nmMaybeKcalConfirm)
     if (!s.noTimes && s.mode === 'routine' && (s.routineAll || s.found || []).length) { try { localStorage.setItem(nmKcalConfirmKey(), 'pending'); } catch {} }
-    if (!s.noTimes && s.mode === 'routine' && s.found.length && s.hide) {
-        await supabaseClient.from('routine_items').update({ hidden_by_new_me: true }).eq('user_id', currentUserId).in('id', s.found.map(it => it.id));
+    const hideIds = nmTimesHideIds(s);
+    if (!s.noTimes && s.mode === 'routine' && hideIds.length && s.hide) {
+        await supabaseClient.from('routine_items').update({ hidden_by_new_me: true }).eq('user_id', currentUserId).in('id', hideIds);
+        // ✓ ארוחות מהשגרה - הסנכרון דולק, כדי שהארוחות (עם הקלוריות) יופיעו במקום הפריטים
+        if (!nmRoutineSyncOn()) {
+            const { error } = await supabaseClient.from('new_me_profile').update({ routine_sync: true, updated_at: new Date().toISOString() }).eq('user_id', currentUserId);
+            if (!error) nmProfile.routine_sync = true;
+        }
     }
 }
 function nmOpenMealTimes(opts = {}) {

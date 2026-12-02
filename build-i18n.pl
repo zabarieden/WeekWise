@@ -58,7 +58,7 @@ for my $l (@langs) {
 
 my %out;
 # the keys that code reads in every language (i18nAllValues): this list + every literal i18nAllValues('key') in the code
-my @cross = qw(nm_pos_1 nm_pos_2 nm_pos_3 nm_pos_4 nm_pos_dinner bag_ex_col_groceries);
+my @cross = qw(nm_pos_1 nm_pos_2 nm_pos_3 nm_pos_4 nm_pos_dinner bag_ex_col_groceries nm_food_words);
 {
     my %in = map { $_ => 1 } @cross;
     opendir(my $rd, $root) or die;
