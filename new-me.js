@@ -280,7 +280,8 @@ function nmFreeKcal() { return (nmToday && Number(nmToday.free_kcal)) || NEW_ME_
 function nmChoice(slot) { const v = nmProfile && nmProfile['choice_' + slot]; return /^[A-J]$/.test(v || '') && nmHasOpt(nmProfile.plan, slot, v) ? v : (nmProfile ? nmFirstOpt(nmProfile.plan, slot) : 'A'); }
 // שתי אהובות לכל ארוחה (לפי בקשה מפורשת: "מתוך 6 אפשרויות או 4 הם יבחרו ב2 שהן הכי אוהבים וזה יהיה רשום בתפריט או זה
 // או זה"): choice_<slot> = הראשונה (מה שמוצג), choice2_<slot> = השנייה - בכל יום נגיעה בה מחליפה אליה להיום
-function nmChoice2(slot) { const v = nmProfile && nmProfile['choice2_' + slot]; return /^[A-Z]$/.test(v || '') ? v : null; }
+// ארוחה אישית (c_...) כ'או' - גם היא נשארת בבניית התפריט (נכנסת מ'ארוחה משלי' או מהעוזר)
+function nmChoice2(slot) { const v = nmProfile && nmProfile['choice2_' + slot]; return /^[A-Z]$/.test(v || '') ? v : (nmCustomMeal(v) ? v : null); }
 function nmSecondKey(slot) {
     if (!nmProfile) return null;
     const v = nmProfile['choice2_' + slot];
@@ -3555,7 +3556,8 @@ async function nmReduceMeal(slot, minus, minusP, what) {
     Object.assign(row, fields);
     return true;
 }
-async function nmCheck(slot) {
+// exact = { kcal, protein } - מה שנאכל באמת (ארוחה שנרשמה בעוזר), בלי התיקון של האיזון
+async function nmCheck(slot, exact) {
     const today = getLocalDateString();
     let kcal, protein, text, optionId, plan = nmProfile.plan;
     if (nmIsFree(slot)) {
@@ -3566,9 +3568,9 @@ async function nmCheck(slot) {
     } else {
         const it = nmItemInfo(nmTodayKey(slot));
         // כולל החלק מארוחה שירדה (החלבון גדל באותו יחס)
-        const extra = nmSlotExtra(slot);
-        kcal = it.kcal + extra;
-        protein = Math.round((it.protein + (it.kcal ? it.protein * extra / it.kcal : 0)) * 10) / 10;
+        const extra = exact ? 0 : nmSlotExtra(slot);
+        kcal = exact ? Math.round(Number(exact.kcal) || 0) : it.kcal + extra;
+        protein = exact ? Math.round((Number(exact.protein) || 0) * 10) / 10 : Math.round((it.protein + (it.kcal ? it.protein * extra / it.kcal : 0)) * 10) / 10;
         plan = it.plan;
         text = nmItemShort(it);
         optionId = it.key;
@@ -3594,6 +3596,33 @@ async function nmCheck(slot) {
         kcal, protein_g: protein, mirror_mode: mode, mirror_text: text, partial_kcal: null, partial_protein: null,
     }, { onConflict: 'user_id,checkin_date,slot' }).select().maybeSingle();
     nmTodayCheckins[slot] = data || { slot, option_id: optionId, kcal, protein_g: protein, mirror_mode: mode, mirror_text: text };
+}
+
+// 💬 ארוחה שנכתבה בעוזר האישי (ai-chat.js aiChatNourishAsk, בקשתה 2026-12-02): היא הארוחה של היום במשבצת שנבחרה (רק
+// להיום), מסומנת ✓ עם מה שנאכל באמת, ושאר הארוחות מתאזנות סביבה כרגיל. מחזיר את המפתח של הארוחה (c_...) או null
+async function nmLogAiMeal(slot, food) {
+    if (!nmProfile || !slot || nmTodayCheckins[slot]) return null;
+    const key = await nmCreateCustomMeal({ name: food.text, kcal: food.calories, protein: food.protein || 0, source: 'ai' });
+    if (!key || !(await nmSetTodayOverride(slot, key))) return null;
+    await nmCheck(slot, { kcal: food.calories, protein: food.protein || 0 });
+    await Promise.all([nmLoadToday(), typeof nmLoadJourney === 'function' ? nmLoadJourney() : null]);
+    const sec = document.getElementById('new-me-section');
+    if (sec && sec.classList.contains('active-tab') && nmRoot()) nmRenderView(nmRoot());
+    nmAfterTrackerChange();
+    if (typeof nmChallengeAutoCheck === 'function') nmChallengeAutoCheck('menu');
+    if (typeof roomCheckNewKeys === 'function') roomCheckNewKeys('meal');
+    return key;
+}
+// ...ואם רוצים - היא נכנסת לתפריט כ"או" של הארוחה (כמו בבניית התפריט), וכל יום כתוב "זה או זה"
+async function nmAddAlternative(slot, key) {
+    if (!nmProfile || !slot || !key) return false;
+    const { error } = await supabaseClient.from('new_me_profile').update({ ['choice2_' + slot]: key, updated_at: new Date().toISOString() }).eq('user_id', currentUserId);
+    if (error) return false;
+    nmProfile['choice2_' + slot] = key;
+    const sec = document.getElementById('new-me-section');
+    if (sec && sec.classList.contains('active-tab') && nmRoot()) nmRenderView(nmRoot());
+    nmAfterTrackerChange();
+    return true;
 }
 
 async function nmUncheck(slot) {

@@ -439,6 +439,73 @@ function aiChatOpenFoodFix(entry) {
     if (first) { first.focus(); first.select(); }
 }
 
+// ---------- 💎 NOT10 Nourish+: איזו ארוחה זו? ----------
+// בקשתה 2026-12-02: "בעוזר האישי אפשר לרשום מה אכלת ואם למישהו יש את הנוריש שגם ישאל איזה ארוחה זו? ושיבחר את אחת
+// הארוחות או לחלופין ירשום זו ארוחה אחרת... האם תרצה שזו תהיה חלופה לארוחה זו?... שירשום גם שם האיי אי עלול לטעות".
+// אוכל שנכתב בעוזר, אצל מי שיש לו NOT10 Nourish+ ועוד יש ארוחות פתוחות היום: לפני הרישום - איזו ארוחה זו. ארוחה מהתפריט
+// = ✓ של הארוחה עם מה שנאכל באמת (nmLogAiMeal), ואז שאלה אם להוסיף אותה כ"או" של הארוחה (nmAddAlternative);
+// "ארוחה אחרת" = נרשם כרגיל ביומן הארוחות. מחזיר true כשהשאלה הוצגה (והרישום מחכה לבחירה)
+async function aiChatNourishAsk(text, calories, protein, reasoning) {
+    if (!aiChatIsOpen() || aiChatTool !== 'food') return false;
+    if (typeof hasNewMe === 'undefined' || !hasNewMe) return false;
+    if (typeof ensureNourish === 'function' && !(await ensureNourish())) return false;
+    if (typeof nmEnsureHomeData !== 'function' || !(await nmEnsureHomeData()) || typeof nmProfile === 'undefined' || !nmProfile) return false;
+    const open = nmActiveOrder().filter(s => !nmTodayCheckins[s] && !nmIsFree(s));
+    if (!open.length) return false;
+    const food = { text, calories: Math.round(calories), protein: protein != null ? protein : null, reasoning };
+    aiChatAnswered = true;
+    const lines = [`${text} · ~${food.calories} ${t('calories_unit')}`, t('ai_nm_which_meal'), t('nm_ai_note')];
+    aiChatBubble(lines.join('\n'), 'bot', 'is-nm-ask');
+    const chips = open.map(slot => ({ label: nmSlotName(slot), onClick: () => aiChatNourishLog(slot, food) }));
+    chips.push({ label: t('ai_nm_other_meal'), onClick: () => aiChatNourishOther(food) });
+    aiChatOnceChips(chips);
+    return true;
+}
+// כפתורים שנלחצים פעם אחת - אחרי הבחירה כל השורה נסגרת (שלא יירשם פעמיים)
+function aiChatOnceChips(chips) {
+    let row = null;
+    const wrap = chips.map(c => ({ ...c, onClick: e => {
+        if (row) row.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        if (e && e.currentTarget) e.currentTarget.classList.add('is-on');
+        c.onClick(e);
+    } }));
+    row = aiChatChips(wrap);
+    return row;
+}
+async function aiChatNourishLog(slot, food) {
+    const name = nmSlotName(slot);
+    const key = await nmLogAiMeal(slot, food);
+    if (!aiChatIsOpen()) return;
+    if (!key) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
+    aiChatSay(t('ai_nm_logged').replace('{meal}', name), null, 'is-ok');
+    aiChatSay(t('ai_nm_alt_ask').replace('{meal}', name));
+    aiChatOnceChips([
+        { label: t('ai_nm_alt_yes'), onClick: async () => {
+            const ok = await nmAddAlternative(slot, key);
+            if (!aiChatIsOpen()) return;
+            if (!ok) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
+            const first = nmItemShort(nmItemInfo(nmPermanentKey(slot)));
+            aiChatSay(t('ai_nm_alt_done').replace('{meal}', name).replace('{a}', first).replace('{b}', food.text), aiChatNourishAfter(), 'is-ok');
+        } },
+        { label: t('ai_nm_alt_no'), onClick: () => aiChatSay(t('ai_chat_hi_again'), aiChatNourishAfter()) },
+    ]);
+}
+async function aiChatNourishOther(food) {
+    lastFoodQuickEntry = null;
+    await addQuickLogEntry(food.text, food.calories, undefined, food.protein, food.reasoning);
+    refreshTodayNutritionViewIfOpen();
+    if (typeof updateHomeCalorieBadge === 'function') updateHomeCalorieBadge();
+    if (typeof nmAfterTrackerChange === 'function') nmAfterTrackerChange();
+    if (!aiChatIsOpen()) return;
+    aiChatSay(`${t('quick_add_logged_toast')} ${food.text} (${food.calories} ${t('calories_unit')})\n${t('nm_ai_note')}`, aiChatAfterChips('food'), 'is-ok');
+}
+function aiChatNourishAfter() {
+    return [
+        { label: t('ai_chat_more'), onClick: () => { aiChatTool = null; aiChatSyncNote(); aiChatSay(t('ai_chat_hi_again'), aiChatToolChips()); } },
+        { label: t('ai_nm_open'), onClick: () => { closeAiChat(); if (typeof openNewMeFromHome === 'function') openNewMeFromHome(); } },
+    ];
+}
+
 // ---------- ההודעות של המנועים מגיעות לשיחה ----------
 function aiChatHookToasts() {
     if (aiChatToastOrig) return;
@@ -452,7 +519,9 @@ function aiChatHookToasts() {
             const err = type === 'error';
             // גם כשההודעה היא אזהרה (כמו "נראה הרבה") - אם האוכל כבר נרשם, אפשר לתקן אותו
             const fixable = err && aiChatTool === 'food' && aiChatFoodEntry();
-            aiChatSay(String(msg), err && !fixable ? null : aiChatAfterChips(aiChatTool), err ? 'is-error' : 'is-ok');
+            // אוכל שנרשם - גם כאן כתוב שה-AI עלול לטעות (בקשתה 2026-12-02: "שירשום גם שם האיי אי עלול לטעות יש לבדוק תוצאות")
+            const note = aiChatTool === 'food' && (!err || fixable) ? '\n' + t('nm_ai_note') : '';
+            aiChatSay(String(msg) + note, err && !fixable ? null : aiChatAfterChips(aiChatTool), err ? 'is-error' : 'is-ok');
             return undefined;
         }
         return orig.call(this, msg, type, ...rest);
