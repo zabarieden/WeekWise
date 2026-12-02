@@ -757,6 +757,7 @@ translations.cs = {
     nm_pick_spread_white: "2 lžíce měkkého tvarohu 5 %",
     nm_pick_spread_yellow: "1 plátek tvrdého sýra (do 22 %)",
     nm_picks_label: "Vyberte až 3, které vám chutnají",
+    nm_pick_other: "Jiné", nm_pick_other_title: "Něco jiného na večer", nm_pick_other_ph: "Co a kolik? Např. hrst popcornu", nm_pick_other_ok: "Ano, to jsou ty kalorie",
     faq_a_myday_water_toggle: "Ano. Sklenice vody v Mém Dni (s + pro další sklenici) se zobrazuje ve výchozím nastavení. Pro skrytí vypněte „Zobrazit vodu v Mém Dni“ v Nastavení > Přizpůsobení a kalendář. Nic se nesmaže – Sledování Pitného Režimu funguje dál a po opětovném zapnutí se sklenice vrátí.",
     faq_q_myday_water_toggle: "Můžu skrýt vodu v Mém Dni?",
     myday_water_toggle_label: "Zobrazit vodu v Mém Dni",
@@ -1041,7 +1042,7 @@ translations.cs = {
     nm_unlock_premium: "A celé Premium je odemčené taky.",
     settings_sub_status_newme: "Premium je součástí vašeho NOT10 Nourish+.",
     room_back_to_shelf: "K polici",
-    faq_a_new_me_day_total: "Každý den vyjde přesně na plán: jídla, asi 150 kalorií na kávu a nápoje během dne a to, co bylo vybráno na večer – něco malého k jídlu nebo něco k pití. Na večer vyberte až 3, které vám chutnají (například banán, jogurt nebo 2 čtverečky hořké čokolády; nebo bylinkový čaj, čaj s trochou mléka nebo teplé mléko), a jejich kalorie se odečtou z jídel. Každá volba se vyrovná sama: menší nebo větší možnost, vynechané jídlo, malá snídaně a malé jídlo, které k ní patří, nebo večer – rozdíl se přidá k jídlům nebo se od nich odečte, ke každému podle jeho velikosti, a pod každým jídlem je napsáno kolik (+ nebo −) a co přidat nebo vynechat. Jídlo, které už je odškrtnuté, zůstane tak, jak bylo zapsáno. V dotazníku je u každého jídla vidět jeho úprava a malý rámeček ukazuje jídla, nápoje, večer a součet. Máte ten den chuť na něco jiného? Hlavně ať celkový součet kalorií zůstane stejný nebo nižší. S vlastním číslem („Jiný počet kalorií“) se den stejným způsobem sečte na toto číslo.",
+    faq_a_new_me_day_total: "Každý den vyjde přesně na plán: jídla, asi 150 kalorií na kávu a nápoje během dne a to, co bylo vybráno na večer – něco malého k jídlu nebo něco k pití. Na večer vyberte až 3, které vám chutnají (například banán, jogurt nebo 2 čtverečky hořké čokolády; nebo bylinkový čaj, čaj s trochou mléka nebo teplé mléko), a jejich kalorie se odečtou z jídel. Každá volba se vyrovná sama: menší nebo větší možnost, vynechané jídlo, malá snídaně a malé jídlo, které k ní patří, nebo večer – rozdíl se přidá k jídlům nebo se od nich odečte, ke každému podle jeho velikosti, a pod každým jídlem je napsáno kolik (+ nebo −) a co přidat nebo vynechat. Jídlo, které už je odškrtnuté, zůstane tak, jak bylo zapsáno. V dotazníku je u každého jídla vidět jeho úprava a malý rámeček ukazuje jídla, nápoje, večer a součet. Máte ten den chuť na něco jiného? Hlavně ať celkový součet kalorií zůstane stejný nebo nižší. S vlastním číslem („Jiný počet kalorií“) se den stejným způsobem sečte na toto číslo. V ✏️ „Jiné“ můžete napsat něco jiného na večer a kolik – AI spočítá kalorie, vy je zkontrolujete (číslo lze opravit) a potvrdíte.",
     faq_q_new_me_day_total: "Jak den v NOT10 Nourish+ vyjde přesně na 1 300 / 1 500 a kam se počítají nápoje?",
     nm_budget_chosen: "Vybrané menu ~{n} · {adj} v jídlech",
     nm_budget_drinks: "Káva a nápoje",
@@ -4324,4 +4325,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '632';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '633';

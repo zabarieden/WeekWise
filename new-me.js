@@ -199,14 +199,26 @@ function nmItemInfo(key) {
 function nmPicks(group) {
     const g = NEW_ME_PICKS[group];
     if (!g) return [];
-    const src = nmQuiz && nmQuiz.picks ? nmQuiz.picks : nmProfile && nmProfile.picks;
-    const list = src && Array.isArray(src[group]) ? src[group].filter(id => g.items[id]).slice(0, NEW_ME_PICKS_MAX) : [];
+    const src = nmPicksSrc();
+    const list = src && Array.isArray(src[group]) ? src[group].filter(id => nmPickItem(group, id)).slice(0, NEW_ME_PICKS_MAX) : [];
     return list.length ? list : g.def.slice();
 }
+// ✏️ "אחר" בערב (בקשתה 2026-12-02: "לאכול משהו קטן בערב אפשר לרשום אחר ואז רושמים את הכמות ואת הקלוריות עם האי איי
+// ולבדוק את הקלוריות ואם הוא מאשר שאכן אלו הקלוריות ממשיכים"): כותבים מה ובאיזו כמות, ה-AI מחשב, בודקים או מתקנים את
+// המספר ומאשרים - והוא נכנס לבחירות כמו כל השאר (picks.custom[group] = { text, kcal, protein }, המזהה בבחירות: 'custom')
+const NM_PICK_CUSTOM_GROUPS = ['late', 'latedrink'];
+function nmPicksSrc() { return nmQuiz && nmQuiz.picks ? nmQuiz.picks : nmProfile && nmProfile.picks; }
+function nmPickCustom(group) {
+    const src = nmPicksSrc();
+    const c = src && src.custom && src.custom[group];
+    return c && c.text && Number(c.kcal) > 0 ? c : null;
+}
+function nmPickItem(group, id) { return id === 'custom' ? nmPickCustom(group) : (NEW_ME_PICKS[group] && NEW_ME_PICKS[group].items[id]) || null; }
+function nmPickLabel(group, id) { return id === 'custom' ? String((nmPickCustom(group) || {}).text || '') : t(nmPickTextKey(group, id)); }
 function nmPicksText(group) { return nmPicks(group).map(id => nmPickInText(group, id)).join(` ${t('nm_or')} `); }
 // הדברים הקלים כתובים כפריטים בפני עצמם ("A banana") - באמצע משפט האות הראשונה קטנה (לא בגרמנית, ששם שמות עצם באות גדולה)
 function nmPickInText(group, id) {
-    const s = t(nmPickTextKey(group, id));
+    const s = nmPickLabel(group, id);
     return group === 'light' && currentLang !== 'de' && /^\p{Lu}(?!\p{Lu})/u.test(s) ? s.charAt(0).toLocaleLowerCase(currentLang) + s.slice(1) : s;
 }
 function nmOptPicks(plan, slot, opt) { const s = NEW_ME_PLANS[plan] && NEW_ME_PLANS[plan][slot]; const o = s && s.options[opt]; return (o && o.picks) || []; }
@@ -217,7 +229,7 @@ function nmPicksNutrition(o) {
     let kcal = o.kcal, protein = o.protein;
     (o.picks || []).forEach(group => {
         const g = NEW_ME_PICKS[group];
-        const avg = (ids, f) => ids.reduce((a, id) => a + (g.items[id][f] || 0), 0) / ids.length;
+        const avg = (ids, f) => ids.reduce((a, id) => a + ((nmPickItem(group, id) || g.items[id] || {})[f] || 0), 0) / ids.length;
         const picked = nmPicks(group);
         kcal += avg(picked, 'kcal') - avg(g.def, 'kcal');
         protein += avg(picked, 'protein') - avg(g.def, 'protein');
@@ -234,15 +246,83 @@ function nmPicksPanelHtml(groups, where, id) {
         <summary>${nmEsc(t('nm_picks_label'))}</summary>
         ${groups.map(group => {
             const chosen = nmPicks(group);
-            return `<div class="nm-pick-group" data-group="${group}">${Object.keys(NEW_ME_PICKS[group].items).map(item => {
+            const other = NM_PICK_CUSTOM_GROUPS.includes(group);
+            const ids = Object.keys(NEW_ME_PICKS[group].items).concat(other && nmPickCustom(group) ? ['custom'] : []);
+            return `<div class="nm-pick-group" data-group="${group}">${ids.map(item => {
                 const on = chosen.includes(item);
-                return `<button type="button" class="nm-chip nm-pick-chip${on ? ' selected' : ''}" aria-pressed="${on}" data-pick="${group}:${item}" onclick="nmTogglePick('${group}', '${item}', '${where}')">${nmEsc(t(nmPickTextKey(group, item)))}</button>`;
-            }).join('')}</div>`;
+                return `<button type="button" class="nm-chip nm-pick-chip${on ? ' selected' : ''}" aria-pressed="${on}" data-pick="${group}:${item}" onclick="nmTogglePick('${group}', '${item}', '${where}')">${nmEsc(nmPickLabel(group, item))}${item === 'custom' ? ` <bdi dir="ltr">~${nmFmt(nmPickCustom(group).kcal)}</bdi>` : ''}</button>`;
+            }).join('')}${other ? `<button type="button" class="nm-chip nm-pick-chip nm-pick-other" data-pick-other="${group}" onclick="nmOpenPickOther('${group}', '${where}')">✏️ ${nmEsc(t('nm_pick_other'))}</button>` : ''}</div>`;
         }).join('')}
     </details>`;
 }
+function nmOpenPickOther(group, where) {
+    const cur = nmPickCustom(group);
+    let text = cur ? cur.text : '', kcal = cur ? Number(cur.kcal) : 0, protein = cur ? Number(cur.protein) || 0 : 0, busy = false;
+    const ov = nmOpenSheet('<div class="nm-pick-other-body"></div>', 'nm-pick-other-sheet');
+    const box = ov.querySelector('.nm-pick-other-body');
+    const render = () => {
+        box.innerHTML = `
+            <h4>✏️ ${nmEsc(t('nm_pick_other_title'))}</h4>
+            <textarea class="nm-ai-input" rows="2" maxlength="80" placeholder="${nmEsc(t('nm_pick_other_ph'))}" aria-label="${nmEsc(t('nm_pick_other_title'))}">${nmEsc(text)}</textarea>
+            <button type="button" class="nm-btn-ghost" data-calc ${busy ? 'disabled' : ''}>${nmEsc(t(busy ? 'nm_swap_ai_busy' : 'nm_swap_ai_go'))}</button>
+            ${kcal > 0 ? `<label class="nm-field nm-pick-other-kcal"><span>${nmEsc(t('calories_unit'))}</span>
+                <input type="number" inputmode="numeric" min="1" max="800" step="5" value="${kcal}"></label>
+                <p class="nm-fine">${nmEsc(t('nm_ai_note'))}</p>
+                <button type="button" class="nm-btn-primary" data-ok>✓ ${nmEsc(t('nm_pick_other_ok'))}</button>` : ''}
+            <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_back'))}</button>`;
+        const ta = box.querySelector('textarea');
+        ta.addEventListener('input', () => { text = ta.value; });
+        const num = box.querySelector('.nm-pick-other-kcal input');
+        if (num) num.addEventListener('input', () => { kcal = Math.round(Number(num.value) || 0); });
+        box.querySelector('[data-calc]').addEventListener('click', async () => {
+            const v = text.trim();
+            if (v.length < 2) { showAppToast(t('quick_add_missing_text'), 'error'); return; }
+            busy = true; render();
+            const r = await nmEstimateMeal(v, nmPicksKcal(group));
+            busy = false;
+            if (!ov.isConnected) return;
+            kcal = Math.max(1, Math.min(800, Math.round(Number(r.kcal) || 0)));
+            protein = Math.round((Number(r.protein) || 0) * 10) / 10;
+            render();
+        });
+        const ok = box.querySelector('[data-ok]');
+        if (ok) ok.addEventListener('click', async () => {
+            const v = text.trim().slice(0, 80);
+            if (v.length < 2) { showAppToast(t('quick_add_missing_text'), 'error'); return; }
+            if (!(kcal >= 1 && kcal <= 800)) { showAppToast(t('nm_save_error'), 'error'); return; }
+            ok.disabled = true;
+            const saved = await nmSavePickCustom(group, { text: v, kcal, protein }, where);
+            if (!saved) { ok.disabled = false; return; }
+            ov.remove();
+        });
+        if (!busy && !kcal) setTimeout(() => ta.focus(), 60);
+    };
+    render();
+}
+// נשמר בבחירות (ובשאלון - בטיוטה עד הסוף), ונבחר מיד
+async function nmSavePickCustom(group, item, where) {
+    const base = (where === 'quiz' ? nmQuiz && nmQuiz.picks : nmProfile && nmProfile.picks) || {};
+    const list = nmPicks(group).filter(id => id !== 'custom');
+    const next = { ...base, custom: { ...(base.custom || {}), [group]: item }, [group]: list.concat('custom').slice(-NEW_ME_PICKS_MAX) };
+    if (where === 'quiz') {
+        if (!nmQuiz) return false;
+        nmQuiz.picks = next;
+        nmRenderQuiz(nmRoot());
+        return true;
+    }
+    if (!nmProfile) return false;
+    const prev = nmProfile.picks;
+    nmProfile.picks = next;
+    const { error } = await supabaseClient.from('new_me_profile').update({ picks: next, updated_at: new Date().toISOString() }).eq('user_id', currentUserId);
+    if (error) { nmProfile.picks = prev; showAppToast(t('nm_save_error'), 'error'); return false; }
+    nmRenderView(nmRoot());
+    nmAfterTrackerChange();
+    nmSyncReminders({});
+    showAppToast(t('item_updated_success'));
+    return true;
+}
 async function nmTogglePick(group, item, where) {
-    if (!NEW_ME_PICKS[group] || !NEW_ME_PICKS[group].items[item]) return;
+    if (!NEW_ME_PICKS[group] || !nmPickItem(group, item)) return;
     const cur = nmPicks(group);
     let next = cur.includes(item) ? cur.filter(x => x !== item) : [...cur, item];
     if (!next.length) return;
@@ -353,8 +433,8 @@ function nmLateChoice() { const c = nmProfile && nmProfile.late_choice; return [
 function nmLateGroup(late) { return late === 'eat' ? 'late' : late === 'drink' ? 'latedrink' : null; }
 function nmLateKcal(late) { const g = nmLateGroup(late === undefined ? nmLateChoice() : late); return g ? nmPicksKcal(g) : 0; }
 function nmPicksKcal(group) {
-    const items = NEW_ME_PICKS[group].items, ids = nmPicks(group);
-    return Math.round(ids.reduce((a, id) => a + items[id].kcal, 0) / ids.length / 5) * 5;
+    const ids = nmPicks(group);
+    return Math.round(ids.reduce((a, id) => a + (Number((nmPickItem(group, id) || {}).kcal) || 0), 0) / ids.length / 5) * 5;
 }
 function nmLateLabel(c) { return t(c === 'eat' ? 'nm_late_eat' : c === 'drink' ? 'nm_late_drink' : 'nm_late_none'); }
 async function nmSetLateChoice(choice) {
@@ -2042,6 +2122,10 @@ async function nmQuizAfterSave(q) {
 function nmQuizPicksRow(q) {
     const picks = {};
     Object.keys(q.picks || {}).forEach(g => { if (NEW_ME_PICKS[g] && Array.isArray(q.picks[g]) && q.picks[g].length) picks[g] = q.picks[g].slice(0, NEW_ME_PICKS_MAX); });
+    // ✏️ "אחר" בערב (ר' nmOpenPickOther)
+    const custom = {};
+    NM_PICK_CUSTOM_GROUPS.forEach(g => { const c = q.picks && q.picks.custom && q.picks.custom[g]; if (c && c.text && Number(c.kcal) > 0) custom[g] = { text: String(c.text).slice(0, 80), kcal: Math.round(Number(c.kcal)), protein: Number(c.protein) || 0 }; });
+    if (Object.keys(custom).length) picks.custom = custom;
     return Object.keys(picks).length ? picks : null;
 }
 // "בניית התפריט" בלי השאלון המלא: שומרים רק את מה שנשאל (ארוחות ושעות, ערב, הבחירות)

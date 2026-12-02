@@ -757,6 +757,7 @@ translations.nb = {
     nm_pick_spread_white: "2 ss kesam 5 %",
     nm_pick_spread_yellow: "1 skive gulost (opptil 22 %)",
     nm_picks_label: "Velg opptil 3 du liker",
+    nm_pick_other: "Annet", nm_pick_other_title: "Noe annet til kvelden", nm_pick_other_ph: "Hva og hvor mye? F.eks. en håndfull popkorn", nm_pick_other_ok: "Ja, det er kaloriene",
     faq_a_myday_water_toggle: "Ja. Vannglasset i 'Min Dag' (med + for ett glass til) vises som standard. For å skjule det, slå av «Vis vann i 'Min Dag'» i Innstillinger > Personalisering og kalender. Ingenting slettes – vannsporingen fortsetter å virke, og når bryteren slås på igjen, kommer glasset tilbake.",
     faq_q_myday_water_toggle: "Kan jeg skjule vannet i 'Min Dag'?",
     myday_water_toggle_label: "Vis vann i 'Min Dag'",
@@ -1041,7 +1042,7 @@ translations.nb = {
     nm_unlock_premium: "Og hele Premium er låst opp også.",
     settings_sub_status_newme: "Premium er inkludert i din NOT10 Nourish+.",
     room_back_to_shelf: "Til hylla",
-    faq_a_new_me_day_total: "Hver dag ender nøyaktig på planen: måltidene, rundt 150 kalorier til kaffe og drikke i løpet av dagen, og det som er valgt til kvelden – noe lite å spise eller noe å drikke. Til kvelden velger du opptil 3 du liker (for eksempel en banan, en yoghurt eller 2 ruter mørk sjokolade; eller urtete, te med litt melk eller varm melk), og kaloriene deres trekkes fra måltidene. Hvert valg balanserer seg selv: et mindre eller større alternativ, et måltid som er tatt bort, den lille frokosten og det lille måltidet som følger med den, eller kvelden – forskjellen legges til måltidene eller trekkes fra dem, hvert etter sin størrelse, og under hvert måltid står det hvor mye (+ eller −) og hva som kan legges til eller tas bort. Et måltid som allerede er krysset av, blir stående slik det ble registrert. I spørreskjemaet viser hvert måltid sin justering, og en liten boks viser måltider, drikke, kvelden og totalen. Lyst på noe annet den dagen? Hold totalen på like mange kalorier eller færre. Med et eget tall («Annet kaloriantall») summeres dagen på samme måte til det tallet.",
+    faq_a_new_me_day_total: "Hver dag ender nøyaktig på planen: måltidene, rundt 150 kalorier til kaffe og drikke i løpet av dagen, og det som er valgt til kvelden – noe lite å spise eller noe å drikke. Til kvelden velger du opptil 3 du liker (for eksempel en banan, en yoghurt eller 2 ruter mørk sjokolade; eller urtete, te med litt melk eller varm melk), og kaloriene deres trekkes fra måltidene. Hvert valg balanserer seg selv: et mindre eller større alternativ, et måltid som er tatt bort, den lille frokosten og det lille måltidet som følger med den, eller kvelden – forskjellen legges til måltidene eller trekkes fra dem, hvert etter sin størrelse, og under hvert måltid står det hvor mye (+ eller −) og hva som kan legges til eller tas bort. Et måltid som allerede er krysset av, blir stående slik det ble registrert. I spørreskjemaet viser hvert måltid sin justering, og en liten boks viser måltider, drikke, kvelden og totalen. Lyst på noe annet den dagen? Hold totalen på like mange kalorier eller færre. Med et eget tall («Annet kaloriantall») summeres dagen på samme måte til det tallet. Med ✏️ «Annet» kan du skrive noe annet til kvelden og hvor mye – AI regner ut kaloriene, du sjekker dem (tallet kan rettes) og bekrefter.",
     faq_q_new_me_day_total: "Hvordan ender en NOT10 Nourish+-dag på nøyaktig 1 300 / 1 500, og hvor teller drikke?",
     nm_budget_chosen: "Valgt meny ~{n} · {adj} i måltidene",
     nm_budget_drinks: "Kaffe og drikke",
@@ -4320,4 +4321,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '632';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '633';

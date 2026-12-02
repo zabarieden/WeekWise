@@ -757,6 +757,7 @@ translations.vi = {
     nm_pick_spread_white: "2 muỗng canh phô mai trắng mềm 5%",
     nm_pick_spread_yellow: "1 lát phô mai cứng (tối đa 22% chất béo)",
     nm_picks_label: "Chọn tối đa 3 thứ bạn thích",
+    nm_pick_other: "Khác", nm_pick_other_title: "Món khác cho buổi tối", nm_pick_other_ph: "Món gì và bao nhiêu? VD: một nắm bỏng ngô", nm_pick_other_ok: "Đúng, đây là lượng calo",
     faq_a_myday_water_toggle: "Có. Ly nước trong ‘Ngày Của Tôi’ (có + để thêm một ly) hiển thị mặc định. Để ẩn, tắt “Hiển thị nước trong ‘Ngày Của Tôi’” trong Cài đặt > Cá Nhân Hóa & Lịch. Không có gì bị xóa – Theo Dõi Uống Nước vẫn hoạt động, và bật lại thì ly nước quay lại.",
     faq_q_myday_water_toggle: "Có thể ẩn nước trong ‘Ngày Của Tôi’ không?",
     myday_water_toggle_label: "Hiển thị nước trong ‘Ngày Của Tôi’",
@@ -1041,7 +1042,7 @@ translations.vi = {
     nm_unlock_premium: "Toàn bộ Premium cũng đã được mở.",
     settings_sub_status_newme: "Premium đã có trong NOT10 Nourish+ của bạn.",
     room_back_to_shelf: "Về kệ",
-    faq_a_new_me_day_total: "Mỗi ngày cộng lại đúng kế hoạch: các bữa ăn, khoảng 150 calo cho cà phê và đồ uống trong ngày, và những gì đã chọn cho buổi tối – chút gì nhỏ để ăn hoặc thứ gì đó để uống. Cho buổi tối, chọn tối đa 3 thứ bạn thích (ví dụ một quả chuối, một hũ sữa chua hoặc 2 miếng sô-cô-la đen; hoặc trà thảo mộc, trà với chút sữa hoặc sữa ấm), và lượng calo của chúng được lấy từ các bữa ăn. Mỗi lựa chọn tự cân bằng: một lựa chọn nhỏ hơn hoặc lớn hơn, một bữa đã bỏ, bữa sáng nhỏ và bữa nhỏ đi kèm, hay buổi tối – phần chênh lệch được cộng vào hoặc trừ khỏi các bữa, mỗi bữa theo độ lớn của nó, và dưới mỗi bữa có ghi bao nhiêu (+ hoặc −) và có thể thêm hoặc bớt gì. Bữa đã đánh dấu thì giữ nguyên như đã ghi. Trong bảng câu hỏi, mỗi bữa hiện phần điều chỉnh của nó, và một ô nhỏ hiện các bữa, đồ uống, buổi tối và tổng. Hôm đó muốn ăn món khác? Giữ tổng bằng lượng calo đó hoặc ít hơn. Với con số riêng (\"Mức calo khác\"), ngày cũng được cộng bằng con số đó theo cách tương tự.",
+    faq_a_new_me_day_total: "Mỗi ngày cộng lại đúng kế hoạch: các bữa ăn, khoảng 150 calo cho cà phê và đồ uống trong ngày, và những gì đã chọn cho buổi tối – chút gì nhỏ để ăn hoặc thứ gì đó để uống. Cho buổi tối, chọn tối đa 3 thứ bạn thích (ví dụ một quả chuối, một hũ sữa chua hoặc 2 miếng sô-cô-la đen; hoặc trà thảo mộc, trà với chút sữa hoặc sữa ấm), và lượng calo của chúng được lấy từ các bữa ăn. Mỗi lựa chọn tự cân bằng: một lựa chọn nhỏ hơn hoặc lớn hơn, một bữa đã bỏ, bữa sáng nhỏ và bữa nhỏ đi kèm, hay buổi tối – phần chênh lệch được cộng vào hoặc trừ khỏi các bữa, mỗi bữa theo độ lớn của nó, và dưới mỗi bữa có ghi bao nhiêu (+ hoặc −) và có thể thêm hoặc bớt gì. Bữa đã đánh dấu thì giữ nguyên như đã ghi. Trong bảng câu hỏi, mỗi bữa hiện phần điều chỉnh của nó, và một ô nhỏ hiện các bữa, đồ uống, buổi tối và tổng. Hôm đó muốn ăn món khác? Giữ tổng bằng lượng calo đó hoặc ít hơn. Với con số riêng (\"Mức calo khác\"), ngày cũng được cộng bằng con số đó theo cách tương tự. Ở ✏️ \"Khác\" bạn có thể viết món khác cho buổi tối và lượng – AI tính calo, bạn kiểm tra (có thể sửa con số) rồi xác nhận.",
     faq_q_new_me_day_total: "Làm sao một ngày NOT10 Nourish+ cộng lại đúng 1.300 / 1.500, và đồ uống tính vào đâu?",
     nm_budget_chosen: "Thực đơn đã chọn ~{n} · {adj} ở các bữa",
     nm_budget_drinks: "Cà phê & đồ uống",
@@ -4318,4 +4319,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '632';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '633';

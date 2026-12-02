@@ -757,6 +757,7 @@ translations.en = {
     nm_pick_spread_white: "2 tbsp soft white cheese 5%",
     nm_pick_spread_yellow: "1 slice of hard cheese (up to 22%)",
     nm_picks_label: "Pick up to 3 you like",
+    nm_pick_other: "Other", nm_pick_other_title: "Something else for the evening", nm_pick_other_ph: "What and how much? E.g. a handful of popcorn", nm_pick_other_ok: "Yes, these are the calories",
     faq_a_myday_water_toggle: "Yes. The water glass in 'My Day' (with + for one more glass) is on by default. To hide it, turn off \"Show water in 'My Day'\" in Settings > Personalization & Calendar. Nothing is deleted – Water Tracking keeps working, and turning the switch back on brings the glass back.",
     faq_q_myday_water_toggle: "Can I hide the water in 'My Day'?",
     myday_water_toggle_label: "Show water in 'My Day'",
@@ -1041,7 +1042,7 @@ translations.en = {
     nm_unlock_premium: "All of Premium is unlocked too.",
     settings_sub_status_newme: "Premium is included in your NOT10 Nourish+.",
     room_back_to_shelf: "To the shelf",
-    faq_a_new_me_day_total: "Every day adds up to the plan exactly: the meals, about 150 calories for coffee and drinks during the day, and whatever was chosen for the evening – something small to eat or something to drink. For the evening, pick up to 3 you like (for example a banana, a yogurt or 2 squares of dark chocolate; or herbal tea, tea with a little milk or warm milk), and their calories are taken from the meals. Every choice balances itself: a smaller or bigger option, a meal left out, the small breakfast and the small meal that comes with it, or the evening – the difference is added to or taken from the meals, each by its size, and under each meal it says how much (+ or −) and what to add or leave out. A meal that was already checked stays as it was logged. In the questionnaire, each meal shows its fix, and a small box shows meals, drinks, the evening and the total. Feel like something else that day? Keep the total at the same calories or less. With your own number (\"Other calories\"), the day adds up to that number the same way.",
+    faq_a_new_me_day_total: "Every day adds up to the plan exactly: the meals, about 150 calories for coffee and drinks during the day, and whatever was chosen for the evening – something small to eat or something to drink. For the evening, pick up to 3 you like (for example a banana, a yogurt or 2 squares of dark chocolate; or herbal tea, tea with a little milk or warm milk), and their calories are taken from the meals. Every choice balances itself: a smaller or bigger option, a meal left out, the small breakfast and the small meal that comes with it, or the evening – the difference is added to or taken from the meals, each by its size, and under each meal it says how much (+ or −) and what to add or leave out. A meal that was already checked stays as it was logged. In the questionnaire, each meal shows its fix, and a small box shows meals, drinks, the evening and the total. Feel like something else that day? Keep the total at the same calories or less. With your own number (\"Other calories\"), the day adds up to that number the same way. With ✏️ \"Other\" you can write something else for the evening and how much – the AI calculates the calories, you check them (the number can be fixed) and confirm.",
     faq_q_new_me_day_total: "How does a NOT10 Nourish+ day add up to exactly 1,300 / 1,500, and where do drinks count?",
     nm_budget_chosen: "Chosen menu ~{n} · {adj} in the meals",
     nm_budget_drinks: "Coffee & drinks",
@@ -4311,4 +4312,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '632';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '633';

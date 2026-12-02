@@ -13661,6 +13661,12 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .app-tour-demo-block { --text-primary: var(--tour-card-fg); --text-secondary: var(--tour-muted); --focus-neon: var(--tour-accent); --focus-glass: var(--tour-tint); --focus-glass-line: var(--tour-line); text-align: start; }
 .app-tour-demo-block .hf-list { margin: 0; }
 .app-tour-demo-block .hf-mini.on { color: var(--tour-card-bg); }
+/* ✏️ "אחר" בבחירות של הערב (new-me.js nmOpenPickOther) */
+.nm-pick-chip.nm-pick-other { border-style: dashed; }
+.nm-pick-other-sheet .nm-ai-input { margin-bottom: 8px; }
+.nm-pick-other-sheet .nm-field { margin: 12px 0 4px; }
+.nm-pick-other-sheet .nm-field input { font-size: 1.15rem; text-align: center; font-variant-numeric: tabular-nums; }
+.nm-pick-other-sheet .nm-btn-primary { margin-top: 8px; }
 /* 🎯 קלוריות אחרות (NOT10 Nourish+): הכרטיס השלישי לרוחב, ההערה העדינה, והשאלה בסוף התפריט (new-me.js nmGoalGapHtml) */
 .nm-plan-card.nm-plan-custom { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 10px; padding: 14px 12px; }
 .nm-plan-custom-label { font-weight: 700; font-size: .95rem; overflow-wrap: anywhere; }

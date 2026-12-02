@@ -757,6 +757,7 @@ translations.tr = {
     nm_pick_spread_white: "2 yemek kaşığı yumuşak beyaz peynir (%5)",
     nm_pick_spread_yellow: "1 dilim kaşar (en fazla %22 yağlı)",
     nm_picks_label: "Sevdiklerinden en fazla 3 tane seç",
+    nm_pick_other: "Diğer", nm_pick_other_title: "Akşam için başka bir şey", nm_pick_other_ph: "Ne ve ne kadar? Örn.: bir avuç patlamış mısır", nm_pick_other_ok: "Evet, kalori bu",
     faq_a_myday_water_toggle: "Evet. 'Günüm' içindeki su bardağı (bir bardak daha için + ile) varsayılan olarak görünür. Gizlemek için Ayarlar > Kişiselleştirme ve Takvim'de \"'Günüm' içinde suyu göster\" seçeneğini kapatın. Hiçbir şey silinmez – Su Takibi çalışmaya devam eder, tekrar açınca bardak geri gelir.",
     faq_q_myday_water_toggle: "'Günüm' içindeki suyu gizleyebilir miyim?",
     myday_water_toggle_label: "'Günüm' içinde suyu göster",
@@ -1041,7 +1042,7 @@ translations.tr = {
     nm_unlock_premium: "Premium'un tamamı da açıldı.",
     settings_sub_status_newme: "Premium, NOT10 Nourish+'a dahil.",
     room_back_to_shelf: "Rafa",
-    faq_a_new_me_day_total: "Her gün tam olarak plana denk gelir: öğünler, gün içinde kahve ve içecekler için yaklaşık 150 kalori ve akşam için seçilen şey – yenecek küçük bir şey ya da bir içecek. Akşam için sevdiğin en fazla 3 şeyi seç (örneğin bir muz, bir yoğurt ya da 2 kare bitter çikolata; veya bitki çayı, az sütlü çay ya da ılık süt); kalorileri öğünlerden düşülür. Her seçim kendiliğinden dengelenir: daha küçük ya da büyük bir seçenek, çıkarılan bir öğün, küçük kahvaltı ve onunla gelen küçük öğün ya da akşam – fark öğünlere eklenir ya da onlardan düşülür, her birine boyutuna göre, ve her öğünün altında ne kadar (+ ya da −) ve neyin eklenip çıkarılabileceği yazar. Zaten işaretlenmiş bir öğün kaydedildiği gibi kalır. Ankette her öğünün yanında düzeltmesi görünür, küçük bir kutu da öğünleri, içecekleri, akşamı ve toplamı gösterir. O gün canın başka bir şey mi çekiyor? Toplamı aynı kaloride ya da daha az tut. Kendi sayınla (\"Diğer kalori\") gün aynı şekilde bu sayıya tamamlanır.",
+    faq_a_new_me_day_total: "Her gün tam olarak plana denk gelir: öğünler, gün içinde kahve ve içecekler için yaklaşık 150 kalori ve akşam için seçilen şey – yenecek küçük bir şey ya da bir içecek. Akşam için sevdiğin en fazla 3 şeyi seç (örneğin bir muz, bir yoğurt ya da 2 kare bitter çikolata; veya bitki çayı, az sütlü çay ya da ılık süt); kalorileri öğünlerden düşülür. Her seçim kendiliğinden dengelenir: daha küçük ya da büyük bir seçenek, çıkarılan bir öğün, küçük kahvaltı ve onunla gelen küçük öğün ya da akşam – fark öğünlere eklenir ya da onlardan düşülür, her birine boyutuna göre, ve her öğünün altında ne kadar (+ ya da −) ve neyin eklenip çıkarılabileceği yazar. Zaten işaretlenmiş bir öğün kaydedildiği gibi kalır. Ankette her öğünün yanında düzeltmesi görünür, küçük bir kutu da öğünleri, içecekleri, akşamı ve toplamı gösterir. O gün canın başka bir şey mi çekiyor? Toplamı aynı kaloride ya da daha az tut. Kendi sayınla (\"Diğer kalori\") gün aynı şekilde bu sayıya tamamlanır. ✏️ \"Diğer\" ile akşam için başka bir şeyi ve miktarını yazabilirsin – yapay zekâ kaloriyi hesaplar, kontrol edersin (sayı düzeltilebilir) ve onaylarsın.",
     faq_q_new_me_day_total: "Bir NOT10 Nourish+ günü nasıl tam 1.300 / 1.500 ediyor, içecekler nerede sayılıyor?",
     nm_budget_chosen: "Seçilen menü ~{n} · öğünlerde {adj}",
     nm_budget_drinks: "Kahve ve içecekler",
@@ -4318,4 +4319,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaşın butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '632';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '633';
