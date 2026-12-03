@@ -13872,6 +13872,62 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 @keyframes gcFw { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(.3); opacity: 0; } }
 @keyframes gcRing { from { width: 10px; height: 10px; margin: -5px; opacity: .9; } to { width: 104px; height: 104px; margin: -52px; opacity: 0; } }
 
+/* 🎒 ספרים מומלצים (books-recs.js): תיק עור ליד הכותרת שקופץ בנגיעה, וקלסר נייר שמדפדפים בו - דף תוכן ודף לכל קטגוריה */
+.books-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.books-title-row h2 { min-width: 0; }
+.brec-bag-btn { flex: none; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: none; border-radius: 14px; background: none; cursor: pointer; animation: brecBob 2.6s ease-in-out infinite; }
+.brec-bag-svg { width: 36px; height: 36px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .3)); }
+.brec-bag-btn.is-hop { animation: brecHop .55s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes brecBob { 50% { transform: translateY(-2px); } }
+@keyframes brecHop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-10px) scale(1.08, .94); } 70% { transform: translateY(0) scale(.94, 1.06); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .brec-bag-btn, .brec-bag-btn.is-hop { animation: none; } }
+.brec-ov { position: fixed; inset: 0; z-index: 2100; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px)); background: rgba(10, 6, 20, .55); backdrop-filter: blur(4px); }
+.brec-ov, .brec-ov * { box-sizing: border-box; }
+.brec-binder { position: relative; display: flex; flex-direction: column; width: min(560px, 100%); height: min(88vh, 780px); padding: 12px 14px 10px; padding-inline-start: 34px; border-radius: 18px; background: #fbf6ec; color: #2a2140; box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(90, 60, 30, .15); }
+.brec-binder::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 22px; border-start-start-radius: 18px; border-end-start-radius: 18px; background: linear-gradient(90deg, #8a5a3b, #6b4329); }
+.brec-rings { position: absolute; inset-block: 8%; inset-inline-start: 12px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.brec-rings i { width: 18px; height: 10px; border-radius: 6px; background: linear-gradient(180deg, #f1e3c2, #b9a27a); box-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.brec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brec-title { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.brec-title .brec-bag-svg { width: 26px; height: 26px; flex: none; }
+.brec-x { flex: none; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(42, 33, 64, .18); background: none; color: #2a2140; cursor: pointer; }
+.brec-x svg { width: 16px; height: 16px; }
+.brec-page-wrap { flex: 1; min-height: 0; margin-top: 8px; perspective: 1400px; }
+.brec-page { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 4px 2px 8px; transform-origin: right center; }
+[dir="ltr"] .brec-page { transform-origin: left center; }
+.brec-page.is-out-next { animation: brecOutNext .17s ease-in forwards; }
+.brec-page.is-out-prev { animation: brecOutPrev .17s ease-in forwards; }
+.brec-page.is-in-next { animation: brecInNext .24s ease-out; }
+.brec-page.is-in-prev { animation: brecInPrev .24s ease-out; }
+@keyframes brecOutNext { to { transform: rotateY(-70deg); opacity: .2; } }
+@keyframes brecOutPrev { to { transform: rotateY(70deg); opacity: .2; } }
+@keyframes brecInNext { from { transform: rotateY(55deg); opacity: .3; } }
+@keyframes brecInPrev { from { transform: rotateY(-55deg); opacity: .3; } }
+.brec-cat { margin: 2px 0 12px; font-size: 1.15rem; color: #4c1d95; overflow-wrap: anywhere; text-wrap: balance; }
+.brec-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.brec-tab { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px; border-radius: 12px; border: none; border-inline-start: 5px solid hsl(var(--tab-hue) 60% 55%); background: hsl(var(--tab-hue) 70% 94%); color: #2a2140; font: inherit; font-size: .86rem; font-weight: 700; text-align: start; cursor: pointer; }
+.brec-tab-ic { flex: none; font-size: 1.1rem; }
+.brec-tab-name { min-width: 0; overflow-wrap: anywhere; }
+.brec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 14px 10px; }
+.brec-book { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.brec-cover { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 4px 8px 8px 4px; overflow: hidden; background: linear-gradient(150deg, hsl(var(--book-hue) 45% 55%), hsl(var(--book-hue) 50% 35%)); box-shadow: inset 4px 0 0 rgba(0, 0, 0, .18), 0 6px 12px -6px rgba(0, 0, 0, .45); }
+.brec-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.brec-cover-title { position: absolute; inset: 10% 10%; display: none; place-items: center; color: #fff; font-size: .78rem; font-weight: 800; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.brec-cover.is-fallback .brec-cover-title { display: grid; }
+.brec-bt { font-size: .84rem; line-height: 1.3; overflow-wrap: anywhere; }
+/* שמות הספרים באנגלית - מילה ארוכה (Supercommunicators) נשברת עם מקף ולא באמצע */
+.brec-bt, .brec-cover-title, .brec-ba { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.brec-ba { font-size: .74rem; color: #6d6386; line-height: 1.3; overflow-wrap: anywhere; }
+.brec-buy { margin-top: 2px; padding: 6px 10px; border-radius: 999px; border: none; background: linear-gradient(120deg, #8b5cf6, #c026d3); color: #fff; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; overflow-wrap: anywhere; }
+.brec-buy.is-added { background: #e9e2f7; color: #4c1d95; cursor: default; }
+.brec-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; }
+.brec-arrow { width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(76, 29, 149, .3); background: rgba(139, 92, 246, .1); color: #6d28d9; cursor: pointer; }
+.brec-arrow svg { width: 18px; height: 18px; }
+[dir="rtl"] .brec-arrow svg { transform: scaleX(-1); }
+.brec-arrow:disabled { opacity: .3; cursor: default; }
+.brec-count { font-size: .85rem; font-weight: 700; color: #6d6386; }
+.brec-x:focus-visible, .brec-arrow:focus-visible, .brec-tab:focus-visible, .brec-buy:focus-visible, .brec-bag-btn:focus-visible { outline: 2px solid #8b5cf6; outline-offset: 2px; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

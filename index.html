@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=720" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=721" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1173,7 +1173,8 @@
                     <button class="btn-back-home" onclick="goHome()"><span aria-hidden="true">←</span> <span data-i18n="back_to_home_btn">Back to Home</span></button>
                     <div class="books-header">
                         <div class="books-header-main">
-                            <h2 data-i18n="books_menu_label">Reading Corner</h2>
+                            <!-- 🎒 ספרים מומלצים - תיק קטן ליד הכותרת שקופץ בנגיעה (books-recs.js, הבחירה שלה 2 + 4) -->
+                            <div class="books-title-row"><h2 data-i18n="books_menu_label">Reading Corner</h2><button type="button" class="brec-bag-btn" onclick="openBookRecs()" data-i18n-title="brec_title" data-i18n-aria-label="brec_title" title="Recommended books" aria-label="Recommended books"><span class="brec-bag-slot" aria-hidden="true"></span></button></div>
                             <div class="books-stats" id="books-stats"></div>
                         </div>
                         <button type="button" class="books-add-btn" onclick="openBookModal()" data-i18n="books_add_btn">+ Book</button>
@@ -4935,10 +4936,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=646"></script>
+    <script src="i18n/core.js?v=648"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=23"></script>
-    <script src="app.js?v=732"></script>
+    <script src="app.js?v=733"></script>
     <script src="calendar-views.js?v=8"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
@@ -4955,14 +4956,16 @@
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=5"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
-    <script src="books.js?v=11"></script>
+    <script src="books.js?v=12"></script>
+    <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
+    <script src="books-recs.js?v=1"></script>
     <script src="home.js?v=54"></script>
     <script src="water.js?v=12"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=3"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=1"></script>
-    <script src="discover.js?v=8"></script>
+    <script src="discover.js?v=9"></script>
     <script src="goals-peek.js?v=3"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>
