@@ -134,9 +134,22 @@ function wlNewSession(name, exercises, templateId, kind) {
     wlSaveDraft();
 }
 function wlCopyExercises(list) {
-    return (list || []).map(e => ({ key: e.key || null, name: e.key ? '' : (e.name || ''), ss: e.ss || null, rest: e.rest || null,
+    return (list || []).map(e => ({ key: e.key || null, name: e.key ? '' : (e.name || ''), ss: e.ss || null, rest: e.rest || null, machine: e.machine || null, spot: e.spot || null,
         sets: (e.sets && e.sets.length ? e.sets : [{ t: 'n' }]).map(st => ({ t: st.t || 'n', w: st.w ?? null, r: st.r ?? null, s: st.s ?? null, done: false })) }));
 }
+// 📍 מספר המכשיר ואיפה הוא (בקשתה 2026-12-03): בכותרת התרגיל, נערך מ-⋯. תרגיל שכבר נעשה - מקבל את המכשיר מהפעם הקודמת
+function wlLastMachine(ex) {
+    for (const s of wlHist || []) {
+        const hit = s.sets.find(e => wlSameEx(ex, e) && (e.machine || e.spot));
+        if (hit) return { machine: hit.machine || null, spot: hit.spot || null };
+    }
+    return { machine: null, spot: null };
+}
+function wlFillMachine(ex) { if (!ex.machine && !ex.spot) Object.assign(ex, wlLastMachine(ex)); return ex; }
+const WL_PIN = '<svg class="wl-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
+// נשמר רק כשיש (שלא יגדיל את השורה)
+function wlMachineSave(ex) { const o = {}; if (ex.machine) o.machine = String(ex.machine).slice(0, 12); if (ex.spot) o.spot = String(ex.spot).slice(0, 40); return o; }
+function wlMachineText(ex) { return [ex.machine ? t('workout_ex_machine_n').replace('{n}', ex.machine) : '', ex.spot || ''].filter(Boolean).join(' · '); }
 async function wlStart(template) {
     if (wl || wlLoadDraft()) { wl = wl || wlLoadDraft(); wlOpen(); return; }
     await wlLoadHist();
@@ -174,15 +187,18 @@ async function wlFromPlan(id) {
     const exs = (w.exercises || []).filter(e => e && e.name).map(e => {
         const n = wlNorm(e.name);
         const hit = WL_EX.find(x => wlNorm(t('workout_ex_' + x.k)) === n);
-        const ex = { key: hit ? hit.k : null, name: hit ? '' : e.name, ss: null, rest: null };
+        const ex = { key: hit ? hit.k : null, name: hit ? '' : e.name, ss: null, rest: null, machine: e.machine || null, spot: e.spot || null };
+        wlFillMachine(ex);
         const prev = wlPrevSets(ex);
         const reps = parseInt(String(e.reps || ''), 10);
         const count = Math.max(1, Math.min(20, parseInt(e.sets, 10) || prev.length || 3));
         const timed = !!(hit && hit.timed);
+        // המשקל מהתוכנית (גם טווח כמו 10-12 - המספר הראשון), כשאין "בפעם הקודמת"
+        const planKg = e.kg ? wlToKg(String(e.kg).match(/\d+(?:[.,]\d+)?/)?.[0] || '') : null;
         ex.sets = Array.from({ length: count }, (_, i) => {
             const p = prev[i] || {};
             const plan = Number.isFinite(reps) ? reps : null;
-            return { t: 'n', w: timed ? null : (p.w ?? null), r: timed ? null : (p.r ?? plan), s: timed ? (p.s ?? plan) : null, done: false };
+            return { t: 'n', w: timed ? null : (p.w ?? planKg), r: timed ? null : (p.r ?? plan), s: timed ? (p.s ?? plan) : null, done: false };
         });
         return ex;
     });
@@ -284,6 +300,7 @@ function wlRender() {
                 ${hasPr ? `<span class="wl-pr">⭐ ${wlEsc(t('wl_pr'))}</span>` : ''}
                 <button type="button" class="wl-ex-more" data-wl="exmenu" data-i="${i}" aria-label="${wlEsc(t('workout_more_aria'))}">⋯</button>
             </div>
+            ${wlMachineText(ex) ? `<button type="button" class="wl-mach" data-wl="mach" data-i="${i}" aria-label="${wlEsc(t('wl_menu_machine'))}: ${wlEsc(wlMachineText(ex))}">${WL_PIN}<span>${wlEsc(wlMachineText(ex))}</span></button>` : ''}
             <div class="wl-grid wl-grid-head" aria-hidden="true"><span>${wlEsc(t('wl_col_set'))}</span><span>${wlEsc(t('wl_col_prev'))}</span><span>${timed ? '' : wlEsc(unit)}</span><span>${wlEsc(t(timed ? 'wl_col_sec' : 'workout_ex_reps_ph'))}</span><span>✓</span></div>
             ${rows}
             <button type="button" class="wl-add-set" data-wl="addset" data-i="${i}">${wlEsc(t('wl_add_set'))}</button>
@@ -332,6 +349,30 @@ function wlOnClick(e) {
     if (a === 'ok' && ex) { wlToggleSet(i, j); return; }
     if (a === 'graph' && ex) { wlOpenGraph(ex); return; }
     if (a === 'exmenu' && ex) { wlOpenExMenu(i); return; }
+    if (a === 'mach' && ex) { wlOpenMachine(i); return; }
+}
+// 📍 מספר מכשיר ואיפה הוא - לא חובה
+function wlOpenMachine(i) {
+    const ex = wl.exercises[i];
+    const pop = wlPop(`<h3>${wlEsc(wlExName(ex))}</h3>
+        <span class="wl-label">${wlEsc(t('workout_ex_machine_ph'))}</span>
+        <input type="text" class="wl-pick-search" id="wl-mach-n" maxlength="12" value="${wlEsc(ex.machine || '')}" aria-label="${wlEsc(t('workout_ex_machine_ph'))}">
+        <span class="wl-label">${wlEsc(t('workout_ex_spot_ph'))}</span>
+        <input type="text" class="wl-pick-search" id="wl-mach-spot" maxlength="40" value="${wlEsc(ex.spot || '')}" aria-label="${wlEsc(t('workout_ex_spot_ph'))}">
+        <div class="action-buttons-wrap is-stacked">
+            <button type="button" class="btn-primary" data-mach-save>${wlEsc(t('save_generic'))}</button>
+            <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>
+        </div>`);
+    const save = () => {
+        ex.machine = pop.querySelector('#wl-mach-n').value.trim().slice(0, 12) || null;
+        ex.spot = pop.querySelector('#wl-mach-spot').value.trim().slice(0, 40) || null;
+        pop.remove();
+        wlSaveDraft();
+        wlRender();
+    };
+    pop.querySelector('[data-mach-save]').addEventListener('click', save);
+    pop.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+    setTimeout(() => pop.querySelector('#wl-mach-n')?.focus(), 80);
 }
 // ✓ על סט: שיא חדש? ואז טיימר מנוחה
 function wlToggleSet(i, j) {
@@ -434,7 +475,7 @@ function wlQuickAdd() {
     if (!lines.length) { showAppToast(t('wl_quick_none')); return; }
     lines.forEach(ex => {
         const same = wl.exercises.find(x => wlSameEx(x, ex));
-        if (same) same.sets.push(...ex.sets); else wl.exercises.push(ex);
+        if (same) same.sets.push(...ex.sets); else wl.exercises.push(wlFillMachine(ex));
     });
     inp.value = '';
     wlSaveDraft();
@@ -479,6 +520,7 @@ function wlOpenPicker() {
         const prev = wlPrevSets(ex);
         ex.sets = (prev.length ? prev : [{ t: 'n' }, { t: 'n' }, { t: 'n' }]).map(p => ({ t: p.t || 'n', w: info && info.timed ? null : (p.w ?? null), r: p.r ?? null, s: p.s ?? null, done: false }));
         ex.ss = null; ex.rest = null;
+        wlFillMachine(ex);
         wl.exercises.push(ex);
         wlSaveDraft();
         pop.remove();
@@ -499,6 +541,7 @@ function wlOpenExMenu(i) {
     const pop = wlPop(`<h3>${wlEsc(wlExName(ex))}</h3>
         <div class="wl-menu">
             <button type="button" data-m="graph">${wlEsc(t('wl_menu_graph'))}</button>
+            <button type="button" data-m="mach">${wlEsc(t('wl_menu_machine'))}</button>
             ${hasNext || linked ? `<button type="button" data-m="ss">${wlEsc(t(linked ? 'wl_menu_ss_off' : 'wl_menu_ss_on'))}</button>` : ''}
             ${info && info.timed ? '' : `<button type="button" data-m="plates">${wlEsc(t('wl_menu_plates'))}</button>`}
             <button type="button" data-m="rest">${wlEsc(t('wl_menu_rest').replace('{n}', rest))}</button>
@@ -512,6 +555,7 @@ function wlOpenExMenu(i) {
         const m = b.dataset.m;
         pop.remove();
         if (m === 'graph') { wlOpenGraph(ex); return; }
+        if (m === 'mach') { wlOpenMachine(i); return; }
         if (m === 'plates') { const last = [...ex.sets].reverse().find(s => s.w); wlOpenPlates(last ? last.w : null); return; }
         if (m === 'ss') {
             if (linked) { const id = ex.ss; wl.exercises.forEach(x => { if (x.ss === id) x.ss = null; }); }
@@ -657,8 +701,11 @@ function wlTemplateToPlan(tp) {
     workoutDraft.kind = tp.kind && tp.kind !== 'custom' ? tp.kind : 'strength';
     workoutDraft.exercises = (tp.exercises || []).map(e => {
         const work = (e.sets || []).filter(s => s.t !== 'w');
-        return { name: e.key ? t('workout_ex_' + e.key) : (e.name || ''), sets: work.length || '', reps: work[0] ? String(work[0].s ? work[0].s + '″' : (work[0].r || '')) : '' };
+        const w = work.find(s => s.w);
+        return { name: e.key ? t('workout_ex_' + e.key) : (e.name || ''), sets: work.length || '', reps: work[0] ? String(work[0].s ? work[0].s + '″' : (work[0].r || '')) : '',
+            kg: w ? wlToShow(w.w) : '', machine: e.machine || '', spot: e.spot || '' };
     });
+    workoutDraft.exMore = workoutDraft.exMore || (typeof wkExHasMore === 'function' && wkExHasMore(workoutDraft.exercises));
     if (typeof renderWorkoutEditor === 'function') renderWorkoutEditor();
 }
 
@@ -707,7 +754,7 @@ async function wlSave(sum) {
     if (!supabaseClient || !currentUserId) return false;
     if (typeof burnWeightKg !== 'undefined' && burnWeightKg == null && typeof refreshBurnWeight === 'function') await refreshBurnWeight();
     const kgBody = (typeof burnWeightKg !== 'undefined' && burnWeightKg) || 70;
-    const sets = wl.exercises.map(ex => ({ key: ex.key || null, name: ex.key ? null : ex.name, ss: ex.ss || null, rest: ex.rest || null,
+    const sets = wl.exercises.map(ex => ({ key: ex.key || null, name: ex.key ? null : ex.name, ss: ex.ss || null, rest: ex.rest || null, ...wlMachineSave(ex),
         sets: ex.sets.map(s => ({ t: s.t, w: s.w ?? null, r: s.r ?? null, s: s.s ?? null, done: !!s.done, pr: !!s.pr })) })).filter(ex => ex.sets.some(s => s.done));
     const row = {
         user_id: currentUserId, username: currentUsername, sport_type: 'custom', custom_type_name: (wl.name || t('wl_default_name')).slice(0, 60),
@@ -729,7 +776,7 @@ async function wlSave(sum) {
 function wlAfterSave(sum) {
     const name = wl.name || t('wl_default_name');
     const tplId = wl.templateId;
-    const exercises = wl.exercises.map(ex => ({ key: ex.key || null, name: ex.key ? null : ex.name, ss: ex.ss || null, rest: ex.rest || null,
+    const exercises = wl.exercises.map(ex => ({ key: ex.key || null, name: ex.key ? null : ex.name, ss: ex.ss || null, rest: ex.rest || null, ...wlMachineSave(ex),
         sets: ex.sets.map(s => ({ t: s.t, w: s.w ?? null, r: s.r ?? null, s: s.s ?? null })) }));
     const kind = wl.kind || 'strength';
     const shareText = wlShareText(sum);

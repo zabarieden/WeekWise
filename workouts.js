@@ -196,6 +196,29 @@ function wkName(row) {
 // 🏋️ "כדאי להתייעץ עם מאמן כושר מוסמך" ליד תרגילים, תוכניות מוכנות ותוכנית ה-AI (לפי בקשה מפורשת, 2026-11-26: "חשוב")
 const WK_PRO_NOTE = () => `<p class="wk-pro-note"><span aria-hidden="true">ⓘ</span> ${wkEsc(t('workout_pro_note'))}</p>`;
 function wkHasExercises(row) { const info = wkKindInfo(row); return !!(info && info.exercises); }
+// 🏋️ משקל, מספר מכשיר ואיפה המכשיר (בקשתה 2026-12-03, עם דף תוכנית מחדר כושר): פרטים לא חובה לכל תרגיל. המשקל - טקסט
+// (גם טווח כמו 10-12) ביחידה של יומן האימונים; נשמרים ב-exercises (jsonb) יחד עם השם, הסטים והחזרות
+function wkExClean(e) { e = e || {}; return { name: e.name || '', sets: e.sets || '', reps: e.reps || '', kg: e.kg || '', machine: e.machine || '', spot: e.spot || '' }; }
+function wkExSave(e) {
+    const o = { name: e.name, sets: parseInt(e.sets, 10) || null, reps: e.reps || null };
+    ['kg', 'machine', 'spot'].forEach(k => { if (e[k]) o[k] = String(e[k]).slice(0, k === 'spot' ? 40 : 12); });
+    return o;
+}
+function wkExUnit() { return typeof wlUnitLabel === 'function' ? wlUnitLabel() : 'kg'; }
+function wkExSR(e) { return [[e.sets, e.reps].filter(Boolean).join('×'), e.kg ? `${e.kg} ${wkExUnit()}` : ''].filter(Boolean).join(' · '); }
+// ב-HTML: סטים×חזרות משמאל לימין גם בעברית, והמשקל עם היחידה בכיוון של השפה
+function wkExSRHtml(e) {
+    const sr = [e.sets, e.reps].filter(Boolean).join('×');
+    return [sr ? `<bdi dir="ltr">${wkEsc(sr)}</bdi>` : '', e.kg ? `<bdi>${wkEsc(e.kg)} ${wkEsc(wkExUnit())}</bdi>` : ''].filter(Boolean).join(' · ');
+}
+function wkExWhere(e) { return [e.machine ? t('workout_ex_machine_n').replace('{n}', e.machine) : '', e.spot || ''].filter(Boolean).join(' · '); }
+function wkExHasMore(list) { return (list || []).some(e => e && (e.kg || e.machine || e.spot)); }
+// השדות הנוספים פתוחים: מה שנבחר בפעם האחרונה (במכשיר, לכל משתמש), או כשכבר יש פרטים
+function wkExMorePref(v) {
+    const k = `weekwise_wk_exmore_${typeof currentUserId !== 'undefined' ? currentUserId : ''}`;
+    try { if (v === undefined) return localStorage.getItem(k) === '1'; localStorage.setItem(k, v ? '1' : '0'); } catch {}
+    return !!v;
+}
 function wkPlaceLabel(p) {
     if (!p) return '';
     return WORKOUT_PLACES.includes(p) ? t('workout_place_' + p) : p;
@@ -519,7 +542,7 @@ function wkTodayHtml() {
             <span class="wk-today-meta">${wkMetaLine(main, null, !timed)}${main.intensity ? ' ' + wkIntensityChip(main.intensity) : ''}</span>
             ${ex.length ? `
                 <button type="button" class="wk-ex-toggle" data-wk-ex-toggle="${main.id}" aria-expanded="${open}">${wkEsc(t('workout_ex_count').replace('{n}', ex.length))} <span aria-hidden="true">${open ? '▴' : '▾'}</span></button>
-                ${open ? `<ul class="wk-ex-list">${ex.map((e, i) => `<li><label><input type="checkbox" data-wk-ex-tick="${main.id}" data-i="${i}"${exTicks.includes(i) ? ' checked' : ''}><span>${wkEsc(e.name)}</span>${e.sets || e.reps ? `<bdi dir="ltr" class="wk-ex-sr">${wkEsc([e.sets, e.reps].filter(Boolean).join('×'))}</bdi>` : ''}</label></li>`).join('')}</ul>` : ''}` : ''}
+                ${open ? `<ul class="wk-ex-list">${ex.map((e, i) => `<li><label><input type="checkbox" data-wk-ex-tick="${main.id}" data-i="${i}"${exTicks.includes(i) ? ' checked' : ''}><span>${wkEsc(e.name)}${wkExWhere(e) ? `<small class="wk-ex-where">${wkEsc(wkExWhere(e))}</small>` : ''}</span>${wkExSR(e) ? `<span class="wk-ex-sr">${wkExSRHtml(e)}</span>` : ''}</label></li>`).join('')}</ul>` : ''}` : ''}
             ${ex.length && !done && !timed && typeof wlFromPlan === 'function' ? `<button type="button" class="wk-wl-link" data-wl-from-plan="${main.id}">${WK_ICONS.dumbbell}<span>${wkEsc(t('wl_card_title'))}</span></button>` : ''}
             <div class="wk-today-actions">${actions}</div>
         </div>`;
@@ -1095,7 +1118,8 @@ function wkPvEdit(i) {
     workoutDraft = {
         id: null, previewIdx: i, kind: w.kind, custom_name: w.custom_name || '', days: new Set(w.days || []), time: w.time || null,
         duration: w.duration_minutes || '', intensity: w.intensity || null, place: w.place || null,
-        exercises: Array.isArray(w.exercises) ? w.exercises.map(e => ({ name: e.name || '', sets: e.sets || '', reps: e.reps || '' })) : [],
+        exercises: Array.isArray(w.exercises) ? w.exercises.map(wkExClean) : [],
+        exMore: wkExMorePref() || wkExHasMore(w.exercises),
         notes: w.notes || '', inRoutine: false, reminder: 0,
     };
     renderWorkoutEditor();
@@ -1121,7 +1145,7 @@ function wkPvListHtml() {
             <div class="wk-pv-main">
                 <b class="wk-pv-name">${rest ? '' : wkStar(w, 'wk-star-inline')}${wkEsc(wkName(w))}${!rest && w.duration_minutes ? ` · <bdi dir="ltr">${w.duration_minutes}′</bdi>` : ''}${!rest && w.intensity ? ` ${wkIntensityChip(w.intensity)}` : ''}</b>
                 <span class="wk-pv-days">${wkEsc(dayNames(w))}${w.time && !rest ? ` · <bdi dir="ltr">${wkEsc(w.time)}</bdi>` : ''}</span>
-                ${ex.length ? `<ul class="wk-pv-ex">${ex.map(e => `<li><span>${wkEsc(e.name)}</span>${e.sets || e.reps ? `<bdi dir="ltr">${wkEsc([e.sets, e.reps].filter(Boolean).join('×'))}</bdi>` : ''}</li>`).join('')}</ul>` : ''}
+                ${ex.length ? `<ul class="wk-pv-ex">${ex.map(e => `<li><span>${wkEsc(e.name)}${wkExWhere(e) ? `<small class="wk-ex-where">${wkEsc(wkExWhere(e))}</small>` : ''}</span>${wkExSR(e) ? `<span class="wk-pv-sr">${wkExSRHtml(e)}</span>` : ''}</li>`).join('')}</ul>` : ''}
             </div>
             <button type="button" class="wk-pv-edit" data-wk-pv-edit="${i}" aria-label="${wkEsc(t('workout_edit_title'))}: ${wkEsc(wkName(w))}">${WK_ICONS.pen}<span>${wkEsc(t('edit_btn'))}</span></button>
         </li>`;
@@ -1396,7 +1420,7 @@ async function wkAiApply(mode) {
             user_id: currentUserId, kind: w.kind, custom_name: w.kind === 'custom' ? (w.custom_name || null) : null, days,
             time: wkIsRest(w) ? null : (w.time || null), duration_minutes: wkIsRest(w) ? null : (w.duration_minutes || null),
             intensity: wkIsRest(w) ? null : (w.intensity || null), place: wkIsRest(w) ? null : (w.place || null),
-            exercises: Array.isArray(w.exercises) && w.exercises.length && wkHasExercises(w) ? w.exercises.map(e => ({ name: e.name, sets: e.sets || '', reps: e.reps || '' })) : null,
+            exercises: Array.isArray(w.exercises) && w.exercises.length && wkHasExercises(w) ? w.exercises.map(e => { const c = wkExClean(e); ['kg', 'machine', 'spot'].forEach(k => { if (!c[k]) delete c[k]; }); return c; }) : null,
             notes: wkIsRest(w) ? null : (w.notes || null),
         } : null;
     }).filter(Boolean).map((r, i) => ({ ...r, sort_order: base + i }));
@@ -1423,7 +1447,7 @@ function openWorkoutEditor(id, dayIdx, focusTime) {
     workoutDraft = row ? {
         id: row.id, kind: row.kind, custom_name: row.custom_name || '', days: new Set(wkDays(row)), time: row.time || null,
         duration: row.duration_minutes || '', intensity: row.intensity || null, place: row.place || null,
-        exercises: Array.isArray(row.exercises) ? row.exercises.map(e => ({ name: e.name || '', sets: e.sets || '', reps: e.reps || '' })) : [],
+        exercises: Array.isArray(row.exercises) ? row.exercises.map(wkExClean) : [],
         notes: row.notes || '', inRoutine: !!row.routine_item_id, reminder: row.reminder_minutes || 0,
         fromDay, scope: 'all', origDays: wkDays(row),
     } : {
@@ -1432,6 +1456,7 @@ function openWorkoutEditor(id, dayIdx, focusTime) {
     };
     workoutDraft.block = undefined;
     workoutDraft.blockOther = false;
+    workoutDraft.exMore = wkExMorePref() || wkExHasMore(workoutDraft.exercises);
     // שם מותאם שהוא אחד מסוגי הספורט השמורים - הבועה שלו נבחרת
     renderWorkoutEditor();
     openModal('modal-workout-plan');
@@ -1525,13 +1550,21 @@ function renderWorkoutEditor() {
         <div class="color-filter-picker wk-places">${places}</div>
         <input type="text" class="wk-place-other${placeOther || d.place === '' ? '' : ' hidden'}" id="wk-place-other" maxlength="40" autocomplete="off" value="${wkEsc(placeOther ? d.place : '')}" placeholder="${wkEsc(t('workout_place_ph'))}">
         ${showEx ? `
-        <span class="wk-label">${wkEsc(t('workout_exercises_label'))}</span>
-        <div class="wk-ex-edit">${d.exercises.map((e, i) => `
+        <div class="wk-ex-label-row"><span class="wk-label">${wkEsc(t('workout_exercises_label'))}</span>
+            <label class="wk-ex-more"><input type="checkbox" id="wk-ex-more"${d.exMore ? ' checked' : ''}><span>${wkEsc(t('workout_ex_more_toggle'))}</span></label></div>
+        <div class="wk-ex-edit${d.exMore ? ' is-more' : ''}">${d.exercises.map((e, i) => `
+            <div class="wk-ex-item">
             <div class="wk-ex-row" data-i="${i}">
                 <input type="text" class="wk-ex-name" maxlength="40" value="${wkEsc(e.name)}" placeholder="${wkEsc(t('workout_ex_name_ph'))}" aria-label="${wkEsc(t('workout_ex_name_ph'))}">
                 <input type="number" inputmode="numeric" min="1" max="99" class="wk-ex-sets" value="${wkEsc(e.sets)}" placeholder="${wkEsc(t('workout_ex_sets_ph'))}" aria-label="${wkEsc(t('workout_ex_sets_ph'))}">
                 <input type="text" class="wk-ex-reps" maxlength="12" value="${wkEsc(e.reps)}" placeholder="${wkEsc(t('workout_ex_reps_ph'))}" aria-label="${wkEsc(t('workout_ex_reps_ph'))}">
                 <button type="button" class="wk-ex-del" data-wk-ex-del="${i}" aria-label="${wkEsc(t('workout_ex_delete'))}">${WK_ICONS.x}</button>
+            </div>
+            ${d.exMore ? `<div class="wk-ex-row2" data-i="${i}">
+                <input type="text" inputmode="decimal" class="wk-ex-kg" maxlength="12" value="${wkEsc(e.kg)}" placeholder="${wkEsc(wkExUnit())}" aria-label="${wkEsc(t('workout_ex_kg_ph'))} (${wkEsc(wkExUnit())})">
+                <input type="text" class="wk-ex-machine" maxlength="12" value="${wkEsc(e.machine)}" placeholder="${wkEsc(t('workout_ex_machine_ph'))}" aria-label="${wkEsc(t('workout_ex_machine_ph'))}">
+                <input type="text" class="wk-ex-spot" maxlength="40" value="${wkEsc(e.spot)}" placeholder="${wkEsc(t('workout_ex_spot_ph'))}" aria-label="${wkEsc(t('workout_ex_spot_ph'))}">
+            </div>` : ''}
             </div>`).join('')}
             <button type="button" class="wk-ex-add" data-wk-ex-add>${wkEsc(t('workout_ex_add'))}</button>
         </div>
@@ -1604,11 +1637,13 @@ function renderWorkoutEditor() {
     const exAdd = box.querySelector('[data-wk-ex-add]');
     if (exAdd) exAdd.addEventListener('click', () => {
         wkCaptureDraft();
-        d.exercises.push({ name: '', sets: '', reps: '' });
+        d.exercises.push(wkExClean({}));
         renderWorkoutEditor();
         const names = document.querySelectorAll('#workout-editor-body .wk-ex-name');
         if (names.length) names[names.length - 1].focus();
     });
+    const exMore = document.getElementById('wk-ex-more');
+    if (exMore) exMore.addEventListener('change', () => { wkCaptureDraft(); d.exMore = exMore.checked; wkExMorePref(d.exMore); renderWorkoutEditor(); });
     box.querySelector('[data-wk-save]').addEventListener('click', saveWorkoutDraft);
     const pvBack = box.querySelector('[data-wk-pv-back]');
     if (pvBack) pvBack.addEventListener('click', wkPvBack);
@@ -1649,7 +1684,12 @@ function wkCaptureDraft() {
     const blockOther = document.getElementById('wk-block-other');
     if (blockOther && !blockOther.classList.contains('hidden')) d.block = blockOther.value.trim().slice(0, 40) || null;
     const rows = document.querySelectorAll('#workout-editor-body .wk-ex-row');
-    if (rows.length) d.exercises = [...rows].map(r => ({ name: r.querySelector('.wk-ex-name').value.trim(), sets: r.querySelector('.wk-ex-sets').value, reps: r.querySelector('.wk-ex-reps').value.trim() }));
+    if (rows.length) d.exercises = [...rows].map((r, i) => {
+        const e = { ...wkExClean(d.exercises[i]), name: r.querySelector('.wk-ex-name').value.trim(), sets: r.querySelector('.wk-ex-sets').value, reps: r.querySelector('.wk-ex-reps').value.trim() };
+        const r2 = r.parentElement && r.parentElement.querySelector('.wk-ex-row2');
+        if (r2) { e.kg = r2.querySelector('.wk-ex-kg').value.trim(); e.machine = r2.querySelector('.wk-ex-machine').value.trim(); e.spot = r2.querySelector('.wk-ex-spot').value.trim(); }
+        return e;
+    });
 }
 async function saveWorkoutDraft() {
     wkCaptureDraft();
@@ -1667,7 +1707,7 @@ async function saveWorkoutDraft() {
             kind: d.kind, custom_name: d.kind === 'custom' ? d.custom_name : null, days: [...d.days].sort((a, b) => a - b),
             time: rest ? null : (d.time || null), duration_minutes: rest ? null : duration, intensity: rest ? null : (d.intensity || null),
             place: rest ? null : (d.place || null), notes: rest ? null : (d.notes.trim() || null),
-            exercises: !rest && wkHasExercises({ kind: d.kind }) ? d.exercises.filter(e => e.name).map(e => ({ name: e.name, sets: parseInt(e.sets, 10) || '', reps: e.reps || '' })) : null,
+            exercises: !rest && wkHasExercises({ kind: d.kind }) ? d.exercises.filter(e => e.name).map(e => ({ ...wkExClean(e), sets: parseInt(e.sets, 10) || '' })) : null,
         });
         if (wkAi && wkAi.sel) wkAi.sel.add(d.previewIdx);
         wkPvBack();
@@ -1677,7 +1717,7 @@ async function saveWorkoutDraft() {
     if (reminderMinutes && !d.time) { showAppToast(t('workout_reminder_need_time'), 'error'); const tb = document.getElementById('wk-time-btn'); if (tb) tb.focus(); return; }
     if (!rest && d.inRoutine && !d.time) { showAppToast(t('workout_routine_need_time'), 'error'); const tb = document.getElementById('wk-time-btn'); if (tb) tb.focus(); return; }
     const exercises = !rest && wkHasExercises({ kind: d.kind })
-        ? d.exercises.filter(e => e.name).map(e => ({ name: e.name, sets: parseInt(e.sets, 10) || null, reps: e.reps || null }))
+        ? d.exercises.filter(e => e.name).map(wkExSave)
         : [];
     const row = {
         user_id: currentUserId, kind: d.kind, custom_name: d.kind === 'custom' ? d.custom_name : null,
@@ -2097,7 +2137,7 @@ function wkPlanReportHtml() {
         const items = r.items.length ? r.items.map(it => {
             const w = it.w;
             const meta = [w.time, w.duration_minutes ? `${w.duration_minutes} ${t('sport_minutes_unit')}` : '', w.intensity ? t('workout_int_' + w.intensity) : '', w.place ? wkPlaceLabel(w.place) : ''].filter(Boolean).join(' · ');
-            const ex = Array.isArray(w.exercises) && wkHasExercises(w) ? w.exercises.filter(e => e && e.name).map(e => `<span class="ex">☐ ${wkEsc(e.name)}${e.sets || e.reps ? ` <bdi dir="ltr">${wkEsc([e.sets, e.reps].filter(Boolean).join('×'))}</bdi>` : ''}</span>`).join('') : '';
+            const ex = Array.isArray(w.exercises) && wkHasExercises(w) ? w.exercises.filter(e => e && e.name).map(e => `<span class="ex">☐ ${wkEsc(e.name)}${wkExSR(e) ? ` ${wkExSRHtml(e)}` : ''}${wkExWhere(e) ? ` · ${wkEsc(wkExWhere(e))}` : ''}</span>`).join('') : '';
             return `<div class="item${wkIsRest(w) ? ' rest' : ''}"><span class="box">${wkIsRest(w) ? '' : (it.done ? '✓' : '☐')}</span><div><b>${wkStar(w, 'star')}${wkEsc(wkName(w))}</b>${meta ? `<span class="meta">${wkEsc(meta)}</span>` : ''}${ex ? `<div class="exs">${ex}</div>` : ''}${w.notes && !wkIsRest(w) ? `<div class="note">${wkEsc(w.notes)}</div>` : ''}</div></div>`;
         }).join('') : '<div class="item empty">—</div>';
         return `<section class="day"><h3>${wkEsc(t(dayNameKeys[r.dayIdx]))}</h3>${items}</section>`;
@@ -2381,7 +2421,7 @@ function wkGcalEvents(excludeIds = []) {
     return workoutPlan.filter(w => !wkIsRest(w) && w.time && wkDays(w).length && !excludeIds.includes(w.id)).map(w => {
         const lines = [
             [w.duration_minutes ? `${w.duration_minutes} ${t('sport_minutes_unit')}` : '', w.intensity ? t('workout_int_' + w.intensity) : '', w.place ? wkPlaceLabel(w.place) : ''].filter(Boolean).join(' · '),
-            ...(Array.isArray(w.exercises) && wkHasExercises(w) ? w.exercises.filter(e => e && e.name).map(e => `• ${e.name}${e.sets || e.reps ? ' ' + [e.sets, e.reps].filter(Boolean).join('×') : ''}`) : []),
+            ...(Array.isArray(w.exercises) && wkHasExercises(w) ? w.exercises.filter(e => e && e.name).map(e => `• ${[e.name + (wkExSR(e) ? ' ' + wkExSR(e) : ''), wkExWhere(e)].filter(Boolean).join(' · ')}`) : []),
             w.notes || '',
             `— ${t('workout_plan_title')} · NOT10.ai`,
         ].filter(Boolean);

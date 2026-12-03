@@ -13586,7 +13586,7 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .wl-ex-name { flex: 1; min-width: 0; text-align: start; background: none; border: none; padding: 0; font: inherit; font-weight: 800; font-size: .95rem; color: var(--text-primary); cursor: pointer; overflow-wrap: anywhere; }
 .wl-ex-more { flex: none; width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; color: var(--text-secondary); font: inherit; font-size: 1.1rem; cursor: pointer; padding: 0; }
 .wl-pr { flex: none; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 800; color: #3b2a00; background: linear-gradient(135deg, #fde68a, #f59e0b); }
-.wl-grid, .wl-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) 62px 54px 38px; gap: 6px; align-items: center; }
+.wl-grid, .wl-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 62px 54px 38px; gap: 6px; align-items: center; }
 .wl-grid-head { font-size: .68rem; font-weight: 800; color: var(--text-secondary); text-align: center; margin-bottom: 2px; }
 .wl-grid-head span { min-width: 0; line-height: 1.15; }
 .wl-row { position: relative; padding: 3px 0; border-radius: 10px; transition: background .2s ease; }
@@ -13945,6 +13945,27 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 [dir="rtl"] .wx-switch input:checked + .wx-switch-track .wx-switch-knob { transform: translateX(-24px); }
 .wx-switch input:focus-visible + .wx-switch-track { outline: 2px solid var(--accent-purple, #a78bfa); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .wx-switch-knob, .wx-switch-track { transition: none; } }
+
+/* 🏋️ משקל, מספר מכשיר ואיפה המכשיר (בקשתה 2026-12-03) - בעורך האימון, ברשימות וביומן האימונים */
+.wk-ex-label-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; margin: 14px 0 6px; }
+.wk-ex-label-row .wk-label { margin: 0; }
+.wk-ex-more { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 11px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-glass); color: var(--text-primary); font-size: .8rem; font-weight: 700; cursor: pointer; box-sizing: border-box; }
+.wk-ex-more input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--accent-purple); }
+.wk-ex-more:has(input:checked) { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 14%, transparent); }
+.wk-ex-item { display: flex; flex-direction: column; gap: 4px; }
+.wk-ex-edit.is-more .wk-ex-item { padding-bottom: 8px; border-bottom: 1px dashed var(--border-color); }
+.wk-ex-row2 { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.wk-ex-row2 input { width: 100%; box-sizing: border-box; margin: 0; }
+.wk-editor-sheet .wk-ex-row2 input { padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 12px; background-color: var(--bg-glass); color: var(--text-primary); font: inherit; font-size: .85rem; outline: none; }
+.wk-editor-sheet .wk-ex-row2 input:focus { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
+:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-editor-sheet .wk-ex-row2 input { background-color: rgba(0, 0, 0, 0.05); }
+.wk-ex-where { display: block; margin-top: 1px; color: var(--text-secondary); font-size: .76rem; font-weight: 600; overflow-wrap: anywhere; }
+.wk-ex-list label > span:first-of-type { min-width: 0; }
+.wk-ex-sr { text-align: end; }
+.wk-pv-ex .wk-pv-sr { flex-shrink: 0; color: var(--text-secondary); text-align: end; }
+.wl-mach { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: -2px 0 8px; padding: 3px 10px; border: none; border-radius: 999px; background: color-mix(in srgb, var(--accent-purple) 12%, transparent); color: var(--text-primary); font: inherit; font-size: .78rem; font-weight: 700; text-align: start; cursor: pointer; }
+.wl-mach span { min-width: 0; overflow-wrap: anywhere; }
+.wl-mach .wl-pin { width: 14px; height: 14px; flex: none; color: var(--accent-purple); }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
