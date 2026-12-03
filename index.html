@@ -22,8 +22,8 @@
                 var theme = localStorage.getItem('weekwise_last_color_theme');
                 // ברירת המחדל האמיתית (מי שעדיין לא בחר/ה בכלל, כולל חשבון חדש)
                 // היא "ברירת מחדל" (default, הוורוד-סגול) במצב בהיר - לפי בקשה מפורשת, 2026-11-07 (עד אז מנטה)
-                // מאז 2026-11-17: הכחול הראשון (blue_teal) במצב כהה (לפי בקשה מפורשת)
-                if (!theme) theme = 'blue_teal';
+                // מאז 2026-11-17: הכחול הראשון (blue_teal) במצב כהה; מאז 2026-12-03 - הוורוד, פריחת הדובדבן (לפי בקשה מפורשת)
+                if (!theme) theme = 'cherry_blossom';
                 // ערכות שהוצאו (סבב 2) - כמו COLOR_THEME_ALIASES ב-app.js
                 var themeAliases = { sherbet_sky: 'cotton_candy', aurora_pastel: 'rainbow_mist', neon_glass: 'default', ocean_teal: 'blue_teal', arctic_frost: 'blue_teal', volcanic_ember: 'gold_red', royal_amethyst: 'lavender_dream', graphite_steel: 'bg_dark_grey', copper_bronze: 'gold_red', silver_sparkle: 'gold_sparkle', starlight_glam: 'star_map', diamond_sparkle: 'gold_sparkle', blueprint_draft: 'star_map', vaporwave_neon: 'pink_sparkle', neon_trading_chart: 'bull_run', market_data_glow: 'bull_run', bear_crash: 'bull_run', rocket_ship: 'space_rocket' };
                 if (themeAliases[theme]) theme = themeAliases[theme];
@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=721" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=722" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1705,6 +1705,12 @@
                         <span class="hamburger-drawer-item-icon">⚙️</span>
                         <span class="hamburger-drawer-item-title" data-i18n="settings_title">Settings</span>
                     </button>
+                    <!-- ⛅ מזג האוויר - מתג קטן וחמוד ממש מתחת להגדרות (בקשתה 2026-12-03: "שיהיה פשוט"); אותו מתג כמו בהגדרות (toggleMenuWeather) -->
+                    <label class="hamburger-drawer-item menu-wx-row" for="menu-weather-toggle">
+                        <span class="hamburger-drawer-item-icon" aria-hidden="true">⛅</span>
+                        <span class="hamburger-drawer-item-title" data-i18n="disc_t_weather">Weather in the sky</span>
+                        <span class="wx-switch"><input type="checkbox" id="menu-weather-toggle" onchange="toggleMenuWeather(this)"><span class="wx-switch-track" aria-hidden="true"><span class="wx-switch-knob"></span></span></span>
+                    </label>
                 </div>
                 </nav>
             </div>
@@ -1734,7 +1740,7 @@
                     <div class="gv-top-row"><p id="gv-date" class="gv-date"></p><button type="button" id="gv-level-chip" class="gv-level-chip hidden" onclick="openAchievements()"></button></div>
                     <!-- 🔄 "מה מפריע לי" - כפתור משלו בראש "היעדים שלי" (ההחלטה שלה, 2026-11-18) - change.js -->
                     <!-- 🟣 data-gglyph = הציור מ-GOAL_GLYPHS (app.js) במקום האימוג'י (הבחירה שלה 2026-12-03) -->
-                    <button type="button" id="gv-change-btn" class="gv-change-btn" onclick="openChangeFlow()"><span class="gv-gl" data-gglyph="🔄" aria-hidden="true"></span> <span data-i18n="chg_btn">What bothers me</span></button>
+                    <button type="button" id="gv-change-btn" class="gv-change-btn" onclick="openChangeFlow()"><span class="gv-gl" data-gglyph="change" aria-hidden="true"></span> <span data-i18n="chg_btn">What bothers me</span></button>
                     <!-- 📔 יומן החלומות (dream-diary.js) - יומן נוצץ קטן שנפתח -->
                     <div class="gv-me-row">
                         <button type="button" id="gv-dream-btn" class="gv-dream-btn" onclick="openDreamDiary()"><span class="gv-gl" data-gglyph="📔" aria-hidden="true"></span><span data-i18n="dream_title">Dream diary</span></button>
@@ -2936,9 +2942,10 @@
                     <div class="theme-picker-grid">
                         <!-- מנטה - ראשונה וחינמית (ברירת המחדל לחשבון חדש היא "ברירת מחדל" מאז 2026-11-07). אחריה "כחול וטורקיז" (התכלת) ו"פריחת הדובדבן" (הוורוד), ואז כל השאר בסדר הקודם
                              (לפי בקשה מפורשת, 2026-11-07: "התכלת שיש עכשיו יהיה שני - ולאחריו ורוד ואז כל הסדר שיש"). מי חינמית ומי פרימיום - FREE_COLOR_THEMES ב-app.js -->
+                        <!-- 🌸 מאז 2026-12-03 (בקשתה: "שהצבע הורוד יהיה ראשון וברירת מחדל"): פריחת הדובדבן ראשונה, ואחריה מנטה והכחול -->
+                        <button type="button" class="theme-swatch theme-swatch-cherry" data-theme="cherry_blossom" onclick="selectColorTheme('cherry_blossom')" data-i18n-title="theme_name_cherry_blossom" data-i18n-aria-label="theme_name_cherry_blossom" title="Cherry Blossom" aria-label="Cherry Blossom"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-mint" data-theme="mint_fresh" onclick="selectColorTheme('mint_fresh')" data-i18n-title="theme_name_mint_fresh" data-i18n-aria-label="theme_name_mint_fresh" title="Mint Fresh" aria-label="Mint Fresh"></button>
                         <button type="button" class="theme-swatch theme-swatch-blue" data-theme="blue_teal" onclick="selectColorTheme('blue_teal')" data-i18n-title="theme_name_blue_teal" data-i18n-aria-label="theme_name_blue_teal" title="Blue & Teal" aria-label="Blue & Teal"><span class="theme-swatch-lock">🔒</span></button>
-                        <button type="button" class="theme-swatch theme-swatch-cherry" data-theme="cherry_blossom" onclick="selectColorTheme('cherry_blossom')" data-i18n-title="theme_name_cherry_blossom" data-i18n-aria-label="theme_name_cherry_blossom" title="Cherry Blossom" aria-label="Cherry Blossom"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-bg-white" data-theme="bg_white" onclick="selectColorTheme('bg_white')" data-i18n-title="theme_name_bg_white" data-i18n-aria-label="theme_name_bg_white" title="White" aria-label="White"></button>
                         <button type="button" class="theme-swatch theme-swatch-bg-black" data-theme="bg_black" onclick="selectColorTheme('bg_black')" data-i18n-title="theme_name_bg_black" data-i18n-aria-label="theme_name_bg_black" title="Black" aria-label="Black"></button>
                         <button type="button" class="theme-swatch theme-swatch-bg-beige" data-theme="bg_beige" onclick="selectColorTheme('bg_beige')" data-i18n-title="theme_name_bg_beige" data-i18n-aria-label="theme_name_bg_beige" title="Beige" aria-label="Beige"></button>
@@ -4936,10 +4943,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=649"></script>
+    <script src="i18n/core.js?v=650"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=23"></script>
-    <script src="app.js?v=733"></script>
+    <script src="app.js?v=734"></script>
     <script src="calendar-views.js?v=8"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
@@ -4958,14 +4965,14 @@
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=12"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
-    <script src="books-recs.js?v=1"></script>
-    <script src="home.js?v=54"></script>
+    <script src="books-recs.js?v=2"></script>
+    <script src="home.js?v=55"></script>
     <script src="water.js?v=12"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=3"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=1"></script>
-    <script src="discover.js?v=9"></script>
+    <script src="discover.js?v=10"></script>
     <script src="goals-peek.js?v=3"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>

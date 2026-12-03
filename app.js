@@ -2018,9 +2018,10 @@ async function submitAuthForm() {
             // בחורות ישתמשו וגברים יכולים לשנות בקלות"; עד אז מנטה), רובוט קטן, תג קלוריות בהצצה, פתק ורוד,
             // צליל תזכורת wind_chime
             await supabaseClient.from('user_premium').insert({
-                // מאז 2026-11-17 (לפי בקשה מפורשת): הכחול הראשון (blue_teal) במצב כהה - והסיור מזמין לגעת בשמש ולראות את היום
+                // מאז 2026-11-17 (לפי בקשה מפורשת): במצב כהה - והסיור מזמין לגעת בשמש ולראות את היום. הערכה: מאז 2026-12-03
+                // הוורוד, פריחת הדובדבן ("שהצבע הורוד יהיה ראשון וברירת מחדל"; עד אז הכחול blue_teal)
                 user_id: data.user.id, username: email, light_mode: false, onboarding_completed: false,
-                theme: 'blue_teal', ai_fab_compact: true, home_calorie_badge_enabled: true,
+                theme: 'cherry_blossom', ai_fab_compact: true, home_calorie_badge_enabled: true,
                 reminder_chime_id: 'wind_chime', routine_goals_enabled: true,
                 // השפה = מה שנבחר במסך ההרשמה (ברירת מחדל: אנגלית) - לא העברית של המפתחת
                 language: currentLang || 'en',
@@ -2305,6 +2306,8 @@ const APP_TOUR_STEPS = [
     // הקבוצות, ופנימה ל-Google Calendar. השלב שנכנס להתראות ("התראות תזכורות") הוסר לפי בקשה מפורשת
     // (2026-10-13: "התראות תזכורת אפשר למחוק בסיור") - קבוצת ההתראות עצמה נשארת
     { id: 's_menu', ch: 'settings', ctx: 'menu', target: '[data-tour="m-settings"]', text: 'apptour_s_menu_text' },
+    // ⛅ מתג מזג האוויר ממש מתחת להגדרות (2026-12-03)
+    { id: 'm_weather', ch: 'settings', ctx: 'menu', icon: '⛅', target: '#hamburger-drawer-overlay .menu-wx-row', titleKey: 'disc_t_weather', text: 'dt_weather_text' },
     { id: 's_appearance', ch: 'settings', ctx: 'settings', target: '[data-tour="s-appearance"]', text: 'apptour_s_appearance_text' },
     { id: 's_personalization', ch: 'settings', ctx: 'settings', target: '[data-tour="s-personalization"]', text: 'apptour_s_personalization_text' },
     { id: 's_notifications', ch: 'settings', ctx: 'settings', target: '[data-tour="s-notifications"]', text: 'apptour_s_notifications_text' },
@@ -4329,6 +4332,7 @@ function openHamburgerMenu() {
     // בקשה מפורשת (2026-12-01): בכל פתיחה של התפריט כל הקטגוריות סגורות - גם זו שנכנסו ממנה בפעם הקודמת
     try { localStorage.setItem(MENU_OPEN_GROUP_KEY, ''); } catch {}
     menuApplyFold();
+    if (typeof syncMenuWeatherToggle === 'function') syncMenuWeatherToggle();
 }
 
 // ☰ התפריט בקטגוריות שנפתחות (לפי בקשה מפורשת, 2026-11-26: "לצמצם לתפריטים נפתחים שיהיה פחות עמוס, חשוב חשוב"):
@@ -4342,7 +4346,8 @@ function menuFoldGroups() {
     if (!scroll) return groups;
     Array.from(scroll.children).forEach(el => {
         if (el.classList.contains('hamburger-drawer-section-title')) { cur = { head: el, key: el.getAttribute('data-i18n'), items: [] }; groups.push(cur); }
-        else if (cur && el.classList.contains('hamburger-drawer-item')) cur.items.push(el);
+        // ⛅ מתג מזג האוויר מתחת להגדרות - תמיד גלוי, לא חלק מקבוצה שנסגרת
+        else if (cur && el.classList.contains('hamburger-drawer-item') && !el.classList.contains('menu-wx-row')) cur.items.push(el);
     });
     return groups;
 }
@@ -11259,7 +11264,7 @@ async function loadColorTheme() {
         if (data) themeSyncSeen = `${data.theme || ''}|${data.light_mode}`;
     }
     if (!themeName) {
-        themeName = localStorage.getItem(colorThemeKey()) || 'blue_teal';
+        themeName = localStorage.getItem(colorThemeKey()) || 'cherry_blossom';
     }
     // ערכה שהוצאה - עוברים לקרובה ושומרים, כדי שגם במכשיר הבא זו תהיה הבחירה
     const mapped = normalizeColorTheme(themeName);
@@ -20710,6 +20715,8 @@ const GOAL_GLYPHS = {
     '✅': ['B', '<circle class="gf" cx="12" cy="12" r="8.5"/><path class="gl" d="M8 12.3l2.8 2.7L16.2 9.4"/>'],
     '➕': ['B', '<circle class="gf" cx="12" cy="12" r="8.5"/><path class="gl" d="M12 8v8M8 12h8"/>'],
     '🔄': ['B', '<path class="gl" d="M19 12a7 7 0 0 1-12.2 4.7M5 12A7 7 0 0 1 17.2 7.3"/><path class="gf" d="M18.4 3.8v4.6h-4.6z"/><path class="gf" d="M5.6 20.2v-4.6h4.6z"/>'],
+    // ⛅ "מה מפריע לי" (בקשתה 2026-12-03: "שיהיה אימוג'י אחר"): ענן עם שמש שמציצה מאחוריו - ממה שמפריע אל מה שטוב
+    'change': ['A', '<circle class="gf" cx="16" cy="8.2" r="3.6"/><path class="gl" d="M16 2.3v1.2M21.9 8.2h-1.2M20.2 4l-.9.9M11.8 4l.9.9"/><path class="gf" d="M7 19.5a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 11.6a3.5 3.5 0 0 1 .5 7.9z"/><path class="gs" d="M8 15a2.5 2.5 0 0 1 2-1.9"/>'],
     'library': ['A', '<rect class="gf" x="4" y="5" width="4" height="14" rx="1"/><rect class="gf" x="9" y="7" width="4" height="12" rx="1"/><path class="gf" d="M14.3 7.6l3.8-1 3 12.3-3.8 1z"/><path class="gl" d="M3 20.5h18M5.5 8.5h1M10.5 10h1"/>'],
     '🏆': ['A', '<path class="gf" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path class="gl" d="M7 6H4.5a3 3 0 0 0 3 4.5M17 6h2.5a3 3 0 0 1-3 4.5M12 14v3M8.5 20h7M9.5 17h5"/><path class="gs" d="M9.2 6v2.6"/>'],
     '📔': ['A', '<rect class="gf" x="5" y="3.5" width="14" height="17" rx="2"/><path class="gl" d="M8 3.5v17"/><path class="gf" d="M15.5 9.5h4v4h-4z"/><path class="gl" d="M12.4 8.6l.6 1.2 1.3.2-1 .9.3 1.3-1.2-.6-1.2.6.3-1.3-1-.9 1.3-.2z"/>'],

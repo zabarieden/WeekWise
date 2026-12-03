@@ -74,7 +74,7 @@ const DISC_TOUR = {
         { id: 'x_notes_add', section: 'my-center-section', sub: 'notes', icon: '➕', target: () => discEl('#my-center-section [data-subview="notes"] .btn-floating-add:not(#btn-notes-look)'), titleKey: 'dt_notes_add_title', text: 'dt_notes_add_text' },
         { id: 'x_notes_triage', section: 'my-center-section', sub: 'notes', icon: '📅', target: () => discEl('#note-triage-today-weekly', '.note-triage-zones'), titleKey: 'dt_notes_triage_title', text: 'dt_notes_triage_text' }],
     notelook: ['m_notes', { id: 'x_notes_look', section: 'my-center-section', sub: 'notes', icon: '🎨', target: () => discEl('#btn-notes-look'), titleKey: 'notes_look_title', text: 'dt_notes_look_text' }],
-    weather: [{ id: 'x_weather', ctx: 'settings_sub', sub: 'personalization', icon: '⛅', target: () => discEl('#home-weather-toggle', '.settings-toggle-row'), titleKey: 'settings_weather_label', text: 'dt_weather_text' }],
+    weather: ['m_weather'],
     water: ['m_water',
         { id: 'x_water_lake', section: 'nutrition-section', sub: 'water', icon: '💧', target: () => discEl('#water-lake'), titleKey: 'dt_water_lake_title', text: 'dt_water_lake_text' },
         { id: 'x_water_cups', section: 'nutrition-section', sub: 'water', icon: '🥛', target: () => discEl('#water-cups'), titleKey: 'dt_water_cups_title', text: 'dt_water_cups_text' },

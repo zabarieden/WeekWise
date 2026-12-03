@@ -1503,6 +1503,18 @@ async function toggleHomeWeather() {
     homeWeatherSaveAccount(true);
     await refreshHomeWeather(true);
 }
+// ⛅ המתג בתפריט, מתחת להגדרות (בקשתה 2026-12-03) - מפעיל את אותו מתג שבהגדרות, וחוזר למצב האמיתי (למשל אם לא אושר מיקום)
+async function toggleMenuWeather(cb) {
+    const tg = document.getElementById('home-weather-toggle');
+    if (tg) tg.checked = cb.checked;
+    await toggleHomeWeather();
+    cb.checked = isHomeWeatherOn();
+    if (tg) tg.checked = cb.checked;
+}
+function syncMenuWeatherToggle() {
+    const cb = document.getElementById('menu-weather-toggle');
+    if (cb) cb.checked = isHomeWeatherOn();
+}
 async function refreshHomeWeather(force) {
     if (homeWeatherPreview) { applyHomeWeather(homeWeatherPreview); return; }
     if (!homeWxSynced) { try { await homeWeatherSyncFromAccount(); } catch {} }
@@ -1642,7 +1654,7 @@ function renderHomeDevWx() {
     }));
     bar.querySelector('[data-mode]').addEventListener('click', () => { applyLightMode(document.documentElement.classList.contains('light-mode') ? false : true); renderHomeDevWx(); });
     bar.querySelector('[data-reset]').addEventListener('click', () => {
-        try { applyColorTheme(localStorage.getItem(colorThemeKey()) || 'blue_teal'); applyLightMode(localStorage.getItem('weekwise_light_mode') === 'true'); } catch {}
+        try { applyColorTheme(localStorage.getItem(colorThemeKey()) || 'cherry_blossom'); applyLightMode(localStorage.getItem('weekwise_light_mode') === 'true'); } catch {}
         homeDevWxDay = true;
         previewHomeWeather(null);
         renderHomeDevWx();
