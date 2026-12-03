@@ -231,6 +231,9 @@ function glibBackButton(label) {
     return btn;
 }
 
+// 🟣 האייקון של נושא: הציור של האפליקציה (GOAL_GLYPHS ב-app.js, הבחירה שלה 2026-12-03), ואם אין - האימוג'י
+const GLIB_TOPIC_GLYPH = { weekly: '⭐', health: '💪', weight: '⚖️', arts: '🎨', learning: '📚', career: '💼', money: '💰', buy: '🛒', mind: '🧘', family: '❤️', friends: '👨‍👩‍👧' };
+function glibTopicIcon(tp) { return (typeof goalGlyphHtml === 'function' && goalGlyphHtml(GLIB_TOPIC_GLYPH[tp.id] || tp.icon)) || tp.icon; }
 // אריח נושא - גם בספרייה וגם במצב הריק של "היעדים שלי"
 function glibBuildTopicTile(tp, onClick) {
     const tile = document.createElement('button');
@@ -238,7 +241,7 @@ function glibBuildTopicTile(tp, onClick) {
     tile.className = 'glib-tile';
     tile.style.cssText = glibHueStyle(tp);
     const count = glibTopicTemplates(tp.id).length;
-    tile.innerHTML = `<span class="glib-tile-icon" aria-hidden="true">${tp.icon}</span><span class="glib-tile-foot"><span class="glib-tile-name">${glibEsc(t('glib_cat_' + tp.id))}</span><span class="glib-tile-count">${glibEsc(t('glib_ideas_count').replace('{n}', count))}</span></span>`;
+    tile.innerHTML = `<span class="glib-tile-icon" aria-hidden="true">${glibTopicIcon(tp)}</span><span class="glib-tile-foot"><span class="glib-tile-name">${glibEsc(t('glib_cat_' + tp.id))}</span><span class="glib-tile-count">${glibEsc(t('glib_ideas_count').replace('{n}', count))}</span></span>`;
     tile.onclick = onClick || (() => glibGo('topic', { topic: tp.id, sub: null }));
     return tile;
 }
@@ -334,7 +337,7 @@ function glibBuildTopicPage(tp) {
     heroTop.appendChild(glibBackButton(t('gv_back')));
     heroTop.insertAdjacentHTML('beforeend', `<span class="glib-crumb">${glibEsc(t('glib_title'))}</span>`);
     hero.appendChild(heroTop);
-    hero.insertAdjacentHTML('beforeend', `<div class="glib-hero-main"><span class="glib-hero-icon" aria-hidden="true">${tp.icon}</span><div class="glib-hero-text"><h2 class="glib-hero-name">${glibEsc(t('glib_cat_' + tp.id))}</h2><span class="glib-hero-meta">${glibEsc(t('glib_topic_meta').replace('{n}', all.length).replace('{m}', tp.subs.length))}</span></div></div>`);
+    hero.insertAdjacentHTML('beforeend', `<div class="glib-hero-main"><span class="glib-hero-icon" aria-hidden="true">${glibTopicIcon(tp)}</span><div class="glib-hero-text"><h2 class="glib-hero-name">${glibEsc(t('glib_cat_' + tp.id))}</h2><span class="glib-hero-meta">${glibEsc(t('glib_topic_meta').replace('{n}', all.length).replace('{m}', tp.subs.length))}</span></div></div>`);
     const subs = document.createElement('div');
     subs.className = 'glib-subs';
     const addChip = (id, label) => {

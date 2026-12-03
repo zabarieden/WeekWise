@@ -12128,6 +12128,25 @@ function celebrateGoalAchieved(goal) {
     openModal('modal-goal-celebration');
     const sheet = document.querySelector('#modal-goal-celebration .goal-celebration-sheet');
     if (sheet && typeof spawnGentleConfettiBurst === 'function') setTimeout(() => spawnGentleConfettiBurst(sheet, 42), 180);
+    // 🎆 זיקוקים לרגע סביב הדגל בפסגה (בקשתה 2026-12-03: "וגם פה אני רוצה זיקוקים לרגע") - שני פיצוצים קטנים, ובלי תנועה - כלום
+    const art = sheet && sheet.querySelector('.goal-cel-art');
+    if (art) [[0, 0, 260], [-38, -14, 620], [40, -6, 900]].forEach(([dx, dy, at]) => setTimeout(() => goalCelFirework(art, dx, dy), at));
+}
+function goalCelFirework(art, dx, dy) {
+    try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch {}
+    const fw = document.createElement('span');
+    fw.className = 'gc-fw';
+    fw.style.setProperty('--fx', dx + 'px');
+    fw.style.setProperty('--fy', dy + 'px');
+    const colors = ['#a78bfa', '#c4b5fd', '#fcd34d', '#f472b6', '#7c3aed', '#fde68a'];
+    let html = '<i class="gc-fw-ring"></i>';
+    for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2, d = 40 + (k % 3) * 12;
+        html += `<i style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d)}px;background:${colors[k % colors.length]};animation-delay:${(k % 4) * 0.04}s"></i>`;
+    }
+    fw.innerHTML = html;
+    art.appendChild(fw);
+    setTimeout(() => fw.remove(), 1400);
 }
 // שיתוף הישג - כפתור משני, לגמרי אופציונלי (ר' הדיון: מישהי בלי "מישהו
 // ספציפי" לשתף איתו לא אמורה להרגיש שמוכרחים - זו סיבה בדיוק ל-navigator.share
@@ -20660,6 +20679,55 @@ const VISION_GOAL_CATEGORY_PRESETS = [
     { key: 'other', icon: '🎯' },
 ];
 
+// 🟣 האייקונים של "היעדים שלי" במקום האימוג'ים (הבחירה שלה 2026-12-03, 3 סגנונות לכל אימוג'י): ציורים משלנו - A זכוכית
+// סגולה מלאה (כמו הפח), B קו זוהר. המפתח = האימוג'י שנשמר ביעד (בלי FE0F), כך שיעדים קיימים מקבלים את הציור בלי שינוי בנתונים
+const GOAL_GLYPHS = {
+    '💼': ['A', '<rect class="gf" x="3" y="8" width="18" height="12" rx="2.5"/><path class="gl" d="M9 8V6.2A1.2 1.2 0 0 1 10.2 5h3.6A1.2 1.2 0 0 1 15 6.2V8M3 13.2h18"/><path class="gs" d="M5.5 10.5v2"/>'],
+    '💪': ['A', '<path class="gf" d="M12 20.5s-7.5-4.6-7.5-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.8c0 5.7-7.5 10.3-7.5 10.3z"/><path class="gl" d="M6.5 12.5h3l1.4-2.4 2 4.6 1.4-2.2h3.2"/>'],
+    '💰': ['A', '<path class="gf" d="M5 11v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path class="gf" d="M5 7v4c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><ellipse class="gf" cx="12" cy="7" rx="7" ry="3"/><path class="gs" d="M8 7.5c1 .5 2.4.8 4 .8"/>'],
+    '❤': ['A', '<path class="gf" d="M12 20.5s-7.5-4.6-7.5-10.3A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.8c0 5.7-7.5 10.3-7.5 10.3z"/><path class="gs" d="M7.4 10a2.4 2.4 0 0 1 2.2-1.9"/><path class="gl" d="M18.5 3.5v3M17 5h3"/>'],
+    '📚': ['A', '<path class="gf" d="M12 7.2C9.6 5.6 6.6 5.2 3.5 5.8v12.4c3.1-.6 6.1-.2 8.5 1.4 2.4-1.6 5.4-2 8.5-1.4V5.8c-3.1-.6-6.1-.2-8.5 1.4z"/><path class="gl" d="M12 7.2v12.4"/><path class="gs" d="M6 8.5c1.5-.2 2.8 0 4 .5"/>'],
+    '✈': ['A', '<path class="gf" d="M21 4.2 3.6 11.3l6.1 2.3 2.3 6.1z"/><path class="gl" d="M9.7 13.6 21 4.2"/>'],
+    '🌱': ['A', '<path class="gl" d="M12 20.5v-8.5"/><path class="gf" d="M12 12C12 8 9 5.5 4.8 5.8 4.6 9.8 7.6 12.3 12 12z"/><path class="gf" d="M12 14.2c0-3.4 2.6-5.6 6.4-5.4.2 3.6-2.5 5.9-6.4 5.4z"/><path class="gl" d="M8 20.5h8"/>'],
+    '🎯': ['B', '<circle class="gf" cx="11" cy="13" r="7.5"/><circle class="gl" cx="11" cy="13" r="4.2"/><circle class="gl" cx="11" cy="13" r="1"/><path class="gl" d="M11 13 19 5M16.5 4.6l2.5.4.4 2.5"/>'],
+    '🏃': ['A', '<path class="gf" d="M3.5 15.5c0-2 .8-6 1.8-7.5l3.2.8c.7 1.7 2.2 2.6 4 2.8l5.6.9c1.6.3 2.6 1.4 2.6 2.9v1.1H3.5z"/><path class="gl" d="M3.5 18.5h17M9.5 10.5l1.4 1.6M12 9.8l.9 1.6"/>'],
+    '🧘': ['B', '<path class="gf" d="M12 6c2.2 2 3 4.4 3 6.8 0 2.4-1.3 4.3-3 5.2-1.7-.9-3-2.8-3-5.2 0-2.4.8-4.8 3-6.8z"/><path class="gf" d="M9.3 17.5C6.4 17.4 4 15.5 3.4 11.8c2.2-.3 4.2.3 5.6 1.6"/><path class="gf" d="M14.7 17.5c2.9-.1 5.3-2 5.9-5.7-2.2-.3-4.2.3-5.6 1.6"/><path class="gl" d="M4 20.5h16"/>'],
+    '🥗': ['B', '<path class="gf" d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path class="gl" d="M8 11.5c-.6-2.4.6-4.6 3-5.4M12.5 11.5c.2-2.6 2-4.4 4.6-4.4M9 21h6"/>'],
+    '💧': ['B', '<path class="gf" d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/><path class="gl" d="M9 14.5a3 3 0 0 0 2.4 2.8"/>'],
+    '😴': ['B', '<path class="gf" d="M15.5 4.5A8 8 0 1 0 20 15.8a6.5 6.5 0 0 1-4.5-11.3z"/><path class="gl" d="M17 3.5h3l-3 3.2h3"/>'],
+    '⚖': ['B', '<path class="gl" d="M12 4v15M7.5 20h9M5 7h14"/><path class="gf" d="M5 7 2.5 13h5z"/><path class="gf" d="M19 7l-2.5 6h5z"/>'],
+    '🗣': ['B', '<path class="gf" d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5V17H4a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 4 5.5z"/><path class="gl" d="M7 10h10M7 13h6"/>'],
+    '🎸': ['B', '<path class="gf" d="M10.4 11.2c-1.6-1-3.8-.6-4.8.9-.6.9-.5 1.7-1.4 2.5-1.3 1.1-1.4 3.3 0 4.7 1.4 1.4 3.6 1.3 4.7 0 .8-.9 1.6-.8 2.5-1.4 1.5-1 1.9-3.2.9-4.8z"/><path class="gl" d="M11.2 12.8 19.5 4.5M18 3.5l2.5 2.5M8.8 15.2l-1 1"/>'],
+    '🎹': ['B', '<rect class="gf" x="3" y="6" width="18" height="12" rx="2"/><path class="gl" d="M7.5 12v6M12 12v6M16.5 12v6"/><path class="gl" d="M6.5 6v6h2V6M11 6v6h2V6M15.5 6v6h2V6"/>'],
+    '🎨': ['A', '<path class="gf" d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 1.9-.9 1.6-1.9-.4-1.2.4-2.4 1.7-2.4h1.9a3.3 3.3 0 0 0 3.3-3.3c0-5.2-3.8-9.4-8.5-9.4z"/><circle class="gl" cx="8" cy="10" r="1.1"/><circle class="gl" cx="12" cy="7.3" r="1.1"/><circle class="gl" cx="16" cy="10" r="1.1"/>'],
+    '✍': ['A', '<path class="gf" d="M15.5 4.5l4 4L9 19H5v-4z"/><path class="gl" d="M13.5 6.5l4 4M5 19l3.5-1"/>'],
+    '🏠': ['A', '<path class="gf" d="M4 10.5 12 4l8 6.5V20H4z"/><path class="gl" d="M10 20v-5h4v5"/>'],
+    '🧹': ['A', '<path class="gl" d="M18.5 3.5 12.2 9.8"/><path class="gf" d="M12 10c-2.3-.7-4.8.5-6 2.8L4 19.5l6.7-2c2.3-1.2 3.5-3.7 2.8-6z"/><path class="gl" d="M7 17.2l2-3M9.8 16.4l1.4-2.4"/>'],
+    '👨‍👩‍👧': ['A', '<circle class="gf" cx="7.5" cy="7" r="2.4"/><circle class="gf" cx="16.5" cy="7" r="2.4"/><path class="gf" d="M3.5 18.5c0-3.4 1.8-5.8 4-5.8s4 2.4 4 5.8z"/><path class="gf" d="M12.5 18.5c0-3.4 1.8-5.8 4-5.8s4 2.4 4 5.8z"/><circle class="gf" cx="12" cy="14.2" r="1.5"/><path class="gf" d="M10 20.5c0-1.7.9-2.9 2-2.9s2 1.2 2 2.9z"/>'],
+    '🛒': ['A', '<path class="gf" d="M5 8h14l-1 12H6z"/><path class="gl" d="M9 10V7a3 3 0 0 1 6 0v3"/>'],
+    '⭐': ['A', '<path class="gf" d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9-4.3-4.1 5.9-.8z"/><path class="gs" d="M10.6 9.4l.7-1.4"/>'],
+    '👣': ['B', '<path class="gf" d="M8.2 4.5c1.6 0 2.6 1.8 2.4 4.2-.1 1.5-.6 2.9-.6 4.2H6.6c-.1-1.4-.9-2.6-.9-4.3 0-2.3 1-4.1 2.5-4.1z"/><path class="gf" d="M6.7 14.2H10c.1 1.6-.5 3-1.7 3S6.6 15.8 6.7 14.2z"/><path class="gf" d="M15.8 7c1.5 0 2.5 1.8 2.5 4.1 0 1.7-.8 2.9-.9 4.3h-3.4c0-1.3-.5-2.7-.6-4.2-.2-2.4.8-4.2 2.4-4.2z"/><path class="gf" d="M14 16.7h3.3c.1 1.6-.4 3-1.6 3s-1.8-1.4-1.7-3z"/>'],
+    '✅': ['B', '<circle class="gf" cx="12" cy="12" r="8.5"/><path class="gl" d="M8 12.3l2.8 2.7L16.2 9.4"/>'],
+    '➕': ['B', '<circle class="gf" cx="12" cy="12" r="8.5"/><path class="gl" d="M12 8v8M8 12h8"/>'],
+    '🔄': ['B', '<path class="gl" d="M19 12a7 7 0 0 1-12.2 4.7M5 12A7 7 0 0 1 17.2 7.3"/><path class="gf" d="M18.4 3.8v4.6h-4.6z"/><path class="gf" d="M5.6 20.2v-4.6h4.6z"/>'],
+    'library': ['A', '<rect class="gf" x="4" y="5" width="4" height="14" rx="1"/><rect class="gf" x="9" y="7" width="4" height="12" rx="1"/><path class="gf" d="M14.3 7.6l3.8-1 3 12.3-3.8 1z"/><path class="gl" d="M3 20.5h18M5.5 8.5h1M10.5 10h1"/>'],
+    '🏆': ['A', '<path class="gf" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path class="gl" d="M7 6H4.5a3 3 0 0 0 3 4.5M17 6h2.5a3 3 0 0 1-3 4.5M12 14v3M8.5 20h7M9.5 17h5"/><path class="gs" d="M9.2 6v2.6"/>'],
+    '📔': ['A', '<rect class="gf" x="5" y="3.5" width="14" height="17" rx="2"/><path class="gl" d="M8 3.5v17"/><path class="gf" d="M15.5 9.5h4v4h-4z"/><path class="gl" d="M12.4 8.6l.6 1.2 1.3.2-1 .9.3 1.3-1.2-.6-1.2.6.3-1.3-1-.9 1.3-.2z"/>'],
+    '☕': ['A', '<path class="gf" d="M5 10h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path class="gl" d="M17 11.5h1.2a2.3 2.3 0 0 1 0 4.6h-1.6M9 3.8c-.8 1 .8 1.9 0 3M12.5 3.8c-.8 1 .8 1.9 0 3"/>'],
+    '🏁': ['A', '<path class="gl" d="M6 21V3.5"/><path class="gf" d="M6 4.5h11l-2.5 3.5 2.5 3.5H6z"/>'],
+};
+function goalGlyphHtml(emoji, cls) {
+    const g = GOAL_GLYPHS[String(emoji || '').replace(/️/g, '')];
+    return g ? `<svg class="ggl ggl-${g[0]}${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${g[1]}</svg>` : null;
+}
+// האייקון של יעד לתצוגה: הציור של האימוג'י שלו, ואם אין לו ציור (יעד מספריית היעדים) - הציור של הקטגוריה, או 🎯
+function visionGoalIconHtml(goal) {
+    const preset = VISION_GOAL_CATEGORY_PRESETS.find(p => p.key === (goal && goal.category));
+    return goalGlyphHtml(visionGoalIcon(goal)) || goalGlyphHtml(preset && preset.icon) || goalGlyphHtml('🎯');
+}
+// כפתורים קבועים ב-HTML (מה מפריע לי, יומן החלומות, תפריט הפינוקים, יעד חדש, החגיגה): <span data-gglyph="🔄">
+document.querySelectorAll('[data-gglyph]').forEach(s => { const h = goalGlyphHtml(s.dataset.gglyph); if (h) s.innerHTML = h; });
+
 let visionGoalsCache = [];
 let visionMilestonesCache = [];
 
@@ -23184,7 +23252,7 @@ function visionTagsHtml(goal, prog) {
         }
         const pace = visionPace(goal, prog.pct, deadline);
         const paceMap = { ahead: ['🚀', 'vision_pace_ahead', 'is-ahead'], on_track: ['✅', 'vision_pace_on_track', 'is-on-track'], behind: ['⚠️', 'vision_pace_behind', 'is-behind'] };
-        if (pace) tags.push(`<span class="gv-tag ${paceMap[pace][2]}">${paceMap[pace][0]} ${visionEsc(t(paceMap[pace][1]))}</span>`);
+        if (pace) tags.push(`<span class="gv-tag ${paceMap[pace][2]}">${goalGlyphHtml(paceMap[pace][0]) || paceMap[pace][0]} ${visionEsc(t(paceMap[pace][1]))}</span>`);
         const streak = visionStreak(goal);
         if (streak >= 2) tags.push(`<span class="gv-tag is-streak">${visionEsc(t('vision_days_streak').replace('{n}', streak))}</span>`);
     }
@@ -23297,11 +23365,11 @@ function renderVisionGoalsList() {
             card.type = 'button';
             card.className = 'gv-achieved-card' + (selected && selected.id === goal.id ? ' selected' : '');
             const date = goal.achieved_at ? new Date(goal.achieved_at).toLocaleDateString(currentLang, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-            card.innerHTML = `<span class="gv-achieved-trophy" aria-hidden="true">${achTrophyHtml()}</span><span class="gv-achieved-icon" aria-hidden="true">${visionEsc(visionGoalIcon(goal))}</span><span class="gv-achieved-name">${visionEsc(goal.title)}</span>${date ? `<span class="gv-achieved-date">${visionEsc(date)}</span>` : ''}`;
+            card.innerHTML = `<span class="gv-achieved-trophy" aria-hidden="true">${achTrophyHtml()}</span><span class="gv-achieved-icon" aria-hidden="true">${visionGoalIconHtml(goal)}</span><span class="gv-achieved-name">${visionEsc(goal.title)}</span>${date ? `<span class="gv-achieved-date">${visionEsc(date)}</span>` : ''}`;
             // 🏆 נגיעה פותחת את הזכוכית של ההישג, כמו בהישגים, עם שיתוף (בקשתה 2026-12-02); השביל של היעד נבחר מאחוריה
             card.onclick = () => {
                 selectVisionGoal(goal.id, true);
-                if (typeof openGlassAchievement === 'function') openGlassAchievement({ eyebrow: t('vision_goals_achieved_title'), title: `${visionGoalIcon(goal)} ${goal.title}`, desc: date ? t('gv_achieved_on').replace('{date}', date) : '' });
+                if (typeof openGlassAchievement === 'function') openGlassAchievement({ eyebrow: t('vision_goals_achieved_title'), title: goal.title, desc: date ? t('gv_achieved_on').replace('{date}', date) : '' });
             };
             achievedList.appendChild(card);
         });
@@ -23371,7 +23439,9 @@ function buildGoalsTodayCard(item) {
     const body = document.createElement('button');
     body.type = 'button';
     body.className = 'gv-today-body';
-    body.innerHTML = `<span class="gv-today-text">${visionEsc(item.icon)} ${visionEsc(item.text)}</span>${item.tag ? `<span class="gv-today-tag">${visionEsc(item.tag)}</span>` : ''}`;
+    const goalOfItem = item.goalId ? visionGoalsCache.find(g => g.id === item.goalId) : null;
+    const itemIcon = goalGlyphHtml(item.icon) || (goalOfItem ? visionGoalIconHtml(goalOfItem) : visionEsc(item.icon));
+    body.innerHTML = `<span class="gv-today-text">${itemIcon} ${visionEsc(item.text)}</span>${item.tag ? `<span class="gv-today-tag">${visionEsc(item.tag)}</span>` : ''}`;
     body.onclick = () => { if (item.goalId) selectVisionGoal(item.goalId, true); };
     card.appendChild(check);
     card.appendChild(body);
@@ -23434,7 +23504,7 @@ function renderGoalsChips(allActiveGoals, selected) {
         const isSel = !!(selected && selected.id === goal.id);
         chip.className = 'gv-chip-goal' + (isSel ? ' selected' : '');
         chip.setAttribute('aria-pressed', isSel ? 'true' : 'false');
-        chip.innerHTML = `<span aria-hidden="true">${visionEsc(visionGoalIcon(goal))}</span><span class="gv-chip-name">${visionEsc(goal.title)}</span>${visionIsFocus(goal) ? '<span class="gv-chip-focus" aria-hidden="true">🎯</span>' : ''}`;
+        chip.innerHTML = `<span aria-hidden="true">${visionGoalIconHtml(goal)}</span><span class="gv-chip-name">${visionEsc(goal.title)}</span>${visionIsFocus(goal) ? `<span class="gv-chip-focus" aria-hidden="true">${goalGlyphHtml('🎯')}</span>` : ''}`;
         chip.onclick = () => selectVisionGoal(goal.id);
         wrap.appendChild(chip);
     });
@@ -23643,7 +23713,7 @@ function renderGoalPanel(goal) {
     // ✏️ עריכה גלויה ליד השם (לפי דיווח מפורש, 2026-11-25: "ביעדים שלי אני לא יודעת איך לשנות או לערוך זה לא מובן") -
     // עד עכשיו "עריכה" היה רק בתחתית, אחרי השביל והתוכנית. גם נגיעה בשם היעד פותחת את העריכה
     head.innerHTML = `
-        <div class="gv-goal-title-row"><span class="gv-goal-icon" aria-hidden="true">${visionEsc(visionGoalIcon(goal))}</span><h3 class="gv-goal-title" role="button" tabindex="0">${visionEsc(goal.title)}</h3><button type="button" class="gv-goal-edit-top">${EDIT_ICON_SVG}<span>${visionEsc(t('edit_btn'))}</span></button></div>
+        <div class="gv-goal-title-row"><span class="gv-goal-icon" aria-hidden="true">${visionGoalIconHtml(goal)}</span><h3 class="gv-goal-title" role="button" tabindex="0">${visionEsc(goal.title)}</h3><button type="button" class="gv-goal-edit-top">${EDIT_ICON_SVG}<span>${visionEsc(t('edit_btn'))}</span></button></div>
         <div class="gv-meta"><span>${meta1Html}</span>${meta2 ? `<span>${visionEsc(meta2)}</span>` : ''}</div>
         ${visionTagsHtml(goal, prog)}`;
     const openEdit = () => openVisionGoalModal(goal.id);
@@ -23729,7 +23799,7 @@ function openGoalEveSheet(goalId) {
     ov.className = 'gv-eve-ov';
     ov.innerHTML = `<form class="gv-eve-sheet" role="dialog" aria-modal="true" aria-label="${visionEsc(t('gv_eve_title'))}">
         <h3>🌙 ${visionEsc(t('gv_eve_title'))}</h3>
-        <p class="gv-eve-goal">${visionEsc(visionGoalIcon(goal))} ${visionEsc(goal.title)}</p>
+        <p class="gv-eve-goal">${visionGoalIconHtml(goal)} ${visionEsc(goal.title)}</p>
         <div class="gv-eve-moods" role="radiogroup" aria-label="${visionEsc(t('gv_eve_title'))}">${GOAL_EVE_MOODS.map(([m, icon]) => `<button type="button" role="radio" class="gv-eve-mood-btn is-${m}${mood === m ? ' active' : ''}" data-mood="${m}" aria-checked="${mood === m}">${icon ? visionEsc(icon) + ' ' : ''}${visionEsc(goalEveMoodLabel(m))}</button>`).join('')}</div>
         <label><span>${visionEsc(t('gv_eve_note_label'))}</span><textarea name="worked" rows="2" maxlength="400">${visionEsc(cur && cur.worked || '')}</textarea></label>
         <label><span>${visionEsc(t('gv_eve_help_label'))}</span><textarea name="next_step" rows="2" maxlength="400" placeholder="${visionEsc(t('gv_eve_help_ph'))}">${visionEsc(cur && cur.next_step || '')}</textarea></label>
@@ -23785,7 +23855,7 @@ function buildGoalReviewCard(goal, milestones) {
     const fmt = iso => new Date(iso).toLocaleDateString(currentLang, { day: 'numeric', month: 'short' });
     const titleOf = id => { const m = (milestones || []).find(x => x.id === id); return m ? m.title : ''; };
     const past = notes.map(n => (n.kind === 'station'
-        ? `<li><span class="gv-review-when">🏁 ${visionEsc(fmt(n.created_at))}${titleOf(n.milestone_id) ? ` · ${visionEsc(titleOf(n.milestone_id))}` : ''}</span>${visionEsc(n.worked || '')}</li>`
+        ? `<li><span class="gv-review-when">${goalGlyphHtml('🏁')} ${visionEsc(fmt(n.created_at))}${titleOf(n.milestone_id) ? ` · ${visionEsc(titleOf(n.milestone_id))}` : ''}</span>${visionEsc(n.worked || '')}</li>`
         : `<li><span class="gv-review-when">📝 ${visionEsc(fmt(n.created_at))}</span>${[['gv_review_q1', n.worked], ['gv_review_q2', n.hard], ['gv_review_q3', n.next_step]].filter(([, v]) => v).map(([k, v]) => `<span class="gv-review-line"><b>${visionEsc(t(k))}</b> ${visionEsc(v)}</span>`).join('')}</li>`)).join('');
     card.innerHTML = `${due ? `<button type="button" class="gv-review-btn">📝 ${visionEsc(t('gv_review_btn'))}</button>` : ''}${notes.length ? `<details class="gv-review-past"><summary>${visionEsc(t('gv_review_past'))} · ${notes.length}</summary><ul>${past}</ul></details>` : ''}`;
     const btn = card.querySelector('.gv-review-btn');
@@ -24111,7 +24181,7 @@ function buildGoalPath(goal, milestones, prog, opts = {}) {
             bubble.className = 'gv-bubble';
             if (b.label) bubble.insertAdjacentHTML('beforeend', `<span class="gv-bubble-label">${visionEsc(b.label)}</span>`);
             bubble.insertAdjacentHTML('beforeend', `<span class="gv-bubble-text">${withDrawnHeart(visionEsc(b.text))}</span>`);
-            if (b.sub) bubble.insertAdjacentHTML('beforeend', `<span class="gv-bubble-sub">${visionEsc(b.sub)}</span>`);
+            if (b.sub) bubble.insertAdjacentHTML('beforeend', `<span class="gv-bubble-sub">${visionEsc(b.sub).replace(/^👣\s*/u, `${goalGlyphHtml('👣')} `)}</span>`);
             if (b.action && !opts.demo) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -24153,7 +24223,7 @@ function buildGoalActionCard(goal, milestones) {
         const step = visionSmallStepText(goal);
         const freq = goal.reminder_freq ? visionSmallStepFreqText(goal) : '';
         // ℹ️ "מזה הצעד הקטן? האם הוא קשור ליעדים שלי?" (בקשתה 2026-12-02): i קטן שמסביר, ובלי צעד מוגדר - רק "להגדיר"
-        head.innerHTML = `<span>👣 ${visionEsc(t('gv_small_step_label'))}</span><button type="button" class="gv-step-info" aria-label="${visionEsc(t('gv_small_step_info'))}" title="${visionEsc(t('gv_small_step_info'))}">i</button>${freq ? `<span class="gv-step-freq">${visionEsc(freq)}</span>` : ''}`;
+        head.innerHTML = `<span>${goalGlyphHtml('👣')} ${visionEsc(t('gv_small_step_label'))}</span><button type="button" class="gv-step-info" aria-label="${visionEsc(t('gv_small_step_info'))}" title="${visionEsc(t('gv_small_step_info'))}">i</button>${freq ? `<span class="gv-step-freq">${visionEsc(freq)}</span>` : ''}`;
         head.querySelector('.gv-step-info').onclick = () => showAppToast(t('gv_small_step_info'));
         card.appendChild(head);
         if (step) {
@@ -24408,7 +24478,7 @@ function buildGoalActions(goal) {
     add('is-edit', `${EDIT_ICON_SVG}<span>${visionEsc(t('edit_btn'))}</span>`, () => openVisionGoalModal(goal.id));
     if (!goal.is_achieved) {
         const focus = visionIsFocus(goal);
-        add(focus ? 'is-focus-on' : 'is-focus', `<span aria-hidden="true">🎯</span><span>${visionEsc(t(focus ? 'vision_focus_unpin_title' : 'vision_focus_pin_title'))}${!focus && !isPremiumUser ? ' ⭐' : ''}</span>`, () => toggleVisionFocus(goal.id));
+        add(focus ? 'is-focus-on' : 'is-focus', `<span aria-hidden="true">${goalGlyphHtml('🎯')}</span><span>${visionEsc(t(focus ? 'vision_focus_unpin_title' : 'vision_focus_pin_title'))}${!focus && !isPremiumUser ? ' ⭐' : ''}</span>`, () => toggleVisionFocus(goal.id));
         add('is-achieve', visionEsc(t('vision_mark_achieved_btn')), () => setVisionGoalAchieved(goal.id));
     }
     // 👥 חבר מלווה (כמו Coach.me, רעיון 14 שבחרה): קישור לצפייה בלבד בשביל של היעד
@@ -25055,7 +25125,9 @@ function renderVisionGoalIconPicker() {
         btn.type = 'button';
         btn.className = 'vision-goal-icon-opt' + (icon === selectedVisionGoalIcon ? ' selected' : '');
         btn.setAttribute('aria-pressed', icon === selectedVisionGoalIcon ? 'true' : 'false');
-        btn.textContent = icon;
+        // 🟣 הציור של האפליקציה (GOAL_GLYPHS); אימוג'י שאין לו ציור (יעד ישן מהספרייה) - כמו שהוא
+        const glyph = goalGlyphHtml(icon);
+        if (glyph) { btn.innerHTML = glyph; btn.setAttribute('aria-label', icon); } else btn.textContent = icon;
         btn.onclick = () => { selectedVisionGoalIcon = icon; visionGoalIconTouched = true; renderVisionGoalIconPicker(); };
         wrap.appendChild(btn);
     });
@@ -25322,7 +25394,7 @@ function renderVisionGoalCategoryChips() {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'vision-goal-category-chip' + (visionGoalCategoryChipKey() === preset.key ? ' selected' : '');
-        chip.textContent = `${preset.icon} ${t('vision_goal_category_' + preset.key)}`;
+        chip.innerHTML = `${goalGlyphHtml(preset.icon) || visionEsc(preset.icon)} ${visionEsc(t('vision_goal_category_' + preset.key))}`;
         chip.onclick = () => selectVisionGoalCategory(preset.key);
         container.appendChild(chip);
     });
