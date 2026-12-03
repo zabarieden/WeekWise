@@ -516,10 +516,20 @@ async function saveBookFinish() {
     renderBooks();
     loadTodayTasks();
     if (!st.alreadyRead) {
-        showAppToast(t('books_finished_toast'));
         const header = document.querySelector('#books-section .books-header');
         if (header && typeof spawnGentleConfettiBurst === 'function') spawnGentleConfettiBurst(header, 40);
+        // 📚 "סיימתי את הספר!" (בקשתה 2026-12-03: "שזה בשיתוף אז לרשום סיימתי את הספר"): כרטיס זכוכית עם שיתוף -
+        // תמונה וטקסט שאומרים "סיימתי את הספר" עם השם, הכותבים, הכוכבים והמשפט שאהבתי
+        if (typeof openGlassAchievement === 'function') setTimeout(() => openGlassAchievement(bookDoneAchievement(book)), 600);
+        else showAppToast(t('books_finished_toast'));
     }
+}
+function bookDoneAchievement(book) {
+    const stars = book.rating ? '★'.repeat(Math.min(5, Number(book.rating) || 0)) : '';
+    const by = [book.author, stars].filter(Boolean).join(' · ');
+    const lines = [`📚 ${t('books_done_share')}`, `${book.title}${book.author ? ` – ${book.author}` : ''}${stars ? ` ${stars}` : ''}`];
+    if (book.note) lines.push(`“${book.note}”`);
+    return { eyebrow: t('books_done_share'), title: book.title, desc: by || t('books_finished_toast'), shareText: lines.join('\n'), shareLabel: t('workout_share_btn'), file: 'not10-book.png' };
 }
 
 async function readBookAgain() {

@@ -1821,6 +1821,7 @@ translations.he = {
     recipe_all_at_home: "הכל יש בבית",
     recipe_delete_confirm: "המתכון יימחק לגמרי.",
     recipe_eat_today_btn: "לאכול היום",
+    sport_motivation_other_ph: "למה, במילים שלי", recipe_portion_title: "כמה מהמתכון?", recipe_portion_q1: "רבע מהמתכון", recipe_portion_q2: "חצי מהמתכון", recipe_portion_q3: "שלושה רבעים", recipe_portion_all: "כל המתכון", recipe_portion_one: "מנה אחת", books_done_share: "סיימתי את הספר!", faq_q_recipe_portion: "איך בוחרים כמה מהמתכון לרשום?", faq_a_recipe_portion: "במתכון נוגעים ב״לאכול היום״ או ב״⭐ הוספה לארוחות הקבועות״, ונפתח ״כמה מהמתכון?״: רבע, חצי, שלושה רבעים או כל המתכון – עם הקלוריות של כל בחירה (וגם ״מנה אחת״ כשהמתכון מחולק להרבה מנות). למשל שקשוקה של 4 ביצים: רבע = ביצה אחת, חצי = 2 ביצים. החלק שנבחר מופיע בשם הארוחה, ואפשר לשנות לפני השמירה.", faq_q_book_done_share: "איך משתפים שסיימתי ספר?", faq_a_book_done_share: "כשמסמנים ספר כ״קראתי״ ושומרים, נפתח כרטיס זכוכית ״סיימתי את הספר!״ עם השם, הכותבים והכוכבים. ״שיתוף״ שולח תמונה וטקסט – עם המשפט שאהבתי, אם נכתב.", faq_q_sport_why_other: "אפשר לכתוב סיבה משלי ב״למה עושים את זה?״", faq_a_sport_why_other: "כן. ברישום אימון, ב״למה עושים את זה?״ נוגעים ב״אחר״ וכותבים במילים שלך – זה נשמר כמו שנכתב, ומופיע בהיסטוריה ובשיתוף.",
     recipe_have_hint: "✓ = יש בבית. מה שלא מסומן נכנס לרשימת הקניות בלחיצה אחת.",
     recipe_servings_less: "פחות מנות",
     recipe_servings_more: "יותר מנות",
@@ -3460,7 +3461,7 @@ translations.he = {
     books_modal_add_title: "📚 הוספת ספר",
     books_finished_toast: "עוד ספר על המדף 📚",
     books_finished_on: "הסתיים ב-{date}",
-    books_finish_title: "🎉 הספר הושלם!",
+    books_finish_title: "🎉 סיימתי את הספר!",
     books_moved_toast: "הספר עבר אל {tab}",
     books_year_line: "ב-{year}: {books} ספרים · {pages} עמודים",
     books_finish_btn: "סיימתי 🎉",
@@ -4328,4 +4329,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '653';

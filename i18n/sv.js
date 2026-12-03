@@ -1825,6 +1825,7 @@ translations.sv = {
     recipe_all_at_home: "Allt finns hemma",
     recipe_delete_confirm: "Receptet raderas för gott.",
     recipe_eat_today_btn: "Äta i dag",
+    sport_motivation_other_ph: "Varför, med mina ord", recipe_portion_title: "Hur mycket av receptet?", recipe_portion_q1: "En fjärdedel av receptet", recipe_portion_q2: "Halva receptet", recipe_portion_q3: "Tre fjärdedelar", recipe_portion_all: "Hela receptet", recipe_portion_one: "En portion", books_done_share: "Jag har läst ut boken!", faq_q_recipe_portion: "Hur väljer jag hur mycket av ett recept jag loggar?", faq_a_recipe_portion: "Tryck i ett recept på ”Äta i dag” eller ”⭐ Lägg till i Sparade Måltider” så öppnas ”Hur mycket av receptet?”: en fjärdedel, hälften, tre fjärdedelar eller hela receptet, med kalorierna för varje val (och ”En portion” när receptet ger många portioner). Till exempel shakshuka med 4 ägg: en fjärdedel = ett ägg, hälften = 2 ägg. Delen du valt syns i måltidens namn, och du kan ändra den innan du sparar.", faq_q_book_done_share: "Hur delar jag att jag läst ut en bok?", faq_a_book_done_share: "När du markerar en bok som ”Lästa” och sparar öppnas ett glaskort ”Jag har läst ut boken!” med titel, författare och stjärnor. ”Dela” skickar en bild och text – med meningen du älskade, om du skrev en.", faq_q_sport_why_other: "Kan jag skriva ett eget skäl i ”Varför gör du detta?”", faq_a_sport_why_other: "Ja. När du loggar ett pass trycker du på ”Annat” i ”Varför gör du detta?” och skriver med egna ord – det sparas som det skrevs och syns i historiken och när du delar.",
     recipe_have_hint: "✓ = finns hemma. Det som inte är bockat går till inköpslistan med ett tryck.",
     recipe_servings_less: "Färre portioner",
     recipe_servings_more: "Fler portioner",
@@ -3459,7 +3460,7 @@ translations.sv = {
     books_modal_add_title: "📚 Lägg till en bok",
     books_finished_toast: "Ännu en bok på hyllan 📚",
     books_finished_on: "Utläst den {date}",
-    books_finish_title: "🎉 Du har läst ut den!",
+    books_finish_title: "🎉 Jag har läst ut boken!",
     books_moved_toast: "Flyttad till {tab}",
     books_year_line: "Under {year}: {books} böcker · {pages} sidor",
     books_finish_btn: "Utläst 🎉",
@@ -4337,4 +4338,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '653';

@@ -1825,6 +1825,7 @@ translations.ja = {
     recipe_all_at_home: "全部家にあります",
     recipe_delete_confirm: "レシピは完全に削除されます。",
     recipe_eat_today_btn: "今日食べる",
+    sport_motivation_other_ph: "理由を自分の言葉で", recipe_portion_title: "レシピのどれくらい？", recipe_portion_q1: "レシピの4分の1", recipe_portion_q2: "レシピの半分", recipe_portion_q3: "4分の3", recipe_portion_all: "レシピ全部", recipe_portion_one: "1人分", books_done_share: "本を読み終えた！", faq_q_recipe_portion: "レシピのどれくらいを記録するか、どう選びますか？", faq_a_recipe_portion: "レシピで「今日食べる」か「⭐ 保存済みの食事に追加」をタップすると「レシピのどれくらい？」が開きます。4分の1・半分・4分の3・レシピ全部から選べ、それぞれのカロリーも表示されます（たくさん作れるレシピには「1人分」も）。たとえば卵4個のシャクシュカなら、4分の1 = 卵1個、半分 = 卵2個。選んだ量は食事の名前に入り、保存前に変更できます。", faq_q_book_done_share: "本を読み終えたことをどうシェアしますか？", faq_a_book_done_share: "本を「読了」にして保存すると、タイトル・著者・星が入ったガラスのカード「本を読み終えた！」が開きます。「シェア」で画像とテキストを送れます（気に入った一文を書いていればそれも）。", faq_q_sport_why_other: "「理由は？」に自分の理由を書けますか？", faq_a_sport_why_other: "はい。運動を記録するとき「理由は？」で「その他」をタップし、自分の言葉で書けます。書いたまま保存され、履歴やシェアにも表示されます。",
     recipe_have_hint: "✓ = 家にある。チェックのないものは、ワンタップで買い物リストへ。",
     recipe_servings_less: "人数を減らす",
     recipe_servings_more: "人数を増やす",
@@ -3459,7 +3460,7 @@ translations.ja = {
     books_modal_add_title: "📚 本を追加",
     books_finished_toast: "本棚にまた1冊 📚",
     books_finished_on: "{date} 読了",
-    books_finish_title: "🎉 読み終えました！",
+    books_finish_title: "🎉 本を読み終えた！",
     books_moved_toast: "「{tab}」に移動しました",
     books_year_line: "{year}年：{books}冊 · {pages}ページ",
     books_finish_btn: "読み終えた 🎉",
@@ -4335,4 +4336,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '653';

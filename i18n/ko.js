@@ -1825,6 +1825,7 @@ translations.ko = {
     recipe_all_at_home: "집에 다 있어요",
     recipe_delete_confirm: "레시피가 완전히 삭제돼요.",
     recipe_eat_today_btn: "오늘 먹기",
+    sport_motivation_other_ph: "이유를 내 말로", recipe_portion_title: "레시피의 얼마만큼?", recipe_portion_q1: "레시피의 4분의 1", recipe_portion_q2: "레시피의 절반", recipe_portion_q3: "4분의 3", recipe_portion_all: "레시피 전부", recipe_portion_one: "1인분", books_done_share: "책을 다 읽었어요!", faq_q_recipe_portion: "레시피에서 얼마만큼 기록할지 어떻게 고르나요?", faq_a_recipe_portion: "레시피에서 '오늘 먹기'나 '⭐ 저장된 식사에 추가'를 누르면 '레시피의 얼마만큼?'이 열려요. 4분의 1, 절반, 4분의 3, 레시피 전부 중에서 고르고 각각의 칼로리도 보여요(여러 인분이 나오는 레시피는 '1인분'도). 예를 들어 달걀 4개 샥슈카라면 4분의 1 = 달걀 1개, 절반 = 달걀 2개예요. 고른 양은 식사 이름에 들어가고, 저장 전에 바꿀 수 있어요.", faq_q_book_done_share: "책을 다 읽었다고 어떻게 공유하나요?", faq_a_book_done_share: "책을 '읽은 책'으로 표시하고 저장하면 제목, 저자, 별점이 담긴 유리 카드 '책을 다 읽었어요!'가 열려요. '공유'를 누르면 이미지와 글이 보내져요(좋아한 문장을 적었다면 그것도요).", faq_q_sport_why_other: "'왜 이 운동을 하나요?'에 내 이유를 적을 수 있나요?", faq_a_sport_why_other: "네. 운동을 기록할 때 '왜 이 운동을 하나요?'에서 '기타'를 누르고 내 말로 적으면 돼요. 적은 그대로 저장되고 기록과 공유에도 보여요.",
     recipe_have_hint: "✓ = 집에 있음. 체크하지 않은 것은 한 번에 쇼핑 목록으로 보내요.",
     recipe_servings_less: "인분 줄이기",
     recipe_servings_more: "인분 늘리기",
@@ -3459,7 +3460,7 @@ translations.ko = {
     books_modal_add_title: "📚 책 추가",
     books_finished_toast: "책장에 한 권 더 📚",
     books_finished_on: "{date} 완독",
-    books_finish_title: "🎉 완독했어요!",
+    books_finish_title: "🎉 책을 다 읽었어요!",
     books_moved_toast: "'{tab}' 탭으로 옮겼어요",
     books_year_line: "{year}년: {books}권 · {pages}쪽",
     books_finish_btn: "다 읽었어요 🎉",
@@ -4335,4 +4336,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '653';

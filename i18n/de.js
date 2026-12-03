@@ -1825,6 +1825,7 @@ translations.de = {
     recipe_all_at_home: "Alles ist zu Hause",
     recipe_delete_confirm: "Das Rezept wird endgültig gelöscht.",
     recipe_eat_today_btn: "Heute essen",
+    sport_motivation_other_ph: "Warum, in meinen Worten", recipe_portion_title: "Wie viel vom Rezept?", recipe_portion_q1: "Ein Viertel des Rezepts", recipe_portion_q2: "Das halbe Rezept", recipe_portion_q3: "Drei Viertel", recipe_portion_all: "Das ganze Rezept", recipe_portion_one: "Eine Portion", books_done_share: "Ich habe das Buch ausgelesen!", faq_q_recipe_portion: "Wie wähle ich, wie viel von einem Rezept ich eintrage?", faq_a_recipe_portion: "Tippe im Rezept auf „Heute essen“ oder „⭐ Zu gespeicherten Mahlzeiten“ – „Wie viel vom Rezept?“ öffnet sich: ein Viertel, die Hälfte, drei Viertel oder das ganze Rezept, mit den Kalorien jeder Wahl (und „Eine Portion“, wenn das Rezept viele Portionen ergibt). Zum Beispiel Shakshuka mit 4 Eiern: ein Viertel = ein Ei, die Hälfte = 2 Eier. Der gewählte Teil steht im Namen der Mahlzeit, und du kannst ihn vor dem Speichern ändern.", faq_q_book_done_share: "Wie teile ich, dass ich ein Buch ausgelesen habe?", faq_a_book_done_share: "Wenn du ein Buch als „Gelesen“ markierst und speicherst, öffnet sich eine Glaskarte „Ich habe das Buch ausgelesen!“ mit Titel, Autor und Sternen. „Teilen“ schickt ein Bild und einen Text – mit dem Satz, der dir gefallen hat, falls du einen geschrieben hast.", faq_q_sport_why_other: "Kann ich bei „Warum machst du das?“ einen eigenen Grund schreiben?", faq_a_sport_why_other: "Ja. Beim Eintragen eines Trainings bei „Warum machst du das?“ auf „Andere“ tippen und es in deinen Worten schreiben – es wird so gespeichert, wie es geschrieben wurde, und erscheint im Verlauf und beim Teilen.",
     recipe_have_hint: "✓ = zu Hause vorhanden. Alles, was nicht abgehakt ist, kommt mit einem Tipp auf die Einkaufsliste.",
     recipe_servings_less: "Weniger Portionen",
     recipe_servings_more: "Mehr Portionen",
@@ -3459,7 +3460,7 @@ translations.de = {
     books_modal_add_title: "📚 Buch hinzufügen",
     books_finished_toast: "Noch ein Buch im Regal 📚",
     books_finished_on: "Ausgelesen am {date}",
-    books_finish_title: "🎉 Du hast es ausgelesen!",
+    books_finish_title: "🎉 Ich habe das Buch ausgelesen!",
     books_moved_toast: "Verschoben nach {tab}",
     books_year_line: "Im Jahr {year}: {books} Bücher · {pages} Seiten",
     books_finish_btn: "Ausgelesen 🎉",
@@ -4335,4 +4336,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '653';

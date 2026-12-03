@@ -1825,6 +1825,7 @@ translations.id = {
     recipe_all_at_home: "Semuanya ada di rumah",
     recipe_delete_confirm: "Resep akan dihapus selamanya.",
     recipe_eat_today_btn: "Makan hari ini",
+    sport_motivation_other_ph: "Kenapa, dengan kata-kataku", recipe_portion_title: "Berapa banyak dari resep?", recipe_portion_q1: "Seperempat resep", recipe_portion_q2: "Setengah resep", recipe_portion_q3: "Tiga perempat", recipe_portion_all: "Seluruh resep", recipe_portion_one: "Satu porsi", books_done_share: "Aku selesai membaca buku ini!", faq_q_recipe_portion: "Bagaimana memilih berapa banyak resep yang dicatat?", faq_a_recipe_portion: "Di resep, ketuk “Makan hari ini” atau “⭐ Tambah ke Makanan Tersimpan”, lalu terbuka “Berapa banyak dari resep?”: seperempat, setengah, tiga perempat, atau seluruh resep – dengan kalori tiap pilihan (dan “Satu porsi” kalau resepnya untuk banyak porsi). Misalnya shakshuka 4 telur: seperempat = satu telur, setengah = 2 telur. Bagian yang dipilih muncul di nama makanan, dan bisa diubah sebelum disimpan.", faq_q_book_done_share: "Bagaimana membagikan bahwa aku selesai membaca buku?", faq_a_book_done_share: "Saat kamu menandai buku sebagai “Selesai” dan menyimpannya, terbuka kartu kaca “Aku selesai membaca buku ini!” dengan judul, penulis, dan bintang. “Bagikan” mengirim gambar dan teks – dengan kalimat favoritmu, kalau kamu menulisnya.", faq_q_sport_why_other: "Bisakah aku menulis alasan sendiri di “Kenapa Anda melakukan ini?”", faq_a_sport_why_other: "Bisa. Saat mencatat latihan, di “Kenapa Anda melakukan ini?” ketuk “Lainnya” lalu tulis dengan kata-katamu – tersimpan seperti yang ditulis dan muncul di riwayat serta saat dibagikan.",
     recipe_have_hint: "✓ = ada di rumah. Yang tidak dicentang masuk ke daftar belanja dengan sekali ketuk.",
     recipe_servings_less: "Kurangi porsi",
     recipe_servings_more: "Tambah porsi",
@@ -3459,7 +3460,7 @@ translations.id = {
     books_modal_add_title: "📚 Tambah buku",
     books_finished_toast: "Satu buku lagi di rak 📚",
     books_finished_on: "Selesai pada {date}",
-    books_finish_title: "🎉 Anda berhasil menamatkannya!",
+    books_finish_title: "🎉 Aku selesai membaca buku ini!",
     books_moved_toast: "Dipindahkan ke '{tab}'",
     books_year_line: "Tahun {year}: {books} buku · {pages} halaman",
     books_finish_btn: "Selesai dibaca 🎉",
@@ -4335,4 +4336,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '653';

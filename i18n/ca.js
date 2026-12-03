@@ -1825,6 +1825,7 @@ translations.ca = {
     recipe_all_at_home: "Hi ha de tot a casa",
     recipe_delete_confirm: "La recepta s'esborrarà per sempre.",
     recipe_eat_today_btn: "Menjar avui",
+    sport_motivation_other_ph: "Per què, amb les meves paraules", recipe_portion_title: "Quant de la recepta?", recipe_portion_q1: "Un quart de la recepta", recipe_portion_q2: "Mitja recepta", recipe_portion_q3: "Tres quarts", recipe_portion_all: "Tota la recepta", recipe_portion_one: "Una ració", books_done_share: "He acabat el llibre!", faq_q_recipe_portion: "Com trio quant d'una recepta registro?", faq_a_recipe_portion: "En una recepta toca «Menjar avui» o «⭐ Afegeix als Àpats Desats» i s'obre «Quant de la recepta?»: un quart, mitja, tres quarts o tota la recepta, amb les calories de cada opció (i «Una ració» quan la recepta fa moltes racions). Per exemple una shakshuka de 4 ous: un quart = un ou, mitja = 2 ous. La part triada surt al nom de l'àpat i la pots canviar abans de desar.", faq_q_book_done_share: "Com comparteixo que he acabat un llibre?", faq_a_book_done_share: "Quan marques un llibre com a «Llegits» i deses, s'obre una targeta de vidre «He acabat el llibre!» amb el títol, l'autor i les estrelles. «Comparteix» envia una imatge i un text, amb la frase que t'ha encantat si l'has escrita.", faq_q_sport_why_other: "Puc escriure el meu propi motiu a «Per què ho fas?»", faq_a_sport_why_other: "Sí. En registrar un entrenament, a «Per què ho fas?» toca «Altres» i escriu-ho amb les teves paraules: es desa tal com està escrit i surt a l'historial i en compartir.",
     recipe_have_hint: "✓ = n'hi ha a casa. El que no està marcat va a la llista de la compra amb un toc.",
     recipe_servings_less: "Menys racions",
     recipe_servings_more: "Més racions",
@@ -3459,7 +3460,7 @@ translations.ca = {
     books_modal_add_title: "📚 Afegir un llibre",
     books_finished_toast: "Un altre llibre al prestatge 📚",
     books_finished_on: "Acabat el {date}",
-    books_finish_title: "🎉 L'has acabat!",
+    books_finish_title: "🎉 He acabat el llibre!",
     books_moved_toast: "Mogut a {tab}",
     books_year_line: "L'any {year}: {books} llibres · {pages} pàgines",
     books_finish_btn: "Acabat 🎉",
@@ -4337,4 +4338,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '653';

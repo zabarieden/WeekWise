@@ -1825,6 +1825,7 @@ translations.cs = {
     recipe_all_at_home: "Všechno je doma",
     recipe_delete_confirm: "Recept bude navždy smazán.",
     recipe_eat_today_btn: "Sníst dnes",
+    sport_motivation_other_ph: "Proč, vlastními slovy", recipe_portion_title: "Kolik z receptu?", recipe_portion_q1: "Čtvrtina receptu", recipe_portion_q2: "Polovina receptu", recipe_portion_q3: "Tři čtvrtiny", recipe_portion_all: "Celý recept", recipe_portion_one: "Jedna porce", books_done_share: "Kniha dočtena!", faq_q_recipe_portion: "Jak vybrat, kolik z receptu zapsat?", faq_a_recipe_portion: "V receptu klepněte na „Sníst dnes“ nebo „⭐ Přidat do Uložených Jídel“ a otevře se „Kolik z receptu?“: čtvrtina, polovina, tři čtvrtiny nebo celý recept, s kaloriemi každé volby (a „Jedna porce“, když recept dá hodně porcí). Například šakšuka ze 4 vajec: čtvrtina = jedno vejce, polovina = 2 vejce. Vybraná část se objeví v názvu jídla a před uložením ji můžete změnit.", faq_q_book_done_share: "Jak sdílet, že je kniha dočtená?", faq_a_book_done_share: "Když knihu označíte jako „Přečteno“ a uložíte, otevře se skleněná karta „Kniha dočtena!“ s názvem, autorem a hvězdičkami. „Sdílet“ pošle obrázek a text – s oblíbenou větou, pokud jste ji napsali.", faq_q_sport_why_other: "Můžu napsat vlastní důvod do „Proč to děláte?“", faq_a_sport_why_other: "Ano. Při zápisu tréninku v „Proč to děláte?“ klepněte na „Jiné“ a napište to vlastními slovy – uloží se, jak bylo napsáno, a zobrazí se v historii i při sdílení.",
     recipe_have_hint: "✓ = je doma. Co není zaškrtnuté, jedním klepnutím putuje na nákupní seznam.",
     recipe_servings_few: "{n} porce",
     recipe_servings_less: "Méně porcí",
@@ -3463,7 +3464,7 @@ translations.cs = {
     books_modal_add_title: "📚 Přidat knihu",
     books_finished_toast: "Další kniha na poličce 📚",
     books_finished_on: "Dočteno {date}",
-    books_finish_title: "🎉 Dočteno!",
+    books_finish_title: "🎉 Kniha dočtena!",
     books_moved_toast: "Přesunuto do: {tab}",
     books_year_line: "V roce {year}: knih {books} · stran {pages}",
     books_finish_btn: "Dočteno 🎉",
@@ -4341,4 +4342,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '653';

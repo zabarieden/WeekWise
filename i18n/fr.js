@@ -1825,6 +1825,7 @@ translations.fr = {
     recipe_all_at_home: "Tout est à la maison",
     recipe_delete_confirm: "La recette sera supprimée définitivement.",
     recipe_eat_today_btn: "Manger aujourd'hui",
+    sport_motivation_other_ph: "Pourquoi, avec mes mots", recipe_portion_title: "Quelle part de la recette ?", recipe_portion_q1: "Un quart de la recette", recipe_portion_q2: "La moitié", recipe_portion_q3: "Trois quarts", recipe_portion_all: "Toute la recette", recipe_portion_one: "Une portion", books_done_share: "J'ai fini le livre !", faq_q_recipe_portion: "Comment choisir quelle part d'une recette noter ?", faq_a_recipe_portion: "Dans une recette, touchez « Manger aujourd'hui » ou « ⭐ Ajouter aux Repas Enregistrés » : « Quelle part de la recette ? » s'ouvre – un quart, la moitié, trois quarts ou toute la recette, avec les calories de chaque choix (et « Une portion » quand la recette en donne beaucoup). Par exemple une chakchouka de 4 œufs : un quart = un œuf, la moitié = 2 œufs. La part choisie apparaît dans le nom du repas, et vous pouvez la modifier avant d'enregistrer.", faq_q_book_done_share: "Comment partager que j'ai fini un livre ?", faq_a_book_done_share: "Quand vous marquez un livre comme « Lus » et enregistrez, une carte en verre « J'ai fini le livre ! » s'ouvre avec le titre, l'auteur et les étoiles. « Partager » envoie une image et un texte – avec la phrase que vous avez aimée, si vous l'avez écrite.", faq_q_sport_why_other: "Puis-je écrire ma propre raison dans « Pourquoi faites-vous cela ? » ?", faq_a_sport_why_other: "Oui. En notant une séance, dans « Pourquoi faites-vous cela ? » touchez « Autre » et écrivez-la avec vos mots : elle est enregistrée telle quelle et apparaît dans l'historique et au partage.",
     recipe_have_hint: "✓ = déjà à la maison. Ce qui n'est pas coché part dans la liste de courses d'un seul geste.",
     recipe_servings_less: "Moins de portions",
     recipe_servings_more: "Plus de portions",
@@ -3459,7 +3460,7 @@ translations.fr = {
     books_modal_add_title: "📚 Ajouter un livre",
     books_finished_toast: "Un livre de plus sur l'étagère 📚",
     books_finished_on: "Terminé le {date}",
-    books_finish_title: "🎉 Vous l'avez terminé !",
+    books_finish_title: "🎉 J'ai fini le livre !",
     books_moved_toast: "Déplacé vers {tab}",
     books_year_line: "En {year} : {books} livres · {pages} pages",
     books_finish_btn: "Terminé 🎉",
@@ -4335,4 +4336,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '653';

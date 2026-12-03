@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=724" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=725" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1437,7 +1437,9 @@
                                 <button type="button" class="color-filter-option" data-motivation="stress_relief" onclick="selectSportMotivation(this, 'stress_relief')" data-i18n="sport_motivation_stress_relief">Stress Relief</button>
                                 <button type="button" class="color-filter-option" data-motivation="weight_loss" onclick="selectSportMotivation(this, 'weight_loss')" data-i18n="sport_motivation_weight_loss">Weight Loss</button>
                                 <button type="button" class="color-filter-option" data-motivation="confidence" onclick="selectSportMotivation(this, 'confidence')" data-i18n="sport_motivation_confidence">Confidence</button>
+                                <button type="button" class="color-filter-option" data-motivation="__other" onclick="selectSportMotivation(this, '__other')" data-i18n="nm_other">Other</button>
                             </div>
+                            <input type="text" id="sport-motivation-other" class="hidden" maxlength="40" autocomplete="off" style="margin-top: 8px;" data-i18n-placeholder="sport_motivation_other_ph" data-i18n-aria-label="sport_motivation_other_ph" placeholder="Why, in my own words" aria-label="Why, in my own words">
                             <button id="btn-add-sport-session" class="btn-primary" style="width: 100%; margin-top: 12px;" onclick="submitSportSession()" data-i18n="sport_add_btn">Save Workout</button>
                         </div>
                     </div>
@@ -4943,10 +4945,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=652"></script>
+    <script src="i18n/core.js?v=653"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=23"></script>
-    <script src="app.js?v=735"></script>
+    <script src="app.js?v=736"></script>
     <script src="calendar-views.js?v=8"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
@@ -4963,7 +4965,7 @@
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=5"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
-    <script src="books.js?v=12"></script>
+    <script src="books.js?v=13"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
     <script src="home.js?v=55"></script>

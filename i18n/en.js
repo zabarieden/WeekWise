@@ -1821,6 +1821,7 @@ translations.en = {
     recipe_all_at_home: "Everything's at home",
     recipe_delete_confirm: "The recipe will be deleted for good.",
     recipe_eat_today_btn: "Eat today",
+    sport_motivation_other_ph: "Why, in my own words", recipe_portion_title: "How much of the recipe?", recipe_portion_q1: "A quarter of the recipe", recipe_portion_q2: "Half the recipe", recipe_portion_q3: "Three quarters", recipe_portion_all: "The whole recipe", recipe_portion_one: "One serving", books_done_share: "I finished the book!", faq_q_recipe_portion: "How do I choose how much of a recipe to log?", faq_a_recipe_portion: "In a recipe tap “Eat today” or “⭐ Add to Saved Meals” and “How much of the recipe?” opens: a quarter, half, three quarters or the whole recipe – with the calories of each (plus “One serving” when the recipe makes many servings). For example a 4-egg shakshuka: a quarter = one egg, half = 2 eggs. The part you chose shows in the meal's name, and you can change it before saving.", faq_q_book_done_share: "How do I share that I finished a book?", faq_a_book_done_share: "When you mark a book as “Read” and save, a glass card “I finished the book!” opens with the title, author and stars. “Share” sends a picture and text – with the line you loved, if you wrote one.", faq_q_sport_why_other: "Can I write my own reason in “Why are you doing this?”", faq_a_sport_why_other: "Yes. When logging a workout, in “Why are you doing this?” tap “Other” and write it in your own words – it's saved as written and shows in the history and when sharing.",
     recipe_have_hint: "✓ = at home. Whatever isn't checked goes to the shopping list in one tap.",
     recipe_servings_less: "Fewer servings",
     recipe_servings_more: "More servings",
@@ -3460,7 +3461,7 @@ translations.en = {
     books_modal_add_title: "📚 Add a book",
     books_finished_toast: "Another book on the shelf 📚",
     books_finished_on: "Finished on {date}",
-    books_finish_title: "🎉 You finished it!",
+    books_finish_title: "🎉 I finished the book!",
     books_moved_toast: "Moved to {tab}",
     books_year_line: "In {year}: {books} books · {pages} pages",
     books_finish_btn: "Finished 🎉",
@@ -4328,4 +4329,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '653';

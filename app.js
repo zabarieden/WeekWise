@@ -9532,16 +9532,76 @@ async function sendRecipeMissingToShopping() {
 
 // 🍽️ לאכול היום: מנה אחת (קלוריות למנה, או הכול כשאין מספר מנות) נכנסת לארוחות של היום - אותה דרך
 // בדיוק כמו ארוחה קבועה מההוספה המהירה
-async function logRecipeEatToday() {
+async function logRecipeEatToday(fraction) {
     const recipe = findRecipeById(currentDetailRecipeId);
     if (!recipe || !supabaseClient || !currentUserId) return;
     const kcal = Number(recipe.calories) || 0;
     if (!kcal) return;
-    const servings = Number(recipe.servings) || 0;
-    const portion = Math.round(servings > 0 ? kcal / servings : kcal);
-    await addQuickLogEntry(recipe.title, portion, RECIPE_TO_PRESET_CATEGORY[recipe.category] || 'noon', null);
-    showAppToast(`${t('quick_add_logged_toast')} ${recipe.title} (${portion} ${t('calories_unit')})`);
+    if (fraction == null) { openRecipePortionPick('eat'); return; }
+    const portion = Math.round(kcal * fraction);
+    const name = recipePortionName(recipe, fraction);
+    await addQuickLogEntry(name, portion, RECIPE_TO_PRESET_CATEGORY[recipe.category] || 'noon', null);
+    showAppToast(`${t('quick_add_logged_toast')} ${name} (${portion} ${t('calories_unit')})`);
     refreshTodayNutritionViewIfOpen();
+}
+
+// 🍽️ כמה מהמתכון (בקשתה 2026-12-03: "אם יש בשקשוקה 4 ביצים... אם יש מישהו שרוצה ביצה אחת... 1 2 3 4"): רבע / חצי /
+// שלושה רבעים / כל המתכון, ו"מנה אחת" כשהיא לא אחת מהן (למשל 16 כדורי אנרגיה) - עם הקלוריות של כל בחירה. משמש
+// גם ל"לאכול היום" וגם ל"ארוחה קבועה"; ברירת המחדל - מנה אחת (או רבע כשאין מספר מנות)
+const RECIPE_PORTION_GLYPH = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
+function recipePortionOptions(recipe) {
+    const servings = Number(recipe.servings) || 0;
+    const opts = [[0.25, 'recipe_portion_q1'], [0.5, 'recipe_portion_q2'], [0.75, 'recipe_portion_q3'], [1, 'recipe_portion_all']];
+    if (servings > 1 && !opts.some(([f]) => Math.abs(f - 1 / servings) < 0.001)) opts.unshift([1 / servings, 'recipe_portion_one']);
+    return opts;
+}
+function recipePortionName(recipe, fraction) {
+    const servings = Number(recipe.servings) || 0;
+    if (fraction >= 0.999) return recipe.title;
+    const g = RECIPE_PORTION_GLYPH[Math.round(fraction * 100) / 100];
+    if (g) return `${recipe.title} · ${g}`;
+    return servings > 0 && Math.abs(fraction - 1 / servings) < 0.001 ? `${recipe.title} · ${t('recipe_portion_one')}` : recipe.title;
+}
+function openRecipePortionPick(action) {
+    const recipe = findRecipeById(currentDetailRecipeId);
+    if (!recipe) return;
+    const kcal = Number(recipe.calories) || 0;
+    const servings = Number(recipe.servings) || 0;
+    const opts = recipePortionOptions(recipe);
+    let sel = servings > 0 ? 1 / servings : 0.25;
+    if (!opts.some(([f]) => Math.abs(f - sel) < 0.001)) sel = 0.25;
+    document.querySelectorAll('.rp-ov').forEach(x => x.remove());
+    const ov = document.createElement('div');
+    ov.className = 'rp-ov';
+    const esc = escapeHtmlForReport;
+    const draw = () => {
+        ov.innerHTML = `<div class="rp-card" role="dialog" aria-modal="true" aria-labelledby="rp-title">
+            <h3 id="rp-title">${esc(t('recipe_portion_title'))}</h3>
+            <p class="rp-sub">${esc(recipe.title)}</p>
+            <div class="rp-opts" role="radiogroup" aria-labelledby="rp-title">${opts.map(([f, key]) => {
+                const on = Math.abs(f - sel) < 0.001;
+                const g = RECIPE_PORTION_GLYPH[Math.round(f * 100) / 100] || (f >= 0.999 ? '1' : '');
+                return `<button type="button" class="rp-opt${on ? ' is-on' : ''}" role="radio" aria-checked="${on}" data-f="${f}">${g ? `<b class="rp-g" aria-hidden="true">${esc(g)}</b>` : ''}<span class="rp-name">${esc(t(key))}</span>${kcal ? `<span class="rp-kcal"><bdi>${Math.round(kcal * f).toLocaleString(currentLang)}</bdi> ${esc(t('calories_unit'))}</span>` : ''}</button>`;
+            }).join('')}</div>
+            <div class="action-buttons-wrap is-stacked">
+                <button type="button" class="btn-primary" data-rp="go">${esc(t(action === 'eat' ? 'recipe_eat_today_btn' : 'chg_next'))}</button>
+                <button type="button" class="btn-clear-specific" data-rp="close">${esc(t('cancel_btn'))}</button>
+            </div></div>`;
+    };
+    draw();
+    ov.addEventListener('click', async e => {
+        const o = e.target.closest('[data-f]');
+        if (o) { sel = Number(o.dataset.f); draw(); ov.querySelector('.rp-opt.is-on')?.focus(); return; }
+        const b = e.target.closest('[data-rp]');
+        if (e.target === ov || (b && b.dataset.rp === 'close')) { ov.remove(); return; }
+        if (b && b.dataset.rp === 'go') {
+            ov.remove();
+            if (action === 'eat') await logRecipeEatToday(sel); else addRecipeToPresets(sel);
+        }
+    });
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+    setTimeout(() => ov.querySelector('.rp-opt.is-on')?.focus(), 30);
 }
 
 // מחשבת ומציגה חיה "X קלוריות למנה" מתחת לשדה מספר-המנות, בזמן מילוי/עריכת
@@ -9571,7 +9631,7 @@ function closeRecipeDetail() {
 // הקלוריות למנה (או סך הכל כשאין מספר מנות), המרכיבים כתיאור וקטגוריה מתאימה - הכול ממולא,
 // ואפשר לשנות לפני השמירה. אותה מגבלת חינם כמו כל הוספה למאגר
 const RECIPE_TO_PRESET_CATEGORY = { breakfast: 'morning', meat_mains: 'noon', dairy_mains: 'evening', soups: 'soup', snacks: 'snack', desserts: 'dessert', appetizers: 'noon', sides: 'noon', salads: 'noon', vegan: 'noon' };
-function addRecipeToPresets() {
+function addRecipeToPresets(fraction) {
     const recipe = findRecipeById(currentDetailRecipeId);
     if (!recipe) return;
     if (!isPremiumUser && cachedPresets.length >= MEAL_PRESET_FREE_LIMIT) {
@@ -9579,11 +9639,13 @@ function addRecipeToPresets() {
         openPremiumUpgradeModal();
         return;
     }
-    cancelPresetEdit();
     const kcal = Number(recipe.calories) || 0;
-    const servings = Number(recipe.servings) || 0;
-    document.getElementById('new-preset-name').value = recipe.title || '';
-    document.getElementById('new-preset-calories').value = kcal ? Math.round(servings > 0 ? kcal / servings : kcal) : '';
+    // כמה מהמתכון - נבחר קודם (רק כשיש קלוריות; בלי קלוריות אין מה לחשב)
+    if (fraction == null && kcal) { openRecipePortionPick('preset'); return; }
+    const f = fraction == null ? 1 : fraction;
+    cancelPresetEdit();
+    document.getElementById('new-preset-name').value = (fraction == null ? recipe.title : recipePortionName(recipe, f)) || '';
+    document.getElementById('new-preset-calories').value = kcal ? Math.round(kcal * f) : '';
     document.getElementById('new-preset-protein').value = '';
     document.getElementById('new-preset-description').value = (recipe.ingredients || '').split('\n').map(s => s.trim()).filter(Boolean).join(', ').slice(0, 300);
     setSelectValueWithOther('new-preset-category', RECIPE_TO_PRESET_CATEGORY[recipe.category] || 'noon');
@@ -10911,11 +10973,11 @@ const HELP_FAQ_GROUPS = [
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'work_tasks'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
-    { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'books_deadline', 'books_home_chip', 'book_quotes'] },
+    { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
-    { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
-    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
+    { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
+    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_total', 'receipt_view', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_monthly_limits', 'sparkle_themes'] },
@@ -13932,6 +13994,19 @@ function selectSportMotivation(button, motivation) {
     document.querySelectorAll('#sport-motivation-picker [data-motivation]').forEach(btn => btn.classList.remove('active'));
     currentSportMotivation = alreadyActive ? null : motivation;
     if (!alreadyActive) button.classList.add('active');
+    // "אחר" (בקשתה 2026-12-03): שדה קצר במילים שלי, נשמר כמו שנכתב
+    const other = document.getElementById('sport-motivation-other');
+    if (other) {
+        other.classList.toggle('hidden', currentSportMotivation !== '__other');
+        if (currentSportMotivation === '__other') other.focus(); else other.value = '';
+    }
+}
+// התווית של "למה עושים את זה": מפתח קבוע מתורגם, ומה שנכתב ב"אחר" - כמו שנכתב
+function sportMotivationLabel(m) {
+    if (!m) return '';
+    const key = `sport_motivation_${m}`;
+    const v = t(key);
+    return v === key ? String(m) : v;
 }
 
 async function loadSportData() {
@@ -13945,6 +14020,8 @@ async function loadSportData() {
     selectSportType(savedIsValid ? saved : 'running');
     currentSportMotivation = null;
     document.querySelectorAll('#sport-motivation-picker [data-motivation]').forEach(btn => btn.classList.remove('active'));
+    const motOther = document.getElementById('sport-motivation-other');
+    if (motOther) { motOther.value = ''; motOther.classList.add('hidden'); }
     const dateInput = document.getElementById('sport-date-input');
     if (dateInput) { dateInput.value = getLocalDateString(); updateDateFieldDisplay('sport-date-input'); }
     // 🏋️ טבלת האימונים (workouts.js)
@@ -13967,9 +14044,11 @@ async function submitSportSession() {
     if (!duration) { showAppToast(t('sport_missing_duration'), 'error'); return; }
     if (burnWeightKg == null) await refreshBurnWeight();
     const sportRow = { sport_type: isCustom ? 'custom' : currentSportType, custom_type_name: customName, duration_minutes: duration, distance_km: distance };
+    const motOtherEl = document.getElementById('sport-motivation-other');
+    const motivation = currentSportMotivation === '__other' ? ((motOtherEl && motOtherEl.value.trim().slice(0, 40)) || null) : currentSportMotivation;
     const { error } = await supabaseClient.from('sport_sessions').insert({
         user_id: currentUserId, username: currentUsername, ...sportRow,
-        motivation: currentSportMotivation, session_date: dateInput.value || getLocalDateString(),
+        motivation, session_date: dateInput.value || getLocalDateString(),
         notes: notesInput.value.trim() || null, photo_url: photoUrlInput.value || null,
         calories_burned: estimateSportKcal(sportRow),
     });
@@ -14270,7 +14349,7 @@ async function renderSportHistory() {
         const formattedDate = formatSportDayLabel(row.session_date);
         const distancePart = (row.distance_km ? ` · ${Number(row.distance_km).toLocaleString()} ${t('sport_km_unit')}` : '')
             + ` · ~${sportSessionKcal(row).toLocaleString()} ${t('calories_unit')}`;
-        const motivationPart = row.motivation ? `<span class="finance-history-note">${t('sport_history_motivation_prefix')} ${t(`sport_motivation_${row.motivation}`)}</span>` : '';
+        const motivationPart = row.motivation ? `<span class="finance-history-note">${t('sport_history_motivation_prefix')} ${escapeHtmlForReport(sportMotivationLabel(row.motivation))}</span>` : '';
         const notesPart = row.notes ? `<span class="finance-history-note">${escapeHtmlForReport(row.notes)}</span>` : '';
         const photoPart = row.photo_url ? `<img src="${row.photo_url}" class="sport-history-thumb" alt="">` : '';
         // תג "מהרגל" - רק לרשומות ספורט היסטוריות שנרשמו אוטומטית ממסך ההרגלים
@@ -14324,8 +14403,7 @@ async function shareSportSession(id) {
     lines.push(`📅 ${new Date(y, m - 1, d).toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' })}`);
     if (row.motivation) {
         // מוטיבציה שנכתבה ידנית ("אחר") אין לה מפתח תרגום - מוצגת כמו שנכתבה
-        const motKey = `sport_motivation_${row.motivation}`;
-        lines.push(`🎯 ${t('sport_history_motivation_prefix')} ${t(motKey) === motKey ? row.motivation : t(motKey)}`);
+        lines.push(`🎯 ${t('sport_history_motivation_prefix')} ${sportMotivationLabel(row.motivation)}`);
     }
     if (row.notes) lines.push(`💬 ${row.notes}`);
     lines.push('', pickShareClosing([['sport_share_closing_1', '💪'], ['sport_share_closing_2', '🙌'], ['sport_share_closing_3', '💜']]));

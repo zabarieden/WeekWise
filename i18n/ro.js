@@ -1825,6 +1825,7 @@ translations.ro = {
     recipe_all_at_home: "Totul e acasă",
     recipe_delete_confirm: "Rețeta va fi ștearsă definitiv.",
     recipe_eat_today_btn: "De mâncat azi",
+    sport_motivation_other_ph: "De ce, în cuvintele mele", recipe_portion_title: "Cât din rețetă?", recipe_portion_q1: "Un sfert din rețetă", recipe_portion_q2: "Jumătate din rețetă", recipe_portion_q3: "Trei sferturi", recipe_portion_all: "Toată rețeta", recipe_portion_one: "O porție", books_done_share: "Am terminat cartea!", faq_q_recipe_portion: "Cum aleg cât dintr-o rețetă să notez?", faq_a_recipe_portion: "Într-o rețetă atinge „De mâncat azi” sau „⭐ Adaugă la Mesele Salvate” și se deschide „Cât din rețetă?”: un sfert, jumătate, trei sferturi sau toată rețeta, cu caloriile fiecărei variante (și „O porție” când rețeta face multe porții). De exemplu, o shakshuka cu 4 ouă: un sfert = un ou, jumătate = 2 ouă. Partea aleasă apare în numele mesei și o poți schimba înainte de salvare.", faq_q_book_done_share: "Cum împărtășesc că am terminat o carte?", faq_a_book_done_share: "Când marchezi o carte la „Citite” și salvezi, se deschide un card de sticlă „Am terminat cartea!” cu titlul, autorul și stelele. „Distribuie” trimite o imagine și un text – cu fraza care ți-a plăcut, dacă ai scris-o.", faq_q_sport_why_other: "Pot scrie motivul meu la „De ce faci asta?”", faq_a_sport_why_other: "Da. Când notezi un antrenament, la „De ce faci asta?” atinge „Altele” și scrie cu cuvintele tale – se salvează cum a fost scris și apare în istoric și la distribuire.",
     recipe_have_hint: "✓ = există acasă. Ce nu e bifat ajunge în lista de cumpărături cu o atingere.",
     recipe_servings_few: "{n} porții",
     recipe_servings_less: "Mai puține porții",
@@ -3462,7 +3463,7 @@ translations.ro = {
     books_modal_add_title: "📚 Adaugă o carte",
     books_finished_toast: "Încă o carte pe raft 📚",
     books_finished_on: "Terminată pe {date}",
-    books_finish_title: "🎉 Ai terminat cartea!",
+    books_finish_title: "🎉 Am terminat cartea!",
     books_moved_toast: "Mutată în {tab}",
     books_year_line: "În {year}: {books} cărți · {pages} pagini",
     books_finish_btn: "Terminată 🎉",
@@ -4340,4 +4341,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '653';

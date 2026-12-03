@@ -1825,6 +1825,7 @@ translations.nl = {
     recipe_all_at_home: "Alles is in huis",
     recipe_delete_confirm: "Het recept wordt voorgoed verwijderd.",
     recipe_eat_today_btn: "Vandaag eten",
+    sport_motivation_other_ph: "Waarom, in mijn eigen woorden", recipe_portion_title: "Hoeveel van het recept?", recipe_portion_q1: "Een kwart van het recept", recipe_portion_q2: "Half recept", recipe_portion_q3: "Driekwart", recipe_portion_all: "Het hele recept", recipe_portion_one: "Eén portie", books_done_share: "Ik heb het boek uit!", faq_q_recipe_portion: "Hoe kies ik hoeveel van een recept ik noteer?", faq_a_recipe_portion: "Tik in een recept op ‘Vandaag eten’ of ‘⭐ Aan Opgeslagen Maaltijden toevoegen’ en ‘Hoeveel van het recept?’ opent: een kwart, de helft, driekwart of het hele recept, met de calorieën van elke keuze (en ‘Eén portie’ als het recept veel porties maakt). Bijvoorbeeld shakshuka met 4 eieren: een kwart = één ei, de helft = 2 eieren. Het gekozen deel staat in de naam van de maaltijd, en je kunt het aanpassen voor het opslaan.", faq_q_book_done_share: "Hoe deel ik dat ik een boek uit heb?", faq_a_book_done_share: "Als je een boek als ‘Gelezen’ markeert en opslaat, opent een glazen kaart ‘Ik heb het boek uit!’ met titel, auteur en sterren. ‘Delen’ stuurt een afbeelding en tekst – met de zin die je mooi vond, als je die schreef.", faq_q_sport_why_other: "Kan ik een eigen reden schrijven bij ‘Waarom doe je dit?’", faq_a_sport_why_other: "Ja. Bij het noteren van een training tik je bij ‘Waarom doe je dit?’ op ‘Anders’ en schrijf je het in je eigen woorden – het wordt bewaard zoals geschreven en staat in de geschiedenis en bij het delen.",
     recipe_have_hint: "✓ = in huis. Wat niet is aangevinkt, gaat met één tik naar de boodschappenlijst.",
     recipe_servings_less: "Minder porties",
     recipe_servings_more: "Meer porties",
@@ -3459,7 +3460,7 @@ translations.nl = {
     books_modal_add_title: "📚 Boek toevoegen",
     books_finished_toast: "Weer een boek op de plank 📚",
     books_finished_on: "Uitgelezen op {date}",
-    books_finish_title: "🎉 Je hebt het uitgelezen!",
+    books_finish_title: "🎉 Ik heb het boek uit!",
     books_moved_toast: "Verplaatst naar {tab}",
     books_year_line: "In {year}: {books} boeken · {pages} pagina's",
     books_finish_btn: "Uitgelezen 🎉",
@@ -4337,4 +4338,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '653';

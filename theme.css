@@ -5476,7 +5476,7 @@ html[dir="ltr"] .btn-back-home span[aria-hidden="true"] {
 /* היו rgba(0,0,0,0.4)+color:#fff קבועים - עובד רק על רקע כהה, ולא תלוי
    בערכת-נושא בכלל. זה מסביר את כל תלונות "התיבה אפורה במצב בהיר" לאורך כל
    השדות האלה, לא רק ל-#center-item-input שכבר תוקן בנפרד קודם */
-.schedule-adder-grid select, .schedule-adder-grid input, .preset-manager-grid select, .preset-manager-grid input, .preset-manager-grid textarea, #receipt-title-input, #receipt-amount-input, #receipts-total-from, #receipts-total-to, .select-other-manual-row input, #recipe-category-input-custom, #recurring-category-select-custom, #sport-custom-type-input, #sport-quick-custom-type-input, #water-daily-goal-input, #sport-notes-input, #glance-edit-task-title-input, #glance-edit-task-time-input, #center-item-input, #help-faq-search, #calorie-daily-goal-input, #protein-daily-goal-input, #contact-us-message, #ai-schedule-duration-months, #preset-quick-add-search, #food-quick-add-input, #routine-item-title-input, #routine-tab-name-input, #glance-edit-task-day-select, #glance-edit-task-reminder, #glance-edit-task-reminder-text, #study-item-input { background-color: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 14px; padding: 12px; font-size: 0.9rem; font-family: inherit; outline: none; z-index: 15;}
+.schedule-adder-grid select, .schedule-adder-grid input, .preset-manager-grid select, .preset-manager-grid input, .preset-manager-grid textarea, #receipt-title-input, #receipt-amount-input, #receipts-total-from, #receipts-total-to, .select-other-manual-row input, #recipe-category-input-custom, #recurring-category-select-custom, #sport-custom-type-input, #sport-quick-custom-type-input, #water-daily-goal-input, #sport-notes-input, #sport-motivation-other, #glance-edit-task-title-input, #glance-edit-task-time-input, #center-item-input, #help-faq-search, #calorie-daily-goal-input, #protein-daily-goal-input, #contact-us-message, #ai-schedule-duration-months, #preset-quick-add-search, #food-quick-add-input, #routine-item-title-input, #routine-tab-name-input, #glance-edit-task-day-select, #glance-edit-task-reminder, #glance-edit-task-reminder-text, #study-item-input { background-color: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 14px; padding: 12px; font-size: 0.9rem; font-family: inherit; outline: none; z-index: 15;}
 #preset-quick-add-search, #food-quick-add-input { width: 100%; box-sizing: border-box; margin-bottom: 10px; }
 .preset-quick-add-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
 .preset-quick-add-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background-color: var(--bg-row); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: start; width: 100%; color: var(--text-primary); font-family: inherit; font-size: 0.88rem; }
@@ -5515,7 +5515,7 @@ html[dir="ltr"] .btn-back-home span[aria-hidden="true"] {
 #sport-custom-type-input { width: 100%; box-sizing: border-box; }
 /* הערות האימון: גם היא חיה מחוץ ל-.preset-manager-grid (כדי לתפוס רוחב מלא
    ולא להידחס לעמודה ברשת), אז צריכה את אותה טיפול ידני בדיוק */
-#sport-notes-input { width: 100%; box-sizing: border-box; font-family: inherit; resize: vertical; }
+#sport-notes-input, #sport-motivation-other { width: 100%; box-sizing: border-box; font-family: inherit; resize: vertical; }
 .reminder-fields-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
 .reminder-fields-wrap select { flex: 1 1 140px; min-width: 0; box-sizing: border-box; }
 /* לא הייתה כאן שום עיצוב-צבע קודם (רק flex) - נופל אחורה לברירת המחדל
@@ -13966,6 +13966,19 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .wl-mach { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: -2px 0 8px; padding: 3px 10px; border: none; border-radius: 999px; background: color-mix(in srgb, var(--accent-purple) 12%, transparent); color: var(--text-primary); font: inherit; font-size: .78rem; font-weight: 700; text-align: start; cursor: pointer; }
 .wl-mach span { min-width: 0; overflow-wrap: anywhere; }
 .wl-mach .wl-pin { width: 14px; height: 14px; flex: none; color: var(--accent-purple); }
+
+/* 🍽️ כמה מהמתכון (רבע / חצי / שלושה רבעים / הכל) - לפני "לאכול היום" ו"ארוחה קבועה" */
+.rp-ov { position: fixed; inset: 0; z-index: 2100; display: flex; align-items: flex-end; justify-content: center; padding: 16px; background: rgba(10, 6, 18, .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); box-sizing: border-box; }
+.rp-card { width: min(420px, 100%); max-height: 90vh; overflow: auto; padding: 18px 16px 14px; border-radius: 24px; background: var(--bg-sheet); border: 1px solid var(--border-color); box-shadow: 0 20px 50px rgba(0, 0, 0, .35); box-sizing: border-box; color: var(--text-primary); }
+.rp-card h3 { margin: 0 0 2px; font-size: 1.05rem; }
+.rp-sub { margin: 0 0 12px; color: var(--text-secondary); font-size: .85rem; overflow-wrap: anywhere; }
+.rp-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.rp-opt { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-glass); color: var(--text-primary); font: inherit; font-size: .9rem; text-align: start; cursor: pointer; box-sizing: border-box; }
+.rp-opt.is-on { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple) 30%, transparent); }
+.rp-g { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--accent-purple) 18%, transparent); font-size: 1.05rem; }
+.rp-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.rp-kcal { flex: none; color: var(--text-secondary); font-size: .82rem; font-weight: 700; }
+.rp-opt:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

@@ -1825,6 +1825,7 @@ translations.sw = {
     recipe_all_at_home: "Kila kitu kipo nyumbani",
     recipe_delete_confirm: "Pishi litafutwa kabisa.",
     recipe_eat_today_btn: "Kula leo",
+    sport_motivation_other_ph: "Kwa nini, kwa maneno yangu", recipe_portion_title: "Kiasi gani cha mapishi?", recipe_portion_q1: "Robo ya mapishi", recipe_portion_q2: "Nusu ya mapishi", recipe_portion_q3: "Robo tatu", recipe_portion_all: "Mapishi yote", recipe_portion_one: "Mlo mmoja", books_done_share: "Nimemaliza kitabu!", faq_q_recipe_portion: "Ninachaguaje kiasi cha mapishi cha kurekodi?", faq_a_recipe_portion: "Katika mapishi gusa “Kula leo” au “⭐ Ongeza kwenye Vyakula Vilivyohifadhiwa”, na “Kiasi gani cha mapishi?” hufunguka: robo, nusu, robo tatu au mapishi yote – pamoja na kalori za kila chaguo (na “Mlo mmoja” mapishi yakitoa milo mingi). Kwa mfano shakshuka ya mayai 4: robo = yai moja, nusu = mayai 2. Sehemu uliyochagua huonekana kwenye jina la mlo, na unaweza kuibadilisha kabla ya kuhifadhi.", faq_q_book_done_share: "Ninashirikije kwamba nimemaliza kitabu?", faq_a_book_done_share: "Ukiweka kitabu kwenye “Nimesoma” na kuhifadhi, kadi ya kioo “Nimemaliza kitabu!” hufunguka ikiwa na jina, mwandishi na nyota. “Shiriki” hutuma picha na maandishi – pamoja na sentensi uliyoipenda, kama uliiandika.", faq_q_sport_why_other: "Naweza kuandika sababu yangu katika “Kwa nini unafanya hivi?”", faq_a_sport_why_other: "Ndiyo. Unaporekodi zoezi, katika “Kwa nini unafanya hivi?” gusa “Nyingine” na uandike kwa maneno yako – huhifadhiwa kama ulivyoandika na huonekana kwenye historia na unaposhiriki.",
     recipe_have_hint: "✓ = kipo nyumbani. Kisichowekewa alama kinaingia kwenye orodha ya ununuzi kwa mguso mmoja.",
     recipe_servings_less: "Migao michache",
     recipe_servings_more: "Migao zaidi",
@@ -3459,7 +3460,7 @@ translations.sw = {
     books_modal_add_title: "📚 Ongeza kitabu",
     books_finished_toast: "Kitabu kingine kwenye rafu 📚",
     books_finished_on: "Kilimalizwa {date}",
-    books_finish_title: "🎉 Umekimaliza!",
+    books_finish_title: "🎉 Nimemaliza kitabu!",
     books_moved_toast: "Kimehamishwa hadi '{tab}'",
     books_year_line: "Mwaka {year}: vitabu {books} · kurasa {pages}",
     books_finish_btn: "Nimemaliza 🎉",
@@ -4337,4 +4338,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '653';

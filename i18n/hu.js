@@ -1825,6 +1825,7 @@ translations.hu = {
     recipe_all_at_home: "Minden van otthon",
     recipe_delete_confirm: "A recept végleg törlődik.",
     recipe_eat_today_btn: "Ma eszem",
+    sport_motivation_other_ph: "Miért, a saját szavaimmal", recipe_portion_title: "Mennyit a receptből?", recipe_portion_q1: "A recept negyede", recipe_portion_q2: "A recept fele", recipe_portion_q3: "Háromnegyed", recipe_portion_all: "Az egész recept", recipe_portion_one: "Egy adag", books_done_share: "Kiolvastam a könyvet!", faq_q_recipe_portion: "Hogyan választom ki, mennyit rögzítek egy receptből?", faq_a_recipe_portion: "Egy receptben koppints a „Ma eszem” vagy a „⭐ Hozzáadás a Mentett Ételekhez” gombra, és megnyílik a „Mennyit a receptből?”: negyed, fél, háromnegyed vagy az egész recept, minden választás kalóriájával (és „Egy adag”, ha a recept sok adagos). Például egy 4 tojásos shakshuka: negyed = egy tojás, fél = 2 tojás. A választott rész megjelenik az étel nevében, és mentés előtt módosítható.", faq_q_book_done_share: "Hogyan osztom meg, hogy kiolvastam egy könyvet?", faq_a_book_done_share: "Ha egy könyvet „Elolvastam” állapotba teszel és mentesz, megnyílik egy „Kiolvastam a könyvet!” üvegkártya a címmel, a szerzővel és a csillagokkal. A „Megosztás” képet és szöveget küld – a kedvenc mondatoddal, ha írtál ilyet.", faq_q_sport_why_other: "Írhatok saját okot a „Miért csinálod ezt?” részbe?", faq_a_sport_why_other: "Igen. Edzés rögzítésekor a „Miért csinálod ezt?” részben koppints az „Egyéb” gombra, és írd le a saját szavaiddal – úgy mentődik, ahogy írtad, és megjelenik az előzményekben és megosztáskor.",
     recipe_have_hint: "✓ = van otthon. Ami nincs bepipálva, egy érintéssel a bevásárlólistára kerül.",
     recipe_servings_less: "Kevesebb adag",
     recipe_servings_more: "Több adag",
@@ -3459,7 +3460,7 @@ translations.hu = {
     books_modal_add_title: "📚 Könyv hozzáadása",
     books_finished_toast: "Még egy könyv a polcon 📚",
     books_finished_on: "Kiolvasva: {date}",
-    books_finish_title: "🎉 Kiolvastad!",
+    books_finish_title: "🎉 Kiolvastam a könyvet!",
     books_moved_toast: "Áthelyezve ide: {tab}",
     books_year_line: "{year}: {books} könyv · {pages} oldal",
     books_finish_btn: "Kiolvastam 🎉",
@@ -4337,4 +4338,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '653';

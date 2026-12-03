@@ -1825,6 +1825,7 @@ translations.tr = {
     recipe_all_at_home: "Her şey evde var",
     recipe_delete_confirm: "Tarif kalıcı olarak silinecek.",
     recipe_eat_today_btn: "Bugün ye",
+    sport_motivation_other_ph: "Neden, kendi sözlerimle", recipe_portion_title: "Tariften ne kadar?", recipe_portion_q1: "Tarifin çeyreği", recipe_portion_q2: "Tarifin yarısı", recipe_portion_q3: "Dörtte üçü", recipe_portion_all: "Tarifin tamamı", recipe_portion_one: "Bir porsiyon", books_done_share: "Kitabı bitirdim!", faq_q_recipe_portion: "Bir tariften ne kadarını kaydedeceğimi nasıl seçerim?", faq_a_recipe_portion: "Tarifte “Bugün ye” ya da “⭐ Kayıtlı Öğünlere Ekle”ye dokun, “Tariften ne kadar?” açılır: çeyrek, yarım, dörtte üç ya da tarifin tamamı – her seçeneğin kalorisiyle (tarif çok porsiyonluksa “Bir porsiyon” da). Örneğin 4 yumurtalı şakşuka: çeyrek = bir yumurta, yarım = 2 yumurta. Seçtiğin kısım öğünün adında görünür ve kaydetmeden önce değiştirebilirsin.", faq_q_book_done_share: "Bir kitabı bitirdiğimi nasıl paylaşırım?", faq_a_book_done_share: "Bir kitabı “Okundu” olarak işaretleyip kaydettiğinde, adı, yazarı ve yıldızlarıyla “Kitabı bitirdim!” cam kartı açılır. “Paylaş” bir görsel ve metin gönderir – sevdiğin cümleyi yazdıysan onu da.", faq_q_sport_why_other: "“Neden yapıyorsunuz?” kısmına kendi sebebimi yazabilir miyim?", faq_a_sport_why_other: "Evet. Antrenman kaydederken “Neden yapıyorsunuz?” kısmında “Diğer”e dokun ve kendi sözlerinle yaz – yazdığın gibi kaydedilir, geçmişte ve paylaşımda görünür.",
     recipe_have_hint: "✓ = evde var. İşaretlenmeyenler tek dokunuşla alışveriş listesine gider.",
     recipe_servings_less: "Daha az porsiyon",
     recipe_servings_more: "Daha fazla porsiyon",
@@ -3459,7 +3460,7 @@ translations.tr = {
     books_modal_add_title: "📚 Kitap ekle",
     books_finished_toast: "Rafta bir kitap daha 📚",
     books_finished_on: "{date} tarihinde bitirildi",
-    books_finish_title: "🎉 Bitirdiniz!",
+    books_finish_title: "🎉 Kitabı bitirdim!",
     books_moved_toast: "Taşındı: {tab}",
     books_year_line: "{year} yılında: {books} kitap · {pages} sayfa",
     books_finish_btn: "Bitirdim 🎉",
@@ -4335,4 +4336,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaşın butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '653';

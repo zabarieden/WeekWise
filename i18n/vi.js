@@ -1825,6 +1825,7 @@ translations.vi = {
     recipe_all_at_home: "Nhà có đủ cả",
     recipe_delete_confirm: "Công thức sẽ bị xóa vĩnh viễn.",
     recipe_eat_today_btn: "Ăn hôm nay",
+    sport_motivation_other_ph: "Vì sao, theo lời của mình", recipe_portion_title: "Bao nhiêu phần công thức?", recipe_portion_q1: "Một phần tư công thức", recipe_portion_q2: "Nửa công thức", recipe_portion_q3: "Ba phần tư", recipe_portion_all: "Cả công thức", recipe_portion_one: "Một khẩu phần", books_done_share: "Mình đã đọc xong cuốn sách!", faq_q_recipe_portion: "Chọn ghi bao nhiêu phần công thức thế nào?", faq_a_recipe_portion: "Trong công thức, chạm “Ăn hôm nay” hoặc “⭐ Thêm vào Bữa Ăn Đã Lưu”, sẽ mở “Bao nhiêu phần công thức?”: một phần tư, nửa, ba phần tư hoặc cả công thức – kèm calo của từng lựa chọn (và “Một khẩu phần” khi công thức ra nhiều khẩu phần). Ví dụ shakshuka 4 quả trứng: một phần tư = một quả, nửa = 2 quả. Phần đã chọn hiện trong tên bữa ăn và có thể đổi trước khi lưu.", faq_q_book_done_share: "Chia sẻ việc đã đọc xong sách thế nào?", faq_a_book_done_share: "Khi đánh dấu sách là “Đã đọc” và lưu, một thẻ kính “Mình đã đọc xong cuốn sách!” mở ra với tên sách, tác giả và số sao. “Chia sẻ” gửi một hình và đoạn chữ – kèm câu bạn yêu thích nếu đã viết.", faq_q_sport_why_other: "Có thể viết lý do riêng ở “Bạn làm điều này vì lý do gì?” không?", faq_a_sport_why_other: "Có. Khi ghi buổi tập, ở “Bạn làm điều này vì lý do gì?” chạm “Khác” và viết bằng lời của bạn – được lưu đúng như đã viết và hiện trong lịch sử cũng như khi chia sẻ.",
     recipe_have_hint: "✓ = nhà đã có. Những gì chưa đánh dấu sẽ vào danh sách mua sắm chỉ với một lần chạm.",
     recipe_servings_less: "Bớt phần",
     recipe_servings_more: "Thêm phần",
@@ -3459,7 +3460,7 @@ translations.vi = {
     books_modal_add_title: "📚 Thêm sách",
     books_finished_toast: "Thêm một cuốn sách lên kệ 📚",
     books_finished_on: "Đọc xong ngày {date}",
-    books_finish_title: "🎉 Bạn đã đọc xong!",
+    books_finish_title: "🎉 Mình đã đọc xong cuốn sách!",
     books_moved_toast: "Đã chuyển sang '{tab}'",
     books_year_line: "Năm {year}: {books} cuốn · {pages} trang",
     books_finish_btn: "Đọc xong 🎉",
@@ -4335,4 +4336,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '653';

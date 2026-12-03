@@ -1825,6 +1825,7 @@ translations.yo = {
     recipe_all_at_home: "Gbogbo rẹ̀ wà nílé",
     recipe_delete_confirm: "A ó pa ìlànà náà rẹ́ pátápátá.",
     recipe_eat_today_btn: "Jẹ ẹ́ lónìí",
+    sport_motivation_other_ph: "Ìdí rẹ̀, ní ọ̀rọ̀ ara mi", recipe_portion_title: "Èló nínú ìlànà oúnjẹ?", recipe_portion_q1: "Ìdámẹ́rin ìlànà náà", recipe_portion_q2: "Ìdajì ìlànà náà", recipe_portion_q3: "Ìdámẹ́rin mẹ́ta", recipe_portion_all: "Gbogbo ìlànà náà", recipe_portion_one: "Ìpín kan", books_done_share: "Mo ti ka ìwé náà tán!", faq_q_recipe_portion: "Báwo ni mo ṣe ń yan iye tí màá kọ sílẹ̀ nínú ìlànà oúnjẹ?", faq_a_recipe_portion: "Nínú ìlànà oúnjẹ, tẹ “Jẹ ẹ́ lónìí” tàbí “⭐ Fi kún Àwọn Oúnjẹ Tí A Fi Pamọ́”, “Èló nínú ìlànà oúnjẹ?” á sì ṣí: ìdámẹ́rin, ìdajì, ìdámẹ́rin mẹ́ta tàbí gbogbo ìlànà náà – pẹ̀lú kalori ti ìyàn kọ̀ọ̀kan (àti “Ìpín kan” tí ìlànà bá pọ̀ ní ìpín). Fún àpẹẹrẹ shakshuka ẹyin 4: ìdámẹ́rin = ẹyin kan, ìdajì = ẹyin 2. Ìpín tí o yàn máa hàn nínú orúkọ oúnjẹ, o sì lè yí i padà kí o tó fi pamọ́.", faq_q_book_done_share: "Báwo ni mo ṣe lè pín pé mo ti ka ìwé tán?", faq_a_book_done_share: "Nígbà tí o bá fi ìwé sí “Mo ti kà” tí o sì fi pamọ́, káàdì dígí “Mo ti ka ìwé náà tán!” á ṣí pẹ̀lú orúkọ, òǹkọ̀wé àti ìràwọ̀. “Pín in” máa fi àwòrán àti ọ̀rọ̀ ránṣẹ́ – pẹ̀lú gbólóhùn tí o fẹ́ràn, tí o bá kọ ọ́.", faq_q_sport_why_other: "Ṣé mo lè kọ ìdí ti ara mi nínú “Kí nìdí tí o fi ń ṣe èyí?”", faq_a_sport_why_other: "Bẹ́ẹ̀ ni. Nígbà tí o bá ń kọ ìdárayá sílẹ̀, nínú “Kí nìdí tí o fi ń ṣe èyí?” tẹ “Mìíràn” kí o sì kọ ọ́ ní ọ̀rọ̀ ara rẹ – a máa fi pamọ́ bí o ṣe kọ ọ́, yóò sì hàn nínú ìtàn àti nígbà pínpín.",
     recipe_have_hint: "✓ = ó wà nílé. Èyí tí a kò sàmì sí yóò lọ sí àtòjọ ọjà pẹ̀lú ìfọwọ́kàn kan.",
     recipe_servings_less: "Ìpín díẹ̀ sí i",
     recipe_servings_more: "Ìpín púpọ̀ sí i",
@@ -3459,7 +3460,7 @@ translations.yo = {
     books_modal_add_title: "📚 Fi ìwé kún un",
     books_finished_toast: "Ìwé mìíràn lórí pẹpẹ 📚",
     books_finished_on: "Ó parí ní {date}",
-    books_finish_title: "🎉 O ti parí rẹ̀!",
+    books_finish_title: "🎉 Mo ti ka ìwé náà tán!",
     books_moved_toast: "A ti gbé e lọ sí '{tab}'",
     books_year_line: "Ní {year}: ìwé {books} · ojú-ìwé {pages}",
     books_finish_btn: "Mo ti parí rẹ̀ 🎉",
@@ -4337,4 +4338,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '653';

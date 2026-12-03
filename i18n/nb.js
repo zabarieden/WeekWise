@@ -1825,6 +1825,7 @@ translations.nb = {
     recipe_all_at_home: "Alt finnes hjemme",
     recipe_delete_confirm: "Oppskriften slettes for godt.",
     recipe_eat_today_btn: "Spise i dag",
+    sport_motivation_other_ph: "Hvorfor, med mine ord", recipe_portion_title: "Hvor mye av oppskriften?", recipe_portion_q1: "En fjerdedel av oppskriften", recipe_portion_q2: "Halve oppskriften", recipe_portion_q3: "Tre fjerdedeler", recipe_portion_all: "Hele oppskriften", recipe_portion_one: "Én porsjon", books_done_share: "Jeg har lest ut boka!", faq_q_recipe_portion: "Hvordan velger jeg hvor mye av en oppskrift jeg fører?", faq_a_recipe_portion: "Trykk i en oppskrift på «Spise i dag» eller «⭐ Legg til i Lagrede Måltider», så åpnes «Hvor mye av oppskriften?»: en fjerdedel, halvparten, tre fjerdedeler eller hele oppskriften, med kaloriene for hvert valg (og «Én porsjon» når oppskriften gir mange porsjoner). For eksempel shakshuka med 4 egg: en fjerdedel = ett egg, halvparten = 2 egg. Delen du valgte står i måltidets navn, og du kan endre den før du lagrer.", faq_q_book_done_share: "Hvordan deler jeg at jeg har lest ut en bok?", faq_a_book_done_share: "Når du merker en bok som «Lest» og lagrer, åpnes et glasskort «Jeg har lest ut boka!» med tittel, forfatter og stjerner. «Del» sender et bilde og en tekst – med setningen du likte, hvis du skrev en.", faq_q_sport_why_other: "Kan jeg skrive min egen grunn i «Hvorfor gjør du dette?»", faq_a_sport_why_other: "Ja. Når du fører en økt, trykker du på «Annet» i «Hvorfor gjør du dette?» og skriver med egne ord – det lagres slik det ble skrevet og vises i historikken og når du deler.",
     recipe_have_hint: "✓ = finnes hjemme. Det som ikke er krysset av, går til handlelisten med ett trykk.",
     recipe_servings_less: "Færre porsjoner",
     recipe_servings_more: "Flere porsjoner",
@@ -3459,7 +3460,7 @@ translations.nb = {
     books_modal_add_title: "📚 Legg til en bok",
     books_finished_toast: "Enda en bok på hyllen 📚",
     books_finished_on: "Ferdiglest {date}",
-    books_finish_title: "🎉 Du har lest ut boken!",
+    books_finish_title: "🎉 Jeg har lest ut boka!",
     books_moved_toast: "Flyttet til {tab}",
     books_year_line: "I {year}: {books} bøker · {pages} sider",
     books_finish_btn: "Ferdiglest 🎉",
@@ -4337,4 +4338,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '653';

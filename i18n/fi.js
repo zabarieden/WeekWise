@@ -1825,6 +1825,7 @@ translations.fi = {
     recipe_all_at_home: "Kaikki löytyy kotoa",
     recipe_delete_confirm: "Resepti poistetaan lopullisesti.",
     recipe_eat_today_btn: "Syödään tänään",
+    sport_motivation_other_ph: "Miksi, omin sanoin", recipe_portion_title: "Kuinka paljon reseptistä?", recipe_portion_q1: "Neljäsosa reseptistä", recipe_portion_q2: "Puolet reseptistä", recipe_portion_q3: "Kolme neljäsosaa", recipe_portion_all: "Koko resepti", recipe_portion_one: "Yksi annos", books_done_share: "Luin kirjan loppuun!", faq_q_recipe_portion: "Miten valitsen, kuinka paljon reseptistä kirjaan?", faq_a_recipe_portion: "Napauta reseptissä ”Syödään tänään” tai ”⭐ Lisää Tallennettuihin Aterioihin”, niin ”Kuinka paljon reseptistä?” avautuu: neljäsosa, puolet, kolme neljäsosaa tai koko resepti, jokaisen valinnan kaloreineen (ja ”Yksi annos”, kun reseptistä tulee monta annosta). Esimerkiksi 4 munan shakshuka: neljäsosa = yksi muna, puolet = 2 munaa. Valittu osa näkyy aterian nimessä, ja sitä voi muuttaa ennen tallennusta.", faq_q_book_done_share: "Miten jaan, että luin kirjan loppuun?", faq_a_book_done_share: "Kun merkitset kirjan ”Luettu” ja tallennat, aukeaa lasikortti ”Luin kirjan loppuun!” nimen, kirjoittajan ja tähtien kanssa. ”Jaa” lähettää kuvan ja tekstin – lempilauseesi kanssa, jos kirjoitit sellaisen.", faq_q_sport_why_other: "Voinko kirjoittaa oman syyn kohtaan ”Miksi teet tätä?”", faq_a_sport_why_other: "Voit. Kun kirjaat treenin, napauta kohdassa ”Miksi teet tätä?” ”Muu” ja kirjoita omin sanoin – se tallentuu sellaisenaan ja näkyy historiassa ja jaettaessa.",
     recipe_have_hint: "✓ = löytyy kotoa. Se, mitä ei ole rastitettu, menee ostoslistalle yhdellä napautuksella.",
     recipe_servings_less: "Vähemmän annoksia",
     recipe_servings_more: "Enemmän annoksia",
@@ -3459,7 +3460,7 @@ translations.fi = {
     books_modal_add_title: "📚 Lisää kirja",
     books_finished_toast: "Taas yksi kirja hyllyssä 📚",
     books_finished_on: "Luettu {date}",
-    books_finish_title: "🎉 Luit sen loppuun!",
+    books_finish_title: "🎉 Luin kirjan loppuun!",
     books_moved_toast: "Siirretty: {tab}",
     books_year_line: "Vuonna {year}: kirjoja {books} · sivuja {pages}",
     books_finish_btn: "Luin loppuun 🎉",
@@ -4337,4 +4338,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '653';

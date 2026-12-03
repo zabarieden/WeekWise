@@ -1825,6 +1825,7 @@ translations.es = {
     recipe_all_at_home: "Hay de todo en casa",
     recipe_delete_confirm: "La receta se borrará para siempre.",
     recipe_eat_today_btn: "Comer hoy",
+    sport_motivation_other_ph: "Por qué, con mis palabras", recipe_portion_title: "¿Cuánto de la receta?", recipe_portion_q1: "Un cuarto de la receta", recipe_portion_q2: "Media receta", recipe_portion_q3: "Tres cuartos", recipe_portion_all: "La receta entera", recipe_portion_one: "Una ración", books_done_share: "¡Terminé el libro!", faq_q_recipe_portion: "¿Cómo elijo cuánto de una receta registrar?", faq_a_recipe_portion: "En una receta toca «Comer hoy» o «⭐ Añadir a Comidas Guardadas» y se abre «¿Cuánto de la receta?»: un cuarto, media, tres cuartos o la receta entera, con las calorías de cada opción (y «Una ración» cuando la receta da muchas raciones). Por ejemplo, una shakshuka de 4 huevos: un cuarto = un huevo, media = 2 huevos. La parte elegida aparece en el nombre de la comida y puedes cambiarla antes de guardar.", faq_q_book_done_share: "¿Cómo comparto que terminé un libro?", faq_a_book_done_share: "Al marcar un libro como «Leídos» y guardar, se abre una tarjeta de cristal «¡Terminé el libro!» con el título, el autor y las estrellas. «Compartir» envía una imagen y un texto, con la frase que te encantó si la escribiste.", faq_q_sport_why_other: "¿Puedo escribir mi propio motivo en «¿Por qué haces esto?»?", faq_a_sport_why_other: "Sí. Al registrar un entreno, en «¿Por qué haces esto?» toca «Otro» y escríbelo con tus palabras: se guarda tal cual y aparece en el historial y al compartir.",
     recipe_have_hint: "✓ = hay en casa. Lo que no está marcado va a la lista de compras con un toque.",
     recipe_servings_less: "Menos porciones",
     recipe_servings_more: "Más porciones",
@@ -3459,7 +3460,7 @@ translations.es = {
     books_modal_add_title: "📚 Añadir un libro",
     books_finished_toast: "Otro libro en el estante 📚",
     books_finished_on: "Terminado el {date}",
-    books_finish_title: "🎉 ¡Lo terminaste!",
+    books_finish_title: "🎉 ¡Terminé el libro!",
     books_moved_toast: "Movido a {tab}",
     books_year_line: "En {year}: {books} libros · {pages} páginas",
     books_finish_btn: "Terminado 🎉",
@@ -4335,4 +4336,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '653';

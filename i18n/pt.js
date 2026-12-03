@@ -1825,6 +1825,7 @@ translations.pt = {
     recipe_all_at_home: "Tem tudo em casa",
     recipe_delete_confirm: "A receita será apagada para sempre.",
     recipe_eat_today_btn: "Comer hoje",
+    sport_motivation_other_ph: "Por quê, com minhas palavras", recipe_portion_title: "Quanto da receita?", recipe_portion_q1: "Um quarto da receita", recipe_portion_q2: "Meia receita", recipe_portion_q3: "Três quartos", recipe_portion_all: "A receita inteira", recipe_portion_one: "Uma porção", books_done_share: "Terminei o livro!", faq_q_recipe_portion: "Como escolho quanto de uma receita registrar?", faq_a_recipe_portion: "Na receita, toque em “Comer hoje” ou “⭐ Adicionar às Refeições Salvas” e abre “Quanto da receita?”: um quarto, meia, três quartos ou a receita inteira, com as calorias de cada opção (e “Uma porção” quando a receita rende muitas porções). Por exemplo, uma shakshuka de 4 ovos: um quarto = um ovo, meia = 2 ovos. A parte escolhida aparece no nome da refeição, e dá para mudar antes de salvar.", faq_q_book_done_share: "Como compartilho que terminei um livro?", faq_a_book_done_share: "Ao marcar um livro como “Lidos” e salvar, abre um cartão de vidro “Terminei o livro!” com o título, o autor e as estrelas. “Compartilhar” envia uma imagem e um texto – com a frase que você amou, se tiver escrito.", faq_q_sport_why_other: "Posso escrever meu próprio motivo em “Por que você está fazendo isso?”", faq_a_sport_why_other: "Sim. Ao registrar um treino, em “Por que você está fazendo isso?” toque em “Outro” e escreva com suas palavras – fica salvo como foi escrito e aparece no histórico e ao compartilhar.",
     recipe_have_hint: "✓ = tem em casa. O que não estiver marcado vai para a lista de compras com um toque.",
     recipe_servings_less: "Menos porções",
     recipe_servings_more: "Mais porções",
@@ -3459,7 +3460,7 @@ translations.pt = {
     books_modal_add_title: "📚 Adicionar um livro",
     books_finished_toast: "Mais um livro na estante 📚",
     books_finished_on: "Terminado em {date}",
-    books_finish_title: "🎉 Você terminou!",
+    books_finish_title: "🎉 Terminei o livro!",
     books_moved_toast: "Movido para {tab}",
     books_year_line: "Em {year}: {books} livros · {pages} páginas",
     books_finish_btn: "Terminado 🎉",
@@ -4335,4 +4336,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '653';

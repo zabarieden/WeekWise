@@ -1825,6 +1825,7 @@ translations.zh = {
     recipe_all_at_home: "家里都有",
     recipe_delete_confirm: "食谱将被永久删除。",
     recipe_eat_today_btn: "今天吃",
+    sport_motivation_other_ph: "原因，用我自己的话", recipe_portion_title: "吃多少这道菜？", recipe_portion_q1: "四分之一份", recipe_portion_q2: "一半", recipe_portion_q3: "四分之三", recipe_portion_all: "整道菜", recipe_portion_one: "一人份", books_done_share: "我读完这本书啦！", faq_q_recipe_portion: "怎么选择记录食谱的多少？", faq_a_recipe_portion: "在食谱里点“今天吃”或“⭐ 加入已保存的食物”，会打开“吃多少这道菜？”：四分之一、一半、四分之三或整道菜，每个选项都显示热量（食谱份数很多时还有“一人份”）。比如 4 个鸡蛋的北非蛋：四分之一 = 一个鸡蛋，一半 = 2 个鸡蛋。选的份量会出现在餐名里，保存前也可以改。", faq_q_book_done_share: "怎么分享我读完了一本书？", faq_a_book_done_share: "把书标为“读过”并保存后，会打开一张玻璃卡片“我读完这本书啦！”，上面有书名、作者和星级。点“分享”会发送图片和文字，如果写了喜欢的句子也会带上。", faq_q_sport_why_other: "“为什么做这项运动？”可以写自己的理由吗？", faq_a_sport_why_other: "可以。记录运动时，在“为什么做这项运动？”里点“其他”，用自己的话写下来，会按原样保存，并显示在历史记录和分享里。",
     recipe_have_hint: "✓ = 家里有。没打勾的一键加入购物清单。",
     recipe_servings_less: "减少份数",
     recipe_servings_more: "增加份数",
@@ -3459,7 +3460,7 @@ translations.zh = {
     books_modal_add_title: "📚 添加图书",
     books_finished_toast: "书架上又多了一本 📚",
     books_finished_on: "于 {date} 读完",
-    books_finish_title: "🎉 你读完了！",
+    books_finish_title: "🎉 我读完这本书啦！",
     books_moved_toast: "已移到「{tab}」",
     books_year_line: "{year} 年：{books} 本书 · {pages} 页",
     books_finish_btn: "读完了 🎉",
@@ -4335,4 +4336,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '652';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '653';
