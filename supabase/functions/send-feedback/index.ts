@@ -112,12 +112,17 @@ Deno.serve(async (req) => {
         const message: string = (body?.message || "").trim();
         if (!VALID_CATEGORIES.includes(category)) return jsonResponse({ error: "invalid_category" }, 400);
         if (!message) return jsonResponse({ error: "missing_message" }, 400);
+        // 📧 לאן לענות (2026-12-03): הטופס ממלא את המייל של החשבון ואפשר לשנות - כתובת תקינה בלבד, אחרת המייל של החשבון
+        const rawReply = String(body?.reply_email || "").trim().slice(0, 120);
+        const replyEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawReply) ? rawReply : userEmail;
+        const replyDiffers = !!replyEmail && replyEmail.toLowerCase() !== userEmail.toLowerCase();
 
         const { error: insertError } = await supabase.from("feedback_messages").insert({
             user_id: userId,
             username: userEmail,
             category,
-            message,
+            // כשביקשו תשובה למייל אחר - נשמר יחד עם ההודעה, כדי שיהיה ידוע לאן לענות גם מתוך הטבלה
+            message: replyDiffers ? `${message}\n\n[reply to: ${replyEmail}]` : message,
         });
         if (insertError) return jsonResponse({ error: insertError.message }, 500);
 
@@ -136,10 +141,11 @@ Deno.serve(async (req) => {
                 body: JSON.stringify({
                     from: "NOT10.ai Feedback <onboarding@resend.dev>",
                     to: [SUPPORT_EMAIL],
-                    reply_to: userEmail || undefined,
+                    reply_to: replyEmail || undefined,
                     subject: `[NOT10.ai] ${categoryLabel}`,
                     html:
                         `<p><b>From:</b> ${escapeHtml(userEmail || "unknown")}</p>` +
+                        (replyDiffers ? `<p><b>Reply to:</b> ${escapeHtml(replyEmail)}</p>` : "") +
                         `<p><b>Category:</b> ${escapeHtml(categoryLabel)}</p>` +
                         translationBlock +
                         `<p><b>Message:</b></p><p>${escapeHtml(message).replace(/\n/g, "<br>")}</p>`,

@@ -5483,6 +5483,11 @@ html[dir="ltr"] .btn-back-home span[aria-hidden="true"] {
 .preset-quick-add-item:active { transform: scale(0.98); }
 .preset-quick-add-item-cal { color: var(--text-secondary); font-size: 0.8rem; flex-shrink: 0; }
 #contact-us-message { width: 100%; box-sizing: border-box; font-family: inherit; resize: vertical; margin-bottom: 10px; }
+/* 📧 לאן תגיע התשובה - אותו עיצוב כמו תיבת ההודעה */
+.contact-reply-label { display: block; margin: 2px 0 6px; }
+#contact-us-reply-email { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background-color: var(--bg-glass); color: var(--text-primary); font: inherit; font-size: .9rem; outline: none; text-align: start; }
+#contact-us-reply-email:focus { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
+:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #contact-us-reply-email { background-color: rgba(0, 0, 0, 0.05); }
 #contact-us-category { margin-bottom: 10px; }
 /* היה input חד-שורתי, שהפך פתק ארוך לבלתי-ניתן-לעריכה בפועל (אין דרך
    לראות/לגלול בתוכו) - עכשיו טקסטאריה עם כמה שורות גובה וגלילה/שינוי-גודל

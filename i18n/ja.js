@@ -4280,6 +4280,7 @@ translations.ja = {
     contact_us_category_bug: "🐛 バグ報告", contact_us_category_feature: "💡 機能の提案", contact_us_category_help: "❓ アプリの使い方", contact_us_category_other: "💬 その他",
     contact_us_message_placeholder: "バグ、アイデア、質問を記入してください...", contact_us_send_btn: "送信",
     contact_us_missing_message: "先にメッセージを入力してください。", contact_us_sent: "送信されました！すぐにご連絡します。", contact_us_error: "送信中に問題が発生しました。もう一度お試しください。",
+    contact_us_reply_label: "返信の送り先", contact_us_need_email: "返信を届けるために正しいメールアドレスが必要です", contact_us_sent_to: "送信しました！返信は {email} に届きます", faq_q_contact_reply: "問い合わせへの返事はどう届きますか？", faq_a_contact_reply: "「📬 お問い合わせ」の「返信の送り先」にアカウントのメールが入っていて、別のメールに変えることもできます。送信後、返信はそこに届きます。",
     faq_cat_general: "一般", faq_cat_notes: "メモと買い物リスト", faq_cat_myweek: "繰り返しの週間タスク", faq_cat_glance: "すべてのイベントと月間表示", faq_cat_ai: "AIアシスタント", faq_cat_sport_water: "運動と水分", faq_cat_nutrition: "栄養とレシピ", faq_cat_finance: "家計", faq_cat_goals: "目標", faq_cat_premium: "プレミアム", faq_cat_start: "はじめに", faq_cat_home: "ホーム画面", faq_cat_routine: "マイルーティン", faq_cat_bag: "マイバッグ", faq_cat_nm_plan: "NOT10 Nourish+について", faq_cat_nm_menu: "メニューと記録", faq_cat_nm_world: "魔法の世界",
     faq_q_welcome: "NOT10.aiとは正確には何ですか？", faq_a_welcome: "NOT10.aiは日々の個人プランナーです：繰り返しの週間スケジュール、日付付きイベント用のカレンダー、メモ、運動と水分の記録、栄養、家計、目標、そしてほとんどをフォーム入力の代わりに普通の言葉で追加できるAIアシスタントがあります。",
     faq_q_change_language: "言語を変更するには？", faq_a_change_language: "設定 > 外観と表示に33言語から選べる言語選択があります。タップして言語を選ぶと、アプリ全体がすぐに切り替わり、テキストの方向も変わります(ヘブライ語/アラビア語/ウルドゥー語は右から左の表示になります)。",
@@ -4337,4 +4338,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '654';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '655';

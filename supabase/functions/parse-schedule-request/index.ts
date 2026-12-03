@@ -156,9 +156,26 @@ Deno.serve(async (req) => {
                             "specific single date - e.g. \"on Mondays\", \"every Tuesday\", \"I go to the gym on " +
                             "Sundays\") or a ONE-TIME occurrence (any specific single date is implied, however " +
                             "phrased - e.g. \"next week\", \"next Monday\", \"tomorrow\", \"this Friday\", an " +
-                            "explicit date). Any mention of a relative timeframe like \"next week\" ALWAYS means " +
+                            "explicit date). Any mention of a relative timeframe like \"next week\" means " +
                             "recurring=false - never mark something recurring just because a day name was said, if a " +
-                            "timeframe word was also there.\n\n" +
+                            "timeframe word was also there - UNLESS repetition words are also there (next rule).\n\n" +
+                            "REPETITION WINS OVER A DATE: when the user says the activity repeats (\"every Wednesday\", " +
+                            "\"on Wednesdays\", \"each week\", \"weekly\"; Hebrew \"כל יום רביעי\", \"ימי רביעי\", " +
+                            "\"בימי רביעי\", \"כל שבוע\") or gives how long it keeps repeating (\"for 2 months\", " +
+                            "\"for 3 weeks\"; Hebrew \"במשך חודשיים\", \"לחודשיים\", \"לשבועיים\", \"במשך 3 שבועות\"), " +
+                            "it is recurring=true even if a start date or timeframe is ALSO mentioned (\"from the 30th\", " +
+                            "\"starting next week\", \"from January\"; Hebrew \"מה-30 לחודש\", \"מה 30 לחודש\", \"החל מ\", " +
+                            "\"מינואר\"). Never turn such a request into a single one-time event. Put the start point in " +
+                            "recurring_start_date: the first YYYY-MM-DD on or after the stated start that falls on " +
+                            "day_of_week (a bare day of the month like \"the 30th\" means this month, or next month if " +
+                            "that day already passed). recurring_start_date is null when no start was stated. A duration " +
+                            "in weeks (\"for 3 weeks\", \"לשבועיים\" = 2, \"במשך 3 שבועות\" = 3) goes in " +
+                            "recurring_duration_weeks with recurring_duration_months null; a duration in months goes in " +
+                            "recurring_duration_months with recurring_duration_weeks null. Example: today is Thursday " +
+                            "2026-12-03. Input: \"רזיאל 8 נתניה בשעה 9 ימי רביעי מה 30 לחודש במשך חודשיים\". Correct " +
+                            "output: ONE event, day_of_week=Wednesday, time=09:00, task_title=\"רזיאל 8 נתניה\", " +
+                            "recurring=true, event_date=null, recurring_start_date=2026-12-30, " +
+                            "recurring_duration_months=2, recurring_duration_weeks=null.\n\n" +
                             "If a RECURRING event also has an explicit bounded duration (e.g. \"for 2 months\", " +
                             "\"for the next 3 months\", \"לחודשיים הקרובים\", \"לשלושה חודשים\") - meaning it should " +
                             "stop repeating after that period rather than continue forever - set " +
@@ -237,7 +254,9 @@ Deno.serve(async (req) => {
                                             task_title: { type: "string" },
                                             recurring: { type: "boolean", description: "true = repeats every week, false = a specific one-time occurrence" },
                                             event_date: { type: ["string", "null"], description: "YYYY-MM-DD - required when recurring is false, null when recurring is true" },
-                                            recurring_duration_months: { type: ["number", "null"], description: "Only set when recurring=true AND an explicit end point/duration was mentioned (e.g. 'for 2 months'). Null for open-ended recurring routines and always null when recurring=false." },
+                                            recurring_duration_months: { type: ["number", "null"], description: "Only set when recurring=true AND an explicit end point/duration in months was mentioned (e.g. 'for 2 months'). Null for open-ended recurring routines, for durations in weeks, and always null when recurring=false." },
+                                            recurring_duration_weeks: { type: ["number", "null"], description: "Only set when recurring=true AND the duration was given in weeks (e.g. 'for 3 weeks', 'לשבועיים' = 2). Null otherwise." },
+                                            recurring_start_date: { type: ["string", "null"], description: "YYYY-MM-DD of the first occurrence when a recurring event has a stated start ('from the 30th', 'starting next week'). Null when no start was stated and always null when recurring=false." },
                                             intent: { type: "string", enum: ["create", "update", "delete"], description: "'create' (default) for a brand-new item, 'update' to change an existing item, 'delete' to remove one - see existing items list in the prompt" },
                                             target_id: { type: ["string", "null"], description: "The exact id of the existing item being updated/deleted, copied from the existing items list - null for intent='create'" },
                                             target_table: { type: ["string", "null"], enum: ["weekly_schedule", "calendar_events", null], description: "Which table target_id belongs to - null for intent='create'" },
@@ -245,7 +264,7 @@ Deno.serve(async (req) => {
                                             matchCandidateIds: { type: "array", items: { type: "string" }, description: "2-4 most likely existing item ids, only when needsMatchClarification is true" },
                                             reminder_minutes: { type: ["number", "null"], description: "Minutes BEFORE this event to remind, only when the text asks for a reminder/notification/alert for it (e.g. 'an hour before' = 60, 'the day before' = 1440; asked without an amount = 10). Null when no reminder was asked." },
                                         },
-                                        required: ["day_of_week", "time", "task_title", "recurring", "event_date", "recurring_duration_months", "intent", "target_id", "target_table", "needsMatchClarification", "reminder_minutes"],
+                                        required: ["day_of_week", "time", "task_title", "recurring", "event_date", "recurring_duration_months", "recurring_duration_weeks", "recurring_start_date", "intent", "target_id", "target_table", "needsMatchClarification", "reminder_minutes"],
                                     },
                                 },
                             },
@@ -285,7 +304,7 @@ Deno.serve(async (req) => {
         const rawEvents: any[] = toolUseBlock.input.events || [];
         const seen = new Set<string>();
         const events = rawEvents.filter((ev) => {
-            const key = `${ev.day_of_week}|${ev.time}|${ev.task_title}|${ev.recurring}|${ev.event_date}|${ev.recurring_duration_months}|${ev.intent}|${ev.target_id}`;
+            const key = `${ev.day_of_week}|${ev.time}|${ev.task_title}|${ev.recurring}|${ev.event_date}|${ev.recurring_duration_months}|${ev.recurring_duration_weeks}|${ev.recurring_start_date}|${ev.intent}|${ev.target_id}`;
             if (seen.has(key)) return false;
             seen.add(key);
             return true;

@@ -4280,6 +4280,7 @@ translations.zh = {
     contact_us_category_bug: "🐛 报告错误", contact_us_category_feature: "💡 建议功能", contact_us_category_help: "❓ 使用帮助", contact_us_category_other: "💬 其他",
     contact_us_message_placeholder: "描述您的错误、想法或问题...", contact_us_send_btn: "发送",
     contact_us_missing_message: "请先写一条消息。", contact_us_sent: "已发送！我们会尽快回复您。", contact_us_error: "发送时出了点问题，请重试。",
+    contact_us_reply_label: "回复将发送到", contact_us_need_email: "需要有效的邮箱，才能收到回复", contact_us_sent_to: "已发送！回复将发送到 {email}", faq_q_contact_reply: "怎样收到对我消息的回复？", faq_a_contact_reply: "在“📬 联系我们”里，“回复将发送到”一栏会显示账户邮箱，也可以改成别的邮箱。发送后，回复会发到那里。",
     faq_cat_general: "常规", faq_cat_notes: "笔记和购物清单", faq_cat_myweek: "每周重复任务", faq_cat_glance: "所有事件和月视图", faq_cat_ai: "AI助手", faq_cat_sport_water: "运动和饮水", faq_cat_nutrition: "营养和食谱", faq_cat_finance: "财务", faq_cat_goals: "目标", faq_cat_premium: "高级版", faq_cat_start: "入门", faq_cat_home: "主屏幕", faq_cat_routine: "我的日常", faq_cat_bag: "我的包", faq_cat_nm_plan: "关于 NOT10 Nourish+", faq_cat_nm_menu: "菜单与记录", faq_cat_nm_world: "魔法世界",
     faq_q_welcome: "NOT10.ai到底是什么？", faq_a_welcome: "NOT10.ai是一个个人日常规划工具：循环的每周日程、用于有日期事件的日历、笔记、运动和饮水追踪、营养、财务、目标，以及一个可以用简单语言为您添加大部分内容而不用填表的AI助手。",
     faq_q_change_language: "如何更改语言？", faq_a_change_language: "在设置 > 外观与显示中有一个包含33种语言的语言选择器 - 点击它并选择一种语言，整个应用会立即更新，包括文字方向(希伯来语/阿拉伯语/乌尔都语会切换为从右到左)。",
@@ -4337,4 +4338,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '654';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '655';

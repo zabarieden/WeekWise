@@ -10937,6 +10937,12 @@ function openContactUsModal() {
     const select = document.getElementById('contact-us-category');
     if (textarea) textarea.value = '';
     if (select) select.value = 'bug';
+    // 📧 התשובה מגיעה למייל: ממלאים את המייל של החשבון, ואפשר לשנות למייל אחר (בקשתה 2026-12-03)
+    const reply = document.getElementById('contact-us-reply-email');
+    if (reply) {
+        reply.value = '';
+        if (supabaseClient) supabaseClient.auth.getSession().then(({ data }) => { const em = data && data.session && data.session.user && data.session.user.email; if (em && !reply.value) reply.value = em; }).catch(() => {});
+    }
     openModal('modal-contact-us');
 }
 
@@ -10949,6 +10955,13 @@ async function submitContactUs() {
         showAppToast(t('contact_us_missing_message'));
         return;
     }
+    const replyEl = document.getElementById('contact-us-reply-email');
+    const replyEmail = replyEl ? replyEl.value.trim() : '';
+    if (!replyEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(replyEmail)) {
+        showAppToast(t('contact_us_need_email'), 'error');
+        if (replyEl) replyEl.focus();
+        return;
+    }
     const btn = document.getElementById('btn-contact-us-submit');
     if (btn) btn.disabled = true;
     try {
@@ -10957,12 +10970,12 @@ async function submitContactUs() {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/send-feedback`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ category, message })
+            body: JSON.stringify({ category, message, reply_email: replyEmail })
         });
         const result = await res.json();
         if (res.ok && !result.error) {
             closeModal('modal-contact-us');
-            showAppToast(t('contact_us_sent'));
+            showAppToast(t('contact_us_sent_to').replace('{email}', replyEmail));
         } else {
             showAppToast(t('contact_us_error'));
         }
@@ -11015,7 +11028,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'settings', head: 'settings_cat_personalization', ids: ['myday_water_toggle'] },
     { tab: 'settings', head: 'settings_cat_notifications', ids: ['notifications_not_arriving', 'reminder_chime', 'notification_action_buttons', 'reminders_one_place'] },
     { tab: 'settings', head: 'settings_cat_account', ids: ['multi_device_login', 'forgot_password', 'google_calendar_sync', 'google_calendar_reconnect', 'data_export_report', 'delete_account'] },
-    { tab: 'settings', head: 'settings_cat_support', ids: ['app_stuck_loading', 'refresh_data', 'report_bug_feature', 'contact_support'] },
+    { tab: 'settings', head: 'settings_cat_support', ids: ['app_stuck_loading', 'refresh_data', 'report_bug_feature', 'contact_support', 'contact_reply'] },
 ];
 // שאלות שמופיעות רק כשהן רלוונטיות
 const HELP_FAQ_WHEN = {
