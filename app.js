@@ -5522,6 +5522,26 @@ function nextDateForDayOfWeek(dayName) {
     return getLocalDateString(result);
 }
 
+// 📅 סדרה מה-AI (בקשתה 2026-12-03: "ימי רביעי מה-30 לחודש במשך חודשיים כל יום רביעי" נוסף רק פעם אחת):
+// מתחילים מתאריך ההתחלה שנאמר (recurring_start_date - היום הראשון באותו יום בשבוע, בו או אחריו), אחרת מהיום
+// הקרוב; ונמשכים חודשים (recurring_duration_months) או שבועות (recurring_duration_weeks). תאריך התחלה בלי משך -
+// 3 חודשים. (קודם generateRecurringDates נקראה עם פרמטר מיותר, כך שסדרה מוגבלת לא יצרה אף תאריך)
+function aiSeriesStartDate(ev) {
+    const idx = dbDaysMap.indexOf(ev.day_of_week);
+    const from = /^\d{4}-\d{2}-\d{2}$/.test(ev.recurring_start_date || '') ? ev.recurring_start_date : null;
+    if (!from) return nextDateForDayOfWeek(ev.day_of_week);
+    const today = getLocalDateString();
+    const d = new Date(`${from < today ? today : from}T00:00:00`);
+    if (idx >= 0) d.setDate(d.getDate() + ((idx - d.getDay() + 7) % 7));
+    return getLocalDateString(d);
+}
+function aiSeriesDates(ev, startDate) {
+    const weeks = Math.round(Number(ev.recurring_duration_weeks) || 0);
+    if (weeks > 0) return Array.from({ length: Math.min(104, weeks) }, (_, i) => addDaysToDateStr(startDate, i * 7));
+    const months = Number(ev.recurring_duration_months) || 3;
+    return generateRecurringDates(startDate, 'weeks', 1, Math.min(24, months));
+}
+function aiIsBoundedSeries(ev) { return ev.recurring !== false && !!(ev.recurring_duration_months || ev.recurring_duration_weeks || ev.recurring_start_date); }
 // רוטינה חוזרת *מוגבלת בזמן* ("כל יום, לחודשיים, תרגיל נשימות") - בניגוד
 // לרוטינה קבועה-לתמיד (weekly_schedule, שאין לה מושג של "עד מתי"), זו
 // נכנסת ל-calendar_events בדיוק כמו סדרה חוזרת שנוצרה ידנית דרך "חזרה" -
@@ -5538,7 +5558,7 @@ async function applyBoundedRecurringScheduleEvents(events) {
     const aiReminderText = document.getElementById('ai-schedule-reminder-text')?.value.trim() || '';
     const groups = new Map();
     events.forEach(ev => {
-        const key = `${ev.task_title}|${ev.time || ''}|${ev.recurring_duration_months}`;
+        const key = `${ev.task_title}|${ev.time || ''}|${ev.recurring_duration_months}|${ev.recurring_duration_weeks || ''}|${ev.recurring_start_date || ''}`;
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(ev);
     });
@@ -5546,8 +5566,8 @@ async function applyBoundedRecurringScheduleEvents(events) {
     groups.forEach(groupEvents => {
         const groupId = crypto.randomUUID();
         groupEvents.forEach(ev => {
-            const startDate = nextDateForDayOfWeek(ev.day_of_week);
-            generateRecurringDates(startDate, 'weekly', 1, 'weeks', ev.recurring_duration_months).forEach(eventDate => {
+            const startDate = aiSeriesStartDate(ev);
+            aiSeriesDates(ev, startDate).forEach(eventDate => {
                 rows.push({
                     username: currentUsername, user_id: currentUserId,
                     event_title: ev.task_title, event_date: eventDate, event_time: ev.time || null,
@@ -5577,11 +5597,11 @@ async function applyBoundedRecurringScheduleEvents(events) {
 async function applyParsedScheduleEvents(allEvents) {
     const oneTimeEvents = allEvents.filter(ev => ev.recurring === false);
     const oneTimeDates = oneTimeEvents.length ? await applyOneTimeScheduleEvents(oneTimeEvents) : [];
-    const boundedRecurringEvents = allEvents.filter(ev => ev.recurring !== false && ev.recurring_duration_months);
+    const boundedRecurringEvents = allEvents.filter(aiIsBoundedSeries);
     const boundedDates = boundedRecurringEvents.length ? await applyBoundedRecurringScheduleEvents(boundedRecurringEvents) : [];
     const allOneTimeDates = [...oneTimeDates, ...boundedDates];
-    const events = allEvents.filter(ev => ev.recurring !== false && !ev.recurring_duration_months);
-    if (!events.length) return { recurringCount: 0, oneTimeDates: allOneTimeDates };
+    const events = allEvents.filter(ev => ev.recurring !== false && !aiIsBoundedSeries(ev));
+    if (!events.length) return { recurringCount: 0, oneTimeDates: allOneTimeDates, seriesDates: boundedDates };
 
     // כותבים ישירות ל-Supabase (בלי לעבור דרך הרשת הוויזואלית של "השבוע שלי",
     // שהוסרה לגמרי) - כל אירוע מקבל slot_number פנוי הבא בתור עבור אותו יום,
@@ -5616,7 +5636,7 @@ async function applyParsedScheduleEvents(allEvents) {
         if (created) scheduleAiCreated.weekly.push(...created);
     }
     await loadWeeklySchedule();
-    return { recurringCount: events.length, oneTimeDates: allOneTimeDates };
+    return { recurringCount: events.length, oneTimeDates: allOneTimeDates, seriesDates: boundedDates };
 }
 
 // מטפלת באירועי intent 'update'/'delete' שה-AI זיהה כהתייחסות לפריט *קיים*
@@ -5710,7 +5730,12 @@ function showScheduleAiSuccessToast(summary) {
         showAppToast(t('schedule_ai_success_mixed'));
     } else if (oneTimeDates.length > 0) {
         const uniqueDates = [...new Set(oneTimeDates)];
-        if (uniqueDates.length === 1) {
+        const series = [...new Set((summary && summary.seriesDates) || [])].sort();
+        const fmt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(currentLang, { day: 'numeric', month: 'long' }); };
+        if (series.length > 1 && series.length === uniqueDates.length) {
+            // סדרה: כמה פעמים, מתי מתחילה ומתי נגמרת - שיהיה ברור שנוסף לכל השבועות
+            showAppToast(t('schedule_ai_success_series').replace('{n}', series.length).replace('{from}', fmt(series[0])).replace('{to}', fmt(series[series.length - 1])));
+        } else if (uniqueDates.length === 1) {
             const [y, m, d] = uniqueDates[0].split('-').map(Number);
             const dateLabel = new Date(y, m - 1, d).toLocaleDateString(currentLang, { day: 'numeric', month: 'long' });
             showAppToast(t('schedule_ai_success_onetime_date').replace('{date}', dateLabel));
