@@ -13199,6 +13199,8 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .disc-btns button { flex: 1 1 100px; min-width: 0; padding: 9px 10px; border-radius: 999px; font: inherit; font-weight: 800; font-size: .88rem; cursor: pointer; overflow-wrap: anywhere; }
 .disc-go { border: none; background: var(--accent-purple, #a78bfa); color: #fff; }
 .disc-later { border: 1px solid color-mix(in srgb, var(--text-primary) 22%, transparent); background: none; color: var(--text-primary); }
+/* 🧭 "לסיור קצר" + "לנסות" + "לא עכשיו": הסיור מלא ברוחב, השניים מתחתיו */
+.disc-btns:has(.disc-try) .disc-go { flex-basis: 100%; }
 .disc-album-link { align-self: center; padding: 2px 8px; border: none; background: none; color: var(--text-secondary); font: inherit; font-size: .78rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .disc-arrow { position: absolute; top: 100%; left: var(--arrow-x, 50%); width: 16px; height: 16px; margin-top: -8px; background: var(--bg-sheet); border-right: 1.5px solid var(--accent-purple, #a78bfa); border-bottom: 1.5px solid var(--accent-purple, #a78bfa); transform: rotate(45deg); }
 .disc-pop.is-below .disc-arrow { top: auto; bottom: 100%; margin: 0 0 -8px; transform: rotate(225deg); }
@@ -13828,6 +13830,25 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .water-quiz-save { display: block; width: 100%; margin-top: 10px; padding: 10px 14px; border: none; border-radius: 999px; background: linear-gradient(120deg, #38bdf8, #2dd4bf); color: #04212b; font: inherit; font-weight: 800; cursor: pointer; }
 .water-quiz-save:disabled { opacity: .45; cursor: default; }
 .water-quiz-note { margin: 8px 0 0; font-size: .7rem; line-height: 1.4; color: var(--text-secondary); text-align: center; }
+
+/* 💬 הציטוטים (secret-places.js, 2026-12-03): מירכאות זכוכית סגולות במקום 🎨, הפח הסגול, ו-‹ › בין הסימניות */
+.ic-qlook { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.22em; overflow: visible; flex: none; }
+.ic-qlook .ql-body { fill: url(#bin-glass); stroke: var(--bin-stroke); stroke-width: 1.2; stroke-linejoin: round; }
+.ic-qlook .ql-shine { fill: none; stroke: #fff; stroke-opacity: .7; stroke-width: 1.2; stroke-linecap: round; }
+.sr-quote-look-btn { display: inline-grid; place-items: center; }
+.sr-quote-tools .ic-bin { width: 18px; height: 18px; }
+.sr-quotes-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: -4px; }
+.sr-qnav { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--bin-b) 55%, transparent); background: color-mix(in srgb, var(--bin-a) 20%, transparent); color: var(--bin-stroke); cursor: pointer; }
+.sr-qnav svg { width: 18px; height: 18px; }
+[dir="rtl"] .sr-qnav svg { transform: scaleX(-1); }
+.sr-qnav:disabled { opacity: .3; cursor: default; }
+.sr-qnav:focus-visible { outline: 2px solid #ffd27a; outline-offset: 2px; }
+
+/* 🧭 סיור קצר של גילוי: שם ארוך בשבב הפרק יורד לשורה שנייה במקום להיחתך (שוודית, יוונית, סווהילית...),
+   ובכתבים מחוברים / עם סימנים מעל ומתחת - בלי ריווח אותיות */
+.app-tour-chip-wrap { border-radius: 14px; }
+.app-tour-chapter { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; }
+:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn), :lang(th)) .app-tour-chapter { letter-spacing: 0; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

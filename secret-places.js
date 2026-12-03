@@ -1856,6 +1856,8 @@ async function roomOpenQuotes(opts = {}) {
     if (wrap.isConnected) srRenderQuotes(wrap, ov);
 }
 
+// 💬 כפתור "הנראות של הציטוטים": מירכאות של זכוכית סגולה (כמו הפח) במקום אימוג'י הציור (בקשה מפורשת 2026-12-03)
+const SR_QUOTE_LOOK_SVG = '<svg class="ic-qlook" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="ql-body" d="M3.8 13.6c0-3.7 1.9-6.4 5.1-7.7l.9 1.6c-1.8 1-2.8 2.4-3 4.1h2.1a1.5 1.5 0 0 1 1.5 1.5v3.5a1.5 1.5 0 0 1-1.5 1.5H5.3a1.5 1.5 0 0 1-1.5-1.5z"/><path class="ql-body" d="M13.3 13.6c0-3.7 1.9-6.4 5.1-7.7l.9 1.6c-1.8 1-2.8 2.4-3 4.1h2.1a1.5 1.5 0 0 1 1.5 1.5v3.5a1.5 1.5 0 0 1-1.5 1.5h-3.6a1.5 1.5 0 0 1-1.5-1.5z"/><path class="ql-shine" d="M5.6 13.2v2.6M15.1 13.2v2.6"/></svg>';
 function srRenderQuotes(wrap, ov) {
     const list = roomQuotes || [];
     const inShelf = ov.dataset.mode === 'shelf';
@@ -1863,16 +1865,38 @@ function srRenderQuotes(wrap, ov) {
     const look = document.documentElement.getAttribute('data-quote-look') || (typeof getQuotesLook === 'function' ? getQuotesLook() : 'bookmarks');
     const looks = typeof QUOTE_LOOKS !== 'undefined' ? QUOTE_LOOKS : [];
     wrap.innerHTML = `
-        <div class="sr-quotes-head">${inShelf ? '<span></span>' : `<h4>${srEsc(t('room_quotes_title'))}</h4>`}${looks.length && list.length ? `<button type="button" class="sr-quote-look-btn" aria-expanded="false" aria-label="${srEsc(t('quotes_look_title'))}" title="${srEsc(t('quotes_look_title'))}">🎨</button>` : ''}</div>
+        <div class="sr-quotes-head">${inShelf ? '<span></span>' : `<h4>${srEsc(t('room_quotes_title'))}</h4>`}${looks.length && list.length ? `<button type="button" class="sr-quote-look-btn" aria-expanded="false" aria-label="${srEsc(t('quotes_look_title'))}" title="${srEsc(t('quotes_look_title'))}">${SR_QUOTE_LOOK_SVG}</button>` : ''}</div>
         ${looks.length && list.length ? `<div class="sr-quote-looks hidden" role="group" aria-label="${srEsc(t('quotes_look_title'))}">${looks.map(k => `<button type="button" class="sr-quote-look${k === look ? ' selected' : ''}" data-qlook="${k}" aria-pressed="${k === look}">${srEsc(t('quotes_look_' + k))}</button>`).join('')}</div>` : ''}
         <div class="sr-quotes">${list.length ? list.map(q => `
             <figure class="sr-quote">
                 <blockquote>${srEsc(q.quote)}</blockquote>
                 ${q.book_title || q.author ? `<figcaption>${srEsc([q.book_title, q.author].filter(Boolean).join(' · '))}</figcaption>` : ''}
-                <div class="sr-quote-tools">${typeof scShareQuote === 'function' ? `<button type="button" class="sr-quote-share" data-qshare="${q.id}" aria-label="${srEsc(t('share_picker_title'))}" title="${srEsc(t('share_picker_title'))}">${typeof SPORT_SHARE_ICON !== 'undefined' ? SPORT_SHARE_ICON : '↗'}</button>` : ''}<button type="button" data-qedit="${q.id}" aria-label="${srEsc(t('edit_btn'))}" title="${srEsc(t('edit_btn'))}">✏️</button><button type="button" data-qdel="${q.id}" aria-label="${srEsc(t('room_quote_delete'))}" title="${srEsc(t('room_quote_delete'))}">🗑️</button></div>
+                <div class="sr-quote-tools">${typeof scShareQuote === 'function' ? `<button type="button" class="sr-quote-share" data-qshare="${q.id}" aria-label="${srEsc(t('share_picker_title'))}" title="${srEsc(t('share_picker_title'))}">${typeof SPORT_SHARE_ICON !== 'undefined' ? SPORT_SHARE_ICON : '↗'}</button>` : ''}<button type="button" data-qedit="${q.id}" aria-label="${srEsc(t('edit_btn'))}" title="${srEsc(t('edit_btn'))}">✏️</button><button type="button" data-qdel="${q.id}" aria-label="${srEsc(t('room_quote_delete'))}" title="${srEsc(t('room_quote_delete'))}">${typeof BIN_SVG !== 'undefined' ? BIN_SVG : '✕'}</button></div>
             </figure>`).join('') : `<p class="sr-quotes-empty">${srEsc(t('room_quotes_empty'))}</p>`}</div>
         <button type="button" class="nm-btn-primary" data-qadd>${srEsc(t('room_quotes_add'))}</button>
         ${inShelf ? '' : `<button type="button" class="nm-btn-ghost" data-close>${srEsc(t('close_btn'))}</button>`}`;
+    // ‹ › בין הסימניות (בקשה מפורשת 2026-12-03: "אי אפשר ללכת הצידה") - במחשב אין פס גלילה, ובטלפון זה עוזר לראות שיש עוד.
+    // הכיוון לפי השפה (בעברית "הבא" שמאלה), והחץ בקצה כבוי
+    const row = wrap.querySelector('.sr-quotes');
+    if (row && list.length > 1 && getComputedStyle(row).flexDirection === 'row') {
+        const rtl = getComputedStyle(row).direction === 'rtl';
+        const nav = document.createElement('div');
+        nav.className = 'sr-quotes-nav';
+        nav.innerHTML = `<button type="button" class="sr-qnav" data-qnav="-1" aria-label="${srEsc(t('apptour_back'))}">${SR_CHEVRON.prev}</button><button type="button" class="sr-qnav" data-qnav="1" aria-label="${srEsc(t('apptour_next'))}">${SR_CHEVRON.next}</button>`;
+        row.after(nav);
+        const card = () => { const c = row.querySelector('.sr-quote'); return c ? c.getBoundingClientRect().width + 14 : 240; };
+        const sync = () => {
+            const max = row.scrollWidth - row.clientWidth;
+            const pos = Math.abs(row.scrollLeft);
+            nav.querySelector('[data-qnav="-1"]').disabled = pos < 4;
+            nav.querySelector('[data-qnav="1"]').disabled = pos > max - 4;
+        };
+        nav.querySelectorAll('[data-qnav]').forEach(b => b.addEventListener('click', () => {
+            row.scrollBy({ left: Number(b.dataset.qnav) * (rtl ? -1 : 1) * card(), behavior: 'smooth' });
+        }));
+        row.addEventListener('scroll', sync, { passive: true });
+        requestAnimationFrame(sync);
+    }
     const lookBtn = wrap.querySelector('.sr-quote-look-btn');
     if (lookBtn) lookBtn.addEventListener('click', () => {
         const row = wrap.querySelector('.sr-quote-looks');

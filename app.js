@@ -2343,6 +2343,7 @@ let appTourLayer = null;
 // אותו מנגנון משמש גם לסיור הקטן של New Me (שלבים משלו, על המסך של New Me בלי לחזור לבית)
 let appTourSteps = APP_TOUR_STEPS;
 let appTourKeepScreen = false;
+let appTourStay = false;
 let appTourPlan = [];
 let appTourPos = 0;
 let appTourCtx = null;
@@ -2359,7 +2360,7 @@ let appTourStartId = null;   // להתחיל משלב מסוים (סיור של 
 const appTourTapped = new Set(); // שלבים של "לגעת באמת" שכבר נגעו בהם בסיור הזה
 
 function appTourPartOf(step) { return APP_TOUR_PART_OF[step.ch] || step.ch; }
-function appTourPartIcon(key) { return key === 'newme' ? NM_ICON_SVG : (APP_TOUR_PART_ICONS[key] || ''); }
+function appTourPartIcon(key) { return key === 'newme' ? NM_ICON_SVG : key === 'disc' && typeof GIFT_SVG !== 'undefined' ? GIFT_SVG : (APP_TOUR_PART_ICONS[key] || ''); }
 // החלקים לפי סדר הסיור, בלי מסך הפתיחה: לכל חלק - המקום הראשון והאחרון שלו בתוכנית
 function appTourParts() {
     const parts = [];
@@ -2432,6 +2433,7 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     appTourFinished = false;
     appTourSteps = opts.steps || APP_TOUR_STEPS;
     appTourKeepScreen = !!opts.keepScreen;
+    appTourStay = !!opts.stay;
     appTourStartId = opts.startId || null;
     appTourQuick = !!opts.quick;
     // 🎁 מסע הגילויים (discover.js) לא מופיע ביום שהיה בו סיור
@@ -2614,6 +2616,17 @@ async function appTourEnsureContext(step) {
             changed = true;
         }
     }
+    // 🎁 "לסיור קצר" של גילוי (discover.js, בקשה מפורשת 2026-12-02: "סיור של כל הדברים הבסיסיים"): נכנסים למסך של הדבר עצמו
+    // (פתקים, מים, מתכונים...) - step.section (+ step.sub), או step.open. יוצאים ממנו כשהשלב הבא במקום אחר
+    const activeSec = document.querySelector('.tab-content.active-tab');
+    if (ctx === 'section') {
+        const sec = document.getElementById(step.section);
+        const inSub = !step.sub || !!(sec && sec.querySelector(`.subview-panel.open[data-subview="${step.sub}"]`));
+        if (!sec || !sec.classList.contains('active-tab') || !inSub) {
+            try { if (step.open) await step.open(); else navigateFromMenu(step.section, step.sub); } catch {}
+            changed = true;
+        }
+    } else if (appTourCtx === 'section' && activeSec && activeSec.id !== 'notebooks-section' && activeSec.id !== 'new-me-section') { goHome(); changed = true; }
     const wasCtx = appTourCtx;
     appTourCtx = ctx;
     // בפוקוס בסיור יש בלוק לדוגמה (כשאין בלוק אמיתי) - מציירים מחדש כשנכנסים לשם
@@ -2689,7 +2702,8 @@ function appTourRender(step) {
     tapEl.classList.toggle('hidden', !step.tap || !appTourTarget);
     tapEl.setAttribute('aria-label', title);
     const isCenter = !appTourTarget;
-    const chapterLabel = t(APP_TOUR_CHAPTERS[step.ch] || 'apptour_ch_home');
+    // 🎁 סיור קצר של גילוי (discover.js): השם של הגילוי עצמו (chKey)
+    const chapterLabel = t(step.chKey || APP_TOUR_CHAPTERS[step.ch] || 'apptour_ch_home');
     layer.querySelector('.app-tour-chapter').textContent = chapterLabel;
     layer.querySelector('.app-tour-part-icon').innerHTML = appTourPartIcon(appTourPartOf(step));
     layer.querySelector('.app-tour-chip-wrap').classList.toggle('invisible', !!step.agenda);
@@ -2987,6 +3001,9 @@ function closeAppTour() {
     if (!appTourActive) return;
     appTourActive = false;
     appTourToken++;
+    // 🎁 סיור של גילוי שהסתיים בתוך המסך של הדבר - נשארים שם, כדי לנסות מיד (opts.stay)
+    const stayHere = appTourStay && appTourCtx === 'section';
+    appTourStay = false;
     // "להמשיך מאיפה שעצרתי": נשמר השלב שבו סגרו באמצע (רק בסיור הראשי); הגעה לסוף מוחקת אותו
     if (appTourSteps === APP_TOUR_STEPS) {
         const current = appTourSteps[appTourPlan[appTourPos]];
@@ -3017,7 +3034,7 @@ function closeAppTour() {
     appTourCtx = null;
     // הסיור של New Me נשאר במסך של New Me (גלילה חזרה למעלה)
     if (appTourKeepScreen) { if (typeof nmScrollTop === 'function') nmScrollTop(); }
-    else goHome();
+    else if (!stayHere) goHome();
     appTourSteps = APP_TOUR_STEPS;
     appTourKeepScreen = false;
     if (appTourOnFinish) { const fn = appTourOnFinish; appTourOnFinish = null; fn(); }
@@ -8842,29 +8859,30 @@ let editingRecipeId = null;
 // תוסיפו כמה גרם בכל דבר נגיד מנה אחת = ככה וככה גרם חשוב"). הטקסטים בכל שפה ב-recipes/ex-<שפה>.js, שנטען רק כשנכנסים
 // למתכונים. "לשמור במתכונים שלי" מעתיק מתכון לדוגמה לטבלת recipes (source_example), ואז אפשר לערוך אותו ---
 const EXAMPLE_RECIPES = [
-    { id: 'ex1', category: 'breakfast', minutes: 25, servings: 2, kcal: 620, grams: 350 },
-    { id: 'ex2', category: 'breakfast', minutes: 20, servings: 2, kcal: 520, grams: 130 },
-    { id: 'ex3', category: 'breakfast', minutes: 35, servings: 4, kcal: 800, grams: 195 },
-    { id: 'ex4', category: 'salads', minutes: 40, servings: 4, kcal: 1140, grams: 200 },
-    { id: 'ex6', category: 'salads', minutes: 15, servings: 4, kcal: 380, grams: 150 },
-    { id: 'ex7', category: 'soups', minutes: 35, servings: 4, kcal: 920, grams: 350 },
-    { id: 'ex8', category: 'soups', minutes: 50, servings: 4, kcal: 400, grams: 350 },
-    { id: 'ex9', category: 'meat_mains', minutes: 70, servings: 4, kcal: 1700, grams: 290 },
-    { id: 'ex10', category: 'meat_mains', minutes: 45, servings: 4, kcal: 1100, grams: 235 },
-    { id: 'ex11', category: 'meat_mains', minutes: 35, servings: 4, kcal: 1060, grams: 165 },
-    { id: 'ex12', category: 'dairy_mains', minutes: 25, servings: 4, kcal: 1680, grams: 350 },
-    { id: 'ex13', category: 'dairy_mains', minutes: 55, servings: 6, kcal: 1110, grams: 160 },
-    { id: 'ex14', category: 'sides', minutes: 40, servings: 4, kcal: 720, grams: 180 },
-    { id: 'ex15', category: 'sides', minutes: 50, servings: 6, kcal: 1920, grams: 215 },
-    { id: 'ex16', category: 'appetizers', minutes: 45, servings: 4, kcal: 480, grams: 160 },
-    { id: 'ex17', category: 'appetizers', minutes: 90, servings: 6, kcal: 510, grams: 110 },
-    { id: 'ex18', category: 'snacks', minutes: 15, servings: 16, kcal: 1280, grams: 20 },
-    { id: 'ex20', category: 'desserts', minutes: 40, servings: 4, kcal: 880, grams: 175 },
-    { id: 'exv1', category: 'vegan', minutes: 35, servings: 2, kcal: 1100, grams: 375 },
-    { id: 'exv2', category: 'vegan', minutes: 30, servings: 4, kcal: 840, grams: 240 },
-    { id: 'exv3', category: 'vegan', minutes: 5, servings: 2, kcal: 400, grams: 200 },
+    // 2026-12-03 (בקשתה, רשימה של כמויות לתקן): הקלוריות והמשקל למנה חושבו מחדש לפי הכמויות החדשות
+    { id: 'ex1', category: 'breakfast', minutes: 25, servings: 2, kcal: 610, grams: 325 },
+    { id: 'ex2', category: 'breakfast', minutes: 20, servings: 2, kcal: 500, grams: 128 },
+    { id: 'ex3', category: 'breakfast', minutes: 35, servings: 4, kcal: 825, grams: 200 },
+    { id: 'ex4', category: 'salads', minutes: 40, servings: 4, kcal: 1130, grams: 195 },
+    { id: 'ex6', category: 'salads', minutes: 15, servings: 4, kcal: 350, grams: 148 },
+    { id: 'ex7', category: 'soups', minutes: 35, servings: 4, kcal: 915, grams: 350 },
+    { id: 'ex8', category: 'soups', minutes: 50, servings: 4, kcal: 390, grams: 348 },
+    { id: 'ex9', category: 'meat_mains', minutes: 70, servings: 4, kcal: 1780, grams: 315 },
+    { id: 'ex10', category: 'meat_mains', minutes: 45, servings: 4, kcal: 1270, grams: 260 },
+    { id: 'ex11', category: 'meat_mains', minutes: 35, servings: 4, kcal: 910, grams: 140 },
+    { id: 'ex12', category: 'dairy_mains', minutes: 25, servings: 4, kcal: 1510, grams: 320 },
+    { id: 'ex13', category: 'dairy_mains', minutes: 55, servings: 6, kcal: 1190, grams: 162 },
+    { id: 'ex14', category: 'sides', minutes: 40, servings: 4, kcal: 630, grams: 176 },
+    { id: 'ex15', category: 'sides', minutes: 50, servings: 6, kcal: 1840, grams: 200 },
+    { id: 'ex16', category: 'appetizers', minutes: 45, servings: 4, kcal: 435, grams: 158 },
+    { id: 'ex17', category: 'appetizers', minutes: 90, servings: 6, kcal: 540, grams: 111 },
+    { id: 'ex18', category: 'snacks', minutes: 15, servings: 16, kcal: 1160, grams: 19 },
+    { id: 'ex20', category: 'desserts', minutes: 40, servings: 4, kcal: 840, grams: 172 },
+    { id: 'exv1', category: 'vegan', minutes: 35, servings: 2, kcal: 1250, grams: 450 },
+    { id: 'exv2', category: 'vegan', minutes: 30, servings: 4, kcal: 1090, grams: 240 },
+    { id: 'exv3', category: 'vegan', minutes: 5, servings: 2, kcal: 410, grams: 203 },
 ];
-const EXAMPLE_RECIPES_VERSION = 1;
+const EXAMPLE_RECIPES_VERSION = 2;
 const EXAMPLE_RECIPE_LANGS = ['he', 'en', 'es', 'fr', 'ar', 'ru', 'de', 'pt', 'ja', 'zh', 'hi', 'ko', 'tr', 'id', 'it', 'vi', 'pl', 'th', 'ur', 'bn', 'sw', 'uk', 'el', 'nl', 'ca', 'ro', 'yo', 'sv', 'nb', 'da', 'cs', 'hu', 'fi'];
 const exampleRecipeTexts = {};
 const exampleRecipeLoads = {};
@@ -25193,7 +25211,7 @@ const VISION_REMINDER_OPTIONS = [
     { freq: null, key: 'vision_reminder_off' },
     { freq: 'daily', key: 'vision_reminder_daily' },
     { freq: 'weekly', key: 'vision_reminder_weekly' },
-    // "N פעמים בשבוע" (כמו Google Fit, רעיון 11 שבחרה): מופיע כל יום עד שנעשה N פעמים השבוע
+    // "N פעמים בשבוע" (רעיון 11 שבחרה): מופיע כל יום עד שנעשה N פעמים השבוע
     { freq: 'xweek', key: 'vision_reminder_xweek' },
 ];
 let selectedVisionReminderTimes = 3;

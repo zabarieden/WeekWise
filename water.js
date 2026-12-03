@@ -286,7 +286,11 @@ function waterRenderSettings() {
     const box = document.getElementById('water-settings');
     if (!box) return;
     const p = waterP();
+    // 💧 "להציג מים ב'היום שלי'" גם כאן, מתחת ליעד (בקשה מפורשת 2026-12-03: "לא כולם הולכים או חושבים ללכת להגדרות") -
+    // אותו מתג כמו בהגדרות (toggleMyDayWater ב-home.js), והשניים תמיד מסונכרנים
+    const mydayOn = typeof isMyDayWaterOn === 'function' ? isMyDayWaterOn() : true;
     box.innerHTML = `
+        <label class="water-set-row" for="water-myday-on"><span>${waterEsc(t('myday_water_toggle_label'))}</span><span class="switch"><input type="checkbox" id="water-myday-on" ${mydayOn ? 'checked' : ''}><span class="switch-slider"></span></span></label>
         <div class="water-set-row" role="radiogroup" aria-label="${waterEsc(t('water_unit_title'))}"><span>${waterEsc(t('water_unit_title'))}</span>
             <span class="water-seg">${['ml', 'oz'].map(u => `<button type="button" role="radio" aria-checked="${p.unit === u}" class="${p.unit === u ? 'on' : ''}" data-water-unit="${u}">${waterEsc(t(u === 'oz' ? 'water_unit_oz' : 'water_ml_unit'))}</button>`).join('')}</span></div>
         <label class="water-set-row" for="water-remind-on"><span>${waterEsc(t('water_remind_label'))}</span><span class="switch"><input type="checkbox" id="water-remind-on" ${p.remind.on ? 'checked' : ''}><span class="switch-slider"></span></span></label>
@@ -299,6 +303,11 @@ function waterRenderSettings() {
             <span class="water-bottle-lbl">${waterEsc(t('water_bottle_per_day'))}</span>
             <div class="water-bottle-step"><button type="button" data-bottle-step="-1" aria-label="−">−</button><b><bdi>${waterBottleGoal()}</bdi></b><button type="button" data-bottle-step="1" aria-label="+">+</button><small><bdi>= ${waterEsc(waterFmt(waterBottleGoal() * p.bottle.ml))}</bdi></small></div>
         </div>` : ''}`;
+    box.querySelector('#water-myday-on')?.addEventListener('change', e => {
+        const tg = document.getElementById('myday-water-toggle');
+        if (tg) tg.checked = e.target.checked;
+        if (typeof toggleMyDayWater === 'function') toggleMyDayWater();
+    });
     // 🍶 בקבוק: הדלקה (היעד מתעגל לבקבוקים שלמים), גודל (או "אחר"), וכמה בקבוקים ביום - היעד = בקבוקים × גודל
     const afterBottle = async patch => { await waterSavePrefs(patch); loadWaterData(); if (typeof loadMyDayWater === 'function') loadMyDayWater(); };
     box.querySelector('#water-bottle-on')?.addEventListener('change', async e => {

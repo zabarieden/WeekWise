@@ -61,7 +61,50 @@ const DISC_STEPS = [
     { id: 'ai', icon: '🌟', title: 'ai_brain_fab_title', at: () => discQ('#btn-ai-brain-fab'), go: () => { if (typeof openAiChat === 'function') openAiChat(); }, used: discNo },
     { id: 'all', icon: GIFT_SVG, title: 'disc_t_all', kind: 'all', used: discNo },
 ];
-// "לסיור קצר" כשחוזרים לגילוי מהאלבום: שלבי הסיור של האפליקציה ששייכים לו (אם יש)
+// 🧭 "לסיור קצר" לכל גילוי (בקשה מפורשת 2026-12-02: "וכל הסבר אחרי יום או יומיים שיהיה סיור... סיור של כל הדברים הבסיסיים"):
+// השלב מהסיור של האפליקציה שמראה איפה זה בתפריט (מחרוזת = id של שלב קיים), ואז פנימה - הדברים הבסיסיים במסך עצמו
+// (ctx 'section' ב-appTourEnsureContext: section + sub, או open). בסוף הסיור נשארים במסך, כדי לנסות מיד
+function discEl(sel, up) {
+    const el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+    const x = el && up ? el.closest(up) : el;
+    return x && typeof appTourVisible === 'function' ? appTourVisible(x) : null;
+}
+const DISC_TOUR = {
+    notes: ['noteline', 'm_notes',
+        { id: 'x_notes_add', section: 'my-center-section', sub: 'notes', icon: '➕', target: () => discEl('#my-center-section [data-subview="notes"] .btn-floating-add:not(#btn-notes-look)'), titleKey: 'dt_notes_add_title', text: 'dt_notes_add_text' },
+        { id: 'x_notes_triage', section: 'my-center-section', sub: 'notes', icon: '📅', target: () => discEl('#note-triage-today-weekly', '.note-triage-zones'), titleKey: 'dt_notes_triage_title', text: 'dt_notes_triage_text' }],
+    notelook: ['m_notes', { id: 'x_notes_look', section: 'my-center-section', sub: 'notes', icon: '🎨', target: () => discEl('#btn-notes-look'), titleKey: 'notes_look_title', text: 'dt_notes_look_text' }],
+    weather: [{ id: 'x_weather', ctx: 'settings_sub', sub: 'personalization', icon: '⛅', target: () => discEl('#home-weather-toggle', '.settings-toggle-row'), titleKey: 'settings_weather_label', text: 'dt_weather_text' }],
+    water: ['m_water',
+        { id: 'x_water_lake', section: 'nutrition-section', sub: 'water', icon: '💧', target: () => discEl('#water-lake'), titleKey: 'dt_water_lake_title', text: 'dt_water_lake_text' },
+        { id: 'x_water_cups', section: 'nutrition-section', sub: 'water', icon: '🥛', target: () => discEl('#water-cups'), titleKey: 'dt_water_cups_title', text: 'dt_water_cups_text' },
+        { id: 'x_water_quiz', section: 'nutrition-section', sub: 'water', icon: '💧', target: () => discEl('#water-quiz'), titleKey: 'water_quiz_title', text: 'dt_water_quiz_text' }],
+    sport: ['m_sport',
+        { id: 'x_sport_plan', section: 'sport-section', icon: '📋', target: () => discEl('#workout-plan-card'), titleKey: 'workout_plan_title', text: 'dt_sport_plan_text' },
+        { id: 'x_sport_log', section: 'sport-section', icon: '🏋️', target: () => discEl('#workout-log-card'), titleKey: 'wl_card_title', text: 'dt_sport_log_text' }],
+    recipes: ['m_recipes',
+        { id: 'x_rec_add', section: 'nutrition-section', sub: 'recipes', icon: '➕', target: () => discEl(document.querySelector('#nutrition-section .recipes-top-btn.is-add')?.parentElement), titleKey: 'dt_rec_add_title', text: 'dt_rec_add_text' },
+        { id: 'x_rec_search', section: 'nutrition-section', sub: 'recipes', icon: '🔎', target: () => discEl('#recipes-search-input'), titleKey: 'dt_rec_search_title', text: 'dt_rec_search_text' }],
+    calendar: ['m_myweek',
+        { id: 'x_cal_views', section: 'schedule-section', icon: '🗓️', target: () => discEl('#cal-view-chips'), titleKey: 'calv_views_aria', text: 'dt_cal_views_text' },
+        { id: 'x_cal_add', section: 'schedule-section', icon: '➕', target: () => discEl('#schedule-section .monthly-calendar-card .btn-floating-add'), titleKey: 'dt_cal_add_title', text: 'dt_cal_add_text' }],
+    budget: ['m_budget',
+        { id: 'x_fin_add', section: 'finance-section', icon: '💸', target: () => discEl('#finance-amount-input', '.card'), titleKey: 'finance_add_title', text: 'dt_fin_add_text' },
+        { id: 'x_fin_month', section: 'finance-section', icon: '📊', target: () => discEl('#finance-summary-month-label', '.card'), titleKey: 'finance_summary_title', text: 'dt_fin_month_text' }],
+    books: ['m_books',
+        { id: 'x_books_add', section: 'books-section', open: () => openBooksSection(), icon: '📚', target: () => discEl('#books-section .books-add-btn'), titleKey: 'dt_books_add_title', text: 'dt_books_add_text' },
+        { id: 'x_books_tabs', section: 'books-section', open: () => openBooksSection(), icon: '📖', target: () => discEl('#books-tabs'), titleKey: 'dt_books_tabs_title', text: 'dt_books_tabs_text' }],
+    shopping: ['m_shopping',
+        { id: 'x_shop_add', section: 'my-center-section', sub: 'shopping', icon: '➕', target: () => discEl('#my-center-section [data-subview="shopping"] .btn-floating-add'), titleKey: 'dt_shop_add_title', text: 'dt_shop_add_text' },
+        { id: 'x_shop_order', section: 'my-center-section', sub: 'shopping', icon: '🚚', target: () => discEl('#shop-btn-order'), titleKey: 'shop_order_btn', text: 'dt_shop_order_text' }],
+    receipts: ['m_receipts', { id: 'x_receipts', section: 'receipts-section', icon: '🧾', target: () => discEl('#receipts-section .sub-tile-grid'), titleKey: 'dt_receipts_title', text: 'dt_receipts_text' }],
+    meals: ['m_meals',
+        { id: 'x_meals_row', section: 'nutrition-section', sub: 'meals', icon: '🍽️', target: () => discEl(document.querySelector('#nutrition-section [data-subview="meals"] .food-input')?.parentElement), titleKey: 'dt_meals_row_title', text: 'dt_meals_row_text' },
+        { id: 'x_meals_copy', section: 'nutrition-section', sub: 'meals', icon: '📋', target: () => discEl('#btn-copy-yesterday'), titleKey: 'dt_meals_copy_title', text: 'dt_meals_copy_text' }],
+    ach: ['g_progress'],
+    change: ['g_change'],
+    themes: ['s_appearance', { id: 'x_themes', ctx: 'settings_sub', sub: 'appearance', icon: '🎨', target: () => discEl(document.querySelector('#settings-subscreen-appearance .theme-swatch[data-theme*="sparkle"]'), 'details'), titleKey: 'disc_t_themes', text: 'dt_themes_text' }],
+};
 function discTourSteps(step) {
     if (typeof APP_TOUR_STEPS === 'undefined') return null;
     const pick = f => { const list = APP_TOUR_STEPS.filter(f); return list.length ? list : null; };
@@ -70,7 +113,11 @@ function discTourSteps(step) {
     if (step.id === 'goals') return pick(s => s.ch === 'goals');
     if (step.id === 'bag') return pick(s => s.ctx === 'notebooks');
     if (step.id === 'ai') return pick(s => s.ch === 'ai');
-    return null;
+    const plan = DISC_TOUR[step.id];
+    if (!plan) return null;
+    const list = plan.map(x => (typeof x === 'string' ? APP_TOUR_STEPS.find(s => s.id === x) : { ctx: 'section', ...x }))
+        .filter(Boolean).map(s => ({ ...s, ch: 'disc', chKey: step.title }));
+    return list.length ? list : null;
 }
 
 // ---------- המצב ----------
@@ -165,7 +212,8 @@ async function discShow(step, opts = {}) {
     discClosePop();
     const today = getLocalDateString();
     const replay = !!opts.replay;
-    const tour = replay ? discTourSteps(step) : null;
+    // 🧭 "לסיור קצר" גם בפעם הראשונה (חוץ ממזג האוויר והמים, שיש להם פעולה משלהם בפעם הראשונה)
+    const tour = replay || (step.kind !== 'weather' && step.kind !== 'water') ? discTourSteps(step) : null;
     // בחזרה מהאלבום - שום דבר לא נשמר במסע
     const mark = (id, val) => { if (!replay) discMark(id, val); };
     if (!replay) discSave({ last: today, lastId: step.id });
@@ -187,7 +235,7 @@ async function discShow(step, opts = {}) {
     pop.innerHTML = `${bag ? `<span class="disc-bag" aria-hidden="true">🎒</span>` : replay ? '' : `<span class="disc-new">${discEsc(t('water_inv_new'))}</span>`}
         <p class="disc-title">${bag ? '' : `<span aria-hidden="true">${step.icon}</span> `}${discEsc(bag ? t('disc_bag_q') : title)}</p>
         <p class="disc-text">${discEsc(t('disc_x_' + step.id))}</p>
-        <div class="disc-btns"><button type="button" class="disc-go" data-disc-go>${discEsc(goLabel)}</button><button type="button" class="disc-later" data-disc-later>${discEsc(t('water_inv_no'))}</button></div>
+        <div class="disc-btns"><button type="button" class="disc-go" data-disc-go>${discEsc(goLabel)}</button>${tour && step.go ? `<button type="button" class="disc-later disc-try" data-disc-try>${discEsc(t('disc_try'))}</button>` : ''}<button type="button" class="disc-later" data-disc-later>${discEsc(t('water_inv_no'))}</button></div>
         <button type="button" class="disc-album-link" data-disc-board>${GIFT_SVG} ${discEsc(t('disc_board_title'))}</button>
         <i class="disc-arrow" aria-hidden="true"></i>`;
     // ⛅ מזג אוויר: השמיים מראים דוגמה כל עוד הבועה פתוחה
@@ -221,13 +269,15 @@ async function discShow(step, opts = {}) {
     pop.addEventListener('click', async e => {
         if (e.target.closest('[data-disc-later]')) { mark(step.id, `later:${today}`); cleanup(); return; }
         if (e.target.closest('[data-disc-board]')) { mark(step.id, 'seen'); cleanup(); discOpenBoard(); return; }
+        // "לנסות" ליד "לסיור קצר" - ישר לשם, בלי סיור
+        if (e.target.closest('[data-disc-try]')) { mark(step.id, 'tried'); cleanup(); try { step.go(); } catch {} return; }
         if (!e.target.closest('[data-disc-go]')) return;
         mark(step.id, 'tried');
         if (tour) {
             cleanup();
             const keep = step.id === 'routine';
             if (keep && typeof openDailyBoardModal === 'function') await openDailyBoardModal();
-            if (typeof openAppTour === 'function') openAppTour(true, null, { steps: tour, keepScreen: keep });
+            if (typeof openAppTour === 'function') openAppTour(true, null, { steps: tour, keepScreen: keep, stay: true });
             return;
         }
         if (step.kind === 'water' && replay) { cleanup(); navigateFromMenu('nutrition-section', 'water'); return; }
