@@ -34,7 +34,6 @@ async function openDreamDiary() {
             <div class="dream-pages"><div class="dream-page" id="dream-page"></div></div>
             <button type="button" class="dream-cover" aria-label="${dreamEsc(t('dream_cover'))}">
                 <span class="dream-cover-glitter" aria-hidden="true">${glitter}</span>
-                <span class="dream-cover-spark" aria-hidden="true">${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''}</span>
                 <span class="dream-cover-title">${dreamEsc(t('dream_cover'))}</span>
                 <span class="dream-cover-band" aria-hidden="true"></span>
             </button>
