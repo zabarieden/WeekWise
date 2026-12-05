@@ -397,7 +397,8 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
 }
 
 // שורה אחת בציר: [שעה] [נקודה] [טקסט + תגית] [✓]
-function myDayRow({ done, time, text, withName, tag, kindClass, onchange, onopen, hint }) {
+// icon - ציור קבוע מהקוד (לא טקסט של המשתמש), למשל המחשב הנייד של משימות העבודה
+function myDayRow({ done, time, text, withName, tag, kindClass, onchange, onopen, hint, icon }) {
     const row = document.createElement('div');
     row.className = `today-tasks-row myday-row myday-kind-${kindClass || 'task'}${done ? ' is-done' : ''}`;
     const timeEl = document.createElement('span');
@@ -414,6 +415,13 @@ function myDayRow({ done, time, text, withName, tag, kindClass, onchange, onopen
     const textEl = document.createElement('span');
     textEl.className = 'today-tasks-text' + (done ? ' completed' : '');
     textEl.textContent = text;
+    if (icon) {
+        const ic = document.createElement('span');
+        ic.className = 'myday-ico';
+        ic.setAttribute('aria-hidden', 'true');
+        ic.innerHTML = icon;
+        textEl.prepend(ic);
+    }
     if (withName) {
         const w = document.createElement('span');
         w.className = 'today-tasks-with';

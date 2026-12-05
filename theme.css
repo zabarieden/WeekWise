@@ -14324,6 +14324,14 @@ html[lang="ar"] .htt-stamp, html[lang="ur"] .htt-stamp { letter-spacing: 0; }
 @keyframes recipe-cal-flash { 25% { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 40%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .recipe-cal-recheck.is-busy svg, .recipe-form-grid input.recipe-cal-flash { animation: none; } }
 
+/* 💻 המחשב הנייד המצויר של משימות העבודה (הבחירה שלה 2026-12-06, אפשרות 2): קו דק בצבע של ערכת הנושא עם זוהר עדין */
+.ic-work { display: inline-block; width: 1.2em; height: 1.2em; vertical-align: -0.24em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: color-mix(in srgb, var(--accent-pink) 62%, #fff); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent-pink) 55%, transparent)); }
+html.light-mode .ic-work { color: var(--accent-purple); filter: none; }
+.hamburger-drawer-item-icon .ic-work { display: block; width: 1.3rem; height: 1.3rem; }
+.myday-ico { display: inline-block; margin-inline-end: 0.3em; }
+.myday-ico .ic-work { width: 1.15em; height: 1.15em; }
+.daily-board-bucket-header .ic-work { margin-inline-end: 0.1em; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

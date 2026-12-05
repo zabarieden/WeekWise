@@ -1,10 +1,14 @@
-// --- 💼 משימות לעבודה (הבחירה שלה 2026-12-03 מדף האפשרויות: הכל חוץ מלוח ארבעת הריבועים) ---
+// --- 💻 משימות לעבודה (הבחירה שלה 2026-12-03 מדף האפשרויות: הכל חוץ מלוח ארבעת הריבועים) ---
 // באילו ימים / היום / מחר / תאריך, משימה שחוזרת (כל שבוע בימים שבוחרים, כל חודש), מה שלא נגמר עובר ליום הבא,
 // עד מתי + ביומן ותזכורת, דחיפות בשלוש דרגות, 3 החשובות של היום, כמה זמן זה לוקח, צעדים קטנים, פרויקט או לקוח,
 // "מחכה ל", הערה וקישור, טבלה שבועית שנפתחת (גוררים משימה ליום אחר), טיימר פוקוס, סיכום שבוע, כתיבה חופשית
 // ("דוח ללקוח עד שלישי, דחוף"). למטה - מתג (למי שרוצה): לחבר ל"השגרה שלי" את 3 החשובות או את כל משימות היום.
 // הכל ב-my_center_tasks (task_type 'work'), והפרטים בעמודה work (jsonb, ר' supabase/sql/2026-12-05_work_tasks.sql)
 
+// 💻 המחשב הנייד המצויר (הבחירה שלה 2026-12-06, אפשרות 2) - בתפריט, ב"היום שלי" ובכותרת בתוך "השגרה שלי".
+// ביומן ובהודעות שיתוף אי אפשר ציור, ולכן שם 💻
+const WORK_ICON = '<svg class="ic-work" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.6" y="4.8" width="14.8" height="10.2" rx="1.8"/><path d="M3.2 15h17.6l1.3 3a.9.9 0 0 1-.8 1.3H2.7a.9.9 0 0 1-.8-1.3z"/><path d="M10.4 17.2h3.2"/></svg>';
+const WORK_EMOJI = '💻';
 const WORK_URG = ['u', 'i', 'l'];
 const WORK_EST = [5, 15, 30, 60, 240];
 let workCache = [];
@@ -501,7 +505,7 @@ function workOpenEditor(item) {
 async function workSave(item, content, d, cal) {
     const old = item ? workW(item).cal : null;
     if (cal) {
-        const row = { event_title: `💼 ${content}`, event_date: cal.date, event_time: cal.time || null, reminder_minutes: Number(cal.rem) || null };
+        const row = { event_title: `${WORK_EMOJI} ${content}`, event_date: cal.date, event_time: cal.time || null, reminder_minutes: Number(cal.rem) || null };
         if (old && old.id) {
             const { error } = await supabaseClient.from('calendar_events').update(row).eq('id', old.id).eq('user_id', currentUserId);
             if (error) { showAppToast(t('nm_save_error'), 'error'); return false; }
@@ -658,7 +662,7 @@ async function workSummary() {
     const range = `${workFmtDate(start)} – ${workFmtDate(today)}`;
     const line1 = t('work_sum_title').replace('{n}', doneList.length);
     const line2 = t('work_sum_desc').replace('{c}', carried).replace('{o}', open);
-    const text = [`💼 ${typeof shareBold === 'function' ? shareBold(title) : title}`, range, '', line1, line2,
+    const text = [`${WORK_EMOJI} ${typeof shareBold === 'function' ? shareBold(title) : title}`, range, '', line1, line2,
         ...(doneList.length ? ['', ...doneList.map(x => `✓ ${x.t}`)] : []), '', '💜'].join('\n');
     if (typeof scStart !== 'function' || typeof openSharePicker !== 'function') {
         if (typeof openSharePicker === 'function') openSharePicker(text, { subject: title });
@@ -736,7 +740,7 @@ function workMyDayItems() {
         return {
             kind: 'task', group: 'tasks', minutes: time ? scheduleTimeToMinutes(time) : null, done, checkable: true, title: it.content,
             toggle: checked => workSetDone(it, checked),
-            build: () => myDayRow({ done, time, text: `💼 ${it.content}`, tag: t('calx_cal_s_work'), kindClass: 'work', onchange: checked => workSetDone(it, checked), onopen: () => workOpenEditor(it) }),
+            build: () => myDayRow({ done, time, text: it.content, icon: WORK_ICON, tag: t('calx_cal_s_work'), kindClass: 'work', onchange: checked => workSetDone(it, checked), onopen: () => workOpenEditor(it) }),
         };
     });
 }
@@ -746,7 +750,7 @@ function workRoutineSection() {
     const today = workToday();
     const sec = document.createElement('div');
     sec.className = 'daily-board-bucket-section wk2-routine';
-    sec.innerHTML = `<div class="daily-board-bucket-header">${`💼 ${workEsc(t('work_title'))}`}</div>`;
+    sec.innerHTML = `<div class="daily-board-bucket-header">${WORK_ICON} ${workEsc(t('work_title'))}</div>`;
     items.forEach(it => {
         const done = workDoneOn(it, today);
         const w = workW(it);
