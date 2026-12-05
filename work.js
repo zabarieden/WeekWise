@@ -21,6 +21,31 @@ function workAddDays(dateStr, n) { return addDaysToDateStr(dateStr, n); }
 function workIsRep(w) { return w.rep === 'w' || w.rep === 'm'; }
 function workLink() { const v = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.workLink : ''; return v === 'top' || v === 'all' ? v : 'off'; }
 
+// 🏠 כניסה מהירה מתפריט הפתקים במסך הבית (בקשתה 2026-12-05: "מי שרוצה שיהיה מתג") - כבוי עד שמדליקים,
+// המתג גם כאן למטה וגם בהגדרות (catMirrorToggle), נשמר בחשבון (calPrefs.workHome) כך שזהה בכל המכשירים
+function isHomeWorkShortcutOn() { return !!(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.workHome); }
+function workHomeRenderBtn() {
+    const on = isHomeWorkShortcutOn();
+    const btn = document.getElementById('home-lists-work');
+    if (btn) btn.classList.toggle('hidden', !on);
+    const tg = document.getElementById('home-work-toggle');
+    if (tg) tg.checked = on;
+    document.querySelectorAll('input[data-mirror="home-work-toggle"]').forEach(cb => { cb.checked = on; });
+}
+async function toggleHomeWorkShortcut() {
+    // קודם קוראים את המתג - טעינת ההגדרות מהחשבון מציירת אותו מחדש
+    const tg = document.getElementById('home-work-toggle');
+    const on = !!(tg && tg.checked);
+    if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
+    if (typeof calSavePrefs === 'function') calSavePrefs({ workHome: on });
+    workHomeRenderBtn();
+}
+document.addEventListener('DOMContentLoaded', () => { try { workHomeRenderBtn(); } catch {} });
+if (typeof calLoadServerPrefs === 'function') {
+    const workOrigLoad = calLoadServerPrefs;
+    calLoadServerPrefs = async function () { const r = await workOrigLoad.apply(this, arguments); try { workHomeRenderBtn(); } catch {} return r; };
+}
+
 // ---------- מתי ----------
 function workOnDate(item, dateStr) {
     const w = workW(item);
@@ -191,6 +216,16 @@ function workRender() {
         workRender();
         if (typeof loadTodayTasks === 'function') loadTodayTasks();
     };
+    // 🏠 אותו מתג כמו בהגדרות: כניסה מהירה מתפריט הפתקים במסך הבית
+    let homeRow = host.querySelector('.wk2-home-row');
+    if (!homeRow) {
+        homeRow = document.createElement('div');
+        homeRow.className = 'cat-switch-row wk2-home-row';
+        homeRow.innerHTML = `<span class="cat-switch-label"></span><label class="switch"><input type="checkbox" data-mirror="home-work-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>`;
+        foot.after(homeRow);
+    }
+    homeRow.querySelector('.cat-switch-label').textContent = t('work_home_label');
+    homeRow.querySelector('input').checked = isHomeWorkShortcutOn();
     if (workWeekOpen) workBindWeekDrag(tools.querySelector('.wk2-week'));
 }
 function workRow(item) {

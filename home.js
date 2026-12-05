@@ -2002,7 +2002,7 @@ function closeHomeListsMenu() {
 }
 function openHomeList(which) {
     closeHomeListsMenu();
-    navigateFromMenu('my-center-section', which === 'shopping' ? 'shopping' : 'notes');
+    navigateFromMenu('my-center-section', which === 'shopping' || which === 'work' ? which : 'notes');
 }
 document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('#home-lists-menu, #btn-home-lists')) closeHomeListsMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHomeListsMenu(); });

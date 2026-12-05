@@ -14206,6 +14206,8 @@ html.light-mode .wxp-card { background: var(--card-bg, #fff); }
 @media (prefers-reduced-motion: reduce) { .home-treat-ticket, .htt-stamp { animation: none; } .home-treat-ticket.is-leaving { animation: none; opacity: 0; } }
 body.home-focus-on .home-treat-ticket { display: none; }
 html.light-mode .home-top-tools .home-tool-btn svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 50%, transparent)); }
+/* 💼 מתג הכניסה המהירה למשימות לעבודה, מתחת ל"לחבר להשגרה שלי" (2026-12-05) */
+.wk2-home-row { margin: 10px 0 4px; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
