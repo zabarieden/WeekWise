@@ -5724,8 +5724,18 @@ html[dir="rtl"] .language-select { background-position: right 12px center; paddi
 .onboarding-icon { font-size: 3rem; line-height: 1; margin-bottom: 4px; filter: drop-shadow(0 4px 14px rgba(168, 85, 247, 0.35)); }
 .onboarding-title { margin: 0; font-size: 1.2rem; font-weight: 800; color: var(--text-primary); }
 .onboarding-subtitle { margin: 0; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; max-width: 32ch; }
+/* השדה כמו כל השדות באפליקציה (בקשתה 2026-12-05, עם צילום מסך: "לשנות את הנראות שלו שיהיה כמו באפליקציה"): זכוכית, מסגרת
+   בצבע הערכה, פינות עגולות והילה רכה בפוקוס - במקום השדה הרגיל של הדפדפן */
 .onboarding-step-body input[type="text"], .onboarding-step-body input[type="tel"] {
-    width: 100%; max-width: 280px; margin-top: 8px; text-align: center;
+    width: 100%; max-width: 320px; margin-top: 8px; text-align: center; box-sizing: border-box;
+    background-color: var(--bg-glass); color: var(--text-primary);
+    border: 1px solid color-mix(in srgb, var(--accent-purple) 32%, transparent); border-radius: 14px;
+    padding: 13px 16px; font-family: inherit; font-size: 0.95rem; outline: none;
+    -webkit-appearance: none; appearance: none; transition: var(--transition);
+}
+.onboarding-step-body input[type="text"]::placeholder, .onboarding-step-body input[type="tel"]::placeholder { color: var(--text-secondary); opacity: 0.75; }
+.onboarding-step-body input[type="text"]:focus, .onboarding-step-body input[type="tel"]:focus {
+    border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 20%, transparent);
 }
 .onboarding-hint { font-size: 0.7rem; color: var(--text-secondary); opacity: 0.7; margin-top: -4px; }
 .onboarding-dots { display: flex; justify-content: center; gap: 7px; margin: 4px 0 14px; }
@@ -6640,8 +6650,8 @@ html[dir="rtl"] .app-tour-chev { transform: scaleX(-1); }
 .app-tour-card.is-center { text-align: center; }
 .app-tour-card.is-center .app-tour-title { justify-content: center; }
 .app-tour-card.is-center .app-tour-link, .app-tour-card.is-center .app-tour-flows, .app-tour-card.is-center .app-tour-agenda { text-align: start; }
-/* הפס הקבוע של הכפתורים (לפי בקשה מפורשת, 2026-10-13: "שההמשך ישאר באותו המקום"): "חזרה", פס ההתקדמות עם
-   המונה ו"המשך" - תמיד באותו מקום בתחתית המסך, כך שלא צריך להזיז את היד בין שלב לשלב. הכרטיס זז מעליו */
+/* הפס של הכפתורים: "חזרה", פס ההתקדמות עם המונה ו"המשך". בטלפון - קבוע בתחתית המסך, ליד האגודל, והכרטיס זז מעליו;
+   במחשב - בתוך הכרטיס, ממש מתחת לתוכן (ר' .is-dock-in-card) */
 .app-tour-dock { position: absolute; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 7px; background: var(--tour-card-bg); color: var(--tour-card-fg); border: 1px solid var(--tour-line); border-radius: 999px; box-shadow: var(--tour-shadow); font-family: inherit; }
 .app-tour-meter { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
 /* פס ההתקדמות: קטע לכל חלק של הסיור */
@@ -6662,6 +6672,11 @@ html[dir="rtl"] .app-tour-chev { transform: scaleX(-1); }
 .app-tour-next:active, .app-tour-back:active { transform: scale(.97); }
 .app-tour-skip-part { align-self: center; margin-top: 8px; padding: 4px 6px; border: none; background: none; color: var(--tour-muted); font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer; }
 .app-tour-skip-part:hover { color: var(--tour-card-fg); text-decoration: underline; }
+/* 🖥️ במחשב הפס צמוד לתחתית הכרטיס, מתחת ל"לדלג על החלק הזה" (בקשתה 2026-12-05: "במחשב בקושי רואים וזה מבלבל" - ר'
+   appTourPlaceDock ב-app.js): הכרטיס עמודה - הכותרת למעלה, התוכן נגלל באמצע, והפס תמיד למטה בתוך הכרטיס, מופרד בקו דק */
+.app-tour-layer.is-dock-in-card .app-tour-card { overflow: hidden; }
+.app-tour-layer.is-dock-in-card .app-tour-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; }
+.app-tour-layer.is-dock-in-card .app-tour-dock { position: static; flex-shrink: 0; width: auto; margin: 14px -4px 0; padding: 12px 0 0; background: none; border: none; border-top: 1px solid var(--tour-line); border-radius: 0; box-shadow: none; }
 .app-tour-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .app-tour-back:focus-visible, .app-tour-next:focus-visible, .app-tour-skip:focus-visible, .app-tour-skip-part:focus-visible, .app-tour-extra-btn:focus-visible { outline: 2px solid var(--tour-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {

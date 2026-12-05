@@ -3607,7 +3607,7 @@ translations.zh = {
     vision_focus_pin_title: "设为本月目标",
     vision_focus_ribbon: "🎯 本月目标",
     vision_tagline: "大目标，小步伐。",
-    faq_a_app_tour: "第一次进入时，会自动打开一个介绍 5 个主要功能的简短导览，最后一张卡片上的“完整导览”会打开全部导览。它先列出各个部分——点一下就能直接跳到那里——然后介绍应用的每个部分（主屏幕、AI 助手和菜单里的每一项）以及设置的五个分组，每个都有简短说明，还会带你看看其中一些的内部（比如一条示例目标路径、背包和 Google Calendar）。“继续”前进，“返回”后退，“跳过这一部分”跳到下一部分，✕ 关闭导览。随时可以在 设置 > 帮助与使用 > 应用导览 里重新观看，并从上次停下的地方继续。“继续”和“返回”始终在屏幕底部的同一位置，在电脑上也可以用键盘的方向键。 简短导览也会进入「我的日常」——标签、钟点、没有时间的事、分组(附示例)、「月度总览」、⚙️、「日常助手」和 ➕。看过导览后,下次打开「我的日常」时这部分会出现一次。",
+    faq_a_app_tour: "第一次进入时，会自动打开一个介绍 5 个主要功能的简短导览，最后一张卡片上的“完整导览”会打开全部导览。它先列出各个部分——点一下就能直接跳到那里——然后介绍应用的每个部分（主屏幕、AI 助手和菜单里的每一项）以及设置的五个分组，每个都有简短说明，还会带你看看其中一些的内部（比如一条示例目标路径、背包和 Google Calendar）。“继续”前进，“返回”后退，“跳过这一部分”跳到下一部分，✕ 关闭导览。随时可以在 设置 > 帮助与使用 > 应用导览 里重新观看，并从上次停下的地方继续。在手机上，“继续”和“返回”始终在屏幕底部的同一位置；在电脑上，它们就在卡片正下方，也可以用键盘的方向键。 简短导览也会进入「我的日常」——标签、钟点、没有时间的事、分组(附示例)、「月度总览」、⚙️、「日常助手」和 ➕。看过导览后,下次打开「我的日常」时这部分会出现一次。",
     disc_try: "试试看", disc_keep: "保留", disc_peek: "看一眼", disc_album: "去相册", disc_board_title: "发现之旅", disc_board_sub: "每隔一两天就会打开新东西——点开着的窗口就能过去。", disc_switch: "每隔一两天有新东西", disc_bag_q: "前面口袋里有什么在等着?", disc_soon: "还没打开", disc_t_weather: "天空里的天气", disc_t_themes: "闪亮主题", disc_t_notelook: "笔记的样式", disc_t_all: "全部打开了!", disc_x_notes: "把脑子里的想法写在这里——一个念头、一个提醒——会存进笔记。", disc_x_weather: "主屏幕的天空可以显示现在的天气——晴、云、雨。", disc_x_water: "一杯接一杯，直到今天的目标。", disc_x_routine: "按小时安排的一天作息——一点就有现成的简单开始。", disc_x_focus: "屏幕上只有现在要做的事,其余的在一旁等着。", disc_x_sport: "现成的训练计划,每次训练打个 ✓,连续纪录越来越长。", disc_x_goals: "一个目标、小步骤和慢慢填满的小路——还有现成目标库。", disc_x_bag: "笔记本、表格和礼物点子——里面已经有几个示例。", disc_x_recipes: "保存菜谱,还能从照片扫描菜谱。", disc_x_calendar: "日、周或月——还能连接 Google 日历。", disc_x_budget: "收入、支出,以及会建议金额的预算助手。", disc_x_books: "放在读的书和喜欢的句子的书架。", disc_x_shopping: "按区域分类的购物清单,一点就“再买一次”。", disc_x_receipts: "拍下收据,就按类别保存。", disc_x_meals: "今天吃了什么,附热量和蛋白质。", disc_x_ach: "进步日、等级和每周徽章——只会越来越多。", disc_x_change: "从困扰的事开始,得到改变它的小步骤。", disc_x_themes: "金色、粉色、紫色或绿松石色——每次点击都有烟花。", disc_x_notelook: "玻璃、笔记本或卡片——选择笔记的样子。", disc_x_ai: "告诉助手需要什么——日程、饮食、照片或表格。", disc_x_all: "21 扇窗全部打开了——这是所有打开过的东西的相册。", faq_q_discover: "什么是发现之旅?", faq_a_discover: "每隔一两天,一个小小的“新”会指向又一样早已在应用里等着的东西——第一周每天一次,之后每两天一次,每天最多一样。“试试看”带你过去,“以后再说”会在另一天再出现。已经在用的会被跳过。在设置里,“发现之旅”会打开 21 扇窗的看板——每扇打开的窗都能带你过去。没有任何东西被锁住:从第一天起一切都能用。 点一扇已经打开的窗会再次显示说明;如果导览里有它的部分,“简短导览”会播放那一段。 每个新发现都从一个在屏幕中央跳出来的紫色礼物开始——点一下，盖子飞开，礼物飞到那个位置，说明就在那里打开。每个发现都有“简短导览”：带你看它在哪里，进去看最基本的内容，结束时停留在那里，方便马上试试。“试试看”会直接带你过去，不带导览。",
     disc_tour: "简短导览",
     dt_notes_add_title: "新笔记", dt_notes_add_text: "➕ 把笔记、想法或点子加进列表。", dt_notes_triage_title: "从笔记到任务", dt_notes_triage_text: "把笔记拖到“今天完成”“明天完成”或“其他日期”——就变成任务。", dt_notes_look_text: "选择笔记的样子——所有笔记都会套用。", dt_weather_text: "在这里打开，主屏幕的天空就会显示外面的天气——晴天、云、雨或雪。", dt_water_lake_title: "慢慢装满的湖", dt_water_lake_text: "每一杯都让湖更满，直到每日目标。", dt_water_cups_title: "一点就是一杯", dt_water_cups_text: "点一下杯子就立刻记录，“＋ 我的杯子”可以保存任何大小的杯子。", dt_water_quiz_text: "一份小问卷，算出精准目标——目标会保持问卷定下的数值。", dt_sport_plan_text: "一周的训练表：现成的计划、用 AI 做的计划，或一次一次安排。", dt_sport_log_text: "每个动作的组数、重量和次数，还有模板，一点就能重复上次的训练。", dt_rec_add_title: "新食谱", dt_rec_add_text: "写下或粘贴食谱——或从照片扫描。", dt_rec_search_title: "搜索食谱", dt_rec_search_text: "按名称或家里有的食材搜索，再按分类筛选。", dt_cal_views_text: "一点就换视图——从整个月到一天、一年或列表。", dt_cal_add_title: "新事件", dt_cal_add_text: "＋ 添加活动，点某一天就能看到当天安排。", dt_fin_add_text: "选择支出或收入、金额和分类——这笔记录会进入当月汇总。", dt_fin_month_text: "收入、支出、预算和剩余——每个月都有。", dt_books_add_title: "新书", dt_books_add_text: "写下书名——封面和资料会自动带出来。", dt_books_tabs_title: "每本书在哪里", dt_books_tabs_text: "每本书在各个分页之间移动——从买书到读完，附进度条。", dt_shop_add_title: "新物品", dt_shop_add_text: "➕ 添加物品，清单会自动按区域整理。", dt_shop_order_text: "叫了外卖？勾上点了什么，商品会在一旁等到送达。", dt_receipts_title: "家庭、工作和合计", dt_receipts_text: "家庭和工作的收据分开存，附照片——还能看多年的总合计。", dt_meals_row_title: "记录一餐", dt_meals_row_text: "写下一餐和热量——💾 把它存为已保存的食物。", dt_meals_copy_title: "跟前一天一样", dt_meals_copy_text: "点一下，把之前某天的菜单搬到今天。", dt_themes_text: "这里是闪亮主题：点箭头打开分组，点主题就能换掉全部颜色。",
@@ -3615,7 +3615,7 @@ translations.zh = {
     gp_toggle_label: "在主屏幕快速查看我的目标", gp_pick: "选择目标", gp_one_tip: "建议一次只专注一个目标——更容易坚持。", gp_next: "下一步:", gp_empty: "还没有目标——从目标库选一个吧。", gp_open: "打开", faq_q_goals_peek: "怎样在主屏幕快速查看目标?", faq_a_goals_peek: "在设置里打开“在主屏幕快速查看我的目标”——主屏幕的 ◎ 旁会出现一个小旗子按钮。点一下就打开快速查看:每个目标的进度条、完成了几个阶段、下一步和“打开”。“选择目标”可以选择显示哪些目标——建议一次一个。",
     faq_q_app_tour: "如何再次查看应用导览？",
     apptour_done_text: "导览随时在设置的“帮助与使用”里等你。",
-    apptour_done_title: "就是这些！🎉",
+    apptour_done_title: "就是这些！",
     apptour_quick_done_title: "基础功能就是这些", apptour_quick_done_text: "完整导览会展示应用的每个部分——在设置的“帮助与使用”里。", apptour_full_btn: "完整导览",
     apptour_flow_recurring: "分期付款和自动转账",
     apptour_flow_weight: "体重",
@@ -3677,7 +3677,7 @@ translations.zh = {
     apptour_ai_food_text: "输入吃了什么，卡路里会自动估算并记录。",
     apptour_newme_short_text: "打开 NOT10 Nourish+ – 今日菜单就在主界面上。",
     apptour_ai_link: "上面的小「1」徽章是每日「今天最重要的事情」提醒。",
-    apptour_ai_text: "用简单的话写下来，助手就会记热量、加进日历、做表格。",
+    apptour_ai_text: "用简单的话写下来，助手就会记热量、加进日历、做表格，还能扫描并保存食谱。",
     apptour_quicknote_link: "📝 和 🛒 打开完整列表；🍎 把已保存的餐食记录到「每日饮食记录」。",
     apptour_quicknote_text: "快速记下内容，存入「笔记」或直接加入「购物清单」。",
     apptour_routine_link: "习惯可以自动在「训练日常」中记录一次锻炼。",
@@ -4350,4 +4350,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '671';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '672';

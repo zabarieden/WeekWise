@@ -2353,7 +2353,8 @@ const APP_TOUR_STEPS = [
     { id: 's_gcal_inside', ch: 'settings', ctx: 'settings_sub', sub: 'account', icon: '🗓️', target: () => appTourVisible('#google-calendar-connected-section') || appTourVisible('#google-calendar-disconnected-section'), titleKey: 'settings_google_calendar_title', text: 'apptour_s_gcal_inside_text' },
     { id: 's_support', ch: 'settings', ctx: 'settings', target: '[data-tour="s-support"]', text: 'apptour_s_support_text' },
     { id: 'connect', ch: 'summary', ctx: 'home', icon: '🔗', titleKey: 'apptour_connect_title', text: 'apptour_connect_text', flows: true },
-    { id: 'done', ch: 'summary', ctx: 'home', icon: '🚀', titleKey: 'apptour_done_title', text: 'apptour_done_text', faq: true },
+    // הכרטיס האחרון בלי אימוג'ים (בקשתה 2026-12-05: "להוריד את האימוגים פה") - באריח הניצוץ המצויר
+    { id: 'done', ch: 'summary', ctx: 'home', titleKey: 'apptour_done_title', text: 'apptour_done_text', faq: true },
 ];
 // האייקון של New Me - יהלום (ציור משלנו, לא אימוג'י; בחירה 12 בקנבס). בצבע הטקסט - לבן על הגרדיאנט
 // בתפריט, בקטגוריות, בקיצור בהצצה להיום ובכותרת של New Me; בסיור הוא מופיע בתוך אריח גרדיאנט
@@ -2521,8 +2522,8 @@ function appTourBuildLayer() {
     layer.setAttribute('aria-labelledby', 'app-tour-title');
     layer.setAttribute('aria-describedby', 'app-tour-text');
     // החץ הקטן (caret) הוא אח של הכרטיס ולא בתוכו - לכרטיס יש גלילה פנימית שהייתה חותכת אותו.
-    // "המשך", "חזרה", המונה ופס ההתקדמות יושבים בפס קבוע בתחתית המסך (לפי בקשה מפורשת, 2026-10-13: "שאני לא
-    // אצטרך להזיז את היד כל פעם במחשב - שההמשך ישאר באותו המקום") - הכרטיס זז ליד מה שמודגש, הכפתורים לא
+    // "המשך", "חזרה", המונה ופס ההתקדמות: בטלפון בפס קבוע בתחתית המסך, ליד האגודל; במחשב צמודים לתחתית הכרטיס, מתחת
+    // ל"לדלג על החלק הזה" (בקשתה 2026-12-05: "במחשב בקושי רואים וזה מבלבל" - ר' appTourPlaceDock)
     layer.innerHTML = `
         <div class="app-tour-block"></div>
         <div class="app-tour-spot is-empty"></div>
@@ -2556,6 +2557,7 @@ function appTourBuildLayer() {
         </div>`;
     document.body.appendChild(layer);
     appTourLayer = layer;
+    appTourPlaceDock();
     // החלקה באצבע על הכרטיס: לכיוון הקריאה - הבא, נגדו - הקודם
     const card = layer.querySelector('.app-tour-card');
     let swipeX = 0, swipeY = 0, swiping = false;
@@ -2711,10 +2713,26 @@ function appTourScrollIntoContainer(el) {
         p = p.parentElement;
     }
 }
-// הקצה העליון של הפס הקבוע (מה שמתחתיו מוסתר)
+// הקצה העליון של הפס הקבוע (מה שמתחתיו מוסתר). במחשב הפס בתוך הכרטיס - שום דבר לא מוסתר מתחתיו
 function appTourDockTop() {
+    if (appTourLayer && appTourLayer.classList.contains('is-dock-in-card')) return window.innerHeight;
     const dock = appTourLayer && appTourLayer.querySelector('.app-tour-dock');
     return dock ? dock.getBoundingClientRect().top : window.innerHeight;
+}
+// 🖥️ במחשב "המשך" / "חזרה" ופס ההתקדמות צמודים לתחתית הכרטיס, ממש מתחת לתוכן (בקשתה 2026-12-05: "במחשב תשים יותר
+// למעלה ממש מחובר... כי במחשב בקושי רואים וזה מבלבל"). בטלפון - פס קבוע בתחתית המסך, ליד האגודל
+function appTourDockInCard() {
+    try { return window.matchMedia('(min-width: 769px)').matches; } catch { return false; }
+}
+function appTourPlaceDock() {
+    const layer = appTourLayer;
+    const card = layer && layer.querySelector('.app-tour-card');
+    const dock = layer && layer.querySelector('.app-tour-dock');
+    if (!card || !dock) return;
+    const inCard = appTourDockInCard();
+    layer.classList.toggle('is-dock-in-card', inCard);
+    if (inCard && dock.parentElement !== card) card.insertBefore(dock, card.querySelector('.app-tour-live'));
+    else if (!inCard && dock.parentElement !== layer) layer.appendChild(dock);
 }
 const appTourRoomed = new Map();
 function appTourAddRoom(p, px) {
@@ -2794,7 +2812,8 @@ function appTourRender(step) {
     let extraHtml = '';
     const resumePos = step.agenda ? appTourResumePos() : -1;
     if (resumePos > 0) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourJump(${resumePos})">${appTourEsc(t('apptour_resume'))}</button>`;
-    else if (step.faq) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourOpenFaq()">${appTourEsc(t('settings_help_faq_btn'))}</button>`;
+    // בלי ה-❓ שבתחילת הטקסט של ההגדרות (בקשתה 2026-12-05: "להוריד את האימוגים פה")
+    else if (step.faq) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourOpenFaq()">${appTourEsc(t('settings_help_faq_btn').replace(/^[\p{Extended_Pictographic}️\s]+/u, ''))}</button>`;
     else if (step.fullTour) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourOpenFull()">${appTourEsc(t('apptour_full_btn'))}</button>`;
     extraEl.innerHTML = extraHtml;
     extraEl.classList.toggle('hidden', !extraHtml);
@@ -2816,11 +2835,12 @@ function appTourRender(step) {
     const nextBtn = layer.querySelector('.app-tour-next');
     nextBtn.innerHTML = `<span>${appTourEsc(step.agenda ? t('apptour_start') : isLast ? t('apptour_finish') : t('apptour_next'))}</span>${isLast ? '' : APP_TOUR_CHEVRON_NEXT}`;
     nextBtn.classList.toggle('invisible', tapWait);
-    // "לדלג על החלק הזה" - כשנשארו בחלק לפחות עוד שני שלבים ויש חלק אחריו
+    // "לדלג על החלק הזה" - כשנשארו בחלק לפחות עוד שני שלבים ויש חלק אחריו. לא בסיור הקצר (בקשתה 2026-12-05: "רק בסיור
+    // הקצר להוריד את הלדלג")
     const nextPart = current ? parts[parts.indexOf(current) + 1] : null;
     const skipPart = layer.querySelector('.app-tour-skip-part');
     skipPart.textContent = t('apptour_skip_part');
-    skipPart.classList.toggle('hidden', !(current && nextPart && current.end - appTourPos >= 2));
+    skipPart.classList.toggle('hidden', appTourQuick || !(current && nextPart && current.end - appTourPos >= 2));
     card.classList.toggle('is-center', isCenter);
     card.classList.toggle('is-agenda', !!step.agenda);
     // הכרטיס זז למקום החדש, והתוכן נכנס מהכיוון של המעבר
@@ -2907,10 +2927,11 @@ function appTourPosition() {
     const M = 12;
     const cardW = Math.min(360, boundR - boundL - M * 2);
     card.style.width = `${cardW}px`;
-    dock.style.width = `${cardW}px`;
-    dock.style.left = `${(boundL + boundR) / 2 - cardW / 2}px`;
-    // התחתית של השטח לכרטיס: מעל הפס הקבוע
-    const floor = dock.getBoundingClientRect().top - M;
+    const dockInCard = layer.classList.contains('is-dock-in-card');
+    dock.style.width = dockInCard ? '' : `${cardW}px`;
+    dock.style.left = dockInCard ? '' : `${(boundL + boundR) / 2 - cardW / 2}px`;
+    // התחתית של השטח לכרטיס: מעל הפס הקבוע (במחשב הפס בתוך הכרטיס - עד תחתית המסך)
+    const floor = dockInCard ? vh - M : dock.getBoundingClientRect().top - M;
     card.style.maxHeight = `${Math.max(140, floor - M)}px`;
     const cardH = card.offsetHeight;
     const target = appTourTarget && appTourTarget.isConnected ? appTourTarget : null;
@@ -3066,7 +3087,7 @@ function appTourTrack() {
 }
 function appTourOnResize() {
     cancelAnimationFrame(appTourResizeRaf);
-    appTourResizeRaf = requestAnimationFrame(appTourPosition);
+    appTourResizeRaf = requestAnimationFrame(() => { appTourPlaceDock(); appTourPosition(); });
 }
 
 function closeAppTour() {
@@ -3131,7 +3152,7 @@ async function markAppTourSeen() {
 const APP_TOUR_QUICK_IDS = ['notedest', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_ai', 'r_add'];
 function appTourQuickSteps() {
     return APP_TOUR_QUICK_IDS.map(id => APP_TOUR_STEPS.find(st => st.id === id)).filter(Boolean)
-        .concat([{ id: 'quick_done', ch: 'summary', ctx: 'home', icon: '🚀', titleKey: 'apptour_quick_done_title', text: 'apptour_quick_done_text', fullTour: true }]);
+        .concat([{ id: 'quick_done', ch: 'summary', ctx: 'home', titleKey: 'apptour_quick_done_title', text: 'apptour_quick_done_text', fullTour: true }]);
 }
 function appTourOpenFull() {
     appTourFinished = true;
@@ -3166,7 +3187,8 @@ async function maybeAutoStartAppTour() {
 //  - בחשבון, פעם אחת (במכשיר הראשון שנפתח): גרסת הסיור מתאפסת, ומסע הגילויים מתחיל מהיום הראשון בלי לדלג על מה שכבר
 //    בשימוש (fresh), כמו בחשבון ריק. באותו מכשיר גם מסכי "ברוכים הבאים" של ההרשמה, ואחריהם הסיור הקצר
 // לאיפוס נוסף - אסימון חדש. מחזיר 'account' / 'device' / '' (לא היה איפוס)
-const DEV_TOURS_RESET_TOKEN = '2026-12-05';
+// 2026-12-05b: שוב אחרי סבב התיקונים בסיור ("אחרי שאתה משנה הכל תעשה לי שוב את הסיור מחדש")
+const DEV_TOURS_RESET_TOKEN = '2026-12-05b';
 async function devToursFreshStart(user) {
     if (!user || !supabaseClient || !DEV_SUPERUSER_EMAILS.includes(String(user.email || '').toLowerCase())) return '';
     const doneKey = `weekwise_tours_reset_${user.id}`;
