@@ -4217,10 +4217,50 @@ function openGlanceTaskEditor(id, title, time, day, reminderMinutes, reminderTex
     editingGlanceTaskId = id;
     document.getElementById('glance-edit-task-title-input').value = title || '';
     document.getElementById('glance-edit-task-time-input').value = time || '';
+    const endEl = document.getElementById('glance-edit-task-end-input');
+    if (endEl) endEl.value = '';
+    renderGlanceTaskSkips([]);
     setReminderSelectValue('glance-edit-task-reminder', reminderMinutes || 0);
     document.getElementById('glance-edit-task-reminder-text').value = reminderText || '';
     populateGlanceTaskDaySelect(day);
     openModal('modal-edit-glance-task');
+    // ⏱️ שעת הסיום והפעמים שדילגו עליהן - נטענות מהשורה עצמה (כל מי שפותח את החלון שולח רק שם / שעה / יום / תזכורת)
+    if (supabaseClient && id) supabaseClient.from('weekly_schedule').select('end_time, skip_dates').eq('id', id).maybeSingle().then(({ data }) => {
+        if (!data || editingGlanceTaskId !== id) return;
+        if (endEl && !endEl.value) endEl.value = data.end_time || '';
+        renderGlanceTaskSkips(data.skip_dates || []);
+    }, () => {});
+}
+// ⏭️ "לא הפעם: יום שלישי, 8 בדצמבר ✕" - רק מה שעוד לא עבר; ✕ מחזיר את הפעם הזו
+function renderGlanceTaskSkips(list) {
+    const box = document.getElementById('glance-edit-task-skips');
+    if (!box) return;
+    const today = getLocalDateString();
+    const future = (list || []).filter(d => d >= today).sort();
+    box.classList.toggle('hidden', !future.length);
+    box.innerHTML = future.length ? `<span class="glance-skips-label">${escapeHtmlForReport(t('glance_skips_label'))}</span>` + future.map(d => `<span class="glance-skip-chip"><span>${escapeHtmlForReport(aiDateLabel(d))}</span><button type="button" data-skip="${d}" aria-label="${escapeHtmlForReport(`${t('calv_undo')} · ${aiDateLabel(d)}`)}">✕</button></span>`).join('') : '';
+    box.querySelectorAll('[data-skip]').forEach(b => b.addEventListener('click', async () => {
+        const id = editingGlanceTaskId;
+        if (!id) return;
+        const { data } = await supabaseClient.from('weekly_schedule').select('skip_dates').eq('id', id).maybeSingle();
+        const next = ((data && data.skip_dates) || []).filter(x => x !== b.dataset.skip);
+        const { error } = await supabaseClient.from('weekly_schedule').update({ skip_dates: next }).eq('id', id);
+        if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
+        renderGlanceTaskSkips(next);
+        showAppToast(t('calv_restored'));
+        loadTodayTasks();
+        loadMonthlyCalendarGrid();
+    }));
+}
+// שעת הסיום מהטופס: { end: '' } = בלי; error = לא שעה / לפני ההתחלה
+function readGlanceTaskEnd(startTime) {
+    const el = document.getElementById('glance-edit-task-end-input');
+    const raw = el ? el.value.trim() : '';
+    if (!raw) return { end: '' };
+    const norm = normalizeScheduleTimeInput(raw);
+    if (norm.time === null || norm.needsAmpm) return { error: 'schedule_invalid_time_error' };
+    if (startTime && norm.time <= startTime) return { error: 'calendar_meeting_end_before_start' };
+    return { end: norm.time };
 }
 
 async function saveGlanceTaskEdit() {
@@ -4230,10 +4270,13 @@ async function saveGlanceTaskEdit() {
     const timeInput = document.getElementById('glance-edit-task-time-input');
     const norm = normalizeScheduleTimeInput(timeInput.value);
     if (norm.time === null || norm.needsAmpm) { showAppToast(t('schedule_invalid_time_error'), 'error'); return; }
+    const endRead = readGlanceTaskEnd(norm.time);
+    if (endRead.error) { showAppToast(t(endRead.error), 'error'); return; }
+    const endTime = endRead.end;
     const day = document.getElementById('glance-edit-task-day-select').value;
     const reminderMinutes = getReminderMinutesFromSelect('glance-edit-task-reminder');
     const reminderText = document.getElementById('glance-edit-task-reminder-text').value.trim();
-    const { error } = await supabaseClient.from('weekly_schedule').update({ task_title: title, time_of_day: norm.time, day_of_week: day, reminder_minutes: reminderMinutes > 0 ? reminderMinutes : null, reminder_text: reminderText }).eq('id', editingGlanceTaskId);
+    const { error } = await supabaseClient.from('weekly_schedule').update({ task_title: title, time_of_day: norm.time, end_time: endTime && norm.time ? endTime : null, day_of_week: day, reminder_minutes: reminderMinutes > 0 ? reminderMinutes : null, reminder_text: reminderText }).eq('id', editingGlanceTaskId);
     if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
     closeModal('modal-edit-glance-task');
     showAppToast(t('glance_edit_task_saved'));
@@ -4250,12 +4293,15 @@ async function duplicateGlanceTask() {
     const timeInput = document.getElementById('glance-edit-task-time-input');
     const norm = normalizeScheduleTimeInput(timeInput.value);
     if (norm.time === null || norm.needsAmpm) { showAppToast(t('schedule_invalid_time_error'), 'error'); return; }
+    const endRead = readGlanceTaskEnd(norm.time);
+    if (endRead.error) { showAppToast(t(endRead.error), 'error'); return; }
+    const endTime = endRead.end;
     const day = document.getElementById('glance-edit-task-day-select').value;
     const reminderMinutes = getReminderMinutesFromSelect('glance-edit-task-reminder');
     const reminderText = document.getElementById('glance-edit-task-reminder-text').value.trim();
     const { data: existingSlots } = await supabaseClient.from('weekly_schedule').select('slot_number').eq('user_id', currentUserId).eq('day_of_week', day);
     const nextSlot = (existingSlots || []).reduce((max, r) => Math.max(max, r.slot_number || 0), 0) + 1;
-    const { error } = await supabaseClient.from('weekly_schedule').insert({ username: currentUsername, user_id: currentUserId, day_of_week: day, slot_number: nextSlot, task_title: title, time_of_day: norm.time, reminder_minutes: reminderMinutes > 0 ? reminderMinutes : null, reminder_text: reminderText });
+    const { error } = await supabaseClient.from('weekly_schedule').insert({ username: currentUsername, user_id: currentUserId, day_of_week: day, slot_number: nextSlot, task_title: title, time_of_day: norm.time, end_time: endTime && norm.time ? endTime : null, reminder_minutes: reminderMinutes > 0 ? reminderMinutes : null, reminder_text: reminderText });
     if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
     closeModal('modal-edit-glance-task');
     showAppToast(t('calendar_event_duplicated_success'));
@@ -5541,6 +5587,165 @@ function aiEventReminderMinutes(ev, fieldMinutes) {
     if (m > 0) return Math.min(40320, m);
     return fieldMinutes > 0 ? fieldMinutes : 0;
 }
+
+// ---------- 🧠 העוזר מבין יותר (בחירתה 2026-12-05 מדף ההצעות לעוזר: 1-8, 10-17) ----------
+// "בבוקר" / "בצהריים" / "אחר הצהריים" / "בערב" בלי שעה - השעה מהגדרות היומן (calPrefs.dayParts), ואלה ברירות המחדל
+const AI_DAY_PARTS = { morning: '08:00', noon: '12:00', afternoon: '16:00', evening: '19:00' };
+function aiDayPartTime(part) {
+    if (!AI_DAY_PARTS[part]) return null;
+    const p = typeof calPrefs !== 'undefined' && calPrefs && calPrefs.dayParts && typeof calPrefs.dayParts === 'object' ? calPrefs.dayParts : {};
+    return /^\d{2}:\d{2}$/.test(p[part] || '') ? p[part] : AI_DAY_PARTS[part];
+}
+// סוף השבוע: בעברית ובערבית שישי-שבת, בשאר השפות שבת-ראשון
+function aiWeekendDays() { return ['he', 'ar'].includes(currentLang) ? ['Friday', 'Saturday'] : ['Saturday', 'Sunday']; }
+function aiMinOf(hhmm) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(String(hhmm || ''));
+    return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+function aiHHMM(min) { const v = ((Math.round(min) % 1440) + 1440) % 1440; return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; }
+function aiNowMin() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function aiValidDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+// ⏭️ פעם שדילגו עליה בשגרה השבועית ("השבוע אין", skip_dates) - לא מופיעה באותו יום, לא בתזכורות ולא בסיכומים
+function weeklySkippedOn(row, ds) { return !!(row && Array.isArray(row.skip_dates) && row.skip_dates.includes(ds)); }
+function aiDayOfDate(ds) { const [y, m, d] = ds.split('-').map(Number); return dbDaysMap[new Date(y, m - 1, d).getDay()]; }
+// שעה / טווח בבידוד LTR ("16:00–18:00" לא מתהפך בעברית), בפורמט שנבחר ביומן (12/24)
+function aiTimeLabel(time, end) {
+    const f = x => (typeof calFmtTime === 'function' ? calFmtTime(String(x).slice(0, 5)) : String(x).slice(0, 5));
+    if (!time) return '';
+    return String.fromCharCode(0x2066) + f(time) + (end ? `–${f(end)}` : '') + String.fromCharCode(0x2069);
+}
+// "יום שני, 7 בדצמבר" - תמיד עם היום בשבוע, שיהיה ברור מיד על איזה יום מדובר (הצעה 3)
+function aiDateLabel(ds) {
+    if (!aiValidDate(ds)) return '';
+    const [y, m, d] = ds.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+// שם היום כמו באמצע משפט ("כל יום שני", "Chaque lundi") - מ-Intl; ביורובה ובשפה בלי נתונים - השם מהתרגום
+function aiWeekdayName(dayName) {
+    const i = dbDaysMap.indexOf(dayName);
+    if (i < 0) return '';
+    try {
+        if (currentLang !== 'yo' && Intl.DateTimeFormat.supportedLocalesOf([currentLang]).length) return new Date(2023, 0, 1 + i).toLocaleDateString(currentLang, { weekday: 'long' });
+    } catch (e) { /* בלי Intl */ }
+    return t(dayNameKeys[i]);
+}
+// הפעם הקרובה של משהו שבועי (היום - רק אם השעה עוד לא עברה)
+function aiNextOccurrence(dayName, time) {
+    const ds = nextDateForDayOfWeek(dayName);
+    const tm = aiMinOf(time);
+    return ds === getLocalDateString() && tm !== null && tm < aiNowMin() ? addDaysToDateStr(ds, 7) : ds;
+}
+// החגים שכבר מופיעים ביומן (calendar-extras.js) לשנה הקרובה - כדי ש"ערב ראש השנה" ייפול על התאריך הנכון (הצעה 16)
+async function aiHolidaysForPrompt() {
+    if (typeof calhRange !== 'function') return [];
+    try {
+        const today = getLocalDateString();
+        const seen = new Set();
+        return ((await calhRange(today, addDaysToDateStr(today, 400))) || [])
+            .filter(h => h && h.date && h.name && !seen.has(`${h.date}|${h.name}`) && seen.add(`${h.date}|${h.name}`))
+            .slice(0, 90).map(h => ({ date: h.date, name: String(h.name).slice(0, 60) }));
+    } catch { return []; }
+}
+// מה שה-AI החזיר → מוכן לשמירה: שעה לחלק היום, שעת סיום אחרי ההתחלה, ורק ערכים תקינים
+function aiPrepareEvent(ev) {
+    if (!ev || ev.needsClarification) return ev;
+    const out = { ...ev };
+    const create = !out.intent || out.intent === 'create';
+    out.time = aiMinOf(out.time) === null ? null : aiHHMM(aiMinOf(out.time));
+    if (!out.time && create && aiDayPartTime(out.day_part)) { out.time = aiDayPartTime(out.day_part); out.fromDayPart = true; }
+    // "מ-11 עד 1" = 11:00–13:00; סיום לפני ההתחלה (או בלי התחלה) - בלי סיום
+    const start = aiMinOf(out.time);
+    let end = aiMinOf(out.end_time);
+    if (end !== null && start !== null && end <= start && end + 720 > start && end + 720 < 1440) end += 720;
+    out.end_time = end !== null && start !== null && end > start ? aiHHMM(end) : null;
+    out.recurring_until_date = aiValidDate(out.recurring_until_date) ? out.recurring_until_date : null;
+    out.except_dates = Array.isArray(out.except_dates) ? out.except_dates.filter(aiValidDate) : [];
+    out.skip_date = aiValidDate(out.skip_date) ? out.skip_date : null;
+    const every = Math.round(Number(out.repeat_every_weeks) || 0);
+    out.repeat_every_weeks = every >= 2 && every <= 8 ? every : null;
+    const md = Math.round(Number(out.monthly_day) || 0);
+    out.monthly_day = md >= 1 && md <= 31 ? md : null;
+    const nth = Math.round(Number(out.monthly_nth) || 0);
+    out.monthly_nth = !out.monthly_day && ((nth >= 1 && nth <= 4) || nth === -1) ? nth : null;
+    if (out.recurring === false) Object.assign(out, { repeat_every_weeks: null, monthly_day: null, monthly_nth: null, recurring_until_date: null });
+    // תאריך של פעם אחת שנפל על יום אחר מהיום בשבוע שה-AI כתב - התאריך קובע
+    if (out.recurring === false && aiValidDate(out.event_date)) out.day_of_week = aiDayOfDate(out.event_date);
+    return out;
+}
+// סדרה ביומן (לא שגרה שבועית קבועה): מוגבלת בזמן, כל כמה שבועות, כל חודש או "עד..."
+function aiIsCalendarSeries(ev) {
+    return ev.recurring !== false && (aiIsBoundedSeries(ev) || !!ev.repeat_every_weeks || !!ev.monthly_day || !!ev.monthly_nth || !!ev.recurring_until_date);
+}
+function aiAddMonths(ds, n) {
+    const [y, m, d] = ds.split('-').map(Number);
+    const dt = new Date(y, m - 1 + n, 1);
+    dt.setDate(Math.min(d, new Date(dt.getFullYear(), dt.getMonth() + 1, 0).getDate()));
+    return getLocalDateString(dt);
+}
+// "ב-1 לכל חודש" (monthly_day) או "יום חמישי הראשון בכל חודש" (monthly_nth, ‎-1 = האחרון) - התאריך בחודש הזה, או null
+function aiMonthlyDate(y, monthIdx, ev) {
+    const first = new Date(y, monthIdx, 1);
+    const dim = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    if (ev.monthly_day) return getLocalDateString(new Date(first.getFullYear(), first.getMonth(), Math.min(ev.monthly_day, dim)));
+    const wd = dbDaysMap.indexOf(ev.day_of_week);
+    if (wd < 0 || !ev.monthly_nth) return null;
+    if (ev.monthly_nth === -1) {
+        const last = new Date(first.getFullYear(), first.getMonth(), dim);
+        return getLocalDateString(new Date(first.getFullYear(), first.getMonth(), dim - ((last.getDay() - wd + 7) % 7)));
+    }
+    const day = 1 + ((wd - first.getDay() + 7) % 7) + (ev.monthly_nth - 1) * 7;
+    return day <= dim ? getLocalDateString(new Date(first.getFullYear(), first.getMonth(), day)) : null;
+}
+// כל התאריכים של סדרה: כמו קודם (שבועי מוגבל), ועכשיו גם כל כמה שבועות / חודשי / "עד..." / "חוץ מ..." (הצעות 11-14).
+// בלי משך: כל שבועיים או כל חודש - שנה קדימה
+function aiSeriesAllDates(ev) {
+    const today = getLocalDateString();
+    const months = Number(ev.recurring_duration_months) || 0;
+    const weeks = Math.round(Number(ev.recurring_duration_weeks) || 0);
+    let dates = [];
+    if (ev.monthly_day || ev.monthly_nth) {
+        const from = aiValidDate(ev.recurring_start_date) && ev.recurring_start_date > today ? ev.recurring_start_date : today;
+        const last = ev.recurring_until_date || aiAddMonths(from, months > 0 ? months : 12);
+        const [y, m] = from.split('-').map(Number);
+        for (let i = 0; i < 40 && dates.length < 60; i++) {
+            const ds = aiMonthlyDate(y, m - 1 + i, ev);
+            if (!ds || ds < from) continue;
+            if (ds > last) break;
+            dates.push(ds);
+        }
+    } else if (ev.repeat_every_weeks || ev.recurring_until_date) {
+        const start = aiSeriesStartDate(ev);
+        const step = 7 * (ev.repeat_every_weeks || 1);
+        const last = ev.recurring_until_date || (weeks > 0 ? addDaysToDateStr(start, weeks * 7 - 1) : aiAddMonths(start, months > 0 ? months : 12));
+        for (let ds = start, i = 0; ds <= last && i < 104; ds = addDaysToDateStr(ds, step), i++) dates.push(ds);
+    } else {
+        dates = aiSeriesDates(ev, aiSeriesStartDate(ev));
+    }
+    const except = new Set(ev.except_dates || []);
+    return dates.filter(ds => !except.has(ds));
+}
+// תזכורת לפי שעה ("בבוקר של אותו יום", "ערב קודם", "ב-8") → דקות לפני (הצעה 17). תזכורת "יום לפני" נשלחת עכשיו
+// באמת ביום שלפני (send-due-reminders + collectDueReminders). אירוע בלי שעה ביומן - תזכורת נוספת (extra_reminders,
+// נמדדת מ-09:00 של אותו יום, כמו בשרת); יותר מיום לפני היום של האירוע - גם היא תזכורת נוספת
+function aiReminderPlan(ev, fieldMinutes, isWeekly) {
+    const evMin = aiMinOf(ev.time);
+    let at = aiMinOf(ev.reminder_time);
+    if (at === null && ev.reminder_day_part) at = aiMinOf(aiDayPartTime(ev.reminder_day_part));
+    let minutes;
+    if (at !== null) {
+        minutes = (evMin !== null ? evMin : 9 * 60) - at + (ev.reminder_day_before ? 1440 : 0);
+        if (minutes <= 0) minutes = evMin !== null ? 10 : 0;
+    } else minutes = aiEventReminderMinutes(ev, fieldMinutes);
+    const none = { reminder_minutes: null, extra: null };
+    if (!(minutes > 0) && !(at !== null && evMin === null)) return none;
+    if (evMin === null) return isWeekly ? none : { reminder_minutes: null, extra: [Math.min(40320, Math.max(0, minutes))] };
+    if (minutes > evMin + 1440) return isWeekly ? { reminder_minutes: 1440, extra: null } : { reminder_minutes: null, extra: [Math.min(40320, minutes)] };
+    return { reminder_minutes: Math.min(40320, minutes), extra: null };
+}
+// מה שהעוזר אמר בצד (לפתקים / לרשימת הקניות מתוך "מתי?") - מצטרף להודעת הסיום
+let scheduleAiSideNotes = [];
+// דילוגים אחרונים ("השבוע אין") - בשביל "↺ ביטול" בשיחה
+let scheduleAiLastSkips = [];
 async function applyOneTimeScheduleEvents(events) {
     if (!supabaseClient || !currentUserId) return [];
     // אותו שדה-תזכורת משותף מ-reminder-fields-wrap כמו applyParsedScheduleEvents
@@ -5550,19 +5755,25 @@ async function applyOneTimeScheduleEvents(events) {
     // ההערה בפרומפט של parse-schedule-request
     const aiReminderMinutes = getReminderMinutesFromSelect('ai-schedule-reminder');
     const aiReminderText = document.getElementById('ai-schedule-reminder-text')?.value.trim() || '';
-    const rows = events.filter(ev => ev.event_date).map(ev => ({
-        username: currentUsername, user_id: currentUserId,
-        // השעה בשדה משלה (כמו באירוע שנוצר ידנית) ולא בתחילת הכותרת - שרת התזכורות קורא רק את event_time,
-        // ואירוע עם השעה בכותרת לא קיבל אף פעם התראה
-        event_title: ev.task_title,
-        event_time: ev.time || null,
-        event_date: ev.event_date,
-        source: 'calendar',
-        reminder_minutes: aiEventReminderMinutes(ev, aiReminderMinutes) || null,
-        reminder_text: aiReminderText || null,
-    }));
+    const rows = events.filter(ev => ev.event_date).map(ev => {
+        const plan = aiReminderPlan(ev, aiReminderMinutes, false);
+        return {
+            username: currentUsername, user_id: currentUserId,
+            // השעה בשדה משלה (כמו באירוע שנוצר ידנית) ולא בתחילת הכותרת - שרת התזכורות קורא רק את event_time,
+            // ואירוע עם השעה בכותרת לא קיבל אף פעם התראה
+            event_title: ev.task_title,
+            event_time: ev.time || null,
+            event_date: ev.event_date,
+            source: 'calendar',
+            reminder_minutes: plan.reminder_minutes,
+            reminder_text: aiReminderText || null,
+            // ⏱️ "מ-4 עד 6" / "לשעתיים" (הצעה 10) - אירוע עם שעת סיום
+            ...(ev.end_time ? { end_time: ev.end_time, kind: 'event' } : {}),
+            ...(plan.extra ? { extra_reminders: plan.extra } : {}),
+        };
+    });
     if (!rows.length) return [];
-    const { data: created } = await supabaseClient.from('calendar_events').insert(rows).select('id, event_date, event_time, reminder_minutes');
+    const { data: created } = await supabaseClient.from('calendar_events').insert(rows).select('id, event_date, event_time, end_time, event_title, reminder_minutes, extra_reminders, recurrence_group_id');
     if (created) scheduleAiCreated.calendar.push(...created);
     loadCalendarEvents();
     loadMonthlyCalendarGrid();
@@ -5611,7 +5822,7 @@ async function openCalendarAtDate(dateStr) {
 // מה שנוסף עכשיו עם שעה ובלי תזכורת - על זה שואלים (בלי שעה אין לתזכורת ממה למדוד)
 function scheduleAiReminderCandidates() {
     const c = scheduleAiCreated;
-    const calendarIds = c.calendar.filter(r => r.event_time && !(r.reminder_minutes > 0)).map(r => r.id);
+    const calendarIds = c.calendar.filter(r => r.event_time && !(r.reminder_minutes > 0) && !(Array.isArray(r.extra_reminders) && r.extra_reminders.length)).map(r => r.id);
     const weeklyIds = c.weekly.filter(r => r.time_of_day && !(r.reminder_minutes > 0)).map(r => r.id);
     return calendarIds.length || weeklyIds.length ? { calendarIds, weeklyIds } : null;
 }
@@ -5680,7 +5891,7 @@ async function applyBoundedRecurringScheduleEvents(events) {
     const aiReminderText = document.getElementById('ai-schedule-reminder-text')?.value.trim() || '';
     const groups = new Map();
     events.forEach(ev => {
-        const key = `${ev.task_title}|${ev.time || ''}|${ev.recurring_duration_months}|${ev.recurring_duration_weeks || ''}|${ev.recurring_start_date || ''}`;
+        const key = `${ev.task_title}|${ev.time || ''}|${ev.end_time || ''}|${ev.recurring_duration_months}|${ev.recurring_duration_weeks || ''}|${ev.recurring_start_date || ''}|${ev.repeat_every_weeks || ''}|${ev.monthly_day || ''}|${ev.monthly_nth || ''}|${ev.recurring_until_date || ''}`;
         if (!groups.has(key)) groups.set(key, []);
         groups.get(key).push(ev);
     });
@@ -5688,20 +5899,22 @@ async function applyBoundedRecurringScheduleEvents(events) {
     groups.forEach(groupEvents => {
         const groupId = crypto.randomUUID();
         groupEvents.forEach(ev => {
-            const startDate = aiSeriesStartDate(ev);
-            aiSeriesDates(ev, startDate).forEach(eventDate => {
+            const plan = aiReminderPlan(ev, aiReminderMinutes, false);
+            aiSeriesAllDates(ev).forEach(eventDate => {
                 rows.push({
                     username: currentUsername, user_id: currentUserId,
                     event_title: ev.task_title, event_date: eventDate, event_time: ev.time || null,
                     recurrence_group_id: groupId, source: 'calendar',
-                    reminder_minutes: aiEventReminderMinutes(ev, aiReminderMinutes) || null,
+                    reminder_minutes: plan.reminder_minutes,
                     reminder_text: aiReminderText || null,
+                    ...(ev.end_time ? { end_time: ev.end_time, kind: 'event' } : {}),
+                    ...(plan.extra ? { extra_reminders: plan.extra } : {}),
                 });
             });
         });
     });
     if (!rows.length) return [];
-    const { data: created } = await supabaseClient.from('calendar_events').insert(rows).select('id, event_date, event_time, reminder_minutes');
+    const { data: created } = await supabaseClient.from('calendar_events').insert(rows).select('id, event_date, event_time, end_time, event_title, reminder_minutes, extra_reminders, recurrence_group_id');
     if (created) scheduleAiCreated.calendar.push(...created);
     loadCalendarEvents();
     loadMonthlyCalendarGrid();
@@ -5719,10 +5932,11 @@ async function applyBoundedRecurringScheduleEvents(events) {
 async function applyParsedScheduleEvents(allEvents) {
     const oneTimeEvents = allEvents.filter(ev => ev.recurring === false);
     const oneTimeDates = oneTimeEvents.length ? await applyOneTimeScheduleEvents(oneTimeEvents) : [];
-    const boundedRecurringEvents = allEvents.filter(aiIsBoundedSeries);
+    // 🔁 סדרה ביומן: מוגבלת בזמן, וגם כל שבועיים / כל חודש / "עד..." (הצעות 11-13)
+    const boundedRecurringEvents = allEvents.filter(aiIsCalendarSeries);
     const boundedDates = boundedRecurringEvents.length ? await applyBoundedRecurringScheduleEvents(boundedRecurringEvents) : [];
     const allOneTimeDates = [...oneTimeDates, ...boundedDates];
-    const events = allEvents.filter(ev => ev.recurring !== false && !aiIsBoundedSeries(ev));
+    const events = allEvents.filter(ev => ev.recurring !== false && !aiIsCalendarSeries(ev));
     if (!events.length) return { recurringCount: 0, oneTimeDates: allOneTimeDates, seriesDates: boundedDates };
 
     // כותבים ישירות ל-Supabase (בלי לעבור דרך הרשת הוויזואלית של "השבוע שלי",
@@ -5748,13 +5962,17 @@ async function applyParsedScheduleEvents(allEvents) {
     for (const day of Object.keys(byDay)) {
         const { data: existingSlots } = await supabaseClient.from('weekly_schedule').select('slot_number').eq('user_id', currentUserId).eq('day_of_week', day);
         let nextSlot = (existingSlots || []).reduce((max, r) => Math.max(max, r.slot_number || 0), 0) + 1;
+        const today = getLocalDateString();
         const rows = byDay[day].map(ev => ({
             username: currentUsername, user_id: currentUserId, day_of_week: day,
             slot_number: nextSlot++, time_of_day: ev.time || null, task_title: ev.task_title,
-            reminder_minutes: aiEventReminderMinutes(ev, aiReminderMinutes) || null,
+            reminder_minutes: aiReminderPlan(ev, aiReminderMinutes, true).reminder_minutes,
             reminder_text: aiReminderText || null,
+            // ⏱️ שעת סיום (הצעה 10) ו"כל רביעי חוץ מה-24" (הצעה 14) - הפעמים שמדלגים עליהן
+            ...(ev.end_time ? { end_time: ev.end_time } : {}),
+            ...((ev.except_dates || []).some(d => d >= today) ? { skip_dates: [...new Set(ev.except_dates.filter(d => d >= today && aiDayOfDate(d) === day))].sort() } : {}),
         }));
-        const { data: created } = await supabaseClient.from('weekly_schedule').insert(rows).select('id, day_of_week, time_of_day, reminder_minutes');
+        const { data: created } = await supabaseClient.from('weekly_schedule').insert(rows).select('id, day_of_week, time_of_day, end_time, task_title, reminder_minutes, reminder_text');
         if (created) scheduleAiCreated.weekly.push(...created);
     }
     await loadWeeklySchedule();
@@ -5778,11 +5996,22 @@ async function applyScheduleEditsAndDeletes(events) {
     // ידנית, גם כשהבקשה לא נגעה בתזכורת בכלל
     const aiReminderMinutes = getReminderMinutesFromSelect('ai-schedule-reminder');
     const aiReminderText = document.getElementById('ai-schedule-reminder-text')?.value.trim() || '';
+    const skips = [];
     for (const ev of events) {
         if (!ev.target_id || !ev.target_table) continue;
+        const existingItem = lastFetchedExistingItems.find(item => item.id === ev.target_id);
+        // ⏭️ "השבוע אין פילאטיס" / "רק הפעם הקרובה" (הצעות 8 + 14): רק הפעם הזו יורדת, כל השאר נשאר
+        if (ev.intent === 'skip' || (ev.intent === 'delete' && ev.delete_scope === 'next' && aiIsRepeatingTarget(ev))) {
+            const skip = await aiSkipOccurrence(ev, existingItem);
+            if (skip) skips.push(skip);
+            continue;
+        }
         if (ev.intent === 'delete') {
             if (ev.target_table === 'weekly_schedule') {
                 await supabaseClient.from('weekly_schedule').delete().eq('id', ev.target_id);
+            } else if (existingItem && existingItem.group_id) {
+                // סדרה, "מעכשיו והלאה": כל הפעמים מהיום (מה שכבר עבר נשאר ביומן)
+                await supabaseClient.from('calendar_events').delete().eq('user_id', currentUserId).eq('recurrence_group_id', existingItem.group_id).gte('event_date', getLocalDateString());
             } else {
                 // גם מחיקה דרך ה-AI מסונכרנת ליעדים (ר' deleteCalendarEvent)
                 const linkedToStep = await handleLinkedStepTaskDelete(ev.target_id);
@@ -5791,33 +6020,98 @@ async function applyScheduleEditsAndDeletes(events) {
             }
             deleted++;
         } else if (ev.intent === 'update') {
-            const existingItem = lastFetchedExistingItems.find(item => item.id === ev.target_id);
             const askedMinutes = aiEventReminderMinutes(ev, aiReminderMinutes);
             const reminderMinutes = askedMinutes > 0 ? askedMinutes : (existingItem?.reminder_minutes || 0);
             const reminderText = aiReminderMinutes > 0 ? aiReminderText : (existingItem?.reminder_text || '');
+            // ⏱️ שעת סיום: מה שנאמר עכשיו; אחרת - אותו משך כמו קודם, גם כשהשעה זזה
+            const oldStart = aiMinOf(existingItem && existingItem.time), oldEnd = aiMinOf(existingItem && existingItem.end_time);
+            const newStart = aiMinOf(ev.time);
+            const keptEnd = oldStart !== null && oldEnd !== null && newStart !== null && oldEnd > oldStart && newStart + (oldEnd - oldStart) < 1440 ? aiHHMM(newStart + (oldEnd - oldStart)) : null;
+            const endTime = ev.end_time || keptEnd;
             if (ev.target_table === 'weekly_schedule') {
                 editingGlanceTaskId = ev.target_id;
                 document.getElementById('glance-edit-task-title-input').value = ev.task_title || '';
                 document.getElementById('glance-edit-task-time-input').value = ev.time || '';
+                const endEl = document.getElementById('glance-edit-task-end-input');
+                if (endEl) endEl.value = endTime || '';
                 setReminderSelectValue('glance-edit-task-reminder', reminderMinutes);
                 document.getElementById('glance-edit-task-reminder-text').value = reminderText;
                 populateGlanceTaskDaySelect(ev.day_of_week);
                 await saveGlanceTaskEdit();
             } else {
-                editingCalendarEventId = ev.target_id;
-                editingCalendarEventGroupId = null;
-                document.getElementById('calendar-event-title-input').value = ev.task_title || '';
-                document.getElementById('calendar-event-date-input').value = ev.event_date || '';
-                document.getElementById('calendar-event-time-input').value = ev.time || '';
-                setReminderSelectValue('calendar-event-reminder', reminderMinutes);
-                document.getElementById('calendar-event-reminder-text').value = reminderText;
-                await addCalendarEvent();
+                // ישר לשורה, רק השדות שהשתנו (הטופס של היומן שומר גם מצב של עריכה קודמת: כל היום, יומן, סוג...)
+                const fields = {
+                    event_title: ev.task_title || existingItem?.title || '',
+                    event_date: aiValidDate(ev.event_date) ? ev.event_date : existingItem?.event_date,
+                    event_time: ev.time || null,
+                    end_time: endTime && ev.time ? endTime : null,
+                    reminder_minutes: reminderMinutes > 0 ? reminderMinutes : null,
+                    reminder_text: reminderText || null,
+                    ...(endTime && ev.time && (!existingItem?.kind || existingItem.kind === 'task') ? { kind: 'event' } : {}),
+                };
+                if (!fields.event_title || !fields.event_date) continue;
+                const { error } = await supabaseClient.from('calendar_events').update(fields).eq('id', ev.target_id).eq('user_id', currentUserId);
+                if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); continue; }
+                loadCalendarEvents();
+                loadMonthlyCalendarGrid();
             }
             updated++;
         }
     }
-    if (updated || deleted) await loadTodayTasks();
-    return { updated, deleted };
+    scheduleAiLastSkips = skips;
+    if (updated || deleted || skips.length) {
+        await loadTodayTasks();
+        loadMonthlyCalendarGrid();
+        if (skips.length) loadCalendarEvents();
+    }
+    return { updated, deleted, skipped: skips.length, skips };
+}
+
+// סדרה / שבועי? (לשאלה "רק הפעם הקרובה או מעכשיו והלאה?")
+function aiIsRepeatingTarget(ev) {
+    if (ev.target_table === 'weekly_schedule') return true;
+    const item = lastFetchedExistingItems.find(x => x.id === ev.target_id);
+    return !!(item && item.group_id);
+}
+// ⏭️ דילוג על פעם אחת: בשגרה השבועית - התאריך נכנס ל-skip_dates (הפריט נשאר); בסדרה ביומן - רק המופע של אותו תאריך נמחק
+async function aiSkipOccurrence(ev, item) {
+    const today = getLocalDateString();
+    if (ev.target_table === 'weekly_schedule') {
+        const day = (item && item.day_of_week) || ev.day_of_week;
+        let date = aiValidDate(ev.skip_date) && ev.skip_date >= today ? ev.skip_date : null;
+        if (!date || aiDayOfDate(date) !== day) date = aiNextOccurrence(day, item && item.time);
+        const { data: row, error: readError } = await supabaseClient.from('weekly_schedule').select('skip_dates').eq('id', ev.target_id).eq('user_id', currentUserId).maybeSingle();
+        if (readError || !row) return null;
+        const list = [...new Set([...(row.skip_dates || []).filter(d => d >= today), date])].sort();
+        const { error } = await supabaseClient.from('weekly_schedule').update({ skip_dates: list }).eq('id', ev.target_id).eq('user_id', currentUserId);
+        if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return null; }
+        return { table: 'weekly_schedule', id: ev.target_id, date, title: (item && item.title) || ev.task_title || '', time: item && item.time };
+    }
+    let targetId = ev.target_id;
+    if (item && item.group_id && aiValidDate(ev.skip_date) && ev.skip_date !== item.event_date) {
+        const { data: occ } = await supabaseClient.from('calendar_events').select('id').eq('user_id', currentUserId).eq('recurrence_group_id', item.group_id).eq('event_date', ev.skip_date).limit(1);
+        if (occ && occ[0]) targetId = occ[0].id;
+    }
+    const { data: full } = await supabaseClient.from('calendar_events').select('*').eq('id', targetId).eq('user_id', currentUserId).maybeSingle();
+    if (!full) return null;
+    const { error } = await supabaseClient.from('calendar_events').delete().eq('id', targetId).eq('user_id', currentUserId);
+    if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return null; }
+    return { table: 'calendar_events', id: targetId, date: full.event_date, title: stripLeadingTimeFromTitle(full.event_title), time: full.event_time, row: full };
+}
+// "↺ ביטול" אחרי דילוג: התאריך יוצא מ-skip_dates / המופע חוזר ליומן
+async function aiUndoSkips(list) {
+    for (const s of list || []) {
+        if (s.table === 'weekly_schedule') {
+            const { data: row } = await supabaseClient.from('weekly_schedule').select('skip_dates').eq('id', s.id).eq('user_id', currentUserId).maybeSingle();
+            if (row) await supabaseClient.from('weekly_schedule').update({ skip_dates: (row.skip_dates || []).filter(d => d !== s.date) }).eq('id', s.id).eq('user_id', currentUserId);
+        } else if (s.row && typeof calRestoreEventsFn === 'function') {
+            await calRestoreEventsFn([s.row])();
+        }
+    }
+    loadTodayTasks();
+    loadMonthlyCalendarGrid();
+    loadCalendarEvents();
+    return true;
 }
 
 // שער-הכניסה היחיד שממנו כל קבוצת אירועים "סופית" (ברורה, או שהוברהרה) עוברת
@@ -5826,7 +6120,7 @@ async function applyScheduleEditsAndDeletes(events) {
 // המקומי מחזיר) עוברות דרך applyParsedScheduleEvents הקיימת כרגיל
 async function finalizeScheduleEvents(allEvents) {
     const toCreate = allEvents.filter(ev => !ev.intent || ev.intent === 'create');
-    const toEditOrDelete = allEvents.filter(ev => ev.intent === 'update' || ev.intent === 'delete');
+    const toEditOrDelete = allEvents.filter(ev => ev.intent === 'update' || ev.intent === 'delete' || ev.intent === 'skip');
     const [createSummary, editSummary] = await Promise.all([
         toCreate.length ? applyParsedScheduleEvents(toCreate) : { recurringCount: 0, oneTimeDates: [] },
         toEditOrDelete.length ? applyScheduleEditsAndDeletes(toEditOrDelete) : { updated: 0, deleted: 0 },
@@ -5834,41 +6128,61 @@ async function finalizeScheduleEvents(allEvents) {
     return { ...createSummary, ...editSummary };
 }
 
+// 📅 מה בדיוק נוסף (הצעה 3): שם · יום בשבוע ותאריך · שעה - רואים מיד ומתקנים בנגיעה ("✏️ לתקן" בשיחה)
+function aiCreatedDetailLines() {
+    const c = scheduleAiCreated;
+    const lines = [];
+    const groups = new Map();
+    c.calendar.forEach(r => { const k = r.recurrence_group_id || r.id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+    groups.forEach(rows => {
+        rows.sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)));
+        const r = rows[0];
+        const date = rows.length > 1 ? t('ai_series_first').replace('{date}', aiDateLabel(r.event_date)) : aiDateLabel(r.event_date);
+        lines.push([stripLeadingTimeFromTitle(r.event_title || ''), date, aiTimeLabel(r.event_time, r.end_time)].filter(Boolean).join(' · '));
+    });
+    c.weekly.forEach(r => {
+        lines.push([r.task_title || '', t('ai_weekly_on').replace('{day}', aiWeekdayName(r.day_of_week)), aiTimeLabel(r.time_of_day, r.end_time)].filter(Boolean).join(' · '));
+    });
+    return lines.length > 4 ? [...lines.slice(0, 4), `+${lines.length - 4}`] : lines;
+}
 // מציגה את הודעת ההצלחה הנכונה לפי לאן בפועל נחתו הפריטים (רוטינה שבועית
 // חוזרת מול תאריך ספציפי ביומן) - כדי שהמשתמש יידע מיד איפה למצוא את מה
-// שהוא הרגע הוסיף, במקום הודעת "עודכן" גנרית שלא אומרת כלום על זה
+// שהוא הרגע הוסיף, במקום הודעת "עודכן" גנרית שלא אומרת כלום על זה.
+// מתחת: מה בדיוק נוסף, עם היום בשבוע והתאריך (הצעה 3), דילוגים ("השבוע אין") ומה שהלך לפתקים / לקניות
 function showScheduleAiSuccessToast(summary) {
     const recurringCount = (summary && summary.recurringCount) || 0;
     const oneTimeDates = (summary && summary.oneTimeDates) || [];
     const updated = (summary && summary.updated) || 0;
     const deleted = (summary && summary.deleted) || 0;
-    // רק עריכה/מחיקה, בלי אף יצירה חדשה - ההודעות הרגילות למטה כולן מדברות
-    // על "נוסף", לא מתאימות כאן
-    if (recurringCount === 0 && oneTimeDates.length === 0 && (updated || deleted)) {
-        showAppToast(t(deleted && !updated ? 'schedule_ai_success_deleted' : 'schedule_ai_success_updated'));
-        return;
-    }
+    const skips = (summary && summary.skips) || [];
+    const side = scheduleAiSideNotes.splice(0);
+    const lines = [];
     if (recurringCount > 0 && oneTimeDates.length > 0) {
-        showAppToast(t('schedule_ai_success_mixed'));
+        lines.push(t('schedule_ai_success_mixed'));
     } else if (oneTimeDates.length > 0) {
         const uniqueDates = [...new Set(oneTimeDates)];
         const series = [...new Set((summary && summary.seriesDates) || [])].sort();
-        const fmt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(currentLang, { day: 'numeric', month: 'long' }); };
-        if (series.length > 1 && series.length === uniqueDates.length) {
-            // סדרה: כמה פעמים, מתי מתחילה ומתי נגמרת - שיהיה ברור שנוסף לכל השבועות
-            showAppToast(t('schedule_ai_success_series').replace('{n}', series.length).replace('{from}', fmt(series[0])).replace('{to}', fmt(series[series.length - 1])));
-        } else if (uniqueDates.length === 1) {
-            const [y, m, d] = uniqueDates[0].split('-').map(Number);
-            const dateLabel = new Date(y, m - 1, d).toLocaleDateString(currentLang, { day: 'numeric', month: 'long' });
-            showAppToast(t('schedule_ai_success_onetime_date').replace('{date}', dateLabel));
-        } else {
-            showAppToast(t('schedule_ai_success_onetime_generic'));
-        }
+        // סדרה שעוברת לשנה הבאה (כל שבועיים / כל חודש - שנה קדימה) - עם השנה, אחרת "מ-7 בדצמבר עד 6 בדצמבר"
+        const crossYear = series.length > 1 && series[0].slice(0, 4) !== series[series.length - 1].slice(0, 4);
+        const fmt = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(currentLang, { day: 'numeric', month: 'long', ...(crossYear ? { year: 'numeric' } : {}) }); };
+        // סדרה: כמה פעמים, מתי מתחילה ומתי נגמרת - שיהיה ברור שנוסף לכל השבועות
+        if (series.length > 1 && series.length === uniqueDates.length) lines.push(t('schedule_ai_success_series').replace('{n}', series.length).replace('{from}', fmt(series[0])).replace('{to}', fmt(series[series.length - 1])));
+        else lines.push(t('schedule_ai_success_onetime_generic'));
     } else if (recurringCount > 0) {
-        showAppToast(t('schedule_ai_success_recurring'));
-    } else {
-        showAppToast(t('schedule_ai_success'));
+        lines.push(t('schedule_ai_success_recurring'));
     }
+    lines.push(...aiCreatedDetailLines());
+    // רק עריכה/מחיקה - ההודעות למעלה מדברות על "נוסף", לא מתאימות כאן
+    if (updated || deleted) lines.push(t(deleted && !updated ? 'schedule_ai_success_deleted' : 'schedule_ai_success_updated'));
+    if (skips.length) {
+        lines.push(t('ai_skip_done'));
+        skips.forEach(s => lines.push([s.title, aiDateLabel(s.date), aiTimeLabel(s.time)].filter(Boolean).join(' · ')));
+    }
+    lines.push(...side);
+    if (!lines.length) lines.push(t('schedule_ai_success'));
+    // בשיחה - שורה לכל דבר; בהודעה הקטנה למטה - בשורה אחת
+    const inChat = typeof aiChatIsOpen === 'function' && aiChatIsOpen();
+    showAppToast(lines.join(inChat ? '\n' : ' · '));
 }
 
 // שולחת ניסיון בודד ל-parse-schedule-request ומדווחת מה קרה - מנותקת כדי
@@ -5876,12 +6190,13 @@ function showScheduleAiSuccessToast(summary) {
 // של "חד-פעמי מול חוזר" - ר' applyParsedScheduleEvents). תקלת רשת חד-פעמית
 // היא הגורם השכיח ביותר לנפילה למנתח המקומי הנחות, בדיוק כמו ב-
 // attemptRecipeCloudScan
-async function attemptScheduleParse(token, text, today, existingItems) {
+async function attemptScheduleParse(token, text, today, existingItems, ctx) {
     try {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/parse-schedule-request`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ text, today, existingItems })
+            // 🧠 גם השעה עכשיו ("בעוד שעה"), ימי סוף השבוע והחגים שביומן (בחירתה 2026-12-05)
+            body: JSON.stringify({ text, today, existingItems, ...(ctx || {}) })
         });
         const result = await res.json();
         if (res.status === 402 || result.error === 'premium_required') return { status: 'premium_required' };
@@ -5916,19 +6231,26 @@ async function fetchExistingScheduleItems() {
     const past = new Date(); past.setDate(past.getDate() - 3);
     const future = new Date(); future.setDate(future.getDate() + 30);
     const [{ data: weekly }, { data: events }] = await Promise.all([
-        supabaseClient.from('weekly_schedule').select('id, task_title, day_of_week, time_of_day, reminder_minutes, reminder_text').eq('user_id', currentUserId),
-        supabaseClient.from('calendar_events').select('id, event_title, event_date, event_time, reminder_minutes, reminder_text')
+        supabaseClient.from('weekly_schedule').select('id, task_title, day_of_week, time_of_day, end_time, reminder_minutes, reminder_text').eq('user_id', currentUserId),
+        supabaseClient.from('calendar_events').select('id, event_title, event_date, event_time, end_time, kind, recurrence_group_id, reminder_minutes, reminder_text')
             .eq('user_id', currentUserId).eq('source', 'calendar')
-            .gte('event_date', getLocalDateString(past)).lte('event_date', getLocalDateString(future)),
+            .gte('event_date', getLocalDateString(past)).lte('event_date', getLocalDateString(future))
+            .order('event_date', { ascending: true }),
     ]);
     const items = [];
     (weekly || []).forEach(row => {
         if (!row.task_title) return;
-        items.push({ id: row.id, table: 'weekly_schedule', title: row.task_title, day_of_week: row.day_of_week, time: row.time_of_day || null, reminder_minutes: row.reminder_minutes || 0, reminder_text: row.reminder_text || '' });
+        items.push({ id: row.id, table: 'weekly_schedule', title: row.task_title, day_of_week: row.day_of_week, time: row.time_of_day || null, end_time: row.end_time || null, reminder_minutes: row.reminder_minutes || 0, reminder_text: row.reminder_text || '' });
     });
+    // 🔁 סדרה ביומן - פעם אחת, הפעם הקרובה (מהיום והלאה), כדי ש"לבטל את החוג" / "השבוע אין" יכוונו לסדרה כולה
+    const seenGroups = new Set();
     (events || []).forEach(row => {
         if (!row.event_title) return;
-        items.push({ id: row.id, table: 'calendar_events', title: stripLeadingTimeFromTitle(row.event_title), event_date: row.event_date, time: row.event_time || null, reminder_minutes: row.reminder_minutes || 0, reminder_text: row.reminder_text || '' });
+        if (row.recurrence_group_id) {
+            if (seenGroups.has(row.recurrence_group_id) || row.event_date < todayStr) return;
+            seenGroups.add(row.recurrence_group_id);
+        }
+        items.push({ id: row.id, table: 'calendar_events', title: stripLeadingTimeFromTitle(row.event_title), event_date: row.event_date, time: row.event_time || null, end_time: row.end_time || null, kind: row.kind || null, group_id: row.recurrence_group_id || null, series: !!row.recurrence_group_id, reminder_minutes: row.reminder_minutes || 0, reminder_text: row.reminder_text || '' });
     });
     return items;
 }
@@ -5960,12 +6282,15 @@ async function parseScheduleWithAI() {
         const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
 
         let events = null;
+        scheduleAiSideNotes = [];
+        scheduleAiLastSkips = [];
         if (token) {
             const today = getLocalDateString();
-            const existingItems = await fetchExistingScheduleItems();
+            const [existingItems, holidays] = await Promise.all([fetchExistingScheduleItems(), aiHolidaysForPrompt()]);
             lastFetchedExistingItems = existingItems;
-            let attempt = await attemptScheduleParse(token, text, today, existingItems);
-            if (attempt.status === 'retry') attempt = await attemptScheduleParse(token, text, today, existingItems);
+            const ctx = { now: aiHHMM(aiNowMin()), lang: currentLang, weekend: aiWeekendDays(), holidays };
+            let attempt = await attemptScheduleParse(token, text, today, existingItems, ctx);
+            if (attempt.status === 'retry') attempt = await attemptScheduleParse(token, text, today, existingItems, ctx);
 
             if (attempt.status === 'premium_required') { openPremiumUpgradeModal(); return; }
             // מכסת ה-AI (חודשית לפרימיום, או לכל-החיים לחינמית) נגמרה - לא
@@ -5988,6 +6313,8 @@ async function parseScheduleWithAI() {
         // אם ה-AI האמיתי בענן לא זמין/לא החזיר כלום גם אחרי ניסיון חוזר, נופלים
         // בעדינות למנתח המקומי - המשתמש תמיד מקבל תוצאה, אף פעם לא מסך שגיאה
         if (!events || !events.length) events = parseScheduleTextLocally(text);
+        // 🧠 שעה לחלק היום, שעת סיום תקינה, סדרות (בחירתה 2026-12-05)
+        events = events.map(aiPrepareEvent);
 
         // כפיית הבחירה המפורשת (חד-פעמי/חוזר/חוזר-כל-יום) שנבחרה בכפתורים מעל
         // תיבת הטקסט - דורסת כל ניחוש אוטומטי, ר' applyExplicitScheduleMode.
@@ -6027,8 +6354,13 @@ async function parseScheduleWithAI() {
         // (עריכה/מחיקה, needsMatchClarification) - שני סוגי אי-ודאות, לא
         // מנחשים אף אחד מהם: שואלים את המשתמש בפועל (אחד אחרי השני אם יש
         // כמה), ורק אז מטפלים בהכול יחד עם שאר האירועים הברורים
-        const clearEvents = events.filter(ev => !ev.needsClarification && !ev.needsMatchClarification);
-        const ambiguousEvents = events.filter(ev => ev.needsClarification || ev.needsMatchClarification);
+        // ❓ ועוד שאלות קטנות של העוזר במקום לנחש (בחירתה 2026-12-05): "מתי?", "איזה יום בסוף השבוע?", "5:00 או 17:00?",
+        // "08:00 כבר עברה", "רק הפעם הקרובה או מעכשיו והלאה?" - ו"לאיזה פריט התכוונת?" עובר גם הוא לאותן שאלות (kind 'ai')
+        const ambiguousEvents = [
+            ...events.filter(ev => ev.needsClarification),
+            ...events.filter(ev => !ev.needsClarification && aiQuestionFor(ev)).map(ev => ({ ...ev, kind: 'ai' })),
+        ];
+        const clearEvents = events.filter(ev => !ev.needsClarification && !aiQuestionFor(ev));
 
         input.value = '';
         closeModal('modal-ai-brain');
@@ -6069,21 +6401,35 @@ function runScheduleClarificationFlow(ambiguousEvents, clearEvents) {
 // קיים היא מתייחסת - רשימת מועמדים ללחיצה, ר' resolveMatchClarification) -
 // כל תור מציג רק את הפקדים הרלוונטיים לסוג שלו
 function showNextScheduleClarification() {
-    if (!scheduleClarificationQueue.length) { finishScheduleClarificationFlow(); return; }
+    if (!scheduleClarificationQueue.length) return finishScheduleClarificationFlow();
     const ev = scheduleClarificationQueue[0];
     const inputEl = document.getElementById('schedule-clarify-input');
     const untilActions = document.getElementById('schedule-clarify-until-actions');
     const ampmActions = document.getElementById('schedule-clarify-ampm-actions');
     const matchActions = document.getElementById('schedule-clarify-match-actions');
+    const choiceActions = document.getElementById('schedule-clarify-choice-actions');
     inputEl.classList.add('hidden');
     untilActions.classList.add('hidden');
     ampmActions.classList.add('hidden');
     matchActions.classList.add('hidden');
+    if (choiceActions) choiceActions.classList.add('hidden');
+    // 🧠 שאלה של העוזר עם כפתורים (בחירתה 2026-12-05) - בשיחה או בחלון הזה
+    if (ev.kind === 'ai') {
+        const q = aiQuestionFor(ev);
+        if (!q) {
+            scheduleClarificationQueue.shift();
+            const { kind, ...rest } = ev;
+            scheduleClarificationResolved.push(rest);
+            return showNextScheduleClarification();
+        }
+        aiShowChoice(q, ev);
+        return;
+    }
     if (ev.kind === 'ampm') {
         document.getElementById('schedule-clarify-question').textContent =
             t('schedule_clarify_ampm_question_template').replace('{title}', ev.task_title).replace('{hour}', ev.hour);
         ampmActions.classList.remove('hidden');
-    } else if (ev.kind === 'match') {
+    } else if (ev.kind === 'match' || ev.needsMatchClarification) {
         document.getElementById('schedule-clarify-question').textContent =
             t('schedule_clarify_match_question_template').replace('{title}', ev.task_title);
         const listEl = document.getElementById('schedule-clarify-match-list');
@@ -6200,9 +6546,176 @@ async function finishScheduleClarificationFlow() {
     const allEvents = [...scheduleClarificationClearEvents, ...scheduleClarificationResolved];
     scheduleClarificationClearEvents = [];
     scheduleClarificationResolved = [];
-    if (!allEvents.length) return;
+    if (!allEvents.length) {
+        // רק מה שהלך לפתקים / לקניות מתוך "מתי?"
+        if (scheduleAiSideNotes.length) showScheduleAiSuccessToast({});
+        return;
+    }
     const summary = await finalizeScheduleEvents(allEvents);
     showScheduleAiSuccessToast(summary);
+}
+
+// ---------- ❓ השאלות הקטנות של העוזר (בחירתה 2026-12-05: הצעות 2, 4, 6, 7, 8) ----------
+// כל פעם שאלה אחת לאירוע; התשובה משנה את האירוע, ואם צריך - עוד שאלה ("5 או 17?" ואז "כבר עברה"). null = אין מה לשאול
+function aiQuestionFor(ev) {
+    if (!ev || ev.needsClarification) return null;
+    const create = !ev.intent || ev.intent === 'create';
+    if (ev.needsMatchClarification) return aiAskMatch(ev);
+    if (create && ev.no_when && !ev.askedWhen) return aiAskWhen(ev);
+    if (create && ev.weekend && !ev.askedWeekend && ev.recurring === false) return aiAskWeekend(ev);
+    if (create && ev.time_ambiguous && !ev.askedAmpm) { const q = aiAskAmpm(ev); if (q) return q; }
+    if (create && ev.recurring === false && !ev.askedPast && ev.event_date === getLocalDateString() && ev.time && aiMinOf(ev.time) < aiNowMin() - 1) return aiAskPast(ev);
+    if (ev.intent === 'delete' && !ev.delete_scope && ev.target_id && aiIsRepeatingTarget(ev)) return aiAskScope(ev);
+    return null;
+}
+function aiTitleOf(ev) { return String(ev.task_title || '').trim(); }
+// "לקנות חלב" → "חלב" (לרשימת הקניות בלי הפועל)
+function aiShoppingItemOf(title) {
+    return String(title || '').replace(/^\s*(לקנות|לקנות את|לקנות גם|קניית|buy|to buy|get|pick up|comprar|acheter|kaufen|купить|купити|اشتري|شراء|comprare|kopen|köpa|kjøpe|købe|ostaa|kupić|koupit|vásárolni|cumpără|almak|beli|mua|kununua|買う|买|사기)\s+/i, '').trim() || String(title || '').trim();
+}
+function aiLooksLikeShopping(title) {
+    if (typeof shopAutoDept !== 'function') return false;
+    const s = String(title || '');
+    return /^\s*(לקנות|קניית|buy|to buy|comprar|acheter|kaufen|купить|купити|اشتري|شراء|comprare|kopen)\b/i.test(s) || shopAutoDept(aiShoppingItemOf(s)) !== 'other';
+}
+// 4 - "לקנות חלב" בלי שום זמן: מתי? היום · מחר · בלי תאריך (לפתקים) · לרשימת הקניות. בשיחה אפשר גם לכתוב ("מחר ב-10")
+function aiAskWhen(ev) {
+    const today = getLocalDateString(), tomorrow = addDaysToDateStr(today, 1);
+    const at = ds => ({ ...ev, askedWhen: true, no_when: false, recurring: false, event_date: ds, day_of_week: aiDayOfDate(ds) });
+    const options = [
+        { label: t('work_today'), apply: () => at(today) },
+        { label: t('work_tomorrow'), apply: () => at(tomorrow) },
+        { label: t('ai_opt_no_date'), apply: async () => {
+            const ok = typeof insertCenterItemDirect === 'function' && await insertCenterItemDirect('weekly', aiTitleOf(ev), null, null, null, true);
+            scheduleAiSideNotes.push(t(ok ? 'notes_ai_added' : 'nm_save_error'));
+            return null;
+        } },
+    ];
+    if (aiLooksLikeShopping(ev.task_title)) options.push({ label: t('ai_dest_shopping'), apply: async () => {
+        const item = aiShoppingItemOf(ev.task_title);
+        const res = typeof shopAddSmart === 'function' ? await shopAddSmart(item) : { status: (typeof insertCenterItemDirect === 'function' && await insertCenterItemDirect('general', item, null, null, null, true)) ? 'added' : 'error' };
+        scheduleAiSideNotes.push(t(res && res.status !== 'error' && res.status !== 'none' ? 'notes_ai_added_shopping' : 'nm_save_error'));
+        if (typeof loadCenterItems === 'function') loadCenterItems('general');
+        return null;
+    } });
+    return { text: t('ai_q_when').replace('{title}', aiTitleOf(ev)), options, typed: true };
+}
+// 7 - "בסוף השבוע": איזה יום? (שני הימים של סוף השבוע הקרוב, עם תאריך)
+function aiAskWeekend(ev) {
+    const dates = aiWeekendDays().map(day => nextDateForDayOfWeek(day)).sort();
+    return {
+        text: t('ai_q_weekend').replace('{title}', aiTitleOf(ev)),
+        options: dates.map(ds => ({ label: aiDateLabel(ds), apply: () => ({ ...ev, askedWeekend: true, weekend: false, event_date: ds, day_of_week: aiDayOfDate(ds) }) })),
+    };
+}
+// 6 - "ב-5" בלי בוקר/ערב: 05:00 או 17:00? (עם שעת הסיום, אם יש). מה שה-AI חשב שסביר יותר - ראשון
+function aiAskAmpm(ev) {
+    const start = aiMinOf(ev.time);
+    if (start === null || start % 720 < 60) return null;
+    const end = aiMinOf(ev.end_time);
+    const len = end !== null && end > start ? end - start : null;
+    const base = start % 720;
+    const opts = [base, base + 720].sort((a, b) => (a === start ? -1 : b === start ? 1 : 0));
+    const hour = `${Math.floor(base / 60)}${base % 60 ? `:${String(base % 60).padStart(2, '0')}` : ''}`;
+    return {
+        text: t('schedule_clarify_ampm_question_template').replace('{title}', aiTitleOf(ev)).replace('{hour}', hour),
+        options: opts.map(m => ({
+            label: aiTimeLabel(aiHHMM(m), len !== null && m + len < 1440 ? aiHHMM(m + len) : null),
+            apply: () => ({ ...ev, askedAmpm: true, time_ambiguous: false, time: aiHHMM(m), end_time: len !== null && m + len < 1440 ? aiHHMM(m + len) : null }),
+        })),
+    };
+}
+// 2 - "היום ב-8" כשכבר 14:00: 20:00 היום · 08:00 מחר · להשאיר 08:00 היום
+function aiAskPast(ev) {
+    const start = aiMinOf(ev.time), end = aiMinOf(ev.end_time), now = aiNowMin();
+    const today = getLocalDateString(), tomorrow = addDaysToDateStr(today, 1);
+    const len = end !== null && end > start ? end - start : null;
+    const shifted = m => ({ time: aiHHMM(m), end_time: len !== null && m + len < 1440 ? aiHHMM(m + len) : null });
+    const options = [];
+    if (start < 720 && start + 720 > now && !ev.fromDayPart) options.push({ label: t('ai_opt_today_at').replace('{time}', aiTimeLabel(aiHHMM(start + 720))), apply: () => ({ ...ev, askedPast: true, askedAmpm: true, ...shifted(start + 720) }) });
+    options.push({ label: t('ai_opt_tomorrow_at').replace('{time}', aiTimeLabel(ev.time)), apply: () => ({ ...ev, askedPast: true, event_date: tomorrow, day_of_week: aiDayOfDate(tomorrow) }) });
+    options.push({ label: t('ai_opt_today_at').replace('{time}', aiTimeLabel(ev.time)), apply: () => ({ ...ev, askedPast: true }) });
+    return { text: t('ai_q_past').replace('{time}', aiTimeLabel(ev.time)), options };
+}
+// 8 - לבטל משהו שחוזר: רק הפעם הקרובה (עם התאריך) או מעכשיו והלאה?
+function aiAskScope(ev) {
+    const item = lastFetchedExistingItems.find(x => x.id === ev.target_id) || {};
+    const next = ev.target_table === 'weekly_schedule' ? aiNextOccurrence(item.day_of_week || ev.day_of_week, item.time) : item.event_date;
+    return {
+        text: t('ai_q_scope').replace('{title}', item.title || aiTitleOf(ev)),
+        options: [
+            { label: t('ai_opt_next_only').replace('{date}', aiDateLabel(next)), apply: () => ({ ...ev, delete_scope: 'next', skip_date: next }) },
+            { label: t('ai_opt_from_now'), apply: () => ({ ...ev, delete_scope: 'all' }) },
+        ],
+    };
+}
+// "לאיזה ___ התכוונת?" - המועמדים מהרשימה הקיימת, ו"אף אחד מהם – יצירת חדש"
+function aiAskMatch(ev) {
+    const cands = (ev.matchCandidateIds || []).map(id => lastFetchedExistingItems.find(item => item.id === id)).filter(Boolean);
+    const whenOf = item => item.table === 'weekly_schedule'
+        ? [t('ai_weekly_on').replace('{day}', aiWeekdayName(item.day_of_week)), aiTimeLabel(item.time)].filter(Boolean).join(' · ')
+        : [aiDateLabel(item.event_date), aiTimeLabel(item.time)].filter(Boolean).join(' · ');
+    return {
+        text: t('schedule_clarify_match_question_template').replace('{title}', aiTitleOf(ev)),
+        options: [
+            ...cands.map(item => ({ label: `${item.title} · ${whenOf(item)}`, apply: () => ({ ...ev, needsMatchClarification: false, target_id: item.id, target_table: item.table }) })),
+            { label: t('schedule_clarify_match_none_btn'), apply: () => ({ ...ev, needsMatchClarification: false, intent: 'create', target_id: null, target_table: null }) },
+        ],
+    };
+}
+// מציגה שאלה: בשיחה - כפתורים בתוך השיחה (ai-chat.js); אחרת - בחלון "שאלה קטנה"
+function aiShowChoice(q, ev) {
+    const pick = async opt => {
+        if (scheduleClarificationQueue[0] !== ev) return;
+        scheduleClarificationQueue.shift();
+        const modal = document.getElementById('modal-schedule-clarify');
+        if (modal && modal.classList.contains('open')) closeModal('modal-schedule-clarify');
+        const next = await opt.apply(ev);
+        if (next) {
+            if (aiQuestionFor(next)) scheduleClarificationQueue.unshift({ ...next, kind: 'ai' });
+            else { const { kind, ...rest } = next; scheduleClarificationResolved.push(rest); }
+        }
+        await showNextScheduleClarification();
+    };
+    if (typeof aiChatAskChoice === 'function' && aiChatAskChoice(q.text, q.options.map(o => ({ label: o.label, onPick: () => pick(o) })), q.typed ? ev : null)) return;
+    document.getElementById('schedule-clarify-question').textContent = q.text;
+    const box = document.getElementById('schedule-clarify-choice-actions');
+    if (!box) return;
+    box.innerHTML = '';
+    q.options.forEach(o => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-secondary';
+        b.textContent = o.label;
+        b.addEventListener('click', () => pick(o));
+        box.appendChild(b);
+    });
+    // "דלג" / סגירת החלון בלי תשובה: רק השאלה הזו נעזבת (בלי לשמור את הדבר הזה), ומה שכבר ברור נשמר
+    const skip = document.createElement('button');
+    skip.type = 'button';
+    skip.className = 'btn-clear-specific';
+    skip.textContent = t('schedule_clarify_skip_btn');
+    skip.addEventListener('click', () => closeModal('modal-schedule-clarify'));
+    box.appendChild(skip);
+    box.classList.remove('hidden');
+    openModal('modal-schedule-clarify');
+    const modal = document.getElementById('modal-schedule-clarify');
+    if (modal && typeof MutationObserver === 'function') {
+        const mo = new MutationObserver(() => {
+            if (modal.classList.contains('open')) return;
+            mo.disconnect();
+            if (scheduleClarificationQueue[0] === ev) { scheduleClarificationQueue.shift(); showNextScheduleClarification(); }
+        });
+        mo.observe(modal, { attributes: true, attributeFilter: ['class'] });
+    }
+}
+// כתבו משהו חדש בשיחה במקום לענות: השאלה נעזבת, ומה שכבר ברור נשמר. מחזיר את האירוע של "מתי?" (התשובה בכתב מצטרפת אליו)
+async function scheduleClarificationAbandon() {
+    const pending = scheduleClarificationQueue[0] || null;
+    if (!scheduleClarificationQueue.length) return null;
+    scheduleClarificationQueue = [];
+    await finishScheduleClarificationFlow();
+    return pending;
 }
 
 // --- פריסה חכמה (Smart Split, פרימיום בלבד): מפצלת משימה עם תאריך יעד
@@ -7064,7 +7577,7 @@ async function loadTodayTasks() {
     if (error || !data) return;
     const alreadyCelebratedToday = !!(celebratedRows && celebratedRows.length > 0);
     const populated = data
-        .filter(item => (item.task_title || '').trim())
+        .filter(item => (item.task_title || '').trim() && !weeklySkippedOn(item, todayStr))
         .sort((a, b) => {
             const ma = scheduleTimeToMinutes(a.time_of_day), mb = scheduleTimeToMinutes(b.time_of_day);
             if (ma === null && mb === null) return 0;
@@ -7566,7 +8079,7 @@ async function loadMonthlyCalendarGrid() {
     monthQuery = hasCalx ? calxRange(monthQuery, firstStr, lastStr) : monthQuery.gte('event_date', firstStr).lte('event_date', lastStr);
     const [{ data }, { data: recurringData }] = await Promise.all([
         monthQuery.not('source', 'in', '(today_celebrated,daily_focus_dismissed,daily_focus)'),
-        supabaseClient.from('weekly_schedule').select('day_of_week, task_title').eq('user_id', currentUserId),
+        supabaseClient.from('weekly_schedule').select('day_of_week, task_title, skip_dates').eq('user_id', currentUserId),
         hasCalx ? calxLoadCalendars() : null,
     ]);
     if (hasCalx) calxRenderFilter();
@@ -7586,7 +8099,9 @@ async function loadMonthlyCalendarGrid() {
     // הבסיסית בלו"ז השבועי תמיד תוצג - בלי הסינון הזה, הנקודה במבט החודשי
     // הייתה מופיעה על כל יום שכבר "בוקר" ב-MyWeek (יש לו משבצות ריקות
     // בשרת) גם אם אף פעם לא הוזנה בו משימה אמיתית, לא לפי מה שיש בפועל
-    const recurringDays = new Set((recurringData || []).filter(r => (r.task_title || '').trim()).map(r => r.day_of_week));
+    const recurringRows = (recurringData || []).filter(r => (r.task_title || '').trim());
+    // ⏭️ יום שכל הקבועים שלו דולגו ("השבוע אין") - בלי נקודה
+    const hasFixedOn = (dateStr, dayName) => recurringRows.some(r => r.day_of_week === dayName && !weeklySkippedOn(r, dateStr));
 
     const todayStr = getLocalDateString();
     const startWeekday = firstDate.getDay();
@@ -7595,7 +8110,7 @@ async function loadMonthlyCalendarGrid() {
     const cellHtml = (day, dateStr) => {
         const isToday = dateStr === todayStr;
         const isSelected = dateStr === selectedCalendarDay;
-        const hasEvents = markedDates.has(dateStr) || recurringDays.has(dbDaysMap[new Date(y, m - 1, day).getDay()]);
+        const hasEvents = markedDates.has(dateStr) || hasFixedOn(dateStr, dbDaysMap[new Date(y, m - 1, day).getDay()]);
         // עד 3 נקודות בצבעי היומנים של היום (בלי יומנים - הנקודה הרגילה)
         const colors = dateColors.has(dateStr) ? [...dateColors.get(dateStr)].slice(0, 3) : [];
         const dots = colors.some(Boolean) ? `<span class="calx-dots">${colors.map(c => `<span class="monthly-calendar-dot"${c ? ` style="background:${c}"` : ''}></span>`).join('')}</span>` : (hasEvents ? '<span class="monthly-calendar-dot"></span>' : '');
@@ -7676,7 +8191,7 @@ async function renderWeeklyTable() {
         const wd = new Date(y, m - 1, d).getDay();
         const items = [
             ...(events || []).filter(e => coversDay(e, dateStr)).map(e => ({ kind: 'event', id: e.id, time: (hasCalx && (e.all_day || calxIsMulti(e))) ? '' : (e.event_time || (String(e.event_title || '').match(/^(\d{1,2}:\d{2})\s/) || [])[1] || ''), title: `${calendarKindIcon(e) ? calendarKindIcon(e) + ' ' : ''}${stripLeadingTimeFromTitle(e.event_title)}`, done: !!e.is_completed, row: e, color: hasCalx ? calxColorOf(e) : null })),
-            ...(fixed || []).filter(r => r.day_of_week === dbDaysMap[wd] && String(r.task_title || '').trim()).map(r => ({ kind: 'fixed', id: r.id, time: r.time_of_day || '', title: r.task_title, done: false, row: r })),
+            ...(fixed || []).filter(r => r.day_of_week === dbDaysMap[wd] && String(r.task_title || '').trim() && !weeklySkippedOn(r, dateStr)).map(r => ({ kind: 'fixed', id: r.id, time: r.time_of_day || '', title: r.task_title, done: false, row: r })),
         ].sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
         items.forEach(it => { weeklyTableItems[`${it.kind}:${it.id}:${dateStr}`] = it; });
         html += `<div class="weekly-table-day${dateStr === today ? ' today' : ''}">
@@ -7847,7 +8362,7 @@ async function renderSelectedCalendarDay() {
     const dataRaw = (dataRawAll || []).filter(r => (typeof calxCovers !== 'function' || calxCovers(r, selectedCalendarDay)) && (typeof calxVisible !== 'function' || calxVisible(r)));
     // אותו סינון בדיוק כמו ב-loadTodayTasks - משבצות בסיס ריקות (task_title
     // "") הן פנימיות בלבד, לא משימות אמיתיות, ולא אמורות להופיע כאן כשורות ריקות
-    const recurringData = (recurringDataRaw || []).filter(r => (r.task_title || '').trim());
+    const recurringData = (recurringDataRaw || []).filter(r => (r.task_title || '').trim() && !weeklySkippedOn(r, selectedCalendarDay));
     // תשובות "מה חשוב לך לעשות היום" (source:'daily_focus') לא משימות - אותו
     // סינון בדיוק כמו ב-loadTodayTasks, שהיה חסר כאן (דווח: "אני רואה את זה
     // כאירוע... זה לא אירוע או משימה")
@@ -7903,7 +8418,8 @@ async function renderSelectedCalendarDay() {
         deleteBtn.onclick = () => deleteCalendarEvent(item.id);
         row.appendChild(dragHandle);
         row.appendChild(checkbox);
-        if (calendarKindOf(item) === 'meeting' && item.event_time) {
+        // ⏰ פגישה - השעה; וגם אירוע עם שעת סיום (16:00–18:00, בחירתה 2026-12-05)
+        if (item.event_time && (calendarKindOf(item) === 'meeting' || (item.end_time && item.end_time > item.event_time))) {
             const time = document.createElement('span');
             time.className = 'today-tasks-time';
             time.textContent = meetingTimeRange(item);
@@ -7933,9 +8449,12 @@ async function renderSelectedCalendarDay() {
         row.className = 'today-tasks-row';
         row.setAttribute('data-item-id', item.id);
         row.setAttribute('data-item-type', 'recurring');
+        // ⏱️ עם שעת סיום - הטווח (16:00–18:00), כמו בפגישה
+        const range = item.time_of_day && item.end_time && String(item.end_time).slice(0, 5) > String(item.time_of_day).slice(0, 5) ? meetingTimeRange({ event_time: String(item.time_of_day).slice(0, 5), end_time: String(item.end_time).slice(0, 5) }) : '';
         row.innerHTML = `
             <span class="calendar-task-drag-handle">⠿</span>
             <span class="today-tasks-recurring-icon" title="${escapeHtmlForReport(t('recurring_task_tooltip'))}">🔁</span>
+            ${range ? `<span class="today-tasks-time">${escapeHtmlForReport(range)}</span>` : ''}
             <span class="today-tasks-text">${escapeHtmlForReport(item.task_title)}</span>
         `;
         const editBtn = document.createElement('button');
@@ -8699,11 +9218,13 @@ function setCalendarEventKind(kind) {
         chip.setAttribute('aria-checked', on ? 'true' : 'false');
     });
     const isMeeting = calendarEventKind === 'meeting';
-    document.querySelectorAll('#modal-add-calendar-event .calendar-meeting-only').forEach(el => el.classList.toggle('hidden', !isMeeting));
+    // ⏱️ שעת סיום - גם לאירוע, לא רק לפגישה ("מחר מ-4 עד 6 סדנה", בחירתה 2026-12-05)
+    const hasEnd = isMeeting || calendarEventKind === 'event';
+    document.querySelectorAll('#modal-add-calendar-event .calendar-meeting-only').forEach(el => el.classList.toggle('hidden', el.id === 'calendar-event-end-time-input' ? !hasEnd : !isMeeting));
     // 📍 מקום (עם Waze / מפות) ופנוי/עסוק - גם באירוע, לא רק בפגישה (יומן שלב 2)
     document.querySelectorAll('#modal-add-calendar-event .calendar-place-only').forEach(el => el.classList.toggle('hidden', calendarEventKind === 'task'));
-    document.querySelector('#modal-add-calendar-event .calendar-event-time-row').classList.toggle('is-meeting', isMeeting);
-    document.getElementById('calendar-event-time-input').placeholder = t(isMeeting ? 'calendar_meeting_start_placeholder' : 'calendar_event_time_placeholder');
+    document.querySelector('#modal-add-calendar-event .calendar-event-time-row').classList.toggle('is-meeting', hasEnd);
+    document.getElementById('calendar-event-time-input').placeholder = t(hasEnd ? 'calendar_meeting_start_placeholder' : 'calendar_event_time_placeholder');
     document.getElementById('calendar-event-title-input').placeholder = t({ task: 'calendar_task_title_placeholder', event: 'calendar_event_title_placeholder', meeting: 'calendar_meeting_title_placeholder' }[calendarEventKind]);
     if (editingCalendarEventGroupId) return;
     const editing = !!editingCalendarEventId;
@@ -8717,11 +9238,14 @@ function setCalendarEventKind(kind) {
 }
 // שדות הפגישה מהטופס (null לסוג שאינו פגישה - מעבר מפגישה למשימה מנקה אותם). null = שעת סיום לא תקינה
 function readCalendarMeetingFields() {
-    // אירוע: גם מקום (יומן שלב 2 - Waze / מפות ברשימת היום)
-    if (calendarEventKind === 'event') return { kind: 'event', end_time: null, meeting_with: null, location: document.getElementById('calendar-event-location-input').value.trim() || null, notes: null };
-    if (calendarEventKind !== 'meeting') return { kind: calendarEventKind, end_time: null, meeting_with: null, location: null, notes: null };
     const endRaw = document.getElementById('calendar-event-end-time-input').value.trim();
     const endNorm = normalizeScheduleTimeInput(endRaw);
+    // אירוע: גם מקום (יומן שלב 2 - Waze / מפות ברשימת היום) וגם שעת סיום (2026-12-05)
+    if (calendarEventKind === 'event') {
+        if (endRaw && (endNorm.time === null || endNorm.needsAmpm)) return null;
+        return { kind: 'event', end_time: endNorm.time || null, meeting_with: null, location: document.getElementById('calendar-event-location-input').value.trim() || null, notes: null };
+    }
+    if (calendarEventKind !== 'meeting') return { kind: calendarEventKind, end_time: null, meeting_with: null, location: null, notes: null };
     if (endRaw && (endNorm.time === null || endNorm.needsAmpm)) return null;
     const clean = id => document.getElementById(id).value.trim() || null;
     return { kind: 'meeting', end_time: endNorm.time || null, meeting_with: clean('calendar-event-with-input'), location: clean('calendar-event-location-input'), notes: clean('calendar-event-notes-input') };
@@ -11158,7 +11682,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_monthly_limits', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
-    { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', 'food_not_fried_default'] },
+    { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', 'food_not_fried_default'] },
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
     { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_custom_kcal', 'new_me_tracking', 'new_me_ai_log', 'new_me_swap', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_month', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link', 'nm_hunger'] },
     { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'new_me_week_challenge', 'new_me_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'new_me_advanced', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar'] },
@@ -18337,31 +18861,57 @@ function markReminderSeenHere(rem) {
 
 // התזכורות שהגיע זמנן עכשיו - לא יותר משעה אחרי תחילת המשימה (כמו בשרת): תזכורת על משהו
 // שכבר עבר מזמן היא רק רעש, וזה מה שגרם לה לקפוץ שוב כשפתחו מכשיר אחר שעות אחר כך
+// 📅 2026-12-05: גם של מחר - תזכורת "יום לפני" / "ערב קודם" קופצת היום (בדיוק כמו בשרת), ולא בחצות של היום עצמו.
+// ופעם שדילגו עליה ("השבוע אין", skip_dates) - בלי תזכורת
+function reminderTomorrowStr(now) { return getLocalDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)); }
+function reminderTomorrowLabel(time) {
+    let rel = '';
+    try { rel = new Intl.RelativeTimeFormat(currentLang, { numeric: 'auto' }).format(1, 'day'); } catch (e) { rel = ''; }
+    return [rel, String(time || '').slice(0, 5)].filter(Boolean).join(' · ');
+}
 async function collectDueReminders(now, todayStr) {
+    const tomorrowStr = reminderTomorrowStr(now);
+    const todayDb = dbDaysMap[now.getDay()];
+    const tomorrowDb = dbDaysMap[(now.getDay() + 1) % 7];
     const [{ data: sched }, { data: events }, { data: workouts }] = await Promise.all([
-        supabaseClient.from('weekly_schedule').select('id, time_of_day, task_title, reminder_minutes, reminder_text')
-            .eq('user_id', currentUserId).eq('day_of_week', dbDaysMap[now.getDay()]).gt('reminder_minutes', 0),
-        supabaseClient.from('calendar_events').select('id, event_time, event_title, reminder_minutes, reminder_text')
-            .eq('user_id', currentUserId).eq('event_date', todayStr).gt('reminder_minutes', 0),
+        supabaseClient.from('weekly_schedule').select('id, day_of_week, time_of_day, task_title, reminder_minutes, reminder_text, skip_dates')
+            .eq('user_id', currentUserId).in('day_of_week', [todayDb, tomorrowDb]).gt('reminder_minutes', 0),
+        supabaseClient.from('calendar_events').select('id, event_date, event_time, event_title, reminder_minutes, reminder_text')
+            .eq('user_id', currentUserId).in('event_date', [todayStr, tomorrowStr]).gt('reminder_minutes', 0),
         // 🏋️ אימונים מטבלת האימונים עם תזכורת, בימים שלהם (workouts.js)
         supabaseClient.from('workout_plan').select('id, time, days, reminder_minutes, reminder_title, reminder_text')
             .eq('user_id', currentUserId).gt('reminder_minutes', 0),
     ]);
     const due = [];
-    const consider = (time, minutes, rem) => {
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const nowMin = (now.getTime() - midnight) / 60000;
+    // הזמנים בדקות מחצות של היום; משימה של מחר = 1440 ומעלה. תזכורת שנופלת ביום אחר - לא היום
+    const consider = (time, minutes, ahead, rem) => {
         if (!time) return;
         const [h, m] = String(time).split(':').map(Number);
         if (isNaN(h) || isNaN(m)) return;
-        const taskDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
-        const triggerDate = new Date(taskDate.getTime() - minutes * 60000);
-        if (now < triggerDate || now - taskDate > REMINDER_LATE_LIMIT_MINUTES * 60000) return;
+        const taskMin = ahead + h * 60 + m;
+        // יותר מיום לפני (הקלדה חופשית) - יום לפני באותה שעה, כדי שלא תלך לאיבוד
+        const trigger = ahead ? Math.max(taskMin - minutes, taskMin - 1440) : taskMin - minutes;
+        if (trigger < 0 || trigger >= 1440) return;
+        const last = (ahead ? trigger : taskMin) + REMINDER_LATE_LIMIT_MINUTES;
+        if (nowMin < trigger || nowMin > last) return;
+        if (ahead && !rem.text) rem.text = reminderTomorrowLabel(time);
         due.push(rem);
     };
-    (sched || []).forEach(item => consider(item.time_of_day, item.reminder_minutes,
-        { taskTitle: item.task_title, text: item.reminder_text, sourceType: 'schedule', sourceId: item.id, sourceDate: todayStr }));
-    (events || []).forEach(item => consider(item.event_time, item.reminder_minutes,
-        { taskTitle: item.event_title, text: item.reminder_text, sourceType: 'event', sourceId: item.id, sourceDate: todayStr }));
-    (workouts || []).filter(item => Array.isArray(item.days) && item.days.map(Number).includes(now.getDay())).forEach(item => consider(item.time, item.reminder_minutes,
+    (sched || []).forEach(item => {
+        const ahead = item.day_of_week === todayDb ? 0 : 1440;
+        const date = ahead ? tomorrowStr : todayStr;
+        if (weeklySkippedOn(item, date)) return;
+        consider(item.time_of_day, item.reminder_minutes, ahead,
+            { taskTitle: item.task_title, text: item.reminder_text, sourceType: 'schedule', sourceId: item.id, sourceDate: date });
+    });
+    (events || []).forEach(item => {
+        const ahead = item.event_date === todayStr ? 0 : 1440;
+        consider(item.event_time, item.reminder_minutes, ahead,
+            { taskTitle: item.event_title, text: item.reminder_text, sourceType: 'event', sourceId: item.id, sourceDate: item.event_date });
+    });
+    (workouts || []).filter(item => Array.isArray(item.days) && item.days.map(Number).includes(now.getDay())).forEach(item => consider(item.time, item.reminder_minutes, 0,
         { taskTitle: item.reminder_title || '', text: item.reminder_text || '', sourceType: 'workout', sourceId: item.id, sourceDate: todayStr }));
     return due;
 }
@@ -18428,7 +18978,7 @@ function closeReminderNotifications(match) {
 }
 
 // מה שענו עליו במקום אחר ("בוצע" / "הבנתי") נסגר גם כאן - הפופאפ, התור וההתראה במגש
-function syncRemindersAnsweredElsewhere(deliveries, todayStr) {
+function syncRemindersAnsweredElsewhere(deliveries, dates) {
     const answered = new Set(deliveries.filter(r => r.acked_at).map(r => reminderKey(r.source_type, r.source_id)));
     if (!answered.size) return;
     for (let i = reminderPopupQueue.length - 1; i >= 0; i--) {
@@ -18443,7 +18993,7 @@ function syncRemindersAnsweredElsewhere(deliveries, todayStr) {
     }
     closeReminderNotifications(n => {
         const d = n.data;
-        return !!(d && d.sourceType && d.sourceDate === todayStr && answered.has(reminderKey(d.sourceType, d.sourceId)));
+        return !!(d && d.sourceType && dates.includes(d.sourceDate) && answered.has(reminderKey(d.sourceType, d.sourceId)));
     });
 }
 
@@ -18462,13 +19012,15 @@ async function checkReminders() {
         const now = new Date();
         const todayStr = getLocalDateString(now);
         const due = (await collectDueReminders(now, todayStr)).filter(rem => !wasReminderSeenHere(rem));
+        // היום ומחר ("יום לפני" נמסר על התאריך של הפעם עצמה)
+        const dates = [todayStr, reminderTomorrowStr(now)];
         const { data: rows } = await supabaseClient.from('reminder_deliveries')
-            .select('source_type, source_id, acked_at').eq('user_id', currentUserId).eq('source_date', todayStr);
+            .select('source_type, source_id, source_date, acked_at').eq('user_id', currentUserId).in('source_date', dates);
         const deliveries = rows || [];
-        syncRemindersAnsweredElsewhere(deliveries, todayStr);
-        const delivered = new Set(deliveries.map(r => reminderKey(r.source_type, r.source_id)));
+        syncRemindersAnsweredElsewhere(deliveries, dates);
+        const delivered = new Set(deliveries.map(r => `${reminderKey(r.source_type, r.source_id)}:${r.source_date}`));
         for (const rem of due) {
-            if (!delivered.has(reminderKey(rem.sourceType, rem.sourceId)) && await claimReminderDelivery(rem)) queueReminder(rem);
+            if (!delivered.has(`${reminderKey(rem.sourceType, rem.sourceId)}:${rem.sourceDate}`) && await claimReminderDelivery(rem)) queueReminder(rem);
             markReminderSeenHere(rem);
         }
         await claimDueReminderSnoozes(now);

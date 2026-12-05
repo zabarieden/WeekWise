@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=733" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=734" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3645,11 +3645,15 @@
                 <h3 data-i18n="glance_edit_task_title">Edit Task</h3>
                 <input type="text" id="glance-edit-task-title-input" data-i18n-placeholder="task_name_placeholder" placeholder="Task name...">
                 <input type="text" id="glance-edit-task-time-input" style="margin-top: 8px;" data-i18n-placeholder="time_placeholder" placeholder="Time (e.g. 09:00)">
+                <!-- ⏱️ שעת סיום (בחירתה 2026-12-05: "מחר מ-4 עד 6 סדנה" - העוזר שומר גם את הסיום) -->
+                <input type="text" id="glance-edit-task-end-input" style="margin-top: 8px;" data-i18n-placeholder="calendar_meeting_end_placeholder" placeholder="Ends at (optional)">
                 <!-- בורר יום - לא היה קיים עד היום (רק כותרת+שעה ניתנות לעריכה) - נוסף
                      לפי בקשה מפורשת, כך ש"עדכון" יכול גם להעביר משימה קבועה ליום
                      אחר, לא רק לשנות כותרת/שעה -->
                 <button type="button" class="language-select custom-select-trigger" style="margin-top: 8px;" onclick="openCustomSelectPicker('glance-edit-task-day-select')"><span id="glance-edit-task-day-select-display"></span></button>
                 <select id="glance-edit-task-day-select" class="hidden"></select>
+                <!-- ⏭️ פעמים שדילגו עליהן ("השבוע אין פילאטיס") - ✕ מחזיר את הפעם הזו -->
+                <div class="glance-skips hidden" id="glance-edit-task-skips"></div>
                 <!-- תזכורת - לא הייתה זמינה כאן עד היום (רק בטופס ההוספה הישן של הטבלה
                      השבועית שהוסרה) - נוספה כאן כדי לא לאבד את היכולת, לפי בקשה מפורשת -->
                 <div class="reminder-fields-wrap" style="margin-top: 8px;">
@@ -3925,6 +3929,9 @@
                     <div id="schedule-clarify-match-list"></div>
                     <button class="btn-clear-specific" onclick="skipMatchClarification()" style="margin-top: 8px;" data-i18n="schedule_clarify_match_none_btn">None of these - create new</button>
                 </div>
+                <!-- ❓ שאלה של העוזר עם כפתורים כשהשיחה סגורה (בחירתה 2026-12-05): "08:00 כבר עברה", "5:00 או 17:00?",
+                     "איזה יום בסוף השבוע?", "רק הפעם הקרובה או מעכשיו והלאה?" - ר' aiShowChoice ב-app.js -->
+                <div class="schedule-clarify-choices hidden" id="schedule-clarify-choice-actions"></div>
             </div>
         </div>
 
@@ -5012,15 +5019,15 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=668"></script>
+    <script src="i18n/core.js?v=669"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=747"></script>
-    <script src="calendar-views.js?v=8"></script>
+    <script src="app.js?v=748"></script>
+    <script src="calendar-views.js?v=9"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
     <script src="calendar-extras.js?v=2"></script>
-    <script src="ai-chat.js?v=15"></script>
+    <script src="ai-chat.js?v=16"></script>
     <script src="goals-library.js?v=12"></script>
     <script src="dream-diary.js?v=2"></script>
     <script src="treats.js?v=3"></script>
@@ -5035,7 +5042,7 @@
     <script src="books.js?v=14"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=61"></script>
+    <script src="home.js?v=62"></script>
     <script src="water.js?v=12"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=3"></script>

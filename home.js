@@ -284,7 +284,9 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
             title: row.task_title, toggle: checked => toggleScheduleCompletion(row.id, todayStr, checked),
             build: () => myDayRow({
                 done, time: row.time_of_day || '', text: `${myDayIcon(row.task_title)}${row.task_title}`,
-                tag: t('myday_tag_fixed'), onchange: checked => toggleScheduleCompletion(row.id, todayStr, checked),
+                // ⏱️ "16:00–18:00 · קבוע" כשיש שעת סיום (בחירתה 2026-12-05)
+                tag: [row.end_time && row.time_of_day && String(row.end_time).slice(0, 5) > String(row.time_of_day).slice(0, 5) ? meetingTimeRange({ event_time: String(row.time_of_day).slice(0, 5), end_time: String(row.end_time).slice(0, 5) }) : '', t('myday_tag_fixed')].filter(Boolean).join(' · '),
+                onchange: checked => toggleScheduleCompletion(row.id, todayStr, checked),
                 // ✏️ גם פריט קבוע (שנוסף מהעוזר או מהאימונים) נפתח לעריכה מכאן (לפי בקשה מפורשת, 2026-12-05: "שתהיה לי
                 // אפשרות לשנות גם דרך השגרה מאוד חשוב") - שם, שעה, יום ותזכורת
                 onopen: typeof openGlanceTaskEditor === 'function' ? () => openGlanceTaskEditor(row.id, row.task_title, String(row.time_of_day || '').slice(0, 5), row.day_of_week, row.reminder_minutes, row.reminder_text) : null,
@@ -294,8 +296,8 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
     events.forEach(ev => {
         const kind = calendarKindOf(ev);
         const isMeeting = kind === 'meeting';
-        // בעמודת השעה - שעת ההתחלה; טווח הפגישה (10:00–11:00) בשורה הקטנה מתחת לשם
-        const range = isMeeting && ev.end_time && ev.end_time > ev.event_time ? meetingTimeRange(ev) : '';
+        // בעמודת השעה - שעת ההתחלה; טווח הפגישה (10:00–11:00) בשורה הקטנה מתחת לשם - גם לאירוע עם שעת סיום (2026-12-05)
+        const range = ev.end_time && ev.event_time && ev.end_time > ev.event_time ? meetingTimeRange(ev) : '';
         items.push({
             kind: kind === 'task' ? 'task' : 'calendar', group: kind === 'task' ? 'tasks' : 'calendar',
             minutes: scheduleTimeToMinutes(ev.event_time), done: !!ev.is_completed, checkable: true,

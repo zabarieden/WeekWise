@@ -311,20 +311,29 @@ async function handleRequest(): Promise<Response> {
             { action: "not_done", title: words[1] },
         ];
 
-        const { data: dueRows } = await supabase
+        // 📅 מחר: תזכורת "יום לפני" / "ערב קודם" נשלחת היום (עד 24 שעות לפני). קודם היא נשלחה בחצות של היום עצמו
+        const tomorrowStr = dateOfNum(dayNumOf(wallClock.dateStr) + 1);
+        const tomorrowDbDay = WEEKDAY_NAMES[(WEEKDAY_NAMES.indexOf(wallClock.dbDay) + 1) % 7];
+        const { data: dueRowsAll } = await supabase
             .from("weekly_schedule")
-            .select("id, task_title, reminder_text, reminder_minutes, time_of_day, last_notified_date")
+            .select("id, task_title, reminder_text, reminder_minutes, time_of_day, last_notified_date, skip_dates, day_of_week")
             .eq("user_id", userId)
-            .eq("day_of_week", wallClock.dbDay)
+            .in("day_of_week", [wallClock.dbDay, tomorrowDbDay])
             .gt("reminder_minutes", 0);
+        // ⏭️ "השבוע אין" (skip_dates, בחירתה 2026-12-05) - אין תזכורת לפעם שדילגו עליה
+        const skippedOn = (r: { skip_dates?: string[] | null }, ds: string) => Array.isArray(r.skip_dates) && r.skip_dates.includes(ds);
+        const dueRows = (dueRowsAll ?? []).filter((r) => r.day_of_week === wallClock.dbDay && !skippedOn(r, wallClock.dateStr));
+        const dueRowsTomorrow = (dueRowsAll ?? []).filter((r) => r.day_of_week === tomorrowDbDay && !skippedOn(r, tomorrowStr));
         // גם אירועים חד-פעמיים ב"מבט ליומן" (calendar_events), לפי event_date מדויק. גם אירוע שמסונכרן
         // עם גוגל מקבל התראה מכאן: בגוגל הוא נשמר בלי תזכורות (ר' google-calendar-outbox-drain)
-        const { data: dueEvents } = await supabase
+        const { data: dueEventsAll } = await supabase
             .from("calendar_events")
-            .select("id, event_title, reminder_text, reminder_minutes, event_time, last_notified_date")
+            .select("id, event_title, reminder_text, reminder_minutes, event_time, last_notified_date, event_date")
             .eq("user_id", userId)
-            .eq("event_date", wallClock.dateStr)
+            .in("event_date", [wallClock.dateStr, tomorrowStr])
             .gt("reminder_minutes", 0);
+        const dueEvents = (dueEventsAll ?? []).filter((r) => r.event_date === wallClock.dateStr);
+        const dueEventsTomorrow = (dueEventsAll ?? []).filter((r) => r.event_date === tomorrowStr);
 
         // גם אימונים מטבלת האימונים (workout_plan) עם תזכורת - בימים שלהם (0 = ראשון). הכותרת והטקסט נשמרו
         // באפליקציה בשפת המשתמש/ת. שגיאה כאן לא עוצרת את שאר התזכורות
@@ -337,47 +346,56 @@ async function handleRequest(): Promise<Response> {
         const dueWorkouts = (workoutRows ?? []).filter((w) => Array.isArray(w.days) && w.days.map(Number).includes(dayIdx));
 
         const candidates = [
-            ...(dueRows ?? []).map((r) => ({ type: "schedule", table: "weekly_schedule", id: r.id, title: r.task_title, body: r.reminder_text, minutes: r.reminder_minutes, time: r.time_of_day, last: r.last_notified_date })),
-            ...(dueEvents ?? []).map((r) => ({ type: "event", table: "calendar_events", id: r.id, title: r.event_title, body: r.reminder_text, minutes: r.reminder_minutes, time: r.event_time, last: r.last_notified_date })),
-            ...dueWorkouts.map((r) => ({ type: "workout", table: "workout_plan", id: r.id, title: r.reminder_title, body: r.reminder_text, minutes: r.reminder_minutes, time: r.time, last: r.last_notified_date })),
+            ...(dueRows ?? []).map((r) => ({ type: "schedule", table: "weekly_schedule", id: r.id, title: r.task_title, body: r.reminder_text, minutes: r.reminder_minutes, time: r.time_of_day, last: r.last_notified_date, date: wallClock.dateStr, ahead: 0 })),
+            ...(dueEvents ?? []).map((r) => ({ type: "event", table: "calendar_events", id: r.id, title: r.event_title, body: r.reminder_text, minutes: r.reminder_minutes, time: r.event_time, last: r.last_notified_date, date: wallClock.dateStr, ahead: 0 })),
+            ...dueWorkouts.map((r) => ({ type: "workout", table: "workout_plan", id: r.id, title: r.reminder_title, body: r.reminder_text, minutes: r.reminder_minutes, time: r.time, last: r.last_notified_date, date: wallClock.dateStr, ahead: 0 })),
+            // של מחר - רק מה שהתזכורת שלו נופלת היום (ר' למטה)
+            ...dueRowsTomorrow.map((r) => ({ type: "schedule", table: "weekly_schedule", id: r.id, title: r.task_title, body: r.reminder_text, minutes: r.reminder_minutes, time: r.time_of_day, last: r.last_notified_date, date: tomorrowStr, ahead: 1440 })),
+            ...dueEventsTomorrow.map((r) => ({ type: "event", table: "calendar_events", id: r.id, title: r.event_title, body: r.reminder_text, minutes: r.reminder_minutes, time: r.event_time, last: r.last_notified_date, date: tomorrowStr, ahead: 1440 })),
         ];
         const due = candidates.filter((row) => {
             checked++;
             if (!row.time) return false;
-            if (row.last === wallClock.dateStr) return false; // כבר נשלח היום
+            if (row.last === row.date) return false; // כבר נשלח לפעם הזו
             const [h, m] = String(row.time).split(":").map((n: string) => parseInt(n, 10));
             if (Number.isNaN(h) || Number.isNaN(m)) return false;
-            const taskMinutes = h * 60 + m;
-            const triggerMinutes = taskMinutes - row.minutes;
+            // הזמנים בדקות מחצות של היום; משימה של מחר = 1440 ומעלה
+            const taskMinutes = row.ahead + h * 60 + m;
+            // תזכורת של יותר מיום לפני (הקלדה חופשית, למשל "יומיים לפני") - נשלחת יום לפני באותה שעה, ולא הולכת לאיבוד
+            const triggerMinutes = row.ahead ? Math.max(taskMinutes - row.minutes, taskMinutes - 1440) : taskMinutes - row.minutes;
+            // תזכורת שנופלת ביום אחר (לפני חצות, או של מחר שעוד לא הגיע יומה) - לא היום
+            if (triggerMinutes < 0 || triggerMinutes >= 1440) return false;
             // אם הפונקציה לא רצה בזמן, עדיף לשלוח באיחור פעם אחת מאשר לפספס - אבל לא על משימה
-            // שהתחילה לפני יותר משעה: התראה בשלוש לפנות בוקר על משהו מחצות היא רק רעש
-            if (nowMinutes < triggerMinutes || nowMinutes > taskMinutes + LATE_LIMIT_MINUTES) return false;
+            // שהתחילה לפני יותר משעה: התראה בשלוש לפנות בוקר על משהו מחצות היא רק רעש. תזכורת "יום לפני" - עד שעה באיחור
+            const lastMinute = row.ahead ? triggerMinutes + LATE_LIMIT_MINUTES : taskMinutes + LATE_LIMIT_MINUTES;
+            if (nowMinutes < triggerMinutes || nowMinutes > lastMinute) return false;
             // האפליקציה פתוחה מול העיניים - היא תציג את התזכורת בעצמה
             return !(appOpen && nowMinutes - triggerMinutes < PRESENCE_WAIT_MINUTES);
         });
-        // מה שכבר נמסר היום (באפליקציה או כאן) או שכבר ענו עליו - לא נוגעים
+        // מה שכבר נמסר (באפליקציה או כאן) או שכבר ענו עליו - לא נוגעים. לפי התאריך של הפעם עצמה (היום / מחר)
         let deliveredToday = new Set<string>();
         if (due.length) {
-            const { data: todays } = await supabase.from("reminder_deliveries").select("source_type, source_id").eq("user_id", userId).eq("source_date", wallClock.dateStr);
-            deliveredToday = new Set((todays ?? []).map((d) => `${d.source_type}:${d.source_id}`));
+            const { data: todays } = await supabase.from("reminder_deliveries").select("source_type, source_id, source_date").eq("user_id", userId).in("source_date", [wallClock.dateStr, tomorrowStr]);
+            deliveredToday = new Set((todays ?? []).map((d) => `${d.source_type}:${d.source_id}:${d.source_date}`));
         }
 
         for (const row of due) {
-            if (deliveredToday.has(`${row.type}:${row.id}`)) continue;
-            if (!(await claimDelivery(userId, row.type, row.id, wallClock.dateStr, targetKind))) continue;
+            if (deliveredToday.has(`${row.type}:${row.id}:${row.date}`)) continue;
+            if (!(await claimDelivery(userId, row.type, row.id, row.date, targetKind))) continue;
 
             // tag דטרמיניסטי - אותה נוסחה בדיוק כמו reminderNotificationTag ב-app.js (כדי שהאפליקציה
             // תוכל לסגור את ההתראה כשעונים במקום אחר); actions = "בוצע" / "עוד לא" על ההתראה עצמה,
             // ו-userId בתוך data כי אין session בתוך ה-Service Worker (ר' mark-reminder-done)
-            const tag = `weekwise-reminder-${row.type}-${row.id}-${wallClock.dateStr}`;
-            const data = { sourceType: row.type, sourceId: row.id, sourceDate: wallClock.dateStr, userId, taskTitle: row.title || "", text: row.body || "" };
+            const tag = `weekwise-reminder-${row.type}-${row.id}-${row.date}`;
+            const data = { sourceType: row.type, sourceId: row.id, sourceDate: row.date, userId, taskTitle: row.title || "", text: row.body || "" };
             const title = row.title || "NOT10.ai";
             // TTL קצר יחסית (10 דק') - תזכורת שלא הגיעה תוך זמן סביר כבר לא רלוונטית
-            // בגוף: הטקסט של התזכורת, ואם אין - השעה של המשימה (בלי מילים, אז בלי תרגום)
-            const body = row.body || String(row.time || "").slice(0, 5);
+            // בגוף: הטקסט של התזכורת, ואם אין - השעה של המשימה (בלי מילים, אז בלי תרגום). של מחר: "מחר · 09:00"
+            const timeLabel = String(row.time || "").slice(0, 5);
+            const body = row.body || (row.ahead ? `${relativeDay(userLang.get(userId) || "he", 1)} · ${timeLabel}` : timeLabel);
             const delivered = await pushToUser(targets, { title, body, tag, actions, data }, { urgency: "high", TTL: 600 });
             if (delivered) {
-                await supabase.from(row.table).update({ last_notified_date: wallClock.dateStr }).eq("id", row.id);
+                await supabase.from(row.table).update({ last_notified_date: row.date }).eq("id", row.id);
             }
         }
 
@@ -431,12 +449,12 @@ async function handleRequest(): Promise<Response> {
                     .eq("user_id", userId).lte("event_date", date).or(`event_date.eq.${date},end_date.gte.${date}`)
                     .not("source", "in", CAL_INTERNAL_SOURCES),
                 supabase.from("user_calendars").select("id").eq("user_id", userId).eq("is_visible", false),
-                supabase.from("weekly_schedule").select("task_title, time_of_day").eq("user_id", userId).eq("day_of_week", WEEKDAY_NAMES[new Date(dayNumOf(date) * 86400000).getUTCDay()]),
+                supabase.from("weekly_schedule").select("task_title, time_of_day, skip_dates").eq("user_id", userId).eq("day_of_week", WEEKDAY_NAMES[new Date(dayNumOf(date) * 86400000).getUTCDay()]),
             ]);
             const hidden = new Set((hiddenCals ?? []).map((c) => c.id));
             const items = [
                 ...(dayEvents ?? []).filter((e) => !e.is_completed && !(e.calendar_id && hidden.has(e.calendar_id))).map((e) => ({ time: e.event_time ? String(e.event_time).slice(0, 5) : "", title: e.event_title || "" })),
-                ...(fixed ?? []).map((f) => ({ time: f.time_of_day ? String(f.time_of_day).slice(0, 5) : "", title: f.task_title || "" })),
+                ...(fixed ?? []).filter((f) => !skippedOn(f, date)).map((f) => ({ time: f.time_of_day ? String(f.time_of_day).slice(0, 5) : "", title: f.task_title || "" })),
             ].filter((i) => i.title).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
             if (!items.length) continue;
             const lines = items.slice(0, SUMMARY_MAX_LINES).map((i) => `${i.time || "•"} ${i.title}`);

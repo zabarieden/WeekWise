@@ -10,6 +10,7 @@ const CAL_PREFS_KEY = 'weekwise_cal_prefs_v1';
 const CAL_VIEWS = ['month', 'week', '3day', 'day', 'year', 'list'];
 // noTimeLast: איפה "בלי שעה" ב"השגרה שלי" וב"היום שלי" - בסוף הרשימה (true) או בהתחלה (ברירת המחדל), לפי בקשה מפורשת 2026-11-26
 const CAL_DEFAULTS = { view: 'month', firstDay: 0, clock: '24', weekNums: false, days: [0, 1, 2, 3, 4, 5, 6], tz2: '', dur: 60, rem: 0, morning: '', evening: '', noTimeLast: false, hol: 'auto', wx: true };
+const CAL_DAY_PART_KEYS = ['morning', 'noon', 'afternoon', 'evening'];
 const CAL_HOUR_PX = 48;
 const CAL_INTERNAL_SOURCES = '(today_celebrated,daily_focus,daily_focus_dismissed)';
 let calPrefs = calLoadPrefs();
@@ -39,8 +40,13 @@ function calCleanPrefs(p) {
     // 🎉 יומן שלב 4: חגים - 'auto' (לפי אזור הזמן / השפה), '' (בלי), או קוד מדינה; ☀️ מזג אוויר ליד כל יום
     out.hol = out.hol === '' || out.hol === 'auto' || /^[A-Z]{2}$/.test(out.hol || '') ? out.hol : 'auto';
     out.wx = out.wx !== false;
+    // 🕗 "בבוקר" / "בצהריים" / "אחר הצהריים" / "בערב" בלי שעה - איזו שעה העוזר שם (aiDayPartTime ב-app.js). רק מה ששונה מברירת המחדל
+    const dp = out.dayParts && typeof out.dayParts === 'object' ? out.dayParts : {};
+    out.dayParts = {};
+    CAL_DAY_PART_KEYS.forEach(k => { if (/^([01]\d|2[0-3]):[0-5]\d$/.test(dp[k] || '')) out.dayParts[k] = dp[k]; });
     return out;
 }
+function calDayPartDefault(k) { return (typeof AI_DAY_PARTS !== 'undefined' && AI_DAY_PARTS[k]) || { morning: '08:00', noon: '12:00', afternoon: '16:00', evening: '19:00' }[k]; }
 // 🔒 המטמון במכשיר שייך למשתמש אחד (2026-12-02: "תוודא שכל מסע במשתמש שלו"): אם נכנס משתמש אחר באותו מכשיר -
 // מתחילים מברירות המחדל ומה שבחשבון שלו, בלי שום דבר מהמשתמש הקודם (גם לא נשמר לחשבון שלו)
 const CAL_PREFS_UID_KEY = 'weekwise_cal_prefs_uid';
@@ -215,8 +221,11 @@ function calItemsForDate(dateStr, data, withFixed = true) {
         out.push({ type: 'event', id: e.id, date: dateStr, start, end, title: stripLeadingTimeFromTitle(e.event_title), icon: calendarKindIcon(e), kind: calendarKindOf(e), done: !!e.is_completed, row: e, color: hasCalx ? calxColorOf(e) : null, free: !!e.is_free, multi: hasCalx ? calxDayLabel(e, dateStr) : '' });
     });
     if (withFixed) {
-        data.fixed.filter(r => r.day_of_week === dbDaysMap[wd]).forEach(r => {
-            out.push({ type: 'fixed', id: r.id, date: dateStr, start: calToMin(r.time_of_day), end: null, title: r.task_title, icon: '🔁', kind: 'fixed', done: false, row: r });
+        // ⏭️ פעם שדילגו עליה ("השבוע אין") לא מופיעה; שעת סיום (אם יש) - הבלוק בגובה האמיתי
+        data.fixed.filter(r => r.day_of_week === dbDaysMap[wd] && !(Array.isArray(r.skip_dates) && r.skip_dates.includes(dateStr))).forEach(r => {
+            const start = calToMin(r.time_of_day);
+            const endMin = calToMin(r.end_time);
+            out.push({ type: 'fixed', id: r.id, date: dateStr, start, end: start !== null && endMin !== null && endMin > start ? endMin : null, title: r.task_title, icon: '🔁', kind: 'fixed', done: false, row: r });
         });
     }
     return out.sort((a, b) => (a.start ?? -1) - (b.start ?? -1));
@@ -841,6 +850,8 @@ function calRenderSettings() {
             <label class="switch"><input type="checkbox" id="calx-${k}-toggle" data-calx-sum="${k}" data-def="${def}" ${p[k] ? 'checked' : ''}><span class="switch-slider"></span></label>
         </div>
         <input type="time" id="calx-${k}-time" class="cal-num-input calx-sum-time${p[k] ? '' : ' hidden'}" value="${p[k] || def}" aria-label="${calEsc(t('calx_sum_' + k))}">`).join('')}
+        <div class="cal-set-label">${calEsc(t('calv_set_dayparts'))}</div>
+        <div class="cal-dayparts">${CAL_DAY_PART_KEYS.map(k => `<label class="cal-daypart"><span>${calEsc(t('calv_part_' + k))}</span><input type="time" class="cal-num-input cal-daypart-time" data-daypart="${k}" value="${calEsc(p.dayParts[k] || calDayPartDefault(k))}"></label>`).join('')}</div>
         <div class="cal-set-label">${calEsc(t('calv_set_tz'))}</div>
         <div class="cal-tz-device"><bdi>${calEsc(deviceTz ? calTzLabel(deviceTz) : '—')}</bdi></div>
         <div class="cal-set-label">${calEsc(t('calv_set_tz2'))}</div>
@@ -884,6 +895,13 @@ function calRenderSettings() {
     box.querySelectorAll('.calx-sum-time').forEach(el => el.addEventListener('change', () => {
         const k = el.id.replace(/^calx-|-time$/g, '');
         if (document.getElementById(`calx-${k}-toggle`)?.checked && /^\d{2}:\d{2}$/.test(el.value)) calSavePrefs({ [k]: el.value });
+    }));
+    box.querySelectorAll('.cal-daypart-time').forEach(el => el.addEventListener('change', () => {
+        const k = el.dataset.daypart;
+        const dayParts = { ...calPrefs.dayParts };
+        if (/^\d{2}:\d{2}$/.test(el.value) && el.value !== calDayPartDefault(k)) dayParts[k] = el.value;
+        else delete dayParts[k];
+        calSavePrefs({ dayParts });
     }));
     box.querySelectorAll('[data-tz2]').forEach(b => b.addEventListener('click', () => { calSavePrefs({ tz2: b.dataset.tz2 }); calRenderSettings(); }));
     const search = document.getElementById('cal-tz2-search');

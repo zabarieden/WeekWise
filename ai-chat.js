@@ -76,6 +76,7 @@ function openAiChat(tool) {
     aiChatBusy = false;
     aiChatAsk = null;
     aiMoney = null;
+    aiChatChoice = null;
     aiChatSay(t('ai_chat_hi'), aiChatToolChips(), 'is-hello');
     if (tool && tool !== 'photo') aiChatPickTool(tool);
     setTimeout(() => { const i = wrap.querySelector('.ai-chat-input input'); if (i) i.focus(); }, 80);
@@ -87,6 +88,8 @@ function closeAiChat() {
     if (el) el.remove();
     document.body.classList.remove('ai-chat-open');
     aiChatUnhookToasts();
+    // ❓ נסגר באמצע שאלה: מה שכבר ברור באותה בקשה נשמר (ההודעה מגיעה כהודעה קטנה רגילה)
+    if (aiChatChoice) { aiChatChoice = null; if (typeof scheduleClarificationAbandon === 'function') scheduleClarificationAbandon(); }
 }
 
 // ---------- בועות וכפתורים ----------
@@ -389,6 +392,22 @@ function aiChatAfterChips(tool) {
         const date = typeof scheduleAiResultDate === 'function' ? scheduleAiResultDate() : null;
         if (date && typeof openCalendarAtDate === 'function') openCalendarAtDate(date); else showTabSection('schedule-section');
     } });
+    // ✏️ דבר אחד שנוסף (או סדרה אחת) - נפתח לתיקון בנגיעה (בחירתה 2026-12-05, הצעה 3)
+    const one = tool === 'schedule' ? aiChatCreatedOne() : null;
+    if (one) chips.unshift({ label: t('ai_chat_fix'), cls: 'ai-chat-fix-chip', onClick: () => {
+        closeAiChat();
+        if (one.table === 'calendar_events') openEditCalendarEvent({ id: one.row.id });
+        else openGlanceTaskEditor(one.row.id, one.row.task_title, String(one.row.time_of_day || '').slice(0, 5), one.row.day_of_week, one.row.reminder_minutes, one.row.reminder_text);
+    } });
+    // ↺ "השבוע אין" בטעות - מחזירים
+    const skips = tool === 'schedule' && typeof scheduleAiLastSkips !== 'undefined' ? scheduleAiLastSkips : [];
+    if (skips.length) chips.unshift({ label: t('calv_undo'), cls: 'ai-chat-fix-chip', onClick: async e => {
+        if (e && e.currentTarget) e.currentTarget.disabled = true;
+        const list = scheduleAiLastSkips;
+        scheduleAiLastSkips = [];
+        const ok = list.length && typeof aiUndoSkips === 'function' && await aiUndoSkips(list);
+        if (aiChatIsOpen() && ok) aiChatSay(t('calv_restored'), null, 'is-ok');
+    } });
     // ⏰ אחרי שנוסף משהו עם שעה ובלי תזכורת - שאלה אחת: לשים גם תזכורת? (בקשתה 2026-11-24)
     if (tool === 'schedule' && !aiChatReminderAsked && typeof scheduleAiReminderCandidates === 'function') {
         const cand = scheduleAiReminderCandidates();
@@ -401,6 +420,18 @@ function aiChatAfterChips(tool) {
         chips.push({ label: t('ai_chat_see_food'), onClick: () => { closeAiChat(); showTabSection('nutrition-section'); } });
     }
     return chips;
+}
+
+// מה שהעוזר הוסיף עכשיו, אם זה דבר אחד בלבד (שורה ביומן / סדרה אחת - הפעם הראשונה שלה / שורה בשגרה השבועית)
+function aiChatCreatedOne() {
+    if (typeof scheduleAiCreated === 'undefined' || !scheduleAiCreated) return null;
+    const cal = scheduleAiCreated.calendar || [], weekly = scheduleAiCreated.weekly || [];
+    if (weekly.length === 1 && !cal.length) return { table: 'weekly_schedule', row: weekly[0] };
+    if (!weekly.length && cal.length) {
+        const groups = new Set(cal.map(r => r.recurrence_group_id || r.id));
+        if (groups.size === 1) return { table: 'calendar_events', row: cal.slice().sort((a, b) => String(a.event_date).localeCompare(String(b.event_date)))[0] };
+    }
+    return null;
 }
 
 // ---------- ✏️ תיקון קלוריות / חלבון של מה שנרשם עכשיו ----------
@@ -649,6 +680,20 @@ async function aiChatSend() {
     input.value = '';
     aiChatBubble(text, 'me');
     aiChatAsk = null;
+    // ❓ שאלה עם כפתורים שלא נענתה: מה שכבר ברור נשמר, והשאלה נעזבת. "מתי?" - מה שנכתב הוא התשובה ("מחר ב-10")
+    if (aiChatChoice) {
+        const pending = aiChatChoice;
+        aiChatChoice = null;
+        if (pending.row) pending.row.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        const ev = typeof scheduleClarificationAbandon === 'function' ? await scheduleClarificationAbandon() : null;
+        if (pending.typedEv && ev && ev.task_title) {
+            const prevTool = aiChatTool;
+            await aiChatRun('schedule', `${ev.task_title} ${text}`);
+            aiChatTool = prevTool;
+            aiChatSyncNote();
+            return;
+        }
+    }
     // באמצע השיחה על כסף - התשובה הולכת לשאלה ששאלנו
     if (aiMoney) { aiMoneyAnswer(text); return; }
     // ❓ שאלנו "מה להוסיף?" על יום / שעה - התשובה + הבקשה הקודמת = בקשה אחת שלמה ("מבחן" + "יום שבת")
@@ -668,6 +713,29 @@ async function aiChatSend() {
     // 🧭 לאן להוסיף? - כשלא נבחר כלי (הזיהוי נפל על היומן), או כשזה נראה כמו אימון גם בכלי היומן
     if (tool === 'schedule' && (!aiChatTool || aiChatWorkoutLike(text))) { aiChatAskDest(text); return; }
     await aiChatRun(tool, text);
+}
+// ❓ שאלה קטנה של היומן עם כפתורים (בחירתה 2026-12-05: "08:00 כבר עברה", "5:00 או 17:00?", "איזה יום בסוף השבוע?",
+// "רק הפעם הקרובה או מעכשיו והלאה?", "מתי?"). נוגעים בכפתור - או כותבים משהו אחר (ב"מתי?" מה שנכתב הוא התשובה)
+let aiChatChoice = null;
+function aiChatAskChoice(question, options, typedEv) {
+    if (!aiChatIsOpen()) return false;
+    aiChatAnswered = true;
+    aiChatSay(question, null, 'is-ask');
+    const token = { typedEv, tool: aiChatTool || 'schedule' };
+    token.row = aiChatOnceChips(options.map(o => ({
+        label: o.label,
+        onClick: async () => {
+            if (aiChatChoice !== token) return;
+            aiChatChoice = null;
+            aiChatBubble(o.label, 'me');
+            // ההודעה של הסיום עם הכפתורים של היומן ("לראות ביומן", "לתקן")
+            const prev = aiChatTool;
+            aiChatTool = token.tool;
+            try { await o.onPick(); } finally { if (aiChatTool === token.tool) aiChatTool = prev; }
+        },
+    })));
+    aiChatChoice = token;
+    return true;
 }
 // ❓ נקרא מ-parseScheduleWithAI כשכתבו רק יום או שעה בלי מה לעשות: בשיחה - שאלה, והתשובה הבאה מצטרפת. מחזיר false מחוץ לשיחה
 function aiChatAskWhat(text, question) {

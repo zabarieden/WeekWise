@@ -14269,6 +14269,26 @@ html[lang="ar"] .htt-stamp, html[lang="ur"] .htt-stamp { letter-spacing: 0; }
 /* בתוך בלוק האוכל ה-💎 כבר בכפתור שלמטה - בלי 💎 בכל שורה, כדי שלשם הארוחה יהיה מקום */
 .daily-board-block .daily-board-item-row.is-newme-meal .daily-board-newme-tag { display: none; }
 
+/* 🧠 העוזר (2026-12-05): שאלה קטנה עם כפתורי בחירה (בחלון, כשהשיחה לא פתוחה), הפעמים שדילגו עליהן בעריכת משימה קבועה,
+   ושעות "בבוקר / בצהריים / אחר הצהריים / בערב" בהגדרות היומן */
+.schedule-clarify-choices { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.schedule-clarify-choices > button { width: 100%; min-height: 44px; white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.3; }
+.glance-skips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; text-align: start; }
+.glance-skips-label { flex: 1 1 100%; font-size: .78rem; font-weight: 700; color: var(--text-secondary); }
+.glance-skip-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding-block: 4px; padding-inline: 12px 6px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--text-primary) 30%, transparent); background: var(--bg-row); color: var(--text-primary); font-size: .8rem; font-weight: 600; }
+.glance-skip-chip > span { min-width: 0; overflow-wrap: anywhere; }
+.glance-skip-chip > button { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); font: inherit; font-size: .85rem; cursor: pointer; }
+.glance-skip-chip > button:hover, .glance-skip-chip > button:focus-visible { background: color-mix(in srgb, var(--accent-purple) 18%, transparent); color: var(--text-primary); }
+.cal-dayparts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cal-daypart { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: .78rem; color: var(--text-secondary); }
+.cal-daypart > span { overflow-wrap: anywhere; }
+.cal-daypart .cal-num-input { max-width: none; width: 100%; box-sizing: border-box; }
+.cal-daypart .cal-daypart-time { background-color: rgba(20, 10, 30, 0.55); border: 1px solid var(--accent-purple); color: var(--text-primary); border-radius: 10px; padding: 10px; font: inherit; font-size: 0.95rem; outline: none; color-scheme: dark; }
+:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .cal-daypart .cal-daypart-time { background-color: rgba(0, 0, 0, 0.05); color: var(--accent-purple-text); color-scheme: light; }
+/* שעת הסיום בעריכת משימה קבועה - בדיוק כמו השם והשעה שמעליה */
+#glance-edit-task-end-input { width: 100%; box-sizing: border-box; background-color: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 14px; padding: 12px; font-size: 0.9rem; font-family: inherit; outline: none; }
+#glance-edit-task-end-input::placeholder { color: var(--text-secondary); opacity: 0.8; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
