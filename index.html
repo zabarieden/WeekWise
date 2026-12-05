@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=738" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=739" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -4872,7 +4872,7 @@
                         <option value="custom" data-i18n="select_other_manual">✏️ Other</option>
                     </select>
                     <input type="text" id="recipe-category-input-custom" class="hidden" maxlength="40" data-i18n-placeholder="select_other_placeholder" placeholder="Type here...">
-                    <input type="number" id="recipe-calories-input" data-i18n-placeholder="recipe_calories_placeholder" placeholder="Total calories" oninput="updateRecipeCaloriesPerServingHint()">
+                    <input type="number" id="recipe-calories-input" data-i18n-placeholder="recipe_calories_placeholder" placeholder="Total calories" oninput="updateRecipeCaloriesPerServingHint(); recipeCalTouched()">
                     <p id="recipe-calories-estimate-hint" class="recipe-calories-estimate-hint hidden" data-i18n="recipe_calories_estimated_hint">Estimated calories - please double-check and adjust as needed</p>
                     <input type="number" id="recipe-servings-input" data-i18n-placeholder="recipe_servings_placeholder" placeholder="Servings (e.g. 10 slices)" oninput="updateRecipeCaloriesPerServingHint()">
                     <p id="recipe-calories-per-serving-hint" class="recipe-calories-estimate-hint hidden"></p>
@@ -4881,6 +4881,8 @@
                         <input type="number" id="recipe-grams-input" min="0" inputmode="numeric" data-i18n-placeholder="recipe_grams_placeholder" placeholder="Grams per serving">
                     </div>
                     <textarea id="recipe-ingredients-input" rows="4" data-i18n-placeholder="recipe_ingredients_placeholder" placeholder="One ingredient per line"></textarea>
+                    <!-- 🔄 אחרי שינוי במצרכים של מתכון שה-AI מילא: בדיקת הקלוריות מחדש (recipeCalSync ב-app.js) -->
+                    <button type="button" id="btn-recipe-cal-recheck" class="recipe-cal-recheck hidden" onclick="recipeCalRecheck()"></button>
                     <textarea id="recipe-instructions-input" rows="5" data-i18n-placeholder="recipe_instructions_placeholder" placeholder="Step-by-step instructions"></textarea>
                     <div class="action-buttons-wrap">
                         <button onclick="saveRecipe()" class="btn-primary" data-i18n="recipe_save_btn">Save recipe</button>
@@ -5021,10 +5023,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=672"></script>
+    <script src="i18n/core.js?v=673"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=752"></script>
+    <script src="app.js?v=753"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>

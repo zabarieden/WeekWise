@@ -989,7 +989,7 @@ translations.ko = {
     quotes_look_title: "문장 모양",
     quotes_look_wall: "벽",
     theme_magic_section_label: "NOT10 Nourish+ 마법 테마",
-    apptour_focus_text: "오늘 목록만 있는 조용한 화면: 끝낸 일은 ✓와 함께 작게, 남은 일은 크게 – 그리고 아래에 내 목표 2개까지.",
+    apptour_focus_text: "오늘 목록만 있는 조용한 화면: 끝낸 일은 ✓와 함께 작게, 남은 일은 크게 – 그리고 아래에 내 목표 2개까지. ◎를 다시 누르면 하루의 나머지로 돌아가요.",
     apptour_m_presets_text: "저장한 식사를 한곳에: 검색, 최근 사용, 시간대별 – ＋로 오늘에 추가해요.",
     apptour_night_text: "🌙는 앱 전체를 어둡게, ☀️는 낮으로 되돌려요.",
     wm_title: "여정", wm_journey: "여정 {n}", wm_rule: "목표 안의 하루 = 돌 하나 ({kcal}칼로리까지)", wm_count: "{n} / {total}", wm_left: "{n} 남음", wm_fog: "아직 안개 속", wm_days_left_one: "목표 안에서 1일 더", wm_days_left_many: "목표 안에서 {n}일 더", wm_stone_n: "돌 {n}", wm_stone_done: "돌 {n} · {date} · {kcal} / {goal} – 목표 안 ✦", wm_stone_free: "돌 {n} · {date} · 계획한 자유식이 있는 날 ✦", wm_stone_today: "돌 {n} · 오늘 · 오늘이 목표 안이면 내일 빛나요", wm_stone_ahead: "돌 {n} · 앞으로 목표 안의 날 중 하루에 빛나요", wm_stone_lit: "{kcal} / {goal} – 목표 안", wm_new_place: "새 장소가 열렸어요: {place}", wm_enter: "들어가기", wm_back: "지도로 돌아가기", wm_room_prev: "이전 방", wm_room_next: "다음 방", wm_room_desk: "책상", wm_room_bed: "침대", wm_room_shelf: "선반", wm_room_fun: "놀이 코너", wm_place_gate: "숲의 문", wm_place_forest: "숲길", wm_place_waterfall: "폭포", wm_place_dock: "호수 선착장", wm_place_yoga: "요가 공터", wm_place_music: "음악 코너", wm_place_treehouse: "나무 위 집", wm_place_treetop: "나무 꼭대기", wm_tr_fire: "모닥불", wm_tr_bottle: "편지가 든 병", wm_tr_lamp: "소원 램프", wm_tr_yoga: "요가 이야기", wm_tr_music: "기타와 일기장", wm_tr_computer: "컴퓨터", wm_tr_telescope: "망원경과 보물 상자", wm_done_title: "지도를 모두 완주했어요", wm_done_text: "숲의 문부터 나무 꼭대기까지 목표 안의 날 {n}일. 다음 돌에서 새 여정이 시작돼요 – 같은 메뉴로 할까요, 새 메뉴로 할까요?", wm_same_menu: "같은 메뉴", wm_new_menu: "새 메뉴", wm_next_journey: "여정 {n}은 다음 돌부터 시작돼요", faq_q_wm_map: "NOT10 Nourish+의 지도는 어떻게 작동하나요?", faq_a_wm_map: "NOT10 Nourish+에서 마법 가방을 열고 '세계 지도'를 누르세요. 목표 안의 하루 – 최소 한 끼에 ✓가 있고 칼로리가 계획(1,300 또는 1,500, 운동으로 소모한 만큼 더함; 계획한 자유식 날도 포함)을 넘지 않은 날 – 마다 다음 날 길 위의 돌 하나가 빛나요. 돌 42개, 약 6주가 숲의 문에서 나무 꼭대기까지 이어지고, 가는 길에 장소들이 안개 속에서 나타나요. 각 장소의 보물은 비밀의 방처럼 완료한 챌린지의 열쇠로 열려요. 돌을 누르면 그날을, 장소를 누르면 그림을 보고 들어갈 수 있어요. 진행은 서버에 저장되고 절대 뒤로 가지 않아요. 목표를 넘은 날은 그냥 세지 않을 뿐이에요. 나무 꼭대기 다음에는 같은 메뉴나 새 메뉴로 새 여정이 시작돼요.",
@@ -1828,6 +1828,7 @@ translations.ko = {
     recipe_delete_confirm: "레시피가 완전히 삭제돼요.",
     recipe_eat_today_btn: "오늘 먹기",
     sport_motivation_other_ph: "이유를 내 말로", recipe_portion_title: "레시피의 얼마만큼?", recipe_portion_q1: "레시피의 4분의 1", recipe_portion_q2: "레시피의 절반", recipe_portion_q3: "4분의 3", recipe_portion_all: "레시피 전부", recipe_portion_one: "1인분", books_done_share: "책을 다 읽었어요!", faq_q_recipe_portion: "레시피에서 얼마만큼 기록할지 어떻게 고르나요?", faq_a_recipe_portion: "레시피에서 '오늘 먹기'나 '⭐ 저장된 식사에 추가'를 누르면 '레시피의 얼마만큼?'이 열려요. 4분의 1, 절반, 4분의 3, 레시피 전부 중에서 고르고 각각의 칼로리도 보여요(여러 인분이 나오는 레시피는 '1인분'도). 예를 들어 달걀 4개 샥슈카라면 4분의 1 = 달걀 1개, 절반 = 달걀 2개예요. 고른 양은 식사 이름에 들어가고, 저장 전에 바꿀 수 있어요.", faq_q_book_done_share: "책을 다 읽었다고 어떻게 공유하나요?", faq_a_book_done_share: "책을 '읽은 책'으로 표시하고 저장하면 제목, 저자, 별점이 담긴 유리 카드 '책을 다 읽었어요!'가 열려요. '공유'를 누르면 이미지와 글이 보내져요(좋아한 문장을 적었다면 그것도요).", faq_q_sport_why_other: "'왜 이 운동을 하나요?'에 내 이유를 적을 수 있나요?", faq_a_sport_why_other: "네. 운동을 기록할 때 '왜 이 운동을 하나요?'에서 '기타'를 누르고 내 말로 적으면 돼요. 적은 그대로 저장되고 기록과 공유에도 보여요.",
+    faq_q_recipe_cal_recheck: "스캔한 레시피의 재료를 바꾸면 칼로리도 업데이트되나요?", faq_a_recipe_cal_recheck: "네. 레시피를 스캔하거나 붙여 넣은 뒤 재료를 바꾸면(줄 추가, 삭제, 수정) 그 아래에 '새 칼로리 확인'이 나타나고, 재료 칸에서 나오면 백그라운드에서 칼로리를 자동으로 다시 계산해요. 확인이 끝나기 전에 저장해도 저장된 레시피에 새 칼로리가 알아서 들어가요. 직접 입력한 칼로리는 저절로 바뀌지 않고, 버튼을 눌렀을 때만 바뀌어요. 이 확인은 무료 5회에 포함되지 않으며, Premium에서는 저장한 레시피를 편집할 때도 쓸 수 있어요.",
     recipe_have_hint: "✓ = 집에 있음. 체크하지 않은 것은 한 번에 쇼핑 목록으로 보내요.",
     recipe_servings_less: "인분 줄이기",
     recipe_servings_more: "인분 늘리기",
@@ -4053,6 +4054,7 @@ translations.ko = {
     schedule_remove_row_title: "행 제거", schedule_remove_row_confirm: "이 작업을 일정에서 삭제하시겠습니까?", schedule_add_row_btn: "행 추가", fab_order_drag_handle_title: "드래그하여 순서 변경", schedule_drag_handle_title: "드래그하여 작업 이동", schedule_invalid_time_error: "유효한 시간이 아닌 것 같습니다 - HH:MM 형식으로 입력해 보세요 (예: 08:00)",
     schedule_day_empty_hint: "아직 시간대가 없습니다 - ➕ 행 추가를 눌러 시작하세요",
     recipe_calories_placeholder: "총 칼로리", recipe_calories_estimated_hint: "전체 레시피/요리의 예상 칼로리입니다 - 확인 후 조정해 주세요", recipe_servings_placeholder: "인분(예: 10조각)", recipe_total_calories_label: "총계:", recipe_calories_per_serving_unit: "1인분당 칼로리", recipe_ingredients_placeholder: "한 줄에 하나씩 재료 입력",
+    recipe_cal_recheck_btn: "새 칼로리 확인", recipe_cal_rechecking: "칼로리 확인 중…", recipe_cal_updated: "칼로리 업데이트: {n}", recipe_cal_recheck_failed: "지금은 확인할 수 없어요 – 칼로리는 직접 바꿀 수 있어요",
     recipe_instructions_placeholder: "단계별 조리법", recipe_save_btn: "레시피 저장",
     recipe_title_required: "레시피 제목을 입력해 주세요", recipe_ai_empty: "먼저 레시피 텍스트를 붙여넣어 주세요",
     recipe_ai_parsed_success: "레시피가 분석되었습니다 - 저장 전에 확인하고 편집하세요",
@@ -4350,4 +4352,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '672';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '673';

@@ -989,7 +989,7 @@ translations.ja = {
     quotes_look_title: "名言の見た目",
     quotes_look_wall: "ウォール",
     theme_magic_section_label: "NOT10 Nourish+ の魔法のテーマ",
-    apptour_focus_text: "今日のリストだけの静かな画面：終わったものは小さく✓つき、残りは大きく、下にはあなたの目標が2つまで。",
+    apptour_focus_text: "今日のリストだけの静かな画面：終わったものは小さく✓つき、残りは大きく、下にはあなたの目標が2つまで。もう一度◎をタップすれば、一日の続きに戻れます。",
     apptour_m_presets_text: "保存した食事をひとまとめに。検索、最近使ったもの、時間帯別――＋で今日に追加できます。",
     apptour_night_text: "🌙でアプリ全体が暗くなり、☀️で昼に戻ります。",
     wm_title: "旅", wm_journey: "旅 {n}", wm_rule: "目標内の日 = 石ひとつ（{kcal} kcalまで）", wm_count: "{n} / {total}", wm_left: "あと{n}", wm_fog: "まだ霧の中", wm_days_left_one: "目標内の日があと1日", wm_days_left_many: "目標内の日があと{n}日", wm_stone_n: "石 {n}", wm_stone_done: "石 {n} · {date} · {kcal} / {goal} – 目標内 ✦", wm_stone_free: "石 {n} · {date} · 予定していたフリーミールの日 ✦", wm_stone_today: "石 {n} · 今日 · 今日が目標内なら明日光ります", wm_stone_ahead: "石 {n} · この先の目標内の日に光ります", wm_stone_lit: "{kcal} / {goal} – 目標内", wm_new_place: "新しい場所が開きました：{place}", wm_enter: "入る", wm_back: "地図に戻る", wm_room_prev: "前の部屋", wm_room_next: "次の部屋", wm_room_desk: "机", wm_room_bed: "ベッド", wm_room_shelf: "棚", wm_room_fun: "あそびコーナー", wm_place_gate: "森の門", wm_place_forest: "森の小道", wm_place_waterfall: "滝", wm_place_dock: "湖の桟橋", wm_place_yoga: "ヨガの広場", wm_place_music: "音楽の小部屋", wm_place_treehouse: "木の上の家", wm_place_treetop: "木のてっぺん", wm_tr_fire: "たき火", wm_tr_bottle: "手紙入りのボトル", wm_tr_lamp: "願いのランプ", wm_tr_yoga: "ヨガのおしゃべり", wm_tr_music: "ギターと日記", wm_tr_computer: "コンピューター", wm_tr_telescope: "望遠鏡と宝箱", wm_done_title: "地図をすべて歩き終えました", wm_done_text: "森の門から木のてっぺんまで、目標内の日が{n}日。次の石から新しい旅が始まります。同じメニューで？それとも新しいメニューで？", wm_same_menu: "同じメニュー", wm_new_menu: "新しいメニュー", wm_next_journey: "旅 {n} は次の石から始まります", faq_q_wm_map: "NOT10 Nourish+ の地図はどんなしくみですか？", faq_a_wm_map: "NOT10 Nourish+ で「魔法のリュック」を開き、「ワールドマップ」をタップします。目標内の日（少なくとも1食に✓があり、カロリーがプラン〈1,300 または 1,500。運動で消費した分を加算〉を超えない日。予定したフリーミールの日も数えます）ごとに、翌日、小道の石がひとつ光ります。42個の石（約6週間）が森の門から木のてっぺんまで続き、途中で場所が霧の中から現れます。各場所の宝物は、ひみつの部屋と同じく、達成したチャレンジのカギで開きます。石をタップするとその日が、場所をタップするとその絵が見られ、中に入れます。進み具合はサーバーに保存され、決して戻りません。目標を超えた日は数えられないだけです。木のてっぺんの後は、同じメニューか新しいメニューで新しい旅が始まります。",
@@ -1828,6 +1828,7 @@ translations.ja = {
     recipe_delete_confirm: "レシピは完全に削除されます。",
     recipe_eat_today_btn: "今日食べる",
     sport_motivation_other_ph: "理由を自分の言葉で", recipe_portion_title: "レシピのどれくらい？", recipe_portion_q1: "レシピの4分の1", recipe_portion_q2: "レシピの半分", recipe_portion_q3: "4分の3", recipe_portion_all: "レシピ全部", recipe_portion_one: "1人分", books_done_share: "本を読み終えた！", faq_q_recipe_portion: "レシピのどれくらいを記録するか、どう選びますか？", faq_a_recipe_portion: "レシピで「今日食べる」か「⭐ 保存済みの食事に追加」をタップすると「レシピのどれくらい？」が開きます。4分の1・半分・4分の3・レシピ全部から選べ、それぞれのカロリーも表示されます（たくさん作れるレシピには「1人分」も）。たとえば卵4個のシャクシュカなら、4分の1 = 卵1個、半分 = 卵2個。選んだ量は食事の名前に入り、保存前に変更できます。", faq_q_book_done_share: "本を読み終えたことをどうシェアしますか？", faq_a_book_done_share: "本を「読了」にして保存すると、タイトル・著者・星が入ったガラスのカード「本を読み終えた！」が開きます。「シェア」で画像とテキストを送れます（気に入った一文を書いていればそれも）。", faq_q_sport_why_other: "「理由は？」に自分の理由を書けますか？", faq_a_sport_why_other: "はい。運動を記録するとき「理由は？」で「その他」をタップし、自分の言葉で書けます。書いたまま保存され、履歴やシェアにも表示されます。",
+    faq_q_recipe_cal_recheck: "読み取ったレシピの材料を変えたら、カロリーは更新されますか？", faq_a_recipe_cal_recheck: "はい。レシピを読み取るか貼り付けたあと、材料を変更すると（行の追加・削除・修正）、その下に「新しいカロリーを確認」が表示され、材料の欄から離れるとバックグラウンドで自動的にカロリーを計算し直します。確認が終わる前に保存しても、保存したレシピに新しいカロリーが自動で入ります。手入力したカロリーが勝手に置き換わることはなく、ボタンを押したときだけ変わります。この確認は無料の5回にはカウントされず、Premiumでは保存済みレシピの編集でも使えます。",
     recipe_have_hint: "✓ = 家にある。チェックのないものは、ワンタップで買い物リストへ。",
     recipe_servings_less: "人数を減らす",
     recipe_servings_more: "人数を増やす",
@@ -4053,6 +4054,7 @@ translations.ja = {
     schedule_remove_row_title: "行を削除", schedule_remove_row_confirm: "このタスクをスケジュールから削除しますか？", schedule_add_row_btn: "行を追加", fab_order_drag_handle_title: "ドラッグして並べ替え", schedule_drag_handle_title: "ドラッグしてタスクを移動", schedule_invalid_time_error: "有効な時刻ではないようです - HH:MM形式（例：08:00）でお試しください",
     schedule_day_empty_hint: "まだ時間枠がありません - ➕行を追加をタップして開始",
     recipe_calories_placeholder: "合計カロリー", recipe_calories_estimated_hint: "レシピ/料理全体の推定カロリーです - 確認して調整してください", recipe_servings_placeholder: "何人分/何個分（例：10切れ）", recipe_total_calories_label: "合計:", recipe_calories_per_serving_unit: "1人前あたりのカロリー", recipe_ingredients_placeholder: "1行に材料を1つ",
+    recipe_cal_recheck_btn: "新しいカロリーを確認", recipe_cal_rechecking: "カロリーを確認中…", recipe_cal_updated: "カロリーを更新しました：{n}", recipe_cal_recheck_failed: "今は確認できませんでした。カロリーは手動で変更できます",
     recipe_instructions_placeholder: "手順を段階的に", recipe_save_btn: "レシピを保存",
     recipe_title_required: "レシピ名を入力してください", recipe_ai_empty: "先にレシピのテキストを貼り付けてください",
     recipe_ai_parsed_success: "レシピを解析しました - 保存前に確認・編集してください",
@@ -4350,4 +4352,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '672';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '673';

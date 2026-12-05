@@ -989,7 +989,7 @@ translations.zh = {
     quotes_look_title: "摘句外观",
     quotes_look_wall: "卡片墙",
     theme_magic_section_label: "NOT10 Nourish+ 魔法主题",
-    apptour_focus_text: "只有今日清单的安静画面：完成的变小并带 ✓，剩下的保持大号——底部是你最多 2 个目标。",
+    apptour_focus_text: "只有今日清单的安静画面：完成的变小并带 ✓，剩下的保持大号——底部是你最多 2 个目标。再点一次 ◎，就回到今天接下来的安排。",
     apptour_m_presets_text: "你的常用餐都在一处：搜索、最近使用、按时段分类——点 ＋ 就能加到今天。",
     apptour_night_text: "🌙 让整个应用变暗，☀️ 把白天带回来。",
     wm_title: "旅程", wm_journey: "第 {n} 段旅程", wm_rule: "每个达标日 = 一块石头（不超过 {kcal} 千卡）", wm_count: "{n} / {total}", wm_left: "还差 {n}", wm_fog: "还在雾里", wm_days_left_one: "再达标 1 天", wm_days_left_many: "再达标 {n} 天", wm_stone_n: "石头 {n}", wm_stone_done: "石头 {n} · {date} · {kcal} / {goal} – 达标 ✦", wm_stone_free: "石头 {n} · {date} · 计划内的自由餐日 ✦", wm_stone_today: "石头 {n} · 今天 · 如果今天保持达标，明天就会亮起", wm_stone_ahead: "石头 {n} · 会在接下来的某个达标日亮起", wm_stone_lit: "{kcal} / {goal} – 达标", wm_new_place: "开启了新地点：{place}", wm_enter: "进去", wm_back: "返回地图", wm_room_prev: "上一个房间", wm_room_next: "下一个房间", wm_room_desk: "书桌", wm_room_bed: "床", wm_room_shelf: "书架", wm_room_fun: "游乐角", wm_place_gate: "森林之门", wm_place_forest: "森林小路", wm_place_waterfall: "瀑布", wm_place_dock: "湖边码头", wm_place_yoga: "瑜伽空地", wm_place_music: "音乐角", wm_place_treehouse: "树屋", wm_place_treetop: "树顶", wm_tr_fire: "篝火", wm_tr_bottle: "装着信的瓶子", wm_tr_lamp: "许愿神灯", wm_tr_yoga: "瑜伽对话", wm_tr_music: "吉他和日记", wm_tr_computer: "电脑", wm_tr_telescope: "望远镜和宝箱", wm_done_title: "整张地图都走完了", wm_done_text: "从森林之门到树顶，一共达标 {n} 天。下一块石头将开启新的旅程——用同一份菜单还是换新菜单？", wm_same_menu: "同一份菜单", wm_new_menu: "新菜单", wm_next_journey: "第 {n} 段旅程从下一块石头开始", faq_q_wm_map: "NOT10 Nourish+ 的地图是怎么运作的？", faq_a_wm_map: "在 NOT10 Nourish+ 里打开“魔法背包”，点“世界地图”。每个达标日——至少有一餐打了 ✓，且热量不超过计划（1,300 或 1,500，加上运动消耗；计划内的自由餐日也算）——会在第二天点亮小路上的一块石头。42 块石头，大约六周，从森林之门通往树顶，沿途的地点会从雾中出现。每个地点的宝藏要用完成挑战得到的钥匙打开，和秘密房间一样。点一块石头可以看它是哪一天，点一个地点可以看它的画并进去。进度保存在服务器上，永远不会倒退；超出目标的日子只是不计入。到了树顶后，新的旅程开始——用同一份菜单或新菜单。",
@@ -1828,6 +1828,7 @@ translations.zh = {
     recipe_delete_confirm: "食谱将被永久删除。",
     recipe_eat_today_btn: "今天吃",
     sport_motivation_other_ph: "原因，用我自己的话", recipe_portion_title: "吃多少这道菜？", recipe_portion_q1: "四分之一份", recipe_portion_q2: "一半", recipe_portion_q3: "四分之三", recipe_portion_all: "整道菜", recipe_portion_one: "一人份", books_done_share: "我读完这本书啦！", faq_q_recipe_portion: "怎么选择记录食谱的多少？", faq_a_recipe_portion: "在食谱里点“今天吃”或“⭐ 加入已保存的食物”，会打开“吃多少这道菜？”：四分之一、一半、四分之三或整道菜，每个选项都显示热量（食谱份数很多时还有“一人份”）。比如 4 个鸡蛋的北非蛋：四分之一 = 一个鸡蛋，一半 = 2 个鸡蛋。选的份量会出现在餐名里，保存前也可以改。", faq_q_book_done_share: "怎么分享我读完了一本书？", faq_a_book_done_share: "把书标为“读过”并保存后，会打开一张玻璃卡片“我读完这本书啦！”，上面有书名、作者和星级。点“分享”会发送图片和文字，如果写了喜欢的句子也会带上。", faq_q_sport_why_other: "“为什么做这项运动？”可以写自己的理由吗？", faq_a_sport_why_other: "可以。记录运动时，在“为什么做这项运动？”里点“其他”，用自己的话写下来，会按原样保存，并显示在历史记录和分享里。",
+    faq_q_recipe_cal_recheck: "改了扫描食谱的食材，热量会更新吗？", faq_a_recipe_cal_recheck: "会。扫描或粘贴食谱后，只要改动食材（添加、删除或修改一行），下方就会出现“检查新热量”，离开食材栏时还会在后台自动重新计算热量。就算在检查完成前就保存，已保存的食谱也会自动更新为新热量。手动输入的热量不会被自动替换，只有点按钮才会更新。这项检查不占用 5 次免费机会，Premium 用户编辑已保存的食谱时也能使用。",
     recipe_have_hint: "✓ = 家里有。没打勾的一键加入购物清单。",
     recipe_servings_less: "减少份数",
     recipe_servings_more: "增加份数",
@@ -4053,6 +4054,7 @@ translations.zh = {
     schedule_remove_row_title: "删除行", schedule_remove_row_confirm: "要从日程中删除此任务吗？", schedule_add_row_btn: "添加行", fab_order_drag_handle_title: "拖动以重新排序", schedule_drag_handle_title: "拖动以移动任务", schedule_invalid_time_error: "这看起来不是有效的时间 - 请尝试HH:MM格式（例如08:00）",
     schedule_day_empty_hint: "还没有时间段 - 点击➕添加行以开始",
     recipe_calories_placeholder: "总卡路里", recipe_calories_estimated_hint: "整份食谱/菜肴的估计卡路里 - 请检查并调整", recipe_servings_placeholder: "份数（例如10块）", recipe_total_calories_label: "总计：", recipe_calories_per_serving_unit: "每份卡路里", recipe_ingredients_placeholder: "每行一种食材",
+    recipe_cal_recheck_btn: "检查新热量", recipe_cal_rechecking: "正在检查热量…", recipe_cal_updated: "热量已更新：{n}", recipe_cal_recheck_failed: "暂时无法检查——可以手动修改热量",
     recipe_instructions_placeholder: "分步说明", recipe_save_btn: "保存食谱",
     recipe_title_required: "请输入食谱名称", recipe_ai_empty: "请先粘贴食谱文本",
     recipe_ai_parsed_success: "食谱已解析 - 请在保存前检查并编辑",
@@ -4350,4 +4352,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '672';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '673';

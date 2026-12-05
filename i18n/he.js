@@ -989,7 +989,7 @@ translations.he = {
     quotes_look_title: "נראות הציטוטים",
     quotes_look_wall: "קיר",
     theme_magic_section_label: "הערכות הקסומות של NOT10 Nourish+\u200E",
-    apptour_focus_text: "מסך שקט עם רשימת היום: מה שנעשה קטן עם ✓, מה שנשאר גדול – ולמטה עד 2 מטרות שלך.",
+    apptour_focus_text: "מסך שקט עם רשימת היום: מה שנעשה קטן עם ✓, מה שנשאר גדול – ולמטה עד 2 מטרות שלך. עוד נגיעה ב-◎ – וחוזרים להמשך היום.",
     apptour_m_presets_text: "הארוחות הקבועות במקום אחד: חיפוש, לאחרונה ולפי שעה ביום – ו-＋ מוסיף ארוחה להיום.",
     apptour_night_text: "🌙 מחשיך את כל האפליקציה, ו-☀️ מחזיר את היום.",
     wm_title: "המסע", wm_journey: "מסע {n}", wm_rule: "כל יום ביעד = אבן (עד {kcal} קלוריות)", wm_count: "{n} מתוך {total}", wm_left: "עוד {n}", wm_fog: "עוד בערפל", wm_days_left_one: "עוד יום אחד ביעד", wm_days_left_many: "עוד {n} ימים ביעד", wm_stone_n: "אבן {n}", wm_stone_done: "אבן {n} · {date} · {kcal} מתוך {goal} – ביעד ✦", wm_stone_free: "אבן {n} · {date} · יום עם ארוחה חופשית מתוכננת ✦", wm_stone_today: "אבן {n} · היום · נדלקת מחר אם היום נשאר ביעד", wm_stone_ahead: "אבן {n} · נדלקת באחד הימים הבאים שעומדים בהם ביעד", wm_stone_lit: "{kcal} מתוך {goal} – ביעד", wm_new_place: "נפתח מקום חדש: {place}", wm_enter: "להיכנס", wm_back: "חזרה למפה", wm_room_prev: "החדר הקודם", wm_room_next: "החדר הבא", wm_room_desk: "השולחן", wm_room_bed: "המיטה", wm_room_shelf: "המדף", wm_room_fun: "פינת הכיף", wm_place_gate: "שער היער", wm_place_forest: "שביל היער", wm_place_waterfall: "המפל", wm_place_dock: "המזח באגם", wm_place_yoga: "קרחת היוגה", wm_place_music: "פינת המוזיקה", wm_place_treehouse: "הבית בעץ", wm_place_treetop: "צמרת העץ", wm_tr_fire: "המדורה", wm_tr_bottle: "הבקבוק עם המכתב", wm_tr_lamp: "מנורת המשאלות", wm_tr_yoga: "שיחת היוגה", wm_tr_music: "הגיטרה והיומן", wm_tr_computer: "המחשב", wm_tr_telescope: "הטלסקופ והתיבה", wm_done_title: "כל המפה הושלמה", wm_done_text: "{n} ימים ביעד, משער היער ועד צמרת העץ. האבן הבאה פותחת מסע חדש – עם אותו תפריט או עם תפריט חדש?", wm_same_menu: "אותו תפריט", wm_new_menu: "תפריט חדש", wm_next_journey: "מסע {n} מתחיל עם האבן הבאה", faq_q_wm_map: "איך עובדת המפה ב-NOT10 Nourish+‎?", faq_a_wm_map: "ב-NOT10 Nourish+‎ פותחים את התיק הקסום ונוגעים ב\"מפת העולם\". כל יום שעומדים בו ביעד – לפחות ארוחה אחת עם ✓ ובלי לעבור את הקלוריות של התפריט (1,300 או 1,500, ועוד מה שנשרף באימון; יום עם ארוחה חופשית מתוכננת נספר) – מדליק אבן אחת בשביל, למחרת. 42 אבנים, בערך שישה שבועות, מובילות משער היער ועד צמרת העץ, ובדרך המקומות יוצאים מהערפל. האוצר שבכל מקום נפתח במפתחות מאתגרים שמסיימים, כמו בחדר הסודי. נגיעה באבן מראה איזה יום זה היה, ונגיעה במקום מראה את הציור שלו ומאפשרת להיכנס. ההתקדמות נשמרת בשרת ואף פעם לא חוזרת אחורה; יום מעל היעד פשוט לא נספר. אחרי צמרת העץ מתחיל מסע חדש – עם אותו תפריט או עם תפריט חדש.",
@@ -1824,6 +1824,7 @@ translations.he = {
     recipe_delete_confirm: "המתכון יימחק לגמרי.",
     recipe_eat_today_btn: "לאכול היום",
     sport_motivation_other_ph: "למה, במילים שלי", recipe_portion_title: "כמה מהמתכון?", recipe_portion_q1: "רבע מהמתכון", recipe_portion_q2: "חצי מהמתכון", recipe_portion_q3: "שלושה רבעים", recipe_portion_all: "כל המתכון", recipe_portion_one: "מנה אחת", books_done_share: "סיימתי את הספר!", faq_q_recipe_portion: "איך בוחרים כמה מהמתכון לרשום?", faq_a_recipe_portion: "במתכון נוגעים ב״לאכול היום״ או ב״⭐ הוספה לארוחות הקבועות״, ונפתח ״כמה מהמתכון?״: רבע, חצי, שלושה רבעים או כל המתכון – עם הקלוריות של כל בחירה (וגם ״מנה אחת״ כשהמתכון מחולק להרבה מנות). למשל שקשוקה של 4 ביצים: רבע = ביצה אחת, חצי = 2 ביצים. החלק שנבחר מופיע בשם הארוחה, ואפשר לשנות לפני השמירה.", faq_q_book_done_share: "איך משתפים שסיימתי ספר?", faq_a_book_done_share: "כשמסמנים ספר כ״קראתי״ ושומרים, נפתח כרטיס זכוכית ״סיימתי את הספר!״ עם השם, הכותבים והכוכבים. ״שיתוף״ שולח תמונה וטקסט – עם המשפט שאהבתי, אם נכתב.", faq_q_sport_why_other: "אפשר לכתוב סיבה משלי ב״למה עושים את זה?״", faq_a_sport_why_other: "כן. ברישום אימון, ב״למה עושים את זה?״ נוגעים ב״אחר״ וכותבים במילים שלך – זה נשמר כמו שנכתב, ומופיע בהיסטוריה ובשיתוף.",
+    faq_q_recipe_cal_recheck: "משנים מצרכים במתכון שנסרק – הקלוריות מתעדכנות?", faq_a_recipe_cal_recheck: "כן. אחרי סריקה או הדבקה של מתכון, כל שינוי במצרכים – הוספה, מחיקה או תיקון של שורה – מציג מתחתם ״לבדוק קלוריות חדשות״, ויציאה משדה המצרכים בודקת את הקלוריות מחדש לבד, ברקע. גם כששומרים לפני שהבדיקה נגמרה, הקלוריות מתעדכנות במתכון השמור מעצמן. קלוריות שהוקלדו ביד לא מוחלפות לבד – רק בנגיעה בכפתור. הבדיקה לא נספרת מתוך 5 הניסיונות החינמיים, ובפרימיום היא עובדת גם בעריכה של מתכון שמור.",
     recipe_have_hint: "✓ = יש בבית. מה שלא מסומן נכנס לרשימת הקניות בלחיצה אחת.",
     recipe_servings_less: "פחות מנות",
     recipe_servings_more: "יותר מנות",
@@ -4043,6 +4044,7 @@ translations.he = {
     schedule_duplicate_slot_title: "שכפול ליום הבא", schedule_duplicate_slot_success: "המשימה שוכפלה ליום הבא ✅",
     schedule_day_empty_hint: "עדיין אין משבצות שעה – אפשר להתחיל ב-➕ הוספת שורה",
     recipe_calories_placeholder: "סך הקלוריות", recipe_calories_estimated_hint: "ערך קלורי משוער לכל המתכון/התבנית – יש לבדוק ולעדכן בהתאם", recipe_servings_placeholder: "מספר מנות (למשל 10 פרוסות)", recipe_total_calories_label: "סך הכל:", recipe_calories_per_serving_unit: "קלוריות למנה", recipe_ingredients_placeholder: "מצרך אחד בכל שורה",
+    recipe_cal_recheck_btn: "לבדוק קלוריות חדשות", recipe_cal_rechecking: "בודקים קלוריות…", recipe_cal_updated: "הקלוריות עודכנו: {n}", recipe_cal_recheck_failed: "לא הצלחנו לבדוק עכשיו – אפשר לעדכן את הקלוריות ידנית",
     recipe_instructions_placeholder: "הוראות הכנה שלב אחר שלב", recipe_save_btn: "שמירת מתכון",
     recipe_title_required: "נא להזין שם למתכון", recipe_ai_empty: "נא להדביק טקסט מתכון תחילה",
     recipe_ai_parsed_success: "המתכון נותח – כדאי לבדוק ולתקן לפני השמירה",
@@ -4344,4 +4346,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '672';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '673';

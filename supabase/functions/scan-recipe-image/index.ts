@@ -6,6 +6,10 @@
 // ingredients, instructions} object for the frontend to drop straight into the (still
 // fully editable) Add Recipe form.
 //
+// Second mode, { recalc: { ingredients, servings, title } } → { ok, calories }: after a scan / paste the ingredients were
+// edited in the form, so the total calories are estimated again from the ingredient text alone (a small text-only call).
+// Not counted as a scan; free users only once they have used recipe AI; at most 40 a day (rate limiter "recipe-recalc").
+//
 // Usage limits (server-side, since a client-only check can be bypassed):
 // - Free (non-premium) users: RECIPE_SCAN_FREE_LIFETIME_LIMIT scans EVER (not monthly -
 //   tracked in user_ai_usage.recipe_image_scan_lifetime_used, never resets), matching
@@ -75,8 +79,14 @@ Deno.serve(async (req) => {
         const { data: userData, error: userError } = await supabase.auth.getUser(jwt);
         if (userError || !userData?.user) return jsonResponse({ error: "unauthorized" }, 401);
         const userId = userData.user.id;
-        // הגבלת קצב נגד שימוש לרעה (מעבר למכסה החודשית) - ר' _shared/rate-limit.ts
-        if (!(await aiRateOk(supabase, userId, "scan-recipe-image"))) return jsonResponse({ error: "rate_limited" }, 429);
+        const body = await req.json().catch(() => ({}));
+        const recalc = body && typeof body.recalc === "object" && body.recalc ? body.recalc : null;
+        // הגבלת קצב נגד שימוש לרעה (מעבר למכסה החודשית) - ר' _shared/rate-limit.ts. בדיקת הקלוריות מחדש (למטה) נספרת לחוד:
+        // עד 40 ביום, כדי שעריכה של כמה מתכונים לא תחסום סריקה
+        const rateOk = recalc
+            ? await aiRateOk(supabase, userId, "recipe-recalc", 40, 86400)
+            : await aiRateOk(supabase, userId, "scan-recipe-image");
+        if (!rateOk) return jsonResponse({ error: "rate_limited" }, 429);
         const userEmail = (userData.user.email || "").toLowerCase();
 
         const { data: premiumRow } = await supabase
@@ -92,6 +102,67 @@ Deno.serve(async (req) => {
             .select("*")
             .eq("user_id", userId)
             .maybeSingle();
+
+        // 🔄 "לבדוק קלוריות חדשות" (בקשתה 2026-12-05: "אם משנים משהו או מוסיפים או מורידים לפני שמירה שהוא יחשב את הקלוריות
+        // מחדש ברקע"): אחרי סריקה / הדבקה של מתכון, המצרכים השתנו בטופס - חישוב מחדש של סך הקלוריות מהמצרכים בלבד (טקסט, בלי
+        // תמונה: קריאה קטנה). לא נספר כסריקה - זה המשך של המתכון שכבר נסרק. מי שלא בפרימיום: רק אחרי שכבר השתמש בסריקה או
+        // בהדבקה של מתכון לפחות פעם אחת
+        if (recalc) {
+            const ingredients = String(recalc.ingredients || "").slice(0, 6000).trim();
+            if (!ingredients) return jsonResponse({ error: "missing_ingredients" }, 400);
+            const usedRecipeAi = (usageRow?.recipe_image_scan_lifetime_used || 0) > 0 || (usageRow?.recipe_ai_parses_used || 0) > 0;
+            if (!isPremium && !usedRecipeAi) return jsonResponse({ error: "limit_reached", scope: "free_lifetime" }, 402);
+            const servings = Number(recalc.servings) > 0 ? Math.round(Number(recalc.servings)) : null;
+            const title = String(recalc.title || "").slice(0, 120).trim();
+            const calRes = await fetch("https://api.anthropic.com/v1/messages", {
+                method: "POST",
+                headers: {
+                    "x-api-key": ANTHROPIC_API_KEY,
+                    "anthropic-version": "2023-06-01",
+                    "content-type": "application/json",
+                },
+                body: JSON.stringify({
+                    model: ANTHROPIC_MODEL,
+                    max_tokens: 700,
+                    messages: [{
+                        role: "user",
+                        content: [{
+                            type: "text",
+                            text:
+                                "This is the ingredient list of ONE recipe" + (title ? ` (${title})` : "") +
+                                (servings ? `, which makes ${servings} servings` : "") + ". One ingredient per line:\n\n" +
+                                ingredients + "\n\n" +
+                                "Estimate the TOTAL calories of the entire recipe as written - not per serving, not per single " +
+                                "ingredient - by summing standard nutritional values for every listed ingredient at its stated " +
+                                "quantity. A line that is only a sub-heading (for example 'For the sauce:' or 'לעיטור מעל:') is " +
+                                "not an ingredient. When a quantity is missing, assume the amount typical for this kind of recipe. " +
+                                "Return your best numeric estimate with the recipe_calories tool.",
+                        }],
+                    }],
+                    tools: [{
+                        name: "recipe_calories",
+                        description: "The estimated total calories of the whole recipe.",
+                        input_schema: {
+                            type: "object",
+                            properties: {
+                                estimated_total_calories: { type: ["integer", "null"], description: "Best-effort total calories for the WHOLE recipe, summed across all ingredients at their stated quantities" },
+                            },
+                            required: ["estimated_total_calories"],
+                        },
+                    }],
+                    tool_choice: { type: "tool", name: "recipe_calories" },
+                }),
+            });
+            if (!calRes.ok) {
+                await noteAiProviderError(supabase, "scan-recipe-image", calRes.clone());
+                return jsonResponse({ error: "ai_provider_error" }, 502);
+            }
+            const calJson = await calRes.json();
+            const calBlock = (calJson.content || []).find((b: any) => b.type === "tool_use");
+            const kcal = Math.round(Number(calBlock?.input?.estimated_total_calories));
+            if (!Number.isFinite(kcal) || kcal <= 0) return jsonResponse({ error: "no_extraction" }, 502);
+            return jsonResponse({ ok: true, calories: kcal });
+        }
 
         const monthKey = currentMonthKey();
         // אם ה-month_key השמור לא תואם לחודש הנוכחי, הספירה מתאפסת (0) - זה
@@ -114,7 +185,6 @@ Deno.serve(async (req) => {
             return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: recipeScanLifetimeUsed, limit: RECIPE_SCAN_FREE_LIFETIME_LIMIT }, 402);
         }
 
-        const body = await req.json();
         // images: כמה קבצים למתכון אחד, לכל אחד part = all / ingredients / steps. imageBase64 + mediaType: קובץ אחד, כמו פעם
         const rawItems: Array<{ base64?: string; mediaType?: string; part?: string }> = Array.isArray(body.images) && body.images.length
             ? body.images
