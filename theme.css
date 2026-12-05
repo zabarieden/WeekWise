@@ -14249,6 +14249,26 @@ html[lang="ar"] .htt-stamp, html[lang="ur"] .htt-stamp { letter-spacing: 0; }
 .htt-undo:disabled { opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .treat-row.is-flash { animation: none; background: #f6dfb8; } }
 
+/* 🍽️ בלוק אוכל ← Nourish+ (app.js: routineMakeFoodBlock / openRoutineFoodNourish) */
+.daily-board-block-nm { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; width: 100%; margin: 6px 0 2px; padding: 9px 12px; box-sizing: border-box; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--accent-purple) 60%, transparent); background: color-mix(in srgb, var(--accent-purple) 10%, transparent); color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 800; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.daily-board-block-nm.is-linked { border-style: solid; font-weight: 700; }
+.daily-board-block-nm > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.daily-board-block-nm .rnm-ic, .rfn-title .rnm-ic { display: inline-flex; flex: none; width: 18px; height: 18px; color: var(--accent-purple-light-text, var(--accent-purple)); }
+.daily-board-block-nm .rnm-ic svg, .rfn-title .rnm-ic svg { width: 18px; height: 18px; }
+.dbb-nm-kcal { flex: none; font-size: .78rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+.rfn-title { display: flex; align-items: center; gap: 8px; }
+.rfn-title > span:last-child { min-width: 0; }
+.rfn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rfn-list > li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+.rfn-time { flex: none; font-size: .82rem; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.rfn-name { flex: 1 1 8em; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.rfn-kcal { flex: none; font-size: .78rem; color: var(--text-secondary); white-space: nowrap; }
+.rfn-slot { flex: none; max-width: 100%; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 18%, transparent); color: var(--text-primary); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; overflow-wrap: anywhere; }
+.rfn-slot.is-none { border-style: dashed; background: transparent; color: var(--text-secondary); font-weight: 700; }
+.rfn-chips { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+/* בתוך בלוק האוכל ה-💎 כבר בכפתור שלמטה - בלי 💎 בכל שורה, כדי שלשם הארוחה יהיה מקום */
+.daily-board-block .daily-board-item-row.is-newme-meal .daily-board-newme-tag { display: none; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

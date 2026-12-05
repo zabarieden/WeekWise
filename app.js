@@ -11145,7 +11145,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_unit', 'weather_place', 'weather_chip', 'home_calorie_badge', 'quick_date_peek'] },
-    { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
+    { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'work_tasks', 'work_quick', 'work_voice', 'work_link', 'work_focus', 'work_home'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
@@ -25898,6 +25898,9 @@ async function renderDailyBoard() {
     // 💎 ארוחות השגרה שהוסתרו בשביל New Me - במקומן הארוחות של New Me, בשעות שלהן ועם ✓ (לפי בקשה מפורשת, 2026-10-14:
     // "להסתיר את הארוחות של השגרה ולשים את הארוחות של הNEW ME"). כל עוד הארוחות של New Me לא נטענו - כמו קודם (חלשות עם 💎)
     const nmMeals = await routineNewMeMeals(items || []);
+    // 🍽️ בלוק אוכל שחובר ל-Nourish+ - הארוחות של Nourish+ בתוכו (ר' routineNourishBlockName)
+    const nmBlock = nmMeals.length ? routineNourishBlockName(items) : '';
+    if (nmBlock) nmMeals.forEach(m => { m.nmBlock = nmBlock; });
     const boardItems = (items || []).filter(it => !(nmMeals.length && routineItemInNewMe(it))).concat(nmMeals);
     boardItems.forEach(it => { const tm = (it.time || '').slice(0, 5); (itemsByTime[tm] = itemsByTime[tm] || []).push(it); });
     routineItemGoalLinks = new Map((items || []).filter(it => it.vision_milestone_id).map(it => [it.id, it.vision_milestone_id]));
@@ -25912,20 +25915,23 @@ async function renderDailyBoard() {
     // ✏️ ההערה של היום ו"לא היום" ליד כל וי, ו-🔗 הבלוקים של הטאב (2026-11-18): הפריט הראשון בכל בלוק מקבל תג עם
     // השם (נגיעה - לשנות שם או לפרק), וכל הפריטים שלו - קו בצד
     const dayNotes = checksOn && items && items.length ? await loadRoutineDayNotes(items.map(it => it.id), getLocalDateString()) : new Map();
-    const blockOf = it => (it && !it.nmMeal ? String(it.block_name || '').trim() : '');
+    const blockOf = it => (!it ? '' : it.nmMeal ? (it.nmBlock || '') : String(it.block_name || '').trim());
     const blockFirst = new Map();
-    (items || []).filter(blockOf).sort((a, b) => String(a.time || '').localeCompare(String(b.time || ''))).forEach(it => { if (!blockFirst.has(blockOf(it))) blockFirst.set(blockOf(it), it.id); });
+    boardItems.filter(blockOf).sort((a, b) => String(a.time || '').localeCompare(String(b.time || ''))).forEach(it => { if (!blockFirst.has(blockOf(it))) blockFirst.set(blockOf(it), it); });
     const blockCount = new Map();
-    (items || []).forEach(it => { const b = blockOf(it); if (b) blockCount.set(b, (blockCount.get(b) || 0) + 1); });
+    boardItems.forEach(it => { const b = blockOf(it); if (b) blockCount.set(b, (blockCount.get(b) || 0) + 1); });
     // 🔗 הבלוקים גם ב"השגרה שלי" (לפי בקשה מפורשת, 2026-11-18: "שהבלוקים לא יהיו רק בפוקוס שהם יהיו גם בשגרה שלי"):
     // כרטיס עם עיגול שמסמן את כל מה שנשאר היום, השם (נגיעה - לשנות שם או לפרק), הטווח וכמה נעשו, וחץ לקפל.
     // בפנים - אותן שורות כמו תמיד (וי, עיפרון, עריכה בנגיעה)
     const blockCard = (name, rowFor) => {
-        const its = (items || []).filter(it => blockOf(it) === name).sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
-        const today = its.filter(it => routineItemOnDay(it, todayIdx) && !routineItemInNewMe(it));
-        const done = today.filter(it => doneTodayIds.has(it.id)).length;
-        const skip = today.filter(it => !doneTodayIds.has(it.id) && (dayNotes.get(it.id) || {}).skipped).length;
-        const rest = today.filter(it => !doneTodayIds.has(it.id) && !(dayNotes.get(it.id) || {}).skipped);
+        const its = boardItems.filter(it => blockOf(it) === name).sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+        // 💎 הארוחות של Nourish+ בבלוק האוכל נספרות ומסומנות כמו כל דבר אחר בו
+        const isDone = it => (it.nmMeal ? !!it.done : doneTodayIds.has(it.id));
+        const isSkip = it => !it.nmMeal && !!(dayNotes.get(it.id) || {}).skipped;
+        const today = its.filter(it => it.nmMeal || (routineItemOnDay(it, todayIdx) && !routineItemInNewMe(it)));
+        const done = today.filter(isDone).length;
+        const skip = today.filter(it => !isDone(it) && isSkip(it)).length;
+        const rest = today.filter(it => !isDone(it) && !isSkip(it));
         const key = `${activeDailyBoardTabId}|${name}`;
         const closed = routineBoardClosedBlocks.has(key);
         const range = `${String(its[0].time || '').slice(0, 5)}–${String(its[its.length - 1].time || '').slice(0, 5)}`;
@@ -25941,7 +25947,13 @@ async function renderDailyBoard() {
             ring.disabled = !rest.length;
             ring.setAttribute('aria-label', `${t('hf_block_mark_rest')}: ${name}`);
             ring.innerHTML = `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="13" class="dbb-ring-bg"/><circle cx="16" cy="16" r="13" class="dbb-ring-fg" stroke-dasharray="${(pct * 81.7).toFixed(1)} 82" transform="rotate(-90 16 16)"/></svg>`;
-            ring.onclick = async () => { ring.disabled = true; ring.classList.add('is-ticking'); await myDayToggleRoutineMany(rest); };
+            ring.onclick = async () => {
+                ring.disabled = true;
+                ring.classList.add('is-ticking');
+                for (const m of rest.filter(it => it.nmMeal)) await m.toggle(true);
+                const rr = rest.filter(it => !it.nmMeal);
+                if (rr.length) await myDayToggleRoutineMany(rr); else renderDailyBoard();
+            };
             head.appendChild(ring);
         }
         const nameBtn = document.createElement('button');
@@ -25950,7 +25962,8 @@ async function renderDailyBoard() {
         nameBtn.setAttribute('aria-label', `${t('routine_block_edit_title')}: ${name}`);
         const meta = [range, checksOn && today.length ? t('hf_block_count').replace('{done}', done).replace('{total}', today.length) : t('hf_block_things').replace('{n}', its.length), skip ? t('hf_block_skipped').replace('{n}', skip) : ''].filter(Boolean);
         nameBtn.innerHTML = `<b>${escapeHtmlForReport(name)}</b><span>${meta.map((m, i) => (i === 0 ? `<bdi dir="ltr" class="hf-nw">${escapeHtmlForReport(m)}</bdi>` : `<span class="hf-nw">${escapeHtmlForReport(m)}</span>`)).join(' · ')}</span>`;
-        const ids = its.map(it => it.id);
+        // השם החדש / הפירוק - גם לארוחות שחוברו ל-Nourish+ (מוסתרות, אבל עדיין בבלוק)
+        const ids = (items || []).filter(it => String(it.block_name || '').trim() === name).map(it => it.id);
         nameBtn.onclick = () => openRoutineBlockSheet({ current: name, onSave: n => setRoutineItemsBlock(ids, n), onSplit: () => setRoutineItemsBlock(ids, null) });
         head.appendChild(nameBtn);
         const chev = document.createElement('button');
@@ -25965,6 +25978,17 @@ async function renderDailyBoard() {
         const inner = document.createElement('div');
         inner.className = 'daily-board-block-body';
         its.forEach(it => rowFor(it, String(it.time || '').slice(0, 5), inner));
+        // 💎 בלוק אוכל, כשיש Nourish+: "לחבר ל-Nourish+", ואחרי החיבור - "מחובר" עם הקלוריות של היום (נגיעה - לפתוח / לנתק)
+        if (typeof hasNewMe !== 'undefined' && hasNewMe && !routineBlockPick && (nmBlock === name || routineIsFoodBlockName(name))) {
+            const nmBtn = document.createElement('button');
+            nmBtn.type = 'button';
+            nmBtn.className = 'daily-board-block-nm' + (nmBlock === name ? ' is-linked' : '');
+            const kcal = nmBlock === name ? its.filter(it => it.nmMeal).reduce((s, m) => s + (Number(m.kcal) || 0), 0) : 0;
+            const label = nmBlock === name ? t('routine_food_nm_linked').replace('{name}', NM_NAME) : t('routine_food_nm_link').replace('{name}', NM_NAME);
+            nmBtn.innerHTML = `<span class="rnm-ic" aria-hidden="true">${typeof NM_ICON_SVG !== 'undefined' ? NM_ICON_SVG : '💎'}</span><span>${escapeHtmlForReport(label)}</span>${kcal ? `<span class="dbb-nm-kcal">${kcal.toLocaleString(currentLang)} ${escapeHtmlForReport(t('calories_unit'))}</span>` : ''}`;
+            nmBtn.onclick = () => openRoutineFoodNourish(name);
+            inner.appendChild(nmBtn);
+        }
         card.appendChild(inner);
         return card;
     };
@@ -25997,7 +26021,7 @@ async function renderDailyBoard() {
         section.appendChild(header);
         // שורה אחת בלוח (פריט או שעה ריקה) - לתוך החלק של השעה, או לתוך כרטיס של בלוק
         const rowFor = (item, timeStr, target) => {
-            if (item && item.nmMeal) { target.appendChild(routineNewMeRow(item, checksOn)); return; }
+            if (item && item.nmMeal) { const r = routineNewMeRow(item, checksOn); if (blockOf(item)) r.classList.add('is-in-block'); target.appendChild(r); return; }
             // ארוחה שהוסתרה כי היא כבר בתפריט של New Me - מוצגת חלשה עם 💎, ולחיצה עליו מחזירה אותה
             const inNewMe = routineItemInNewMe(item);
             // 📅 פריט שלא היום (ימים לפריט) - חלש יותר, בלי ✓, והימים שלו לידו
@@ -26052,14 +26076,14 @@ async function renderDailyBoard() {
                 tag.onclick = () => restoreRoutineItemFromNewMe(item.id);
                 row.appendChild(tag);
             }
-            if (blockName && blockFirst.get(blockName) === item.id && (blockCount.get(blockName) || 0) < 2) {
+            if (blockName && blockFirst.get(blockName) === item && (blockCount.get(blockName) || 0) < 2) {
                 const blockTag = document.createElement('button');
                 blockTag.type = 'button';
                 blockTag.className = 'daily-board-block-tag';
                 blockTag.textContent = blockName;
                 blockTag.setAttribute('aria-label', t('routine_block_edit_title') + ': ' + blockName);
                 blockTag.onclick = () => {
-                    const ids = (items || []).filter(it => blockOf(it) === blockName).map(it => it.id);
+                    const ids = (items || []).filter(it => String(it.block_name || '').trim() === blockName).map(it => it.id);
                     openRoutineBlockSheet({ current: blockName, onSave: name => setRoutineItemsBlock(ids, name), onSplit: () => setRoutineItemsBlock(ids, null) });
                 };
                 row.appendChild(blockTag);
@@ -26095,7 +26119,7 @@ async function renderDailyBoard() {
             // 🔗 בלוק (2 פריטים ומעלה): כרטיס אחד במקום הפריט הראשון שלו, והשאר בתוכו
             const bn = blockOf(item);
             if (bn && (blockCount.get(bn) || 0) >= 2) {
-                if (blockFirst.get(bn) === item.id) section.appendChild(blockCard(bn, rowFor));
+                if (blockFirst.get(bn) === item) section.appendChild(blockCard(bn, rowFor));
                 return;
             }
             rowFor(item, timeStr, section);
@@ -26151,6 +26175,7 @@ function openRoutineBlocksSheet() {
         <p class="rdn-info-text hidden">${esc(t('routine_blocks_info'))}</p>
         <button type="button" class="rdn-option" data-act="parts"><b>${esc(t('routine_blocks_by_parts'))}</b><span>${esc(['morning', 'noon', 'afternoon', 'evening'].map(k => t('routine_block_' + k)).join(' · '))}</span></button>
         <button type="button" class="rdn-option" data-act="pick"><b>${esc(t('routine_blocks_pick'))}</b></button>
+        <button type="button" class="rdn-option" data-act="food"><b>🍽️ ${esc(t('routine_blocks_food'))}</b>${typeof hasNewMe !== 'undefined' && hasNewMe ? `<span>${esc(t('routine_food_nm_link').replace('{name}', NM_NAME))}</span>` : ''}</button>
         ${withBlocks.length ? `<button type="button" class="rdn-option" data-act="clear"><b>${esc(t('routine_blocks_clear'))}</b></button>` : ''}
         <div class="rdn-actions"><button type="button" class="btn-secondary rdn-close">${esc(t('close_btn'))}</button></div>`, t('routine_blocks_title'));
     const info = layer.querySelector('.rdn-info');
@@ -26165,8 +26190,194 @@ function openRoutineBlocksSheet() {
         showAppToast(t('routine_blocks_parts_done'));
     };
     layer.querySelector('[data-act="pick"]').onclick = () => { layer.remove(); routineBlockPick = new Set(); renderDailyBoard(); };
+    layer.querySelector('[data-act="food"]').onclick = () => { layer.remove(); routineMakeFoodBlock(); };
     const clear = layer.querySelector('[data-act="clear"]');
     if (clear) clear.onclick = async () => { layer.remove(); await setRoutineItemsBlock(withBlocks.map(it => it.id), null); };
+}
+
+// 🍽️ ארוחה לפי השם (עבר לכאן מ-new-me.js - גם בלוק האוכל צריך אותו, גם בלי Nourish+): שמות הארוחות בכל השפות,
+// ומילים של אוכל ("אוכל" / "לאכול", בקשה מפורשת 2026-12-02, סעיף 19) בשפה של האפליקציה, באנגלית ובעברית - כמילה שלמה
+// (גם עם ה/ו/ל/ב… בעברית), כדי ש-"mat" או "eat" לא יתפסו בתוך מילה אחרת. ביפנית / סינית / תאית / קוריאנית אין רווחים -
+// שם בודקים בתוך הטקסט
+function nmMealWordsRe() {
+    const words = new Set(['ארוחה', 'ארוחת', 'נשנוש', 'breakfast', 'lunch', 'dinner', 'supper', 'brunch', 'meal', 'snack']);
+    ['nm_pos_1', 'nm_pos_2', 'nm_pos_3', 'nm_pos_4', 'nm_pos_dinner'].forEach(k => i18nAllValues(k).forEach(v => words.add(String(v).toLowerCase())));
+    return new RegExp([...words].filter(w => w.length >= 2).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
+}
+function nmFoodWords() {
+    const pick = l => String((typeof I18N_CROSS !== 'undefined' && I18N_CROSS.nm_food_words ? I18N_CROSS.nm_food_words[l] : translations[l] && translations[l].nm_food_words) || '');
+    const langs = [typeof currentLang !== 'undefined' ? currentLang : 'en', 'en', 'he'];
+    return [...new Set(langs.map(pick).join(',').toLowerCase().split(',').map(w => w.trim()).filter(Boolean))];
+}
+function nmFoodHit(title) {
+    const low = String(title || '').toLowerCase();
+    if (!low) return false;
+    const toks = low.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+    return nmFoodWords().some(w => {
+        if (w.includes(' ') || /[฀-๿぀-ヿ㐀-鿿가-힯]/.test(w)) return low.includes(w);
+        return toks.some(tk => tk === w || (/^[֐-׿]/.test(w) && tk.length === w.length + 1 && 'הולבמשכ'.includes(tk[0]) && tk.slice(1) === w));
+    });
+}
+// ...וגם שם ארוחה שלם כמו שהאפליקציה כותבת אותו (ארוחת בוקר / צהריים / ערב) בשפה של האפליקציה, באנגלית ובעברית - רק
+// כשזה כל השם (ב-Aftensmad, Βραδινό, Cina אין מילת אוכל, וב-아침 / 저녁 המילה היא גם "בוקר" / "ערב", אז לא בתוך שם אחר)
+function nmExactMealName(title) {
+    const clean = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+    const n = clean(title);
+    if (!n) return false;
+    // "아침" / "저녁" לבד הם גם "בוקר" / "ערב" (השמות המוכנים לבלוק) - לא ארוחה
+    if (['routine_block_morning', 'routine_block_noon', 'routine_block_afternoon', 'routine_block_evening'].some(k => clean(t(k)) === n)) return false;
+    const langs = [typeof currentLang !== 'undefined' ? currentLang : 'en', 'en', 'he'];
+    return ['glib_tpl_regular_meals_t1', 'glib_tpl_regular_meals_t2', 'glib_tpl_regular_meals_t3', 'nm_pos_evening'].some(k => langs.some(l => {
+        const v = l === (typeof currentLang !== 'undefined' ? currentLang : 'en') ? t(k) : (translations[l] && translations[l][k]);
+        return v && v !== k && clean(v) === n;
+    }));
+}
+function nmIsMealTitle(title, re) { return (re || nmMealWordsRe()).test(title || '') || nmFoodHit(title) || nmExactMealName(title); }
+
+// --- 🍽️ בלוק אוכל (בקשה מפורשת 2026-12-05: "להוסיף בלוק לאוכל ומשם יהיה אפשר לחבר אותו לנוריש בקלות"): "אוכל" בין
+// השמות המוכנים לבלוק, ו-🔗 ← "בלוק אוכל" אוסף את הארוחות של הטאב לכרטיס אחד (ואם אין - מוסיף בוקר / צהריים / ערב, או
+// את הארוחות של Nourish+ כבר מחוברות). בכרטיס, כשיש Nourish+: "לחבר ל-Nourish+" - כל ארוחה בשגרה מקבלת ארוחה לפי השם
+// או השעה (נגיעה משנה) ו"לחבר". מחובר = הארוחות של Nourish+ להיום בתוך הכרטיס (וגם בפוקוס, בתוך הבלוק), ו"לנתק" מחזיר
+// את הארוחות של השגרה. כלום לא נמחק ---
+function routineIsFoodBlockName(name) {
+    const n = String(name || '').trim().toLowerCase();
+    if (!n) return false;
+    if (i18nAllValues('routine_block_food').some(v => String(v).trim().toLowerCase() === n)) return true;
+    // שמות מוכנים אחרים אינם אוכל, גם כשהמילה היא גם ארוחה (צהריים בקוריאנית / רומנית, Middag בדנית)
+    if (['routine_block_morning', 'routine_block_noon', 'routine_block_afternoon', 'routine_block_evening', 'routine_block_before_work', 'routine_block_after_work'].some(k => String(t(k)).trim().toLowerCase() === n)) return false;
+    return nmIsMealTitle(n);
+}
+// הבלוק שבו מופיעות הארוחות של Nourish+ בטאב: בלוק אוכל עם ארוחה שחוברה (הוסתרה בשביל Nourish+) - הראשון לפי השעה
+function routineNourishBlockName(items) {
+    const linked = (items || []).filter(it => routineItemInNewMe(it) && String(it.block_name || '').trim() && routineIsFoodBlockName(it.block_name))
+        .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+    return linked.length ? String(linked[0].block_name).trim() : '';
+}
+async function routineMakeFoodBlock() {
+    if (!activeDailyBoardTabId) return;
+    const name = t('routine_block_food');
+    const items = dailyBoardItemsCache.filter(it => !it.nmMeal && String(it.title || '').trim());
+    const re = nmMealWordsRe();
+    const all = items.filter(it => nmIsMealTitle(it.title, re) || routineIsFoodBlockName(it.block_name));
+    // ארוחה שכבר בבלוק אחר (למשל ארוחת בוקר ב"בוקר") נשארת שם - אלא אם כל הארוחות כבר בבלוקים אחרים
+    const free = all.filter(it => !String(it.block_name || '').trim() || routineIsFoodBlockName(it.block_name));
+    const meals = free.length ? free : all;
+    if (meals.length) {
+        if (!(await setRoutineItemsBlock(meals.map(it => it.id), name))) return;
+        showAppToast(t('routine_blocks_food_done'));
+        if (typeof hasNewMe !== 'undefined' && hasNewMe && !meals.some(routineItemInNewMe)) openRoutineFoodNourish(name);
+        return;
+    }
+    // אין ארוחות בטאב: עם Nourish+ - הארוחות שלו (בשעות שלו) כבר מחוברות; בלי - ארוחת בוקר, צהריים וערב
+    let rows = null;
+    if (typeof hasNewMe !== 'undefined' && hasNewMe) {
+        if (typeof ensureNourish === 'function') { try { await ensureNourish(); } catch {} }
+        if (typeof nmEnsureHomeData === 'function' && (await nmEnsureHomeData())) {
+            const nm = myDayNewMeItems(true).filter(m => m.slot !== 'side' && /^\d{2}:\d{2}/.test(String(m.time || '')));
+            if (nm.length) rows = nm.map(m => ({ title: nmSlotName(m.slot), time: String(m.time).slice(0, 5), hidden_by_new_me: true }));
+        }
+    }
+    if (!rows) rows = [['nm_pos_1', '08:00'], ['nm_pos_3', '13:00'], ['nm_pos_evening', '19:00']].map(([k, time]) => ({ title: t(k), time }));
+    const { error } = await supabaseClient.from('routine_items').insert(rows.map(r => ({ tab_id: activeDailyBoardTabId, user_id: currentUserId, kind: 'scheduled', days_of_week: ROUTINE_ALL_DAYS.join(','), block_name: name, ...r })));
+    if (error) { console.error('food block failed', error); showAppToast(t('error_not_connected'), 'error'); return; }
+    if (rows.some(r => r.hidden_by_new_me) && typeof nmRoutineSyncOn === 'function' && !nmRoutineSyncOn() && typeof nmSetRoutineSync === 'function') await nmSetRoutineSync(true);
+    showAppToast(t('routine_blocks_food_done'));
+    await renderDailyBoard();
+    if (typeof loadTodayTasks === 'function') loadTodayTasks();
+}
+// 💎 לחבר בלוק אוכל ל-Nourish+ (או, כשכבר מחובר: לפתוח את Nourish+ / לנתק)
+async function openRoutineFoodNourish(name) {
+    if (typeof hasNewMe === 'undefined' || !hasNewMe) return;
+    if (typeof ensureNourish === 'function') { try { await ensureNourish(); } catch {} }
+    if (typeof nmEnsureHomeData !== 'function' || !(await nmEnsureHomeData())) return;
+    const esc = escapeHtmlForReport;
+    const inBlock = dailyBoardItemsCache.filter(it => !it.nmMeal && String(it.block_name || '').trim() === name);
+    const linked = inBlock.filter(routineItemInNewMe);
+    const nm = myDayNewMeItems(true);
+    const title = t('routine_food_nm_title').replace('{block}', name).replace('{name}', NM_NAME);
+    const icon = `<span class="rnm-ic" aria-hidden="true">${typeof NM_ICON_SVG !== 'undefined' ? NM_ICON_SVG : '💎'}</span>`;
+    if (linked.length) {
+        const layer = routineSheet(`
+            <h3 class="rdn-title rfn-title">${icon}<span>${esc(t('routine_food_nm_linked').replace('{name}', NM_NAME))}</span></h3>
+            <ul class="rfn-list">${nm.map(m => `<li><bdi dir="ltr" class="rfn-time">${esc(String(m.time || '').slice(0, 5))}</bdi><span class="rfn-name">${esc(m.text)}</span>${m.kcal ? `<span class="rfn-kcal">${Number(m.kcal).toLocaleString(currentLang)} ${esc(t('calories_unit'))}</span>` : ''}</li>`).join('')}</ul>
+            <div class="rdn-actions"><button type="button" class="btn-primary" data-act="open">${esc(t('routine_food_nm_open').replace('{name}', NM_NAME))}</button><button type="button" class="btn-secondary" data-act="unlink">${esc(t('routine_food_nm_unlink'))}</button><button type="button" class="btn-secondary rdn-close">${esc(t('close_btn'))}</button></div>`, title);
+        layer.querySelector('.rdn-close').onclick = () => layer.remove();
+        layer.querySelector('[data-act="open"]').onclick = () => { layer.remove(); closeModal('modal-daily-board'); if (typeof openNewMeMenuToday === 'function') openNewMeMenuToday(); };
+        layer.querySelector('[data-act="unlink"]').onclick = async e => {
+            e.currentTarget.disabled = true;
+            const { error } = await supabaseClient.from('routine_items').update({ hidden_by_new_me: false }).in('id', linked.map(it => it.id)).eq('user_id', currentUserId);
+            if (error) { e.currentTarget.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
+            layer.remove();
+            showAppToast(t('routine_food_nm_unlinked'));
+            await renderDailyBoard();
+            if (typeof loadTodayTasks === 'function') loadTodayTasks();
+        };
+        return;
+    }
+    const slots = nm.filter(m => m.slot !== 'side');
+    const cands = inBlock.filter(it => /^\d{2}:\d{2}/.test(String(it.time || ''))).sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    if (!cands.length || !slots.length) { showAppToast(t('nm_routine_none')); return; }
+    // ההתאמה הראשונה: קודם לפי השם (ארוחת בוקר ↔ ארוחת בוקר), ואז לפי השעה הכי קרובה. מה שלא נראה כמו ארוחה - "בלי"
+    const re = nmMealWordsRe();
+    const mins = s => scheduleTimeToMinutes(String(s || '').slice(0, 5));
+    const pick = new Map();
+    const taken = new Set();
+    cands.forEach(it => {
+        const low = String(it.title || '').toLowerCase();
+        const byName = slots.find(m => !taken.has(m.slot) && low.includes(String(nmSlotName(m.slot)).toLowerCase()));
+        if (byName) { pick.set(it.id, byName.slot); taken.add(byName.slot); }
+    });
+    // ...ואז לפי השעה: קודם מה שנראה כמו ארוחה, ואחר כך שאר הדברים בבלוק (הם בבלוק האוכל) - רק עד שעתיים מהארוחה
+    const byTime = (list, maxGap) => list.forEach(it => {
+        if (pick.has(it.id)) return;
+        const near = slots.filter(m => !taken.has(m.slot)).sort((a, b) => Math.abs(mins(a.time) - mins(it.time)) - Math.abs(mins(b.time) - mins(it.time)))[0];
+        if (near && Math.abs(mins(near.time) - mins(it.time)) <= maxGap) { pick.set(it.id, near.slot); taken.add(near.slot); }
+    });
+    byTime(cands.filter(it => nmIsMealTitle(it.title, re)), 24 * 60);
+    byTime(cands, 120);
+    let openRow = null;
+    const layer = routineSheet(`
+        <h3 class="rdn-title rfn-title">${icon}<span>${esc(title)}</span></h3>
+        <ul class="rfn-list rfn-pick"></ul>
+        <div class="rdn-actions"><button type="button" class="btn-primary" data-act="go"></button><button type="button" class="btn-secondary rdn-close">${esc(t('close_btn'))}</button></div>`, title);
+    const list = layer.querySelector('.rfn-pick');
+    const go = layer.querySelector('[data-act="go"]');
+    const draw = () => {
+        list.innerHTML = cands.map(it => {
+            const s = pick.get(it.id);
+            const open = openRow === it.id;
+            const chips = open ? `<div class="rfn-chips">${slots.map(m => `<button type="button" class="rdn-chip${s === m.slot ? ' on' : ''}" aria-pressed="${s === m.slot}" data-set="${esc(m.slot)}" data-for="${esc(it.id)}">${esc(nmSlotName(m.slot))} · <bdi dir="ltr">${esc(String(m.time || '').slice(0, 5))}</bdi></button>`).join('')}<button type="button" class="rdn-chip${s ? '' : ' on'}" aria-pressed="${!s}" data-set="" data-for="${esc(it.id)}">${esc(t('routine_block_none'))}</button></div>` : '';
+            return `<li class="rfn-row${open ? ' is-open' : ''}"><bdi dir="ltr" class="rfn-time">${esc(String(it.time).slice(0, 5))}</bdi><span class="rfn-name">${esc(it.title)}</span><button type="button" class="rfn-slot${s ? '' : ' is-none'}" data-row="${esc(it.id)}" aria-expanded="${open}">${esc(s ? nmSlotName(s) : t('routine_block_none'))}</button>${chips}</li>`;
+        }).join('');
+        const n = [...pick.values()].filter(Boolean).length;
+        go.disabled = !n;
+        go.textContent = `${t('routine_food_nm_go')}${n ? ` (${n})` : ''}`;
+    };
+    draw();
+    list.onclick = e => {
+        const row = e.target.closest('[data-row]');
+        if (row) { openRow = openRow === row.dataset.row ? null : row.dataset.row; draw(); return; }
+        const set = e.target.closest('[data-set]');
+        if (!set) return;
+        const id = set.dataset.for, slot = set.dataset.set;
+        // ארוחה אחת לכל פריט, ופריט אחד לכל ארוחה
+        if (slot) pick.forEach((v, k) => { if (v === slot && k !== id) pick.delete(k); });
+        if (slot) pick.set(id, slot); else pick.delete(id);
+        openRow = null;
+        draw();
+    };
+    layer.querySelector('.rdn-close').onclick = () => layer.remove();
+    go.onclick = async () => {
+        go.disabled = true;
+        for (const it of cands) {
+            const slot = pick.get(it.id);
+            if (slot && !(await nmLinkRoutineItem(it, slot))) { go.disabled = false; return; }
+        }
+        layer.remove();
+        showAppToast(t('routine_food_nm_linked').replace('{name}', NM_NAME));
+        await renderDailyBoard();
+        if (typeof loadTodayTasks === 'function') loadTodayTasks();
+    };
 }
 
 // 💎 הארוחות של New Me ל"השגרה שלי" - רק בטאב שיש בו ארוחה שהוסתרה בשבילן (שם הן באות במקומה), ורק כשהסנכרון דלוק

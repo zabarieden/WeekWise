@@ -70,7 +70,16 @@ async function loadMyDayRoutine(todayStr) {
         // ביום חופש - הדבר שנקבע ליום הזה מטאב אחר מראה את שם הטאב שלו
         const tabOf = it => (dayOff ? (it.tab_id !== dayOff.id ? names.get(it.tab_id) || null : null)
             : (todayTabs.length > 1 && it.tab_id !== mainId ? names.get(it.tab_id) || null : null));
-        return { items, doneIds, checksOn, tab: todayTabs[0], tabOf, notes };
+        // 🍽️ בלוק אוכל שחובר ל-Nourish+ - הארוחות של Nourish+ בפוקוס בתוכו (כמו ב"השגרה שלי")
+        let nmBlock = null;
+        if (typeof routineNourishBlockName === 'function') {
+            const todays = (rows || []).filter(it => typeof routineItemOnDay !== 'function' || routineItemOnDay(it, todayIdx)).sort((a, b) => (tabOrder.get(a.tab_id) ?? 99) - (tabOrder.get(b.tab_id) ?? 99));
+            for (const tb of queryTabs) {
+                const name = routineNourishBlockName(todays.filter(it => it.tab_id === tb.id));
+                if (name) { nmBlock = { tabId: tb.id, name }; break; }
+            }
+        }
+        return { items, doneIds, checksOn, tab: todayTabs[0], tabOf, notes, nmBlock };
     } catch (e) {
         console.error('my day routine failed', e);
         return empty;
@@ -160,7 +169,8 @@ async function myDayToggleRoutineMany(routineItems) {
 }
 // שמות מוכנים לבלוק (ותמיד גם "אחר" - שם חופשי)
 // חלקי היום קודם (לפי בקשה מפורשת, 2026-11-18: "בוקר לבוקר וצהריים לצהריים"), ואחריהם לפני / אחרי העבודה
-function routineBlockPresetNames() { return ['routine_block_morning', 'routine_block_noon', 'routine_block_afternoon', 'routine_block_evening', 'routine_block_before_work', 'routine_block_after_work'].map(k => t(k)); }
+// 🍽️ ו"אוכל" (2026-12-05) - בלוק שאפשר לחבר ל-Nourish+ (ר' routineMakeFoodBlock ב-app.js)
+function routineBlockPresetNames() { return ['routine_block_morning', 'routine_block_noon', 'routine_block_afternoon', 'routine_block_evening', 'routine_block_food', 'routine_block_before_work', 'routine_block_after_work'].map(k => t(k)); }
 function routineBlockSuggestName(minutes) { return t(minutes < 12 * 60 ? 'routine_block_morning' : minutes < 15 * 60 ? 'routine_block_noon' : minutes < 18 * 60 ? 'routine_block_afternoon' : 'routine_block_evening'); }
 
 // דף קטן מלמטה (בתוך מסגרת האפליקציה, מעל הפוקוס ו"השגרה שלי")
@@ -369,9 +379,11 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
             },
         });
     });
+    const nmBlock = routine && routine.nmBlock;
     (newMeItems || []).forEach(nm => {
         items.push({
             kind: 'newme', group: null, minutes: scheduleTimeToMinutes(nm.time), done: !!nm.done, checkable: true, title: nm.text, toggle: checked => nm.toggle(checked),
+            ...(nmBlock ? { tabId: nmBlock.tabId, blockName: nmBlock.name } : {}),
             build: () => myDayRow({
                 // 💎 עם הקלוריות של הארוחה (בקשה מפורשת 2026-12-01: "הארוחה של Nourish+ עם הקלוריות שלה")
                 done: !!nm.done, time: nm.time, text: nm.text, tag: nm.kcal ? `${NM_NAME} · ${Number(nm.kcal).toLocaleString(currentLang)} ${t('calories_unit')}` : NM_NAME, kindClass: 'newme', onchange: checked => nm.toggle(checked), hint: nm.full,
@@ -839,7 +851,8 @@ const HF_LINK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" str
 function homeFocusBlocks(items) {
     const map = new Map();
     items.forEach(it => {
-        if (it.kind !== 'routine' || !it.blockName || !it.routineItem) return;
+        // 💎 גם ארוחה של Nourish+ - כשבלוק האוכל חובר (blockName מ-loadMyDayRoutine)
+        if (!it.blockName || !((it.kind === 'routine' && it.routineItem) || it.kind === 'newme')) return;
         const key = `${it.tabId}|${it.blockName}`;
         if (!map.has(key)) map.set(key, { key, name: it.blockName, items: [] });
         map.get(key).items.push(it);
@@ -880,7 +893,7 @@ function homeFocusBlockHtml(b, items, pick, demo) {
         const icon = x.done ? HF_CHECK : x.skipped ? HF_DASH : '';
         const label = x.done ? t('home_focus_undo_aria').replace('{item}', x.title) : x.skipped ? t('hf_unskip_aria').replace('{item}', x.title) : `${t('home_focus_done_aria')}: ${x.title}`;
         const mini = x.checkable ? `<button type="button" class="hf-mini${x.done ? ' on' : x.skipped ? ' skip' : ''}" data-hf="mini"${di} aria-label="${myDayEsc(label)}">${icon}</button>` : '<span class="hf-dot" aria-hidden="true"></span>';
-        const noteBtn = x.checkable ? `<button type="button" class="hf-note-btn${x.note || x.skipped ? ' has' : ''}" data-hf="note"${di} aria-label="${myDayEsc(t('routine_note_title'))}: ${myDayEsc(x.title)}">${HF_PENCIL}</button>` : '';
+        const noteBtn = x.checkable && x.routineItem ? `<button type="button" class="hf-note-btn${x.note || x.skipped ? ' has' : ''}" data-hf="note"${di} aria-label="${myDayEsc(t('routine_note_title'))}: ${myDayEsc(x.title)}">${HF_PENCIL}</button>` : '';
         const noteLine = x.skipped || x.note ? `<li class="hf-in-note">${x.skipped ? `<span class="hf-skip-tag">${myDayEsc(t('routine_skip_today'))}</span>` : ''}${x.note ? `<span>${myDayEsc(x.note)}</span>` : ''}</li>` : '';
         return `<li class="hf-in${x.done ? ' is-done' : ''}${x.skipped ? ' is-skip' : ''}">${mini}<span class="hf-time">${myDayFormatMinutes(x.minutes)}</span><span class="hf-title">${myDayEsc(x.title)}</span>${noteBtn}</li>${noteLine}`;
     };
@@ -1006,7 +1019,8 @@ function renderHomeFocus() {
             el.disabled = true;
             el.classList.add('is-ticking');
             homeFocusOpenBlocks.delete(b.key);
-            await myDayToggleRoutineMany(rest.map(x => x.routineItem));
+            for (const x of rest.filter(x => !x.routineItem)) await x.toggle(true);
+            await myDayToggleRoutineMany(rest.filter(x => x.routineItem).map(x => x.routineItem));
         } else if (act === 'mini' && it) {
             el.disabled = true;
             if (it.done) it.toggle(false);

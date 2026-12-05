@@ -644,29 +644,8 @@ function nmQuizSideRow(q) {
 // אחרי שקובעים את הארוחות ב-New Me: אם ב"השגרה שלי" יש ארוחות (ארוחת צהריים וכו'), שואלים פעם אחת אם
 // להסתיר אותן משם - כדי שהארוחות לא יופיעו פעמיים. כלום לא נמחק: מוסתרות (routine_items.hidden_by_new_me),
 // ואפשר להחזיר כל אחת מ"השגרה שלי" (💎) או מההגדרות של New Me. כש-New Me לא פעיל - הן חוזרות לבד
-function nmMealWordsRe() {
-    const words = new Set(['ארוחה', 'ארוחת', 'נשנוש', 'breakfast', 'lunch', 'dinner', 'supper', 'brunch', 'meal', 'snack']);
-    ['nm_pos_1', 'nm_pos_2', 'nm_pos_3', 'nm_pos_4', 'nm_pos_dinner'].forEach(k => i18nAllValues(k).forEach(v => words.add(String(v).toLowerCase())));
-    return new RegExp([...words].filter(w => w.length >= 2).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
-}
-// 🍽️ "אוכל" / "לאכול" (בקשה מפורשת 2026-12-02, סעיף 19: "כתבתי אוכל בשגרה"): מילים של אוכל בשפה של האפליקציה, באנגלית
-// ובעברית - כמילה שלמה (גם עם ה/ו/ל/ב… בעברית), כדי ש-"mat" או "eat" לא יתפסו בתוך מילה אחרת. ביפנית / סינית / תאית /
-// קוריאנית אין רווחים - שם בודקים בתוך הטקסט
-function nmFoodWords() {
-    const pick = l => String((typeof I18N_CROSS !== 'undefined' && I18N_CROSS.nm_food_words ? I18N_CROSS.nm_food_words[l] : translations[l] && translations[l].nm_food_words) || '');
-    const langs = [typeof currentLang !== 'undefined' ? currentLang : 'en', 'en', 'he'];
-    return [...new Set(langs.map(pick).join(',').toLowerCase().split(',').map(w => w.trim()).filter(Boolean))];
-}
-function nmFoodHit(title) {
-    const low = String(title || '').toLowerCase();
-    if (!low) return false;
-    const toks = low.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
-    return nmFoodWords().some(w => {
-        if (w.includes(' ') || /[฀-๿぀-ヿ㐀-鿿가-힯]/.test(w)) return low.includes(w);
-        return toks.some(tk => tk === w || (/^[֐-׿]/.test(w) && tk.length === w.length + 1 && 'הולבמשכ'.includes(tk[0]) && tk.slice(1) === w));
-    });
-}
-function nmIsMealTitle(title, re) { return (re || nmMealWordsRe()).test(title || '') || nmFoodHit(title); }
+// (הזיהוי של ארוחה לפי השם - nmMealWordsRe / nmFoodHit / nmIsMealTitle - עבר ל-app.js, כי גם בלוק האוכל בשגרה צריך
+// אותו, גם בלי Nourish+)
 async function nmCheckRoutineMeals(fromSettings, ask) {
     if (!nmProfile || !supabaseClient || !currentUserId) return;
     if (!fromSettings && !ask && nmProfile.routine_meals_checked) return;
