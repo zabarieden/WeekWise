@@ -202,7 +202,8 @@ async function discMaybeShow() {
             const v = shown[s.id];
             if (discWasShown(v) || v === 'had') continue;
             if (String(v || '').startsWith('later:') && v.slice(6) >= today) continue;
-            if (s.id !== 'all' && await s.used()) { shown[s.id] = 'had'; continue; }
+            // fresh = כמו בחשבון ריק (איפוס הסיורים של המפתחת, ר' devToursFreshStart ב-app.js): לא מדלגים על מה שכבר בשימוש
+            if (s.id !== 'all' && !st.fresh && await s.used()) { shown[s.id] = 'had'; continue; }
             step = s;
             break;
         }

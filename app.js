@@ -2077,6 +2077,9 @@ let onboardingStep = 0;
 let onboardingUser = null;
 let onboardingPendingPhone = null;
 let onboardingPendingGoalTitle = null;
+// תצוגה חוזרת של המסכים האלה לחשבון של המפתחת אחרי איפוס הסיורים (ר' devToursFreshStart): האפליקציה כבר נטענה,
+// המדינה שבחשבון לא משתנה, ובסוף - הסיור הקצר
+let onboardingPreview = false;
 // הסיור באפליקציה כבר לא שלב בחירה כאן - הוא נפתח אוטומטית פעם אחת אחרי הכניסה (maybeAutoStartAppTour)
 // בלי שאלת טלפון, ושאלת המדינה רק כשאי אפשר לזהות אותה מהמכשיר (לפי בקשה מפורשת, 2026-11-17)
 let onboardingSteps = ['welcome', 'country', 'goal'];
@@ -2093,13 +2096,14 @@ function detectDeviceCountry() {
     return null;
 }
 
-function openOnboarding(user) {
+function openOnboarding(user, opts = {}) {
     onboardingUser = user;
+    onboardingPreview = !!opts.preview;
     onboardingStep = 0;
     onboardingPendingPhone = null;
     onboardingPendingGoalTitle = null;
     const detected = detectDeviceCountry();
-    if (detected) setUserCountry(detected);
+    if (detected && !onboardingPreview) setUserCountry(detected);
     onboardingSteps = ['welcome'].concat(detected ? [] : ['country'], ['goal']);
     endBootSparkle();
     document.getElementById('login-overlay').style.display = 'none';
@@ -2192,13 +2196,21 @@ function skipOnboarding() {
 async function finishOnboarding(startTour) {
     closeModal('modal-onboarding');
     const user = onboardingUser;
+    const preview = onboardingPreview;
+    onboardingPreview = false;
     if (supabaseClient && user) {
         const updates = { onboarding_completed: true };
         if (onboardingPendingPhone) updates.phone = onboardingPendingPhone;
-        await supabaseClient.from('user_premium').update(updates).eq('user_id', user.id);
+        if (!preview) await supabaseClient.from('user_premium').update(updates).eq('user_id', user.id);
         if (onboardingPendingGoalTitle) {
             await supabaseClient.from('vision_goals').insert({ title: onboardingPendingGoalTitle, category: 'personal', user_id: user.id });
         }
+    }
+    // בתצוגה החוזרת האפליקציה כבר נטענה: היעד החדש (אם נכתב) נכנס לרשימה, והסיור מתחיל
+    if (preview) {
+        if (onboardingPendingGoalTitle && typeof loadVisionGoals === 'function') loadVisionGoals();
+        maybeAutoStartAppTour();
+        return;
     }
     // הסיור נפתח לבד אחרי שהאפליקציה נטענה (maybeAutoStartAppTour ב-initAppAfterAuth)
     initAppAfterAuth(user);
@@ -3148,6 +3160,35 @@ async function maybeAutoStartAppTour() {
         await appTourWait(600);
     }
 }
+// 🧭 איפוס כל הסיורים לחשבון של המפתחת, כמו משתמש חדש ביום הראשון (בקשתה 2026-12-05: "תאפס לי את כל הסיורים כמו משתמש
+// חדש כאילו זה היום הראשון אני רוצה לראות איך רואים את זה מעכשיו והלאה"). פעם אחת לכל אסימון:
+//  - בכל מכשיר: מה שהמכשיר זוכר - הסיור של הכניסה, "השגרה שלי", יום הסיור, איפה עצרו, הסיור של Nourish+ והפנים של Sky
+//  - בחשבון, פעם אחת (במכשיר הראשון שנפתח): גרסת הסיור מתאפסת, ומסע הגילויים מתחיל מהיום הראשון בלי לדלג על מה שכבר
+//    בשימוש (fresh), כמו בחשבון ריק. באותו מכשיר גם מסכי "ברוכים הבאים" של ההרשמה, ואחריהם הסיור הקצר
+// לאיפוס נוסף - אסימון חדש. מחזיר 'account' / 'device' / '' (לא היה איפוס)
+const DEV_TOURS_RESET_TOKEN = '2026-12-05';
+async function devToursFreshStart(user) {
+    if (!user || !supabaseClient || !DEV_SUPERUSER_EMAILS.includes(String(user.email || '').toLowerCase())) return '';
+    const doneKey = `weekwise_tours_reset_${user.id}`;
+    try { if (localStorage.getItem(doneKey) === DEV_TOURS_RESET_TOKEN) return ''; } catch { return ''; }
+    ['weekwise_app_tour_version', APP_TOUR_RESUME_KEY, `weekwise_tour_day_${user.id}`, `${ROUTINE_TOUR_KEY_BASE}_${user.id}`,
+        'weekwise_nm_tour_seen', 'weekwise_nm_tour_at', 'weekwise_nm_me1_intro_seen'].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+    if (typeof calLoadServerPrefs !== 'function' || typeof calSavePrefs !== 'function') return '';
+    await calLoadServerPrefs();
+    // בלי חיבור לחשבון עכשיו - ננסה שוב בפתיחה הבאה
+    if (!calServerPrefsOk) return '';
+    let where = 'device';
+    if (calPrefs.toursReset !== DEV_TOURS_RESET_TOKEN) {
+        const { error } = await supabaseClient.from('user_premium').update({ app_tour_version: 0 }).eq('user_id', user.id);
+        if (error) return '';
+        calSavePrefs({ disc: { v: typeof DISC_V !== 'undefined' ? DISC_V : 2, fresh: true }, toursReset: DEV_TOURS_RESET_TOKEN });
+        // היום = יום הסיור (כמו אצל משתמש חדש): מסע הגילויים מתחיל מחר, גם אם "ברוכים הבאים" נסגר לפני שהסיור עלה
+        try { localStorage.setItem(`weekwise_tour_day_${user.id}`, getLocalDateString()); } catch {}
+        where = 'account';
+    }
+    try { localStorage.setItem(doneKey, DEV_TOURS_RESET_TOKEN); } catch {}
+    return where;
+}
 let appAuthInitUserId = null;
 async function initAppAfterAuth(user) {
     // פעם אחת בכל טעינה (גם אם הכניסה חזרה כמה פעמים - ר' restoreSessionWithRetry)
@@ -3183,6 +3224,8 @@ async function initAppAfterAuth(user) {
     // אם שניהם היו רצים במקביל בתוך אותו Promise.all, היה מרוץ-תזמון שבו
     // isPremiumUser עוד false (הערך ההתחלתי) כש-loadGlobalFont כבר קורא אותו
     await loadPremiumStatus();
+    // 🧭 איפוס הסיורים לחשבון של המפתחת (ר' devToursFreshStart) - לפני שמשהו במסך הבית בודק אם כבר ראו אותם
+    const toursFresh = await devToursFreshStart(user);
     handleCheckoutReturn();
     recordAppOpen();
     // loadFinanceCycleSetting מחוץ ל-Promise.all שלמטה ומחכה לו קודם: loadFinanceData
@@ -3265,7 +3308,9 @@ async function initAppAfterAuth(user) {
             if (getLocalDateString() !== lastCheckedDailyFocusDate) checkDailyFocusPrompt();
         }, 60000);
     }
-    maybeAutoStartAppTour();
+    // אחרי איפוס הסיורים (ר' devToursFreshStart): קודם "ברוכים הבאים" כמו אחרי הרשמה, והסיור הקצר בסוף שלו
+    if (toursFresh === 'account') openOnboarding(user, { preview: true });
+    else maybeAutoStartAppTour();
     // חיבור לגוגל שפג - טוסט אחד שמפנה להתחברות מחדש (לא חוסם את הטעינה)
     setTimeout(checkGoogleCalendarNeedsReconnect, 2500);
     installSingleFlightActions();
