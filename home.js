@@ -1457,7 +1457,7 @@ function renderHomeChips() {
 }
 
 // --- 🌦️ מזג אוויר בשמיים: כבוי כברירת מחדל (צריך אישור מיקום). המיקום המשוער (מעוגל לכקילומטר)
-// נשמר רק במכשיר; הבדיקה עצמה דרך פונקציית השרת weather (MET Norway). מתעדכן כל 40 דקות לכל היותר ---
+// נשמר רק במכשיר; הבדיקה עצמה דרך פונקציית השרת weather. מתעדכן כל 40 דקות לכל היותר ---
 const HOME_WEATHER_KEY = 'weekwise_weather_on';
 const HOME_WEATHER_COORDS_KEY = 'weekwise_weather_coords';
 const HOME_WEATHER_CACHE_KEY = 'weekwise_weather_cache';

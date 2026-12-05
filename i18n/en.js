@@ -1968,7 +1968,7 @@ translations.en = {
     myday_water_info: "8 medium / small glasses of water are about 2 liters on average",
     faq_a_good_things: "In the evening (from 6 PM) a small question shows up under the date – 'Yes' opens it: write up to 3 good things that happened today – even one is enough. They're saved, and 'Previous days' shows what you wrote before. 'No' (or 'Not tonight') hides it until tomorrow, and you can turn it off completely in Settings > Personalization & Calendar. Available with Premium – it opens a week after Premium starts.",
     faq_a_home_countdown: "Mark an event with ⭐ in the calendar (the star next to it in the events list). The nearest starred event in the next 100 days shows under the date – '3 days to go · Mom's birthday', 'Tomorrow · …' or 'Today · …'. Tap it to jump to that day in the calendar.",
-    faq_a_home_weather: "Turn on 'Weather in the home screen sky' in Settings > Personalization & Calendar and allow location. The home screen sky then shows the real weather where you are – sun (or moon and stars at night), clouds, rain, snow, a storm or fog – in every theme, updated about every 40 minutes. Your approximate location (rounded to about 1 km) stays only on your device and is checked through our server with MET Norway. It's off by default. Under the switch it says what's outside right now – for example ⛅ Partly cloudy, which is why the sky shows both a sun and clouds. Once it's on, it stays on after closing the app and is the same in the installed app, in the browser and on every device – a new device only asks for location permission once. The date, the buttons and the note line sit inside a glass dome in every weather – whatever is in the sky passes behind it and nothing sticks out; in rain and storms, small drops also slide off its bottom edge. Quickest: in the menu, right below “Settings”, there's a “Weather in the sky” switch.",
+    faq_a_home_weather: "Turn on 'Weather in the home screen sky' in Settings > Personalization & Calendar and allow location. The home screen sky then shows the real weather where you are – sun (or moon and stars at night), clouds, rain, snow, a storm or fog – in every theme, updated about every 40 minutes. Your approximate location (rounded to about 1 km) stays only on your device and is checked through our server. It's off by default. Under the switch it says what's outside right now – for example ⛅ Partly cloudy, which is why the sky shows both a sun and clouds. Once it's on, it stays on after closing the app and is the same in the installed app, in the browser and on every device – a new device only asks for location permission once. The date, the buttons and the note line sit inside a glass dome in every weather – whatever is in the sky passes behind it and nothing sticks out; in rain and storms, small drops also slide off its bottom edge. Quickest: in the menu, right below “Settings”, there's a “Weather in the sky” switch.",
     faq_q_good_things: "What is \"3 good things from today\"?",
     faq_q_home_countdown: "How do I get a countdown on the home screen?",
     faq_q_home_weather: "How do I get the weather in the home screen sky?",
@@ -1990,7 +1990,7 @@ translations.en = {
     home_streak_days: "{n} days in a row",
     home_streak_title: "Days in a row with at least one ✓",
     settings_good_things_label: "\"3 good things\" in the evening",
-    settings_weather_hint: "Rain, clouds or snow in the home screen background, by the weather where you are. Your approximate location stays on this device and is checked through our server with MET Norway.",
+    settings_weather_hint: "Rain, clouds or snow in the home screen background, by the weather where you are. Your approximate location stays on this device and is checked through our server.",
     settings_weather_label: "Weather in the home screen sky",
     settings_home_recipes_label: "Recipes shortcut on the home screen", faq_q_home_recipes_shortcut: "Can I get to My Recipes faster?", faq_a_home_recipes_shortcut: "Yes – in Settings, turn on 'Recipes shortcut on the home screen'. A small '🧑‍🍳 My Recipes' button then appears under the greeting on the home screen. It's off unless you turn it on.",
     weather_failed: "Couldn't check the weather right now.",
@@ -4337,4 +4337,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '661';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '662';
