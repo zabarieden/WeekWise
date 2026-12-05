@@ -157,11 +157,15 @@ function chgRender() {
         if (!chg.planB) chg.planB = spec.item ? t('chg_h_' + spec.item.id) : tp ? t('chg_b_' + tp.id) : '';
         const rungs = chgRungs(spec);
         const time = spec.k === 'd' ? chg.time : null;
+        const end = new Date(); end.setDate(end.getDate() + CHG_PLAN_DAYS);
+        const routineLabel = spec.k === 'w' ? t('chg_routine_label_week').replace('{day}', chgWeekdayName(chg.weekday))
+            : time ? t('chg_routine_label').replace('{time}', time) : t('chg_routine_label_notime');
         body = `<h2 class="chg-q">${chgEsc(t('chg_plan_title'))}</h2>
             <div class="chg-card-in chg-ifthen"><span>${chgEsc(t('chg_if'))}</span><b>${chgEsc(chg.moment)}${time ? ` · <bdi dir="ltr">${chgEsc(time)}</bdi>` : ''}</b><span>${chgEsc(t('chg_then'))}</span><b>${chgEsc(chg.instead)}</b></div>
+            ${chgSummaryHtml(spec.k, time, chg.weekday, getLocalDateString(end))}
             <label class="chg-label">${chgEsc(t('chg_planb_label'))}<textarea class="chg-input chg-grow" id="chg-planb" rows="1" maxlength="120">${chgEsc(chg.planB)}</textarea></label>
             <div class="chg-card-in"><b>${chgEsc(t('chg_ladder_title'))}</b><ol class="chg-ladder">${rungs.map((r, i) => `<li class="${i === 0 ? 'now' : ''}">${chgEsc(r)}</li>`).join('')}</ol></div>
-            ${spec.k === 'w' ? '' : `<label class="chg-switch"><input type="checkbox" id="chg-routine" ${chg.routine ? 'checked' : ''}><span>${chgEsc(time ? t('chg_routine_label').replace('{time}', time) : t('chg_routine_label_notime'))}</span></label>`}`;
+            <label class="chg-switch"><input type="checkbox" id="chg-routine" ${chg.routine ? 'checked' : ''}><span>${chgEsc(routineLabel)}</span></label>`;
     }
     const nextLabel = chg.step === 'plan' ? t('chg_create_btn') : t('chg_next');
     layer.innerHTML = `<div class="chg-sheet">${head}<div class="chg-body">${body}</div><button type="button" class="chg-next" data-act="next">${chgEsc(nextLabel)}</button></div>`;
@@ -218,6 +222,20 @@ function chgNext(btn) {
     } else chgCreate(btn);
 }
 function chgResetWhen() { chg.moment = ''; chg.momentKey = null; chg.momentOther = false; chg.planB = ''; }
+// 🗓️ כמה פעמים, עד מתי והבדיקה השבועית - כתוב בתוכנית ובכרטיס של היעד (לפי בקשה מפורשת, 2026-12-05: "מתי זה נגמר? פעם בשבוע?
+// לא היה רשום סיום, אני רוצה שהכל יהיה"). התוכנית = 3 שבועות, שלב אחד מהסולם בכל שבוע
+const CHG_PLAN_DAYS = 21;
+function chgSummaryHtml(kind, time, weekday, endDate) {
+    const how = kind === 'w' ? t('chg_weekday_once').replace('{day}', chgWeekdayName(weekday))
+        : kind === 'm' ? t('chg_sum_each_time') : t('chg_m_every_day');
+    const until = endDate ? new Date(`${endDate}T00:00:00`).toLocaleDateString(currentLang, { day: 'numeric', month: 'long' }) : '';
+    const row = (icon, html) => `<li><span class="chg-sum-ic" aria-hidden="true">${icon}</span><span>${html}</span></li>`;
+    return `<ul class="chg-card-in chg-sum">
+        ${row('🔁', `${chgEsc(how)}${kind === 'd' && time ? ` · <bdi dir="ltr">${chgEsc(time)}</bdi>` : ''}`)}
+        ${until ? row('🏁', chgEsc(t('chg_sum_end').replace('{date}', until))) : ''}
+        ${row('💬', chgEsc(t('chg_sum_check')))}
+    </ul>`;
+}
 
 // "ליצור את היעד": יעד עם 3 שלבים (השבוע הראשון 3 פעמים, השני 5, השלישי כל יום), הצעד הקטן היומי, ✓ בשגרה
 // בשעה של הרגע (בכל טאב שהוא שגרה של כל יום), ו-change_plan
@@ -228,9 +246,9 @@ async function chgCreate(btn) {
     const spec = chgSpec();
     const time = spec.k === 'd' ? chg.time || null : null;
     const today = getLocalDateString();
-    const end = new Date(); end.setDate(end.getDate() + 21);
+    const end = new Date(); end.setDate(end.getDate() + CHG_PLAN_DAYS);
     const plan = { v: 2, topic: tp ? tp.id : 'own', instead_id: chg.insteadId || null, kind: spec.k, bother: chg.bother, moment: chg.moment, time, weekday: spec.k === 'w' ? chg.weekday : null, instead: chg.instead, plan_b: chg.planB, level: 1, week_start: today, checkins: [] };
-    // פעם בשבוע - הצעד הקטן ביום שנבחר (או היום), ובלי ✓ יומי בשגרה
+    // פעם בשבוע - הצעד הקטן ביום שנבחר (או היום), וה-✓ בשגרה רק ביום הזה
     const payload = {
         user_id: currentUserId, title: chg.instead, icon: tp ? tp.icon : '🔄', category: tp ? tp.category : 'personal', track_type: 'steps',
         reminder_freq: spec.k === 'w' ? 'weekly' : 'daily', reminder_weekday: spec.k === 'w' ? chg.weekday : null, reminder_text: chg.instead,
@@ -241,10 +259,17 @@ async function chgCreate(btn) {
     const rungs = chgRungs(spec);
     await supabaseClient.from('vision_goal_milestones').insert(rungs.map((title, i) => ({ goal_id: goal.id, user_id: currentUserId, title, is_done: false, sort_order: (i + 1) * 10 })));
     let routineAdded = false;
-    if (chg.routine && spec.k !== 'w' && typeof glibRoutineTabs === 'function') {
-        const tabs = glibTargetTabs(await glibRoutineTabs());
+    // ✓ ב"השגרה שלי" - גם לתוכנית של פעם בשבוע (2026-12-05: "כמו עזרה ליום יום, כמו משימה שבועית"): רק ביום שנבחר
+    // (days_of_week), בטאבים שהיום הזה שלהם או בטאב הכללי
+    if (chg.routine && typeof glibRoutineTabs === 'function') {
+        const all = await glibRoutineTabs();
+        let tabs = glibTargetTabs(all);
+        if (spec.k === 'w') {
+            const onDay = tabs.filter(tb => { const d = routineTabWeekdays(tb); return !d.length || d.includes(chg.weekday); });
+            tabs = onDay.length ? onDay : tabs.slice(0, 1);
+        }
         if (tabs.length) {
-            const { error: rErr } = await supabaseClient.from('routine_items').insert(tabs.map(tb => ({ tab_id: tb.id, user_id: currentUserId, title: `🎯 ${chg.instead}`, time, kind: 'scheduled', vision_goal_id: goal.id })));
+            const { error: rErr } = await supabaseClient.from('routine_items').insert(tabs.map(tb => ({ tab_id: tb.id, user_id: currentUserId, title: `🎯 ${chg.instead}`, time, kind: 'scheduled', vision_goal_id: goal.id, ...(spec.k === 'w' ? { days_of_week: String(chg.weekday) } : {}) })));
             routineAdded = !rErr;
         }
     }
@@ -255,7 +280,7 @@ async function chgCreate(btn) {
     if (!isGoalsViewOpen()) openGoalsVisionDrawer(goal.id);
     else await loadVisionGoals();
     if (typeof loadTodayTasks === 'function') loadTodayTasks();
-    showAppToast(t(routineAdded ? 'chg_created_routine' : 'chg_created'));
+    showAppToast(t(routineAdded ? (spec.k === 'w' ? 'chg_created_routine_week' : 'chg_created_routine') : 'chg_created'));
 }
 
 // 🔄 בכרטיס של היעד: התוכנית, ופעם בשבוע "איך הלך השבוע?"
@@ -272,6 +297,7 @@ function chgPlanCard(goal, milestones) {
     const due = !goal.is_achieved && chgDaysSince(p.week_start) >= 7;
     card.innerHTML = `<h4>🔄 ${chgEsc(t('chg_plan_title'))}</h4>
         <div class="chg-ifthen"><span>${chgEsc(t('chg_if'))}</span><b>${chgEsc(p.moment)}${p.time ? ` · <bdi dir="ltr">${chgEsc(p.time)}</bdi>` : ''}</b><span>${chgEsc(t('chg_then'))}</span><b>${chgEsc(p.instead || goal.title)}</b></div>
+        ${chgSummaryHtml(p.kind || 'd', p.time, Number.isInteger(p.weekday) ? p.weekday : new Date().getDay(), goal.target_date || null)}
         ${p.plan_b ? `<p class="chg-planb"><b>${chgEsc(t('chg_planb_label'))}</b> ${chgEsc(p.plan_b)}</p>` : ''}
         ${due ? `<div class="chg-check"><b>${chgEsc(t('chg_check_q'))}</b><div class="chg-chips">${['easy', 'just', 'hard'].map(a => `<button type="button" class="chg-chip" data-check="${a}">${chgEsc(t('chg_check_' + a))}</button>`).join('')}</div></div>` : ''}`;
     card.querySelectorAll('[data-check]').forEach(b => b.onclick = () => { card.querySelectorAll('[data-check]').forEach(x => { x.disabled = true; }); chgWeekly(goal, milestones, b.dataset.check); });

@@ -10,7 +10,7 @@ const BOOK_STATUSES = [
     { key: 'to_buy', icon: '🛒', label: 'books_tab_to_buy' },
     { key: 'to_read', icon: '📚', label: 'books_tab_to_read' },
     { key: 'reading', icon: '📖', label: 'books_tab_reading' },
-    { key: 'read', icon: '✅', label: 'books_tab_read' },
+    { key: 'read', icon: '🌟', label: 'books_tab_read' },
 ];
 let booksCache = [];
 let bookLogCache = [];      // עמודים שנקראו ביום (60 הימים האחרונים) - לרצף ולקצב היומי
@@ -198,7 +198,7 @@ function renderBooksStats() {
     const streak = bookReadingStreak();
     const chips = [];
     if (reading) chips.push(`📖 ${t('books_stat_reading').replace('{n}', bookFmt(reading))}`);
-    chips.push(`✅ ${t('books_stat_year').replace('{n}', bookFmt(year))}`);
+    chips.push(`🌟 ${t('books_stat_year').replace('{n}', bookFmt(year))}`);
     if (streak) chips.push(`🔥 ${t('books_stat_streak').replace('{n}', bookFmt(streak))}`);
     el.innerHTML = chips.map(c => `<span class="books-stat-chip">${bookEsc(c)}</span>`).join('')
         // 💬 ציטוטים מספרים שאהבתי - "בקטן בפינת הקריאה" (אותם ציטוטים כמו בארון בחדר הסודי)

@@ -730,13 +730,12 @@ function homeFocusDaysTo(dateStr) {
 function homeFocusGoalsHtml() {
     const goals = homeFocusGoals();
     const yearEnd = `${new Date().getFullYear()}-12-31`;
-    // בלי "עד סוף השנה · עוד N ימים" בכותרת (לפי בקשה מפורשת, 2026-11-26: "עד סוף השנה זה מלחיץ") - רק "המטרות שלי",
-    // בתחתית המסך, ועיפרון עדין
-    const head = `<div class="hf-goals-head"><span>🎯 ${myDayEsc(t('home_focus_goals_title'))}</span>${goals.length
-        // ✏️ סמל קטן במקום המילה "החלפה" (לפי בקשה מפורשת, 2026-11-18)
-        ? `<button type="button" class="hf-goals-pick hf-goals-edit" onclick="openHomeFocusGoalPicker()" aria-label="${myDayEsc(t('home_focus_goals_change'))}" title="${myDayEsc(t('home_focus_goals_change'))}">${HF_PENCIL}</button>`
+    // בלי "עד סוף השנה · עוד N ימים" בכותרת (לפי בקשה מפורשת, 2026-11-26: "עד סוף השנה זה מלחיץ") - רק "המטרות שלי".
+    // כמה שיותר נקי (לפי בקשה מפורשת, 2026-12-05): בלי אימוג'י ובלי אחוזים, והעיפרון קטן למטה מתחת למטרות
+    const head = `<div class="hf-goals-head"><span>${myDayEsc(t('home_focus_goals_title'))}</span>${goals.length ? ''
         : `<button type="button" class="hf-goals-pick" onclick="openHomeFocusGoalPicker()">${myDayEsc(t('home_focus_goals_choose'))}</button>`}</div>`;
     if (!goals.length) return `<section class="hf-goals is-empty">${head}</section>`;
+    const edit = `<button type="button" class="hf-goals-pick hf-goals-edit" onclick="openHomeFocusGoalPicker()" aria-label="${myDayEsc(t('home_focus_goals_change'))}" title="${myDayEsc(t('home_focus_goals_change'))}">${HF_PENCIL}</button>`;
     const rows = goals.map(g => {
         // מטרה שנכתבה ביד: השם וכמה ימים עד סוף השנה; נגיעה פותחת את הבחירה
         // 🏮 "פנס" (בחירה 2026-11-18, רעיון 12: "תזכורת המטרה - פנס"): בלי יד ובלי קופסה - רק המילים עם הילה רכה
@@ -745,14 +744,13 @@ function homeFocusGoalsHtml() {
         const p = typeof visionGoalProgress === 'function' ? visionGoalProgress(g) : { pct: 0, label: '' };
         const deadline = typeof visionEffectiveDeadline === 'function' ? visionEffectiveDeadline(g) : null;
         const meta = [p.label || '', deadline && deadline <= yearEnd ? t('home_focus_days_left').replace('{n}', homeFocusDaysTo(deadline)) : ''].filter(Boolean).join(' · ');
-        const icon = typeof visionGoalIcon === 'function' ? visionGoalIcon(g) : '🎯';
         return `<button type="button" class="hf-goal" onclick="toggleHomeFocus(false, false); openGoalsVisionDrawer('${g.id}')">
-            <span class="hf-goal-top"><span class="hf-goal-icon" aria-hidden="true">${myDayEsc(icon)}</span><span class="hf-goal-title">${myDayEsc(g.title)}</span><span class="hf-goal-pct">${p.pct}%</span></span>
-            <span class="hf-goal-bar" aria-hidden="true"><i style="width:${p.pct}%"></i></span>
+            <span class="hf-goal-top"><span class="hf-goal-title">${myDayEsc(g.title)}</span></span>
+            <span class="hf-goal-bar" role="img" aria-label="${p.pct}%"><i style="width:${p.pct}%"></i></span>
             ${meta ? `<span class="hf-goal-meta">${myDayEsc(meta)}</span>` : ''}
         </button>`;
     }).join('');
-    return `<section class="hf-goals">${head}${rows}</section>`;
+    return `<section class="hf-goals">${head}${rows}${edit}</section>`;
 }
 function openHomeFocusGoalPicker() {
     const layer = document.getElementById('home-focus-layer');
@@ -767,9 +765,9 @@ function openHomeFocusGoalPicker() {
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-label', t('home_focus_goals_title'));
-    box.innerHTML = `<div class="hf-pick-card"><h3>🎯 ${myDayEsc(t('home_focus_goals_pick_title'))}</h3>
-        ${goals.length ? `<div class="hf-pick-list">${goals.map(g => `<button type="button" class="hf-pick-item${chosen.has(g.id) ? ' is-on' : ''}" data-id="${g.id}" aria-pressed="${chosen.has(g.id)}"><span class="hf-pick-box" aria-hidden="true"></span><span>${myDayEsc((typeof visionGoalIcon === 'function' ? visionGoalIcon(g) + ' ' : '') + g.title)}</span></button>`).join('')}</div>` : ''}
-        <div class="hf-pick-own-head">✍️ ${myDayEsc(t(goals.length ? 'home_focus_goals_own' : 'home_focus_goals_own_only'))}</div>
+    box.innerHTML = `<div class="hf-pick-card"><h3>${myDayEsc(t('home_focus_goals_pick_title'))}</h3>
+        ${goals.length ? `<div class="hf-pick-list">${goals.map(g => `<button type="button" class="hf-pick-item${chosen.has(g.id) ? ' is-on' : ''}" data-id="${g.id}" aria-pressed="${chosen.has(g.id)}"><span class="hf-pick-box" aria-hidden="true"></span><span>${myDayEsc(g.title)}</span></button>`).join('')}</div>` : ''}
+        <div class="hf-pick-own-head">${myDayEsc(t(goals.length ? 'home_focus_goals_own' : 'home_focus_goals_own_only'))}</div>
         <div class="hf-pick-own">${own.map((v, i) => `<input type="text" class="hf-pick-input" data-i="${i}" maxlength="80" value="${myDayEsc(v)}" placeholder="${myDayEsc(t('home_focus_goal_own_ph'))}" aria-label="${myDayEsc(t('home_focus_goal_own_ph'))}">`).join('')}</div>
         <div class="hf-pick-actions"><button type="button" class="btn-primary hf-pick-save">${myDayEsc(t('home_focus_goals_save'))}</button><button type="button" class="btn-secondary hf-pick-close">${myDayEsc(t('close_btn'))}</button></div></div>`;
     const inputs = [...box.querySelectorAll('.hf-pick-input')];
@@ -927,10 +925,6 @@ function renderHomeFocus() {
         return;
     }
     const pick = myDayPickNow(myDayItems);
-    // "לא היום" לא נספר - לא כנעשה ולא כנשאר
-    const countable = items.filter(it => it.checkable && !it.skipped);
-    const done = countable.filter(it => it.done).length, left = countable.length - done;
-    const pct = countable.length ? Math.round((done / countable.length) * 100) : 0;
     const { list: blocks, byItem } = homeFocusBlocks(items);
     const sugg = demoBlock || homeFocusDemoOn() ? null : homeFocusSuggestRun(items);
     const noteBtn = (it, i) => (it.kind === 'routine' && it.routineItem && it.checkable
@@ -960,10 +954,9 @@ function renderHomeFocus() {
         if (b) { if (!shown.has(b.key)) { shown.add(b.key); rows += homeFocusBlockHtml(b, items, pick, false); } return; }
         rows += rowHtml(it, i);
     });
+    // בלי "נעשו · נשארו" ובלי אחוזים למעלה (לפי בקשה מפורשת, 2026-12-05) - רק הרשימה עצמה
     body.innerHTML = `
         <section class="hf-today">
-            ${countable.length ? `<div class="hf-sum"><span><b>${myDayEsc(t('home_focus_done_n').replace('{n}', done))}</b> · ${myDayEsc(left ? t('home_focus_left_n').replace('{n}', left) : t('home_focus_all_done'))}</span><span class="hf-pct">${pct}%</span></div>
-            <div class="hf-bar" role="img" aria-label="${pct}%"><i style="width:${pct}%"></i></div>` : ''}
             <ul class="hf-list">${rows}</ul>
         </section>${goalsHtml}`;
     body.querySelectorAll('.hf-check[data-i]').forEach(btn => { btn.onclick = () => { btn.disabled = true; btn.classList.add('is-ticking'); items[Number(btn.dataset.i)].toggle(true); }; });
@@ -1408,6 +1401,9 @@ function renderHomeChips() {
     const box = document.getElementById('home-chips');
     if (!box) return;
     const chips = [];
+    // 🌡️ המעלות עכשיו (2026-12-05) - ראשון, כשמזג האוויר דלוק
+    const wx = homeWxChipHtml();
+    if (wx) chips.push(wx);
     const recipesToggle = document.getElementById('home-recipes-toggle');
     if (recipesToggle) recipesToggle.checked = isHomeRecipesShortcutOn();
     if (isHomeRecipesShortcutOn()) {
@@ -1548,6 +1544,54 @@ async function refreshHomeWeather(force) {
 // מה מצויר בשמיים בכל מצב - לפי מזג האוויר האמיתי במיקום (לפי בקשה מפורשת: "לפי מזג האוויר ומיקום של מי שנמצא בו",
 // ושיעבוד בכל הערכות): שמש (ובלילה ירח וכוכבים), עננים אמיתיים (כהים בגשם ובסערה), טיפות, פתיתים, ברק, ערפל
 const HOME_WEATHER_EMOJI = { clear: '☀️', night: '🌙', partly: '⛅', clouds: '☁️', rain: '🌧️', snow: '❄️', storm: '⛈️', fog: '🌫️' };
+// 🌡️ המעלות עכשיו במקום שבו נמצאים (לפי בקשה מפורשת, 2026-12-05: "מעלות לכל עיר/ארץ... פרנהייט או צלזיוס"): צ'יפ קטן מתחת
+// לתאריך כשמזג האוויר דלוק; נגיעה בו מחליפה בין °C ל-°F. ברירת המחדל לפי האזור של המכשיר, והבחירה נשמרת בחשבון (calendar_prefs.wxUnit)
+let homeWxState = null;
+function homeWxDefaultUnit() {
+    let region = '';
+    try { region = new Intl.Locale(navigator.language || 'en').maximize().region || ''; } catch {}
+    return ['US', 'LR', 'MM', 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH'].includes(region) ? 'F' : 'C';
+}
+function homeWxUnit() {
+    const acc = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.wxUnit : null;
+    if (acc === 'C' || acc === 'F') return acc;
+    let local = null;
+    try { local = localStorage.getItem(`weekwise_wx_unit_${currentUserId}`); } catch {}
+    return local === 'C' || local === 'F' ? local : homeWxDefaultUnit();
+}
+function homeWxTempText(c) {
+    const n = Number(c);
+    if (c === null || c === undefined || !Number.isFinite(n)) return '';
+    return homeWxUnit() === 'F' ? `${Math.round(n * 9 / 5 + 32)}°F` : `${Math.round(n)}°C`;
+}
+async function setHomeWxUnit(u) {
+    if (u !== 'C' && u !== 'F') return;
+    try { localStorage.setItem(`weekwise_wx_unit_${currentUserId}`, u); } catch {}
+    if (typeof calPrefs !== 'undefined' && calPrefs) calPrefs.wxUnit = u;
+    homeWxSyncUnitRow();
+    renderHomeChips();
+    if (homeWxState) applyHomeWeather(homeWxState);
+    if (typeof calLoadServerPrefs === 'function' && typeof calSavePrefs === 'function') {
+        try { await calLoadServerPrefs(); calSavePrefs({ wxUnit: u }); } catch {}
+    }
+}
+function toggleHomeWxUnit() { setHomeWxUnit(homeWxUnit() === 'F' ? 'C' : 'F'); }
+function homeWxSyncUnitRow() {
+    const row = document.getElementById('home-wx-unit-row');
+    if (!row) return;
+    row.classList.toggle('hidden', !isHomeWeatherOn());
+    const u = homeWxUnit();
+    row.querySelectorAll('[data-unit]').forEach(b => { const on = b.dataset.unit === u; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+}
+function homeWxChipHtml() {
+    const st = homeWxState;
+    if (!st || st.preview || !isHomeWeatherOn()) return '';
+    const text = homeWxTempText(st.temp);
+    if (!text) return '';
+    const icon = HOME_WEATHER_EMOJI[st.sky === 'clear' && st.day === false ? 'night' : st.sky] || '';
+    const label = t('weather_temp_aria').replace('{t}', text).replace('{u}', homeWxUnit() === 'F' ? '°C' : '°F');
+    return `<button type="button" class="home-chip home-chip-wx" onclick="toggleHomeWxUnit()" aria-label="${myDayEsc(label)}" title="${myDayEsc(label)}"><span aria-hidden="true">${icon}</span><bdi dir="ltr">${text}</bdi></button>`;
+}
 function homeWeatherParts(sky, night) {
     const light = night ? '<i class="wx-moon"></i><i class="wx-stars"></i>' : '<i class="wx-sun"></i>';
     const clouds = (n, dark) => [1, 2, 3].slice(0, n).map(i => `<i class="wx-cloud wx-c${i}${dark ? ' wx-dark' : ''}"></i>`).join('');
@@ -1595,11 +1639,18 @@ function applyHomeWeather(state) {
     homeWeatherGlass(!!sky, sky === 'rain' || sky === 'storm');
     // בהגדרות, מתחת למתג: מה יש עכשיו בחוץ - כדי שיהיה ברור למה בשמיים יש, למשל, גם שמש וגם עננים (מעונן חלקית)
     const nowEl = document.getElementById('home-weather-now');
+    const real = !!(sky && !(state && state.preview));
     if (nowEl) {
-        const real = sky && !(state && state.preview);
         nowEl.classList.toggle('hidden', !real);
-        if (real) nowEl.textContent = t('weather_now').replace('{sky}', `${HOME_WEATHER_EMOJI[sky === 'clear' && night ? 'night' : sky] || ''} ${t('weather_sky_' + sky)}`.trim());
+        const temp = real ? homeWxTempText(state.temp) : '';
+        if (real) nowEl.textContent = t('weather_now').replace('{sky}', `${HOME_WEATHER_EMOJI[sky === 'clear' && night ? 'night' : sky] || ''} ${t('weather_sky_' + sky)}${temp ? ` · ${temp}` : ''}`.trim());
     }
+    // 🌡️ הצ'יפ של המעלות במסך הבית - מתעדכן רק כשהחום או השמיים השתנו
+    const wxKey = real ? `${sky}|${night}|${state.temp}` : '';
+    const prevKey = homeWxState && !homeWxState.preview ? `${homeWxState.sky}|${homeWxState.day === false}|${homeWxState.temp}` : '';
+    homeWxState = real ? state : null;
+    homeWxSyncUnitRow();
+    if (wxKey !== prevKey) renderHomeChips();
     // כשמזג האוויר פעיל הוא מצייר את השמיים בעצמו - השמש / הכוכבים הכלליים של הערכה מוסתרים (theme.css)
     const scene = document.querySelector('.home-sky-scene');
     if (scene) scene.classList.toggle('wx-on', !!sky);

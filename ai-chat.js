@@ -51,8 +51,8 @@ function openAiChat(tool) {
                 <button type="button" class="ai-chat-x" aria-label="${aiChatEsc(t('close_btn'))}">${AI_CHAT_SVG.x}</button>
             </div>
             <div class="ai-chat-body" aria-live="polite"></div>
-            <form class="ai-chat-input">
-                <input type="text" id="ai-chat-field" maxlength="600" enterkeyhint="send" placeholder="${aiChatEsc(t('ai_chat_placeholder'))}" aria-label="${aiChatEsc(t('ai_chat_placeholder'))}">
+            <form class="ai-chat-input" autocomplete="off">
+                <input type="text" id="ai-chat-field" maxlength="600" enterkeyhint="send" autocomplete="off" placeholder="${aiChatEsc(t('ai_chat_placeholder'))}" aria-label="${aiChatEsc(t('ai_chat_placeholder'))}">
                 <button type="button" class="ai-chat-mic dictate-btn${typeof homeSpeechSupported === 'function' && homeSpeechSupported() ? '' : ' hidden'}" aria-pressed="false" aria-label="${aiChatEsc(t('dictation_btn_aria'))}" title="${aiChatEsc(t('dictation_btn_aria'))}">${AI_CHAT_SVG.mic}</button>
                 <button type="submit" class="ai-chat-send" aria-label="${aiChatEsc(t('ai_chat_send'))}">${AI_CHAT_SVG.send}</button>
                 <p class="ai-chat-note">${aiChatEsc(t('ai_disclaimer_caption'))}</p>

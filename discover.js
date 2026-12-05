@@ -13,6 +13,8 @@
 // 🎁 מתנה סגולה מצוירת במקום האימוג'י (לפי בקשה מפורשת, 2026-12-02: "האייקון של המתנות שיהיה בצבע סגול וחמוד וקופץ שנוגעים בו
 // כמו הפח") - אותה זכוכית סגולה כמו הפח (#bin-glass), והמכסה עם הפפיון קופץ בנגיעה (is-pop) ובמעבר עכבר
 const GIFT_SVG = '<svg class="ic-gift" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="gift-body" x="4.6" y="11.2" width="14.8" height="9.6" rx="2"/><path class="gift-rib" d="M12 11.2v9.6"/><path class="gift-shine" d="M6.8 13.4v4.4"/><g class="gift-lid"><rect x="3.4" y="7.7" width="17.2" height="3.9" rx="1.5"/><path d="M12 7.7v3.9"/><path class="gift-bow" d="M12 7.5c-1.5-2.8-5-3.2-5-1.2 0 1.2 1.7 1.4 5 1.2zM12 7.5c1.5-2.8 5-3.2 5-1.2 0 1.2-1.7 1.4-5 1.2z"/></g></svg>';
+// 🎨 פלטה סגולה מצוירת במקום האימוג'י של הערכות (2026-12-05)
+const DISC_PALETTE_SVG = '<svg class="ic-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7" r="1.3" fill="currentColor"/><circle cx="17" cy="10.5" r="1.3" fill="currentColor"/></svg>';
 function discGiftPop(root) {
     const ic = root && (root.classList && root.classList.contains('ic-gift') ? root : root.querySelector && root.querySelector('.ic-gift'));
     if (!ic) return;
@@ -56,7 +58,7 @@ const DISC_STEPS = [
     { id: 'meals', icon: '🍽️', title: 'nutrition_daily_tracker_title', go: () => navigateFromMenu('nutrition-section', 'meals'), used: () => discHas('calorie_tracker') },
     { id: 'ach', icon: '🏆', title: 'prog_tab_progress', go: () => { if (typeof openAchievements === 'function') openAchievements(); }, used: discNo },
     { id: 'change', icon: '🔄', title: 'chg_title', go: () => { openGoalsVisionDrawer(); setTimeout(() => { const b = document.getElementById('gv-change-btn'); if (b) b.click(); }, 500); }, used: discNo },
-    { id: 'themes', icon: '🎨', title: 'disc_t_themes', go: () => { openSettingsDrawer(); setTimeout(() => { if (typeof openSettingsSubscreen === 'function') openSettingsSubscreen('appearance'); }, 320); }, used: async () => /sparkle/.test(document.documentElement.getAttribute('data-color-theme') || '') },
+    { id: 'themes', icon: DISC_PALETTE_SVG, title: 'disc_t_themes', go: () => { openSettingsDrawer(); setTimeout(() => { if (typeof openSettingsSubscreen === 'function') openSettingsSubscreen('appearance'); }, 320); }, used: async () => /sparkle/.test(document.documentElement.getAttribute('data-color-theme') || '') },
     { id: 'notelook', icon: '🗒️', title: 'disc_t_notelook', go: () => navigateFromMenu('my-center-section', 'notes'), used: discNo },
     { id: 'ai', icon: '🌟', title: 'ai_brain_fab_title', at: () => discQ('#btn-ai-brain-fab'), go: () => { if (typeof openAiChat === 'function') openAiChat(); }, used: discNo },
     { id: 'all', icon: GIFT_SVG, title: 'disc_t_all', kind: 'all', used: discNo },
@@ -68,6 +70,20 @@ function discEl(sel, up) {
     const el = typeof sel === 'string' ? document.querySelector(sel) : sel;
     const x = el && up ? el.closest(up) : el;
     return x && typeof appTourVisible === 'function' ? appTourVisible(x) : null;
+}
+// קבוצת ערכות בהגדרות: נפתחת בשלב שלה (והאחרות נסגרות, כדי שהמסך לא יתארך), ומודגשת כולה - או אריח אחד בתוכה
+function discFold(name, inner) {
+    const all = document.querySelectorAll('#settings-subscreen-appearance [data-theme-fold]');
+    const d = [...all].find(x => x.dataset.themeFold === name);
+    if (!d) return null;
+    all.forEach(x => { x.open = x === d; });
+    return discEl((inner && d.querySelector(inner)) || d) || discEl(d);
+}
+// צבעי הטקסט - נבנים אם עוד לא, ובלי צבעים מודגשת הכותרת שלהם
+function discTextColors() {
+    const w = document.getElementById('global-text-color-swatches');
+    if (w && !w.children.length && typeof renderGlobalTextColorSwatches === 'function') renderGlobalTextColorSwatches();
+    return discEl(w) || discEl(document.querySelector('#settings-subscreen-appearance [data-i18n="settings_text_color_label"]'));
 }
 const DISC_TOUR = {
     notes: ['noteline', 'm_notes',
@@ -110,7 +126,15 @@ const DISC_TOUR = {
         { id: 'x_ach_run', ctx: 'goals', gvTab: 'progress', icon: '🔥', target: () => discEl('#gv-progress .pg-run'), titleKey: 'dt_ach_run_title', text: 'dt_ach_run_text' },
         { id: 'x_ach_badges', ctx: 'goals', gvTab: 'progress', icon: '🎖️', target: () => discEl('#gv-progress .pg-tiles'), titleKey: 'prog_badges_title', text: 'dt_ach_badges_text' }],
     change: ['g_change'],
-    themes: ['s_appearance', { id: 'x_themes', ctx: 'settings_sub', sub: 'appearance', icon: '🎨', target: () => discEl(document.querySelector('#settings-subscreen-appearance .theme-swatch[data-theme*="sparkle"]'), 'details'), titleKey: 'disc_t_themes', text: 'dt_themes_text' }],
+    // 🎨 הסיור של הערכות - ארוך יותר (בקשתה 2026-12-05: "הסיור של הערכות המיוחדות היה קצר, ולהחליף את האימוג'י"): מצב בהיר / כהה,
+    // הערכות הרגילות, הנוצצות, העולמות המיוחדים, הקסומות של Nourish+ וצבע הטקסט. הקבוצה נפתחת בשלב שלה (discFold), והאייקון - פלטה מצוירת
+    themes: ['s_appearance',
+        { id: 'x_theme_light', ctx: 'settings_sub', sub: 'appearance', icon: DISC_PALETTE_SVG, target: () => discEl('#light-mode-toggle', '.settings-toggle-row'), titleKey: 'settings_light_mode_label', text: 'dt_theme_light_text' },
+        { id: 'x_theme_basic', ctx: 'settings_sub', sub: 'appearance', icon: DISC_PALETTE_SVG, target: () => discFold('basic'), titleKey: 'theme_fold_basic', text: 'dt_theme_basic_text' },
+        { id: 'x_themes', ctx: 'settings_sub', sub: 'appearance', icon: DISC_PALETTE_SVG, target: () => discFold('special', '.theme-swatch[data-theme*="sparkle"]'), titleKey: 'disc_t_themes', text: 'dt_themes_text' },
+        { id: 'x_theme_worlds', ctx: 'settings_sub', sub: 'appearance', icon: DISC_PALETTE_SVG, target: () => discFold('special', '.theme-swatch[data-theme="space_rocket"]'), titleKey: 'theme_special_section_label', text: 'dt_theme_worlds_text' },
+        { id: 'x_theme_magic', ctx: 'settings_sub', sub: 'appearance', icon: DISC_PALETTE_SVG, target: () => discFold('magic'), titleKey: 'theme_magic_section_label', text: 'dt_theme_magic_text' },
+        { id: 'x_theme_text', ctx: 'settings_sub', sub: 'appearance', icon: DISC_PALETTE_SVG, target: () => discTextColors(), titleKey: 'settings_text_color_label', text: 'dt_theme_text_text' }],
 };
 function discTourSteps(step) {
     if (typeof APP_TOUR_STEPS === 'undefined') return null;
@@ -143,7 +167,7 @@ async function discOpenDays() {
 }
 function discBusy() {
     if (typeof appTourActive !== 'undefined' && appTourActive) return true;
-    if (document.querySelector('.app-tour-layer, .water-inv, .glass-ach-overlay, .apple-modal.open, .nm-story-overlay, .hamburger-drawer-overlay.open, .goals-view.open, .disc-pop, .disc-board-ov, .nm1-stage, .tab-content.active-tab')) return true;
+    if (document.querySelector('.app-tour-layer, .disc-gift-ov, .water-inv, .glass-ach-overlay, .apple-modal.open, .nm-story-overlay, .hamburger-drawer-overlay.open, .goals-view.open, .disc-pop, .disc-board-ov, .nm1-stage, .tab-content.active-tab')) return true;
     const today = getLocalDateString();
     try { if (localStorage.getItem(`weekwise_tour_day_${currentUserId || 'x'}`) === today) return true; } catch {}
     // הזמנת המים של היום השלישי כבר הופיעה היום
@@ -197,22 +221,44 @@ let discPopCleanup = null;
 function discClosePop() { if (discPopCleanup) { const f = discPopCleanup; discPopCleanup = null; f(); } }
 // opts.replay - חזרה לגילוי מהאלבום (לפי בקשה מפורשת, 2026-12-02: "כל פעם שלוחצים על משהו שכבר נפתח זה יכול להראות שוב את
 // הסיור שלו"): אותה בועה בלי לשנות את מצב המסע, ומה שיש לו שלבים בסיור - "לסיור קצר" מריץ אותם
-// 🎁 רגע הפתיחה (הבחירה שלה, 2026-12-02: "פתיחת גילוי: 1" מתוך 10): המתנה הסגולה מופיעה במקום, המכסה עף, נצנצים זהב
-// מתפזרים - ואז הבועה עולה מתוך הקופסה. בלי תנועה (prefers-reduced-motion) - ישר לבועה
-function discOpenFx(target) {
+// 🎁 רגע הפתיחה (בקשתה 2026-12-05, במקום ההנפשה הקטנה ליד המקום: "שהמתנה תקפוץ והמשתמש יגע בה ואז זה ירשום מה זה -
+// שממש תקפוץ באמצע המסך"): מתנה סגולה גדולה קופצת באמצע המסך ומחכה לנגיעה (בכל מקום במסך, או Enter / רווח / Esc).
+// בנגיעה המכסה עף, נצנצים זהב מתפזרים, והמתנה עפה אל המקום שהגילוי מצביע עליו - ושם עולה הבועה עם מה שזה.
+// בלי תנועה (prefers-reduced-motion) - אותה מתנה במרכז, בלי קפיצות ועפיפה
+function discGiftCenter(target) {
     return new Promise(res => {
-        try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { res(); return; } } catch {}
-        const r = target.getBoundingClientRect();
-        const fx = document.createElement('div');
-        fx.className = 'disc-open-fx';
-        fx.setAttribute('aria-hidden', 'true');
-        fx.style.left = `${Math.min(Math.max(48, r.left + r.width / 2), innerWidth - 48)}px`;
-        fx.style.top = `${Math.min(Math.max(70, r.top + r.height / 2), innerHeight - 90)}px`;
-        const sparks = [[-52, -46], [54, -50], [-64, 10], [62, 16], [0, -72], [-28, 56], [32, 58], [-10, -40]]
-            .map(([x, y], i) => `<i class="disc-fx-sp" style="--dx:${x}px;--dy:${y}px;animation-delay:${(0.36 + i * 0.03).toFixed(2)}s"></i>`).join('');
-        fx.innerHTML = `<span class="disc-fx-gift">${GIFT_SVG}</span>${sparks}`;
-        document.body.appendChild(fx);
-        setTimeout(() => { fx.remove(); res(); }, 950);
+        let still = false;
+        try { still = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch {}
+        document.querySelectorAll('.disc-gift-ov').forEach(x => x.remove());
+        const ov = document.createElement('div');
+        ov.className = 'disc-gift-ov';
+        const sparks = [[-70, -60], [74, -66], [-88, 12], [86, 20], [0, -96], [-38, 74], [44, 78], [-14, -54], [24, -40], [60, 50]]
+            .map(([x, y], i) => `<i class="disc-fx-sp" style="--dx:${x}px;--dy:${y}px;animation-delay:${(0.18 + i * 0.03).toFixed(2)}s"></i>`).join('');
+        ov.innerHTML = `<button type="button" class="disc-gift-big" aria-label="${discEsc(t('disc_gift_tap'))}">${GIFT_SVG}</button><span class="disc-gift-sparks" aria-hidden="true">${sparks}</span>`;
+        const btn = ov.querySelector('.disc-gift-big');
+        let done = false;
+        const open = () => {
+            if (done) return;
+            done = true;
+            document.removeEventListener('keydown', onKey, true);
+            if (still) { ov.remove(); res(); return; }
+            ov.classList.add('is-open');
+            setTimeout(() => {
+                const g = btn.getBoundingClientRect();
+                const r = target && target.isConnected ? target.getBoundingClientRect() : null;
+                if (r && r.width) {
+                    btn.style.setProperty('--fly-x', `${Math.round(r.left + r.width / 2 - (g.left + g.width / 2))}px`);
+                    btn.style.setProperty('--fly-y', `${Math.round(r.top + r.height / 2 - (g.top + g.height / 2))}px`);
+                }
+                ov.classList.add('is-fly');
+                setTimeout(() => { ov.remove(); res(); }, 480);
+            }, 620);
+        };
+        const onKey = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); open(); } };
+        ov.addEventListener('click', open);
+        document.addEventListener('keydown', onKey, true);
+        document.body.appendChild(ov);
+        try { btn.focus({ preventScroll: true }); } catch {}
     });
 }
 async function discShow(step, opts = {}) {
@@ -227,11 +273,11 @@ async function discShow(step, opts = {}) {
     // 💧 המים - ההזמנה הקיימת של היום השלישי (כמה לשתות ואיפה מוסיפים)
     if (step.kind === 'water' && !replay) {
         const tile = step.at();
-        if (tile && typeof waterInviteOpen === 'function') { mark(step.id, 'seen'); await discOpenFx(tile); waterInviteOpen(tile); return; }
+        if (tile && typeof waterInviteOpen === 'function') { mark(step.id, 'seen'); await discGiftCenter(tile); waterInviteOpen(tile); return; }
     }
     const target = (step.at && step.at()) || discMenuBtn();
     if (!target) { if (!replay) discSave({ last: '' }); return; }
-    if (!replay) await discOpenFx(target);
+    if (!replay) await discGiftCenter(target);
     const pop = document.createElement('div');
     pop.className = 'disc-pop' + (replay ? '' : ' is-from-gift');
     pop.setAttribute('role', 'dialog');

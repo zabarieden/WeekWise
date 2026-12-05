@@ -134,7 +134,9 @@ function workRender() {
     const projects = [...new Set(all.map(it => workW(it).proj).filter(Boolean))].sort((a, b) => a.localeCompare(b, currentLang));
     if (workFilter && !projects.includes(workFilter)) workFilter = '';
     const quickVal = tools.querySelector('#wk2-quick')?.value || '';
-    tools.innerHTML = `<div class="wk2-quick"><input type="text" id="wk2-quick" maxlength="200" value="${workEsc(quickVal)}" placeholder="${workEsc(t('work_quick_ph'))}" aria-label="${workEsc(t('work_quick_ph'))}" autocomplete="off"><button type="button" class="wk2-quick-btn" data-wk2="quick">${workEsc(t('work_add_btn'))}</button></div>
+    // 🎤 להקליט במקום להקליד (לפי בקשה מפורשת, 2026-12-05): אותה הכתבה כמו בפתקים - מה שנאמר נכתב בשורה ומתפרש כרגיל
+    const mic = `<button type="button" class="dictate-btn wk2-mic${typeof homeSpeechSupported === 'function' && homeSpeechSupported() ? '' : ' hidden'}" data-dictate="wk2-quick" onclick="toggleDictation('wk2-quick', this)" aria-pressed="false" aria-label="${workEsc(t('dictation_btn_aria'))}" title="${workEsc(t('dictation_btn_aria'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`;
+    tools.innerHTML = `<div class="wk2-quick"><input type="text" id="wk2-quick" maxlength="200" value="${workEsc(quickVal)}" placeholder="${workEsc(t('work_quick_ph'))}" aria-label="${workEsc(t('work_quick_ph'))}" autocomplete="off">${mic}<button type="button" class="wk2-quick-btn" data-wk2="quick">${workEsc(t('work_add_btn'))}</button></div>
         <div class="wk2-row">
             <button type="button" class="wk2-pill${workWeekOpen ? ' is-on' : ''}" data-wk2="week" aria-expanded="${workWeekOpen}">${workEsc(t('work_week_btn'))}</button>
             <button type="button" class="wk2-pill" data-wk2="summary">${workEsc(t('work_summary_btn'))}</button>

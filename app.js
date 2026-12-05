@@ -2236,6 +2236,9 @@ const APP_TOUR_STEPS = [
     { id: 'f_note', ch: 'home', ctx: 'focus', icon: '📝', target: '#home-focus-layer .home-focus-note', titleKey: 'apptour_f_note_title', text: 'apptour_f_note_text', when: appTourFocusAvailable },
     { id: 'f_exit', ch: 'home', ctx: 'focus', icon: '◎', target: '#home-focus-layer .home-focus-exit', titleKey: 'home_focus_exit_aria', text: 'apptour_f_exit_text', when: appTourFocusAvailable },
     { id: 'noteline', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-line', titleKey: 'notes_ai_title', text: 'apptour_noteline_text', optional: true },
+    // 📝 → 🛒 → 🍎 (לפי בקשה מפורשת, 2026-12-05: "הדבר הראשון בסיור - הכפתור של הפתקים עם ההחלפה לרשימת קניות והתפוח"):
+    // בזמן השלב הכפתור מתחלף לבד כדי שיראו את שלושת המצבים (appTourCycleNoteDest), וחוזר לפתקים בסוף
+    { id: 'notedest', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-dest', titleKey: 'apptour_notedest_title', text: 'apptour_notedest_text', optional: true, cycleNoteDest: true },
     // "היום שלי" - המגירה בתחתית מסך הבית (הצצה להיום והשגרה שלי בציר זמן אחד, ר' home.js). מודגשת שורת
     // הכותרת שלה - החלק התחתון של המגירה נמצא מאחורי הפס הקבוע של כפתורי הסיור
     { id: 'peek', ch: 'home', ctx: 'home', icon: '🗓️', target: '#myday-bar .myday-bar-top', titleKey: 'today_tasks_title', text: 'apptour_peek_text', link: 'apptour_peek_link', optional: true },
@@ -2258,7 +2261,6 @@ const APP_TOUR_STEPS = [
         } },
     // (the ▦ tiles-view step was removed together with the tiles view, 2026-10-20)
     { id: 'm_search', ch: 'menu', ctx: 'menu', icon: '🔎', target: '#hamburger-drawer-overlay .hamburger-search', titleKey: 'home_search_aria', text: 'apptour_search_text' },
-    { id: 'm_newme', ch: 'menu', ctx: 'menu', target: '[data-tour="m-newme"]', text: 'apptour_m_newme_text', link: 'apptour_m_newme_link' },
     // 🎯 היעדים שלי: הפריט בתפריט, ואז פנימה - שביל דוגמה שמצטייר (תחנות, האבן של היום והדגל),
     // הצעדים הקטנים של היום (כשיש יעדים), והוספת יעד
     { id: 'm_vision', ch: 'menu', ctx: 'menu', target: '[data-tour="m-vision"]', text: 'apptour_m_vision_text' },
@@ -2308,6 +2310,8 @@ const APP_TOUR_STEPS = [
     { id: 'm_water', ch: 'menu', ctx: 'menu', target: '[data-tour="m-water"]', text: 'apptour_m_water_text' },
     { id: 'm_budget', ch: 'menu', ctx: 'menu', target: '[data-tour="m-budget"]', text: 'apptour_m_budget_text', link: 'apptour_m_budget_link' },
     { id: 'm_receipts', ch: 'menu', ctx: 'menu', target: '[data-tour="m-receipts"]', text: 'apptour_m_receipts_text', link: 'apptour_m_receipts_link' },
+    // 💎 NOT10 Nourish+ עבר לתחתית התפריט, מתחת למזג האוויר (2026-12-05) - נשאר בפרק של התפריט, לפני ההגדרות
+    { id: 'm_newme', ch: 'menu', ctx: 'menu', target: '[data-tour="m-newme"]', text: 'apptour_m_newme_text', link: 'apptour_m_newme_link' },
     // ⚙️ ההגדרות (לפי בקשה מפורשת: "שיסביר גם על ההגדרות, סופר חשוב"): איפה הן בתפריט, כל אחת מחמש
     // הקבוצות, ופנימה ל-Google Calendar. השלב שנכנס להתראות ("התראות תזכורות") הוסר לפי בקשה מפורשת
     // (2026-10-13: "התראות תזכורת אפשר למחוק בסיור") - קבוצת ההתראות עצמה נשארת
@@ -2741,6 +2745,8 @@ function appTourRender(step) {
     demoEl.classList.toggle('hidden', !step.demo);
     if (step.demo === 'goal') demoEl.appendChild(buildTourDemoGoalPath());
     if (step.demo === 'block') demoEl.appendChild(buildTourDemoBlock());
+    if (step.cycleNoteDest && appTourTarget) appTourCycleNoteDest(1);
+    else appTourResetNoteDest();
     const titleEl = layer.querySelector('.app-tour-title');
     titleEl.innerHTML = (!isCenter && icon ? `<span class="app-tour-title-icon" aria-hidden="true">${appTourIconHtml(icon)}</span>` : '') + `<span>${appTourEsc(title)}</span>`;
     setTextWithBins(layer.querySelector('.app-tour-text'), t(dyn ? dyn.text : step.text));
@@ -2815,6 +2821,23 @@ function appTourFlowsHtml() {
 // שביל לדוגמה בתוך הסיור: אותו שביל אמיתי של "היעדים שלי" (buildGoalPath) עם יעד דוגמה שלא נשמר
 // בשום מקום - שתי תחנות מאחור, האבן של היום עם הצעד הקטן, והדגל. מצטייר כשהשלב נפתח (רק תצוגה)
 let appTourDemoTimer = 0;
+// 📝 → 🛒 → 🍎 בשלב של כפתור הפתקים: מתחלף כל שנייה וקצת, וחוזר ל-📝 כשעוברים שלב או סוגרים
+let appTourNoteCycled = false;
+function appTourCycleNoteDest(i) {
+    if (typeof homeNoteModes !== 'function' || typeof setHomeNoteDest !== 'function') return;
+    const modes = homeNoteModes();
+    appTourNoteCycled = true;
+    appTourDemoTimer = setTimeout(() => {
+        if (!appTourActive) { appTourResetNoteDest(); return; }
+        setHomeNoteDest(modes[i % modes.length]);
+        appTourCycleNoteDest(i + 1);
+    }, 1200);
+}
+function appTourResetNoteDest() {
+    if (!appTourNoteCycled) return;
+    appTourNoteCycled = false;
+    if (typeof setHomeNoteDest === 'function') setHomeNoteDest('weekly');
+}
 function buildTourDemoGoalPath() {
     const goal = { id: 'tour-demo-goal', title: t('apptour_demo_goal_title'), icon: '🏃', track_type: 'steps', reminder_freq: 'daily', reminder_text: t('apptour_demo_goal_small_step'), is_achieved: false, created_at: new Date(Date.now() - 17 * 86400000).toISOString() };
     const milestones = [1, 2, 3].map(i => ({ id: `tour-demo-step-${i}`, goal_id: goal.id, title: t(`apptour_demo_goal_step_${i}`), is_done: i <= 2, sort_order: i }));
@@ -3037,6 +3060,8 @@ function closeAppTour() {
     document.removeEventListener('keydown', appTourKeydown, true);
     window.removeEventListener('resize', appTourOnResize);
     clearInterval(appTourTrackTimer);
+    clearTimeout(appTourDemoTimer);
+    appTourResetNoteDest();
     appTourRemoveRoom();
     const layer = appTourLayer;
     appTourLayer = null;
@@ -3074,7 +3099,8 @@ async function markAppTourSeen() {
 // אם המשתמש/ת כבר עבר/ה למסך אחר - לא מפריעים; ננסה שוב בכניסה הבאה
 // 🚀 הסיור הקצר: 5 דברים שהכי חשוב להכיר (ירח הלילה עם הנגיעה האמיתית ביניהם), וכרטיס סיום עם "לסיור המלא"
 // + "השגרה שלי" מבפנים, עם הבלוקים (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים והכל")
-const APP_TOUR_QUICK_IDS = ['focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_ai', 'r_add'];
+// 📝 כפתור הפתקים ראשון - לפני הכול (לפי בקשה מפורשת, 2026-12-05)
+const APP_TOUR_QUICK_IDS = ['notedest', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_ai', 'r_add'];
 function appTourQuickSteps() {
     return APP_TOUR_QUICK_IDS.map(id => APP_TOUR_STEPS.find(st => st.id === id)).filter(Boolean)
         .concat([{ id: 'quick_done', ch: 'summary', ctx: 'home', icon: '🚀', titleKey: 'apptour_quick_done_title', text: 'apptour_quick_done_text', fullTour: true }]);
@@ -4326,7 +4352,45 @@ function openSubTile(sectionId, subviewId) {
     const grid = section.querySelector('.sub-tile-grid');
     if (grid) grid.classList.add('hidden');
     section.querySelectorAll('.subview-panel').forEach(p => p.classList.toggle('open', p.getAttribute('data-subview') === subviewId));
+    catSyncMirrors();
 }
+
+// 🔁 מתג בתוך הקטגוריה = אותו מתג שבהגדרות (לפי בקשה מפורשת, 2026-12-05: "כל מתג שיש - שיהיה בתוך הקטגוריה בנוסף, לא כולן
+// נכנסות להגדרות, שיהיה להן קל ופשוט לראות"): data-mirror = ה-id של המתג בהגדרות. נגיעה מעבירה את המצב למתג בהגדרות ומפעילה
+// אותו (אותה שמירה בדיוק), ואחר כך שני המתגים מתיישרים לפי המצב האמיתי
+const CAT_MIRROR_STATE = {
+    'home-recipes-toggle': () => typeof isHomeRecipesShortcutOn === 'function' && isHomeRecipesShortcutOn(),
+    'quick-note-apple-toggle': () => typeof isQuickNoteAppleOn === 'function' && isQuickNoteAppleOn(),
+    'home-calorie-badge-toggle': () => typeof isHomeCalorieBadgeOn === 'function' && isHomeCalorieBadgeOn(),
+    'myday-water-toggle': () => typeof isMyDayWaterOn === 'function' && isMyDayWaterOn(),
+    'goals-peek-toggle': () => typeof gpPrefs === 'function' && !!gpPrefs().on,
+};
+function catSyncMirrors() {
+    document.querySelectorAll('input[data-mirror]').forEach(cb => {
+        const state = CAT_MIRROR_STATE[cb.dataset.mirror];
+        const main = document.getElementById(cb.dataset.mirror);
+        if (state) { cb.checked = !!state(); if (main) main.checked = cb.checked; }
+        else if (main) cb.checked = main.checked;
+    });
+}
+async function catMirrorToggle(cb) {
+    const main = document.getElementById(cb.dataset.mirror);
+    if (!main) return;
+    main.checked = cb.checked;
+    // הפונקציה של המתג בהגדרות (חלקן אסינכרוניות - מחכים להן לפני היישור)
+    const fn = CAT_MIRROR_ACTION[cb.dataset.mirror];
+    cb.disabled = true;
+    try { if (typeof window[fn] === 'function') await window[fn](); } catch {}
+    cb.disabled = false;
+    catSyncMirrors();
+}
+const CAT_MIRROR_ACTION = {
+    'home-recipes-toggle': 'toggleHomeRecipesShortcut',
+    'quick-note-apple-toggle': 'toggleQuickNoteApple',
+    'home-calorie-badge-toggle': 'toggleHomeCalorieBadge',
+    'myday-water-toggle': 'toggleMyDayWater',
+    'goals-peek-toggle': 'toggleGoalsPeekSetting',
+};
 
 function closeSubView(sectionId) {
     const section = document.getElementById(sectionId);
@@ -4736,7 +4800,7 @@ function setQuickNoteDestination(type) {
         btn.classList.toggle('active', btn.getAttribute('data-mode') === type);
     });
     const input = document.getElementById('ai-quick-add-input');
-    if (input) input.placeholder = t(type === 'general' ? 'notes_ai_placeholder_shopping' : 'notes_ai_placeholder');
+    if (input) input.placeholder = t(type === 'general' ? 'notes_ai_placeholder_shopping' : type === 'food' ? 'quick_note_food_ph' : 'notes_ai_placeholder');
 }
 
 // ברירת המחדל בפתיחת המוח היא שוב הטאב "לו"ז", והוא גם הראשון בשורה - לפי בקשה
@@ -11024,20 +11088,20 @@ document.addEventListener('pointerdown', e => {
     setTimeout(() => host.classList.remove('bin-open'), 650);
 }, { passive: true });
 const HELP_FAQ_GROUPS = [
-    { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'switch_daily_weekly_monthly', 'other_manual_option', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
+    { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
-    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'home_calorie_badge', 'quick_date_peek'] },
+    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_unit','home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
-    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'work_tasks', 'work_quick', 'work_link', 'work_focus'] },
+    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'work_tasks', 'work_quick', 'work_voice', 'work_link', 'work_focus'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
-    { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
+    { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_total', 'receipt_view', 'finance_monthly_balance'] },
-    { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
+    { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_monthly_limits', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', 'food_not_fried_default'] },
@@ -20880,6 +20944,7 @@ function openGoalsVisionDrawer(goalId) {
     if (view) { view.classList.add('open'); view.setAttribute('aria-hidden', 'false'); }
     const wrapper = document.querySelector('.phone-wrapper');
     if (wrapper) wrapper.classList.add('vision-open');
+    catSyncMirrors();
     if (goalId) visionSelectedGoalId = goalId;
     else {
         // הישג שנבחר בפעם הקודמת - פותחים שוב על היעדים הפעילים
@@ -26785,7 +26850,15 @@ async function handleAIQuickAdd() {
     if (typeof stopDictation === 'function') stopDictation();
     const input = document.getElementById('ai-quick-add-input');
     const text = input.value.trim();
+    if (!text && quickNoteDestination === 'food') { input.focus(); return; }
     if (!text) { showAppToast(t('notes_ai_empty'), 'error'); return; }
+    // 🍽️ אוכל (2026-12-05): העוזר מחשב את מה שנכתב בלשונית "מזון" ורושם להיום - כמו בשורת הכתיבה במסך הבית
+    if (quickNoteDestination === 'food') {
+        input.value = '';
+        closeModal('modal-ai-quick-add');
+        if (typeof homeNoteAskAi === 'function') homeNoteAskAi(text);
+        return;
+    }
     quickNoteAddInFlight = true;
     const btn = document.getElementById('btn-ai-quick-add');
     if (btn) btn.disabled = true;

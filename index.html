@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=727" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=728" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -371,7 +371,7 @@
                 <div class="home-focus-body" id="home-focus-body"></div>
                 <!-- ◎ יציאה מהפוקוס: עיגול הפוקוס למטה במקום ✕ למעלה (בקשתה 2026-11-24: "שיהיה עיגול של הפוקוס למטה... יותר עדין") -->
                 <div class="home-focus-foot">
-                    <button type="button" class="home-focus-note" onclick="setQuickNoteDestination('weekly'); openModal('modal-ai-quick-add');"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v4h4M8 11h8M8 14.5h8"/></svg><span data-i18n="notes_ai_title">Quick Note</span></button>
+                    <button type="button" class="home-focus-note" onclick="setQuickNoteDestination('weekly'); openModal('modal-ai-quick-add');" data-i18n-aria-label="notes_ai_title" data-i18n-title="notes_ai_title" aria-label="Quick Note" title="Quick Note"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v4h4M8 11h8M8 14.5h8"/></svg></button>
                     <button type="button" class="home-focus-exit" onclick="toggleHomeFocus(false)" data-i18n-aria-label="home_focus_exit_aria" data-i18n-title="home_focus_exit_aria" aria-label="Exit focus mode" title="Exit focus mode"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></button>
                 </div>
             </div>
@@ -778,6 +778,11 @@
                         <span class="calories-weight-link-title" data-i18n="weight_title">Periodic Weight Tracking</span>
                         <span class="calories-weight-link-chevron" aria-hidden="true">›</span>
                     </button>
+                    <!-- 🔁 אותו מתג כמו בהגדרות, גם כאן בתוך הקטגוריה (לפי בקשה מפורשת, 2026-12-05) - catMirrorToggle -->
+                    <div class="cat-switch-row">
+                        <span class="cat-switch-label" data-i18n="home_calorie_badge_label"></span>
+                        <label class="switch"><input type="checkbox" data-mirror="home-calorie-badge-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>
+                    </div>
                     </div>
 
                     <div class="subview-panel" data-subview="weight">
@@ -876,6 +881,11 @@
                             </div>
                         </div>
                     </div>
+                    <!-- 🔁 אותו מתג כמו בהגדרות, גם כאן בתוך הקטגוריה (לפי בקשה מפורשת, 2026-12-05) - catMirrorToggle -->
+                    <div class="cat-switch-row">
+                        <span class="cat-switch-label" data-i18n="myday_water_toggle_label"></span>
+                        <label class="switch"><input type="checkbox" data-mirror="myday-water-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>
+                    </div>
                     </div>
 
                     <div class="subview-panel" data-subview="recipes">
@@ -894,6 +904,11 @@
                         </label>
                         <div class="recipes-chips" id="recipes-chips"></div>
                         <div id="recipes-grid" class="recipes-grid"></div>
+                        <!-- 🔁 אותו מתג כמו בהגדרות, גם כאן בתוך הקטגוריה (לפי בקשה מפורשת, 2026-12-05) - catMirrorToggle -->
+                        <div class="cat-switch-row">
+                            <span class="cat-switch-label" data-i18n="settings_home_recipes_label"></span>
+                            <label class="switch"><input type="checkbox" data-mirror="home-recipes-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>
+                        </div>
                     </div>
                     </div>
 
@@ -917,6 +932,11 @@
                         </div>
                         <div id="saved-meals-tabs" class="saved-meals-tabs" role="tablist"></div>
                         <div id="saved-meals-list" class="saved-meals-list"></div>
+                        <!-- 🔁 אותו מתג כמו בהגדרות, גם כאן בתוך הקטגוריה (לפי בקשה מפורשת, 2026-12-05) - catMirrorToggle -->
+                        <div class="cat-switch-row">
+                            <span class="cat-switch-label" data-i18n="settings_quick_note_apple_label"></span>
+                            <label class="switch"><input type="checkbox" data-mirror="quick-note-apple-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>
+                        </div>
                     </div>
                     </div>
                 </section>
@@ -1601,9 +1621,6 @@
                     <!-- 🔍 חיפוש בכל האפליקציה - עבר לכאן ממסך הבית (לפי בקשה מפורשת, 2026-10-11) -->
                     <button type="button" class="hamburger-search" onclick="closeHamburgerMenu(); openHomeSearch();" data-i18n-aria-label="home_search_aria" aria-label="Search the whole app"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span data-i18n="menu_quick_search">Quick search</span></button>
 
-                    <!-- New Me - קיצור קטן בראש התפריט (לא קבוצה - לא נאסף למסך הקטגוריות, שם יש לו קובייה משלו) -->
-                    <button type="button" data-tour="m-newme" class="hamburger-newme-item" onclick="closeHamburgerMenu(); openNewMe();"><svg class="nm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M8.5 4 12 9l3.5-5M12 9v11"/></svg> NOT10 Nourish+&lrm;<span class="nm-lock-badge" aria-hidden="true">🔒</span></button>
-
                     <!-- יעדים והתקדמות - הקבוצה הראשונה ברשימה (לפי בקשה מפורשת: "בראש הרשימה").
                          "היעדים שלי" (לשעבר לוח החזון) - כולל גם את "יעד החודש" שהחליף את מסך היעד החודשי -->
                     <div class="hamburger-drawer-section-title" data-i18n="hamburger_group_goals">Goals &amp; Progress</div>
@@ -1713,6 +1730,9 @@
                         <span class="hamburger-drawer-item-title" data-i18n="disc_t_weather">Weather in the sky</span>
                         <span class="wx-switch"><input type="checkbox" id="menu-weather-toggle" onchange="toggleMenuWeather(this)"><span class="wx-switch-track" aria-hidden="true"><span class="wx-switch-knob"></span></span></span>
                     </label>
+                    <!-- 💎 NOT10 Nourish+ - ממש מתחת למזג האוויר, למי שרוצה לקנות (לפי בקשה מפורשת, 2026-12-05: "שים אותו מתחת למזג האוויר... יותר קסום ואולי גרדיאנטי").
+                         גרדיאנט שזז לאט, הילה רכה ושלושה ניצוצות מצוירים שמנצנצים (לא הסמל ✨) -->
+                    <button type="button" data-tour="m-newme" class="hamburger-newme-item is-magic" onclick="closeHamburgerMenu(); openNewMe();"><svg class="nm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M8.5 4 12 9l3.5-5M12 9v11"/></svg> NOT10 Nourish+&lrm;<span class="nm-lock-badge" aria-hidden="true">🔒</span><svg class="hnm-star s1" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg><svg class="hnm-star s2" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg><svg class="hnm-star s3" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg></button>
                 </div>
                 </nav>
             </div>
@@ -1783,6 +1803,11 @@
                         <h3 class="gv-achieved-title"><img class="ach-trophy is-inline" src="trophy.svg?v=1" alt="" aria-hidden="true"><span data-i18n="vision_goals_achieved_title">Goals I've Conquered</span></h3>
                         <div id="vision-goals-achieved-list" class="gv-achieved-list"></div>
                     </section>
+                    <!-- 🔁 אותו מתג כמו בהגדרות, גם כאן בתוך הקטגוריה (לפי בקשה מפורשת, 2026-12-05) - catMirrorToggle -->
+                    <div class="cat-switch-row">
+                        <span class="cat-switch-label" data-i18n="gp_toggle_label"></span>
+                        <label class="switch"><input type="checkbox" data-mirror="goals-peek-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>
+                    </div>
                 </div>
             </div>
 
@@ -2539,6 +2564,8 @@
                     <div class="ai-schedule-mode-toggle" id="quick-note-dest-toggle">
                         <button type="button" class="ai-schedule-mode-btn active" data-mode="weekly" onclick="setQuickNoteDestination('weekly')" data-i18n="quick_note_dest_notes">📝 Notes</button>
                         <button type="button" class="ai-schedule-mode-btn" data-mode="general" onclick="setQuickNoteDestination('general')" data-i18n="quick_note_dest_shopping">🛒 Shopping List</button>
+                        <!-- 🍽️ אוכל עם AI במקום ה-🍎 של ארוחה קבועה (לפי בקשה מפורשת, 2026-12-05): מה שנכתב מחושב בעוזר ונרשם להיום -->
+                        <button type="button" class="ai-schedule-mode-btn" data-mode="food" onclick="setQuickNoteDestination('food')" data-i18n="quick_note_dest_food">🍽️ Food</button>
                     </div>
                     <!-- בכוונה בלי צבע/זוהר/רקע/תצוגה-מקדימה כאן - זה קיים במלואו
                          במודל ההוספה/עריכה הרגיל (הפלוס בתוך מסך הפתקים). "פתק
@@ -2556,11 +2583,6 @@
                         <div class="quick-note-dest-mini-row">
                             <button type="button" class="quick-note-dest-mini" onclick="closeModal('modal-ai-quick-add'); navigateFromMenu('my-center-section', 'notes')" data-i18n-tooltip="notes_title" data-i18n-aria-label="notes_title" aria-label="Notes"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v4h4M8.5 11h7M8.5 14.5h7M8.5 18h4"/></svg></button>
                             <button type="button" class="quick-note-dest-mini" onclick="closeModal('modal-ai-quick-add'); navigateFromMenu('my-center-section', 'shopping')" data-i18n-tooltip="general_title" data-i18n-aria-label="general_title" aria-label="Shopping List"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="16.5" cy="19.5" r="1.4"/></svg></button>
-                            <!-- קיצור להוספה מהירה של ארוחה קבועה שמורה - הבועה הנפרדת שלה
-                                 הוסרה מהדוק, ר' בקשה מפורשת ("את האוכל אפשר לשים בתוך הפתקים -
-                                 ליד הרשימת קניות את התפוח") - קורא לאותה פונקציה/מודל בדיוק
-                                 כמו הבועה הישנה, בלי שינוי בלוגיקה עצמה -->
-                            <button type="button" class="quick-note-dest-mini" id="quick-note-apple-btn" onclick="closeModal('modal-ai-quick-add'); openPresetQuickAddModal();" data-i18n-tooltip="preset_fab_title" data-i18n-aria-label="preset_fab_title" aria-label="Quick add saved meal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.2c-1.4-1.1-3.4-1.4-5-.5-2.3 1.3-2.7 4.6-1.7 7.5 1 2.9 3 5.3 4.8 5.3.8 0 1.2-.35 1.9-.35s1.1.35 1.9.35c1.8 0 3.8-2.4 4.8-5.3 1-2.9.6-6.2-1.7-7.5-1.6-.9-3.6-.6-5 .5z"/><path d="M12 8.2c-.1-1.8.4-3.3 1.6-4.4"/><path d="M13.3 5.7c.9-1.3 2.6-1.9 4.2-1.5-.5 1.5-2 2.4-3.9 2.2"/></svg></button>
                         </div>
                         <button class="btn-clear-specific" onclick="closeModal('modal-ai-quick-add')" data-i18n="close_btn">Close</button>
                     </div>
@@ -3201,6 +3223,14 @@
                     <p class="settings-hint" data-i18n="settings_weather_hint">Rain, clouds or snow in the home screen background, by the weather where you are.</p>
                     <!-- מה יש עכשיו בחוץ (לפי שאלה מפורשת: "זה מראה גם שמש וגם עננים לא הבנתי למה") - ר' applyHomeWeather -->
                     <p class="settings-hint weather-now hidden" id="home-weather-now"></p>
+                    <!-- 🌡️ המעלות במקום שבו נמצאים - °C או °F (לפי בקשה מפורשת, 2026-12-05). ברירת המחדל לפי האזור; נגיעה בחום שבמסך הבית מחליפה גם היא -->
+                    <div class="settings-toggle-row wx-unit-row hidden" id="home-wx-unit-row">
+                        <span class="settings-label" data-i18n="weather_unit_label">Degrees</span>
+                        <div class="wx-unit-seg" role="radiogroup" data-i18n-aria-label="weather_unit_label" aria-label="Degrees">
+                            <button type="button" role="radio" data-unit="C" onclick="setHomeWxUnit('C')" aria-checked="true">°C</button>
+                            <button type="button" role="radio" data-unit="F" onclick="setHomeWxUnit('F')" aria-checked="false">°F</button>
+                        </div>
+                    </div>
                     <!-- 🛠️ רק לחשבון הפיתוח (מנהלת המוצר): תצוגה מקדימה של כל סוגי מזג האוויר, בלי מיקום (previewHomeWeather) -->
                     <div class="settings-dev-row hidden" id="weather-dev-preview">
                         <span class="settings-hint" data-i18n="dev_weather_preview_label">Preview – only on your account:</span>
@@ -4948,42 +4978,42 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=658"></script>
+    <script src="i18n/core.js?v=659"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=23"></script>
-    <script src="app.js?v=740"></script>
+    <script src="app.js?v=741"></script>
     <script src="calendar-views.js?v=8"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
     <script src="calendar-extras.js?v=1"></script>
-    <script src="ai-chat.js?v=13"></script>
+    <script src="ai-chat.js?v=14"></script>
     <script src="goals-library.js?v=12"></script>
     <script src="dream-diary.js?v=2"></script>
     <script src="treats.js?v=1"></script>
-    <script src="change.js?v=4"></script>
+    <script src="change.js?v=5"></script>
     <script src="bag.js?v=10"></script>
     <script src="tables.js?v=5"></script>
     <script src="workouts.js?v=23"></script>
-    <script src="workout-log.js?v=2"></script>
+    <script src="workout-log.js?v=3"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=5"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
-    <script src="books.js?v=13"></script>
+    <script src="books.js?v=14"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=55"></script>
+    <script src="home.js?v=56"></script>
     <script src="water.js?v=12"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=3"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=1"></script>
-    <script src="discover.js?v=11"></script>
+    <script src="discover.js?v=12"></script>
     <script src="goals-peek.js?v=3"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>
     <script src="shop.js?v=10"></script>
     <!-- 💼 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
-    <script src="work.js?v=1"></script>
+    <script src="work.js?v=2"></script>
     <script>
         // 🌍 אם הקוד הראשי לא הגיע (רשת חלשה) - טעינה מחדש פעם אחת, במקום מסך תקוע
         (function () {
