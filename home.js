@@ -1428,9 +1428,15 @@ function renderHomeChips() {
     const box = document.getElementById('home-chips');
     if (!box) return;
     const chips = [];
-    // 🌡️ המעלות עכשיו (2026-12-05) - ראשון, כשמזג האוויר דלוק
+    // 🌡️ המעלות עכשיו (2026-12-05) - בשורה משלהן מתחת לתאריך, מימין או משמאל (calPrefs.wxSide), או בכלל לא (calPrefs.wxTemp)
     const wx = homeWxChipHtml();
-    if (wx) chips.push(wx);
+    const slot = document.getElementById('home-wx-slot');
+    if (slot) {
+        slot.innerHTML = wx;
+        slot.classList.toggle('hidden', !wx);
+        const rtl = document.documentElement.dir === 'rtl';
+        slot.style.justifyContent = (homeWxSide() === 'right') === rtl ? 'flex-start' : 'flex-end';
+    } else if (wx) chips.push(wx);
     const recipesToggle = document.getElementById('home-recipes-toggle');
     if (recipesToggle) recipesToggle.checked = isHomeRecipesShortcutOn();
     if (isHomeRecipesShortcutOn()) {
@@ -1635,6 +1641,16 @@ function homeWxSyncUnitRow() {
     row.classList.toggle('hidden', !isHomeWeatherOn());
     const u = homeWxUnit();
     row.querySelectorAll('[data-unit]').forEach(b => { const on = b.dataset.unit === u; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+    const tempRow = document.getElementById('home-wx-temp-row');
+    if (tempRow) tempRow.classList.toggle('hidden', !isHomeWeatherOn());
+    const tg = document.getElementById('home-wx-temp-toggle');
+    if (tg) tg.checked = homeWxTempOn();
+    const sideRow = document.getElementById('home-wx-side-row');
+    if (sideRow) {
+        sideRow.classList.toggle('hidden', !isHomeWeatherOn() || !homeWxTempOn());
+        const side = homeWxSide();
+        sideRow.querySelectorAll('[data-side]').forEach(b => { const on = b.dataset.side === side; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+    }
     homeWxSyncPlaceRow();
 }
 function homeWxSyncPlaceRow() {
@@ -1718,9 +1734,33 @@ async function setHomeWxPlace(place) {
     await refreshHomeWeather(true);
     if (typeof calwLoad === 'function') { try { calwLoad(true); } catch {} }
 }
+// 🌡️ להראות את המעלות (ברירת מחדל: כן) ובאיזה צד (ברירת מחדל: ימין) - נשמר בחשבון (בקשתה 2026-12-05)
+function homeWxTempOn() { return !(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.wxTemp === false); }
+function homeWxSide() { return typeof calPrefs !== 'undefined' && calPrefs && calPrefs.wxSide === 'left' ? 'left' : 'right'; }
+async function setHomeWxTemp(on) {
+    if (typeof calPrefs !== 'undefined' && calPrefs) calPrefs.wxTemp = !!on;
+    homeWxSyncUnitRow();
+    renderHomeChips();
+    if (typeof calLoadServerPrefs === 'function' && typeof calSavePrefs === 'function') {
+        try { await calLoadServerPrefs(); calSavePrefs({ wxTemp: !!on }); } catch {}
+    }
+    homeWxSyncUnitRow();
+    renderHomeChips();
+}
+async function setHomeWxSide(side) {
+    if (side !== 'right' && side !== 'left') return;
+    if (typeof calPrefs !== 'undefined' && calPrefs) calPrefs.wxSide = side;
+    homeWxSyncUnitRow();
+    renderHomeChips();
+    if (typeof calLoadServerPrefs === 'function' && typeof calSavePrefs === 'function') {
+        try { await calLoadServerPrefs(); calSavePrefs({ wxSide: side }); } catch {}
+    }
+    homeWxSyncUnitRow();
+    renderHomeChips();
+}
 function homeWxChipHtml() {
     const st = homeWxState;
-    if (!st || st.preview || !isHomeWeatherOn()) return '';
+    if (!st || st.preview || !isHomeWeatherOn() || !homeWxTempOn()) return '';
     const text = homeWxTempText(st.temp);
     if (!text) return '';
     const icon = HOME_WEATHER_EMOJI[st.sky === 'clear' && st.day === false ? 'night' : st.sky] || '';

@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=730" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=731" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -328,6 +328,8 @@
                 <div class="home-greeting-row home-greeting-center">
                     <p class="home-greeting-date home-greeting-date-clickable" id="home-greeting-date" onclick="openQuickDatePeek()" data-i18n-title="home_greeting_date_peek_title" title="Quick look at the calendar"></p>
                     <!-- צ'יפים קטנים מתחת לתאריך - ספירה לאחור לאירוע שסומן ⭐, ובערב "3 דברים טובים מהיום" (home.js) -->
+                    <!-- 🌡️ המעלות - בשורה משלהן, מימין או משמאל לפי הבחירה בהגדרות (בקשתה 2026-12-05; home.js renderHomeChips) -->
+                    <div class="home-wx-slot hidden" id="home-wx-slot"></div>
                     <div class="home-chips hidden" id="home-chips"></div>
                     <!-- 🧾 פינוק שהוזמן השבוע - פתק קטן שמרחף עד "עשיתי ✓" (treats.js treatHomeRender) -->
                     <div class="home-treat-ticket hidden" id="home-treat-ticket" role="group" data-i18n-aria-label="treat_ordered" aria-label="This week's order"></div>
@@ -3236,6 +3238,21 @@
                     <!-- מה יש עכשיו בחוץ (לפי שאלה מפורשת: "זה מראה גם שמש וגם עננים לא הבנתי למה") - ר' applyHomeWeather -->
                     <p class="settings-hint weather-now hidden" id="home-weather-now"></p>
                     <!-- 🌡️ המעלות במקום שבו נמצאים - °C או °F (לפי בקשה מפורשת, 2026-12-05). ברירת המחדל לפי האזור; נגיעה בחום שבמסך הבית מחליפה גם היא -->
+                    <!-- 🌡️ להראות את המעלות במסך הבית (דלוק כברירת מחדל) ובאיזה צד - ימין / שמאל (בקשתה 2026-12-05) -->
+                    <div class="settings-toggle-row wx-temp-row hidden" id="home-wx-temp-row">
+                        <label class="settings-label" data-i18n="weather_temp_show_label" for="home-wx-temp-toggle">Show the temperature on the home screen</label>
+                        <label class="switch">
+                            <input type="checkbox" id="home-wx-temp-toggle" onchange="setHomeWxTemp(this.checked)" checked>
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <div class="settings-toggle-row wx-unit-row hidden" id="home-wx-side-row">
+                        <span class="settings-label" data-i18n="weather_side_label">Temperature side</span>
+                        <div class="wx-unit-seg" role="radiogroup" data-i18n-aria-label="weather_side_label" aria-label="Temperature side">
+                            <button type="button" role="radio" data-side="right" onclick="setHomeWxSide('right')" aria-checked="true" data-i18n="weather_side_right">Right</button>
+                            <button type="button" role="radio" data-side="left" onclick="setHomeWxSide('left')" aria-checked="false" data-i18n="weather_side_left">Left</button>
+                        </div>
+                    </div>
                     <div class="settings-toggle-row wx-unit-row hidden" id="home-wx-unit-row">
                         <span class="settings-label" data-i18n="weather_unit_label">Degrees</span>
                         <div class="wx-unit-seg" role="radiogroup" data-i18n-aria-label="weather_unit_label" aria-label="Degrees">
@@ -4995,10 +5012,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=664"></script>
+    <script src="i18n/core.js?v=665"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=23"></script>
-    <script src="app.js?v=744"></script>
+    <script src="app.js?v=745"></script>
     <script src="calendar-views.js?v=8"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
@@ -5018,7 +5035,7 @@
     <script src="books.js?v=14"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=59"></script>
+    <script src="home.js?v=60"></script>
     <script src="water.js?v=12"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=3"></script>

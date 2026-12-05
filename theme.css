@@ -14206,8 +14206,20 @@ html.light-mode .wxp-card { background: var(--card-bg, #fff); }
 @media (prefers-reduced-motion: reduce) { .home-treat-ticket, .htt-stamp { animation: none; } .home-treat-ticket.is-leaving { animation: none; opacity: 0; } }
 body.home-focus-on .home-treat-ticket { display: none; }
 html.light-mode .home-top-tools .home-tool-btn svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 50%, transparent)); }
+/* ◎ בפוקוס - אותם אייקונים עדינים כמו בפינה של מסך הבית: רק הסמל הזוהר, בלי עיגול ומסגרת (בקשתה 2026-12-05) */
+.home-focus-foot :is(.home-focus-note, .home-focus-exit) { --hglow: color-mix(in srgb, var(--accent-pink-text) 70%, #fff); border: none; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: color-mix(in srgb, var(--accent-pink-text) 35%, #fff); }
+.home-focus-foot :is(.home-focus-note, .home-focus-exit) svg { overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hglow) 85%, transparent)) drop-shadow(0 0 13px color-mix(in srgb, var(--hglow) 45%, transparent)); transition: filter .25s ease; }
+.home-focus-foot :is(.home-focus-note, .home-focus-exit):is(:hover, :focus-visible) svg { filter: drop-shadow(0 0 6px var(--hglow)) drop-shadow(0 0 18px color-mix(in srgb, var(--hglow) 60%, transparent)); }
+.home-focus-foot :is(.home-focus-note, .home-focus-exit):focus-visible { outline: 2px solid color-mix(in srgb, var(--hglow) 70%, transparent); outline-offset: 2px; border-radius: 50%; }
+html.light-mode .home-focus-foot :is(.home-focus-note, .home-focus-exit) { --hglow: color-mix(in srgb, var(--accent-purple) 55%, #fff); color: var(--accent-purple); }
+html.light-mode .home-focus-foot :is(.home-focus-note, .home-focus-exit) svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 50%, transparent)); }
 /* 💼 מתג הכניסה המהירה למשימות לעבודה, מתחת ל"לחבר להשגרה שלי" (2026-12-05) */
 .wk2-home-row { margin: 10px 0 4px; }
+/* 🌡️ המעלות בשורה משלהן מתחת לתאריך - מימין או משמאל לפי ההגדרות (2026-12-05; home.js renderHomeChips) */
+.home-wx-slot { display: flex; align-self: stretch; box-sizing: border-box; width: 100%; min-width: 0; padding: 0 2px; }
+.home-wx-slot.hidden { display: none; }
+.home-wx-slot .home-chip-wx { max-width: 100%; }
+#home-wx-side-row .wx-unit-seg button { direction: inherit; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
