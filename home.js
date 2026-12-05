@@ -275,6 +275,9 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
             build: () => myDayRow({
                 done, time: row.time_of_day || '', text: `${myDayIcon(row.task_title)}${row.task_title}`,
                 tag: t('myday_tag_fixed'), onchange: checked => toggleScheduleCompletion(row.id, todayStr, checked),
+                // ✏️ גם פריט קבוע (שנוסף מהעוזר או מהאימונים) נפתח לעריכה מכאן (לפי בקשה מפורשת, 2026-12-05: "שתהיה לי
+                // אפשרות לשנות גם דרך השגרה מאוד חשוב") - שם, שעה, יום ותזכורת
+                onopen: typeof openGlanceTaskEditor === 'function' ? () => openGlanceTaskEditor(row.id, row.task_title, String(row.time_of_day || '').slice(0, 5), row.day_of_week, row.reminder_minutes, row.reminder_text) : null,
             }),
         });
     });
@@ -732,9 +735,9 @@ function homeFocusGoalsHtml() {
     const yearEnd = `${new Date().getFullYear()}-12-31`;
     // בלי "עד סוף השנה · עוד N ימים" בכותרת (לפי בקשה מפורשת, 2026-11-26: "עד סוף השנה זה מלחיץ") - רק "המטרות שלי".
     // כמה שיותר נקי (לפי בקשה מפורשת, 2026-12-05): בלי אימוג'י ובלי אחוזים, והעיפרון קטן למטה מתחת למטרות
-    const head = `<div class="hf-goals-head"><span>${myDayEsc(t('home_focus_goals_title'))}</span>${goals.length ? ''
-        : `<button type="button" class="hf-goals-pick" onclick="openHomeFocusGoalPicker()">${myDayEsc(t('home_focus_goals_choose'))}</button>`}</div>`;
-    if (!goals.length) return `<section class="hf-goals is-empty">${head}</section>`;
+    // בלי הכותרת "המטרות שלי" (לפי בקשה מפורשת, 2026-12-05: "שלא יהיה רשום המטרות שלי שיהיה רק עיפרון קטן")
+    const label = myDayEsc(t('home_focus_goals_title'));
+    if (!goals.length) return `<section class="hf-goals is-empty" aria-label="${label}"><div class="hf-goals-head"><button type="button" class="hf-goals-pick" onclick="openHomeFocusGoalPicker()">${myDayEsc(t('home_focus_goals_choose'))}</button></div></section>`;
     const edit = `<button type="button" class="hf-goals-pick hf-goals-edit" onclick="openHomeFocusGoalPicker()" aria-label="${myDayEsc(t('home_focus_goals_change'))}" title="${myDayEsc(t('home_focus_goals_change'))}">${HF_PENCIL}</button>`;
     const rows = goals.map(g => {
         // מטרה שנכתבה ביד: השם וכמה ימים עד סוף השנה; נגיעה פותחת את הבחירה
@@ -750,7 +753,23 @@ function homeFocusGoalsHtml() {
             ${meta ? `<span class="hf-goal-meta">${myDayEsc(meta)}</span>` : ''}
         </button>`;
     }).join('');
-    return `<section class="hf-goals">${head}${rows}${edit}</section>`;
+    return `<section class="hf-goals" aria-label="${label}">${rows}${edit}</section>`;
+}
+// ↕️ המטרות למעלה או למטה בפוקוס (לפי בקשה מפורשת, 2026-12-05: "שיהיה בעריכה אפשרות ללמטה או למעלה") - נשמר בחשבון
+// (calendar_prefs.hfGoalsPos) ועותק במכשיר. ברירת המחדל: למטה
+function homeFocusGoalsPos() {
+    const acc = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.hfGoalsPos : null;
+    if (acc === 'top' || acc === 'bottom') return acc;
+    try { const v = localStorage.getItem(`weekwise_hf_goals_pos_${currentUserId}`); if (v === 'top' || v === 'bottom') return v; } catch {}
+    return 'bottom';
+}
+async function setHomeFocusGoalsPos(pos) {
+    if (pos !== 'top' && pos !== 'bottom') return;
+    try { localStorage.setItem(`weekwise_hf_goals_pos_${currentUserId}`, pos); } catch {}
+    if (typeof calPrefs !== 'undefined' && calPrefs) calPrefs.hfGoalsPos = pos;
+    if (typeof calLoadServerPrefs === 'function' && typeof calSavePrefs === 'function') {
+        try { await calLoadServerPrefs(); calSavePrefs({ hfGoalsPos: pos }); } catch {}
+    }
 }
 function openHomeFocusGoalPicker() {
     const layer = document.getElementById('home-focus-layer');
@@ -760,6 +779,7 @@ function openHomeFocusGoalPicker() {
     const current = homeFocusGoals();
     const chosen = new Set(current.filter(g => !g.own).map(g => g.id));
     const own = current.filter(g => g.own).map(g => g.title).concat(['', '']).slice(0, HOME_FOCUS_GOALS_MAX);
+    let pos = homeFocusGoalsPos();
     const box = document.createElement('div');
     box.className = 'hf-pick';
     box.setAttribute('role', 'dialog');
@@ -769,6 +789,7 @@ function openHomeFocusGoalPicker() {
         ${goals.length ? `<div class="hf-pick-list">${goals.map(g => `<button type="button" class="hf-pick-item${chosen.has(g.id) ? ' is-on' : ''}" data-id="${g.id}" aria-pressed="${chosen.has(g.id)}"><span class="hf-pick-box" aria-hidden="true"></span><span>${myDayEsc(g.title)}</span></button>`).join('')}</div>` : ''}
         <div class="hf-pick-own-head">${myDayEsc(t(goals.length ? 'home_focus_goals_own' : 'home_focus_goals_own_only'))}</div>
         <div class="hf-pick-own">${own.map((v, i) => `<input type="text" class="hf-pick-input" data-i="${i}" maxlength="80" value="${myDayEsc(v)}" placeholder="${myDayEsc(t('home_focus_goal_own_ph'))}" aria-label="${myDayEsc(t('home_focus_goal_own_ph'))}">`).join('')}</div>
+        <div class="hf-pick-pos"><span class="hf-pick-own-head" id="hf-pick-pos-l">${myDayEsc(t('hf_goals_pos_label'))}</span><div class="wx-unit-seg hf-pos-seg" role="radiogroup" aria-labelledby="hf-pick-pos-l">${['top', 'bottom'].map(k => `<button type="button" role="radio" data-pos="${k}" class="${pos === k ? 'is-on' : ''}" aria-checked="${pos === k}">${myDayEsc(t('hf_goals_pos_' + k))}</button>`).join('')}</div></div>
         <div class="hf-pick-actions"><button type="button" class="btn-primary hf-pick-save">${myDayEsc(t('home_focus_goals_save'))}</button><button type="button" class="btn-secondary hf-pick-close">${myDayEsc(t('close_btn'))}</button></div></div>`;
     const inputs = [...box.querySelectorAll('.hf-pick-input')];
     // בסך הכל עד 2: כשכבר יש 2 (יעדים מסומנים + מה שנכתב) - השאר ננעלים עד שמורידים אחד
@@ -789,12 +810,17 @@ function openHomeFocusGoalPicker() {
         sync();
     }));
     inputs.forEach(x => x.addEventListener('input', sync));
+    box.querySelectorAll('[data-pos]').forEach(b => b.addEventListener('click', () => {
+        pos = b.dataset.pos;
+        box.querySelectorAll('[data-pos]').forEach(x => { const on = x.dataset.pos === pos; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
+    }));
     sync();
     box.querySelector('.hf-pick-close').onclick = () => box.remove();
     box.addEventListener('click', e => { if (e.target === box) box.remove(); });
     box.querySelector('.hf-pick-save').onclick = () => {
         const list = [...chosen].concat(inputs.map(x => x.value.trim()).filter(Boolean).map(text => ({ t: text }))).slice(0, HOME_FOCUS_GOALS_MAX);
         saveHomeFocusGoals(list);
+        if (pos !== homeFocusGoalsPos()) setHomeFocusGoalsPos(pos);
         box.remove();
         renderHomeFocus();
     };
@@ -907,6 +933,7 @@ function renderHomeFocus() {
     if (!body) return;
     homeFocusDeck = [];
     const goalsHtml = homeFocusGoalsHtml();
+    const withGoals = inner => homeFocusGoalsPos() === 'top' ? goalsHtml + inner : inner + goalsHtml;
     // השגרה בפנים, מצומצמת (לפי בקשה מפורשת, 2026-11-17: "לשים גם את השגרה ביותר צמצום")
     // "בלי שעה" בהתחלה או בסוף - לפי הבחירה ב-⚙️ של "השגרה שלי"
     const noTimeAt = typeof routineNoTimeLast === 'function' && !routineNoTimeLast() ? -1 : 1e4;
@@ -920,8 +947,8 @@ function renderHomeFocus() {
             const sz = r * 2.6;
             return `<path d="M${x} ${y - sz}Q${x} ${y} ${x + sz} ${y}Q${x} ${y} ${x} ${y + sz}Q${x} ${y} ${x - sz} ${y}Q${x} ${y} ${x} ${y - sz}Z" class="hf-star${gold ? ' is-gold' : ''}" style="animation-delay:${d}s"/>`;
         }).join('');
-        body.innerHTML = demoHtml ? `<section class="hf-today"><ul class="hf-list">${demoHtml}</ul></section>${goalsHtml}`
-            : `<div class="home-focus-rest" role="img" aria-label="${myDayEsc(t('home_focus_empty'))}"><svg viewBox="0 0 240 190" aria-hidden="true">${stars}</svg></div>${goalsHtml}`;
+        body.innerHTML = withGoals(demoHtml ? `<section class="hf-today"><ul class="hf-list">${demoHtml}</ul></section>`
+            : `<div class="home-focus-rest" role="img" aria-label="${myDayEsc(t('home_focus_empty'))}"><svg viewBox="0 0 240 190" aria-hidden="true">${stars}</svg></div>`);
         return;
     }
     const pick = myDayPickNow(myDayItems);
@@ -955,10 +982,10 @@ function renderHomeFocus() {
         rows += rowHtml(it, i);
     });
     // בלי "נעשו · נשארו" ובלי אחוזים למעלה (לפי בקשה מפורשת, 2026-12-05) - רק הרשימה עצמה
-    body.innerHTML = `
+    body.innerHTML = withGoals(`
         <section class="hf-today">
             <ul class="hf-list">${rows}</ul>
-        </section>${goalsHtml}`;
+        </section>`);
     body.querySelectorAll('.hf-check[data-i]').forEach(btn => { btn.onclick = () => { btn.disabled = true; btn.classList.add('is-ticking'); items[Number(btn.dataset.i)].toggle(true); }; });
     body.querySelectorAll('.hf-undo[data-i]:not([data-hf])').forEach(btn => { btn.onclick = () => { btn.disabled = true; items[Number(btn.dataset.i)].toggle(false); }; });
     // הבלוקים, ההערות וההצעה - לחיצה אחת שמטפלת בכולם (data-hf)
@@ -1425,6 +1452,8 @@ function renderHomeChips() {
     box.innerHTML = chips.join('');
     box.classList.toggle('hidden', !chips.length);
     if (box.querySelector('.home-chip-good')) setTimeout(maybeIntroGoodThings, 1200);
+    // 🧾 הפינוק שהוזמן השבוע - פתק מרחף מתחת לצ'יפים (treats.js)
+    if (typeof treatHomeRender === 'function') treatHomeRender();
 }
 
 // --- 🌦️ מזג אוויר בשמיים: כבוי כברירת מחדל (צריך אישור מיקום). המיקום המשוער (מעוגל לכקילומטר)
@@ -1433,6 +1462,20 @@ const HOME_WEATHER_KEY = 'weekwise_weather_on';
 const HOME_WEATHER_COORDS_KEY = 'weekwise_weather_coords';
 const HOME_WEATHER_CACHE_KEY = 'weekwise_weather_cache';
 function isHomeWeatherOn() { try { return localStorage.getItem(HOME_WEATHER_KEY) === 'true'; } catch { return false; } }
+// 📍 המקום: שם העיר לפי המיקום, או עיר שנבחרה ביד בהגדרות (לפי בקשה מפורשת, 2026-12-05: "לשים מעלות כל עיר/ארץ" ו"בהגדרות
+// יהיה אפשר לשנות מיקום ידני"). עיר שנבחרה ביד נשמרת בחשבון (calendar_prefs.wxPlace = { n, lat, lon }) - כך היא זהה בכל
+// המכשירים ולא צריך בכלל אישור מיקום; המיקום של המכשיר עצמו ממשיך להישאר רק במכשיר
+function homeWxManualPlace() {
+    const p = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.wxPlace : null;
+    if (!p || typeof p.n !== 'string' || !p.n.trim()) return null;
+    const lat = Number(p.lat), lon = Number(p.lon);
+    return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { n: p.n.trim().slice(0, 80), lat, lon } : null;
+}
+function homeWxCoords() {
+    const m = homeWxManualPlace();
+    if (m) return { lat: m.lat, lon: m.lon };
+    try { return JSON.parse(localStorage.getItem(HOME_WEATHER_COORDS_KEY) || 'null'); } catch { return null; }
+}
 function homeWeatherLocate() {
     return new Promise(resolve => {
         if (!navigator.geolocation) { resolve(null); return; }
@@ -1472,6 +1515,7 @@ async function homeWeatherSyncFromAccount() {
         try { localStorage.setItem(HOME_WEATHER_KEY, 'false'); localStorage.removeItem(HOME_WEATHER_COORDS_KEY); localStorage.removeItem(HOME_WEATHER_CACHE_KEY); } catch {}
         return;
     }
+    if (homeWxManualPlace()) { try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); } catch {} return; }
     let asked = false;
     try { asked = localStorage.getItem(`weekwise_weather_asked_${currentUserId}`) === '1'; } catch {}
     if (asked) return;
@@ -1489,13 +1533,16 @@ async function toggleHomeWeather() {
         homeWeatherSaveAccount(false);
         return;
     }
-    const coords = await homeWeatherLocate();
-    if (!coords) {
+    if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
+    const coords = homeWxManualPlace() ? null : await homeWeatherLocate();
+    if (!coords && !homeWxManualPlace()) {
         if (toggle) toggle.checked = false;
+        // 📍 בלי אישור מיקום - אפשר לבחור עיר ביד
         showAppToast(t('weather_location_denied'), 'error');
+        openWxPlacePicker();
         return;
     }
-    try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); localStorage.setItem('weekwise_weather_uid', currentUserId); } catch {}
+    try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); if (coords) localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); localStorage.setItem('weekwise_weather_uid', currentUserId); } catch {}
     homeWeatherSaveAccount(true);
     await refreshHomeWeather(true);
 }
@@ -1517,10 +1564,14 @@ async function refreshHomeWeather(force) {
     if (!isHomeWeatherOn()) { applyHomeWeather(null); return; }
     let cache = null;
     try { cache = JSON.parse(localStorage.getItem(HOME_WEATHER_CACHE_KEY) || 'null'); } catch {}
-    if (!force && cache && Date.now() - cache.at < 40 * 60000) { applyHomeWeather(cache); return; }
-    let coords = null;
-    try { coords = JSON.parse(localStorage.getItem(HOME_WEATHER_COORDS_KEY) || 'null'); } catch {}
+    const manual = homeWxManualPlace();
+    const coords = homeWxCoords();
+    const coordsKey = coords ? `${coords.lat},${coords.lon}` : '';
+    const placeKey = `${coordsKey}|${currentLang}`;
+    const placeOk = manual || (cache && cache.placeKey === placeKey);
+    if (!force && cache && Date.now() - cache.at < 40 * 60000 && cache.key === coordsKey && placeOk) { applyHomeWeather(cache); return; }
     if (!coords || !supabaseClient) { applyHomeWeather(cache); return; }
+    const needPlace = !manual && !(cache && cache.placeKey === placeKey && cache.place);
     try {
         const { data: s } = await supabaseClient.auth.getSession();
         const token = s && s.session && s.session.access_token;
@@ -1528,12 +1579,14 @@ async function refreshHomeWeather(force) {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/weather`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify(coords),
+            body: JSON.stringify({ lat: coords.lat, lon: coords.lon, ...(needPlace ? { place: true, lang: currentLang } : {}) }),
         });
         const out = await res.json();
         if (!res.ok || !out.sky) throw new Error(out.error || 'weather');
-        // temp / tmax (°C) - ל"יום חם" ביעד המים המומלץ (water.js)
-        const next = { sky: out.sky, day: !!out.day, at: Date.now(), ...(Number.isFinite(out.temp) ? { temp: out.temp } : {}), ...(Number.isFinite(out.tmax) ? { tmax: out.tmax } : {}) };
+        // temp / tmax (°C) - ל"יום חם" ביעד המים המומלץ (water.js); place - שם העיר בשפה של האפליקציה
+        const keepPlace = cache && cache.placeKey === placeKey ? cache.place : '';
+        const place = manual ? manual.n : (typeof out.place === 'string' && out.place ? out.place.slice(0, 80) : keepPlace);
+        const next = { sky: out.sky, day: !!out.day, at: Date.now(), key: coordsKey, ...(place ? { place } : {}), placeKey: manual ? '' : (out.place ? placeKey : (keepPlace ? placeKey : '')), ...(Number.isFinite(out.temp) ? { temp: out.temp } : {}), ...(Number.isFinite(out.tmax) ? { tmax: out.tmax } : {}) };
         try { localStorage.setItem(HOME_WEATHER_CACHE_KEY, JSON.stringify(next)); } catch {}
         applyHomeWeather(next);
     } catch (e) {
@@ -1582,6 +1635,88 @@ function homeWxSyncUnitRow() {
     row.classList.toggle('hidden', !isHomeWeatherOn());
     const u = homeWxUnit();
     row.querySelectorAll('[data-unit]').forEach(b => { const on = b.dataset.unit === u; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); });
+    homeWxSyncPlaceRow();
+}
+function homeWxSyncPlaceRow() {
+    const row = document.getElementById('home-wx-place-row');
+    if (!row) return;
+    row.classList.toggle('hidden', !isHomeWeatherOn());
+    const btn = document.getElementById('home-wx-place-btn');
+    const m = homeWxManualPlace();
+    if (btn) btn.innerHTML = `<span aria-hidden="true">📍</span><span>${myDayEsc(m ? m.n : t('weather_place_auto'))}</span>`;
+}
+// 📍 חלון בחירת המקום: "לפי המיקום שלי" או חיפוש עיר בשם (בשפה של האפליקציה). החיפוש - בלחיצה על 🔍 / Enter בלבד
+function openWxPlacePicker() {
+    document.querySelectorAll('.wxp-ov').forEach(x => x.remove());
+    const m = homeWxManualPlace();
+    const ov = document.createElement('div');
+    ov.className = 'wxp-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', t('weather_place_label'));
+    ov.innerHTML = `<div class="wxp-card">
+        <div class="wxp-head"><h3>${myDayEsc(t('weather_place_label'))}</h3><button type="button" class="wxp-x" aria-label="${myDayEsc(t('close_btn'))}">✕</button></div>
+        <button type="button" class="wxp-auto${m ? '' : ' is-on'}" aria-pressed="${!m}"><span aria-hidden="true">📍</span><span>${myDayEsc(t('weather_place_auto'))}</span></button>
+        <form class="wxp-form" autocomplete="off"><input type="search" class="wxp-in" maxlength="80" enterkeyhint="search" placeholder="${myDayEsc(t('weather_place_ph'))}" aria-label="${myDayEsc(t('weather_place_ph'))}" value="${myDayEsc(m ? m.n : '')}"><button type="submit" class="wxp-go" aria-label="${myDayEsc(t('weather_place_search'))}" title="${myDayEsc(t('weather_place_search'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></form>
+        <ul class="wxp-list"></ul>
+        <p class="wxp-msg" role="status"></p>
+    </div>`;
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+    const close = () => ov.remove();
+    const msg = ov.querySelector('.wxp-msg');
+    const list = ov.querySelector('.wxp-list');
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    ov.querySelector('.wxp-x').onclick = close;
+    ov.querySelector('.wxp-auto').onclick = async () => {
+        msg.textContent = '';
+        const coords = await homeWeatherLocate();
+        if (!coords) { msg.textContent = t('weather_location_denied'); return; }
+        try { localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); } catch {}
+        close();
+        await setHomeWxPlace(null);
+    };
+    ov.querySelector('.wxp-form').onsubmit = async e => {
+        e.preventDefault();
+        const q = ov.querySelector('.wxp-in').value.trim();
+        if (q.length < 2) return;
+        msg.textContent = '';
+        list.innerHTML = '';
+        ov.classList.add('is-busy');
+        let places = null;
+        try {
+            const { data: sd } = await supabaseClient.auth.getSession();
+            const token = sd && sd.session && sd.session.access_token;
+            if (token) {
+                const res = await fetch(`${SUPABASE_URL}/functions/v1/weather`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ action: 'search', q, lang: currentLang }) });
+                const out = await res.json();
+                if (res.ok && Array.isArray(out.places)) places = out.places;
+            }
+        } catch {}
+        ov.classList.remove('is-busy');
+        if (!places) { msg.textContent = t('weather_failed'); return; }
+        if (!places.length) { msg.textContent = t('weather_place_none'); return; }
+        list.innerHTML = places.map((p, i) => `<li><button type="button" class="wxp-pick" data-i="${i}"><b>${myDayEsc(p.name)}</b>${p.area ? `<small>${myDayEsc(p.area)}</small>` : ''}</button></li>`).join('');
+        list.querySelectorAll('.wxp-pick').forEach(b => { b.onclick = async () => { const p = places[Number(b.dataset.i)]; close(); await setHomeWxPlace({ n: String(p.name).slice(0, 80), lat: Number(p.lat), lon: Number(p.lon) }); }; });
+    };
+    setTimeout(() => { const i = ov.querySelector('.wxp-in'); if (i) i.focus(); }, 60);
+}
+// עיר ביד (או null = לפי המיקום של המכשיר): נשמר בחשבון, מדליק את מזג האוויר אם היה כבוי, ומרענן
+async function setHomeWxPlace(place) {
+    if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
+    if (typeof calPrefs !== 'undefined' && calPrefs) calPrefs.wxPlace = place;
+    if (typeof calSavePrefs === 'function') { try { calSavePrefs({ wxPlace: place }); } catch {} }
+    try { localStorage.removeItem(HOME_WEATHER_CACHE_KEY); } catch {}
+    if (!isHomeWeatherOn()) {
+        try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); localStorage.setItem('weekwise_weather_uid', currentUserId); } catch {}
+        homeWeatherSaveAccount(true);
+    }
+    const tg = document.getElementById('home-weather-toggle');
+    if (tg) tg.checked = true;
+    if (typeof syncMenuWeatherToggle === 'function') syncMenuWeatherToggle();
+    homeWxSyncUnitRow();
+    await refreshHomeWeather(true);
+    if (typeof calwLoad === 'function') { try { calwLoad(true); } catch {} }
 }
 function homeWxChipHtml() {
     const st = homeWxState;
@@ -1589,8 +1724,9 @@ function homeWxChipHtml() {
     const text = homeWxTempText(st.temp);
     if (!text) return '';
     const icon = HOME_WEATHER_EMOJI[st.sky === 'clear' && st.day === false ? 'night' : st.sky] || '';
-    const label = t('weather_temp_aria').replace('{t}', text).replace('{u}', homeWxUnit() === 'F' ? '°C' : '°F');
-    return `<button type="button" class="home-chip home-chip-wx" onclick="toggleHomeWxUnit()" aria-label="${myDayEsc(label)}" title="${myDayEsc(label)}"><span aria-hidden="true">${icon}</span><bdi dir="ltr">${text}</bdi></button>`;
+    const place = homeWxManualPlace() ? homeWxManualPlace().n : (st.place || '');
+    const label = (place ? place + ' · ' : '') + t('weather_temp_aria').replace('{t}', text).replace('{u}', homeWxUnit() === 'F' ? '°C' : '°F');
+    return `<button type="button" class="home-chip home-chip-wx" onclick="toggleHomeWxUnit()" aria-label="${myDayEsc(label)}" title="${myDayEsc(label)}"><span aria-hidden="true">${icon}</span>${place ? `<span class="home-chip-wx-place">${myDayEsc(place)}</span>` : ''}<bdi dir="ltr">${text}</bdi></button>`;
 }
 function homeWeatherParts(sky, night) {
     const light = night ? '<i class="wx-moon"></i><i class="wx-stars"></i>' : '<i class="wx-sun"></i>';
@@ -1646,8 +1782,8 @@ function applyHomeWeather(state) {
         if (real) nowEl.textContent = t('weather_now').replace('{sky}', `${HOME_WEATHER_EMOJI[sky === 'clear' && night ? 'night' : sky] || ''} ${t('weather_sky_' + sky)}${temp ? ` · ${temp}` : ''}`.trim());
     }
     // 🌡️ הצ'יפ של המעלות במסך הבית - מתעדכן רק כשהחום או השמיים השתנו
-    const wxKey = real ? `${sky}|${night}|${state.temp}` : '';
-    const prevKey = homeWxState && !homeWxState.preview ? `${homeWxState.sky}|${homeWxState.day === false}|${homeWxState.temp}` : '';
+    const wxKey = real ? `${sky}|${night}|${state.temp}|${state.place || ''}` : '';
+    const prevKey = homeWxState && !homeWxState.preview ? `${homeWxState.sky}|${homeWxState.day === false}|${homeWxState.temp}|${homeWxState.place || ''}` : '';
     homeWxState = real ? state : null;
     homeWxSyncUnitRow();
     if (wxKey !== prevKey) renderHomeChips();

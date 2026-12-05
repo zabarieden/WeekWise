@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=728" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=729" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -327,6 +327,8 @@
                     <p class="home-greeting-date home-greeting-date-clickable" id="home-greeting-date" onclick="openQuickDatePeek()" data-i18n-title="home_greeting_date_peek_title" title="Quick look at the calendar"></p>
                     <!-- צ'יפים קטנים מתחת לתאריך - ספירה לאחור לאירוע שסומן ⭐, ובערב "3 דברים טובים מהיום" (home.js) -->
                     <div class="home-chips hidden" id="home-chips"></div>
+                    <!-- 🧾 פינוק שהוזמן השבוע - פתק קטן שמרחף עד "עשיתי ✓" (treats.js treatHomeRender) -->
+                    <div class="home-treat-ticket hidden" id="home-treat-ticket" role="group" data-i18n-aria-label="treat_ordered" aria-label="This week's order"></div>
                     <!-- ✏️ שורת כתיבה במקום כפתור "פתק מהיר" (מסך הבית - עיצוב 2, לפי בחירה מפורשת): כותבים, ➤ או Enter שומר.
                          📝 בתחילת השורה מחליף ל-🛒 רשימת הקניות; 🎤 - מדברים וזה נכתב (home.js) -->
                     <div class="home-note-line" id="home-note-line">
@@ -3231,6 +3233,11 @@
                             <button type="button" role="radio" data-unit="F" onclick="setHomeWxUnit('F')" aria-checked="false">°F</button>
                         </div>
                     </div>
+                    <!-- 📍 המקום: לפי המיקום של המכשיר, או עיר שנבחרה ביד (לפי בקשה מפורשת, 2026-12-05) - openWxPlacePicker ב-home.js -->
+                    <div class="settings-toggle-row wx-place-row hidden" id="home-wx-place-row">
+                        <span class="settings-label" data-i18n="weather_place_label">Location</span>
+                        <button type="button" class="wx-place-btn" id="home-wx-place-btn" onclick="openWxPlacePicker()"></button>
+                    </div>
                     <!-- 🛠️ רק לחשבון הפיתוח (מנהלת המוצר): תצוגה מקדימה של כל סוגי מזג האוויר, בלי מיקום (previewHomeWeather) -->
                     <div class="settings-dev-row hidden" id="weather-dev-preview">
                         <span class="settings-hint" data-i18n="dev_weather_preview_label">Preview – only on your account:</span>
@@ -4978,18 +4985,18 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=659"></script>
+    <script src="i18n/core.js?v=660"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=23"></script>
-    <script src="app.js?v=741"></script>
+    <script src="app.js?v=742"></script>
     <script src="calendar-views.js?v=8"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
-    <script src="calendar-extras.js?v=1"></script>
-    <script src="ai-chat.js?v=14"></script>
+    <script src="calendar-extras.js?v=2"></script>
+    <script src="ai-chat.js?v=15"></script>
     <script src="goals-library.js?v=12"></script>
     <script src="dream-diary.js?v=2"></script>
-    <script src="treats.js?v=1"></script>
+    <script src="treats.js?v=2"></script>
     <script src="change.js?v=5"></script>
     <script src="bag.js?v=10"></script>
     <script src="tables.js?v=5"></script>
@@ -5001,7 +5008,7 @@
     <script src="books.js?v=14"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=56"></script>
+    <script src="home.js?v=57"></script>
     <script src="water.js?v=12"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=3"></script>
@@ -5013,7 +5020,7 @@
     <script src="shop-holidays.js?v=2"></script>
     <script src="shop.js?v=10"></script>
     <!-- 💼 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
-    <script src="work.js?v=2"></script>
+    <script src="work.js?v=3"></script>
     <script>
         // 🌍 אם הקוד הראשי לא הגיע (רשת חלשה) - טעינה מחדש פעם אחת, במקום מסך תקוע
         (function () {

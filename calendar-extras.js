@@ -162,7 +162,8 @@ const CALW_KEY = 'weekwise_cal_wx_v1';
 const CALW_ICON = { clear: '☀️', partly: '⛅', clouds: '☁️', rain: '🌧️', snow: '❄️', storm: '⛈️', fog: '🌫️' };
 let calwDays = (calxtLs(CALW_KEY) || {}).days || {};
 let calwLoading = null;
-function calwCoords() { try { return JSON.parse(localStorage.getItem(typeof HOME_WEATHER_COORDS_KEY !== 'undefined' ? HOME_WEATHER_COORDS_KEY : 'weekwise_weather_coords') || 'null'); } catch { return null; } }
+// 📍 עיר שנבחרה ביד בהגדרות (homeWxCoords ב-home.js) גוברת על המיקום של המכשיר (2026-12-05)
+function calwCoords() { if (typeof homeWxCoords === "function") return homeWxCoords(); try { return JSON.parse(localStorage.getItem(typeof HOME_WEATHER_COORDS_KEY !== 'undefined' ? HOME_WEATHER_COORDS_KEY : 'weekwise_weather_coords') || 'null'); } catch { return null; } }
 function calwOn() { return typeof calPrefs !== 'undefined' && calPrefs.wx !== false && !!calwCoords(); }
 async function calwLoad(force) {
     if (!calwOn() || !supabaseClient) return calwDays;

@@ -176,6 +176,18 @@ Deno.serve(async (req) => {
                             "output: ONE event, day_of_week=Wednesday, time=09:00, task_title=\"רזיאל 8 נתניה\", " +
                             "recurring=true, event_date=null, recurring_start_date=2026-12-30, " +
                             "recurring_duration_months=2, recurring_duration_weeks=null.\n\n" +
+                            "A COUNT of how many times it happens on that weekday (\"2 Tuesdays\", \"the next 3 Mondays\", " +
+                            "\"3 times, every Sunday\"; Hebrew \"2 ימי שלישי\", \"שני ימי שלישי\", \"3 ימי ראשון הקרובים\", " +
+                            "\"3 פעמים\") is the same thing: recurring=true, recurring_duration_weeks = that count, " +
+                            "recurring_start_date = the first such weekday on/after the stated start (or the next one when no " +
+                            "start was stated). Example: today is Saturday 2026-12-05. Input: \"מבחן מיום שלישי ככה 2 ימי " +
+                            "שלישי\". Correct output: ONE event, day_of_week=Tuesday, task_title=\"מבחן\", recurring=true, " +
+                            "event_date=null, recurring_start_date=2026-12-08, recurring_duration_weeks=2, " +
+                            "recurring_duration_months=null.\n\n" +
+                            "NO ACTIVITY: when the text names only a day, a date or a time and no activity at all (e.g. " +
+                            "\"Saturday\", \"יום שבת\", \"tomorrow at 5\", \"ב-17:00\"), still output the event with that " +
+                            "day/date/time but with task_title set to an EMPTY string \"\" - never a placeholder such as " +
+                            "\"<UNKNOWN>\", \"Unknown\", \"Event\" or \"Task\". The app will ask the user what to add.\n\n" +
                             "If a RECURRING event also has an explicit bounded duration (e.g. \"for 2 months\", " +
                             "\"for the next 3 months\", \"לחודשיים הקרובים\", \"לשלושה חודשים\") - meaning it should " +
                             "stop repeating after that period rather than continue forever - set " +

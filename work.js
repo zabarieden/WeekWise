@@ -629,7 +629,9 @@ function workLinkedToday() {
         const w = workW(it);
         if (!workIsRep(w) && it.is_completed && !(w.doneAt && getLocalDateString(new Date(w.doneAt)) === today)) return false;
         if (w.wait) return false;
-        return link === 'top' ? w.top === today : workIsToday(it);
+        // "כל היום" = כל מה שברשימה של היום: 3 החשובות, היום, וגם המשימות בלי תאריך (בקשתה 2026-12-05: "אם זה כל היום אז שכל
+        // המשימות באמת יהיו"). מה שמתוכנן ליום אחר ומה שבהמתנה - לא
+        return link === 'top' ? w.top === today : (workIsToday(it) || (!workIsRep(w) && !w.date));
     });
     return items.sort(workSort).slice(0, link === 'top' ? 3 : 30);
 }
@@ -648,7 +650,7 @@ function workMyDayItems() {
         return {
             kind: 'task', group: 'tasks', minutes: time ? scheduleTimeToMinutes(time) : null, done, checkable: true, title: it.content,
             toggle: checked => workSetDone(it, checked),
-            build: () => myDayRow({ done, time, text: `💼 ${it.content}`, tag: w.top === today ? t('work_sec_top') : t('work_title'), kindClass: 'work', onchange: checked => workSetDone(it, checked), onopen: () => workOpenEditor(it) }),
+            build: () => myDayRow({ done, time, text: `💼 ${it.content}`, tag: t('calx_cal_s_work'), kindClass: 'work', onchange: checked => workSetDone(it, checked), onopen: () => workOpenEditor(it) }),
         };
     });
 }

@@ -7,6 +7,13 @@
 // User-Agent, as their terms require. The browser sends coordinates already rounded to 2
 // decimals (about 1 km); nothing is stored, and MET Norway never sees the user's IP.
 //
+// 📍 Place names (her ask 2026-12-05: "show the city" + "a manual location in Settings"): OpenStreetMap Nominatim
+// (ODbL - credited in the privacy pages), also only from the server with the same identifying User-Agent, never
+// with the user's IP, at most one call per second from this function, and cached here. The app keeps the name, so a
+// reverse lookup happens only when the location or the language changes, and a search only when a city is searched.
+//   { lat, lon, tz?, place: true, lang } → the weather above + place: "Tel Aviv-Yafo" (in lang)
+//   { action: "search", q, lang }       → { places: [{ name, area, lat, lon }] }  (cities, towns, villages)
+//
 // Body: { lat, lon, tz? }  →  { sky: "clear" | "partly" | "clouds" | "rain" | "snow" | "storm" | "fog", day, symbol, temp, tmax, daily }
 // (temp = °C now, tmax = the highest °C in the next 12 hours - used for the water tracker's "hot day";
 //  daily = [{ d: "YYYY-MM-DD", hi, lo, sky }] per local day in tz, about 9 days - the calendar's weather by day)
@@ -28,6 +35,56 @@ function jsonResponse(body: unknown, status = 200, extra: Record<string, string>
     });
 }
 
+const NOMINATIM = "https://nominatim.openstreetmap.org";
+const placeCache = new Map<string, unknown>();
+let lastPlaceCall = 0;
+function cleanLang(v: unknown): string {
+    const s = typeof v === "string" ? v.trim().slice(0, 12) : "";
+    return /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})?$/.test(s) ? s : "en";
+}
+async function nominatim(path: string): Promise<any> {
+    if (placeCache.has(path)) return placeCache.get(path);
+    const wait = lastPlaceCall + 1100 - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    lastPlaceCall = Date.now();
+    const res = await fetch(`${NOMINATIM}${path}`, { headers: { "User-Agent": USER_AGENT, "Accept": "application/json" }, signal: AbortSignal.timeout(6000) });
+    if (!res.ok) throw new Error(`place ${res.status}`);
+    const data = await res.json();
+    if (placeCache.size > 800) placeCache.clear();
+    placeCache.set(path, data);
+    return data;
+}
+function placeName(a: any, fallback = ""): string {
+    const x = a || {};
+    return String(x.city || x.town || x.village || x.municipality || x.hamlet || x.suburb || x.county || x.state || fallback || "").slice(0, 80);
+}
+async function reversePlace(lat: number, lon: number, lang: string): Promise<string> {
+    try {
+        const data = await nominatim(`/reverse?format=jsonv2&lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&zoom=10&addressdetails=1&accept-language=${encodeURIComponent(lang)}`);
+        return placeName(data?.address, data?.name);
+    } catch {
+        return "";
+    }
+}
+async function searchPlaces(q: string, lang: string) {
+    const data = await nominatim(`/search?format=jsonv2&q=${encodeURIComponent(q)}&limit=8&addressdetails=1&featureType=settlement&accept-language=${encodeURIComponent(lang)}`);
+    const seen = new Set<string>();
+    const out: { name: string; area: string; lat: number; lon: number }[] = [];
+    for (const r of Array.isArray(data) ? data : []) {
+        const lat = Number(r?.lat), lon = Number(r?.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        const name = placeName(r?.address, r?.name);
+        if (!name) continue;
+        const area = [r?.address?.state, r?.address?.country].filter((x: unknown) => typeof x === "string" && x && x !== name).join(", ").slice(0, 100);
+        const key = `${name}|${area}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({ name, area, lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 });
+        if (out.length >= 6) break;
+    }
+    return out;
+}
+
 // MET symbol codes (e.g. "lightrainshowers_day", "partlycloudy_night", "heavysnowandthunder")
 // → one of the few sky states the home screen draws
 function skyFromSymbol(symbol: string): string {
@@ -46,6 +103,15 @@ Deno.serve(async (req) => {
     if (req.method !== "POST") return jsonResponse({ error: "method_not_allowed" }, 405);
     try {
         const body = await req.json().catch(() => ({}));
+        if (body?.action === "search") {
+            const q = typeof body?.q === "string" ? body.q.trim().slice(0, 80) : "";
+            if (q.length < 2) return jsonResponse({ places: [] });
+            try {
+                return jsonResponse({ places: await searchPlaces(q, cleanLang(body?.lang)) }, 200, { "Cache-Control": "private, max-age=86400" });
+            } catch {
+                return jsonResponse({ error: "upstream" }, 502);
+            }
+        }
         const lat = Number(body?.lat);
         const lon = Number(body?.lon);
         if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
@@ -92,9 +158,11 @@ Deno.serve(async (req) => {
         });
         const daily = [...days.entries()].filter(([, v]) => Number.isFinite(v.hi) && v.sym).slice(0, 10)
             .map(([d, v]) => ({ d, hi: Math.round(v.hi), lo: Math.round(v.lo), sky: skyFromSymbol(v.sym) }));
+        const place = body?.place === true ? await reversePlace(lat, lon, cleanLang(body?.lang)) : "";
         return jsonResponse(
             {
                 sky: skyFromSymbol(symbol), day: !/_night$/.test(symbol), symbol,
+                ...(place ? { place } : {}),
                 ...(Number.isFinite(temp) ? { temp: Math.round(temp) } : {}),
                 ...(Number.isFinite(tmax) ? { tmax: Math.round(tmax) } : {}),
                 daily,

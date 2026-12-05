@@ -116,7 +116,7 @@ function treatRender() {
         const o = e.target.closest('[data-order]');
         if (o && !o.disabled) { treatOrder(o.dataset.order); return; }
         const d = e.target.closest('[data-done]');
-        if (d) { treatDone(d.dataset.done, d); return; }
+        if (d) { treatDone(d.dataset.done); return; }
         const rm = e.target.closest('[data-remove]');
         if (rm) treatRemove(rm.dataset.remove);
     };
@@ -130,22 +130,78 @@ async function treatOrder(itemId) {
     if (error || !data) { showAppToast(t('nm_save_error'), 'error'); return; }
     treatLog.push(data);
     treatRender();
+    treatHomeRender();
 }
 
-async function treatDone(logId, btn) {
+// מסמן שהפינוק נעשה (מהתפריט או מהפתק במסך הבית). מחזיר true כשנשמר
+async function treatMarkDone(logId) {
     const r = treatLog.find(x => x.id === logId);
-    if (!r) return;
+    if (!r || r.done_on) return false;
     const today = getLocalDateString();
     const { error } = await supabaseClient.from('treat_log').update({ done_on: today }).eq('id', logId).eq('user_id', currentUserId);
-    if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
+    if (error) { showAppToast(t('nm_save_error'), 'error'); return false; }
     r.done_on = today;
+    return true;
+}
+async function treatDone(logId) {
+    if (!await treatMarkDone(logId)) return;
     treatRender();
     const card = document.getElementById('treat-card');
     const stamp = card && card.querySelector('.treat-stamp:last-child');
     if (stamp) stamp.classList.add('is-new');
     if (card && typeof spawnGentleConfettiBurst === 'function') spawnGentleConfettiBurst(card, 30, undefined, undefined, ['#f4c95d', '#ffd1dc', '#c9a2ff', '#ffffff']);
+    treatHomeRender();
     // 🏅 שבוע עם פינוק - אולי נפתח הישג קטן חדש של היעדים השבועיים
     if (typeof glibWeeklyAfterAchieved === 'function') glibWeeklyAfterAchieved();
+}
+
+// 🧾 ההזמנה של השבוע - פתק קטן שמרחף במסך הבית (בקשתה 2026-12-05: "עדיף למעלה כפתק כזה או משהו מרחף כמו אוכל שהזמינו"):
+// מתחת לצ'יפים של התאריך, עד שנוגעים ב"עשיתי ✓" - ואז חותמת "נהניתי!" והפתק עף. נגיעה בשם פותחת את התפריט
+let treatHomeLoading = false;
+async function treatHomeRender() {
+    const box = document.getElementById('home-treat-ticket');
+    if (!box || box.classList.contains('is-stamped')) return;
+    const hide = () => { box.classList.add('hidden'); box.innerHTML = ''; };
+    if (!currentUserId || !supabaseClient) { hide(); return; }
+    if (treatLoadedFor !== currentUserId && treatLogFor !== currentUserId) {
+        hide();
+        if (treatHomeLoading) return;
+        treatHomeLoading = true;
+        try { await treatLoadLog(); } catch {} finally { treatHomeLoading = false; }
+        if (treatLoadedFor !== currentUserId && treatLogFor !== currentUserId) return;
+    }
+    const open = treatThisWeek().filter(r => !r.done_on);
+    if (!open.length) { hide(); return; }
+    const r = open[0];
+    const it = treatItems.find(x => x.id === r.item_id) || r;
+    box.innerHTML = `<button type="button" class="htt-main" aria-label="${treatEsc(t('treat_title'))}: ${treatEsc(treatName(it))}">
+            <span class="htt-eyebrow"><span aria-hidden="true">☕</span> ${treatEsc(t('treat_ordered'))}${open.length > 1 ? ` <b class="htt-more">+${open.length - 1}</b>` : ''}</span>
+            <span class="htt-name"><span aria-hidden="true">${treatEsc(it.icon || '💛')}</span> ${treatEsc(treatName(it))}</span>
+        </button>
+        <button type="button" class="htt-done">${treatEsc(t('treat_done_btn'))}</button>`;
+    box.querySelector('.htt-main').onclick = () => openTreatMenu();
+    box.querySelector('.htt-done').onclick = () => treatHomeDone(r.id);
+    box.classList.remove('hidden');
+}
+async function treatHomeDone(logId) {
+    const box = document.getElementById('home-treat-ticket');
+    const btn = box && box.querySelector('.htt-done');
+    if (btn) btn.disabled = true;
+    if (!await treatMarkDone(logId)) { if (btn) btn.disabled = false; return; }
+    if (!box) return;
+    box.classList.add('is-stamped');
+    const stamp = document.createElement('span');
+    stamp.className = 'htt-stamp';
+    stamp.setAttribute('role', 'status');
+    stamp.textContent = t('treat_enjoyed');
+    box.appendChild(stamp);
+    if (typeof spawnGentleConfettiBurst === 'function') spawnGentleConfettiBurst(box, 24, undefined, undefined, ['#f4c95d', '#ffd1dc', '#c9a2ff', '#ffffff']);
+    if (typeof glibWeeklyAfterAchieved === 'function') glibWeeklyAfterAchieved();
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => {
+        box.classList.add('is-leaving');
+        setTimeout(() => { box.classList.remove('is-stamped', 'is-leaving'); treatHomeRender(); }, reduce ? 0 : 650);
+    }, 1500);
 }
 
 async function treatAdd(size, input) {

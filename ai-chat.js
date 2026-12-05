@@ -5,7 +5,10 @@
 // שהם מציגים בזמן שהשיחה פתוחה מגיעה לשיחה כתשובה של העוזר, במקום טוסט. השיחה לא נשמרת - כל פתיחה מתחילה מחדש.
 // מתחת לשורת הכתיבה: "AI עלול לטעות" (כמו שהיה); אחרי רישום אוכל: ✏️ לתקן קלוריות / חלבון (לפי בקשה מפורשת)
 let aiChatTool = null;        // 'schedule' | 'food' | 'table' | null (= לזהות לבד)
-let aiChatMode = 'onetime';   // ללו"ז: פעם אחת / כל שבוע / כל יום (כמו הכפתורים בחלון הקודם)
+// ללו"ז: 'auto' (ברירת המחדל - ה-AI מבין לבד אם זה פעם אחת, כל שבוע או "2 ימי שלישי") או מה שנבחר בכפתורים:
+// פעם אחת / כל שבוע / כל יום. נגיעה שנייה בכפתור המסומן מחזירה ל-auto (בקשתה 2026-12-05)
+let aiChatMode = 'auto';
+let aiChatWhat = null;        // ❓ הבקשה שחסר בה מה לעשות ("יום שבת") - התשובה הבאה מצטרפת אליה
 let aiChatBusy = false;
 let aiChatAnswered = false;   // האם המנוע כבר ענה בשיחה (דרך הודעה) בריצה הנוכחית
 let aiChatToastOrig = null;
@@ -68,7 +71,8 @@ function openAiChat(tool) {
     wrap.querySelector('.ai-chat-mic').addEventListener('click', e => { if (typeof toggleDictation === 'function') toggleDictation('ai-chat-field', e.currentTarget); });
     aiChatHookToasts();
     aiChatTool = null;
-    aiChatMode = 'onetime';
+    aiChatMode = 'auto';
+    aiChatWhat = null;
     aiChatBusy = false;
     aiChatAsk = null;
     aiMoney = null;
@@ -113,7 +117,7 @@ function aiChatChips(chips) {
         btn.className = `ai-chat-chip${c.cls ? ' ' + c.cls : ''}${c.on ? ' is-on' : ''}`;
         if (c.icon) { btn.innerHTML = c.icon; const sp = document.createElement('span'); sp.textContent = c.label; btn.appendChild(sp); } else btn.textContent = c.label;
         if (c.tool) btn.dataset.tool = c.tool;
-        if (c.mode) btn.dataset.mode = c.mode;
+        if (c.mode) { btn.dataset.mode = c.mode; btn.setAttribute('aria-pressed', String(!!c.on)); }
         btn.addEventListener('click', c.onClick);
         row.appendChild(btn);
     });
@@ -340,8 +344,8 @@ function aiChatModeChips() {
         .map(([mode, key]) => ({
             label: t(key), mode, on: aiChatMode === mode, cls: 'ai-chat-mode',
             onClick: e => {
-                aiChatMode = mode;
-                e.currentTarget.parentElement.querySelectorAll('.ai-chat-mode').forEach(x => x.classList.toggle('is-on', x.dataset.mode === mode));
+                aiChatMode = aiChatMode === mode ? 'auto' : mode;
+                e.currentTarget.parentElement.querySelectorAll('.ai-chat-mode').forEach(x => { const on = x.dataset.mode === aiChatMode; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
             },
         }));
 }
@@ -647,6 +651,8 @@ async function aiChatSend() {
     aiChatAsk = null;
     // באמצע השיחה על כסף - התשובה הולכת לשאלה ששאלנו
     if (aiMoney) { aiMoneyAnswer(text); return; }
+    // ❓ שאלנו "מה להוסיף?" על יום / שעה - התשובה + הבקשה הקודמת = בקשה אחת שלמה ("מבחן" + "יום שבת")
+    if (aiChatWhat) { const base = aiChatWhat; aiChatWhat = null; await aiChatRun('schedule', `${text} ${base}`); return; }
     let tool = aiChatTool || aiChatDetect(text);
     if (tool === 'money' && !aiChatTool) { aiMoneyStart(); return; }
     if (tool === 'money') tool = aiChatDetect(text) === 'money_log' ? 'money_log' : 'money';
@@ -662,6 +668,15 @@ async function aiChatSend() {
     // 🧭 לאן להוסיף? - כשלא נבחר כלי (הזיהוי נפל על היומן), או כשזה נראה כמו אימון גם בכלי היומן
     if (tool === 'schedule' && (!aiChatTool || aiChatWorkoutLike(text))) { aiChatAskDest(text); return; }
     await aiChatRun(tool, text);
+}
+// ❓ נקרא מ-parseScheduleWithAI כשכתבו רק יום או שעה בלי מה לעשות: בשיחה - שאלה, והתשובה הבאה מצטרפת. מחזיר false מחוץ לשיחה
+function aiChatAskWhat(text, question) {
+    if (!aiChatIsOpen()) return false;
+    aiChatWhat = text;
+    aiChatAnswered = true;
+    aiChatSay(question, null, 'is-ask');
+    setTimeout(() => { const i = aiChatEl() && aiChatEl().querySelector('.ai-chat-input input'); if (i) i.focus(); }, 60);
+    return true;
 }
 async function aiChatRun(tool, text) {
     aiChatTool = tool;

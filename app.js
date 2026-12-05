@@ -5166,6 +5166,28 @@ function setScheduleAiMode(mode) {
 // כשהמשתמשת בחרה מפורשות אין שום צורך לנחש בכלל. אירועים שממתינים
 // להבהרה (needsClarification) נשארים כמו שהם - השאלה עצמה (עד/עמום-שעה)
 // לא קשורה לחד-פעמי/חוזר
+// ❓ יש מה לעשות? - כותרת ריקה או מילת "לא יודע" שה-AI מחזיר כשכתבו רק יום / שעה ("<UNKNOWN>", "null", "?")
+function aiScheduleHasTitle(title) {
+    const s = String(title == null ? '' : title).replace(/[<>\[\]{}()"'`«»״׳]/g, '').trim();
+    if (!s) return false;
+    return !/^(unknown|null|undefined|none|n\/?a|untitled|no title|event|task|activity|tbd|\?+|-+|\.+)$/i.test(s);
+}
+// "יום שבת, 17:00" / "8 בדצמבר" / "17:00" - לשאלה "מה להוסיף?"
+function aiScheduleWhenText(ev) {
+    const parts = [];
+    try {
+        if (ev.event_date) {
+            const [y, m, d] = String(ev.event_date).split('-').map(Number);
+            parts.push(new Date(y, m - 1, d).toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' }));
+        } else {
+            const day = Array.isArray(ev.day_of_week) ? ev.day_of_week[0] : ev.day_of_week;
+            const idx = dbDaysMap.indexOf(day);
+            if (idx >= 0) { const ref = new Date(2026, 0, 4 + idx); parts.push(ref.toLocaleDateString(currentLang, { weekday: 'long' })); }
+        }
+    } catch {}
+    if (ev.time) parts.push(String(ev.time).slice(0, 5));
+    return parts.join(', ') || t('today_tasks_title');
+}
 function applyExplicitScheduleMode(ev, mode, durationMonths) {
     if (ev.needsClarification) return ev;
     if (mode === 'recurring') {
@@ -5965,8 +5987,22 @@ async function parseScheduleWithAI() {
                 ...ev, day_of_week: day, recurring: true, event_date: null,
                 recurring_duration_months: explicitDurationMonths || null,
             })));
-        } else {
+        } else if (scheduleAiMode !== 'auto') {
+            // 'auto' = בשיחה עם העוזר כשלא נבחר אף כפתור: ה-AI מחליט לבד אם זה פעם אחת או חוזר (בקשתה 2026-12-05:
+            // "2 ימי שלישי" נכנס רק פעם אחת, כי "פעם אחת" היה מסומן מראש ודרס את הבקשה)
             events = events.map(ev => isCreateIntent(ev) ? applyExplicitScheduleMode(ev, scheduleAiMode, explicitDurationMonths) : ev);
+        }
+
+        // ❓ יום או שעה בלי מה לעשות (בקשתה 2026-12-05: "רשמתי סתם יום שבת... שהעוזר ישאל מה תרצה לעשות ביום הזה או
+        // בשעה הזו") - לא יוצרים שום דבר ריק, שואלים מה להוסיף. בשיחה - התשובה הבאה מצטרפת לבקשה (aiChatAskWhat)
+        const untitled = events.filter(ev => isCreateIntent(ev) && !ev.needsMatchClarification && !aiScheduleHasTitle(ev.task_title));
+        if (untitled.length) {
+            events = events.filter(ev => !untitled.includes(ev));
+            if (!events.length) {
+                const q = t('ai_ask_what').replace('{when}', aiScheduleWhenText(untitled[0]));
+                if (!(typeof aiChatAskWhat === 'function' && aiChatAskWhat(text, q))) { showAppToast(q); setTimeout(() => input.focus(), 50); }
+                return;
+            }
         }
 
         // "X עד Y" בלי שעת התחלה (יצירה) או "לא בטוח לאיזה פריט קיים הכוונה"
@@ -11090,7 +11126,7 @@ document.addEventListener('pointerdown', e => {
 const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
-    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_unit','home_calorie_badge', 'quick_date_peek'] },
+    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_unit', 'weather_place', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'work_tasks', 'work_quick', 'work_voice', 'work_link', 'work_focus'] },
@@ -11101,10 +11137,10 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_total', 'receipt_view', 'finance_monthly_balance'] },
-    { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
+    { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_monthly_limits', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
-    { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', 'food_not_fried_default'] },
+    { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', 'food_not_fried_default'] },
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
     { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_custom_kcal', 'new_me_tracking', 'new_me_ai_log', 'new_me_swap', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_month', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link', 'nm_hunger'] },
     { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'new_me_week_challenge', 'new_me_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'new_me_advanced', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar'] },
