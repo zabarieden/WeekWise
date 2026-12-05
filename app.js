@@ -11680,7 +11680,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_total', 'receipt_view', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
-    { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_monthly_limits', 'sparkle_themes'] },
+    { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', 'food_not_fried_default'] },
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
@@ -15157,7 +15157,8 @@ function parseFinanceTextLocally(text) {
 }
 
 async function parseFinanceWithAI() {
-    if (!isPremiumUser) { openPremiumUpgradeModal(); return; }
+    // 5 ניסיונות חינם (כמו כל דבר עם AI), ואז חלון הפרימיום
+    if (!isPremiumUser && cachedFinanceAiLifetimeUsed >= FINANCE_AI_FREE_LIFETIME_LIMIT) { showAiFreeLimitReached('feature_name_finance_ai', FINANCE_AI_FREE_LIFETIME_LIMIT); return; }
     const input = document.getElementById('ai-finance-input');
     const text = input.value.trim();
     if (!text) { showAppToast(t('finance_ai_empty'), 'error'); return; }
@@ -15169,16 +15170,42 @@ async function parseFinanceWithAI() {
         amount: parsed.amount, category: parsed.category, note: parsed.note, entry_date: getLocalDateString(),
     });
     if (error) { showAppToast(t('finance_add_failed'), 'error'); return; }
+    if (!isPremiumUser) {
+        cachedFinanceAiLifetimeUsed++;
+        bumpAiUsage('finance').then(n => { if (n !== null) cachedFinanceAiLifetimeUsed = n; });
+    }
     input.value = '';
     closeModal('modal-ai-brain');
     await Promise.all([renderFinanceSummary(), renderFinanceHistory()]);
     showAppToast(t('finance_ai_success'));
 }
 
-// --- מונה שימוש חינמי בניתוח מתכונים (10 ניתוחים חינם, לכל החיים - זו לא סריקת
-// תמונה, רק ניתוח טקסט מודבק, ולכן לא הוגבל מחדש לחודשי) ---
-// חסימה זו מדולגת לחלוטין עבור משתמשי פרימיום (isPremiumUser)
-const RECIPE_AI_FREE_LIMIT = 10;
+// --- 🤖 5 ניסיונות חינם לכל דבר עם AI, לכל אחד מונה משלו (לפי בקשה מפורשת, 2026-12-05: "לכל דבר יהיה 5
+// ניסיונות ואז יצטרכו לקנות את הפרימיום"). אחרי 5 - חלון הפרימיום. המונים בטבלת user_ai_usage רק עולים:
+// האפליקציה רק קוראת אותם; פונקציות השרת כותבות, ושני המונים שהאפליקציה סופרת בעצמה (ניתוח מתכון מודבק,
+// רישום כסף מטקסט) עולים דרך bump_ai_usage. הכול מדולג לגמרי בפרימיום (isPremiumUser) ---
+const RECIPE_AI_FREE_LIMIT = 5;
+const ROUTINE_AI_FREE_LIFETIME_LIMIT = 5;
+const WORKOUT_AI_FREE_LIFETIME_LIMIT = 5;
+const CHANGE_AI_FREE_LIFETIME_LIMIT = 5;
+const FINANCE_AI_FREE_LIFETIME_LIMIT = 5;
+let cachedRoutineAiLifetimeUsed = 0;
+let cachedWorkoutAiLifetimeUsed = 0;
+let cachedChangeAiLifetimeUsed = 0;
+let cachedFinanceAiLifetimeUsed = 0;
+// "כל 5 הניסיונות החינמיים ל... נוצלו" + חלון הפרימיום - אותה הודעה בכל מקום
+function showAiFreeLimitReached(featureKey, limit = 5) {
+    showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', String(limit)).replace('{feature}', t(featureKey)), 'error');
+    openPremiumUpgradeModal();
+}
+// +1 למונה שהאפליקציה סופרת בעצמה ('recipe_parse' / 'finance'); מחזיר את המספר החדש מהשרת, או null
+async function bumpAiUsage(kind) {
+    if (!supabaseClient || !currentUserId) return null;
+    try {
+        const { data, error } = await supabaseClient.rpc('bump_ai_usage', { p_kind: kind });
+        return error || !Number.isFinite(Number(data)) ? null : Number(data);
+    } catch { return null; }
+}
 // 5 שימושים חינמיים *לכל החיים* (לא מתאפס) לכל תכונת AI בפרימיום - מדיניות
 // אחידה בין כל חמש התכונות (טקסט-אוכל/סריקת-מתכון/סריקת-ארוחה/פיצול-חכם/
 // AI-ללוח-זמנים). סריקת מתכון (IMAGE_SCAN_FREE_LIMIT) הייתה בעבר מכסה
@@ -15198,16 +15225,23 @@ let cachedTableAiLifetimeUsed = 0;
 async function loadAiUsage() {
     if (!supabaseClient || !currentUserId) return;
     const { data } = await supabaseClient.from('user_ai_usage')
-        .select('recipe_ai_parses_used, recipe_image_scan_lifetime_used, food_text_lifetime_used, smart_split_lifetime_used, schedule_ai_lifetime_used, table_ai_lifetime_used')
+        .select('recipe_ai_parses_used, recipe_image_scan_lifetime_used, food_text_lifetime_used, smart_split_lifetime_used, schedule_ai_lifetime_used, table_ai_lifetime_used, routine_ai_lifetime_used, workout_ai_lifetime_used, change_ai_lifetime_used, finance_ai_lifetime_used')
         .eq('user_id', currentUserId).maybeSingle();
-    cachedAiUsage = data ? data.recipe_ai_parses_used : 0;
+    cachedAiUsage = data ? (data.recipe_ai_parses_used || 0) : 0;
     cachedImageScansUsed = data ? (data.recipe_image_scan_lifetime_used || 0) : 0;
     cachedFoodTextLifetimeUsed = data ? (data.food_text_lifetime_used || 0) : 0;
     cachedSmartSplitLifetimeUsed = data ? (data.smart_split_lifetime_used || 0) : 0;
     cachedScheduleAiLifetimeUsed = data ? (data.schedule_ai_lifetime_used || 0) : 0;
     cachedTableAiLifetimeUsed = data ? (data.table_ai_lifetime_used || 0) : 0;
+    cachedRoutineAiLifetimeUsed = data ? (data.routine_ai_lifetime_used || 0) : 0;
+    cachedWorkoutAiLifetimeUsed = data ? (data.workout_ai_lifetime_used || 0) : 0;
+    cachedChangeAiLifetimeUsed = data ? (data.change_ai_lifetime_used || 0) : 0;
+    cachedFinanceAiLifetimeUsed = data ? (data.finance_ai_lifetime_used || 0) : 0;
     // 🔧 חשבון הפיתוח כשהפרימיום "נעול": כמו מי שרק נכנס/ה - עוד לא נעשה שימוש בכלום
-    if (devSimFreshAccount()) { cachedAiUsage = 0; cachedImageScansUsed = 0; cachedFoodTextLifetimeUsed = 0; cachedSmartSplitLifetimeUsed = 0; cachedScheduleAiLifetimeUsed = 0; cachedTableAiLifetimeUsed = 0; }
+    if (devSimFreshAccount()) {
+        cachedAiUsage = 0; cachedImageScansUsed = 0; cachedFoodTextLifetimeUsed = 0; cachedSmartSplitLifetimeUsed = 0; cachedScheduleAiLifetimeUsed = 0; cachedTableAiLifetimeUsed = 0;
+        cachedRoutineAiLifetimeUsed = 0; cachedWorkoutAiLifetimeUsed = 0; cachedChangeAiLifetimeUsed = 0; cachedFinanceAiLifetimeUsed = 0;
+    }
     renderRecipeScanUsageHint();
 }
 
@@ -15233,15 +15267,13 @@ function renderRecipeScanUsageHint() {
 
 async function incrementAiUsage() {
     cachedAiUsage += 1;
-    const { data: existing } = await supabaseClient.from('user_ai_usage').select('user_id').eq('user_id', currentUserId).maybeSingle();
-    if (existing) await supabaseClient.from('user_ai_usage').update({ recipe_ai_parses_used: cachedAiUsage }).eq('user_id', currentUserId);
-    else await supabaseClient.from('user_ai_usage').insert({ user_id: currentUserId, username: currentUsername, recipe_ai_parses_used: cachedAiUsage });
+    const n = await bumpAiUsage('recipe_parse');
+    if (n !== null) cachedAiUsage = n;
 }
 
 async function parseRecipeWithAI() {
     if (!isPremiumUser && cachedAiUsage >= RECIPE_AI_FREE_LIMIT) {
-        showAppToast(t('recipe_ai_limit_desc'), 'error');
-        openPremiumUpgradeModal();
+        showAiFreeLimitReached('feature_name_recipe_ai', RECIPE_AI_FREE_LIMIT);
         return;
     }
     const raw = document.getElementById('recipe-ai-raw-input').value.trim();
@@ -15260,7 +15292,7 @@ async function parseRecipeWithAI() {
     document.getElementById('recipe-ai-raw-input').value = '';
     fitRecipeTextareas();
 
-    await incrementAiUsage();
+    if (!isPremiumUser) await incrementAiUsage();
     showAppToast(t('recipe_ai_parsed_success'));
 }
 
@@ -20887,11 +20919,10 @@ async function routineReleaseDays(days, exceptId) {
 
 // --- ✨ שגרה חדשה עם AI (לפי בקשה מפורשת, 2026-10-09: "בהגדרות לו"ז של AI, והוא מוסיף ערכה חדשה לפי
 // בקשתך - שהמשתמש לא יצטרך להוסיף באופן ידני"). מתארים במילים, וה-AI (parse-routine-request) מחזיר טאב -
-// או כמה, כשיש שגרות שונות לימים שונים - עם ימים ופריטים בשעות עגולות. אותה מכסה כמו לו"ז ה-AI ---
+// או כמה, כשיש שגרות שונות לימים שונים - עם ימים ופריטים בשעות עגולות. 5 ניסיונות חינם משלה ---
 async function requestRoutineFromAI(text, days, btn, opts = {}) {
-    if (!isPremiumUser && cachedScheduleAiLifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) {
-        showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_schedule_ai')), 'error');
-        openPremiumUpgradeModal();
+    if (!isPremiumUser && cachedRoutineAiLifetimeUsed >= ROUTINE_AI_FREE_LIFETIME_LIMIT) {
+        showAiFreeLimitReached('feature_name_routine_ai', ROUTINE_AI_FREE_LIFETIME_LIMIT);
         return null;
     }
     if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return null; }
@@ -20911,8 +20942,8 @@ async function requestRoutineFromAI(text, days, btn, opts = {}) {
         const result = await res.json().catch(() => ({}));
         if (result.error === 'limit_reached') {
             if (result.scope === 'free_lifetime') {
-                showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_schedule_ai')), 'error');
-                openPremiumUpgradeModal();
+                cachedRoutineAiLifetimeUsed = Math.max(cachedRoutineAiLifetimeUsed, ROUTINE_AI_FREE_LIFETIME_LIMIT);
+                showAiFreeLimitReached('feature_name_routine_ai', ROUTINE_AI_FREE_LIFETIME_LIMIT);
             } else showAppToast(t('routine_ai_limit'), 'error');
             return null;
         }
@@ -20929,7 +20960,7 @@ async function requestRoutineFromAI(text, days, btn, opts = {}) {
             showAppToast(t('routine_ai_failed') + why, 'error');
             return null;
         }
-        if (!isPremiumUser) cachedScheduleAiLifetimeUsed++;
+        if (!isPremiumUser) cachedRoutineAiLifetimeUsed++;
         return result.tabs;
     } catch {
         showAppToast(t('routine_ai_failed'), 'error');
@@ -21038,7 +21069,7 @@ function routineAiNext() {
     document.getElementById('routine-ai-q-items').textContent = t('routine_ai_q_items').replace('{name}', name);
     const left = document.getElementById('routine-ai-left');
     if (left) {
-        const n = Math.max(0, SCHEDULE_AI_FREE_LIFETIME_LIMIT - cachedScheduleAiLifetimeUsed);
+        const n = Math.max(0, ROUTINE_AI_FREE_LIFETIME_LIMIT - cachedRoutineAiLifetimeUsed);
         left.textContent = isPremiumUser ? '' : t('routine_ai_left').replace('{n}', n);
         left.classList.toggle('hidden', !!isPremiumUser);
     }

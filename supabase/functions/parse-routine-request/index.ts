@@ -7,8 +7,8 @@
 // כל פריט חוזר עם time ("HH:MM") וגם hour (השעה העגולה - לגרסאות ישנות של האפליקציה שעוד פתוחות).
 // משמש גם את "ימי חופש → לספר ל-AI" (שם הימים כבר נבחרו).
 //
-// אותה מכסה כמו לו"ז ה-AI (parse-schedule-request, אותן עמודות ב-user_ai_usage): 5 שימושים חינם
-// לכל החיים, ו-60 בחודש לפרימיום. פריסה: supabase functions deploy parse-routine-request
+// 5 שימושים חינם לכל החיים - מונה משלה (user_ai_usage.routine_ai_lifetime_used, מאז 2026-12-05: "לכל דבר יהיה 5
+// ניסיונות"), ו-60 בחודש לפרימיום יחד עם שאר ה-AI של התכנון. פריסה: supabase functions deploy parse-routine-request
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
@@ -173,7 +173,7 @@ async function handlePlan(body: any, ctx: PlanCtx) {
     await supabase.from("user_ai_usage").upsert(
         ctx.isPremium
             ? { user_id: ctx.userId, username: ctx.email, premium_schedule_ai_month_key: ctx.monthKey, premium_schedule_ai_month_used: ctx.monthUsed + 1 }
-            : { user_id: ctx.userId, username: ctx.email, schedule_ai_lifetime_used: ctx.lifetimeUsed + 1 },
+            : { user_id: ctx.userId, username: ctx.email, routine_ai_lifetime_used: ctx.lifetimeUsed + 1 },
         { onConflict: "user_id" },
     );
 
@@ -214,7 +214,7 @@ Deno.serve(async (req) => {
         const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
 
         const { data: usageRow } = await supabase.from("user_ai_usage").select("*").eq("user_id", userId).maybeSingle();
-        const lifetimeUsed = usageRow?.schedule_ai_lifetime_used || 0;
+        const lifetimeUsed = usageRow?.routine_ai_lifetime_used || 0;
         if (!isPremium && lifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) {
             return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: lifetimeUsed, limit: SCHEDULE_AI_FREE_LIFETIME_LIMIT }, 402);
         }
@@ -319,7 +319,7 @@ Deno.serve(async (req) => {
         await supabase.from("user_ai_usage").upsert(
             isPremium
                 ? { user_id: userId, username: userData.user.email, premium_schedule_ai_month_key: monthKey, premium_schedule_ai_month_used: monthUsed + 1 }
-                : { user_id: userId, username: userData.user.email, schedule_ai_lifetime_used: lifetimeUsed + 1 },
+                : { user_id: userId, username: userData.user.email, routine_ai_lifetime_used: lifetimeUsed + 1 },
             { onConflict: "user_id" },
         );
 

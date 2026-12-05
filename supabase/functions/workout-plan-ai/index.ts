@@ -1,15 +1,15 @@
 // Supabase Edge Function: workout-plan-ai
 //
 // "האימונים שלי" → ⋯ → "תוכנית עם AI" (ת9; her answers 2026-10-13: taps plus one free line - "עדיף תוצאה מדויקת";
-// the quota is SHARED with the schedule / routine AI - "אני חושבת משותפת עדיף"). Gets the answers (times a week,
+// since 2026-12-05 its OWN 5 free tries - "לכל דבר יהיה 5 ניסיונות"). Gets the answers (times a week,
 // when, where, level, goal, a free line) and returns ONE week in the workout table's own shape: kind, days, time,
 // duration, intensity, place, exercises (only strength / functional / swimming) and the rest days. Nothing is
 // saved here - the app shows a preview first ("להכניס לטבלה" / "הצעה אחרת" / "לשנות תשובות").
 // Careful on purpose: a calm start, rest days, no extreme loads. Pain, an injury or a medical condition in the
 // free line → gentle, low-impact choices and one short line suggesting a professional.
 //
-// Same quota as parse-schedule-request / parse-routine-request (the same columns in user_ai_usage): 5 free for
-// life, 60 a month for Premium. Deploy: supabase functions deploy workout-plan-ai
+// 5 free for life (user_ai_usage.workout_ai_lifetime_used, its own), and for Premium 60 a month shared with the
+// other planning AIs (premium_schedule_ai_month_*). Deploy: supabase functions deploy workout-plan-ai
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
         const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
 
         const { data: usageRow } = await supabase.from("user_ai_usage").select("*").eq("user_id", userId).maybeSingle();
-        const lifetimeUsed = usageRow?.schedule_ai_lifetime_used || 0;
+        const lifetimeUsed = usageRow?.workout_ai_lifetime_used || 0;
         if (!isPremium && lifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) {
             return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: lifetimeUsed, limit: SCHEDULE_AI_FREE_LIFETIME_LIMIT }, 402);
         }
@@ -263,7 +263,7 @@ Deno.serve(async (req) => {
         await supabase.from("user_ai_usage").upsert(
             isPremium
                 ? { user_id: userId, username: userData.user.email, premium_schedule_ai_month_key: monthKey, premium_schedule_ai_month_used: monthUsed + 1 }
-                : { user_id: userId, username: userData.user.email, schedule_ai_lifetime_used: lifetimeUsed + 1 },
+                : { user_id: userId, username: userData.user.email, workout_ai_lifetime_used: lifetimeUsed + 1 },
             { onConflict: "user_id" },
         );
         // הערה "ריקה" שחזרה כמרכאות / מקף / "none" - בלי הערה

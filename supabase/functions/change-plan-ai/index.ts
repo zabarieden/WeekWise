@@ -8,7 +8,8 @@
 // the goal. Kind and small on purpose; if the text sounds like a crisis or a health condition, a gentle note suggests
 // talking to someone qualified.
 //
-// Same quota as workout-plan-ai / parse-routine-request (user_ai_usage): 5 free for life, 60 a month for Premium.
+// 5 free for life (user_ai_usage.change_ai_lifetime_used, its own since 2026-12-05: "לכל דבר יהיה 5 ניסיונות"), and for
+// Premium 60 a month shared with the other planning AIs (premium_schedule_ai_month_*).
 // Deploy: supabase functions deploy change-plan-ai
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -68,8 +69,8 @@ Deno.serve(async (req) => {
         const { data: premiumRow } = await supabase.from("user_premium").select("is_premium, new_me_purchased").eq("user_id", userId).maybeSingle();
         const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
         const { data: usageRow } = await supabase.from("user_ai_usage").select("*").eq("user_id", userId).maybeSingle();
-        const lifetimeUsed = usageRow?.schedule_ai_lifetime_used || 0;
-        if (!isPremium && lifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) return jsonResponse({ error: "limit_reached", scope: "free_lifetime" }, 402);
+        const lifetimeUsed = usageRow?.change_ai_lifetime_used || 0;
+        if (!isPremium && lifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: lifetimeUsed, limit: SCHEDULE_AI_FREE_LIFETIME_LIMIT }, 402);
         const monthKey = currentMonthKey();
         const monthUsed = usageRow?.premium_schedule_ai_month_key === monthKey ? (usageRow?.premium_schedule_ai_month_used || 0) : 0;
         if (isPremium && monthUsed >= PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT) return jsonResponse({ error: "limit_reached", scope: "premium_monthly" }, 402);
@@ -148,7 +149,7 @@ Deno.serve(async (req) => {
         await supabase.from("user_ai_usage").upsert(
             isPremium
                 ? { user_id: userId, username: userData.user.email, premium_schedule_ai_month_key: monthKey, premium_schedule_ai_month_used: monthUsed + 1 }
-                : { user_id: userId, username: userData.user.email, schedule_ai_lifetime_used: lifetimeUsed + 1 },
+                : { user_id: userId, username: userData.user.email, change_ai_lifetime_used: lifetimeUsed + 1 },
             { onConflict: "user_id" },
         );
         return jsonResponse({ ok: true, plan });

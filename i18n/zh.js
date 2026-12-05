@@ -4014,7 +4014,7 @@ translations.zh = {
     finance_cat_food: "🛒 餐饮购物", finance_cat_transport: "🚗 交通", finance_cat_housing: "🏠 住房", finance_cat_bills: "⚡ 账单",
     finance_cat_shopping: "👜 购物", finance_cat_health: "🏋️ 健康与健身", finance_cat_entertainment: "🎨 休闲娱乐", finance_cat_work: "💼 工作", finance_cat_other: "🎈 其他",
     finance_cat_salary: "💰 工资", finance_cat_gift: "🎁 礼物", finance_cat_freelance: "💼 自由职业/兼职收入", finance_cat_refund: "🔄 退款",
-    finance_ai_open_btn: "🧠 使用AI助手记录（高级版）", finance_ai_subtitle: "用普通话语告诉我您花费或赚取的金额，我会为您记录。",
+    finance_ai_open_btn: "🧠 使用AI助手记录", finance_ai_subtitle: "用普通话语告诉我您花费或赚取的金额，我会为您记录。",
     finance_ai_placeholder: "例如：我买菜花了50，或者我领到3000工资", finance_ai_parse_btn: "记录",
     finance_ai_empty: "请输入您花费或赚取的内容。", finance_ai_no_amount: "未能找到金额 - 请包含一个数字。", finance_ai_success: "已记录到您的收支中！",
     notes_title: "笔记",
@@ -4060,6 +4060,7 @@ translations.zh = {
     recipe_scan_file_hint: "本月还剩 {remaining}/{limit} 次免费扫描", recipe_scan_file_hint_premium: "高级版：每月50次扫描",
     ai_free_lifetime_hint: "还剩 {remaining}/{limit} 次免费试用", ai_free_lifetime_limit_toast: "您已用完全部 {limit} 次{feature}免费试用。升级到高级版即可继续使用！",
     feature_name_food_text: "快速添加食物AI", feature_name_smart_split: "智能拆分", feature_name_schedule_ai: "日程AI", feature_name_table_ai: "表格AI",
+    feature_name_recipe_ai: "食谱AI", feature_name_routine_ai: "日常AI", feature_name_change_ai: "计划AI", feature_name_finance_ai: "记账AI",
     recipe_scan_unsupported_type: "请选择图片或PDF文件",
     recipe_scan_in_progress: "正在扫描图片...", recipe_scan_success: "照片已扫描 - 请在保存前检查并编辑",
     recipe_scan_loading_text: "正在扫描您的食谱...",
@@ -4319,6 +4320,7 @@ translations.zh = {
     faq_q_ai_bounded_duration: "可以让某件事重复，但只持续一段有限的时间吗？", faq_a_ai_bounded_duration: "可以 - 选择🔁 重复或📆 每天后，填写按钮下方的「持续几个月？」栏，或者直接在请求中写明时长，例如「接下来2个月」。它会作为一个有期限的系列加入「所有事件」，而不是加入长期的日常安排。如果要无限期重复，请将该栏留空。也可以说从什么时候开始、持续多久，比如“从30号开始每周三，持续两个月”或“3 周”，会加到每一个日期上。",
     faq_q_ai_local_fallback: "为什么AI有时会「出错」？", faq_a_ai_local_fallback: "大多数情况下，您的请求由真正的云端AI处理。如果与云端的连接失败，应用会平稳地回退到更简单的本地解析器(基于关键词)，它有时对复杂措辞的解读可能不够准确。您总是可以之后手动修正结果。",
     faq_q_ai_monthly_limits: "AI功能的每月限额是多少？", faq_a_ai_monthly_limits: "每项Premium AI功能都有各自的每月额度，于每月1日重置：根据食物文字估算卡路里 - 每月180次；照片扫描(食谱照片和作业照片共用一个额度) - 每月50次；智能拆分 - 每月30次；日程AI(把书面请求转换为日程条目) - 每月60次；AI表格生成 - 每月40次。没有Premium时，这些功能每项总共包含5次免费试用。某项功能的当月额度用完后，如果有免费的内置方法(例如本地卡路里估算)，应用会自动切换过去，而不会完全阻止您使用。",
+    faq_q_ai_free_tries: "每个AI功能有几次免费试用？", faq_a_ai_free_tries: "每个AI功能都有各自的5次免费试用：助手（日历和任务请求）、日常助手、用AI制定锻炼计划、“用我自己的话生成计划”、快速添加食物、拍照扫描食谱、解析粘贴的食谱、智能拆分，以及用AI记账。试用次数不会重置，使用一个功能也不会占用其他功能的次数。用完5次后会打开高级版窗口，升级高级版后每月有充足的额度。表格全部属于高级版，所以用AI创建表格也是。",
     faq_q_custom_sport_type: "如何添加自定义运动类型？", faq_a_custom_sport_type: "在运动屏幕上，有一个按钮可添加新的类型「气泡」 - 给它起个名字，它就会被保存以供重复使用。您也可以删除不再需要的类型。",
     faq_q_sport_photo: "我可以给一次运动附加照片吗？", faq_a_sport_photo: "可以 - 运动记录表单允许您上传照片并添加备注，两者都会与运动历史一起保存。",
     faq_q_food_variety: "应用里有哪些食物 / 我可以记录什么？", faq_a_food_variety: "应用内置了庞大而丰富的食物数据库，让您能轻松找到并记录日常吃的大部分食物:面包糕点(迷你皮塔饼、farna、贝果、墨西哥薄饼、酸面包、斯佩尔特小麦面包、法棍、低卡面包)、正餐和街头小吃(汉堡、披萨、佛卡夏、沙威玛、炒菜)、家常菜(炖菜、意面、米饭、肉类、肉丸、鱼、汤、咸派)、蛋白质/鸡蛋/奶酪，以及甜点/零食/饮料/水果。找不到确切的食物，或者在家做了特别的菜？您随时可以添加自定义食物，或按克数记录重量。",
@@ -4348,4 +4350,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '670';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '671';

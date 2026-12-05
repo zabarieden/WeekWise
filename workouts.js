@@ -1356,15 +1356,17 @@ function wkAiPayload() {
 function wkAiSummary(plan) {
     return plan.workouts.filter(w => !wkIsRest(w)).map(w => `${w.kind === 'custom' ? w.custom_name : w.kind} on ${(w.days || []).map(d => WK_AI_EN_DAYS[d]).join('+')}${Array.isArray(w.exercises) && w.exercises.length ? ` (${w.exercises.map(e => e.name).join(', ')})` : ''}`).join(' · ');
 }
+// 5 ניסיונות חינם משלה (מאז 2026-12-05: "לכל דבר יהיה 5 ניסיונות"), ואז חלון הפרימיום
 function wkAiLimitFree() {
-    const limit = typeof SCHEDULE_AI_FREE_LIFETIME_LIMIT !== 'undefined' ? SCHEDULE_AI_FREE_LIFETIME_LIMIT : 5;
+    const limit = typeof WORKOUT_AI_FREE_LIFETIME_LIMIT !== 'undefined' ? WORKOUT_AI_FREE_LIFETIME_LIMIT : 5;
+    if (typeof cachedWorkoutAiLifetimeUsed !== 'undefined') cachedWorkoutAiLifetimeUsed = Math.max(cachedWorkoutAiLifetimeUsed, limit);
     showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', String(limit)).replace('{feature}', t('workout_ai_title')), 'error');
     if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal();
 }
 async function wkAiBuild(again) {
     if (!wkAi || wkAi.step === 'loading') return;
-    if (typeof isPremiumUser !== 'undefined' && !isPremiumUser && typeof cachedScheduleAiLifetimeUsed !== 'undefined'
-        && typeof SCHEDULE_AI_FREE_LIFETIME_LIMIT !== 'undefined' && cachedScheduleAiLifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) { wkAiLimitFree(); return; }
+    if (typeof isPremiumUser !== 'undefined' && !isPremiumUser && typeof cachedWorkoutAiLifetimeUsed !== 'undefined'
+        && typeof WORKOUT_AI_FREE_LIFETIME_LIMIT !== 'undefined' && cachedWorkoutAiLifetimeUsed >= WORKOUT_AI_FREE_LIFETIME_LIMIT) { wkAiLimitFree(); return; }
     const payload = wkAiPayload();
     try { localStorage.setItem('weekwise_workout_ai_answers', JSON.stringify(wkAi.answers)); } catch {}
     const backTo = wkAi.step;
@@ -1397,7 +1399,7 @@ async function wkAiRequest(answers, avoid) {
             return null;
         }
         if (!res.ok || out.ok !== true || !Array.isArray(out.workouts) || !out.workouts.some(w => w && w.kind !== 'rest')) { showAppToast(t('workout_ai_failed'), 'error'); return null; }
-        if (typeof isPremiumUser !== 'undefined' && !isPremiumUser && typeof cachedScheduleAiLifetimeUsed !== 'undefined') cachedScheduleAiLifetimeUsed++;
+        if (typeof isPremiumUser !== 'undefined' && !isPremiumUser && typeof cachedWorkoutAiLifetimeUsed !== 'undefined') cachedWorkoutAiLifetimeUsed++;
         return out;
     } catch {
         showAppToast(t('workout_ai_failed'), 'error');

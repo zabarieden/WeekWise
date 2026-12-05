@@ -4014,7 +4014,7 @@ translations.ko = {
     finance_cat_food: "🛒 식비", finance_cat_transport: "🚗 교통비", finance_cat_housing: "🏠 주거비", finance_cat_bills: "⚡ 공과금",
     finance_cat_shopping: "👜 쇼핑", finance_cat_health: "🏋️ 건강 및 피트니스", finance_cat_entertainment: "🎨 여가", finance_cat_work: "💼 업무", finance_cat_other: "🎈 기타",
     finance_cat_salary: "💰 급여", finance_cat_gift: "🎁 선물", finance_cat_freelance: "💼 프리랜스/부수입", finance_cat_refund: "🔄 환불",
-    finance_ai_open_btn: "🧠 AI 어시스턴트로 기록 (프리미엄)", finance_ai_subtitle: "지출하거나 번 내용을 평소 말투로 말해 주시면 대신 기록해 드립니다.",
+    finance_ai_open_btn: "🧠 AI 어시스턴트로 기록", finance_ai_subtitle: "지출하거나 번 내용을 평소 말투로 말해 주시면 대신 기록해 드립니다.",
     finance_ai_placeholder: "예: 장보는데 50 썼어, 또는 급여 3000 받았어", finance_ai_parse_btn: "기록하기",
     finance_ai_empty: "지출하거나 번 내용을 입력해 주세요.", finance_ai_no_amount: "금액을 찾을 수 없습니다 - 숫자를 포함해 주세요.", finance_ai_success: "지출 및 수입에 기록되었습니다!",
     notes_title: "메모",
@@ -4060,6 +4060,7 @@ translations.ko = {
     recipe_scan_file_hint: "이번 달 무료 스캔 {remaining}/{limit}회 남음", recipe_scan_file_hint_premium: "프리미엄: 월 50회 스캔",
     ai_free_lifetime_hint: "무료 사용 {remaining}/{limit}회 남음", ai_free_lifetime_limit_toast: "{feature}의 무료 사용 {limit}회를 모두 사용했습니다. 프리미엄으로 계속 이용할 수 있어요!",
     feature_name_food_text: "빠른 음식 추가 AI", feature_name_smart_split: "스마트 분할", feature_name_schedule_ai: "일정 AI", feature_name_table_ai: "테이블 AI",
+    feature_name_recipe_ai: "레시피 AI", feature_name_routine_ai: "루틴 AI", feature_name_change_ai: "계획 AI", feature_name_finance_ai: "가계부 AI",
     recipe_scan_unsupported_type: "이미지 또는 PDF 파일을 선택해 주세요",
     recipe_scan_in_progress: "이미지 스캔 중...", recipe_scan_success: "사진이 스캔되었습니다 - 저장 전에 확인하고 편집하세요",
     recipe_scan_loading_text: "레시피를 스캔하는 중...",
@@ -4319,6 +4320,7 @@ translations.ko = {
     faq_q_ai_bounded_duration: "정해진 기간 동안만 반복되도록 요청할 수 있나요?", faq_a_ai_bounded_duration: "네. 🔁 반복 또는 📆 매일을 선택한 상태에서 버튼 아래의 '몇 개월간요?' 칸을 채우거나, 요청에 기간을 적으면 됩니다(예: '앞으로 2개월 동안'). 영구 루틴이 아니라 기간이 정해진 시리즈로 '모든 일정'에 들어갑니다. 끝없이 반복하려면 칸을 비워 두세요. 언제부터 얼마 동안인지도 말할 수 있어요. 예: '30일부터 두 달 동안 매주 수요일', '3주 동안'. 그 날짜마다 모두 추가돼요.",
     faq_q_ai_local_fallback: "AI가 가끔 '틀리는' 이유는 무엇인가요?", faq_a_ai_local_fallback: "대부분의 경우 요청은 실제 클라우드 AI에 의해 처리됩니다. 클라우드 연결이 실패하면 앱은 더 간단한 로컬 파서(키워드 기반)로 부드럽게 대체되며, 복잡한 표현을 덜 정확하게 해석할 수 있습니다. 나중에 언제든지 결과를 수동으로 수정할 수 있습니다.",
     faq_q_ai_monthly_limits: "AI 기능의 월간 한도는 어떻게 되나요?", faq_a_ai_monthly_limits: "각 Premium AI 기능에는 매월 1일에 초기화되는 월간 한도가 따로 있습니다: 음식 텍스트로 칼로리 추정 - 월 180회, 사진 스캔(레시피 사진과 숙제 사진이 한 한도를 함께 사용) - 월 50회, 스마트 분할 - 월 30회, 일정 AI(글로 쓴 요청을 일정 항목으로 변환) - 월 60회, AI 테이블 만들기 - 월 40회. Premium이 없으면 이 기능들은 각각 총 5번 무료로 사용해 볼 수 있습니다. 어떤 기능의 월간 한도를 다 쓰면, 완전히 막히는 대신 무료 내장 방식이 있는 경우 자동으로 그 방식으로 전환됩니다(예: 로컬 칼로리 추정기).",
+    faq_q_ai_free_tries: "AI 기능마다 무료 체험이 몇 번인가요?", faq_a_ai_free_tries: "AI 기능마다 각각 5번의 무료 체험이 있습니다: 도우미(캘린더와 할 일 요청), 루틴 도우미, AI 운동 플랜, '내 말로 계획 만들기', 빠른 음식 추가, 사진으로 레시피 스캔, 붙여넣은 레시피 분석, 스마트 분할, AI로 돈 기록하기. 체험 횟수는 초기화되지 않으며, 한 기능을 써도 다른 기능의 횟수는 줄지 않습니다. 5번을 다 쓰면 프리미엄 창이 열리고, 프리미엄에서는 넉넉한 월간 한도로 계속 이용할 수 있습니다. 표는 모두 프리미엄 기능이라 AI로 표 만들기도 프리미엄입니다.",
     faq_q_custom_sport_type: "사용자 정의 운동 유형을 추가하려면 어떻게 하나요?", faq_a_custom_sport_type: "운동 화면에는 새로운 유형 '버블'을 추가하는 버튼이 있습니다 - 이름을 지정하면 재사용을 위해 저장됩니다. 더 이상 필요 없는 유형을 삭제할 수도 있습니다.",
     faq_q_sport_photo: "운동에 사진을 첨부할 수 있나요?", faq_a_sport_photo: "네 - 운동 기록 양식을 통해 사진을 업로드하고 메모를 추가할 수 있으며, 둘 다 운동 기록과 함께 저장됩니다.",
     faq_q_food_variety: "앱에는 어떤 음식이 있나요 / 기록할 수 있나요?", faq_a_food_variety: "앱에는 방대하고 다양한 음식 데이터베이스가 있어, 매일 먹는 대부분의 음식을 쉽게 찾아 기록할 수 있습니다: 빵과 베이커리(미니 피타, 파르나, 베이글, 토르티야, 사워도우, 스펠트, 바게트, 라이트 브레드), 식사와 길거리 음식(버거, 피자, 포카치아, 샤와르마, 볶음 요리), 집밥(찌개/스튜, 파스타, 밥, 고기, 미트볼, 생선, 수프, 키슈), 단백질/계란/치즈, 그리고 디저트/간식/음료/과일까지. 정확한 음식을 찾지 못했거나 집에서 특별한 음식을 만들었나요? 언제든지 사용자 지정 음식을 추가하거나 그램 단위 무게로 기록할 수 있습니다.",
@@ -4348,4 +4350,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '670';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '671';

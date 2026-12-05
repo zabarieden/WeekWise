@@ -3993,9 +3993,9 @@ translations.he = {
     finance_cat_food: "🛒 סופר ומזון", finance_cat_transport: "🚗 תחבורה", finance_cat_housing: "🏠 מגורים", finance_cat_bills: "⚡ חשבונות",
     finance_cat_shopping: "👜 שופינג", finance_cat_health: "🏋️ בריאות וכושר", finance_cat_entertainment: "🎨 פנאי", finance_cat_work: "💼 עבודה", finance_cat_other: "🎈 שונות",
     finance_cat_salary: "💰 משכורת", finance_cat_gift: "🎁 מתנה", finance_cat_freelance: "💼 פרילנס / הכנסה נוספת", finance_cat_refund: "🔄 החזר כספי",
-    finance_ai_open_btn: "🧠 רישום עם עוזר ה-AI (פרימיום)", finance_ai_subtitle: "אפשר לתאר מה הוצאת או כמה נכנס לך בשפה חופשית, ואני ארשום את זה עבורך.",
+    finance_ai_open_btn: "🧠 רישום עם עוזר ה-AI", finance_ai_subtitle: "אפשר לתאר בשפה חופשית מה יצא או מה נכנס, והעוזר ירשום את זה.",
     finance_ai_placeholder: "לדוגמה: הוצאתי 50 שקל על אוכל, או נכנסה לי משכורת של 3000", finance_ai_parse_btn: "רישום",
-    finance_ai_empty: "יש לכתוב מה הוצאת או כמה נכנס לך.", finance_ai_no_amount: "לא מצאנו סכום – יש לכלול מספר.", finance_ai_success: "נרשם בהוצאות וההכנסות שלך!",
+    finance_ai_empty: "יש לכתוב מה יצא או מה נכנס.", finance_ai_no_amount: "לא מצאנו סכום – יש לכלול מספר.", finance_ai_success: "נרשם בהוצאות וההכנסות שלך!",
     notes_title: "פתקים",
     habits_title: "הרגלים", habits_empty_hint: "עדיין אין הרגלים – הוסיפו אחד כדי להתחיל לעקוב אחרי הרצף שלכם.", habits_add_modal_title: "הרגל חדש", habits_name_placeholder: "לדוגמה: לשתות מים, לקרוא, מדיטציה...", habits_missing_name: "צריך לתת שם להרגל", habits_delete_title: "למחוק את ההרגל הזה?", habits_delete_confirm: "זה ימחק לצמיתות גם את ההיסטוריה והרצף שלו.", habits_link_sport_label: "לרשום את זה גם כאימון ספורט בסימון וי", habits_sport_duration_placeholder: "משך הזמן בדקות", habits_missing_sport_duration: "יש להזין את משך הזמן בדקות", habit_auto_logged_sport_badge: "מהרגל", habits_overview_btn_title: "מבט-על חודשי", habits_overview_title: "הרגלים – מבט-על חודשי", routine_goals_section_title: "🎯 מטרות והרגלים", routine_goals_empty_hint: "עדיין אין כלום בטאב הזה – הוסיפו פריטים לשגרה כדי לעקוב אחריהם כאן.", routine_goals_toggle_label: "הצגת מעקב מטרות והרגלים", routine_overview_no_checks: "עדיין אין סימוני ✓ החודש – מסמנים ✓ ליד פריטי השגרה בימים שעושים אותם.",
     habit_history_btn_title: "צפייה בהיסטוריה", habit_streak_at_risk_title: "אתמול פוספס – צריך לסמן היום, אחרת הרצף ייגמר", habit_history_stat_current: "🔥 נוכחי", habit_history_stat_best: "🏆 שיא", habit_history_stat_total: "✅ סה״כ",
@@ -4050,6 +4050,7 @@ translations.he = {
     recipe_scan_file_hint: "נשארו {remaining}/{limit} סריקות חינם החודש", recipe_scan_file_hint_premium: "פרימיום: 50 סריקות בחודש",
     ai_free_lifetime_hint: "נשארו {remaining}/{limit} ניסיונות חינמיים", ai_free_lifetime_limit_toast: "כל {limit} הניסיונות החינמיים ל{feature} נוצלו. בפרימיום אפשר להמשיך!",
     feature_name_food_text: "הוספה מהירה של אוכל עם AI", feature_name_smart_split: "פריסה חכמה", feature_name_schedule_ai: "לו״ז עם AI", feature_name_table_ai: "בניית טבלאות עם AI",
+    feature_name_recipe_ai: "ניתוח מתכונים עם AI", feature_name_routine_ai: "שגרה עם AI", feature_name_change_ai: "תוכנית מהמילים שלי", feature_name_finance_ai: "רישום כסף עם AI",
     recipe_scan_unsupported_type: "נא לבחור קובץ תמונה או PDF",
     recipe_scan_in_progress: "סורקים את התמונה...", recipe_scan_success: "התמונה נסרקה – כדאי לבדוק ולתקן לפני השמירה",
     recipe_scan_loading_text: "סורקים את המתכון...",
@@ -4199,6 +4200,7 @@ translations.he = {
     faq_q_ai_bounded_duration: "אפשר לבקש שמשהו יחזור על עצמו אבל רק לזמן מוגבל?", faq_a_ai_bounded_duration: "כן – כשבוחרים 🔁 חוזר או 📆 חוזר כל יום, ממלאים את השדה 'לכמה חודשים?' שמתחת לכפתורים, או פשוט מציינים את משך הזמן בבקשה, למשל 'לחודשיים הקרובים'. זה ייכנס ל'כל האירועים' כסדרה מוגבלת, לא ללו״ז הקבוע. משאירים את השדה ריק למשהו שחוזר בלי סוף. אפשר גם לומר מתי מתחילים ולכמה זמן – למשל ״כל יום רביעי מה-30 לחודש במשך חודשיים״ או ״לשלושה שבועות״ – וזה נכנס לכל הפעמים האלה.",
     faq_q_ai_local_fallback: "למה לפעמים ה-AI 'טועה' בפירוש הבקשה?", faq_a_ai_local_fallback: "ברוב הזמן הבקשה מטופלת על ידי AI אמיתי בענן. אם החיבור לענן נכשל, האפליקציה נופלת בעדינות למנתח מקומי פשוט יותר (מבוסס מילות מפתח), שיכול לפעמים לפרש ניסוחים מורכבים בצורה פחות מדויקת. אפשר תמיד לתקן את התוצאה ידנית.",
     faq_q_ai_monthly_limits: "מה המכסות החודשיות לתכונות ה-AI?", faq_a_ai_monthly_limits: "לכל תכונת AI בפרימיום יש מכסה חודשית משלה שמתאפסת בתחילת כל חודש: הערכת קלוריות מטקסט – 180 שימושים בחודש; סריקת תמונות (מתכונים ושיעורי בית חולקים מאגר משותף אחד) – 50 שימושים בחודש; פריסה חכמה – 30 שימושים בחודש; AI ללוח זמנים (הפיכת בקשה כתובה לרישום ביומן) – 60 שימושים בחודש; בניית טבלה עם AI – 40 שימושים בחודש. בלי פרימיום, כל אחת מהתכונות האלה כוללת 5 ניסיונות חינם בסך הכול. כשהמכסה נגמרת לחודש, האפליקציה עוברת אוטומטית לשיטה הבסיסית (חינמית) איפה שיש כזו (למשל הערכת הקלוריות המקומית) במקום לחסום אותך לגמרי.",
+    faq_q_ai_free_tries: "כמה ניסיונות חינם יש בכל דבר עם AI?", faq_a_ai_free_tries: "לכל דבר עם AI יש 5 ניסיונות חינם משלו: העוזר (בקשות ליומן ולמשימות), עוזר השגרה, תוכנית אימונים עם AI, ״לבנות תוכנית מהמילים שלי״, הוספה מהירה של אוכל, סריקת מתכון מתמונה, ניתוח מתכון מודבק, פריסה חכמה ורישום כסף עם AI. הניסיונות לא מתאפסים, ושימוש באחד לא מוריד מהאחרים. אחרי 5 נפתח חלון הפרימיום, ובפרימיום ממשיכים עם מכסה חודשית גדולה. הטבלאות כולן בפרימיום, ולכן גם בניית טבלה עם AI.",
     faq_q_custom_sport_type: "איך מוסיפים סוג אימון מותאם אישית?", faq_a_custom_sport_type: "במסך הספורט, יש כפתור להוספת 'בועת' סוג אימון חדש – נותנים לו שם, והוא נשמר לשימוש חוזר. אפשר גם למחוק סוגים שלא צריך יותר.",
     faq_q_sport_photo: "אפשר לצרף תמונה לאימון?", faq_a_sport_photo: "כן – בטופס רישום האימון יש אפשרות להעלות תמונה ולהוסיף הערות, והם נשמרים יחד עם ההיסטוריה של האימון.",
     faq_q_food_variety: "אילו מאכלים מופיעים באפליקציה או אפשר לרשום?", faq_a_food_variety: "האפליקציה מכילה מגוון רחב ועשיר של מאכלים, כך שאפשר למצוא ולתעד בקלות את רוב מה שאוכלים ביום-יום: לחמים ומאפים (פיתות ביס, לחמניות, בייגלה, טורטיות, לחמי מחמצת, כוסמין, בגטים, לחם קל), ארוחות ורחוב (המבורגר בלחמנייה, פיצה, פוקאצ'ות, שווארמה, מוקפצים), בישולים וארוחות ביתיות (תבשילים, פסטות, אורז, בשרים, קציצות, דגים, מרקים, פשטידות), חלבונים/ביצים/גבינות, ומתוקים/נשנושים/משקאות/פירות. המאכל המדויק לא נמצא, או שהוכן משהו מיוחד בבית? תמיד אפשר להוסיף מאכל מותאם אישית או לרשום לפי משקל בגרמים.",
@@ -4342,4 +4344,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '670';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '671';

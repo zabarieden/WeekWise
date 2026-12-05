@@ -50,7 +50,7 @@ function rpWriteMyself() {
     document.getElementById('routine-ai-q-items').textContent = t('routine_ai_q_items').replace('{name}', routineAiName);
     const left = document.getElementById('routine-ai-left');
     if (left) {
-        const n = Math.max(0, SCHEDULE_AI_FREE_LIFETIME_LIMIT - cachedScheduleAiLifetimeUsed);
+        const n = Math.max(0, ROUTINE_AI_FREE_LIFETIME_LIMIT - cachedRoutineAiLifetimeUsed);
         left.textContent = isPremiumUser ? '' : t('routine_ai_left').replace('{n}', n);
         left.classList.toggle('hidden', !!isPremiumUser);
     }
@@ -246,9 +246,8 @@ async function rpSuggest(btn) {
     const chosen = rp.goals.filter(g => g.on);
     const feel = [...rp.feel].filter(k => k !== 'other').map(k => t('rp_feel_' + k)).concat(rp.feel.has('other') && rp.feelOther ? [rp.feelOther] : []);
     if (!chosen.length && !feel.length) { showAppToast(t('rp_pick_something'), 'error'); return; }
-    if (!isPremiumUser && cachedScheduleAiLifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) {
-        showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_schedule_ai')), 'error');
-        openPremiumUpgradeModal();
+    if (!isPremiumUser && cachedRoutineAiLifetimeUsed >= ROUTINE_AI_FREE_LIFETIME_LIMIT) {
+        showAiFreeLimitReached('feature_name_routine_ai', ROUTINE_AI_FREE_LIFETIME_LIMIT);
         return;
     }
     if (!supabaseClient || !currentUserId || !btn || btn.disabled) return;
@@ -266,12 +265,12 @@ async function rpSuggest(btn) {
         });
         const result = await res.json().catch(() => ({}));
         if (result.error === 'limit_reached') {
-            if (result.scope === 'free_lifetime') { showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_schedule_ai')), 'error'); openPremiumUpgradeModal(); }
+            if (result.scope === 'free_lifetime') { cachedRoutineAiLifetimeUsed = Math.max(cachedRoutineAiLifetimeUsed, ROUTINE_AI_FREE_LIFETIME_LIMIT); showAiFreeLimitReached('feature_name_routine_ai', ROUTINE_AI_FREE_LIFETIME_LIMIT); }
             else showAppToast(t('routine_ai_limit'), 'error');
             return;
         }
         if (!res.ok || !Array.isArray(result.steps) || !result.steps.length) { showAppToast(t('routine_ai_failed'), 'error'); return; }
-        if (!isPremiumUser) cachedScheduleAiLifetimeUsed++;
+        if (!isPremiumUser) cachedRoutineAiLifetimeUsed++;
         if (!rp) return;
         rp.chosenGoals = chosen;
         rp.steps = result.steps.map((s, i) => ({

@@ -3993,7 +3993,7 @@ translations.en = {
     finance_cat_food: "🛒 Food & Groceries", finance_cat_transport: "🚗 Transport", finance_cat_housing: "🏠 Housing", finance_cat_bills: "⚡ Bills",
     finance_cat_shopping: "👜 Shopping", finance_cat_health: "🏋️ Health & Fitness", finance_cat_entertainment: "🎨 Leisure", finance_cat_work: "💼 Work", finance_cat_other: "🎈 Miscellaneous",
     finance_cat_salary: "💰 Salary", finance_cat_gift: "🎁 Gift", finance_cat_freelance: "💼 Freelance / Side Income", finance_cat_refund: "🔄 Refund",
-    finance_ai_open_btn: "🧠 Log with AI Assistant (Premium)", finance_ai_subtitle: "Tell me what you spent or earned in plain language, and I'll log it for you.",
+    finance_ai_open_btn: "🧠 Log with AI Assistant", finance_ai_subtitle: "Tell me what you spent or earned in plain language, and I'll log it for you.",
     finance_ai_placeholder: "e.g., I spent 50 on groceries, or I got paid 3000 salary", finance_ai_parse_btn: "Log Entry",
     finance_ai_empty: "Please type what you spent or earned.", finance_ai_no_amount: "Couldn't find an amount – please include a number.", finance_ai_success: "Logged to your Expenses & Income!",
     notes_title: "Notes",
@@ -4050,6 +4050,7 @@ translations.en = {
     recipe_scan_file_hint: "{remaining}/{limit} free scans left this month", recipe_scan_file_hint_premium: "Premium: 50 scans/month",
     ai_free_lifetime_hint: "{remaining}/{limit} free tries left", ai_free_lifetime_limit_toast: "You've used all {limit} free {feature} tries. With Premium you can keep going!",
     feature_name_food_text: "quick food-add AI", feature_name_smart_split: "Smart Split", feature_name_schedule_ai: "Schedule AI", feature_name_table_ai: "Table AI",
+    feature_name_recipe_ai: "Recipe AI", feature_name_routine_ai: "Routine AI", feature_name_change_ai: "Plan AI", feature_name_finance_ai: "Money AI",
     recipe_scan_unsupported_type: "Please choose an image or a PDF file",
     recipe_scan_in_progress: "Scanning image...", recipe_scan_success: "Photo scanned – review and edit before saving",
     recipe_scan_loading_text: "Scanning your recipe...",
@@ -4199,6 +4200,7 @@ translations.en = {
     faq_q_ai_bounded_duration: "Can I ask for something to repeat but only for a limited time?", faq_a_ai_bounded_duration: "Yes – with 🔁 Recurring or 📆 Every day selected, fill in the 'For how many months?' field under the buttons, or just state the duration in your request, e.g. 'for the next 2 months'. It goes into 'All Events' as a bounded series, not into the permanent routine. Leave the field empty for something that repeats with no end. You can also say when it starts and for how long – e.g. 'every Wednesday from the 30th for two months' or 'for 3 weeks' – and it's added on every one of those dates.",
     faq_q_ai_local_fallback: "Why does the AI sometimes 'get it wrong'?", faq_a_ai_local_fallback: "Most of the time your request is handled by a real cloud AI. If the connection to the cloud fails, the app gracefully falls back to a simpler local parser (keyword-based), which can sometimes interpret complex phrasing less accurately. You can always fix the result manually afterward.",
     faq_q_ai_monthly_limits: "What are the monthly limits for AI features?", faq_a_ai_monthly_limits: "Each Premium AI feature has its own monthly quota that resets on the 1st of every month: food-text calorie estimation – 180 uses/month; photo scanning (recipe photos and homework photos share one combined pool) – 50 uses/month; Smart Split – 30 uses/month; Schedule AI (turning a written request into schedule entries) – 60 uses/month; AI table builder – 40 uses/month. Without Premium, each of these features includes 5 free tries in total. Once a feature's quota is used up for the month, the app automatically falls back to the free built-in method where one exists (like the local calorie estimator) instead of blocking you completely.",
+    faq_q_ai_free_tries: "How many free tries does each AI feature have?", faq_a_ai_free_tries: "Every AI feature has its own 5 free tries: the assistant (requests for the calendar and tasks), the routine assistant, the workout plan with AI, \"Build a plan from my own words\", quick food add, recipe photo scan, pasted-recipe parsing, Smart Split and logging money with AI. The tries never reset, and using one feature doesn't take from another. After 5, the Premium window opens, and with Premium you keep going with a large monthly allowance. Tables are all part of Premium, so building a table with AI is too.",
     faq_q_custom_sport_type: "How do I add a custom workout type?", faq_a_custom_sport_type: "On the Sport screen, there's a button to add a new type 'bubble' – give it a name, and it's saved for reuse. You can also delete types you no longer need.",
     faq_q_sport_photo: "Can I attach a photo to a workout?", faq_a_sport_photo: "Yes – the workout log form lets you upload a photo and add notes, both saved together with the workout's history.",
     faq_q_food_variety: "What foods are in the app / can I log?", faq_a_food_variety: "The app includes a huge, varied food database, so you can easily find and log most of what you eat day to day: breads & baked goods (mini pitas, dinner rolls, bagels, tortillas, sourdough, spelt, baguettes, light bread), meals & street food (burgers, pizza, focaccia, shawarma, stir-fries), home cooking (stews, pasta, rice, meats, meatballs, fish, soups, quiches), proteins/eggs/cheeses, and sweets/snacks/drinks/fruit. Can't find the exact item, or made something special at home? You can always add a custom food or log it by weight in grams.",
@@ -4342,4 +4344,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '670';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '671';

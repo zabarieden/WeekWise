@@ -4014,7 +4014,7 @@ translations.ja = {
     finance_cat_food: "🛒 食費", finance_cat_transport: "🚗 交通費", finance_cat_housing: "🏠 住居費", finance_cat_bills: "⚡ 公共料金",
     finance_cat_shopping: "👜 買い物", finance_cat_health: "🏋️ 健康・フィットネス", finance_cat_entertainment: "🎨 娯楽", finance_cat_work: "💼 仕事", finance_cat_other: "🎈 その他",
     finance_cat_salary: "💰 給料", finance_cat_gift: "🎁 贈り物", finance_cat_freelance: "💼 フリーランス/副収入", finance_cat_refund: "🔄 返金",
-    finance_ai_open_btn: "🧠 AIアシスタントで記録（プレミアム）", finance_ai_subtitle: "使ったお金や得たお金を普通の言葉で伝えてください。代わりに記録します。",
+    finance_ai_open_btn: "🧠 AIアシスタントで記録", finance_ai_subtitle: "使ったお金や得たお金を普通の言葉で伝えてください。代わりに記録します。",
     finance_ai_placeholder: "例：食料品に50使った、または給料3000をもらった", finance_ai_parse_btn: "記録する",
     finance_ai_empty: "使った/得た内容を入力してください。", finance_ai_no_amount: "金額が見つかりませんでした - 数字を含めてください。", finance_ai_success: "支出と収入に記録しました！",
     notes_title: "メモ",
@@ -4060,6 +4060,7 @@ translations.ja = {
     recipe_scan_file_hint: "今月の無料スキャン残り {remaining}/{limit} 回", recipe_scan_file_hint_premium: "プレミアム: 月50回スキャン",
     ai_free_lifetime_hint: "無料利用残り {remaining}/{limit} 回", ai_free_lifetime_limit_toast: "{feature}の無料利用{limit}回をすべて使い切りました。プレミアムなら引き続き使えます！",
     feature_name_food_text: "食事クイック追加AI", feature_name_smart_split: "スマート分割", feature_name_schedule_ai: "スケジュールAI", feature_name_table_ai: "テーブルAI",
+    feature_name_recipe_ai: "レシピAI", feature_name_routine_ai: "ルーティンAI", feature_name_change_ai: "プランAI", feature_name_finance_ai: "家計AI",
     recipe_scan_unsupported_type: "画像またはPDFファイルを選択してください",
     recipe_scan_in_progress: "画像をスキャン中...", recipe_scan_success: "写真をスキャンしました - 保存前に確認・編集してください",
     recipe_scan_loading_text: "レシピをスキャン中...",
@@ -4319,6 +4320,7 @@ translations.ja = {
     faq_q_ai_bounded_duration: "期間を限定して繰り返すように頼めますか？", faq_a_ai_bounded_duration: "はい。🔁 繰り返しまたは📆 毎日を選んだ状態で、ボタンの下にある「何ヶ月間ですか？」の欄に入力するか、依頼の中で期間を書いてください(例：「これから2か月間」)。恒久的なルーティンではなく、期間限定のシリーズとして「すべてのイベント」に追加されます。終わりなく繰り返す場合は、欄を空のままにしてください。いつから・どれくらいの期間かも言えます（例：「30日から2か月、毎週水曜日」「3週間」）。その日付すべてに追加されます。",
     faq_q_ai_local_fallback: "AIが時々「間違える」のはなぜですか？", faq_a_ai_local_fallback: "ほとんどの場合、リクエストは本物のクラウドAIによって処理されます。クラウドへの接続が失敗した場合、アプリはよりシンプルなローカル解析(キーワードベース)にスムーズに切り替わり、複雑な表現を正確に解釈できないことがあります。結果はいつでも後から手動で修正できます。",
     faq_q_ai_monthly_limits: "AI機能の月間上限はどうなっていますか？", faq_a_ai_monthly_limits: "Premiumの各AI機能には、それぞれ毎月1日にリセットされる月間の利用枠があります：食事のテキストからのカロリー推定 - 月180回、写真スキャン(レシピの写真と宿題の写真で1つの枠を共有) - 月50回、スマート分割 - 月30回、スケジュールAI(書いた依頼をスケジュールの項目に変換) - 月60回、AIテーブル作成 - 月40回。Premiumなしの場合、これらの機能はそれぞれ合計5回まで無料で試せます。ある機能の月間枠を使い切ると、完全に使えなくなるのではなく、無料の内蔵機能がある場合は自動でそちらに切り替わります(ローカルのカロリー推定など)。",
+    faq_q_ai_free_tries: "AI機能の無料お試しは何回ありますか？", faq_a_ai_free_tries: "AI機能にはそれぞれ専用の無料お試しが5回あります：アシスタント（カレンダーやタスクへのリクエスト）、ルーティンアシスタント、AIでワークアウトプラン、「自分の言葉からプランを作る」、食事のクイック追加、写真からのレシピ読み取り、貼り付けたレシピの解析、スマート分割、AIでのお金の記録。お試し回数はリセットされず、ある機能を使っても他の機能の回数は減りません。5回使うとプレミアムの画面が開き、プレミアムなら毎月たっぷり使えます。表はすべてプレミアムの機能なので、AIでの表作成もプレミアムです。",
     faq_q_custom_sport_type: "カスタムの運動タイプを追加する方法は？", faq_a_custom_sport_type: "スポーツ画面には新しいタイプの「バブル」を追加するボタンがあります - 名前を付けると、再利用のために保存されます。不要になったタイプを削除することもできます。",
     faq_q_sport_photo: "運動に写真を添付できますか？", faq_a_sport_photo: "はい - 運動記録フォームで写真をアップロードしメモを追加でき、両方とも運動の履歴と一緒に保存されます。",
     faq_q_food_variety: "アプリにはどんな食品がありますか / 記録できますか？", faq_a_food_variety: "アプリには豊富で多様な食品データベースがあり、日々食べるもののほとんどを簡単に見つけて記録できます: パン・焼き菓子(ミニピタ、ファルナ、ベーグル、トルティーヤ、サワードウ、スペルト小麦、バゲット、ライトブレッド)、食事・屋台料理(バーガー、ピザ、フォカッチャ、シャワルマ、炒め物)、家庭料理(煮込み料理、パスタ、米、肉、ミートボール、魚、スープ、キッシュ)、たんぱく質・卵・チーズ、スイーツ・スナック・飲み物・果物など。ぴったりの食品が見つからない、または家で特別な料理を作った場合は、いつでもカスタム食品を追加したり、グラム単位の重量で記録したりできます。",
@@ -4348,4 +4350,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '670';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '671';

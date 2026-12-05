@@ -133,7 +133,7 @@ function chgRender() {
             <div class="chg-topics">${CHG_TOPICS.map(x => `<button type="button" class="chg-topic${chg.topicId === x.id ? ' on' : ''}" data-topic="${x.id}"><span class="chg-topic-icon" aria-hidden="true">${x.icon}</span><span>${chgEsc(t('chg_t_' + x.id))}</span></button>`).join('')}
             <button type="button" class="chg-topic${chg.own ? ' on' : ''}" data-topic="own"><span class="chg-topic-icon" aria-hidden="true">✍️</span><span>${chgEsc(t('nm_other'))}</span></button></div>
             ${chg.own ? `<textarea class="chg-input chg-grow" id="chg-own" rows="1" maxlength="80" placeholder="${chgEsc(t('chg_own_ph'))}" aria-label="${chgEsc(t('chg_own_ph'))}">${chgEsc(chg.bother)}</textarea>` : ''}
-            <button type="button" class="chg-ai-btn" data-act="ai">${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''} ${chgEsc(t('chg_ai_btn'))}${isPremiumUser ? '' : ' 🔒'}</button>`;
+            <button type="button" class="chg-ai-btn" data-act="ai">${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''} ${chgEsc(t('chg_ai_btn'))}${isPremiumUser || cachedChangeAiLifetimeUsed < CHANGE_AI_FREE_LIFETIME_LIMIT ? '' : ' 🔒'}</button>`;
     } else if (chg.step === 'moment') {
         const spec = chgSpec();
         if (spec.day) {
@@ -318,10 +318,10 @@ async function chgWeekly(goal, milestones, ans) {
     await loadVisionGoals();
 }
 
-// ✍️ "לכתוב במילים שלי" עם AI (פרימיום): כותבים מה מפריע, והעוזר מציע רגע, שעה, מה במקום ותוכנית ב׳ - ואז ממשיכים
-// באותה זרימה, עם הכל ממולא וניתן לשינוי
+// ✍️ "לכתוב במילים שלי" עם AI: כותבים מה מפריע, והעוזר מציע רגע, שעה, מה במקום ותוכנית ב׳ - ואז ממשיכים
+// באותה זרימה, עם הכל ממולא וניתן לשינוי. 5 ניסיונות חינם (מאז 2026-12-05: "לכל דבר יהיה 5 ניסיונות"), ואז פרימיום
 function chgOpenAi() {
-    if (!isPremiumUser) { openPremiumUpgradeModal(); return; }
+    if (!isPremiumUser && cachedChangeAiLifetimeUsed >= CHANGE_AI_FREE_LIFETIME_LIMIT) { showAiFreeLimitReached('feature_name_change_ai', CHANGE_AI_FREE_LIFETIME_LIMIT); return; }
     const layer = document.getElementById('chg-layer');
     if (!layer) return;
     layer.innerHTML = `<div class="chg-sheet"><div class="chg-top"><button type="button" class="chg-icon-btn" data-act="back" aria-label="${chgEsc(t('gv_back'))}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span></span><button type="button" class="chg-icon-btn" data-act="close" aria-label="${chgEsc(t('close_btn'))}">✕</button></div>
@@ -343,8 +343,13 @@ async function chgAiBuild(btn) {
         const token = s && s.session ? s.session.access_token : null;
         const res = await fetch(`${SUPABASE_URL}/functions/v1/change-plan-ai`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ text, lang: currentLang }) });
         const r = await res.json().catch(() => ({}));
-        if (r.error === 'limit_reached') { showAppToast(t('routine_ai_limit'), 'error'); return; }
+        if (r.error === 'limit_reached') {
+            if (r.scope === 'free_lifetime') { cachedChangeAiLifetimeUsed = Math.max(cachedChangeAiLifetimeUsed, CHANGE_AI_FREE_LIFETIME_LIMIT); showAiFreeLimitReached('feature_name_change_ai', CHANGE_AI_FREE_LIFETIME_LIMIT); }
+            else showAppToast(t('routine_ai_limit'), 'error');
+            return;
+        }
         if (!res.ok || !r.plan) { showAppToast(t('chg_ai_failed'), 'error'); return; }
+        if (!isPremiumUser) cachedChangeAiLifetimeUsed++;
         const p = r.plan;
         const topic = CHG_TOPICS.find(x => x.id === p.topic) || null;
         chg = { ...chg, topicId: topic ? topic.id : null, own: !topic, bother: String(p.bother || text).slice(0, 80), moment: String(p.moment || '').slice(0, 60), momentOther: true, momentKey: 'own',
