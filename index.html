@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=741" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=742" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -324,6 +324,8 @@
                         <span class="home-premium-badge-icon">⭐</span>
                         <span data-i18n="home_premium_badge_label">Premium</span>
                     </button>
+                    <!-- ⭐ "לא לשכוח" - עד 2 דברים מרשימת הקניות שסומנו ☆ (בחירתה 2026-12-05: פתק נעוץ; shop.js shopStarRenderHome) -->
+                    <div class="home-shop-star hidden" id="home-shop-star" role="group" data-i18n-aria-label="shop_star_title" aria-label="Don't forget"></div>
                 </div>
                 <div class="home-greeting-row home-greeting-center">
                     <!-- 🌡️ המעלות ליד התאריך, באותה שורה - מימין או משמאל לו לפי הבחירה בהגדרות (בקשתה 2026-12-05; home.js renderHomeChips) -->
@@ -5023,10 +5025,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=673"></script>
+    <script src="i18n/core.js?v=674"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=753"></script>
+    <script src="app.js?v=754"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
@@ -5056,7 +5058,7 @@
     <script src="goals-peek.js?v=3"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>
-    <script src="shop.js?v=10"></script>
+    <script src="shop.js?v=11"></script>
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
     <script src="work.js?v=6"></script>
     <script>

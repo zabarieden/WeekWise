@@ -16,6 +16,9 @@ const SHOP_ICONS = {
     once: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
     truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v9h-11z"/><path d="M13.5 9.5h4l3 3.2v2.8h-7"/><circle cx="6.5" cy="17.2" r="1.7"/><circle cx="17" cy="17.2" r="1.7"/></svg>',
     share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></svg>',
+    // ⭐ כוכב "לא לשכוח" - מצויר (ריק / מלא)
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6l2.75 6.07 6.63.68-4.96 4.45 1.4 6.52L12 16.98 6.18 20.32l1.4-6.52L2.62 9.35l6.63-.68z"/></svg>',
+    starOn: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.75 6.07 6.63.68-4.96 4.45 1.4 6.52L12 16.98 6.18 20.32l1.4-6.52L2.62 9.35l6.63-.68z"/></svg>',
 };
 
 function shopNorm(s) { return String(s || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
@@ -96,6 +99,8 @@ function shopGroups(items) {
 // נקרא מ-loadCenterItems('general') עם כל הפריטים שלא נמחקו
 function renderShoppingList(data) {
     shopItemsCache = data || [];
+    shopStarPrune();
+    shopStarRenderHome();
     const ul = document.getElementById('general-list');
     if (!ul) return;
     // מילות המחלקות של שפת האפליקציה עוד לא נטענו - מציירים עכשיו, ושוב כשהן מגיעות
@@ -151,6 +156,8 @@ function shopRow(it) {
     if (it.text_color) style.push(`color: ${it.text_color}`);
     const q = shopQtyOf(it);
     const cartCheck = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const starred = shopIsStarred(it.id);
+    const starKey = starred ? 'shop_star_remove' : 'shop_star_add';
     li.innerHTML = `
         <button type="button" class="shop-cart-btn${cart ? ' on' : ''}" onclick="shopToggleCart('${it.id}')" aria-pressed="${cart}" aria-label="${shopEsc(t(cart ? 'shop_cart_undo' : 'shop_cart_mark'))}: ${shopEsc(it.content)}">${cart ? cartCheck : ''}</button>
         <span class="center-list-item-text shop-text"${style.length ? ` style="${style.join('; ')};"` : ''} onclick="openCenterItemEditor(this, 'general')" role="button" tabindex="0">${shopEsc(it.content)}</span>
@@ -159,7 +166,8 @@ function shopRow(it) {
             <button type="button" class="shop-qty-btn" onclick="shopQty('${it.id}', 1)" aria-label="${shopEsc(t('shop_qty_more'))}" title="${shopEsc(t('shop_qty_more'))}">+</button>
         </span>
         <button type="button" class="shop-btn shop-btn-again" onclick="shopMarkAgain('${it.id}')" aria-label="${shopEsc(t('shop_btn_again'))}" title="${shopEsc(t('shop_btn_again'))}">${SHOP_ICONS.again}</button>
-        <button type="button" class="shop-btn shop-btn-once" onclick="shopMarkOnce('${it.id}')" aria-label="${shopEsc(t('shop_btn_once'))}" title="${shopEsc(t('shop_btn_once'))}">${SHOP_ICONS.once}</button>`;
+        <button type="button" class="shop-btn shop-btn-once" onclick="shopMarkOnce('${it.id}')" aria-label="${shopEsc(t('shop_btn_once'))}" title="${shopEsc(t('shop_btn_once'))}">${SHOP_ICONS.once}</button>
+        <button type="button" class="shop-btn shop-btn-star${starred ? ' on' : ''}" onclick="shopToggleStar('${it.id}')" aria-pressed="${starred}" aria-label="${shopEsc(t(starKey))}: ${shopEsc(it.content)}" title="${shopEsc(t(starKey))}">${starred ? SHOP_ICONS.starOn : SHOP_ICONS.star}</button>`;
     li.querySelector('.shop-text').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCenterItemEditor(e.currentTarget, 'general'); } });
     return li;
 }
@@ -304,6 +312,118 @@ async function shopQty(id, delta) {
     renderShoppingList(shopItemsCache);
     if (!(await shopUpdate(id, { quantity: q }))) loadCenterItems('general');
 }
+
+// ---------- ⭐ "לא לשכוח" במסך הבית (בחירתה 2026-12-05: פתק נעוץ + ☆ בכל שורה ברשימה) ----------
+// עד 2 דברים. נשמר בחשבון (calPrefs.shopStars) כך שזהה בכל המכשירים. נקנה (↺ / ✕ / נמחק) - הכוכב יורד;
+// בעגלה (✓ עם קו) או בדרך - לא בפתק, ואם חוזר לרשימה - חוזר גם לפתק
+const SHOP_STAR_MAX = 2;
+let shopStarBusy = false;
+function shopStarIds() {
+    const v = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.shopStars : null;
+    return Array.isArray(v) ? [...new Set(v.map(String))].slice(0, SHOP_STAR_MAX) : [];
+}
+function shopIsStarred(id) { return shopStarIds().includes(String(id)); }
+function shopStarAlive(id) { const it = shopFind(id); return !!it && !it.is_completed; }
+async function shopToggleStar(id) {
+    if (shopStarBusy) return;
+    shopStarBusy = true;
+    try {
+        // קודם מה שבחשבון (אולי סומן כוכב במכשיר אחר)
+        if (typeof calRefreshServerPrefs === 'function') { try { await calRefreshServerPrefs(true); } catch {} }
+        const key = String(id);
+        let ids = shopStarIds().filter(shopStarAlive);
+        if (ids.includes(key)) ids = ids.filter(x => x !== key);
+        else {
+            if (ids.length >= SHOP_STAR_MAX) { showAppToast(t('shop_star_max')); return; }
+            ids.push(key);
+            showAppToast(t('shop_star_on'));
+        }
+        if (typeof calSavePrefs === 'function') calSavePrefs({ shopStars: ids });
+        renderShoppingList(shopItemsCache);
+    } finally { shopStarBusy = false; }
+}
+// כוכב של משהו שכבר נקנה או נמחק - יורד (נקרא עם הרשימה המלאה מהשרת)
+async function shopStarPrune() {
+    if (shopStarIds().every(shopStarAlive)) return;
+    if (typeof calRefreshServerPrefs === 'function') { try { await calRefreshServerPrefs(true); } catch {} }
+    const ids = shopStarIds();
+    const keep = ids.filter(shopStarAlive);
+    if (keep.length !== ids.length && typeof calSavePrefs === 'function') calSavePrefs({ shopStars: keep });
+    shopStarRenderHome();
+}
+function shopStarHomeItems() { return shopStarIds().map(shopFind).filter(it => it && shopIsActive(it) && !shopIsCart(it)); }
+function shopStarRenderHome() {
+    const box = document.getElementById('home-shop-star');
+    if (!box) return;
+    const items = shopStarHomeItems();
+    if (!items.length) {
+        if (box.classList.contains('hidden')) return;
+        const done = () => { box.classList.add('hidden'); box.classList.remove('is-leaving'); box.innerHTML = ''; };
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+        box.classList.add('is-leaving');
+        setTimeout(() => { if (box.classList.contains('is-leaving')) done(); }, 520);
+        return;
+    }
+    box.classList.remove('is-leaving');
+    box.innerHTML = `<span class="hss-pin" aria-hidden="true"></span>
+        <div class="hss-title"><span class="hss-star" aria-hidden="true">${SHOP_ICONS.starOn}</span><span>${shopEsc(t('shop_star_title'))}</span></div>
+        ${items.map(it => `<div class="hss-row" data-id="${shopEsc(it.id)}">
+            <button type="button" class="hss-check" aria-label="${shopEsc(t('shop_btn_again'))}: ${shopEsc(it.content)}" title="${shopEsc(t('shop_btn_again'))}"></button>
+            <button type="button" class="hss-name">${shopEsc(it.content)}${shopQtyOf(it) > 1 ? ` <bdi dir="ltr">×${shopQtyOf(it).toLocaleString(currentLang)}</bdi>` : ''}</button>
+        </div>`).join('')}`;
+    box.querySelectorAll('.hss-row').forEach(row => {
+        const id = row.dataset.id;
+        row.querySelector('.hss-check').onclick = e => shopStarHomeBought(id, row, e.currentTarget);
+        row.querySelector('.hss-name').onclick = () => { if (typeof openHomeList === 'function') openHomeList('shopping'); else navigateFromMenu('my-center-section', 'shopping'); };
+    });
+    box.classList.remove('hidden');
+}
+// העיגול בפתק = נקנה (כמו ↺ - נשמר ב"קונים שוב"): ✓ וקו, ואז יוצא מהפתק
+async function shopStarHomeBought(id, row, btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    row.classList.add('is-bought');
+    await new Promise(r => setTimeout(r, 450));
+    await shopMarkAgain(id);
+}
+// מסך נמוך או תאריך ארוך: הפתק לא מכסה את התאריך ואת שורת הכתיבה - מה שמתחתיו יורד קצת, ורק כשצריך
+function shopStarFitHome() {
+    const box = document.getElementById('home-shop-star');
+    const hero = box && box.closest('.home-hero-panel');
+    if (!hero) return;
+    hero.style.removeProperty('--hss-push');
+    if (box.classList.contains('hidden') || box.classList.contains('is-leaving') || !box.getClientRects().length) return;
+    let push = 0;
+    for (let i = 0; i < 4; i++) {
+        // המקום הסופי בלי ההטיה ואנימציית הכניסה (transform), ועוד קצת לפינה שהנטייה מורידה
+        const p = box.parentElement.getBoundingClientRect();
+        const r = { left: p.left + box.offsetLeft, right: p.left + box.offsetLeft + box.offsetWidth, bottom: p.top + box.offsetTop + box.offsetHeight + 6 };
+        let need = 0;
+        hero.querySelectorAll('.home-greeting-center > *').forEach(el => {
+            const e = el.getBoundingClientRect();
+            if (!e.width || !e.height || e.right < r.left - 6 || e.left > r.right + 6) return;
+            need = Math.max(need, r.bottom + 10 - e.top);
+        });
+        if (need <= 0.5) return;
+        push += Math.ceil(need);
+        hero.style.setProperty('--hss-push', `${push}px`);
+    }
+}
+(function shopStarWatchHome() {
+    let raf = 0;
+    const fit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { try { shopStarFitHome(); } catch {} }); };
+    window.addEventListener('resize', fit);
+    if (typeof ResizeObserver !== 'function') return;
+    const ro = new ResizeObserver(fit);
+    const watch = () => ['home-shop-star', 'home-greeting-date', 'home-chips', 'home-treat-ticket', 'home-note-line'].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+})();
+// ההגדרות מהחשבון הגיעו (או התעדכנו כשחוזרים לאפליקציה) - הפתק לפי מה ששמור שם
+['calLoadServerPrefs', 'calRefreshServerPrefs'].forEach(name => {
+    if (typeof window[name] !== 'function') return;
+    const orig = window[name];
+    window[name] = async function () { const r = await orig.apply(this, arguments); try { shopStarRenderHome(); } catch {} return r; };
+});
 
 // ---------- הוספה חכמה: בלי כפילויות ----------
 // מה שכבר ברשימה (או בדרך) - לא נוסף שוב (bump: הכמות עולה באחד); מה שמחכה ב"קונים שוב" - חוזר לרשימה; אחרת - שורה חדשה
