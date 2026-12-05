@@ -1,0 +1,678 @@
+// --- 💼 משימות לעבודה (הבחירה שלה 2026-12-03 מדף האפשרויות: הכל חוץ מלוח ארבעת הריבועים) ---
+// באילו ימים / היום / מחר / תאריך, משימה שחוזרת (כל שבוע בימים שבוחרים, כל חודש), מה שלא נגמר עובר ליום הבא,
+// עד מתי + ביומן ותזכורת, דחיפות בשלוש דרגות, 3 החשובות של היום, כמה זמן זה לוקח, צעדים קטנים, פרויקט או לקוח,
+// "מחכה ל", הערה וקישור, טבלה שבועית שנפתחת (גוררים משימה ליום אחר), טיימר פוקוס, סיכום שבוע, כתיבה חופשית
+// ("דוח ללקוח עד שלישי, דחוף"). למטה - מתג (למי שרוצה): לחבר ל"השגרה שלי" את 3 החשובות או את כל משימות היום.
+// הכל ב-my_center_tasks (task_type 'work'), והפרטים בעמודה work (jsonb, ר' supabase/sql/2026-12-05_work_tasks.sql)
+
+const WORK_URG = ['u', 'i', 'l'];
+const WORK_EST = [5, 15, 30, 60, 240];
+let workCache = [];
+let workFilter = '';
+let workWeekOpen = false;
+let workShowDone = false;
+let workFocusT = null;
+
+function workEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
+function workToday() { return getLocalDateString(); }
+function workW(item) { return item && item.work && typeof item.work === 'object' ? item.work : {}; }
+function workDow(dateStr) { const [y, m, d] = String(dateStr).split('-').map(Number); return new Date(y, m - 1, d).getDay(); }
+function workAddDays(dateStr, n) { return addDaysToDateStr(dateStr, n); }
+function workIsRep(w) { return w.rep === 'w' || w.rep === 'm'; }
+function workLink() { const v = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.workLink : ''; return v === 'top' || v === 'all' ? v : 'off'; }
+
+// ---------- מתי ----------
+function workOnDate(item, dateStr) {
+    const w = workW(item);
+    if (w.rep === 'w') return Array.isArray(w.days) && w.days.includes(workDow(dateStr));
+    if (w.rep === 'm') {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const last = new Date(y, m, 0).getDate();
+        return d === Math.min(Number(w.mday) || 1, last);
+    }
+    return w.date === dateStr;
+}
+function workDoneOn(item, dateStr) {
+    const w = workW(item);
+    if (workIsRep(w)) return Array.isArray(w.doneOn) && w.doneOn.includes(dateStr);
+    return !!item.is_completed;
+}
+// מה של היום: מתוכנן להיום, חשוב היום (⭐) או שהיום הוא היום האחרון
+function workIsToday(item) {
+    const w = workW(item), today = workToday();
+    return workOnDate(item, today) || w.top === today || (!workIsRep(w) && !!w.due && w.due <= today && (!w.date || w.date <= today));
+}
+function workNextDate(item) {
+    const w = workW(item), today = workToday();
+    if (!workIsRep(w)) return w.date || null;
+    for (let i = 0; i <= 62; i++) { const d = workAddDays(today, i); if (workOnDate(item, d)) return d; }
+    return null;
+}
+function workFmtDate(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-').map(Number);
+    try { return new Date(y, m - 1, d).toLocaleDateString(currentLang, { weekday: 'short', day: 'numeric', month: 'short' }); } catch { return dateStr; }
+}
+function workDayShort(i) { try { return new Date(2026, 9, 4 + i).toLocaleDateString(currentLang, { weekday: 'short' }).replace(/^יום\s+/u, ''); } catch { return String(i); } }
+function workFmtMin(min) {
+    const n = Number(min) || 0;
+    if (!n) return '';
+    if (n < 60) return t('work_est_min').replace('{n}', n);
+    const h = Math.floor(n / 60), r = n % 60;
+    return t('work_est_hour').replace('{n}', h) + (r ? ' ' + t('work_est_min').replace('{n}', r) : '');
+}
+function workUrgRank(w) { const i = WORK_URG.indexOf(w.urg); return i < 0 ? 3 : i; }
+function workSort(a, b) {
+    const wa = workW(a), wb = workW(b);
+    return workUrgRank(wa) - workUrgRank(wb) || String(workNextDate(a) || '9').localeCompare(String(workNextDate(b) || '9'))
+        || (a.sort_order ?? 1e9) - (b.sort_order ?? 1e9) || String(b.created_at || '').localeCompare(String(a.created_at || ''));
+}
+function workHue(name) { let h = 0; for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) % 360; return h; }
+
+// ---------- שמירה ----------
+async function workUpdate(item, patch, workPatch) {
+    const w = { ...workW(item), ...(workPatch || {}) };
+    Object.keys(w).forEach(k => { if (w[k] === null || w[k] === '' || (Array.isArray(w[k]) && !w[k].length)) delete w[k]; });
+    const row = { ...(patch || {}), work: Object.keys(w).length ? w : null };
+    const { error } = await supabaseClient.from('my_center_tasks').update(row).eq('id', item.id).eq('user_id', currentUserId);
+    if (error) { showAppToast(t('nm_save_error'), 'error'); return false; }
+    Object.assign(item, row);
+    return true;
+}
+async function workSetDone(item, done) {
+    const w = workW(item), today = workToday();
+    let ok;
+    if (workIsRep(w)) {
+        const doneOn = (w.doneOn || []).filter(d => d !== today);
+        if (done) doneOn.push(today);
+        ok = await workUpdate(item, null, { doneOn: doneOn.slice(-60) });
+    } else ok = await workUpdate(item, { is_completed: !!done }, { doneAt: done ? new Date().toISOString() : null });
+    if (!ok) return;
+    workRefreshAll();
+}
+function workRefreshAll() {
+    workRender();
+    if (workLink() !== 'off') {
+        if (typeof loadTodayTasks === 'function') loadTodayTasks();
+        const board = document.getElementById('modal-daily-board');
+        if (board && board.classList.contains('open') && typeof renderDailyBoard === 'function') renderDailyBoard();
+    }
+}
+
+// ---------- מה שלא נגמר עובר הלאה ----------
+async function workCarryOver(list) {
+    const today = workToday();
+    const late = list.filter(it => { const w = workW(it); return !it.is_completed && !workIsRep(w) && w.date && w.date < today; });
+    for (const it of late) {
+        const w = workW(it);
+        await workUpdate(it, null, { date: today, carry: (Number(w.carry) || 0) + 1, top: w.top && w.top < today ? null : w.top });
+    }
+    return late.length;
+}
+
+// ---------- הרשימה (במקום הרשימה הכללית - loadCenterItems קורא לכאן) ----------
+async function renderWorkList(data) {
+    workCache = Array.isArray(data) ? data : [];
+    const moved = await workCarryOver(workCache);
+    workRender();
+    if (moved || workLink() !== 'off') { if (typeof loadTodayTasks === 'function') loadTodayTasks(); }
+}
+function workRender() {
+    const list = document.getElementById('work-list');
+    if (!list) return;
+    const host = list.parentElement;
+    let tools = host.querySelector('.wk2-tools');
+    if (!tools) {
+        tools = document.createElement('div');
+        tools.className = 'wk2-tools';
+        host.insertBefore(tools, list);
+        tools.addEventListener('click', workToolsClick);
+        tools.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wk2-quick') { e.preventDefault(); workQuickAdd(); } });
+    }
+    const today = workToday();
+    const all = workCache.slice().sort(workSort);
+    const projects = [...new Set(all.map(it => workW(it).proj).filter(Boolean))].sort((a, b) => a.localeCompare(b, currentLang));
+    if (workFilter && !projects.includes(workFilter)) workFilter = '';
+    const quickVal = tools.querySelector('#wk2-quick')?.value || '';
+    tools.innerHTML = `<div class="wk2-quick"><input type="text" id="wk2-quick" maxlength="200" value="${workEsc(quickVal)}" placeholder="${workEsc(t('work_quick_ph'))}" aria-label="${workEsc(t('work_quick_ph'))}" autocomplete="off"><button type="button" class="wk2-quick-btn" data-wk2="quick">${workEsc(t('work_add_btn'))}</button></div>
+        <div class="wk2-row">
+            <button type="button" class="wk2-pill${workWeekOpen ? ' is-on' : ''}" data-wk2="week" aria-expanded="${workWeekOpen}">${workEsc(t('work_week_btn'))}</button>
+            <button type="button" class="wk2-pill" data-wk2="summary">${workEsc(t('work_summary_btn'))}</button>
+            ${projects.length ? `<span class="wk2-sep" aria-hidden="true"></span>${['', ...projects].map(p => `<button type="button" class="wk2-chip${workFilter === p ? ' is-on' : ''}" data-wk2-proj="${workEsc(p)}"${p ? ` style="--ph:${workHue(p)}"` : ''}>${workEsc(p || t('work_filter_all'))}</button>`).join('')}` : ''}
+        </div>
+        ${workWeekOpen ? workWeekHtml() : ''}`;
+    const shown = all.filter(it => !workFilter || workW(it).proj === workFilter);
+    const sec = { top: [], today: [], next: [], nodate: [], wait: [], done: [] };
+    shown.forEach(it => {
+        const w = workW(it);
+        if (!workIsRep(w) && it.is_completed) { sec.done.push(it); return; }
+        if (w.wait) { sec.wait.push(it); return; }
+        if (w.top === today) { sec.top.push(it); return; }
+        if (workIsToday(it)) { sec.today.push(it); return; }
+        if (w.date || workIsRep(w)) { sec.next.push(it); return; }
+        sec.nodate.push(it);
+    });
+    sec.next.sort((a, b) => String(workNextDate(a) || '').localeCompare(String(workNextDate(b) || '')) || workSort(a, b));
+    const todayMin = sec.top.concat(sec.today).filter(it => !workDoneOn(it, today)).reduce((s, it) => s + (Number(workW(it).est) || 0), 0);
+    list.innerHTML = '';
+    const head = (key, items, extra) => {
+        const li = document.createElement('li');
+        li.className = 'wk2-head';
+        li.innerHTML = `<span>${workEsc(t('work_sec_' + key))}</span><small>${items.length}${extra ? ` · ${workEsc(extra)}` : ''}</small>`;
+        list.appendChild(li);
+    };
+    if (!all.length) {
+        list.innerHTML = `<li class="wk2-empty">${workEsc(t('work_empty'))}</li>`;
+    } else {
+        if (sec.top.length) { head('top', sec.top); sec.top.forEach(it => list.appendChild(workRow(it))); }
+        if (sec.today.length) { head('today', sec.today, workFmtMin(todayMin)); sec.today.forEach(it => list.appendChild(workRow(it))); }
+        if (sec.next.length) { head('next', sec.next); sec.next.forEach(it => list.appendChild(workRow(it))); }
+        if (sec.nodate.length) { head('nodate', sec.nodate); sec.nodate.forEach(it => list.appendChild(workRow(it))); }
+        if (sec.wait.length) { head('wait', sec.wait); sec.wait.forEach(it => list.appendChild(workRow(it))); }
+        if (sec.done.length) {
+            const li = document.createElement('li');
+            li.className = 'wk2-head wk2-done-head';
+            li.innerHTML = `<button type="button" data-wk2="done" aria-expanded="${workShowDone}"><span>${workEsc(t('work_sec_done'))}</span><small>${sec.done.length}</small><span aria-hidden="true">${workShowDone ? '▴' : '▾'}</span></button>`;
+            li.querySelector('button').onclick = () => { workShowDone = !workShowDone; workRender(); };
+            list.appendChild(li);
+            if (workShowDone) sec.done.slice(0, 40).forEach(it => list.appendChild(workRow(it)));
+        }
+    }
+    let foot = host.querySelector('.wk2-foot');
+    if (!foot) { foot = document.createElement('div'); foot.className = 'wk2-foot'; list.after(foot); }
+    const link = workLink();
+    foot.innerHTML = `<span class="wk2-foot-label">${workEsc(t('work_link_label'))}</span><div class="wk2-seg" role="radiogroup" aria-label="${workEsc(t('work_link_label'))}">${['off', 'top', 'all'].map(k => `<button type="button" role="radio" aria-checked="${link === k}" class="wk2-chip${link === k ? ' is-on' : ''}" data-wk2-link="${k}">${workEsc(t('work_link_' + k))}</button>`).join('')}</div>`;
+    foot.onclick = e => {
+        const b = e.target.closest('[data-wk2-link]');
+        if (!b) return;
+        if (typeof calSavePrefs === 'function') calSavePrefs({ workLink: b.dataset.wk2Link });
+        workRender();
+        if (typeof loadTodayTasks === 'function') loadTodayTasks();
+    };
+    if (workWeekOpen) workBindWeekDrag(tools.querySelector('.wk2-week'));
+}
+function workRow(item) {
+    const w = workW(item), today = workToday();
+    const done = workDoneOn(item, today);
+    const li = document.createElement('li');
+    li.className = 'wk2-item' + (done ? ' is-done' : '') + (w.urg ? ` wk2-u-${w.urg}` : '');
+    li.setAttribute('data-item-id', item.id);
+    const tags = [];
+    if (w.urg) tags.push(`<span class="wk2-tag wk2-tag-u">${workEsc(t('work_urg_' + w.urg))}</span>`);
+    const nd = workNextDate(item);
+    if (nd && nd !== today && !(workIsToday(item))) tags.push(`<span class="wk2-tag">${workEsc(workFmtDate(nd))}</span>`);
+    if (workIsRep(w)) tags.push(`<span class="wk2-tag">↻ ${workEsc(w.rep === 'w' ? (w.days || []).slice().sort().map(workDayShort).join(' ') : t('work_rep_mday').replace('{n}', w.mday || 1))}</span>`);
+    if (w.carry) tags.push(`<span class="wk2-tag wk2-tag-carry" title="${workEsc(t('work_carry_title').replace('{n}', w.carry))}">↷ ${w.carry}</span>`);
+    if (w.due) tags.push(`<span class="wk2-tag${w.due <= today && !done ? ' wk2-tag-due' : ''}">${workEsc(t('work_due_tag').replace('{date}', workFmtDate(w.due)))}</span>`);
+    if (w.est) tags.push(`<span class="wk2-tag">⏱ ${workEsc(workFmtMin(w.est))}</span>`);
+    if (w.proj) tags.push(`<span class="wk2-tag wk2-tag-proj" style="--ph:${workHue(w.proj)}">${workEsc(w.proj)}</span>`);
+    if (w.wait) tags.push(`<span class="wk2-tag">⏳ ${workEsc(w.wait)}</span>`);
+    if (Array.isArray(w.steps) && w.steps.length) tags.push(`<span class="wk2-tag">${w.steps.filter(s => s.d).length}/${w.steps.length}</span>`);
+    if (w.cal) tags.push(`<span class="wk2-tag">📅</span>`);
+    if (w.note) tags.push(`<span class="wk2-tag" aria-label="${workEsc(t('work_f_note'))}">📝</span>`);
+    const isTop = w.top === today;
+    const canStar = !(!workIsRep(w) && item.is_completed);
+    li.innerHTML = `<button type="button" class="btn-complete-item${done ? ' checked' : ''}" aria-pressed="${done}" aria-label="✓ ${workEsc(item.content)}">${done ? '✓' : ''}</button>
+        <button type="button" class="wk2-main"><span class="wk2-title">${workEsc(item.content)}</span>${tags.length ? `<span class="wk2-tags">${tags.join('')}</span>` : ''}${Array.isArray(w.steps) && w.steps.length ? `<span class="wk2-bar" aria-hidden="true"><i style="width:${Math.round(100 * w.steps.filter(s => s.d).length / w.steps.length)}%"></i></span>` : ''}</button>
+        ${w.link ? `<a class="wk2-link" href="${workEsc(workSafeUrl(w.link))}" target="_blank" rel="noopener" aria-label="${workEsc(t('work_f_link'))}">🔗</a>` : ''}
+        ${canStar ? `<button type="button" class="wk2-star${isTop ? ' is-on' : ''}" aria-pressed="${isTop}" aria-label="${workEsc(t('work_sec_top'))}">${isTop ? '★' : '☆'}</button>` : ''}
+        <button type="button" class="btn-delete-item" aria-label="${workEsc(t('workout_delete_btn'))}">✕</button>`;
+    li.querySelector('.btn-complete-item').onclick = () => workSetDone(item, !done);
+    li.querySelector('.wk2-main').onclick = () => workOpenEditor(item);
+    if (canStar) li.querySelector('.wk2-star').onclick = () => workToggleTop(item);
+    li.querySelector('.btn-delete-item').onclick = () => workDelete(item);
+    return li;
+}
+// ✕ - לסל (כמו כל רשימה), והאירוע ביומן של המשימה (אם נקבע) נמחק איתה
+async function workDelete(item) {
+    const c = workW(item).cal;
+    if (c && c.id) {
+        await supabaseClient.from('calendar_events').delete().eq('id', c.id).eq('user_id', currentUserId);
+        await workUpdate(item, null, { cal: null });
+        if (typeof loadCalendarEvents === 'function') loadCalendarEvents();
+    }
+    workCache = workCache.filter(it => it.id !== item.id);
+    await deleteCenterItem(item.id, 'work');
+    if (workLink() !== 'off' && typeof loadTodayTasks === 'function') loadTodayTasks();
+}
+function workSafeUrl(u) { const s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : `https://${s.replace(/^\/+/, '')}`; }
+async function workToggleTop(item) {
+    const today = workToday(), w = workW(item);
+    if (w.top === today) { await workUpdate(item, null, { top: null }); workRefreshAll(); return; }
+    const count = workCache.filter(it => workW(it).top === today && !workDoneOn(it, today)).length;
+    if (count >= 3) { showAppToast(t('work_top_max'), 'error'); return; }
+    await workUpdate(item, null, { top: today });
+    workRefreshAll();
+}
+function workToolsClick(e) {
+    const b = e.target.closest('[data-wk2], [data-wk2-proj]');
+    if (!b) return;
+    if (b.dataset.wk2Proj !== undefined) { workFilter = b.dataset.wk2Proj; workRender(); return; }
+    const a = b.dataset.wk2;
+    if (a === 'quick') workQuickAdd();
+    else if (a === 'week') { workWeekOpen = !workWeekOpen; workRender(); }
+    else if (a === 'summary') workSummary();
+}
+
+// ---------- ✍️ כתיבה חופשית: "דוח ללקוח עד שלישי, דחוף", "#אקמה הצעת מחיר מחר 30 דק" ----------
+function workWords(key) { return String(t(key) || '').split('|').map(s => s.trim().toLowerCase()).filter(Boolean); }
+function workParse(text) {
+    let s = ' ' + String(text || '').trim() + ' ';
+    const w = {};
+    const low = () => s.toLowerCase();
+    const cut = (re) => { s = s.replace(re, ' '); };
+    const escRe = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // #פרויקט
+    const pm = s.match(/(^|\s)#([^\s#,]+)/u);
+    if (pm) { w.proj = pm[2].slice(0, 40); cut(pm[0]); }
+    // דחיפות (המילים מהתרגום, וגם "!" בסוף)
+    const urgList = [['l', workWords('work_parse_later').concat(workWords('work_urg_l'))], ['u', workWords('work_parse_urgent').concat(workWords('work_urg_u'))], ['i', workWords('work_parse_important').concat(workWords('work_urg_i'))]];
+    for (const [k, words] of urgList) {
+        const hit = words.sort((a, b) => b.length - a.length).find(x => new RegExp(`(^|[\\s,،、，])${escRe(x)}(?=[\\s,،、，。!.]|$)`, 'iu').test(low()));
+        if (hit) { w.urg = k; cut(new RegExp(`(^|[\\s,،、，])${escRe(hit)}(?=[\\s,،、，。!.]|$)`, 'iu')); break; }
+    }
+    if (!w.urg && /!\s*$/.test(s)) { w.urg = 'u'; s = s.replace(/!+\s*$/, ' '); }
+    // זמן: "30 דק", "שעה", "2 שעות"
+    // דקות - רק עם מספר ("30 דק"); שעות - "2 שעות", או המילה לבד ("שעה") כשהיא ארוכה מספיק כדי לא להיתפס בטעות
+    const byLen = arr => arr.slice().sort((a, b) => b.length - a.length);
+    const END = '(?=[\\s,،、，。.!]|$)';
+    const minW = byLen(workWords('work_parse_min')), hourW = byLen(workWords('work_parse_hour'));
+    // רק המילה הראשונה ברשימה יכולה לבוא בלי מספר ("שעה", "hour") - השאר רק עם מספר ("2 ש׳", "2h")
+    const hourAlone = workWords('work_parse_hour')[0] || '';
+    const mm = minW.length ? s.match(new RegExp(`(^|[\\s,،、，])(\\d+)\\s*(${minW.map(escRe).join('|')})${END}`, 'iu')) : null;
+    if (mm) { w.est = Math.min(1440, Number(mm[2])); cut(mm[0]); }
+    else if (hourW.length) {
+        const hm = s.match(new RegExp(`(^|[\\s,،、，])(\\d+(?:[.,]5)?)?\\s*(${hourW.map(escRe).join('|')})${END}`, 'iu'));
+        if (hm && (hm[2] || (hm[3].toLowerCase() === hourAlone && hourAlone.length >= 3))) { w.est = Math.min(1440, Math.round((Number(String(hm[2] || '1').replace(',', '.')) || 1) * 60)); cut(hm[0]); }
+    }
+    // יום: היום / מחר / שם יום בשבוע; "עד ..." = עד מתי. בעברית שם יום בלי "יום" ("שני", "שלישי") נקלט רק אחרי "עד" או
+    // עם ב' ("בשלישי") - כדי ש"שלב שני" לא יהפוך ליום שני
+    const untilAlt = workWords('work_parse_until').map(escRe).join('|') || '\\u0000';
+    // מילה שבאה לפני יום ("ב" בעברית, צמודה: "בשלישי"; on / am / el...)
+    const onAlt = workWords('work_parse_on').map(escRe).join('|') || '\\u0000';
+    const today = workToday();
+    const days = [0, 1, 2, 3, 4, 5, 6].map(i => {
+        const names = [];
+        ['long', 'short'].forEach(st => {
+            try {
+                const n = new Date(2026, 9, 4 + i).toLocaleDateString(currentLang, { weekday: st }).toLowerCase().replace(/[.,]$/, '');
+                if (n.length >= 2 && !names.some(x => x.n === n)) names.push({ n, bare: false });
+                const m = n.match(/^יום\s+(.+)$/u);
+                if (m && m[1].length >= 2 && !names.some(x => x.n === m[1])) names.push({ n: m[1], bare: true });
+            } catch {}
+        });
+        return { i, names: names.sort((a, b) => b.n.length - a.n.length) };
+    });
+    const dayRefs = [[today, byLen(workWords('work_parse_today').concat(workWords('work_today')))], [workAddDays(today, 1), byLen(workWords('work_parse_tomorrow').concat(workWords('work_tomorrow')))]];
+    const findDay = () => {
+        for (const [date, words] of dayRefs) for (const x of words) {
+            const re = new RegExp(`(^|[\\s,،、，])((?:${untilAlt})\\s*)?${escRe(x)}${END}`, 'iu');
+            const m = low().match(re); if (m) return { date, until: !!m[2], re };
+        }
+        for (const d of days) for (const { n, bare } of d.names) {
+            const re = new RegExp(`(^|[\\s,،、，])((?:${untilAlt})\\s*(?:ה|יום\\s+)?)?((?:${onAlt})\\s*)?${escRe(n)}${END}`, 'iu');
+            const m = low().match(re);
+            if (!m || (bare && !m[2] && !m[3])) continue;
+            let date = today;
+            for (let k = 0; k < 7; k++) { const c = workAddDays(today, k); if (workDow(c) === d.i) { date = c; break; } }
+            return { date, until: !!m[2], re };
+        }
+        return null;
+    };
+    const f = findDay();
+    if (f) { if (f.until) w.due = f.date; else w.date = f.date; cut(f.re); }
+    const content = s.replace(/[\s,،、，]+/g, ' ').replace(/^[\s\-–:,]+|[\s\-–:,]+$/g, '').trim();
+    return { content: content || String(text || '').trim(), w };
+}
+async function workQuickAdd() {
+    const inp = document.getElementById('wk2-quick');
+    const text = inp ? inp.value.trim() : '';
+    if (!text) { workOpenEditor(null); return; }
+    const { content, w } = workParse(text);
+    const ok = await workInsert(content.slice(0, 500), w);
+    if (ok && inp) { inp.value = ''; }
+}
+async function workInsert(content, w) {
+    if (!supabaseClient || !currentUserId) return false;
+    const minOrder = workCache.reduce((m, it) => Math.min(m, it.sort_order ?? 0), 0);
+    const { data, error } = await supabaseClient.from('my_center_tasks').insert({
+        user_id: currentUserId, username: currentUsername, task_type: 'work', content, is_completed: false,
+        sort_order: minOrder - 1, work: w && Object.keys(w).length ? w : null,
+    }).select().single();
+    if (error || !data) { showAppToast(t('error_adding_item') + (error ? error.message : ''), 'error'); return false; }
+    workCache.unshift(data);
+    workRefreshAll();
+    return true;
+}
+
+// ---------- ✏️ חלון המשימה ----------
+function workOpenEditor(item) {
+    document.querySelectorAll('.wk2-ov').forEach(x => x.remove());
+    const today = workToday();
+    const d = item ? JSON.parse(JSON.stringify(workW(item))) : {};
+    let content = item ? item.content : (document.getElementById('wk2-quick')?.value || '').trim();
+    if (!item && content) { const p = workParse(content); content = p.content; Object.assign(d, p.w); }
+    d.steps = Array.isArray(d.steps) ? d.steps : [];
+    const cal = d.cal && typeof d.cal === 'object' ? { ...d.cal } : null;
+    let calOn = !!cal;
+    const calD = cal || { date: d.due || d.date || today, time: '09:00', rem: 10 };
+    const ov = document.createElement('div');
+    ov.className = 'wk2-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', t(item ? 'work_edit_title' : 'work_new_title'));
+    const projects = [...new Set(workCache.map(it => workW(it).proj).filter(Boolean))];
+    const draw = () => {
+        const whenKey = workIsRep(d) ? 'rep' : d.date === today ? 'today' : d.date === workAddDays(today, 1) ? 'tomorrow' : d.date ? 'date' : 'none';
+        const estOther = d.est && !WORK_EST.includes(Number(d.est));
+        ov.innerHTML = `<div class="wk2-sheet">
+            <div class="wk2-sheet-top"><b>${workEsc(t(item ? 'work_edit_title' : 'work_new_title'))}</b>${item ? `<button type="button" class="wk2-pill" data-e="focus">⏱ ${workEsc(t('work_focus_btn'))}</button>` : ''}<button type="button" class="wk2-x" data-e="close" aria-label="${workEsc(t('close_btn'))}">✕</button></div>
+            <textarea class="wk2-in wk2-title-in" id="wk2-e-title" rows="2" maxlength="500" placeholder="${workEsc(t('work_title_ph'))}" aria-label="${workEsc(t('work_title_ph'))}">${workEsc(content)}</textarea>
+            <span class="wk2-label">${workEsc(t('work_f_when'))}</span>
+            <div class="wk2-chips">${[['today', t('work_today')], ['tomorrow', t('work_tomorrow')], ['date', '📅 ' + t('work_date')], ['none', t('work_nodate')]].map(([k, l]) => `<button type="button" class="wk2-chip${whenKey === k ? ' is-on' : ''}" data-when="${k}">${workEsc(l)}</button>`).join('')}</div>
+            ${whenKey === 'date' ? `<input type="date" class="wk2-in" id="wk2-e-date" value="${workEsc(d.date || today)}" aria-label="${workEsc(t('work_date'))}">` : ''}
+            <span class="wk2-label">${workEsc(t('work_f_repeat'))}</span>
+            <div class="wk2-chips">${[['', t('work_rep_none')], ['w', t('work_rep_w')], ['m', t('work_rep_m')]].map(([k, l]) => `<button type="button" class="wk2-chip${(d.rep || '') === k ? ' is-on' : ''}" data-rep="${k}">${workEsc(l)}</button>`).join('')}</div>
+            ${d.rep === 'w' ? `<div class="wk2-chips wk2-days">${[0, 1, 2, 3, 4, 5, 6].map(i => `<button type="button" class="wk2-chip${(d.days || []).includes(i) ? ' is-on' : ''}" data-day="${i}" aria-pressed="${(d.days || []).includes(i)}">${workEsc(workDayShort(i))}</button>`).join('')}</div>` : ''}
+            ${d.rep === 'm' ? `<label class="wk2-inline">${workEsc(t('work_rep_mday_label'))}<input type="number" class="wk2-in wk2-num" id="wk2-e-mday" min="1" max="31" value="${workEsc(d.mday || Number(today.slice(8)))}"></label>` : ''}
+            <span class="wk2-label">${workEsc(t('work_f_urg'))}</span>
+            <div class="wk2-chips">${WORK_URG.map(k => `<button type="button" class="wk2-chip wk2-urg-${k}${d.urg === k ? ' is-on' : ''}" data-urg="${k}">● ${workEsc(t('work_urg_' + k))}</button>`).join('')}</div>
+            <span class="wk2-label">${workEsc(t('work_f_due'))}</span>
+            <div class="wk2-inline-row"><input type="date" class="wk2-in" id="wk2-e-due" value="${workEsc(d.due || '')}" aria-label="${workEsc(t('work_f_due'))}">${d.due ? `<button type="button" class="wk2-x" data-e="nodue" aria-label="${workEsc(t('work_nodate'))}">✕</button>` : ''}</div>
+            <label class="wk2-switch"><input type="checkbox" id="wk2-e-cal"${calOn ? ' checked' : ''}><span>📅 ${workEsc(t('work_f_cal'))}</span></label>
+            ${calOn ? `<div class="wk2-inline-row"><input type="date" class="wk2-in" id="wk2-e-caldate" value="${workEsc(calD.date)}" aria-label="${workEsc(t('work_date'))}"><input type="time" class="wk2-in" id="wk2-e-caltime" value="${workEsc(calD.time)}" aria-label="${workEsc(t('work_cal_time'))}"></div>
+                <div class="wk2-chips">${[[0, t('work_rem_none')], [10, t('work_rem_10')], [60, t('work_rem_60')], [1440, t('work_rem_1440')]].map(([m, l]) => `<button type="button" class="wk2-chip${Number(calD.rem) === m ? ' is-on' : ''}" data-rem="${m}">${workEsc(l)}</button>`).join('')}</div>` : ''}
+            <span class="wk2-label">${workEsc(t('work_f_est'))}</span>
+            <div class="wk2-chips">${WORK_EST.map(m => `<button type="button" class="wk2-chip${Number(d.est) === m ? ' is-on' : ''}" data-est="${m}">${workEsc(m === 240 ? t('work_est_half') : workFmtMin(m))}</button>`).join('')}<button type="button" class="wk2-chip${estOther || d.estOther ? ' is-on' : ''}" data-est="other">${workEsc(t('nm_other'))}</button></div>
+            ${estOther || d.estOther ? `<input type="number" class="wk2-in wk2-num" id="wk2-e-est" min="1" max="1440" value="${workEsc(estOther ? d.est : '')}" placeholder="${workEsc(t('work_est_ph'))}" aria-label="${workEsc(t('work_est_ph'))}">` : ''}
+            <span class="wk2-label">${workEsc(t('work_f_steps'))}</span>
+            <div class="wk2-steps">${d.steps.map((s, i) => `<div class="wk2-step${s.d ? ' is-done' : ''}"><button type="button" class="btn-complete-item${s.d ? ' checked' : ''}" data-step="${i}" aria-pressed="${!!s.d}">${s.d ? '✓' : ''}</button><input type="text" class="wk2-in" data-step-t="${i}" maxlength="120" value="${workEsc(s.t)}" aria-label="${workEsc(t('work_step_ph'))}"><button type="button" class="wk2-x" data-step-del="${i}" aria-label="${workEsc(t('workout_delete_btn'))}">✕</button></div>`).join('')}
+                <button type="button" class="wk2-add-step" data-e="step">${workEsc(t('work_step_add'))}</button></div>
+            <span class="wk2-label">${workEsc(t('work_f_proj'))}</span>
+            <input type="text" class="wk2-in" id="wk2-e-proj" maxlength="40" list="wk2-proj-list" value="${workEsc(d.proj || '')}" aria-label="${workEsc(t('work_f_proj'))}">
+            <datalist id="wk2-proj-list">${projects.map(p => `<option value="${workEsc(p)}">`).join('')}</datalist>
+            <span class="wk2-label">${workEsc(t('work_f_wait'))}</span>
+            <input type="text" class="wk2-in" id="wk2-e-wait" maxlength="60" value="${workEsc(d.wait || '')}" aria-label="${workEsc(t('work_f_wait'))}">
+            <span class="wk2-label">${workEsc(t('work_f_note'))}</span>
+            <textarea class="wk2-in" id="wk2-e-note" rows="2" maxlength="1000" aria-label="${workEsc(t('work_f_note'))}">${workEsc(d.note || '')}</textarea>
+            <span class="wk2-label">${workEsc(t('work_f_link'))}</span>
+            <input type="url" class="wk2-in" id="wk2-e-link" maxlength="500" value="${workEsc(d.link || '')}" inputmode="url" dir="ltr" aria-label="${workEsc(t('work_f_link'))}">
+            <div class="action-buttons-wrap"><button type="button" class="btn-primary" data-e="save">${workEsc(t('save_generic'))}</button><button type="button" class="btn-clear-specific" data-e="close">${workEsc(t('cancel_btn'))}</button></div>
+        </div>`;
+    };
+    const read = () => {
+        const v = id => { const el = ov.querySelector('#' + id); return el ? el.value.trim() : null; };
+        if (v('wk2-e-title') !== null) content = v('wk2-e-title');
+        if (v('wk2-e-date')) d.date = v('wk2-e-date');
+        if (v('wk2-e-mday')) d.mday = Math.min(31, Math.max(1, Number(v('wk2-e-mday')) || 1));
+        const due = v('wk2-e-due'); if (due !== null) d.due = due || null;
+        const est = v('wk2-e-est'); if (est !== null) d.est = Number(est) > 0 ? Math.min(1440, Number(est)) : (d.estOther ? null : d.est);
+        ['proj', 'wait', 'note', 'link'].forEach(k => { const x = v('wk2-e-' + k); if (x !== null) d[k] = x || null; });
+        ov.querySelectorAll('[data-step-t]').forEach(inp => { const s = d.steps[+inp.dataset.stepT]; if (s) s.t = inp.value.trim(); });
+        if (calOn) { const cd = v('wk2-e-caldate'), ct = v('wk2-e-caltime'); if (cd) calD.date = cd; if (ct) calD.time = ct; }
+    };
+    draw();
+    ov.addEventListener('click', async e => {
+        const b = e.target.closest('button');
+        if (e.target === ov) { ov.remove(); return; }
+        if (!b) return;
+        read();
+        if (b.dataset.when) {
+            const k = b.dataset.when;
+            d.rep = null; d.days = null;
+            d.date = k === 'today' ? today : k === 'tomorrow' ? workAddDays(today, 1) : k === 'date' ? (d.date || today) : null;
+        } else if (b.dataset.rep !== undefined) {
+            d.rep = b.dataset.rep || null;
+            if (d.rep === 'w' && !(d.days || []).length) d.days = [workDow(d.date || today)];
+            if (d.rep === 'm' && !d.mday) d.mday = Number((d.date || today).slice(8));
+            if (d.rep) d.date = null;
+        } else if (b.dataset.day !== undefined) {
+            const i = +b.dataset.day; const set = new Set(d.days || []); if (set.has(i)) set.delete(i); else set.add(i); d.days = [...set].sort();
+        } else if (b.dataset.urg) d.urg = d.urg === b.dataset.urg ? null : b.dataset.urg;
+        else if (b.dataset.rem !== undefined) calD.rem = Number(b.dataset.rem);
+        else if (b.dataset.est) { if (b.dataset.est === 'other') { d.estOther = true; if (WORK_EST.includes(Number(d.est))) d.est = null; } else { d.estOther = false; d.est = Number(d.est) === Number(b.dataset.est) ? null : Number(b.dataset.est); } }
+        else if (b.dataset.step !== undefined) { const s = d.steps[+b.dataset.step]; if (s) s.d = !s.d; }
+        else if (b.dataset.stepDel !== undefined) d.steps.splice(+b.dataset.stepDel, 1);
+        else if (b.dataset.e === 'step') { d.steps.push({ t: '', d: false }); draw(); const ins = ov.querySelectorAll('[data-step-t]'); ins[ins.length - 1]?.focus(); return; }
+        else if (b.dataset.e === 'nodue') d.due = null;
+        else if (b.dataset.e === 'close') { ov.remove(); return; }
+        else if (b.dataset.e === 'focus') { ov.remove(); workFocus(item); return; }
+        else if (b.dataset.e === 'save') {
+            if (!content) { showAppToast(t('work_need_title'), 'error'); ov.querySelector('#wk2-e-title')?.focus(); return; }
+            b.disabled = true;
+            delete d.estOther;
+            d.steps = d.steps.filter(s => s.t);
+            if (d.rep === 'w' && !(d.days || []).length) d.rep = null;
+            if (d.link) d.link = d.link.slice(0, 500);
+            const saved = await workSave(item, content.slice(0, 500), d, calOn ? calD : null);
+            if (saved) ov.remove(); else b.disabled = false;
+            return;
+        } else return;
+        draw();
+    });
+    ov.addEventListener('change', e => { if (e.target.id === 'wk2-e-cal') { read(); calOn = e.target.checked; draw(); } });
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+    setTimeout(() => { const ti = ov.querySelector('#wk2-e-title'); if (ti && !item) ti.focus(); }, 60);
+}
+// שמירה: המשימה, ו"ביומן ותזכורת" - אירוע ביומן (נוצר / מתעדכן / נמחק) עם התזכורת שנבחרה
+async function workSave(item, content, d, cal) {
+    const old = item ? workW(item).cal : null;
+    if (cal) {
+        const row = { event_title: `💼 ${content}`, event_date: cal.date, event_time: cal.time || null, reminder_minutes: Number(cal.rem) || null };
+        if (old && old.id) {
+            const { error } = await supabaseClient.from('calendar_events').update(row).eq('id', old.id).eq('user_id', currentUserId);
+            if (error) { showAppToast(t('nm_save_error'), 'error'); return false; }
+            d.cal = { id: old.id, date: cal.date, time: cal.time, rem: Number(cal.rem) || 0 };
+        } else {
+            const { data, error } = await supabaseClient.from('calendar_events').insert({ ...row, username: currentUsername, user_id: currentUserId, source: 'calendar' }).select('id').single();
+            if (error || !data) { showAppToast(t('nm_save_error'), 'error'); return false; }
+            d.cal = { id: data.id, date: cal.date, time: cal.time, rem: Number(cal.rem) || 0 };
+        }
+    } else {
+        if (old && old.id) await supabaseClient.from('calendar_events').delete().eq('id', old.id).eq('user_id', currentUserId);
+        d.cal = null;
+    }
+    let ok;
+    if (item) ok = await workUpdate(item, { content, content_updated_at: new Date().toISOString() }, d);
+    else ok = await workInsert(content, Object.fromEntries(Object.entries(d).filter(([, v]) => v !== null && v !== '' && !(Array.isArray(v) && !v.length))));
+    if (ok && item) workRefreshAll();
+    if (ok && (cal || old) && typeof loadCalendarEvents === 'function') { loadCalendarEvents(); if (typeof loadMonthlyCalendarGrid === 'function') loadMonthlyCalendarGrid(); }
+    return ok;
+}
+
+// ---------- 🗓️ הטבלה השבועית: גוררים משימה ליום אחר ----------
+function workWeekStart() {
+    const fd = typeof calPrefs !== 'undefined' && calPrefs ? Number(calPrefs.firstDay) || 0 : 0;
+    const today = workToday();
+    return workAddDays(today, -((workDow(today) - fd + 7) % 7));
+}
+function workWeekHtml() {
+    // 7 הימים מהיום והלאה - לתכנן קדימה (גם בסוף השבוע רואים את הימים הבאים)
+    const today = workToday(), start = today;
+    const days = Array.from({ length: 7 }, (_, i) => workAddDays(start, i));
+    const shown = workCache.filter(it => !workFilter || workW(it).proj === workFilter);
+    return `<div class="wk2-week-wrap"><div class="wk2-week">${days.map(dt => {
+        const its = shown.filter(it => workOnDate(it, dt)).sort(workSort);
+        return `<div class="wk2-day${dt === today ? ' is-today' : ''}" data-wk2-day="${dt}"><b>${workEsc(workDayShort(workDow(dt)))} <bdi>${Number(dt.slice(8))}</bdi></b><span class="wk2-day-items">${its.map(it => {
+            const w = workW(it); const done = workDoneOn(it, dt);
+            return `<button type="button" class="wk2-wchip${w.urg ? ` wk2-u-${w.urg}` : ''}${done ? ' is-done' : ''}${workIsRep(w) ? ' is-rep' : ''}" data-wk2-wid="${workEsc(it.id)}">${workEsc(it.content)}</button>`;
+        }).join('')}</span></div>`;
+    }).join('')}</div></div>`;
+}
+function workBindWeekDrag(grid) {
+    if (!grid) return;
+    let drag = null;
+    // משימה של פעם אחת - גוררים ליום אחר (גם באצבע: touch-action:none על הכפתור); משימה חוזרת - רק נגיעה (פותחת אותה)
+    grid.addEventListener('pointerdown', e => {
+        const chip = e.target.closest('[data-wk2-wid]');
+        if (!chip || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        const it = workCache.find(x => x.id === chip.dataset.wk2Wid);
+        drag = { chip, it, x: e.clientX, y: e.clientY, moving: false, ghost: null, canMove: !!it && !workIsRep(workW(it)) };
+        try { chip.setPointerCapture(e.pointerId); } catch {}
+    });
+    const moveGhost = (x, y) => { if (drag && drag.ghost) { drag.ghost.style.left = (x - drag.ghost.offsetWidth / 2) + 'px'; drag.ghost.style.top = (y - 18) + 'px'; } };
+    grid.addEventListener('pointermove', e => {
+        if (!drag) return;
+        if (!drag.moving) {
+            if (Math.abs(e.clientX - drag.x) < 8 && Math.abs(e.clientY - drag.y) < 8) return;
+            if (!drag.canMove) { drag.cancelled = true; return; }
+            drag.moving = true;
+            const g = drag.chip.cloneNode(true);
+            g.classList.add('wk2-ghost');
+            g.style.width = drag.chip.getBoundingClientRect().width + 'px';
+            document.body.appendChild(g);
+            drag.ghost = g;
+            drag.chip.classList.add('is-lifted');
+            try { navigator.vibrate && navigator.vibrate(15); } catch {}
+        }
+        e.preventDefault();
+        moveGhost(e.clientX, e.clientY);
+        const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.wk2-day');
+        grid.querySelectorAll('.wk2-day').forEach(c => c.classList.toggle('is-over', c === over));
+    });
+    const end = async e => {
+        if (!drag) return;
+        const d = drag; drag = null;
+        if (d.ghost) d.ghost.remove();
+        d.chip.classList.remove('is-lifted');
+        grid.querySelectorAll('.wk2-day').forEach(c => c.classList.remove('is-over'));
+        if (!d.moving) { if (e.type === 'pointerup' && !d.cancelled && d.it) { d.opened = true; workOpenEditor(d.it); } return; }
+        const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.wk2-day');
+        const date = over && over.dataset.wk2Day;
+        if (date && d.it && date !== workW(d.it).date) { await workUpdate(d.it, null, { date, carry: null }); workRefreshAll(); }
+    };
+    grid.addEventListener('pointerup', end);
+    grid.addEventListener('pointercancel', end);
+    // מקלדת (Enter / רווח) - פותחת את המשימה
+    grid.addEventListener('click', e => {
+        const chip = e.target.closest('[data-wk2-wid]');
+        if (!chip || e.detail !== 0) return;
+        const it = workCache.find(x => x.id === chip.dataset.wk2Wid);
+        if (it) workOpenEditor(it);
+    });
+}
+
+// ---------- ⏱️ טיימר פוקוס ----------
+function workFocus(item) {
+    if (!item) return;
+    document.querySelectorAll('.wk2-fov').forEach(x => x.remove());
+    clearInterval(workFocusT && workFocusT.timer);
+    let total = 25 * 60, left = total, running = false, end = 0;
+    const ov = document.createElement('div');
+    ov.className = 'wk2-fov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', t('work_focus_btn'));
+    const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    const draw = () => {
+        const pct = total ? (1 - left / total) : 0;
+        ov.innerHTML = `<div class="wk2-fcard">
+            <button type="button" class="wk2-x" data-f="close" aria-label="${workEsc(t('close_btn'))}">✕</button>
+            <p class="wk2-ftitle">${workEsc(item.content)}</p>
+            <div class="wk2-fring" style="--p:${(pct * 360).toFixed(1)}deg"><b aria-live="off"><bdi>${fmt(left)}</bdi></b></div>
+            ${left > 0 ? `${running ? '' : `<div class="wk2-chips wk2-fmins">${[15, 25, 45].map(m => `<button type="button" class="wk2-chip${total === m * 60 ? ' is-on' : ''}" data-f-min="${m}">${workEsc(t('work_est_min').replace('{n}', m))}</button>`).join('')}</div>`}
+                <div class="action-buttons-wrap"><button type="button" class="btn-primary" data-f="${running ? 'pause' : 'start'}">${workEsc(t(running ? 'work_focus_pause' : left < total ? 'work_focus_resume' : 'work_focus_start'))}</button>${left < total ? `<button type="button" class="btn-clear-specific" data-f="close">${workEsc(t('work_focus_stop'))}</button>` : ''}</div>`
+            : `<p class="wk2-fq">${workEsc(t('work_focus_done_q'))}</p><div class="action-buttons-wrap"><button type="button" class="btn-primary" data-f="done">${workEsc(t('work_focus_yes'))}</button><button type="button" class="btn-clear-specific" data-f="close">${workEsc(t('work_focus_no'))}</button></div>`}
+        </div>`;
+    };
+    const tick = () => {
+        left = Math.max(0, Math.round((end - Date.now()) / 1000));
+        if (left <= 0) { running = false; clearInterval(workFocusT.timer); try { navigator.vibrate && navigator.vibrate([250, 120, 250]); } catch {} }
+        draw();
+    };
+    workFocusT = { timer: null };
+    ov.addEventListener('click', async e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.fMin) { total = left = Number(b.dataset.fMin) * 60; draw(); return; }
+        const a = b.dataset.f;
+        if (a === 'start') { running = true; end = Date.now() + left * 1000; clearInterval(workFocusT.timer); workFocusT.timer = setInterval(tick, 500); draw(); }
+        else if (a === 'pause') { running = false; clearInterval(workFocusT.timer); left = Math.max(0, Math.round((end - Date.now()) / 1000)); draw(); }
+        else if (a === 'close') { clearInterval(workFocusT.timer); ov.remove(); }
+        else if (a === 'done') { clearInterval(workFocusT.timer); ov.remove(); await workSetDone(item, true); }
+    });
+    draw();
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+}
+
+// ---------- 🌟 סיכום השבוע ----------
+function workSummary() {
+    const start = workWeekStart(), today = workToday();
+    const inWeek = d => d && d >= start && d <= today;
+    let done = 0;
+    workCache.forEach(it => {
+        const w = workW(it);
+        if (workIsRep(w)) done += (w.doneOn || []).filter(inWeek).length;
+        else if (it.is_completed && w.doneAt && inWeek(getLocalDateString(new Date(w.doneAt)))) done++;
+    });
+    const carried = workCache.filter(it => !it.is_completed && (Number(workW(it).carry) || 0) > 0).length;
+    const open = workCache.filter(it => !workIsRep(workW(it)) && !it.is_completed).length;
+    const o = {
+        eyebrow: t('work_sum_eyebrow'), title: t('work_sum_title').replace('{n}', done),
+        desc: t('work_sum_desc').replace('{c}', carried).replace('{o}', open),
+        shareText: `💼 ${t('work_sum_eyebrow')}: ${t('work_sum_title').replace('{n}', done)}\n${t('work_sum_desc').replace('{c}', carried).replace('{o}', open)}`,
+        shareLabel: t('workout_share_btn'), file: 'not10-work-week.png',
+    };
+    if (typeof openGlassAchievement === 'function') openGlassAchievement(o);
+    else showAppToast(o.title);
+}
+
+// ---------- 🔗 "השגרה שלי" ו"היום שלי" (למי שבחר במתג למטה) ----------
+function workLinkedToday() {
+    const link = workLink();
+    if (link === 'off') return [];
+    const today = workToday();
+    const items = workCache.filter(it => {
+        const w = workW(it);
+        if (!workIsRep(w) && it.is_completed && !(w.doneAt && getLocalDateString(new Date(w.doneAt)) === today)) return false;
+        if (w.wait) return false;
+        return link === 'top' ? w.top === today : workIsToday(it);
+    });
+    return items.sort(workSort).slice(0, link === 'top' ? 3 : 30);
+}
+// האירועים ביומן של המשימות המחוברות - "היום שלי" לא מציג אותם פעמיים
+function workLinkedCalIds() {
+    const today = workToday();
+    return new Set(workLinkedToday().map(it => workW(it).cal).filter(c => c && c.id && c.date === today).map(c => c.id));
+}
+function workMyDayItems() {
+    if (typeof myDayRow !== 'function') return [];
+    const today = workToday();
+    return workLinkedToday().map(it => {
+        const done = workDoneOn(it, today);
+        const w = workW(it);
+        const time = w.cal && w.cal.date === today ? String(w.cal.time || '').slice(0, 5) : '';
+        return {
+            kind: 'task', group: 'tasks', minutes: time ? scheduleTimeToMinutes(time) : null, done, checkable: true, title: it.content,
+            toggle: checked => workSetDone(it, checked),
+            build: () => myDayRow({ done, time, text: `💼 ${it.content}`, tag: w.top === today ? t('work_sec_top') : t('work_title'), kindClass: 'work', onchange: checked => workSetDone(it, checked), onopen: () => workOpenEditor(it) }),
+        };
+    });
+}
+function workRoutineSection() {
+    const items = workLinkedToday();
+    if (!items.length) return null;
+    const today = workToday();
+    const sec = document.createElement('div');
+    sec.className = 'daily-board-bucket-section wk2-routine';
+    sec.innerHTML = `<div class="daily-board-bucket-header">${`💼 ${workEsc(t('work_title'))}`}</div>`;
+    items.forEach(it => {
+        const done = workDoneOn(it, today);
+        const w = workW(it);
+        const time = w.cal && w.cal.date === today ? String(w.cal.time || '').slice(0, 5) : '';
+        const row = document.createElement('div');
+        row.className = 'daily-board-item-row';
+        row.innerHTML = `<button type="button" class="btn-complete-item daily-board-item-check${done ? ' checked' : ''}" aria-pressed="${done}" aria-label="✓ ${workEsc(it.content)}">${done ? '✓' : ''}</button><span class="daily-board-item-time">${workEsc(time)}</span><button type="button" class="daily-board-item-title">${w.top === today ? '★ ' : ''}${workEsc(it.content)}</button>`;
+        row.querySelector('.daily-board-item-check').onclick = () => workSetDone(it, !done);
+        row.querySelector('.daily-board-item-title').onclick = () => workOpenEditor(it);
+        sec.appendChild(row);
+    });
+    return sec;
+}
+
+// ➕ בכותרת "משימות לעבודה" - החלון של המשימה (במקום חלון הפתק הכללי)
+if (typeof openCenterAdder === 'function') {
+    const workOrigAdder = openCenterAdder;
+    openCenterAdder = function (type, ...rest) { if (type === 'work') { workOpenEditor(null); return; } return workOrigAdder.call(this, type, ...rest); };
+}

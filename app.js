@@ -632,6 +632,12 @@ async function loadCenterItems(type) {
         refreshNotesArchiveCount(type);
         return;
     }
+    // 💼 משימות לעבודה - ימים, דחיפות, 3 החשובות, טבלה שבועית ועוד (work.js, 2026-12-05)
+    if (type === 'work' && typeof renderWorkList === 'function') {
+        renderWorkList(data);
+        refreshNotesArchiveCount(type);
+        return;
+    }
     const listUl = document.getElementById(`${type}-list`);
     listUl.innerHTML = '';
     // קטע "להגיע לזה" (רק לפתקים, לא לרשימת קניות) - לא תיבת גרירה נפרדת
@@ -6951,7 +6957,9 @@ async function loadTodayTasks() {
     // תשובות ל"מה חשוב לך לעשות היום" (source:'daily_focus') לא משימות -
     // מוצגות בנפרד כבועות דקורטיביות למעלה, לא בתוך רשימת המשימות עם
     // צ'קבוקס, לפי בקשה מפורשת ("שזה לא יהיה כמשימה... בועה כזו של תזכורת")
-    const allEvents = eventRows || [];
+    // 💼 משימת עבודה מחוברת (המתג בתחתית "משימות לעבודה") מופיעה פעם אחת - כמשימה, לא גם כאירוע היומן שלה
+    const workCalIds = typeof workLinkedCalIds === 'function' ? workLinkedCalIds() : new Set();
+    const allEvents = (eventRows || []).filter(item => !workCalIds.has(item.id));
     const focusItems = allEvents.filter(item => item.source === 'daily_focus');
     const events = allEvents.filter(item => item.source !== 'daily_focus');
     // משימות היעדים של היום (אתגר ימים, תזכורות) ומשימת הקריאה היומית (הספרים שלי)
@@ -6961,7 +6969,7 @@ async function loadTodayTasks() {
     // ולא נספרות בחגיגת "הכל בוצע" למטה
     const newMeItems = typeof myDayNewMeItems === 'function' ? myDayNewMeItems() : [];
     // 🚚 "המשלוח הגיע?" ביום שהמשלוח אמור להגיע (shop.js)
-    const dayItems = buildMyDayItems({ todayStr, schedule: populated, completedScheduleIds, events, goalItems, routine, newMeItems }).concat(typeof shopMyDayItems === 'function' ? shopMyDayItems() : []);
+    const dayItems = buildMyDayItems({ todayStr, schedule: populated, completedScheduleIds, events, goalItems, routine, newMeItems }).concat(typeof shopMyDayItems === 'function' ? shopMyDayItems() : [], typeof workMyDayItems === 'function' ? workMyDayItems() : []);
     const checkableItems = dayItems.filter(item => item.checkable);
     todayTasksLoadedFor = todayStr;
     renderMyDay(container, dayItems, focusItems);
@@ -11021,7 +11029,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
-    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'work_tasks'] },
+    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'work_tasks', 'work_quick', 'work_link', 'work_focus'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
@@ -25976,6 +25984,11 @@ async function renderDailyBoard() {
         // ...וגם כשיש בו כבר פריטים - שורת "+" בסוף, להוספת עוד אחד בלי שעה
         if (key === 'anytime' && (itemsByTime[''] || []).length && !routineBlockPick) rowFor(null, '', section);
         body.appendChild(section);
+        // 💼 משימות העבודה של היום - רק למי שבחר במתג בתחתית "משימות לעבודה", ורק בטאב של היום (work.js)
+        if (key === 'anytime' && typeof workRoutineSection === 'function' && activeTab && (typeof routineTabWeekdays !== 'function' || !routineTabWeekdays(activeTab).length || routineTabWeekdays(activeTab).includes(todayIdx))) {
+            const ws = workRoutineSection();
+            if (ws) body.appendChild(ws);
+        }
     });
     // 🔗 "לבחור בעצמי": פס קבוע למטה - כמה נבחרו, "לחבר" ו"ביטול"
     if (routineBlockPick) {

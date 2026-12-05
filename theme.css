@@ -13985,6 +13985,104 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .rp-kcal { flex: none; color: var(--text-secondary); font-size: .82rem; font-weight: 700; }
 .rp-opt:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
 
+/* 💼 משימות לעבודה (work.js, 2026-12-05): כתיבה מהירה, השבוע, סיכום, פרויקטים, קטעים לפי היום, חלון משימה, פוקוס, מתג לשגרה */
+.wk2-tools { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.wk2-quick { display: flex; gap: 6px; align-items: stretch; }
+.wk2-quick input { flex: 1; min-width: 0; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .9rem; box-sizing: border-box; }
+.wk2-quick input:focus-visible, .wk2-in:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 1px; }
+.wk2-quick-btn { flex: none; padding: 0 14px; border: none; border-radius: 16px; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); color: #fff; font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; }
+.wk2-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.wk2-sep { width: 1px; height: 18px; background: var(--border-color); }
+.wk2-pill, .wk2-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); background: color-mix(in srgb, var(--accent-purple) 7%, transparent); color: var(--text-primary); font: inherit; font-size: .82rem; font-weight: 600; line-height: 1.25; text-align: start; overflow-wrap: anywhere; cursor: pointer; box-sizing: border-box; }
+.wk2-pill.is-on, .wk2-chip.is-on { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 20%, transparent); color: var(--accent-purple-light-text); font-weight: 800; }
+.wk2-chip[style*="--ph"] { border-color: hsl(var(--ph) 70% 62% / .55); }
+.wk2-chip[style*="--ph"].is-on { background: hsl(var(--ph) 70% 62% / .2); color: var(--text-primary); }
+.wk2-pill:focus-visible, .wk2-chip:focus-visible, .wk2-wchip:focus-visible, .wk2-main:focus-visible, .wk2-star:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+/* 🗓️ השבוע: שורה לכל יום, גוררים משימה מיום ליום */
+.wk2-week { display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 18px; background: var(--bg-glass); border: 1px solid var(--border-color); }
+.wk2-day { display: flex; align-items: flex-start; gap: 8px; min-height: 34px; padding: 5px 8px; border-radius: 12px; border: 1px dashed transparent; transition: background .15s ease, border-color .15s ease; }
+.wk2-day > b { flex: 0 0 auto; min-width: 54px; padding-top: 4px; font-size: .78rem; font-weight: 800; color: var(--text-secondary); white-space: nowrap; }
+.wk2-day.is-today > b { color: var(--accent-purple-light-text); }
+.wk2-day.is-today { background: color-mix(in srgb, var(--accent-purple) 9%, transparent); }
+.wk2-day.is-over { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); }
+.wk2-day-items { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.wk2-wchip { max-width: 100%; padding: 4px 10px; border-radius: 10px; border: 1px solid var(--border-color); border-inline-start: 3px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .78rem; text-align: start; overflow-wrap: anywhere; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wk2-wchip.is-rep { cursor: pointer; border-style: dashed; border-inline-start-style: solid; }
+.wk2-wchip.is-done { text-decoration: line-through; color: var(--text-secondary); }
+.wk2-wchip.is-lifted { opacity: .35; }
+.wk2-ghost { position: fixed; z-index: 5000; pointer-events: none; opacity: .92; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); transform: rotate(-2deg); }
+.wk2-u-u.wk2-wchip, #work-list li.wk2-u-u { border-inline-start: 3px solid var(--accent-pink); }
+.wk2-u-i.wk2-wchip, #work-list li.wk2-u-i { border-inline-start: 3px solid var(--accent-gold); }
+.wk2-u-l.wk2-wchip, #work-list li.wk2-u-l { border-inline-start: 3px solid var(--accent-green); }
+/* הרשימה */
+#work-list li.wk2-head { background: none; box-shadow: none; border: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 8px 4px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: .84rem; font-weight: 800; color: var(--text-secondary); }
+#work-list li.wk2-head small { font-size: .76rem; font-weight: 700; white-space: nowrap; }
+#work-list li.wk2-done-head button { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 0; border: none; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
+#work-list li.wk2-done-head button > span:first-child { flex: 1; }
+#work-list li.wk2-empty { justify-content: center; color: var(--text-secondary); font-size: .88rem; padding: 14px; }
+#work-list li.wk2-item { align-items: center; gap: 4px; padding: 8px 10px; }
+#work-list li.wk2-item .btn-complete-item { flex: none; margin: 0; }
+.wk2-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 2px 6px; border: none; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.wk2-title { font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.wk2-item.is-done .wk2-title { text-decoration: line-through; color: var(--text-secondary); }
+.wk2-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.wk2-tag { padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent-purple) 10%, transparent); color: var(--text-secondary); font-size: .72rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.wk2-u-u .wk2-tag-u { background: color-mix(in srgb, var(--accent-pink) 20%, transparent); color: var(--accent-pink-text); }
+.wk2-u-i .wk2-tag-u { background: color-mix(in srgb, var(--accent-gold) 20%, transparent); color: var(--accent-gold-text); }
+.wk2-u-l .wk2-tag-u { background: color-mix(in srgb, var(--accent-green) 18%, transparent); color: var(--accent-green-text); }
+.wk2-tag-due { background: color-mix(in srgb, var(--accent-pink) 20%, transparent); color: var(--accent-pink-text); }
+.wk2-tag-proj { border: 1px solid hsl(var(--ph) 70% 62% / .6); background: hsl(var(--ph) 70% 62% / .12); color: var(--text-primary); }
+.wk2-bar { display: block; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--accent-purple) 14%, transparent); overflow: hidden; }
+.wk2-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); }
+.wk2-star { flex: none; width: 32px; height: 32px; padding: 0; border: none; background: none; color: var(--text-secondary); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.wk2-star.is-on { color: var(--accent-gold); }
+.wk2-link { flex: none; padding: 4px; text-decoration: none; font-size: .95rem; }
+#work-list li.wk2-item .btn-delete-item { flex: none; }
+/* המתג בתחתית: לחבר ל"השגרה שלי" */
+.wk2-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 18px; background: var(--bg-glass); border: 1px solid var(--border-color); }
+.wk2-foot-label { font-size: .85rem; font-weight: 800; color: var(--text-primary); }
+.wk2-seg { display: flex; flex-wrap: wrap; gap: 4px; }
+/* ✏️ חלון המשימה */
+.wk2-ov { position: fixed; inset: 0; z-index: 2100; display: flex; align-items: flex-end; justify-content: center; padding: 12px; background: rgba(10, 6, 18, .55); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); box-sizing: border-box; }
+.wk2-sheet { display: flex; flex-direction: column; gap: 6px; width: min(460px, 100%); max-height: 90vh; overflow: auto; padding: 16px 14px 14px; border-radius: 24px; background: var(--bg-sheet); border: 1px solid var(--border-color); box-shadow: 0 20px 50px rgba(0, 0, 0, .35); box-sizing: border-box; color: var(--text-primary); }
+.wk2-sheet-top { display: flex; align-items: center; gap: 8px; }
+.wk2-sheet-top > b { flex: 1; min-width: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.wk2-x { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-glass); color: var(--text-secondary); font: inherit; font-size: .85rem; cursor: pointer; }
+.wk2-in { width: 100%; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .9rem; box-sizing: border-box; }
+textarea.wk2-in { resize: vertical; min-height: 44px; }
+.wk2-title-in { font-weight: 600; }
+.wk2-label { margin-top: 6px; font-size: .78rem; font-weight: 800; color: var(--text-secondary); }
+.wk2-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wk2-days { gap: 4px; }
+.wk2-days .wk2-chip { min-width: 36px; padding: 6px 7px; justify-content: center; }
+.wk2-urg-u.is-on { border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 18%, transparent); color: var(--accent-pink-text); }
+.wk2-urg-i.is-on { border-color: var(--accent-gold); background: color-mix(in srgb, var(--accent-gold) 18%, transparent); color: var(--accent-gold-text); }
+.wk2-urg-l.is-on { border-color: var(--accent-green); background: color-mix(in srgb, var(--accent-green) 16%, transparent); color: var(--accent-green-text); }
+.wk2-inline-row { display: flex; gap: 6px; align-items: center; }
+.wk2-inline-row .wk2-in { flex: 1; }
+.wk2-inline { display: flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 600; }
+.wk2-num { width: 96px; flex: none; }
+.wk2-switch { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.wk2-switch input { width: 18px; height: 18px; accent-color: var(--accent-purple); flex: none; }
+.wk2-steps { display: flex; flex-direction: column; gap: 6px; }
+.wk2-step { display: flex; align-items: center; gap: 6px; }
+.wk2-step .btn-complete-item { flex: none; width: 26px; height: 26px; margin: 0; font-size: .85rem; border-radius: 8px; }
+.wk2-step.is-done .wk2-in { text-decoration: line-through; color: var(--text-secondary); }
+.wk2-add-step { align-self: flex-start; padding: 6px 12px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--accent-purple) 50%, transparent); background: none; color: var(--accent-purple-light-text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.wk2-sheet .action-buttons-wrap { margin-top: 10px; }
+/* ⏱️ פוקוס */
+.wk2-fov { position: fixed; inset: 0; z-index: 2200; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: radial-gradient(ellipse 70% 50% at 30% 35%, color-mix(in srgb, var(--accent-purple) 45%, transparent), transparent 70%), rgba(12, 7, 22, .8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.wk2-fcard { position: relative; width: min(340px, 100%); padding: 18px 16px 16px; border-radius: 28px; background: var(--bg-sheet); border: 1px solid var(--border-color); box-shadow: 0 20px 50px rgba(0, 0, 0, .4); color: var(--text-primary); text-align: center; box-sizing: border-box; }
+.wk2-fcard > .wk2-x { position: absolute; top: 10px; inset-inline-end: 10px; }
+.wk2-ftitle { margin: 4px 34px 14px; font-weight: 700; overflow-wrap: anywhere; }
+.wk2-fring { position: relative; display: grid; place-items: center; width: 180px; height: 180px; margin: 0 auto; border-radius: 50%; background: conic-gradient(var(--accent-purple) var(--p), color-mix(in srgb, var(--accent-purple) 15%, transparent) 0); }
+.wk2-fring::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: var(--bg-sheet); }
+.wk2-fring b { position: relative; font-size: 2.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wk2-fmins { justify-content: center; margin: 14px 0 4px; }
+.wk2-fq { margin: 14px 0 6px; font-weight: 700; }
+.wk2-fcard .action-buttons-wrap { margin-top: 10px; justify-content: center; }
+.myday-kind-work .myday-dot { border-color: var(--accent-gold); }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
