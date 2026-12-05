@@ -3811,8 +3811,8 @@ translations.en = {
     nm_disclaimer_terms_link: "Full Terms of Use",
     nm_disclaimer_agree: "I have read the above, I am 18 or older, and I agree to it",
     nm_disclaimer_p4: "4. Limitation of liability. Use of the program is at the user's own risk. The app's developers and operators shall not be liable for any direct or indirect damage, to health or otherwise, arising from the use of the program, its menus, or the calorie and protein values shown, which are approximate estimates only.",
-    nm_disclaimer_p3: "3. Not intended without medical approval for: pregnant or breastfeeding women, minors under the age of 18, anyone with a current or past eating disorder, anyone with a chronic or background medical condition (including diabetes, heart, kidney or liver disease), or anyone taking regular medication – unless explicit approval has been obtained from a treating physician.",
-    nm_disclaimer_p2: "2. Choice of plan. Selecting the 1,300-calorie or the 1,500-calorie plan is done at the user's sole discretion and responsibility. Consulting a physician or clinical dietitian before starting any calorie-restricted diet is recommended. Choosing \"Other calories\" is likewise at the user's sole discretion and responsibility, and checking in advance with a physician or clinical dietitian which number is suitable is recommended.",
+    nm_disclaimer_p3: "3. Ages 18 and over only. In addition, unless explicit approval has been obtained from a treating physician, the program is not intended for: pregnancy or breastfeeding, a current or past eating disorder, a chronic or background medical condition (including diabetes, heart, kidney or liver disease), or regular medication.",
+    nm_disclaimer_p2: "2. Choice of plan. Selecting the 1,300-calorie or the 1,500-calorie plan is done at the user's sole discretion and responsibility. Consulting a physician or clinical dietitian before starting any calorie-restricted diet is recommended. Choosing \"Other calories\" is likewise at the user's sole discretion and responsibility, and checking in advance with a physician or clinical dietitian which number is suitable is recommended. The number can be from 1,200 to 4,000 calories a day.",
     nm_disclaimer_p1: "1. General information only. The NOT10 Nourish+ program and its menus provide general nutrition information and do not constitute medical, dietary or other professional advice. They are not a substitute for consultation, diagnosis or treatment by a physician or a licensed clinical dietitian. Consult a physician before making any dietary change or starting physical activity.",
     nm_disclaimer_title: "Medical disclaimer",
     nm_step_of: "Step {n} of {total}",
@@ -4338,4 +4338,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '665';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '666';
