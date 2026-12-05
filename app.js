@@ -2601,7 +2601,18 @@ async function appTourEnsureContext(step) {
         if (scroll) scroll.scrollTop = 0;
         renderVisionGoalsList();
         changed = true;
-    } else if (ctx === 'notebooks' && notebooksSection && !notebooksSection.classList.contains('active-tab')) {
+    }
+    // 🏆 בתוך "היעדים שלי": לשונית היעדים או "הישגים" (step.gvTab, סיור ההישגים - בקשתה 2026-12-03: "תחבר אותו ליעדים")
+    if (ctx === 'goals' && typeof progShowTab === 'function') {
+        const wantProg = step.gvTab === 'progress';
+        const isProg = !!document.getElementById('goals-view-scroll')?.classList.contains('is-progress');
+        if (wantProg !== isProg) {
+            progShowTab(wantProg ? 'progress' : 'goals');
+            if (wantProg && typeof progRender === 'function') await progRender();
+            changed = true;
+        }
+    }
+    if (ctx === 'notebooks' && notebooksSection && !notebooksSection.classList.contains('active-tab')) {
         // "דבר בתוך דבר": אחרי הפריט בתפריט נכנסים לתיק עצמו (מהמטמון, בלי לטעון מחדש)
         switchToTab('notebooks-section');
         renderNotebookShelves();
@@ -2731,7 +2742,8 @@ function appTourRender(step) {
     agendaEl.innerHTML = step.agenda ? appTourAgendaHtml() : '';
     agendaEl.classList.toggle('hidden', !step.agenda);
     const linkEl = layer.querySelector('.app-tour-link');
-    const linkText = step.link ? t(step.link) : '';
+    // משפט אחד מרוכז בכל שלב (בקשתה 2026-12-03: "הסיור קצת ארוך... הסברים מרוכזים של משפט - בכל דבר") - בלי שורת חיבור נוספת
+    const linkText = '';
     linkEl.innerHTML = linkText ? `<span class="app-tour-link-icon" aria-hidden="true">${APP_TOUR_PART_ICONS.summary}</span><span>${binHtml(linkText)}</span>` : '';
     linkEl.classList.toggle('hidden', !linkText);
     const flowsEl = layer.querySelector('.app-tour-flows');

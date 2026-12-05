@@ -102,7 +102,13 @@ const DISC_TOUR = {
     meals: ['m_meals',
         { id: 'x_meals_row', section: 'nutrition-section', sub: 'meals', icon: '🍽️', target: () => discEl(document.querySelector('#nutrition-section [data-subview="meals"] .food-input')?.parentElement), titleKey: 'dt_meals_row_title', text: 'dt_meals_row_text' },
         { id: 'x_meals_copy', section: 'nutrition-section', sub: 'meals', icon: '📋', target: () => discEl('#btn-copy-yesterday'), titleKey: 'dt_meals_copy_title', text: 'dt_meals_copy_text' }],
-    ach: ['g_progress'],
+    // 🏆 ההישגים מחוברים ליעדים (בקשתה 2026-12-03: "הסיור של ההישגים היה מאוד קצר תחבר אותו ליעדים"): היעדים בתפריט, השביל,
+    // הצעדים של היום - ואז לשונית "הישגים": ימי ההתקדמות, הדרך, הרצף והתגים של השבוע. משפט אחד בכל שלב
+    ach: ['m_vision', 'g_demo', 'g_today', 'g_progress',
+        { id: 'x_ach_days', ctx: 'goals', gvTab: 'progress', icon: '🏆', target: () => discEl('#gv-progress .pg-hero'), titleKey: 'prog_days_label', text: 'dt_ach_days_text' },
+        { id: 'x_ach_road', ctx: 'goals', gvTab: 'progress', icon: '🛤️', target: () => discEl('#gv-progress .pg-road'), titleKey: 'dt_ach_road_title', text: 'dt_ach_road_text' },
+        { id: 'x_ach_run', ctx: 'goals', gvTab: 'progress', icon: '🔥', target: () => discEl('#gv-progress .pg-run'), titleKey: 'dt_ach_run_title', text: 'dt_ach_run_text' },
+        { id: 'x_ach_badges', ctx: 'goals', gvTab: 'progress', icon: '🎖️', target: () => discEl('#gv-progress .pg-tiles'), titleKey: 'prog_badges_title', text: 'dt_ach_badges_text' }],
     change: ['g_change'],
     themes: ['s_appearance', { id: 'x_themes', ctx: 'settings_sub', sub: 'appearance', icon: '🎨', target: () => discEl(document.querySelector('#settings-subscreen-appearance .theme-swatch[data-theme*="sparkle"]'), 'details'), titleKey: 'disc_t_themes', text: 'dt_themes_text' }],
 };
