@@ -158,17 +158,21 @@ async function calxtHolidayRows(start, end) {
 // =====================================================================================================
 // 45 ☀️ מזג אוויר ליד כל יום (המיקום המשוער ששמור למזג האוויר במסך הבית, או בקשה כאן)
 // =====================================================================================================
-const CALW_KEY = 'weekwise_cal_wx_v1';
-const CALW_ICON = { clear: '☀️', partly: '⛅', clouds: '☁️', rain: '🌧️', snow: '❄️', storm: '⛈️', fog: '🌫️' };
+// v2 (2026-12-05): יום גשום רק כשבאמת יורד באותו יום (השרת - daySky), ו-🌨️ גשם מעורב בשלג; בודקים מחדש מיד
+const CALW_KEY = 'weekwise_cal_wx_v2';
+const CALW_ICON = { clear: '☀️', partly: '⛅', clouds: '☁️', rain: '🌧️', sleet: '🌨️', snow: '❄️', storm: '⛈️', fog: '🌫️' };
+try { localStorage.removeItem('weekwise_cal_wx_v1'); } catch {}
 let calwDays = (calxtLs(CALW_KEY) || {}).days || {};
 let calwLoading = null;
 // 📍 עיר שנבחרה ביד בהגדרות (homeWxCoords ב-home.js) גוברת על המיקום של המכשיר (2026-12-05)
 function calwCoords() { if (typeof homeWxCoords === "function") return homeWxCoords(); try { return JSON.parse(localStorage.getItem(typeof HOME_WEATHER_COORDS_KEY !== 'undefined' ? HOME_WEATHER_COORDS_KEY : 'weekwise_weather_coords') || 'null'); } catch { return null; } }
 function calwOn() { return typeof calPrefs !== 'undefined' && calPrefs.wx !== false && !!calwCoords(); }
+// 📍 השמור במכשיר שייך למקום שלו - עיר אחרת (או משתמש אחר באותו מכשיר עם עיר אחרת) בודקת מחדש
+function calwPlaceKey() { const c = calwCoords(); return c ? `${c.lat},${c.lon}` : ''; }
 async function calwLoad(force) {
     if (!calwOn() || !supabaseClient) return calwDays;
     const cache = calxtLs(CALW_KEY);
-    if (!force && cache && Date.now() - cache.at < 3 * 3600000) { calwDays = cache.days || {}; return calwDays; }
+    if (!force && cache && cache.key === calwPlaceKey() && Date.now() - cache.at < 3 * 3600000) { calwDays = cache.days || {}; return calwDays; }
     if (calwLoading) return calwLoading;
     calwLoading = (async () => {
         try {
@@ -176,12 +180,17 @@ async function calwLoad(force) {
             if (!token) return calwDays;
             let tz = '';
             try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch {}
-            const res = await fetch(`${SUPABASE_URL}/functions/v1/weather`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ ...calwCoords(), tz }) });
+            const res = await fetch(`${SUPABASE_URL}/functions/v1/weather`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ ...calwCoords(), tz, v: 2 }) });
             const out = await res.json().catch(() => ({}));
             if (res.ok && Array.isArray(out.daily)) {
+                // היום: התחזית מתחילה מהשעה הנוכחית, אז בערב "הכי גבוהה" הייתה יורדת - שומרים את מה שכבר נראה היום, באותו מקום
+                const prev = cache && cache.key === calwPlaceKey() ? cache.days || {} : {};
+                const today = typeof getLocalDateString === 'function' ? getLocalDateString() : '';
                 calwDays = {};
                 out.daily.forEach(d => { if (d && d.d) calwDays[d.d] = { hi: d.hi, lo: d.lo, sky: d.sky }; });
-                calxtLs(CALW_KEY, { at: Date.now(), days: calwDays });
+                const was = prev[today], now = calwDays[today];
+                if (was && now && Number.isFinite(was.hi) && Number.isFinite(was.lo)) { now.hi = Math.max(now.hi, was.hi); now.lo = Math.min(now.lo, was.lo); }
+                calxtLs(CALW_KEY, { at: Date.now(), days: calwDays, key: calwPlaceKey() });
             }
         } catch {}
         return calwDays;

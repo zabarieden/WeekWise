@@ -1444,14 +1444,15 @@ function renderHomeChips() {
     const box = document.getElementById('home-chips');
     if (!box) return;
     const chips = [];
-    // 🌡️ המעלות עכשיו (2026-12-05) - בשורה משלהן מתחת לתאריך, מימין או משמאל (calPrefs.wxSide), או בכלל לא (calPrefs.wxTemp)
+    // 🌡️ המעלות עכשיו - ליד התאריך, באותה שורה (בקשתה 2026-12-05: "תשים ליד התאריך שיהיה יפה"): מימין או משמאל לו
+    // (calPrefs.wxSide), או בכלל לא (calPrefs.wxTemp). בשורת flex בכיוון של השפה - order -1 שם אותן ראשונות
     const wx = homeWxChipHtml();
     const slot = document.getElementById('home-wx-slot');
     if (slot) {
         slot.innerHTML = wx;
         slot.classList.toggle('hidden', !wx);
         const rtl = document.documentElement.dir === 'rtl';
-        slot.style.justifyContent = (homeWxSide() === 'right') === rtl ? 'flex-start' : 'flex-end';
+        slot.style.order = (homeWxSide() === 'right') === rtl ? '-1' : '1';
     } else if (wx) chips.push(wx);
     const recipesToggle = document.getElementById('home-recipes-toggle');
     if (recipesToggle) recipesToggle.checked = isHomeRecipesShortcutOn();
@@ -1482,7 +1483,9 @@ function renderHomeChips() {
 // נשמר רק במכשיר; הבדיקה עצמה דרך פונקציית השרת weather. מתעדכן כל 40 דקות לכל היותר ---
 const HOME_WEATHER_KEY = 'weekwise_weather_on';
 const HOME_WEATHER_COORDS_KEY = 'weekwise_weather_coords';
-const HOME_WEATHER_CACHE_KEY = 'weekwise_weather_cache';
+// v2 (2026-12-05): השמיים מחושבים אחרת בשרת (גשם רק כשבאמת יורד) - בודקים מחדש מיד, בלי לחכות 40 דקות
+const HOME_WEATHER_CACHE_KEY = 'weekwise_weather_cache_v2';
+try { localStorage.removeItem('weekwise_weather_cache'); } catch {}
 function isHomeWeatherOn() { try { return localStorage.getItem(HOME_WEATHER_KEY) === 'true'; } catch { return false; } }
 // 📍 המקום: שם העיר לפי המיקום, או עיר שנבחרה ביד בהגדרות (לפי בקשה מפורשת, 2026-12-05: "לשים מעלות כל עיר/ארץ" ו"בהגדרות
 // יהיה אפשר לשנות מיקום ידני"). עיר שנבחרה ביד נשמרת בחשבון (calendar_prefs.wxPlace = { n, lat, lon }) - כך היא זהה בכל
@@ -1601,7 +1604,7 @@ async function refreshHomeWeather(force) {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/weather`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ lat: coords.lat, lon: coords.lon, ...(needPlace ? { place: true, lang: currentLang } : {}) }),
+            body: JSON.stringify({ lat: coords.lat, lon: coords.lon, v: 2, ...(needPlace ? { place: true, lang: currentLang } : {}) }),
         });
         const out = await res.json();
         if (!res.ok || !out.sky) throw new Error(out.error || 'weather');
@@ -1618,7 +1621,8 @@ async function refreshHomeWeather(force) {
 }
 // מה מצויר בשמיים בכל מצב - לפי מזג האוויר האמיתי במיקום (לפי בקשה מפורשת: "לפי מזג האוויר ומיקום של מי שנמצא בו",
 // ושיעבוד בכל הערכות): שמש (ובלילה ירח וכוכבים), עננים אמיתיים (כהים בגשם ובסערה), טיפות, פתיתים, ברק, ערפל
-const HOME_WEATHER_EMOJI = { clear: '☀️', night: '🌙', partly: '⛅', clouds: '☁️', rain: '🌧️', snow: '❄️', storm: '⛈️', fog: '🌫️' };
+// 🌨️ sleet = גשם מעורב בשלג (2026-12-05). גשם / שלג / סערה מגיעים מהשרת רק כשבאמת יורד במקום - לא בממטרים קלים מסביב
+const HOME_WEATHER_EMOJI = { clear: '☀️', night: '🌙', partly: '⛅', clouds: '☁️', rain: '🌧️', sleet: '🌨️', snow: '❄️', storm: '⛈️', fog: '🌫️' };
 // 🌡️ המעלות עכשיו במקום שבו נמצאים (לפי בקשה מפורשת, 2026-12-05: "מעלות לכל עיר/ארץ... פרנהייט או צלזיוס"): צ'יפ קטן מתחת
 // לתאריך כשמזג האוויר דלוק; נגיעה בו מחליפה בין °C ל-°F. ברירת המחדל לפי האזור של המכשיר, והבחירה נשמרת בחשבון (calendar_prefs.wxUnit)
 let homeWxState = null;
@@ -1791,6 +1795,7 @@ function homeWeatherParts(sky, night) {
     if (sky === 'partly') return light + clouds(2);
     if (sky === 'clouds') return clouds(3);
     if (sky === 'rain') return clouds(3, true) + '<i class="wx-drops"></i>';
+    if (sky === 'sleet') return clouds(3, true) + '<i class="wx-drops"></i><i class="wx-flakes"></i>';
     if (sky === 'storm') return clouds(3, true) + '<i class="wx-drops"></i><i class="wx-bolt"></i>';
     if (sky === 'snow') return clouds(2) + '<i class="wx-flakes"></i>';
     if (sky === 'fog') return '<i class="wx-mist"></i><i class="wx-mist wx-mist2"></i>';
@@ -1828,7 +1833,7 @@ function applyHomeWeather(state) {
     // ☔ כיפת זכוכית (הבחירה שלה, 2026-12-02: 1 "כיפת זכוכית" + "ששום דבר לא יצא מהצדדים... שיהיה הכל תמיד בתוך הזכוכית",
     // ואחר כך "אני רוצה את הזכוכית הזו תמיד בכל מזג אוויר"): התאריך, הצ'יפים ושורת הפתק בתוך זכוכית אחת בכל מזג אוויר
     // כשמזג האוויר מוצג - מה שבשמיים עובר מאחוריה מטושטש. בגשם ובסערה גם טיפות קטנות מחליקות על הקצה התחתון
-    homeWeatherGlass(!!sky, sky === 'rain' || sky === 'storm');
+    homeWeatherGlass(!!sky, sky === 'rain' || sky === 'sleet' || sky === 'storm');
     // בהגדרות, מתחת למתג: מה יש עכשיו בחוץ - כדי שיהיה ברור למה בשמיים יש, למשל, גם שמש וגם עננים (מעונן חלקית)
     const nowEl = document.getElementById('home-weather-now');
     const real = !!(sky && !(state && state.preview));
@@ -1856,7 +1861,7 @@ function applyHomeWeather(state) {
 // --- 🛠️ למנהלת המוצר בלבד: פס קטן במסך הבית - כל מזג אוויר, יום / לילה, ובכל ערכת עיצוב, בלי להיכנס להגדרות
 // (לפי בקשה מפורשת, 2026-10-12: "תעשה לי רק לי אפשרות לשנות את הנראות שאני אראה איך זה נראה בכל מקום וכל מזג
 // אוויר"). הכול רק לתצוגה - לא נשמר; ✕ מחזיר את מזג האוויר האמיתי, את הערכה השמורה ואת מצב היום / הלילה השמור
-const HOME_DEV_SKIES = [['clear', '☀️'], ['partly', '⛅'], ['clouds', '☁️'], ['rain', '🌧️'], ['storm', '⛈️'], ['snow', '❄️'], ['fog', '🌫️']];
+const HOME_DEV_SKIES = [['clear', '☀️'], ['partly', '⛅'], ['clouds', '☁️'], ['rain', '🌧️'], ['storm', '⛈️'], ['sleet', '🌨️'], ['snow', '❄️'], ['fog', '🌫️']];
 let homeDevWxOpen = false;
 let homeDevWxDay = true;
 function homeDevThemes() { return [...new Set([...document.querySelectorAll('.theme-swatch[data-theme]')].map(el => el.dataset.theme))]; }

@@ -14214,10 +14214,16 @@ html.light-mode .home-focus-foot :is(.home-focus-note, .home-focus-exit) { --hgl
 html.light-mode .home-focus-foot :is(.home-focus-note, .home-focus-exit) svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 50%, transparent)); }
 /* 💼 מתג הכניסה המהירה למשימות לעבודה, מתחת ל"לחבר להשגרה שלי" (2026-12-05) */
 .wk2-home-row { margin: 10px 0 4px; }
-/* 🌡️ המעלות בשורה משלהן מתחת לתאריך - מימין או משמאל לפי ההגדרות (2026-12-05; home.js renderHomeChips) */
-.home-wx-slot { display: flex; align-self: stretch; box-sizing: border-box; width: 100%; min-width: 0; padding: 0 2px; }
+/* 🌡️ המעלות ליד התאריך, באותה שורה - מימין או משמאל לו לפי ההגדרות (בקשתה 2026-12-05: "תשים ליד התאריך שיהיה יפה";
+   home.js renderHomeChips). כשהשורה ארוכה מדי (עיר עם שם ארוך, שפה ארוכה) המעלות יורדות מתחת לתאריך, באמצע - לא נחתך כלום */
+.home-date-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; max-width: 100%; min-width: 0; }
+.home-date-row .home-greeting-date { min-width: 0; overflow-wrap: anywhere; }
+.home-wx-slot { display: inline-flex; flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .home-wx-slot.hidden { display: none; }
-.home-wx-slot .home-chip-wx { max-width: 100%; }
+.home-wx-slot .home-chip-wx { max-width: 100%; min-height: 28px; padding: 2px 10px; gap: 5px; border-color: transparent; background: color-mix(in srgb, var(--text-primary) 9%, transparent); color: var(--text-primary); font-size: 0.8rem; }
+html.light-mode .home-wx-slot .home-chip-wx { background: color-mix(in srgb, var(--text-primary) 7%, transparent); }
+/* 🌨️ גשם מעורב בשלג: טיפות ופתיתים יחד, הפתיתים קצת שקופים */
+.home-weather.wx-sleet .wx-flakes { opacity: .75; }
 #home-wx-side-row .wx-unit-seg button { direction: inherit; }
 /* ☕ תפריט הפינוקים - רעיונות, אייקונים, היסטוריה וביטול (2026-12-05; treats.js) */
 .treat-receipt-acts { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
