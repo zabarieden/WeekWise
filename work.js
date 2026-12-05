@@ -169,10 +169,11 @@ function workRender() {
         </div>
         ${workWeekOpen ? workWeekHtml() : ''}`;
     const shown = all.filter(it => !workFilter || workW(it).proj === workFilter);
-    const sec = { top: [], today: [], next: [], nodate: [], wait: [], done: [] };
+    // ✓ הושלמו - רק מה שהושלם היום; מהיום הבא זה עובר ל"היסטוריה" מקופלת (בקשתה 2026-12-05)
+    const sec = { top: [], today: [], next: [], nodate: [], wait: [], done: [], hist: [] };
     shown.forEach(it => {
         const w = workW(it);
-        if (!workIsRep(w) && it.is_completed) { sec.done.push(it); return; }
+        if (!workIsRep(w) && it.is_completed) { (workDoneDate(it) === today ? sec.done : sec.hist).push(it); return; }
         if (w.wait) { sec.wait.push(it); return; }
         if (w.top === today) { sec.top.push(it); return; }
         if (workIsToday(it)) { sec.today.push(it); return; }
@@ -196,13 +197,15 @@ function workRender() {
         if (sec.next.length) { head('next', sec.next); sec.next.forEach(it => list.appendChild(workRow(it))); }
         if (sec.nodate.length) { head('nodate', sec.nodate); sec.nodate.forEach(it => list.appendChild(workRow(it))); }
         if (sec.wait.length) { head('wait', sec.wait); sec.wait.forEach(it => list.appendChild(workRow(it))); }
-        if (sec.done.length) {
+        if (sec.done.length) { head('done', sec.done); sec.done.forEach(it => list.appendChild(workRow(it))); }
+        if (sec.hist.length) {
+            sec.hist.sort((a, b) => String(workW(b).doneAt || '').localeCompare(String(workW(a).doneAt || '')));
             const li = document.createElement('li');
             li.className = 'wk2-head wk2-done-head';
-            li.innerHTML = `<button type="button" data-wk2="done" aria-expanded="${workShowDone}"><span>${workEsc(t('work_sec_done'))}</span><small>${sec.done.length}</small><span aria-hidden="true">${workShowDone ? '▴' : '▾'}</span></button>`;
+            li.innerHTML = `<button type="button" data-wk2="done" aria-expanded="${workShowDone}"><span>${workEsc(t('sport_history_title'))}</span><small>${sec.hist.length}</small><span aria-hidden="true">${workShowDone ? '▴' : '▾'}</span></button>`;
             li.querySelector('button').onclick = () => { workShowDone = !workShowDone; workRender(); };
             list.appendChild(li);
-            if (workShowDone) sec.done.slice(0, 40).forEach(it => list.appendChild(workRow(it)));
+            if (workShowDone) sec.hist.slice(0, 60).forEach(it => list.appendChild(workRow(it, true)));
         }
     }
     let foot = host.querySelector('.wk2-foot');
@@ -228,13 +231,15 @@ function workRender() {
     homeRow.querySelector('input').checked = isHomeWorkShortcutOn();
     if (workWeekOpen) workBindWeekDrag(tools.querySelector('.wk2-week'));
 }
-function workRow(item) {
+function workRow(item, inHistory) {
     const w = workW(item), today = workToday();
     const done = workDoneOn(item, today);
     const li = document.createElement('li');
     li.className = 'wk2-item' + (done ? ' is-done' : '') + (w.urg ? ` wk2-u-${w.urg}` : '');
     li.setAttribute('data-item-id', item.id);
     const tags = [];
+    // בהיסטוריה - מתי הושלמה
+    if (inHistory && workDoneDate(item)) tags.push(`<span class="wk2-tag">✓ ${workEsc(workFmtDate(workDoneDate(item)))}</span>`);
     if (w.urg) tags.push(`<span class="wk2-tag wk2-tag-u">${workEsc(t('work_urg_' + w.urg))}</span>`);
     const nd = workNextDate(item);
     if (nd && nd !== today && !(workIsToday(item))) tags.push(`<span class="wk2-tag">${workEsc(workFmtDate(nd))}</span>`);
@@ -252,7 +257,7 @@ function workRow(item) {
     li.innerHTML = `<button type="button" class="btn-complete-item${done ? ' checked' : ''}" aria-pressed="${done}" aria-label="✓ ${workEsc(item.content)}">${done ? '✓' : ''}</button>
         <button type="button" class="wk2-main"><span class="wk2-title">${workEsc(item.content)}</span>${tags.length ? `<span class="wk2-tags">${tags.join('')}</span>` : ''}${Array.isArray(w.steps) && w.steps.length ? `<span class="wk2-bar" aria-hidden="true"><i style="width:${Math.round(100 * w.steps.filter(s => s.d).length / w.steps.length)}%"></i></span>` : ''}</button>
         ${w.link ? `<a class="wk2-link" href="${workEsc(workSafeUrl(w.link))}" target="_blank" rel="noopener" aria-label="${workEsc(t('work_f_link'))}">🔗</a>` : ''}
-        ${canStar ? `<button type="button" class="wk2-star${isTop ? ' is-on' : ''}" aria-pressed="${isTop}" aria-label="${workEsc(t('work_sec_top'))}">${isTop ? '★' : '☆'}</button>` : ''}
+        ${canStar ? `<button type="button" class="wk2-star${isTop ? ' is-on' : ''}" aria-pressed="${isTop}" aria-label="${workEsc(t('work_sec_top'))}" title="${workEsc(t('work_sec_top'))}">${isTop ? '★' : '☆'}</button>` : ''}
         <button type="button" class="btn-delete-item" aria-label="${workEsc(t('workout_delete_btn'))}">✕</button>`;
     li.querySelector('.btn-complete-item').onclick = () => workSetDone(item, !done);
     li.querySelector('.wk2-main').onclick = () => workOpenEditor(item);
@@ -634,25 +639,71 @@ function workFocus(item) {
 }
 
 // ---------- 🌟 סיכום השבוע ----------
-function workSummary() {
+// דוח פשוט, בלי גביע ובלי "הישג" (בקשתה 2026-12-05: "שיהיה רק דוח שאפשר לשתף נגיד לתמונה או לשיתוף רגיל וזהו"):
+// תמונה של הדוח בבורר השיתוף - שם שומרים אותה כתמונה או משתפים כטקסט
+function workDoneDate(it) { const w = workW(it); return w.doneAt ? getLocalDateString(new Date(w.doneAt)) : null; }
+async function workSummary() {
     const start = workWeekStart(), today = workToday();
     const inWeek = d => d && d >= start && d <= today;
-    let done = 0;
+    const doneList = [];
     workCache.forEach(it => {
         const w = workW(it);
-        if (workIsRep(w)) done += (w.doneOn || []).filter(inWeek).length;
-        else if (it.is_completed && w.doneAt && inWeek(getLocalDateString(new Date(w.doneAt)))) done++;
+        if (workIsRep(w)) (w.doneOn || []).filter(inWeek).forEach(d => doneList.push({ t: it.content, d }));
+        else if (it.is_completed && inWeek(workDoneDate(it))) doneList.push({ t: it.content, d: workDoneDate(it) });
     });
+    doneList.sort((a, b) => a.d.localeCompare(b.d));
     const carried = workCache.filter(it => !it.is_completed && (Number(workW(it).carry) || 0) > 0).length;
     const open = workCache.filter(it => !workIsRep(workW(it)) && !it.is_completed).length;
-    const o = {
-        eyebrow: t('work_sum_eyebrow'), title: t('work_sum_title').replace('{n}', done),
-        desc: t('work_sum_desc').replace('{c}', carried).replace('{o}', open),
-        shareText: `💼 ${t('work_sum_eyebrow')}: ${t('work_sum_title').replace('{n}', done)}\n${t('work_sum_desc').replace('{c}', carried).replace('{o}', open)}`,
-        shareLabel: t('workout_share_btn'), file: 'not10-work-week.png',
-    };
-    if (typeof openGlassAchievement === 'function') openGlassAchievement(o);
-    else showAppToast(o.title);
+    const title = t('work_sum_eyebrow');
+    const range = `${workFmtDate(start)} – ${workFmtDate(today)}`;
+    const line1 = t('work_sum_title').replace('{n}', doneList.length);
+    const line2 = t('work_sum_desc').replace('{c}', carried).replace('{o}', open);
+    const text = [`💼 ${typeof shareBold === 'function' ? shareBold(title) : title}`, range, '', line1, line2,
+        ...(doneList.length ? ['', ...doneList.map(x => `✓ ${x.t}`)] : []), '', '💜'].join('\n');
+    if (typeof scStart !== 'function' || typeof openSharePicker !== 'function') {
+        if (typeof openSharePicker === 'function') openSharePicker(text, { subject: title });
+        return;
+    }
+    await scFontsReady();
+    const st = scStyle();
+    const m = scMeasurer(scF(st, 600, 34));
+    const rows = doneList.slice(0, 14).map(x => ({ lines: scWrap(m, x.t, SC_W - SC_PAD * 2 - 230, 2), d: x.d }));
+    const statsH = 196;
+    const listH = rows.length ? 30 + rows.reduce((a, r) => a + r.lines.length * 46 + 18, 0) + 20 : 0;
+    const H = Math.max(1080, scHeadHeight(st, title, range) + statsH + 24 + listH + 120);
+    const { canvas, ctx, s } = scStart(H);
+    let y = scHead(ctx, s, title, range);
+    // שלושה מספרים: הושלמו / עברו ליום אחר / עוד פתוחות
+    scGlass(ctx, s, SC_PAD, y, SC_W - SC_PAD * 2, statsH, 28);
+    ctx.textAlign = 'start';
+    const sx = s.rtl ? SC_W - SC_PAD - 36 : SC_PAD + 36;
+    ctx.fillStyle = s.ink;
+    ctx.font = scF(s, 800, 50);
+    ctx.fillText(wkFitText(ctx, line1, SC_W - SC_PAD * 2 - 72), sx, y + 70);
+    ctx.fillStyle = s.sub;
+    ctx.font = scF(s, 600, 34);
+    ctx.fillText(wkFitText(ctx, line2, SC_W - SC_PAD * 2 - 72), sx, y + 140);
+    y += statsH + 24;
+    if (rows.length) {
+        scGlass(ctx, s, SC_PAD, y, SC_W - SC_PAD * 2, listH, 28);
+        let ly = y + 30 + 23;
+        rows.forEach(r => {
+            ctx.textAlign = 'start';
+            ctx.fillStyle = wkRgba(s.pink, 1);
+            ctx.font = scF(s, 800, 34);
+            ctx.fillText('✓', sx, ly);
+            ctx.fillStyle = s.ink;
+            ctx.font = scF(s, 600, 34);
+            r.lines.forEach((l, i) => ctx.fillText(l, s.rtl ? sx - 50 : sx + 50, ly + i * 46));
+            ctx.fillStyle = s.sub;
+            ctx.font = scF(s, 600, 28);
+            ctx.textAlign = 'end';
+            ctx.fillText(calFmtDateSafe(r.d, { weekday: 'short', day: 'numeric' }), s.rtl ? SC_PAD + 36 : SC_W - SC_PAD - 36, ly);
+            ly += r.lines.length * 46 + 18;
+        });
+    }
+    scFoot(ctx, s, H);
+    await scOpenShare(canvas, text, 'not10-work-week.jpg', title);
 }
 
 // ---------- 🔗 "השגרה שלי" ו"היום שלי" (למי שבחר במתג למטה) ----------

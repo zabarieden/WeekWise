@@ -11,6 +11,22 @@ setAppHeightVar();
 window.addEventListener('resize', setAppHeightVar);
 window.addEventListener('orientationchange', setAppHeightVar);
 
+// 🛡️ חלון לא נסגר כשהלחיצה התחילה בתוכו (בקשתה 2026-12-05: "מנסה לעדכן את המשימה... זה ישר יוצא"): כשמתחילים ללחוץ
+// בתוך שדה (מסמנים טקסט, מגדילים את שדה ההערה מהפינה) ומשחררים מחוץ לחלון, הדפדפן שולח את ה"קליק" לרקע הכהה - וכל
+// חלון שנסגר בנגיעה ברקע נסגר בלי כוונה. כאן: קליק שהגיע לרקע קבוע (position fixed) אבל התחיל בתוך משהו שבתוכו - נבלע
+let pressStartTarget = null;
+document.addEventListener('pointerdown', e => { pressStartTarget = e.target; }, true);
+document.addEventListener('click', e => {
+    const start = pressStartTarget;
+    pressStartTarget = null;
+    const el = e.target;
+    if (!start || !el || el === start || !(el instanceof Element) || !el.contains(start)) return;
+    if (el.closest('button, a, label, input, select, textarea, summary, [role="button"], [onclick]')) return;
+    if (getComputedStyle(el).position !== 'fixed') return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+}, true);
+
 // אייקון עיפרון (SVG, לא אימוג'י) - כדי שיהיה ניתן לצבוע בסגול דרך currentColor;
 // אימוג'י ✏️ מגיע עם צבע קבוע משלו ולא ניתן לצביעה ב-CSS (כמו שקרה עם ⭐)
 const EDIT_ICON_SVG = '<svg class="btn-edit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 19.4l1.35-3.75 8.35-8.35a1.7 1.7 0 0 1 2.4 2.4l-8.35 8.35z"/><path d="M12.3 9.3l2.4 2.4M5.95 15.65l2.4 2.4"/><path d="M13.5 20.5c1.1-.8 2.3-.8 3.4 0s2.3.8 3.4 0"/></svg>';
