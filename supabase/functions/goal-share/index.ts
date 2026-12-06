@@ -1,6 +1,6 @@
 // Supabase Edge Function: goal-share
 //
-// The accountability friend (her pick, idea 14 from Coach.me, approved 2026-11-17): app.not10.ai/goal.html?t=TOKEN asks
+// The accountability friend (her pick, idea 14, approved 2026-11-17): app.not10.ai/goal.html?t=TOKEN asks
 // GET /goal-share?t=TOKEN and gets ONE goal's read-only path - title, icon, how it is tracked, its stations (title + done),
 // the step days of the last 12 weeks and whether it was reached. Nothing else about the person (no name, email or other
 // goals). The token lives in public.goal_shares; turning the share off in the app deletes it, and the link stops working.

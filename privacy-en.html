@@ -36,20 +36,22 @@ to this policy.
 <ul>
   <li><strong>Account details:</strong> email address and password (the password is encrypted and never accessible to us - it's managed by our infrastructure provider, see section 3).</li>
   <li><strong>Nutrition data:</strong> meal descriptions, calorie counts, protein, water tracking, weight tracking.</li>
-  <li><strong>NOT10 Nourish+ program:</strong> starting and target weight, the chosen plan (1,300/1,500), menu choices, meal and drink check-offs, and the time the medical disclaimer was accepted.</li>
+  <li><strong>NOT10 Nourish+ program:</strong> starting and target weight, the chosen plan (1,300, 1,500 or another calorie number), menu choices, meal and drink check-offs, the time the medical disclaimer was accepted, and what you write or upload in the program (diary, wishes, letters and photos).</li>
   <li><strong>Consent record:</strong> the time you accepted the Terms of Use and this policy, the Terms version, and your confirmation of being 16 or older.</li>
   <li><strong>Sport data:</strong> activity type, duration, distance, personal motivation, notes, and workout photos (optional, only if you choose to upload them).</li>
-  <li><strong>Schedule and tasks:</strong> recurring weekly tasks, events and notes for specific dates.</li>
+  <li><strong>Schedule and tasks:</strong> recurring weekly tasks, events, meetings and notes for specific dates, your routine, work tasks and study tasks.</li>
+  <li><strong>Other personal content:</strong> goals and your progress in them, notes, recipes, the shopping list, books, notebooks and tables, "What bothers me" plans, and achievements.</li>
+  <li><strong>Shared calendars and invitations:</strong> who joined a shared calendar, and guests' answers to an event invitation (name, coming / maybe / no, and a note if they wrote one) - see section 3B.</li>
   <li><strong>Personal financial data:</strong> income and expenses, amounts, categories, free-text notes.</li>
-  <li><strong>Photos you upload voluntarily:</strong> written-recipe photos and workout photos - only when you choose to upload them.</li>
+  <li><strong>Photos and files you upload voluntarily:</strong> photos of recipes, workouts, receipts and goals, photos in NOT10 Nourish+, and files you attach to calendar events - only when you choose to upload them.</li>
   <li><strong>Free text you type</strong> for AI-based features - see section 3.</li>
-  <li><strong>A small journal:</strong> the "3 good things" you write in the evening, and a copy of each week's weekly note (so you can look back at past weeks).</li>
+  <li><strong>A small journal:</strong> the "3 good things" you write in the evening.</li>
   <li><strong>Google Calendar (optional):</strong> only if you connect it - see section 3A.</li>
 </ul>
 
 <h3>1.2 Information collected automatically</h3>
 <ul>
-  <li>Local preferences saved on your own device only (language, color theme, accessibility settings) - this information is <strong>not</strong> sent to our servers and stays on the device itself.</li>
+  <li><strong>Preferences:</strong> language, color theme, font, accessibility and display settings, and what you were already shown (such as tours) - saved in your account, so they are the same on every device. What stays only on the device itself: the notification permission, drafts, temporary data (cache) and the approximate location.</li>
   <li>A Push notification token, if you enabled notifications - used only to send reminders you requested.</li>
   <li><strong>Usage dates:</strong> the date the app was opened (once a day, with no content), and for the time before that date was recorded, the dates entries were created (only the date, not the content) - to know, as an overall count, how many people come back to it. No one looks at a specific user's dates; they are deleted together with the account.</li>
   <li><strong>Approximate location (optional):</strong> only if you turn on "Weather in the home screen sky" in Settings. It is rounded to about 1 km, kept only on your device, and sent through the app's server to MET Norway only to check the weather, and to OpenStreetMap only to show the city name - we don't store it. A city you pick by hand in Settings (its name and rounded location) is saved in your account, so it is the same on every device.</li>
@@ -60,7 +62,8 @@ to this policy.
 <h2>2. Why we collect this information</h2>
 <ul>
   <li>To provide the Service itself - saving and displaying the data you entered across devices/logins.</li>
-  <li>To enable AI-based features (Premium) - calorie estimation, recipe text extraction from photos, free-text schedule parsing.</li>
+  <li>To enable AI-based features (Premium, and the free tries) - calorie estimates from text or a photo, reading a recipe from a photo, text or link, reading homework from a photo, understanding plain-language requests for the schedule, routine, workouts and budget, splitting tasks, and building tables and "What bothers me" plans.</li>
+  <li>To run the sharing links you create in the App (section 3B).</li>
   <li>To send reminders/notifications you requested.</li>
   <li>To keep your schedule in sync with Google Calendar, if you connected it (section 3A).</li>
   <li>To understand, in overall numbers only, how many people keep using the App (usage dates, section 1).</li>
@@ -73,13 +76,13 @@ to this policy.
 <table>
 <tr><th>Provider</th><th>Role</th><th>What information reaches it</th></tr>
 <tr><td><strong>Supabase</strong></td><td>Database, user authentication, file storage, the App's server functions</td><td>All information detailed in section 1 - this is the Service's central storage provider</td></tr>
-<tr><td><strong>Anthropic (Claude AI)</strong></td><td>Powering AI features (Premium only)</td><td>Only when you use a specific AI feature: a photo you uploaded (for written-recipe scanning) or the text you typed (for calorie estimation/schedule parsing). This information is sent solely for processing</td></tr>
+<tr><td><strong>Anthropic (Claude AI)</strong></td><td>Powering AI features (Premium, and each feature's free tries)</td><td>Only when you use a specific AI feature: the photo or text sent to it (for example a photo of a recipe or a meal, a meal description or a schedule request), or the text of a recipe page from a link you pasted. This information is sent solely for processing</td></tr>
 <tr><td><strong>Lemon Squeezy</strong></td><td>Payment processing (Premium subscription, NOT10 Nourish+ - monthly subscription or lifetime purchase) - acts as Merchant of Record</td><td>Only your email address and your in-app account ID. Card details are entered directly with Lemon Squeezy and never reach us</td></tr>
 <tr><td><strong>Resend</strong></td><td>Sending emails (e.g. replying to feedback sent from the App, signup confirmation, password reset)</td><td>Your email address and the relevant message/email content</td></tr>
 <tr><td><strong>Sentry (Functional Software)</strong></td><td>Automatic reports of errors in the app, so we can fix them - <a href="https://sentry.io/privacy/" target="_blank" rel="noopener noreferrer">Sentry privacy policy</a></td><td>Only when something breaks: the error message, the line of code, the browser and device type, and your account ID in the app. No content (notes, food, money, etc.), no email address, and IP addresses are not stored</td></tr>
 <tr><td><strong>Google (Google Calendar)</strong></td><td>Optional two-way calendar sync - only if you connect it</td><td>The events, tasks and notes you add to dates in the App are written to your own Google Calendar (see section 3A)</td></tr>
-<tr><td><strong>Open Library (Internet Archive)</strong></td><td>Book details and covers in the Reading Corner - <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">openlibrary.org</a></td><td>Only the book title or author typed into the search, no personal details</td></tr>
-<tr><td><strong>Google Books</strong></td><td>An additional source of book details and covers when Open Library doesn't find enough - <a href="https://books.google.com" target="_blank" rel="noopener noreferrer">books.google.com</a></td><td>Only the book title or author typed into the search (sent through the app's server), no personal details</td></tr>
+<tr><td><strong>Open Library (Internet Archive)</strong></td><td>Book details and covers in the Reading Corner - <a href="https://openlibrary.org" target="_blank" rel="noopener noreferrer">openlibrary.org</a></td><td>Only what is typed into the search (a book title or an author), no personal details</td></tr>
+<tr><td><strong>Google Books</strong></td><td>An additional source of book details and covers when Open Library doesn't find enough - <a href="https://books.google.com" target="_blank" rel="noopener noreferrer">books.google.com</a></td><td>Only what is typed into the search (a book title or an author, sent through the app's server), no personal details</td></tr>
 <tr><td><strong>MET Norway (Norwegian Meteorological Institute)</strong></td><td>Weather in the home screen sky - only if you turn it on in Settings - <a href="https://api.met.no" target="_blank" rel="noopener noreferrer">api.met.no</a> (data licensed under CC BY 4.0)</td><td>Only an approximate location (rounded to about 1 km), sent through the app's server - no personal details and not your IP address</td></tr>
 <tr><td><strong>OpenStreetMap (Nominatim)</strong></td><td>The city name next to the degrees, and searching a city by name in Settings - only when the weather is on - <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> (data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open Database License</a>)</td><td>Only an approximate location (rounded to about 1 km) or the city name you search for, through the app's server - no personal details and not your IP address</td></tr>
 <tr><td><strong>Nager.Date</strong></td><td>Public holidays by country in the calendar (Israeli holidays are calculated on your device) - <a href="https://date.nager.at" target="_blank" rel="noopener noreferrer">date.nager.at</a> (open source, MIT)</td><td>Only the country code and the year, through the App&#39;s server - they never receive your IP address or anything about you</td></tr>
@@ -107,13 +110,28 @@ your schedule and keep it in sync - nothing else.
   <li><strong>What the App writes:</strong> events, tasks and notes you add to dates in the App are created, updated and deleted in your Google Calendar, so both stay the same. Events that have a reminder in the App are saved in Google without a Google reminder, so you are not notified twice.</li>
   <li><strong>Change notifications:</strong> the App registers a notification channel with Google, so changes you make in Google Calendar appear in the App automatically.</li>
   <li><strong>Storage:</strong> the synced events and the access tokens Google issues are stored in our database (Supabase), on encrypted servers and separated by account, so other users cannot access them. The tokens are used only by the App's server functions that perform the sync.</li>
-  <li><strong>Sharing:</strong> we do not sell Google Calendar data, do not use it for advertising and do not transfer it to anyone, with one exception: when you use the AI schedule assistant (Premium), the titles, dates and times of your upcoming schedule items - which may include events synced from Google Calendar - are sent to Anthropic together with your request, solely to carry it out (for example, to understand "move my dentist appointment"). Anthropic processes this data under its commercial terms and does not use it to train its models. Google Calendar data is never used to develop, improve or train AI models.</li>
+  <li><strong>Sharing:</strong> we do not sell Google Calendar data, do not use it for advertising and do not transfer it to anyone, with one exception: when you use the AI schedule assistant (Premium or its free tries), the titles, dates and times of your upcoming schedule items - which may include events synced from Google Calendar - are sent to Anthropic together with your request, solely to carry it out (for example, to understand "move my dentist appointment"). Anthropic processes this data under its commercial terms and does not use it to train its models. Google Calendar data is never used to develop, improve or train AI models.</li>
   <li><strong>Human access:</strong> no person reads your Google Calendar data, unless you ask us to (for example, for support), it is needed for security or abuse investigations, or the law requires it.</li>
   <li><strong>Disconnecting and deletion:</strong> you can disconnect Google Calendar at any time in the App's settings - the App revokes its access with Google, stops the notification channel and deletes the stored tokens. Events already shown in the App stay there until you delete them. You can also remove the App's access at any time from your Google Account (<a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>). Deleting your account deletes all synced events and the connection; it does not delete anything from your Google Calendar itself.</li>
 </ul>
 <p>
 <strong>Limited Use:</strong> NOT10.ai's use and transfer to any other app of information received from Google APIs will adhere to the
 <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.
+</p>
+
+<h2>3B. Sharing links</h2>
+<p>
+A few features create a link you can send to others. Each link holds a long random code, and whoever has it sees only what is
+described here. When you delete or turn off a link in the App, it stops working.
+</p>
+<ul>
+  <li><strong>Event invitation:</strong> guests see the event (title, date, time and place) and how many answered coming / maybe / no - not the name or email of whoever invited them, no other events and no other guests' names. They answer without an account, with a name and a note if they like, and the answer is saved with us so it can be shown inside the event.</li>
+  <li><strong>Shared calendar:</strong> whoever joins through the link (with a NOT10.ai account) sees, adds and edits the events of that calendar. The person who created the calendar sees who joined and can remove someone, and anyone who joined can leave at any time.</li>
+  <li><strong>Calendar link (Apple Calendar / Outlook):</strong> a calendar app that subscribes to the link receives your events from 60 days back to about 400 days ahead.</li>
+  <li><strong>A goal for a friend:</strong> the friend sees the path of one goal only - its name, its stations, the progress days of the last 12 weeks and whether it was reached - with no name, email or other goals.</li>
+</ul>
+<p>
+<strong>Outside links:</strong> when you import a calendar from a link (an .ics file) or add a recipe from a link, the App's server opens the address - so the website receives nothing about you and not your IP address.
 </p>
 
 <h2>4. Data security</h2>

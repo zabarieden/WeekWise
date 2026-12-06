@@ -2079,7 +2079,7 @@ function updateAuthUI() {
 
 // הסכמה אקטיבית להרשמה (clickwrap): תיבה ריקה (אף פעם לא מסומנת מראש) + קישורים
 // חיים לתנאי השימוש ולמדיניות הפרטיות בשפה הנוכחית. מוצגת רק במצב הרשמה
-const TERMS_VERSION = '2026-12-05';
+const TERMS_VERSION = '2026-12-06';
 function renderAuthConsent() {
     const line = document.getElementById('auth-consent-line');
     const text = document.getElementById('auth-consent-text');
@@ -26052,7 +26052,7 @@ function buildGoalActions(goal) {
         add(focus ? 'is-focus-on' : 'is-focus', `<span aria-hidden="true">${goalGlyphHtml('🎯')}</span><span>${visionEsc(t(focus ? 'vision_focus_unpin_title' : 'vision_focus_pin_title'))}${!focus && !isPremiumUser ? ' ⭐' : ''}</span>`, () => toggleVisionFocus(goal.id));
         add('is-achieve', visionEsc(t('vision_mark_achieved_btn')), () => setVisionGoalAchieved(goal.id));
     }
-    // 👥 חבר מלווה (כמו Coach.me, רעיון 14 שבחרה): קישור לצפייה בלבד בשביל של היעד
+    // 👥 חבר מלווה (רעיון 14 שבחרה): קישור לצפייה בלבד בשביל של היעד
     const shared = visionGoalShare(goal.id);
     add(shared ? 'is-friend-on' : 'is-friend', `<span aria-hidden="true">👥</span><span>${visionEsc(t(shared ? 'gv_friend_on' : 'gv_friend_btn'))}</span>`, () => openGoalFriend(goal));
     // 🖼️ השביל כתמונה לשיתוף (share-cards.js, לפי בקשה מפורשת 2026-11-25)
