@@ -15845,8 +15845,8 @@ async function attemptRecipeCloudScan(token, images) {
 }
 
 // 🔗 מתכון מקישור (בקשתה 2026-12-05: בעוזר "הוספת מתכון" במקום "סריקת מתכון" - מתמונה, מקישור או מטקסט). השרת קורא את
-// הדף (scan-recipe-image עם { url }) ומחזיר מתכון כמו בסריקה, ונספר כמו סריקה. נדלק רק אחרי שהפונקציה בשרת עודכנה
-function recipeLinkLive() { return false; }
+// הדף (scan-recipe-image עם { url }) ומחזיר מתכון כמו בסריקה, ונספר כמו סריקה. דולק מ-2026-12-06 (הפונקציה בשרת עודכנה)
+function recipeLinkLive() { return true; }
 // התיבה שבראש "מתכון חדש" מזכירה גם קישור - רק כשזה עובד
 if (recipeLinkLive()) { const ta = document.getElementById('recipe-ai-raw-input'); if (ta) ta.setAttribute('data-i18n-placeholder', 'recipe_ai_paste_placeholder_link'); }
 // קישור בטקסט ("https://...", "www....", "site.co.il/...") → { url, onlyLink }. onlyLink: מלבד הקישור יש לכל היותר שורה
