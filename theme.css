@@ -14547,6 +14547,34 @@ body.home-focus-on .home-shop-star { display: none; }
 @media (prefers-reduced-motion: reduce) { .chg-pause { animation: none; } .chg-breath.is-running .chg-breath-core::before, .chg-breath.is-running .chg-breath-ring.r2 { animation: none; } .chg-dots i, .chg-tile-c { transition: none; } }
 /* ביפנית אין רווחים בין מילים - שבירת שורה רק בין צירופים (בלי "スクロ / ール") */
 :lang(ja) :is(.chg-title, .chg-sub, .chg-tile-t, .chg-help-t, .chg-chip span, .chg-pick-t, .chg-pause-card-t, .chg-pause-now, .chg-pause-row button, .chg-next, .chg-ai-btn span, .chg-breath-word) { word-break: auto-phrase; overflow-wrap: anywhere; }
+/* ⏱️ "עוד דקה" רק אחרי שהדקה נגמרת (בזמן הנשימה "לא הפעם" לבד ברוחב מלא), ונכנס בקפיצה עם הילה. נגיעה בו - העיגול קופץ,
+   הטבעות מתרחבות ו-01:00 גדל בתוכו, ואז הנשימה מתחילה מחדש (ר' chgBreathStart) */
+.chg-pause.is-breathing .chg-pause-row { grid-template-columns: minmax(0, 1fr); }
+.chg-pause.is-breathing .chg-pause-row [data-act="again"] { display: none; }
+.chg-pause.is-breath-done .chg-pause-row [data-act="again"] { border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 14%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent-pink) 35%, transparent); animation: chgAgainIn .55s cubic-bezier(.2, .9, .3, 1.25) both; }
+@keyframes chgAgainIn { from { opacity: 0; transform: translateY(10px) scale(.85); } }
+.chg-breath.is-again .chg-breath-core::before { animation: chgAgainPulse 1.4s ease-in-out both; }
+.chg-breath.is-again .chg-breath-ring { animation: chgAgainRing 1.4s ease-out both; }
+.chg-breath.is-again .chg-breath-time { animation: chgAgainTime 1.4s ease-out both; }
+@keyframes chgAgainPulse { 0% { transform: scale(1); } 30% { transform: scale(1.14) rotate(-8deg); } 60% { transform: scale(.92) rotate(4deg); } 100% { transform: scale(.8); } }
+@keyframes chgAgainRing { 0% { transform: scale(1); opacity: 1; } 35% { transform: scale(1.12); opacity: .35; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes chgAgainTime { 0% { transform: scale(.6); opacity: 0; } 40% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); } }
+/* 🕰️ הרגעים הקשים בכרטיס של היעד - סגור, נפתח בנגיעה: יום · שעה, ו"עשיתי את זה" / "לא הפעם" */
+.chg-hist { border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); }
+.chg-hist > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 14px; cursor: pointer; font-weight: 700; color: var(--text-primary); }
+.chg-hist > summary::-webkit-details-marker { display: none; }
+.chg-hist > summary::after { content: ""; flex: none; margin-inline-start: auto; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: .7; transition: transform .2s ease; }
+.chg-hist[open] > summary::after { transform: rotate(-135deg); }
+.chg-hist-t { min-width: 0; overflow-wrap: anywhere; }
+.chg-hist-n { flex: none; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; display: inline-grid; place-items: center; font-size: .8rem; background: color-mix(in srgb, var(--accent-pink) 24%, transparent); color: var(--text-primary); }
+.chg-hist-peak { display: flex; align-items: center; gap: 6px; margin: 0 14px 8px; font-size: .9rem; color: var(--accent-purple-light-text); overflow-wrap: anywhere; }
+.chg-hist-peak .chg-ic { width: 1rem; height: 1rem; }
+.chg-hist-list { list-style: none; margin: 0; padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.chg-hist-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); font-size: .9rem; }
+.chg-hist-when { min-width: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+.chg-hist-a { min-width: 0; font-weight: 700; color: var(--accent-pink-text); overflow-wrap: anywhere; }
+.chg-hist-list li.is-skip .chg-hist-a { font-weight: 600; color: var(--text-secondary); }
+@media (prefers-reduced-motion: reduce) { .chg-pause.is-breath-done .chg-pause-row [data-act="again"], .chg-breath.is-again .chg-breath-core::before, .chg-breath.is-again .chg-breath-ring, .chg-breath.is-again .chg-breath-time { animation: none; } .chg-hist > summary::after { transition: none; } }
 /* הכפתורים העליונים במסך הבית: היעדים (🚩) והרגע הקשה באותו גודל כמו ◎ והרשימות. כשכל החמישה מופיעים (גם 💎 של Nourish+) -
    כולם קטנים מעט, כדי ששום כפתור לא ייכנס מתחת ל-☰ במסך צר */
 #btn-home-goals, #btn-home-moment { width: 54px; height: 54px; }

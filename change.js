@@ -15,6 +15,9 @@
 // במקום, ורק אז הרגעים שמתאימים לו. לכל "במקום": סוג (m - ברגע שזה קורה, d - כל יום, w - פעם בשבוע), מתי (רגעים;
 // '*' בסוף - גם הרגעים של הנושא; 'day' - יום בשבוע; '' - בלי רגע), סולם (t - 3 פעמים / 5 רגעים / בכל פעם,
 // d - 3 ימים / 5 / כל יום, c - סולם משלו chg_l_<id>_1..3), שעה (אם שונה מהשעה של הרגע), ו"אם קשה" משלו (chg_h_<id>)
+// 🔎 מעבר על כל הנושאים (בקשתה 2026-12-06: "תעבור על כל הקטגוריות שלא יהיו דברים לא הגיונים כאלה יותר"): פעם בשבוע עם רגע
+// (שיחה, להגיד כן, לא קונים הביתה) קבע את התזכורת ליום של היום - עכשיו בוחרים יום; הליכה של כל יום בלי "בסופ״ש";
+// מיילים של מבצעים - רק "במייל"
 const chgI = (id, k, when, lad, time) => ({ id, k, when, lad, time: time || null });
 const CHG_TOPICS = [
     { id: 'phone_bed', icon: '📱', category: 'personal', time: '22:30', moments: ['bedtime', 'evening', 'bored'], insteads: [chgI('phone_out', 'd', 'before_sleep', 'c'), chgI('read10', 'd', 'bedtime', 'c'), chgI('calm_music', 'm', 'bedtime,bored', 't'), chgI('journal', 'd', 'before_sleep', 'c')] },
@@ -22,17 +25,17 @@ const CHG_TOPICS = [
     { id: 'snacking', icon: '🍪', category: 'health', time: '21:00', moments: ['evening', 'bored', 'tired', 'stressed'], insteads: [chgI('tea', 'm', 'urge_snack*', 't'), chgI('fruit', 'm', 'urge_snack*', 't'), chgI('kitchen_closed', 'd', 'evening', 'd', '20:00'), chgI('walk5', 'm', 'urge_snack,bored*', 't')] },
     { id: 'late_sleep', icon: '🌙', category: 'health', time: '22:30', moments: ['bedtime', 'evening'], insteads: [chgI('screens_off', 'd', 'hour_before_sleep', 'c'), chgI('alarm_bed', 'd', 'evening', 'd', '22:00'), chgI('same_time', 'd', 'evening', 'd', '22:30'), chgI('wind_down', 'd', 'hour_before_sleep', 'd')] },
     { id: 'looks', icon: '🪞', category: 'personal', time: null, moments: ['mirror', 'social', 'morning'], insteads: [chgI('kind_line', 'm', 'mirror', 't'), chgI('three_good', 'd', 'evening', 'd', '21:00'), chgI('comfy_clothes', 'd', 'dressing', 'd'), chgI('care10', 'd', 'evening,morning', 'd', '21:00'), chgI('unfollow', 'm', 'social', 'c')] },
-    { id: 'lonely', icon: '🤝', category: 'relationships', time: null, moments: ['evening', 'weekend', 'alone'], insteads: [chgI('message_one', 'd', 'once_day', 'd'), chgI('class_group', 'w', 'day', 'c'), chgI('call', 'w', 'evening,weekend', 'c'), chgI('say_yes', 'w', 'invite', 'c')] },
+    { id: 'lonely', icon: '🤝', category: 'relationships', time: null, moments: ['evening', 'weekend', 'alone'], insteads: [chgI('message_one', 'd', 'once_day', 'd'), chgI('class_group', 'w', 'day', 'c'), chgI('call', 'w', 'day', 'c'), chgI('say_yes', 'w', 'day', 'c')] },
     { id: 'overthinking', icon: '🌀', category: 'personal', time: '21:30', moments: ['bedtime', 'stressed', 'alone'], insteads: [chgI('write_down', 'm', 'thoughts_start,bedtime', 't'), chgI('worry_time', 'd', 'set_time', 'd'), chgI('breaths', 'm', 'thoughts_start*', 't'), chgI('walk_out', 'm', 'stressed', 't')] },
     { id: 'comparison', icon: '📲', category: 'personal', time: null, moments: ['social', 'morning', 'bedtime'], insteads: [chgI('app_limit', 'd', '', 'c'), chgI('unfollow', 'm', 'social', 'c'), chgI('no_phone_morning', 'd', 'morning', 'd', '07:30'), chgI('gratitude', 'd', 'before_sleep', 'd')] },
     { id: 'self_critic', icon: '🗣️', category: 'personal', time: null, moments: ['work', 'mirror', 'evening'], insteads: [chgI('friend_voice', 'm', 'critic_up*', 't'), chgI('small_win', 'd', 'evening', 'd', '21:00'), chgI('not_ten', 'm', 'work', 't'), chgI('kind_note', 'd', 'morning', 'd')] },
     { id: 'anger', icon: '😤', category: 'relationships', time: null, moments: ['stressed', 'tired', 'work'], insteads: [chgI('breaths5', 'm', 'anger_up*', 't'), chgI('count10', 'm', 'anger_up*', 't'), chgI('step_out', 'm', 'anger_up*', 't'), chgI('say_feel', 'm', 'after_calm', 't')] },
-    { id: 'spending', icon: '💸', category: 'finance', time: null, moments: ['shopping', 'social', 'bored', 'stressed'], insteads: [chgI('wait24', 'm', 'urge_buy*', 't'), chgI('list_only', 'm', 'shopping', 'c'), chgI('week_sum', 'w', 'day', 'c'), chgI('unsubscribe', 'm', 'social,email', 'c')] },
+    { id: 'spending', icon: '💸', category: 'finance', time: null, moments: ['shopping', 'social', 'bored', 'stressed'], insteads: [chgI('wait24', 'm', 'urge_buy*', 't'), chgI('list_only', 'm', 'shopping', 'c'), chgI('week_sum', 'w', 'day', 'c'), chgI('unsubscribe', 'm', 'email', 'c')] },
     { id: 'not_moving', icon: '🚶', category: 'health', time: '18:00', moments: ['morning', 'after_work', 'work'], insteads: [chgI('walk10', 'd', 'after_work', 'd'), chgI('stairs', 'm', 'work', 't'), chgI('stretch5', 'd', 'morning', 'd', '07:30'), chgI('dance', 'd', 'anytime', 'd')] },
-    { id: 'sweets', icon: '🍫', category: 'health', time: null, moments: ['meals', 'evening', 'stressed', 'tired'], insteads: [chgI('fruit2', 'm', 'urge_sweet*', 't'), chgI('one_square', 'm', 'urge_sweet*', 't'), chgI('not_home', 'w', 'shopping', 'c'), chgI('protein', 'm', 'urge_sweet*', 't')] },
+    { id: 'sweets', icon: '🍫', category: 'health', time: null, moments: ['meals', 'evening', 'stressed', 'tired'], insteads: [chgI('fruit2', 'm', 'urge_sweet*', 't'), chgI('one_square', 'm', 'urge_sweet*', 't'), chgI('not_home', 'w', 'day', 'c'), chgI('protein', 'm', 'urge_sweet*', 't')] },
     { id: 'low_energy', icon: '🔋', category: 'health', time: '08:00', moments: ['morning', 'after_work', 'tired'], insteads: [chgI('water_morning', 'd', 'morning', 'd', '07:30'), chgI('sun10', 'd', 'morning,noon', 'd', '10:00'), chgI('same_sleep', 'd', 'evening', 'd', '22:30'), chgI('short_walk', 'm', 'tired', 't')] },
     { id: 'messy_home', icon: '🧺', category: 'personal', time: '20:00', moments: ['evening', 'morning', 'weekend'], insteads: [chgI('tidy5', 'd', 'evening', 'd', '20:00'), chgI('dishes', 'm', 'meals', 't'), chgI('one_place', 'w', 'day', 'c'), chgI('one_drawer', 'w', 'day', 'c')] },
-    { id: 'no_me_time', icon: '🌿', category: 'personal', time: '21:00', moments: ['evening', 'weekend', 'morning'], insteads: [chgI('me15', 'd', 'evening,morning', 'd', '21:00'), chgI('hobby_week', 'w', 'day', 'c'), chgI('walk_alone', 'd', 'evening,weekend', 'd', '19:00'), chgI('say_no', 'm', 'asked', 'c')] },
+    { id: 'no_me_time', icon: '🌿', category: 'personal', time: '21:00', moments: ['evening', 'weekend', 'morning'], insteads: [chgI('me15', 'd', 'evening,morning', 'd', '21:00'), chgI('hobby_week', 'w', 'day', 'c'), chgI('walk_alone', 'd', 'evening', 'd', '19:00'), chgI('say_no', 'm', 'asked', 'c')] },
     { id: 'late', icon: '⏰', category: 'career', time: '07:30', moments: ['morning', 'work'], insteads: [chgI('leave10', 'd', 'morning', 'd', '07:30'), chgI('prep_evening', 'd', 'evening', 'd', '21:00'), chgI('alarm_early', 'd', 'morning', 'd', '06:45'), chgI('buffer', 'm', 'planning', 't')] },
     // עישון: "עם חברים" במקום "ברשתות" (תיקון שאישרה בעץ)
     { id: 'smoking', icon: '🚭', category: 'health', time: null, moments: ['stressed', 'meals', 'morning', 'friends'], insteads: [chgI('walk_instead', 'm', 'urge_smoke*', 't'), chgI('water_gum', 'm', 'urge_smoke*', 't'), chgI('one_less', 'd', '', 'c'), chgI('delay10', 'm', 'urge_smoke*', 't')] },
@@ -124,6 +127,10 @@ const CHG_G = {
 };
 const CHG_MOMENT_G = { morning: 'sun', dressing: 'shirt', noon: 'sun', work: 'laptop', after_work: 't_low_energy', set_time: 'clock', evening: 'sunset', hour_before_sleep: 'clock', before_sleep: 'moon', bedtime: 'moon', bored: 'bubble', stressed: 'bolt', tired: 't_low_energy', alone: 'person', social: 'phoneHeart', meals: 'plate', weekend: 'calendar', shopping: 'bag', mirror: 't_looks', urge_delay: 't_procrastination', urge_snack: 't_snacking', thoughts_start: 't_overthinking', critic_up: 't_self_critic', anger_up: 't_anger', after_calm: 'waves', urge_buy: 'bag', email: 'envelope', anytime: 'spark', urge_sweet: 't_sweets', asked: 'bubble', planning: 'calendar', urge_smoke: 't_smoking', friends: 'people', once_day: 'repeat', invite: 'envelope', every_day: 'repeat' };
 const CHG_HELP_G = { phone_out: 'phoneAway', read10: 'book', calm_music: 'music', journal: 'pencil', two_min: 'timer', one_task: 'flag', pomodoro: 'timer', list_evening: 'list', tea: 'cup', fruit: 'apple', kitchen_closed: 'lock', walk5: 'walk', screens_off: 'screenOff', alarm_bed: 'alarm', same_time: 'moon', wind_down: 'drop', kind_line: 'heart', three_good: 'heart', comfy_clothes: 'shirt', care10: 'drop', unfollow: 'unfollow', message_one: 'bubble', class_group: 'people', call: 'phoneCall', say_yes: 'envelope', write_down: 'pencil', worry_time: 'clock', breaths: 'wind', walk_out: 'walk', app_limit: 'timer', no_phone_morning: 'sun', gratitude: 'heart', friend_voice: 'bubble', small_win: 'pencil', not_ten: 'heart', kind_note: 'note', breaths5: 'wind', count10: 'timer', step_out: 'door', say_feel: 'bubble', wait24: 'clock', list_only: 'list', week_sum: 'coin', unsubscribe: 'envelope', walk10: 'walk', stairs: 'stairs', stretch5: 'stretch', dance: 'music', fruit2: 'apple', one_square: 'choco', not_home: 'home', protein: 'egg', water_morning: 'cup', sun10: 'sun', same_sleep: 'moon', short_walk: 'walk', tidy5: 't_messy_home', dishes: 'plate', one_place: 'home', one_drawer: 'drawer', me15: 't_no_me_time', hobby_week: 'palette', walk_alone: 'walk', say_no: 'no', leave10: 'door', prep_evening: 'list', alarm_early: 'alarm', buffer: 'calendar', walk_instead: 'walk', water_gum: 'cup', one_less: 'minus', delay10: 'timer' };
+// 🍎 הסמל של היעד = הסמל של מה שעוזר (העיקרי), לא של הנושא (בקשתה 2026-12-06: "למה יש פה עוגיה?... אם זה פרי או ירק
+// בטח ובטח שלא יהיה שם עוגייה"). מה שנכתב במילים שלי - 🌱 (הרגל חדש)
+const CHG_I_ICON = { phone_out: '🔌', read10: '📖', calm_music: '🎵', journal: '📓', two_min: '⏱️', one_task: '🎯', pomodoro: '⏲️', list_evening: '📝', tea: '🍵', fruit: '🍎', kitchen_closed: '🕗', walk5: '🚶', screens_off: '📵', alarm_bed: '⏰', same_time: '🛏️', wind_down: '🛁', kind_line: '💗', three_good: '🌟', comfy_clothes: '👕', care10: '🧴', unfollow: '🧹', message_one: '💬', class_group: '👥', call: '📞', say_yes: '💌', write_down: '✍️', worry_time: '🕰️', breaths: '🌬️', walk_out: '🌳', app_limit: '⌛', no_phone_morning: '🌅', gratitude: '💛', friend_voice: '🤗', small_win: '🏅', not_ten: '😌', kind_note: '💝', breaths5: '🌬️', count10: '🔟', step_out: '🚪', say_feel: '💬', wait24: '⏳', list_only: '📋', week_sum: '💰', unsubscribe: '📭', walk10: '🚶', stairs: '🪜', stretch5: '🧘', dance: '💃', fruit2: '🍓', one_square: '🍫', not_home: '🛒', protein: '🥚', water_morning: '💧', sun10: '☀️', same_sleep: '🛏️', short_walk: '🚶', tidy5: '🧹', dishes: '🍽️', one_place: '📦', one_drawer: '🗄️', me15: '☕', hobby_week: '🎨', walk_alone: '🎧', say_no: '✋', leave10: '🏃', prep_evening: '🎒', alarm_early: '⏰', buffer: '📅', walk_instead: '🚶', water_gum: '💧', one_less: '📉', delay10: '⏳' };
+function chgGoalIcon(insteadId) { return (insteadId && CHG_I_ICON[insteadId]) || '🌱'; }
 function chgSvg(name, cls) {
     return `<svg class="chg-ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${CHG_G[name] || CHG_G.spark}</svg>`;
 }
@@ -413,10 +420,11 @@ async function chgCreate(btn) {
     const today = getLocalDateString();
     const end = new Date(); end.setDate(end.getDate() + CHG_PLAN_DAYS);
     const helpers = chg.helpers.slice(0, 2).map(h => ({ id: h.id || null, text: chgHelpText(h) }));
-    const plan = { v: 3, topic: tp ? tp.id : 'own', instead_id: chg.insteadId || null, kind: spec.k, bother: chg.bother, moment: chg.moment, time, weekday: spec.k === 'w' ? chg.weekday : null, instead: chg.instead, helpers, plan_b: chg.planB, level: 1, week_start: today, checkins: [], button: true, uses: [] };
+    // ic: 1 - הסמל כבר של מה שעוזר (chgFixIcons לא נוגע)
+    const plan = { v: 3, topic: tp ? tp.id : 'own', instead_id: chg.insteadId || null, kind: spec.k, bother: chg.bother, moment: chg.moment, time, weekday: spec.k === 'w' ? chg.weekday : null, instead: chg.instead, helpers, plan_b: chg.planB, level: 1, week_start: today, checkins: [], button: true, uses: [], ic: 1 };
     // פעם בשבוע - הצעד הקטן ביום שנבחר (או היום), וה-✓ בשגרה רק ביום הזה
     const payload = {
-        user_id: currentUserId, title: chg.instead, icon: tp ? tp.icon : '🔄', category: tp ? tp.category : 'personal', track_type: 'steps',
+        user_id: currentUserId, title: chg.instead, icon: chgGoalIcon(chg.insteadId), category: tp ? tp.category : 'personal', track_type: 'steps',
         reminder_freq: spec.k === 'w' ? 'weekly' : 'daily', reminder_weekday: spec.k === 'w' ? chg.weekday : null, reminder_text: chg.instead,
         template_key: `change:${plan.topic}`, target_date: getLocalDateString(end), why: chg.why || null, change_plan: plan,
     };
@@ -439,11 +447,36 @@ async function chgCreate(btn) {
     visionSelectedGoalId = goal.id;
     visionAnimatePath = true;
     try { localStorage.setItem(VISION_SELECTED_KEY, goal.id); } catch {}
+    // 🧭 הכפתור הראשון: סיור קצר במסך הבית שמראה איפה הוא (בקשתה 2026-12-06: "לא מובן שזה נמצא שם - שמוסיפים את זה
+    // לראשונה שיהיה סיור של זה"). היעד החדש מחכה ב"היעדים שלי" (עם השביל שמתמלא בפתיחה הבאה)
+    if (!chgBtnTourSeen() && typeof openAppTour === 'function' && !(typeof appTourActive !== 'undefined' && appTourActive)) {
+        await loadVisionGoals();
+        if (typeof loadTodayTasks === 'function') loadTodayTasks();
+        chgRenderHomeBtn();
+        if (chgBtnTour()) return;
+    }
     if (!isGoalsViewOpen()) openGoalsVisionDrawer(goal.id);
     else await loadVisionGoals();
     if (typeof loadTodayTasks === 'function') loadTodayTasks();
     chgRenderHomeBtn();
     showAppToast(t('chg_created_btn'));
+}
+
+// הסיור של הכפתור - פעם אחת לחשבון (calPrefs.tourSeen, כמו כל שלב של סיור), וגם במכשיר עד שזה נשמר
+const CHG_BTN_TOUR_ID = 'chg_btn';
+function chgBtnTourKey() { return `weekwise_chg_btn_tour_${currentUserId || 'x'}`; }
+function chgBtnTourSeen() {
+    if (typeof appTourSeenSet === 'function' && appTourSeenSet().has(CHG_BTN_TOUR_ID)) return true;
+    try { return localStorage.getItem(chgBtnTourKey()) === '1'; } catch { return false; }
+}
+function chgBtnTour() {
+    const btn = document.getElementById('btn-home-moment');
+    if (!btn || btn.classList.contains('hidden')) return false;
+    try { localStorage.setItem(chgBtnTourKey(), '1'); } catch {}
+    openAppTour(false, null, { steps: [
+        { id: CHG_BTN_TOUR_ID, ch: 'home', ctx: 'home', icon: '🌬️', target: '#btn-home-moment', titleKey: 'chg_tour_btn_title', text: 'chg_tour_btn_text' },
+    ] });
+    return true;
 }
 
 // 🔄 בכרטיס של היעד: התוכנית, הכפתור לרגע הקשה (דלוק / כבוי, "לנסות עכשיו") ופעם בשבוע "איך הלך השבוע?"
@@ -464,13 +497,38 @@ function chgPlanCard(goal, milestones) {
         ${chgSummaryHtml(p.kind || 'd', p.time, Number.isInteger(p.weekday) ? p.weekday : new Date().getDay(), goal.target_date || null, { planB: p.plan_b || '', help2: helps[1] ? helps[1].text : '' })}
         ${goal.is_achieved ? '' : `<label class="chg-switch"><input type="checkbox" data-chg-btn${p.button === true ? ' checked' : ''}><span>${chgEsc(t('chg_home_switch'))}</span></label>
         <button type="button" class="chg-try" data-chg-try>${chgSvg('wind')}<span>${chgEsc(t('chg_pause_try'))}</span></button>`}
-        ${due ? `<div class="chg-check"><b>${chgEsc(t('chg_check_q'))}</b><div class="chg-chips">${['easy', 'just', 'hard'].map(a => `<button type="button" class="chg-chip" data-check="${a}">${chgEsc(t('chg_check_' + a))}</button>`).join('')}</div></div>` : ''}`;
+        ${chgHistHtml(p)}
+        ${due ?`<div class="chg-check"><b>${chgEsc(t('chg_check_q'))}</b><div class="chg-chips">${['easy', 'just', 'hard'].map(a => `<button type="button" class="chg-chip" data-check="${a}">${chgEsc(t('chg_check_' + a))}</button>`).join('')}</div></div>` : ''}`;
     card.querySelectorAll('[data-check]').forEach(b => b.onclick = () => { card.querySelectorAll('[data-check]').forEach(x => { x.disabled = true; }); chgWeekly(goal, milestones, b.dataset.check); });
     const sw = card.querySelector('[data-chg-btn]');
     if (sw) sw.onchange = () => chgSetButton(goal, sw.checked, sw);
     const tryBtn = card.querySelector('[data-chg-try]');
     if (tryBtn) tryBtn.onclick = () => chgOpenPause(goal.id);
     return card;
+}
+// 🕰️ הרגעים הקשים (בקשתה 2026-12-06: "זה נספר בהיסטוריה? ואיפה? וזה רושם מתי ובאיזה שעות?"): כל "עשיתי את זה" / "לא הפעם"
+// נשמר עם היום והשעה (change_plan.uses). בכרטיס של היעד - רשימה סגורה שנפתחת בנגיעה, החדש למעלה, ומעליה השעה שבה זה
+// קורה בדרך כלל (הממוצע בשעה העגולה שחוזרת הכי הרבה, מעוגל ל-5 דקות; מ-3 פעמים עם שעה)
+function chgHistHtml(p) {
+    const uses = (Array.isArray(p.uses) ? p.uses : []).filter(u => u && /^\d{4}-\d{2}-\d{2}$/.test(u.d || '') && (u.a === 'did' || u.a === 'skip'));
+    if (!uses.length) return '';
+    const hm = u => /^\d{2}:\d{2}$/.test(u.t || '') ? u.t : null;
+    const rows = uses.slice().reverse().map(u => {
+        const day = new Date(`${u.d}T00:00:00`).toLocaleDateString(currentLang, { weekday: 'short', day: 'numeric', month: 'short' });
+        const time = hm(u) ? ` · <bdi dir="ltr">${hm(u)}</bdi>` : '';
+        return `<li class="${u.a === 'did' ? 'is-did' : 'is-skip'}"><span class="chg-hist-when">${chgEsc(day)}${time}</span><span class="chg-hist-a">${u.a === 'did' ? '✓ ' : ''}${chgEsc(t(u.a === 'did' ? 'chg_pause_did' : 'chg_pause_skip'))}</span></li>`;
+    }).join('');
+    const byHour = {};
+    uses.forEach(u => { const x = hm(u); if (x) (byHour[x.slice(0, 2)] = byHour[x.slice(0, 2)] || []).push(Number(x.slice(3))); });
+    const timed = Object.values(byHour).reduce((s, l) => s + l.length, 0);
+    const top = Object.entries(byHour).sort((a, b) => b[1].length - a[1].length)[0];
+    let peak = '';
+    if (top && timed >= 3) {
+        const total = Number(top[0]) * 60 + Math.round(top[1].reduce((s, m) => s + m, 0) / top[1].length / 5) * 5;
+        const at = `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+        peak = `<p class="chg-hist-peak">${chgSvg('clock')}<span>${chgEsc(t('chg_hist_peak')).replace('{time}', `<bdi dir="ltr">${at}</bdi>`)}</span></p>`;
+    }
+    return `<details class="chg-hist"><summary><span class="chg-hist-t">${chgEsc(t('chg_hist_title'))}</span><span class="chg-hist-n">${uses.length}</span></summary>${peak}<ul class="chg-hist-list">${rows}</ul></details>`;
 }
 async function chgSetButton(goal, on, sw) {
     const p = { ...goal.change_plan, button: !!on };
@@ -546,8 +604,11 @@ async function chgAiBuild(btn) {
 // נגיעה: דקה של נשימה (עיגול שגדל ב"שואפים" וקטן ב"נושפים", 4 + 6 שניות), ומתחת - מה שבחרו שיעזור ולמה זה חשוב.
 // "עשיתי את זה" - ✓ להיום ביעד ונספר ב"השבוע זה כבר עבד…"; "עוד דקה" - עוד דקה של נשימה; "לא הפעם" - בלי ציון,
 // ומופיעה הגרסה הקטנה ("ואם בכל זאת?"). כל נגיעה נשמרת ב-change_plan.uses (60 אחרונות)
-const CHG_BREATH_SECS = 60, CHG_BREATH_IN = 4, CHG_BREATH_CYCLE = 10;
-let chgBreathTimer = 0;
+// ⏱️ "עוד דקה" מופיע רק כשהדקה נגמרת, ונגיעה בו מתחילה מחדש בצורה שרואים (בקשתה 2026-12-06: "כשאני לוחצת על עוד דקה זה
+// מאפס אבל לא רואים את זה... ושתיגמר הדקה אז תיתן אפשרות"): העיגול קופץ, הטבעות מתרחבות, "עוד דקה" ו-01:00 בתוכו -
+// ואז הנשימה מתחילה מההתחלה
+const CHG_BREATH_SECS = 60, CHG_BREATH_IN = 4, CHG_BREATH_CYCLE = 10, CHG_AGAIN_MS = 1400;
+let chgBreathTimer = 0, chgAgainTimer = 0;
 function chgPlanHelpers(goal) {
     const p = goal.change_plan || {};
     const list = Array.isArray(p.helpers) && p.helpers.length ? p.helpers : [{ id: p.instead_id || null, text: p.instead || goal.title }];
@@ -572,6 +633,7 @@ function openChangeMomentFromHome() {
 }
 function chgClosePause() {
     clearInterval(chgBreathTimer);
+    clearTimeout(chgAgainTimer);
     document.querySelectorAll('#chg-pause').forEach(x => x.remove());
 }
 function chgPauseLayer(html) {
@@ -633,7 +695,7 @@ function chgOpenPause(goalId) {
         if (!b) return;
         const a = b.dataset.act;
         if (a === 'close') chgClosePause();
-        else if (a === 'again') chgBreathStart(layer);
+        else if (a === 'again') chgBreathStart(layer, true);
         else if (a === 'did' || a === 'skip') chgPauseDone(goal.id, a, b);
     });
     chgBreathStart(layer);
@@ -649,14 +711,25 @@ function chgFitWord(el, done) {
     let size = parseFloat(getComputedStyle(el).fontSize) || 31;
     while (size > 14 && (el.scrollWidth > el.clientWidth || el.offsetHeight > maxH)) { size -= 2; el.style.fontSize = size + 'px'; }
 }
-function chgBreathStart(layer) {
+function chgBreathStart(layer, again) {
     clearInterval(chgBreathTimer);
+    clearTimeout(chgAgainTimer);
     const box = layer.querySelector('.chg-breath');
     const word = layer.querySelector('.chg-breath-word');
     const clock = layer.querySelector('.chg-breath-time');
     if (!box || !word || !clock) return;
-    box.classList.remove('is-running', 'is-done');
+    layer.classList.add('is-breathing');
+    layer.classList.remove('is-breath-done');
+    box.classList.remove('is-running', 'is-done', 'is-again');
     void box.offsetWidth;
+    if (again) {
+        box.classList.add('is-again');
+        word.textContent = t('chg_pause_more');
+        clock.textContent = '01:00';
+        chgFitWord(word);
+        chgAgainTimer = setTimeout(() => { if (layer.isConnected) { box.classList.remove('is-again'); chgBreathStart(layer); } }, CHG_AGAIN_MS);
+        return;
+    }
     box.classList.add('is-running');
     const start = Date.now();
     let last = '';
@@ -667,6 +740,8 @@ function chgBreathStart(layer) {
             clearInterval(chgBreathTimer);
             box.classList.remove('is-running');
             box.classList.add('is-done');
+            layer.classList.remove('is-breathing');
+            layer.classList.add('is-breath-done');
             word.textContent = t('chg_breath_done');
             clock.textContent = '';
             chgFitWord(word, true);
@@ -685,11 +760,15 @@ async function chgPauseDone(goalId, a, btn) {
     if (!goal || !supabaseClient || !currentUserId) { chgClosePause(); return; }
     if (btn) btn.disabled = true;
     const p = { ...goal.change_plan };
-    p.uses = (Array.isArray(p.uses) ? p.uses : []).concat([{ d: getLocalDateString(), a }]).slice(-60);
+    const now = new Date();
+    const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    p.uses = (Array.isArray(p.uses) ? p.uses : []).concat([{ d: getLocalDateString(now), t: at, a }]).slice(-60);
     const { error } = await supabaseClient.from('vision_goals').update({ change_plan: p }).eq('id', goal.id).eq('user_id', currentUserId);
     if (error) { if (btn) btn.disabled = false; showAppToast(t('error_not_connected'), 'error'); return; }
     goal.change_plan = p;
     chgClosePause();
+    // הכרטיס של היעד פתוח ("לנסות עכשיו") - הרשימה של הרגעים הקשים מתעדכנת
+    if (typeof renderVisionGoalsList === 'function' && typeof isGoalsViewOpen === 'function' && isGoalsViewOpen()) renderVisionGoalsList();
     if (a === 'did') {
         if (typeof visionCheckedToday === 'function' && typeof toggleGoalReminderCheck === 'function' && !visionCheckedToday(goal.id, null)) toggleGoalReminderCheck(goal.id, true);
         showAppToast(t('chg_pause_did_toast'));
@@ -698,8 +777,33 @@ async function chgPauseDone(goalId, a, btn) {
         showAppToast(b ? t('chg_pause_skip_b').replace('{b}', b) : t('chg_pause_skip_toast'));
     }
 }
+// 🍎 פעם אחת לכל תוכנית: יעד שנוצר לפני התיקון עם הסמל של הנושא (🍪 ליד "פרי או ירק במקום") מקבל את הסמל של מה שעוזר.
+// רק כשהסמל עוד של הנושא (מי שבחר סמל אחר - נשאר), ו-ic: 1 שלא יחזור
+let chgIconFixing = false;
+async function chgFixIcons() {
+    if (chgIconFixing || !supabaseClient || !currentUserId) return;
+    const list = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).filter(g => g && g.change_plan && typeof g.change_plan === 'object' && !g.change_plan.ic);
+    if (!list.length) return;
+    chgIconFixing = true;
+    let changed = false;
+    try {
+        for (const g of list) {
+            const p = g.change_plan;
+            const tp = CHG_TOPICS.find(x => x.id === p.topic) || null;
+            const main = p.instead_id || (Array.isArray(p.helpers) && p.helpers[0] && p.helpers[0].id) || null;
+            const icon = g.icon === (tp ? tp.icon : '🔄') ? chgGoalIcon(main) : g.icon;
+            const np = { ...p, ic: 1 };
+            const { error } = await supabaseClient.from('vision_goals').update(icon !== g.icon ? { icon, change_plan: np } : { change_plan: np }).eq('id', g.id).eq('user_id', currentUserId);
+            if (error) continue;
+            if (icon !== g.icon) changed = true;
+            g.icon = icon;
+            g.change_plan = np;
+        }
+    } catch { /* בפעם הבאה */ } finally { chgIconFixing = false; }
+    if (changed) loadVisionGoals();
+}
 // אחרי שהיעדים נטענים (פתיחת האפליקציה, שינוי ביעד) - הכפתור במסך הבית מתעדכן
 if (typeof loadVisionGoals === 'function') {
     const chgOrigLoadGoals = loadVisionGoals;
-    loadVisionGoals = async function () { const r = await chgOrigLoadGoals.apply(this, arguments); try { chgRenderHomeBtn(); } catch {} return r; };
+    loadVisionGoals = async function () { const r = await chgOrigLoadGoals.apply(this, arguments); try { chgRenderHomeBtn(); chgFixIcons(); } catch {} return r; };
 }
