@@ -3485,7 +3485,8 @@ async function maybeAutoStartAppTour() {
 //    בשימוש (fresh), כמו בחשבון ריק. באותו מכשיר גם מסכי "ברוכים הבאים" של ההרשמה, ואחריהם הסיור הקצר
 // לאיפוס נוסף - אסימון חדש. מחזיר 'account' / 'device' / '' (לא היה איפוס)
 // 2026-12-05b: שוב אחרי סבב התיקונים בסיור ("אחרי שאתה משנה הכל תעשה לי שוב את הסיור מחדש")
-const DEV_TOURS_RESET_TOKEN = '2026-12-05b';
+// 2026-12-06: שוב אחרי הסיורים החכמים (השאלות בהתחלה, נגיעה בכפתור האמיתי, נושאים) - היא אישרה את האיפוס
+const DEV_TOURS_RESET_TOKEN = '2026-12-06';
 async function devToursFreshStart(user) {
     if (!user || !supabaseClient || !DEV_SUPERUSER_EMAILS.includes(String(user.email || '').toLowerCase())) return '';
     const doneKey = `weekwise_tours_reset_${user.id}`;
