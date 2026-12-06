@@ -3242,15 +3242,18 @@ async function initAppAfterAuth(user) {
     const weightDateInput = document.getElementById('new-weight-date');
     if(weightDateInput) { weightDateInput.value = today; updateDateFieldDisplay('new-weight-date'); }
 
-    loadCustomDefaultHours();
-    buildWeeklyScheduleAccordionUI();
-    applyUserCountrySetting();
+    // 🔄 ההגדרות שנשמרו רק במכשיר מגיעות מהחשבון (sync-prefs.js; בקשתה 2026-12-05: "הכל הכל הכל") - יחד עם מצב
+    // הפרימיום, ולפני שמשהו (שעות ברירת המחדל, המדינה, מסך הבית) קורא אותן
+    const syncPrefsReady = typeof syncLsInit === 'function' ? syncLsInit() : null;
     // loadPremiumStatus מחוץ ל-Promise.all שלמטה ומחכה לו קודם: loadGlobalFont
     // צריך לדעת כבר את isPremiumUser הסופי כדי לאכוף את הנעילה שלו כראוי
     // (בניגוד ל-loadColorTheme, ששם הנעילה נאכפת רק בבחירה עצמה, לא בטעינה) -
     // אם שניהם היו רצים במקביל בתוך אותו Promise.all, היה מרוץ-תזמון שבו
     // isPremiumUser עוד false (הערך ההתחלתי) כש-loadGlobalFont כבר קורא אותו
-    await loadPremiumStatus();
+    await Promise.all([loadPremiumStatus(), syncPrefsReady]);
+    loadCustomDefaultHours();
+    buildWeeklyScheduleAccordionUI();
+    applyUserCountrySetting();
     // 🧭 איפוס הסיורים לחשבון של המפתחת (ר' devToursFreshStart) - לפני שמשהו במסך הבית בודק אם כבר ראו אותם
     const toursFresh = await devToursFreshStart(user);
     handleCheckoutReturn();
@@ -11934,7 +11937,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'settings', head: 'settings_cat_appearance', ids: ['change_language', 'night_mode', 'theme_mode', 'settings_folds', 'ai_icon'] },
     { tab: 'settings', head: 'settings_cat_personalization', ids: ['myday_water_toggle', 'ai_budget_switch'] },
     { tab: 'settings', head: 'settings_cat_notifications', ids: ['notifications_not_arriving', 'reminder_chime', 'notification_action_buttons', 'reminders_one_place'] },
-    { tab: 'settings', head: 'settings_cat_account', ids: ['multi_device_login', 'forgot_password', 'google_calendar_sync', 'google_calendar_reconnect', 'data_export_report', 'delete_account'] },
+    { tab: 'settings', head: 'settings_cat_account', ids: ['multi_device_login', 'settings_every_device', 'forgot_password', 'google_calendar_sync', 'google_calendar_reconnect', 'data_export_report', 'delete_account'] },
     { tab: 'settings', head: 'settings_cat_support', ids: ['app_stuck_loading', 'refresh_data', 'report_bug_feature', 'contact_support', 'contact_reply'] },
 ];
 // שאלות שמופיעות רק כשהן רלוונטיות
