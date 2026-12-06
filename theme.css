@@ -13333,29 +13333,56 @@ html.light-mode .home-greeting-row.home-greeting-center.wx-glass { background: r
 .glib-pick-label { flex: 1 1 100%; font-size: .86rem; font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; }
 .glib-pick-chip { padding: 7px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--text-primary) 22%, transparent); background: none; color: var(--text-primary); font: inherit; font-weight: 800; font-size: .88rem; cursor: pointer; }
 .glib-pick-chip.on { border-color: transparent; background: hsl(var(--h, 270) var(--s, 60%) 55%); color: #fff; }
-/* 🎯 היעדים שלי במבט מהיר (goals-peek.js) - כרטיס קטן מלמעלה */
+/* 🎯 היעדים שלי במבט מהיר (goals-peek.js) - כרטיס קטן מלמעלה; כל יעד צנצנת שמתמלאת (הבחירה שלה 2026-12-06, מראה 10) */
 .gp-ov { position: fixed; inset: 0; z-index: 4300; display: flex; align-items: flex-start; justify-content: center; padding: calc(70px + env(safe-area-inset-top, 0px)) 14px 14px; box-sizing: border-box; background: rgba(0, 0, 0, .45); }
-.gp-sheet { box-sizing: border-box; width: min(100%, 440px); max-height: 80vh; overflow-y: auto; padding: 14px 14px 12px; border-radius: 20px; background: var(--bg-sheet); color: var(--text-primary); box-shadow: 0 16px 40px rgba(0, 0, 0, .4); display: flex; flex-direction: column; gap: 10px; animation: waterInvIn .3s cubic-bezier(.2, .8, .2, 1); }
+.gp-sheet { box-sizing: border-box; width: min(100%, 440px); max-height: 80vh; overflow-y: auto; padding: 16px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--accent-pink) 18%, transparent); background: var(--bg-sheet); color: var(--text-primary); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 14px; animation: waterInvIn .3s cubic-bezier(.2, .8, .2, 1);
+    --jar-line: var(--accent-purple-light); --jar-lid: color-mix(in srgb, var(--accent-purple) 38%, var(--bg-sheet)); --jar-liq-a: var(--accent-purple); --jar-liq-b: var(--accent-purple-light); --jar-pill: var(--accent-purple-light); }
+html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-mix(in srgb, var(--accent-pink) 32%, #fff); --jar-liq-a: var(--accent-pink); --jar-liq-b: var(--accent-purple-light); --jar-pill: var(--accent-purple); }
 .gp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.gp-head h3 { margin: 0; font-size: 1.05rem; min-width: 0; overflow-wrap: anywhere; }
-.gp-x { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--border-color, rgba(255, 255, 255, .2)); background: none; color: var(--text-secondary); cursor: pointer; }
-.gp-list, .gp-pick { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.gp-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
-.gp-card-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.gp-icon { flex: none; font-size: 1.2rem; }
-.gp-title { min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
-.gp-bar { height: 7px; border-radius: 999px; background: rgba(127, 127, 127, .2); overflow: hidden; }
-.gp-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-pink, #ec4899), var(--accent-purple, #a855f7)); }
-.gp-meta { display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; font-weight: 700; color: var(--text-secondary); }
-.gp-meta > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.gp-next { margin: 0; font-size: .82rem; line-height: 1.4; color: var(--text-secondary); overflow-wrap: anywhere; }
-.gp-next b { color: var(--text-primary); }
-.gp-open, .gp-pick-btn, .gp-done { align-self: flex-start; padding: 7px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple, #a78bfa) 50%, transparent); background: color-mix(in srgb, var(--accent-purple, #a78bfa) 14%, transparent); color: var(--text-primary); font: inherit; font-weight: 800; font-size: .84rem; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
-.gp-pick-btn, .gp-done { align-self: center; }
+.gp-head h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.06rem; font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
+.gp-head-ic, .gp-next-ic { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--accent-pink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.gp-x { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent-pink) 30%, transparent); background: none; color: var(--text-secondary); cursor: pointer; }
+.gp-jars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gp-jars.is-one { grid-template-columns: minmax(0, 230px); justify-content: center; }
+.gp-jars > .gp-jar:last-child:nth-child(odd):not(:only-child) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+.gp-jar { box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--accent-pink) 22%, transparent); background: color-mix(in srgb, var(--text-primary) 4%, transparent); color: var(--text-primary); font: inherit; text-align: center; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+.gp-jar:active { transform: scale(.97); }
+.gp-jar:focus-visible, .gp-next-box:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 2px; }
+.gp-jar-svg { width: 118px; max-width: 100%; height: auto; aspect-ratio: 120 / 150; overflow: visible; }
+.gp-jars.is-one .gp-jar-svg { width: 136px; }
+.gp-jar-glass { fill: color-mix(in srgb, var(--accent-pink) 8%, transparent); }
+.gp-jar-line { fill: none; stroke: var(--jar-line); stroke-width: 2.5; stroke-linejoin: round; }
+.gp-jar-lid { fill: var(--jar-lid); stroke: var(--jar-line); stroke-width: 2; }
+.gp-jar-shine { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 3; stroke-linecap: round; }
+.gp-jar-liq { fill: var(--jar-liq-a); opacity: .85; animation: gpJarWave 5.5s linear infinite; }
+.gp-tone-b .gp-jar-liq { fill: var(--jar-liq-b); }
+.gp-jar-rise { animation: gpJarRise 1s cubic-bezier(.2, .8, .2, 1) both; }
+.gp-jar-bub { fill: #fff; opacity: .75; animation: gpJarBub 3.6s ease-in-out infinite; }
+@keyframes gpJarWave { to { transform: translateX(42.5px); } }
+@keyframes gpJarRise { from { transform: translateY(var(--gp-rise, 0px)); } }
+@keyframes gpJarBub { 0%, 100% { transform: translateY(0); opacity: .75; } 50% { transform: translateY(-5px); opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .gp-jar-liq, .gp-jar-rise, .gp-jar-bub { animation: none; } }
+.gp-jar-name { display: flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; min-width: 0; font-size: .95rem; font-weight: 800; line-height: 1.3; }
+.gp-jar-name > span { min-width: 0; overflow-wrap: anywhere; }
+.gp-jar-name.is-stack { flex-direction: column; gap: 4px; }
+.gp-jar-name.is-stack > span { max-width: 100%; }
+.gp-jar-name.is-tight { font-size: .84rem; }
+.gp-jar-name .ggl, .gp-next-gl .ggl, .gp-pick-gl .ggl { width: 18px; height: 18px; vertical-align: middle; }
+.gp-jar-meta { max-width: 100%; font-size: .8rem; line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
+.gp-jar-pct { white-space: nowrap; }
+.gp-next-box { box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--accent-pink) 25%, transparent); background: color-mix(in srgb, var(--accent-pink) 10%, transparent); color: var(--text-secondary); font: inherit; text-align: start; cursor: pointer; }
+.gp-next-box .gp-next-ic { width: 22px; height: 22px; }
+.gp-next-gl { flex: none; display: inline-flex; }
+.gp-next-text { flex: 1; min-width: 0; font-size: .86rem; line-height: 1.4; overflow-wrap: anywhere; }
+.gp-next-text b { color: var(--text-primary); }
+.gp-open, .gp-done { align-self: center; padding: 7px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple, #a78bfa) 50%, transparent); background: color-mix(in srgb, var(--accent-purple, #a78bfa) 14%, transparent); color: var(--text-primary); font: inherit; font-weight: 800; font-size: .84rem; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; }
+.gp-pick-btn { align-self: center; min-height: 36px; max-width: 100%; padding: 6px 16px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent-pink) 35%, transparent); background: none; color: var(--jar-pill); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
 .gp-tip, .gp-empty { margin: 0; font-size: .86rem; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; }
-.gp-pick label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 6%, transparent); font-weight: 700; cursor: pointer; }
+.gp-pick { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.gp-pick label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent-pink) 18%, transparent); background: color-mix(in srgb, var(--text-primary) 4%, transparent); font-weight: 700; cursor: pointer; }
 .gp-pick label span { min-width: 0; overflow-wrap: anywhere; }
-.gp-pick input { flex: none; width: 18px; height: 18px; accent-color: var(--accent-purple, #a78bfa); }
+.gp-pick-gl { flex: none; display: inline-flex; }
+.gp-pick input { flex: none; width: 18px; height: 18px; accent-color: var(--accent-pink); }
 /* 🎯 יעד החודש ב"היום שלי" (app.js renderPeekFocusGoal, 2026-12-02): כותרת שלמה, והתחנות בקטן עם ✓ למה שנעשה */
 .peek-focus-goal-title { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .peek-focus-goal-steps { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 1px; text-align: start; }

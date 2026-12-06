@@ -3619,7 +3619,7 @@ translations.zh = {
     disc_tour: "简短导览",
     dt_notes_add_title: "新笔记", dt_notes_add_text: "➕ 把笔记、想法或点子加进列表。", dt_notes_triage_title: "从笔记到任务", dt_notes_triage_text: "把笔记拖到“今天完成”“明天完成”或“其他日期”——就变成任务。", dt_notes_look_text: "选择笔记的样子——所有笔记都会套用。", dt_weather_text: "在这里打开，主屏幕的天空就会显示外面的天气——晴天、云、雨或雪。", dt_water_lake_title: "慢慢装满的湖", dt_water_lake_text: "每一杯都让湖更满，直到每日目标。", dt_water_cups_title: "一点就是一杯", dt_water_cups_text: "点一下杯子就立刻记录，“＋ 我的杯子”可以保存任何大小的杯子。", dt_water_quiz_text: "一份小问卷，算出精准目标——目标会保持问卷定下的数值。", dt_sport_plan_text: "一周的训练表：现成的计划、用 AI 做的计划，或一次一次安排。", dt_sport_log_text: "每个动作的组数、重量和次数，还有模板，一点就能重复上次的训练。", dt_rec_add_title: "新食谱", dt_rec_add_text: "写下或粘贴食谱——或从照片扫描。", dt_rec_search_title: "搜索食谱", dt_rec_search_text: "按名称或家里有的食材搜索，再按分类筛选。", dt_cal_views_text: "一点就换视图——从整个月到一天、一年或列表。", dt_cal_add_title: "新事件", dt_cal_add_text: "＋ 添加活动，点某一天就能看到当天安排。", dt_fin_add_text: "选择支出或收入、金额和分类——这笔记录会进入当月汇总。", dt_fin_month_text: "收入、支出、预算和剩余——每个月都有。", dt_books_add_title: "新书", dt_books_add_text: "写下书名——封面和资料会自动带出来。", dt_books_tabs_title: "每本书在哪里", dt_books_tabs_text: "每本书在各个分页之间移动——从买书到读完，附进度条。", dt_shop_add_title: "新物品", dt_shop_add_text: "➕ 添加物品，清单会自动按区域整理。", dt_shop_order_text: "叫了外卖？勾上点了什么，商品会在一旁等到送达。", dt_receipts_title: "家庭、工作和合计", dt_receipts_text: "家庭和工作的收据分开存，附照片——还能看多年的总合计。", dt_meals_row_title: "记录一餐", dt_meals_row_text: "写下一餐和热量——💾 把它存为已保存的食物。", dt_meals_copy_title: "跟前一天一样", dt_meals_copy_text: "点一下，把之前某天的菜单搬到今天。", dt_themes_text: "这里是闪亮主题：点箭头打开分组，点主题就能换掉全部颜色。",
     dt_books_bag_text: "包里有 20 个主题的推荐书——“+ 想买”把书放进清单。",
-    gp_toggle_label: "在主屏幕快速查看我的目标", gp_pick: "选择目标", gp_one_tip: "建议一次只专注一个目标——更容易坚持。", gp_next: "下一步:", gp_empty: "还没有目标——从目标库选一个吧。", gp_open: "打开", faq_q_goals_peek: "怎样在主屏幕快速查看目标?", faq_a_goals_peek: "在设置里打开“在主屏幕快速查看我的目标”——主屏幕的 ◎ 旁会出现一个小旗子按钮。点一下就打开快速查看:每个目标的进度条、完成了几个阶段、下一步和“打开”。“选择目标”可以选择显示哪些目标——建议一次一个。",
+    gp_toggle_label: "在主屏幕快速查看我的目标", gp_pick: "选择目标", gp_one_tip: "建议一次只专注一个目标——更容易坚持。", gp_next: "下一步:", gp_empty: "还没有目标——从目标库选一个吧。", gp_open: "打开", faq_q_goals_peek: "怎样在主屏幕快速查看目标?", faq_a_goals_peek: "在设置里打开“在主屏幕快速查看我的目标”——主屏幕的 ◎ 旁会出现一个小旗子按钮。点一下就打开快速查看:每个目标是一个罐子，随着进展慢慢装满，还能看到完成了几个阶段或几天，以及下一步。点一下罐子就会打开这个目标。“选择目标”可以选择显示哪些目标——建议一次一个。",
     faq_q_app_tour: "如何再次查看应用导览？",
     apptour_done_text: "导览随时在设置的“帮助与使用”里等你。",
     apptour_done_title: "就是这些！",
@@ -4364,4 +4364,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '681';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '682';
