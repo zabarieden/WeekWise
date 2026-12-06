@@ -103,7 +103,7 @@
          כללי לכל הטקסט באפליקציה (זה נשאר system-ui כרגיל), לפי בקשה מפורשת
          ("שיהיה פונט יותר יפה") -->
     <!-- 🌍 הגופנים יושבים אצלנו (fonts.css + תיקיית fonts, רישיון OFL) - לא תלויים ב-Google, שאיטי או חסום בחלק מהמדינות (2026-11-26) -->
-    <link href="fonts.css?v=3" rel="stylesheet">
+    <link href="fonts.css?v=4" rel="stylesheet">
     <!-- פונט ברירת המחדל של כל האפליקציה (לכל המשתמשים) - Playpen Sans Hebrew.
          display=fallback: המתנה קצרה מאוד לפונט (מהמטמון זה מיידי) במקום הבהוב -->
     <!-- כתב גיר לכותרות "המתכונים שלי" (עיצוב לוח הגיר) -->
@@ -180,7 +180,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=746" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=747" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -307,6 +307,9 @@
                     <button type="button" class="home-tool-btn" id="btn-home-focus" onclick="toggleHomeFocus()" data-i18n-aria-label="home_focus_label" data-i18n-title="home_focus_label" aria-label="Focus mode" title="Focus mode"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></button>
                     <!-- 🎯 היעדים שלי במבט מהיר (goals-peek.js) - רק למי שמדליק בהגדרות -->
                     <button type="button" class="home-tool-btn hidden" id="btn-home-goals" onclick="openGoalsPeek()" data-i18n-aria-label="vision_board_menu_label" data-i18n-title="vision_board_menu_label" aria-label="My Goals" title="My Goals"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
+                    <!-- 🫧 הכפתור לרגע הקשה ("מה מפריע לי", כיוון 3 - הבחירה שלה 2026-12-06) - רק כשיש תוכנית שהכפתור שלה דלוק
+                         (chgRenderHomeBtn ב-change.js): דקה של נשימה, ואז מה שבחרו שיעזור -->
+                    <button type="button" class="home-tool-btn home-moment-btn hidden" id="btn-home-moment" onclick="openChangeMomentFromHome()" data-i18n-aria-label="chg_home_btn" data-i18n-title="chg_home_btn" aria-label="For the hard moment" title="For the hard moment"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></svg></button>
                     <!-- 📝🛒 כניסה מהירה לפתקים / לרשימת הקניות (לפי בקשה מפורשת, 2026-10-20: "עוד כפתור קטן") - תפריט קטן -->
                     <button type="button" class="home-tool-btn" id="btn-home-lists" onclick="toggleHomeListsMenu(event)" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="home_lists_label" data-i18n-title="home_lists_label" aria-label="Notes and shopping list" title="Notes and shopping list"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></button>
                     <!-- שני כפתורים קטנים עם ציורים סגולים במקום שורות כתובות (לפי בקשה מפורשת, 2026-10-20: "שיהיה 2 כפתורים קטנים
@@ -5038,10 +5041,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=682"></script>
+    <script src="i18n/core.js?v=683"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=763"></script>
+    <script src="app.js?v=764"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=1"></script>
@@ -5052,7 +5055,7 @@
     <script src="goals-library.js?v=12"></script>
     <script src="dream-diary.js?v=3"></script>
     <script src="treats.js?v=3"></script>
-    <script src="change.js?v=6"></script>
+    <script src="change.js?v=7"></script>
     <script src="bag.js?v=10"></script>
     <script src="tables.js?v=5"></script>
     <script src="workouts.js?v=24"></script>

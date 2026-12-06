@@ -14441,6 +14441,120 @@ body.home-focus-on .home-shop-star { display: none; }
 /* 🛡️ כפתור ששומר עכשיו (לחיצה כפולה לא מוסיפה פעמיים, PRESS_GUARD ב-app.js): לא מקבל עוד לחיצה, ומתעמעם קצת רק אם השמירה לוקחת זמן */
 .press-busy[aria-busy="true"] { opacity: .6 !important; cursor: progress !important; transition: opacity .2s ease .25s !important; }
 
+/* 🫧 "מה מפריע לי" - כיוון 3 "כפתור לרגע הקשה" (הבחירה שלה 2026-12-06): Rubik Dirt בכותרות ובשאלות, עיגולים עם ציורים לנושאים,
+   כרטיסים למה שעוזר (עד 2, עם 1/2), צ'יפים עם ציורים, כפתור "גלולה", והמסך של הרגע הקשה (דקה של נשימה). רק צבעים של ערכת
+   הנושא - עובד בכל ערכה ובמצב בהיר. --chg-ink = הדיו הכהה על הוורוד המלא (העיגול שנבחר, 1/2, העיגול של הנשימה) */
+.chg-layer, .chg-pause { --chg-ink: color-mix(in srgb, var(--accent-pink) 22%, #12030b); --chg-soft: color-mix(in srgb, var(--accent-purple-light-text) 40%, var(--text-secondary)); }
+.chg-dirt { font-family: 'Rubik Dirt', var(--user-font, "Rubik"), sans-serif; font-weight: 400; font-synthesis: none; letter-spacing: 0; }
+/* שפות שהגופן לא כולל את האותיות שלהן - הגופן הרגיל, עבה */
+:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn), :lang(th), :lang(ja), :lang(zh), :lang(ko), :lang(el), :lang(yo), :lang(vi)) .chg-dirt { font-family: inherit; font-weight: 800; font-synthesis: weight; }
+.chg-ic { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.chg-layer { background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent-pink) 20%, transparent), transparent 55%), var(--bg-main); }
+.chg-sheet { padding: 18px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.chg-icon-btn { width: 44px; height: 44px; flex: none; border-color: color-mix(in srgb, var(--accent-pink) 28%, transparent); background: var(--bg-row); }
+.chg-icon-btn svg { width: 22px; height: 22px; }
+.chg-dots { gap: 8px; }
+.chg-dots i { width: 8px; border-radius: 4px; background: color-mix(in srgb, var(--accent-pink) 30%, transparent); transition: width .25s ease; }
+.chg-dots i.on { background: var(--accent-pink); }
+.chg-dots i.now { width: 22px; }
+.chg-title { margin: 0; text-align: center; font-size: 1.875rem; line-height: 1.2; color: var(--accent-purple-light-text); text-wrap: balance; overflow-wrap: break-word; }
+.chg-title.is-start { text-align: start; font-size: 1.625rem; }
+.chg-sub { margin: -6px 0 6px; text-align: center; font-size: 1.25rem; line-height: 1.3; color: color-mix(in srgb, var(--accent-purple-light-text) 35%, var(--text-primary)); text-wrap: balance; overflow-wrap: break-word; }
+/* 1. הנושאים - עיגולים */
+.chg-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+.chg-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: .875rem; line-height: 1.25; text-align: center; cursor: pointer; overflow-wrap: break-word; hyphens: auto; -webkit-tap-highlight-color: transparent; }
+.chg-tile-c { width: min(4.375rem, 100%); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center; background: var(--bg-row); border: 1.5px solid color-mix(in srgb, var(--accent-pink) 35%, transparent); color: var(--accent-purple-light-text); transition: background .2s ease, box-shadow .2s ease, transform .15s ease; }
+.chg-tile-c .chg-ic { width: 1.875rem; height: 1.875rem; stroke-width: 1.6; }
+.chg-tile-t { max-width: 100%; }
+.chg-tile:active .chg-tile-c { transform: scale(.94); }
+.chg-tile.on { font-weight: 600; }
+.chg-tile.on .chg-tile-c { background: var(--accent-pink); border-color: var(--accent-pink); color: var(--chg-ink); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-pink) 20%, transparent), 0 0 28px color-mix(in srgb, var(--accent-pink) 50%, transparent); }
+.chg-tile.is-dashed { color: var(--accent-purple-light-text); }
+.chg-tile.is-dashed .chg-tile-c { background: none; border-style: dashed; border-color: color-mix(in srgb, var(--accent-pink) 50%, transparent); }
+.chg-tile.is-dashed.on .chg-tile-c { border-style: solid; border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 18%, transparent); color: var(--accent-purple-light-text); box-shadow: none; }
+.chg-tile:focus-visible { outline: none; }
+.chg-tile:focus-visible .chg-tile-c { outline: 2px solid var(--accent-pink); outline-offset: 3px; }
+.chg-ai-btn { align-self: center; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 10px 16px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--accent-pink) 45%, transparent); background: none; color: var(--accent-purple-light-text); font-size: .9375rem; overflow-wrap: break-word; }
+/* 2. מה יעזור - כרטיסים, עד 2 (1 = העיקרי) */
+.chg-helps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chg-help { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px; min-width: 0; min-height: 7rem; box-sizing: border-box; padding: 14px; border-radius: 20px; background: var(--bg-row); border: 1.5px solid color-mix(in srgb, var(--accent-pink) 22%, transparent); color: var(--text-primary); font: inherit; font-size: 1rem; line-height: 1.3; text-align: start; cursor: pointer; overflow-wrap: break-word; hyphens: auto; -webkit-tap-highlight-color: transparent; }
+.chg-help > .chg-ic { width: 1.875rem; height: 1.875rem; color: var(--accent-purple-light-text); }
+.chg-help-t { max-width: 100%; }
+.chg-help.on { background: color-mix(in srgb, var(--accent-pink) 18%, transparent); border-color: var(--accent-pink); font-weight: 600; }
+.chg-help.is-dashed { background: none; border-style: dashed; border-color: color-mix(in srgb, var(--accent-pink) 45%, transparent); color: var(--accent-purple-light-text); }
+.chg-help.is-dashed.on { border-style: solid; border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 18%, transparent); }
+.chg-badge { position: absolute; top: 10px; inset-inline-end: 10px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-pink); color: var(--chg-ink); font-size: .8125rem; font-weight: 700; line-height: 1; }
+/* 3. מתי - צ'יפים עם ציורים, השעה בכרטיס */
+.chg-chips { gap: 8px; }
+.chg-chip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 40px; box-sizing: border-box; padding: 6px 14px; border-radius: 20px; background: var(--bg-row); border: 1.5px solid color-mix(in srgb, var(--accent-pink) 25%, transparent); color: var(--text-primary); font-size: .9375rem; font-weight: 400; line-height: 1.25; }
+.chg-chip > span { min-width: 0; overflow-wrap: break-word; }
+.chg-chip > .chg-ic { color: var(--accent-purple-light-text); }
+.chg-chip.on { background: color-mix(in srgb, var(--accent-pink) 22%, transparent); border-color: var(--accent-pink); }
+.chg-chip.is-dashed { background: none; border-style: dashed; border-color: color-mix(in srgb, var(--accent-pink) 45%, transparent); color: var(--accent-purple-light-text); }
+.chg-chip.is-dashed.on { border-style: solid; border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 22%, transparent); }
+.chg-time-row { justify-content: space-between; min-height: 52px; box-sizing: border-box; padding-block: 6px; padding-inline: 14px 8px; border-radius: 16px; background: var(--bg-row); border: 1px solid color-mix(in srgb, var(--accent-pink) 22%, transparent); font-size: .97rem; font-weight: 400; color: var(--text-primary); }
+.chg-time-lbl { display: inline-flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: break-word; }
+.chg-time-lbl .chg-ic { width: 22px; height: 22px; color: var(--accent-purple-light-text); }
+.chg-label-ic { display: inline-flex; align-items: center; gap: 6px; }
+.chg-label-ic .chg-ic { width: 1.1rem; height: 1.1rem; color: var(--accent-purple-light-text); }
+.chg-sum li { align-items: flex-start; }
+.chg-sum-ic { width: auto; display: inline-flex; padding-top: .1em; color: var(--accent-purple-light-text); }
+.chg-sum-ic .chg-ic { width: 1.1rem; height: 1.1rem; }
+.chg-sum-t { flex: 1; min-width: 0; }
+.chg-next { min-height: 54px; padding: 12px 20px; border-radius: 27px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent-purple) 82%, #000), var(--accent-purple)); font-size: 1.125rem; font-weight: 700; overflow-wrap: break-word; }
+/* בכרטיס של היעד: הכפתור לרגע הקשה ו"לנסות עכשיו" */
+.chg-card h4 { display: flex; align-items: center; gap: 8px; }
+.chg-card h4 .chg-ic, .chg-try .chg-ic { color: var(--accent-purple-light-text); }
+.chg-try { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; max-width: 100%; min-height: 44px; box-sizing: border-box; padding: 8px 18px; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--accent-pink) 45%, transparent); background: color-mix(in srgb, var(--accent-pink) 12%, transparent); color: var(--text-primary); font: inherit; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: break-word; }
+.chg-help:focus-visible, .chg-chip:focus-visible, .chg-next:focus-visible, .chg-try:focus-visible, .chg-ai-btn:focus-visible, .chg-pick-btn:focus-visible, .chg-pause-row button:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 2px; }
+/* 🫧 הרגע הקשה: דקה של נשימה (4 שניות שואפים, 6 נושפים - העיגול גדל וקטן), ואז מה שעוזר */
+.chg-pause { position: absolute; inset: 0; z-index: 1965; display: flex; color: var(--text-primary); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent-pink) 22%, transparent), transparent 60%), var(--bg-main); animation: chgPauseIn .25s ease-out; }
+.chg-pause-in { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px calc(24px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
+.chg-pause-top { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+.chg-pause-label { text-align: center; font-size: .875rem; font-weight: 600; letter-spacing: .02em; color: var(--chg-soft); overflow-wrap: break-word; }
+.chg-breath { position: relative; flex: none; width: min(270px, 72vw); width: min(270px, 72vw, 36dvh); aspect-ratio: 1; margin: 8px auto 10px; }
+.chg-breath-ring { position: absolute; border-radius: 50%; }
+.chg-breath-ring.r1 { inset: 0; background: color-mix(in srgb, var(--accent-pink) 6%, transparent); border: 1px solid color-mix(in srgb, var(--accent-pink) 20%, transparent); }
+.chg-breath-ring.r2 { inset: 10.4%; background: color-mix(in srgb, var(--accent-pink) 11%, transparent); border: 1px solid color-mix(in srgb, var(--accent-pink) 28%, transparent); }
+.chg-breath-core { position: absolute; inset: 20.4%; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--chg-ink); text-align: center; }
+.chg-breath-core::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, var(--accent-purple-light), var(--accent-pink) 70%); box-shadow: 0 0 44px color-mix(in srgb, var(--accent-pink) 55%, transparent); }
+.chg-breath-word { max-width: 66%; font-size: 1.94rem; line-height: 1.05; overflow-wrap: normal; }
+.chg-breath-time { min-height: 1.2em; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chg-breath.is-running .chg-breath-core::before { animation: chgBreath 10s ease-in-out infinite; }
+.chg-breath.is-running .chg-breath-ring.r2 { animation: chgBreathRing 10s ease-in-out infinite; }
+@keyframes chgBreath { 0%, 100% { transform: scale(.8); } 40% { transform: scale(1.1); } }
+@keyframes chgBreathRing { 0%, 100% { transform: scale(.94); opacity: .7; } 40% { transform: scale(1.04); opacity: 1; } }
+@keyframes chgPauseIn { from { opacity: 0; } }
+.chg-pause-now { text-align: center; font-size: .9375rem; color: var(--chg-soft); }
+.chg-pause-card { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px 16px; border-radius: 20px; background: var(--bg-row); border: 1.5px solid color-mix(in srgb, var(--accent-pink) 45%, transparent); }
+.chg-pause-card-ic { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent-pink) 18%, transparent); color: var(--accent-purple-light-text); }
+.chg-pause-card-ic .chg-ic { width: 26px; height: 26px; }
+.chg-pause-card-t { min-width: 0; font-size: 1rem; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
+.chg-pause-card-t.chg-dirt { font-size: 1.375rem; }
+.chg-pause-card.is-small { padding: 10px 14px; border-width: 1px; border-color: color-mix(in srgb, var(--accent-pink) 25%, transparent); }
+.chg-pause-card.is-small .chg-pause-card-ic { width: 36px; height: 36px; }
+.chg-pause-card.is-small .chg-pause-card-ic .chg-ic { width: 20px; height: 20px; }
+.chg-pause-why { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 1rem; color: var(--accent-purple-light-text); overflow-wrap: break-word; }
+.chg-pause-why .chg-ic { width: 1.1rem; height: 1.1rem; }
+.chg-pause-gap { flex: 1; min-height: 4px; }
+.chg-pause-week { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: .9rem; color: var(--chg-soft); }
+.chg-pause-week .chg-ic { width: 18px; height: 18px; color: var(--accent-pink-text); }
+.chg-pause-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chg-pause-row button { min-height: 46px; box-sizing: border-box; padding: 8px 12px; border-radius: 23px; border: 1px solid color-mix(in srgb, var(--accent-pink) 40%, transparent); background: none; color: var(--text-primary); font: inherit; font-size: 1rem; cursor: pointer; overflow-wrap: break-word; }
+.chg-pick { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.chg-pick-btn { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 12px 16px; border-radius: 20px; background: var(--bg-row); border: 1.5px solid color-mix(in srgb, var(--accent-pink) 35%, transparent); color: var(--text-primary); font: inherit; font-size: 1.05rem; text-align: start; cursor: pointer; }
+.chg-pick-t { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+@media (prefers-reduced-motion: reduce) { .chg-pause { animation: none; } .chg-breath.is-running .chg-breath-core::before, .chg-breath.is-running .chg-breath-ring.r2 { animation: none; } .chg-dots i, .chg-tile-c { transition: none; } }
+/* ביפנית אין רווחים בין מילים - שבירת שורה רק בין צירופים (בלי "スクロ / ール") */
+:lang(ja) :is(.chg-title, .chg-sub, .chg-tile-t, .chg-help-t, .chg-chip span, .chg-pick-t, .chg-pause-card-t, .chg-pause-now, .chg-pause-row button, .chg-next, .chg-ai-btn span, .chg-breath-word) { word-break: auto-phrase; overflow-wrap: anywhere; }
+/* הכפתורים העליונים במסך הבית: היעדים (🚩) והרגע הקשה באותו גודל כמו ◎ והרשימות. כשכל החמישה מופיעים (גם 💎 של Nourish+) -
+   כולם קטנים מעט, כדי ששום כפתור לא ייכנס מתחת ל-☰ במסך צר */
+#btn-home-goals, #btn-home-moment { width: 54px; height: 54px; }
+#btn-home-goals svg, #btn-home-moment svg { width: 26px; height: 26px; }
+.home-top-tools:has(> .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden)) { gap: 4px; }
+.home-top-tools:has(> .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden)) :is(#btn-newme-shortcut, #btn-home-focus, #btn-home-goals, #btn-home-moment, #btn-home-lists) { width: 44px; height: 44px; }
+.home-top-tools:has(> .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden)) :is(#btn-newme-shortcut, #btn-home-focus, #btn-home-goals, #btn-home-moment, #btn-home-lists) svg { width: 22px; height: 22px; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
