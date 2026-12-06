@@ -106,7 +106,9 @@ const DISC_TOUR = {
         { id: 'x_cal_add', section: 'schedule-section', icon: '➕', target: () => discEl('#schedule-section .monthly-calendar-card .btn-floating-add'), titleKey: 'dt_cal_add_title', text: 'dt_cal_add_text' }],
     budget: ['m_budget',
         { id: 'x_fin_add', section: 'finance-section', icon: '💸', target: () => discEl('#finance-amount-input', '.card'), titleKey: 'finance_add_title', text: 'dt_fin_add_text' },
-        { id: 'x_fin_month', section: 'finance-section', icon: '📊', target: () => discEl('#finance-summary-month-label', '.card'), titleKey: 'finance_summary_title', text: 'dt_fin_month_text' }],
+        { id: 'x_fin_month', section: 'finance-section', icon: '📊', target: () => discEl('#finance-summary-month-label', '.card'), titleKey: 'finance_summary_title', text: 'dt_fin_month_text' },
+        // 💰 המתג "התקציב שלי בעוזר" בתחתית הדף - כבוי כברירת מחדל, רק למי שרוצה (בקשתה 2026-12-05)
+        { id: 'x_fin_ai', section: 'finance-section', target: () => discEl('#finance-ai-budget-row'), titleKey: 'ai_chat_tool_money', text: 'dt_fin_ai_text' }],
     books: ['m_books',
         { id: 'x_books_add', section: 'books-section', open: () => openBooksSection(), icon: '📚', target: () => discEl('#books-section .books-add-btn'), titleKey: 'dt_books_add_title', text: 'dt_books_add_text' },
         { id: 'x_books_tabs', section: 'books-section', open: () => openBooksSection(), icon: '📖', target: () => discEl('#books-tabs'), titleKey: 'dt_books_tabs_title', text: 'dt_books_tabs_text' },

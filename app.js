@@ -2277,7 +2277,9 @@ const APP_TOUR_STEPS = [
     // 🧑‍🍳 "הוספת מתכון" (בקשתה 2026-12-05, במקום "סריקת מתכון"): מתמונה, מטקסט - ומקישור כשהוא פעיל
     { id: 'ai_photo', ch: 'ai', ctx: 'ai', tab: 'photo', target: '#ai-chat .ai-chat-tool[data-tool="photo"]', titleKey: 'ai_chat_tool_photo', text: recipeLinkLive() ? 'apptour_ai_photo_text_link' : 'apptour_ai_photo_text', link: 'apptour_ai_photo_link' },
     { id: 'ai_table', ch: 'ai', ctx: 'ai', tab: 'table', target: '#ai-chat .ai-chat-tool[data-tool="table"]', titleKey: 'ai_brain_tab_table', text: 'apptour_ai_table_text' },
-    { id: 'ai_money', ch: 'ai', ctx: 'ai', tab: 'money', target: '#ai-chat .ai-chat-tool[data-tool="money"]', titleKey: 'ai_chat_tool_money', text: 'apptour_ai_money_text' },
+    // 💰 "התקציב שלי" רק למי שהדליק (בקשתה 2026-12-05) - כבוי: השלב מראה את שורת הכלים ואומר איפה מדליקים
+    { id: 'ai_money', ch: 'ai', ctx: 'ai', tab: 'money', target: () => appTourVisible(aiBudgetOn() ? '#ai-chat .ai-chat-tool[data-tool="money"]' : '#ai-chat .ai-chat-chips.is-tools'), titleKey: 'ai_chat_tool_money', text: 'apptour_ai_money_text',
+        dyn: () => (aiBudgetOn() ? null : { titleKey: 'ai_chat_tool_money', text: 'apptour_ai_money_off_text' }) },
     { id: 'menu', ch: 'menu', ctx: 'home', icon: '☰', target: () => appTourVisible('#btn-hamburger-menu') || appTourVisible('#btn-categories-menu'), titleKey: 'hamburger_menu_title', text: 'apptour_menu_text' },
     // התפריט - כל פריט, לפי הסדר שבו הוא מופיע: למעלה מצב לילה, רשימה/אריחים וחיפוש, ואז הפריטים מלמעלה למטה
     // 🌙 צריך לגעת בכפתור באמת (לפי בקשה מפורשת, 2026-11-17): כל האפליקציה עוברת ללילה (או ליום) בעיגול שמתפשט, ואז הסיור ממשיך
@@ -3823,6 +3825,8 @@ function openSettingsDrawer() {
     if (aiFabCompactToggle) aiFabCompactToggle.checked = isAiFabCompactOn();
     const dailyFocusPromptToggle = document.getElementById('daily-focus-prompt-toggle');
     if (dailyFocusPromptToggle) dailyFocusPromptToggle.checked = isDailyFocusPromptOn();
+    aiBudgetRender();
+    if (typeof calRefreshServerPrefs === 'function') calRefreshServerPrefs().then(aiBudgetRender, () => {});
     refreshGoogleCalendarStatus();
 }
 
@@ -4416,6 +4420,8 @@ function showTabSection(targetId) {
     }
     // פס הצעדים בראש "מעקב אימונים" - תמיד מעודכן להיום
     if (targetId === 'sport-section') loadDailySteps(getLocalDateString());
+    // 💰 המתג "התקציב שלי בעוזר" בתחתית דף התקציב - לפי מה שבחשבון
+    if (targetId === 'finance-section') catSyncMirrors();
     // כפתור המפתח של מנהלת המוצר מוצג רק בתוך New Me / החדר הסודי
     if (typeof roomRenderDevKeys === 'function') roomRenderDevKeys();
 }
@@ -4495,7 +4501,26 @@ const CAT_MIRROR_STATE = {
     'myday-water-toggle': () => typeof isMyDayWaterOn === 'function' && isMyDayWaterOn(),
     'goals-peek-toggle': () => typeof gpPrefs === 'function' && !!gpPrefs().on,
     'home-work-toggle': () => typeof isHomeWorkShortcutOn === 'function' && isHomeWorkShortcutOn(),
+    'ai-budget-toggle': () => aiBudgetOn(),
 };
+// 💰 "התקציב שלי" בעוזר ה-AI - רק למי שרוצה (בקשתה 2026-12-05: "ומי שרוצה להשתמש בו שיהיה להוסיף מתג... אבל בדיפלוט שלא
+// יהיה שם"): כבוי עד שמדליקים - בהגדרות או במתג שבתחתית דף התקציב. נשמר בחשבון (calPrefs.aiBudget), זהה בכל המכשירים.
+// כבוי = בעוזר אין את הכלי, "לסדר את התקציב" מציע להדליק, ו"הוצאתי 50" לא נרשם בתקציב. דף התקציב עצמו לא משתנה
+function aiBudgetOn() { return !!(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.aiBudget); }
+function aiBudgetRender() {
+    const on = aiBudgetOn();
+    const tg = document.getElementById('ai-budget-toggle');
+    if (tg) tg.checked = on;
+    document.querySelectorAll('input[data-mirror="ai-budget-toggle"]').forEach(cb => { cb.checked = on; });
+}
+async function toggleAiBudget(force) {
+    // קודם קוראים את המתג - טעינת ההגדרות מהחשבון לא נוגעת בו
+    const tg = document.getElementById('ai-budget-toggle');
+    const on = typeof force === 'boolean' ? force : !!(tg && tg.checked);
+    if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
+    if (typeof calSavePrefs === 'function') calSavePrefs({ aiBudget: on });
+    aiBudgetRender();
+}
 function catSyncMirrors() {
     document.querySelectorAll('input[data-mirror]').forEach(cb => {
         const state = CAT_MIRROR_STATE[cb.dataset.mirror];
@@ -4522,6 +4547,7 @@ const CAT_MIRROR_ACTION = {
     'myday-water-toggle': 'toggleMyDayWater',
     'goals-peek-toggle': 'toggleGoalsPeekSetting',
     'home-work-toggle': 'toggleHomeWorkShortcut',
+    'ai-budget-toggle': 'toggleAiBudget',
 };
 
 function closeSubView(sectionId) {
@@ -11904,7 +11930,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_custom_kcal', 'new_me_tracking', 'new_me_ai_log', 'new_me_swap', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_month', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link', 'nm_hunger'] },
     { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'new_me_week_challenge', 'new_me_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'new_me_advanced', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar'] },
     { tab: 'settings', head: 'settings_cat_appearance', ids: ['change_language', 'night_mode', 'theme_mode', 'settings_folds', 'ai_icon'] },
-    { tab: 'settings', head: 'settings_cat_personalization', ids: ['myday_water_toggle'] },
+    { tab: 'settings', head: 'settings_cat_personalization', ids: ['myday_water_toggle', 'ai_budget_switch'] },
     { tab: 'settings', head: 'settings_cat_notifications', ids: ['notifications_not_arriving', 'reminder_chime', 'notification_action_buttons', 'reminders_one_place'] },
     { tab: 'settings', head: 'settings_cat_account', ids: ['multi_device_login', 'forgot_password', 'google_calendar_sync', 'google_calendar_reconnect', 'data_export_report', 'delete_account'] },
     { tab: 'settings', head: 'settings_cat_support', ids: ['app_stuck_loading', 'refresh_data', 'report_bug_feature', 'contact_support', 'contact_reply'] },

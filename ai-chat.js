@@ -141,8 +141,12 @@ function aiChatSay(text, chips, cls) {
     aiChatChips(chips);
     return el;
 }
+// 💰 "התקציב שלי" רק למי שהדליק אותו - בהגדרות או בתחתית דף התקציב (aiBudgetOn ב-app.js, בקשתה 2026-12-05)
+function aiChatBudgetOn() { return typeof aiBudgetOn === 'function' && aiBudgetOn(); }
 function aiChatToolChips() {
-    return [['schedule', 'ai_chat_tool_schedule'], ['food', 'ai_chat_tool_food'], ['photo', 'ai_chat_tool_photo'], ['table', 'ai_chat_tool_table'], ['money', 'ai_chat_tool_money']]
+    const tools = [['schedule', 'ai_chat_tool_schedule'], ['food', 'ai_chat_tool_food'], ['photo', 'ai_chat_tool_photo'], ['table', 'ai_chat_tool_table']];
+    if (aiChatBudgetOn()) tools.push(['money', 'ai_chat_tool_money']);
+    return tools
         .map(([tool, key]) => ({ label: aiChatPlainLabel(t(key)), icon: AI_CHAT_SVG[tool], tool, cls: 'ai-chat-tool', onClick: () => (tool === 'photo' ? aiRecipeStart() : tool === 'money' ? aiMoneyStart() : aiChatPickTool(tool)) }));
 }
 
@@ -232,6 +236,15 @@ function aiMoneyEnd(silent) {
 // הוצאות" → הפתיחה מסבירה את שני הצדדים עם דוגמה לכל אחד; הצעות: לפי מה שנרשם בפועל ב-3 החודשים האחרונים, או
 // חלוקת 50/30/20 (צרכים / רצונות / חיסכון); בסיכום אפשר לחזור להכנסה, לקטגוריות או לסכומים, ולהוסיף קטגוריה משלי
 const AI_MONEY_NEEDS = ['housing', 'bills', 'food', 'transport', 'health', 'work'];
+// ביקשו לסדר תקציב כשהתקציב בעוזר כבוי: שאלה אחת עם "להדליק" - נדלק (בחשבון, כמו המתג בהגדרות) והשיחה על כסף מתחילה
+function aiBudgetOffer() {
+    aiChatSay(t('ai_budget_off_q'), null, 'is-ask');
+    aiChatOnceChips([{ label: t('ai_budget_on_btn'), onClick: async () => {
+        aiChatBubble(t('ai_budget_on_btn'), 'me');
+        if (typeof toggleAiBudget === 'function') await toggleAiBudget(true);
+        if (aiChatIsOpen() && aiChatBudgetOn()) aiMoneyStart();
+    } }]);
+}
 let aiMoneyHist = null;   // { income, spent: { category: avg } } - ממוצע לחודש מהחודשים האחרונים שיש בהם רישומים
 async function aiMoneyLoadHistory() {
     if (aiMoneyHist) return aiMoneyHist;
@@ -745,9 +758,10 @@ async function aiChatAddTo(dest, text) {
 function aiChatDetect(text) {
     const s = String(text || '').toLowerCase();
     if (/טבלה|טבלת|\btable\b|spreadsheet/.test(s)) return 'table';
-    // 💰 כסף: "לסדר את החודש / התקציב" פותח את השיחה על כסף; "הוצאתי 50 על סופר" נרשם ישר בתקציב
-    if (/(לסדר|לבנות|לתכנן).{0,12}(תקציב|הוצאות|הכנסות|החודש)|\bbudget\b|plan my month/.test(s)) return 'money';
-    if (/\d/.test(s) && /הוצאתי|שילמתי|קיבלתי|קניתי|משכורת|הכנסה|הוצאה|₪|\bspent\b|\bpaid\b|\bsalary\b|\bincome\b|\bexpense\b|\bearned\b/.test(s)) return 'money_log';
+    // 💰 כסף: "לסדר את החודש / התקציב" פותח את השיחה על כסף; "הוצאתי 50 על סופר" נרשם ישר בתקציב.
+    // התקציב בעוזר כבוי (ברירת המחדל): "לסדר את התקציב" מציע להדליק (money_off), והוצאה שנכתבה ממשיכה כמו כל משפט
+    if (/(לסדר|לבנות|לתכנן).{0,12}(תקציב|הוצאות|הכנסות|החודש)|\bbudget\b|plan my month/.test(s)) return aiChatBudgetOn() ? 'money' : 'money_off';
+    if (aiChatBudgetOn() && /\d/.test(s) && /הוצאתי|שילמתי|קיבלתי|קניתי|משכורת|הכנסה|הוצאה|₪|\bspent\b|\bpaid\b|\bsalary\b|\bincome\b|\bexpense\b|\bearned\b/.test(s)) return 'money_log';
     if (/אכלתי|שתיתי|נשנשתי|ארוחה|ארוחת|קלוריות|קק"ל|קק״ל|\bate\b|\beaten\b|calorie|kcal|breakfast|lunch|dinner|snack/.test(s)) return 'food';
     return 'schedule';
 }
@@ -790,6 +804,7 @@ async function aiChatSend() {
         if (link && link.onlyLink) { aiChatAskDest(text); return; }
     }
     let tool = aiChatTool || aiChatDetect(text);
+    if (tool === 'money_off') { aiBudgetOffer(); return; }
     if (tool === 'money' && !aiChatTool) { aiMoneyStart(); return; }
     if (tool === 'money') tool = aiChatDetect(text) === 'money_log' ? 'money_log' : 'money';
     if (tool === 'money') { aiMoneyStart(); return; }
