@@ -1,5 +1,5 @@
 // ===== העוזר: חלון שיחה (לפי בחירה מפורשת – אפשרות ג, "כאן בשבילך") =====
-// במקום ארבע לשוניות: שיחה. בוחרים כלי (משהו ליומן / מה אכלתי / תמונה של מתכון / טבלה) או פשוט כותבים,
+// במקום ארבע לשוניות: שיחה. בוחרים כלי (משהו ליומן / מה אכלתי / הוספת מתכון / טבלה) או פשוט כותבים,
 // והעוזר מזהה לבד. מאחורי הקלעים רצים בדיוק אותם מנועים כמו קודם (parseScheduleWithAI, logFoodQuickAdd,
 // buildTableWithAI וסריקת התמונה) דרך השדות של החלון הקודם (#modal-ai-brain, שנשאר מוסתר). כל הודעה
 // שהם מציגים בזמן שהשיחה פתוחה מגיעה לשיחה כתשובה של העוזר, במקום טוסט. השיחה לא נשמרת - כל פתיחה מתחילה מחדש.
@@ -22,7 +22,11 @@ const AI_CHAT_SVG = {
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     schedule: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
     food: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8c-3-2-8-1-8 5 0 4 3 8 5 8 1 0 2-.6 3-.6s2 .6 3 .6c2 0 5-4 5-8 0-6-5-7-8-5z"/><path d="M12 8c0-2 1-4 3-5"/></svg>',
-    photo: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+    // 🧑‍🍳 "הוספת מתכון" (בקשתה 2026-12-05): כובע שף. בפנים - מצלמה (תמונה או קובץ), שרשרת (קישור), לוח עם שורות (טקסט)
+    photo: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 17v-3.6A3.5 3.5 0 0 1 8.2 7.1a4 4 0 0 1 7.6 0 3.5 3.5 0 0 1 .7 6.3V17z"/><path d="M7.5 17h9v2.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M10.5 17v-3M13.5 17v-3"/></svg>',
+    camera: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+    link: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="12.25" width="11" height="5.5" rx="2.75" transform="rotate(-45 9 15)"/><rect x="9.5" y="6.25" width="11" height="5.5" rx="2.75" transform="rotate(-45 15 9)"/></svg>',
+    text: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5v-.7A1.3 1.3 0 0 1 10.3 2.5h3.4A1.3 1.3 0 0 1 15 3.8v.7M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/></svg>',
     table: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>',
     money: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1.5 4h-5z"/><path d="M9.5 7C6 9.5 4 13 4 16a5 5 0 0 0 5 5h6a5 5 0 0 0 5-5c0-3-2-6.5-5.5-9"/><path d="M14 12.5c-.5-.8-1.3-1-2-1-1.2 0-2 .6-2 1.5s.9 1.3 2 1.5 2 .7 2 1.6-.9 1.5-2 1.5c-.8 0-1.6-.3-2-1M12 10.5v1M12 17.6v1"/></svg>',
     // הלב בברכה (במקום 💛, לפי בקשה מפורשת, 2026-11-15: "ללב סגול כזה מצויר שיהיה קשור לאפליקציה"): לב מצויר
@@ -77,8 +81,10 @@ function openAiChat(tool) {
     aiChatAsk = null;
     aiMoney = null;
     aiChatChoice = null;
+    aiRecipe = null;
     aiChatSay(t('ai_chat_hi'), aiChatToolChips(), 'is-hello');
-    if (tool && tool !== 'photo') aiChatPickTool(tool);
+    if (tool === 'photo') aiRecipeStart();
+    else if (tool) aiChatPickTool(tool);
     setTimeout(() => { const i = wrap.querySelector('.ai-chat-input input'); if (i) i.focus(); }, 80);
 }
 
@@ -98,6 +104,8 @@ function aiChatBubble(text, who, cls) {
     if (!b) return null;
     const el = document.createElement('div');
     el.className = `ai-chat-msg ${who === 'me' ? 'is-me' : 'is-bot'}${cls ? ' ' + cls : ''}`;
+    // מה שנכתב בשיחה בכיוון של עצמו - קישור או אנגלית משמאל לימין גם בממשק בעברית
+    if (who === 'me') el.dir = 'auto';
     if (who !== 'me' && text.includes('💛')) {
         text.split('💛').forEach((part, i) => {
             if (i) { const h = document.createElement('span'); h.className = 'ai-chat-heart'; h.innerHTML = AI_CHAT_SVG.heart; el.appendChild(h); }
@@ -135,7 +143,72 @@ function aiChatSay(text, chips, cls) {
 }
 function aiChatToolChips() {
     return [['schedule', 'ai_chat_tool_schedule'], ['food', 'ai_chat_tool_food'], ['photo', 'ai_chat_tool_photo'], ['table', 'ai_chat_tool_table'], ['money', 'ai_chat_tool_money']]
-        .map(([tool, key]) => ({ label: aiChatPlainLabel(t(key)), icon: AI_CHAT_SVG[tool], tool, cls: 'ai-chat-tool', onClick: () => (tool === 'photo' ? aiChatPhoto() : tool === 'money' ? aiMoneyStart() : aiChatPickTool(tool)) }));
+        .map(([tool, key]) => ({ label: aiChatPlainLabel(t(key)), icon: AI_CHAT_SVG[tool], tool, cls: 'ai-chat-tool', onClick: () => (tool === 'photo' ? aiRecipeStart() : tool === 'money' ? aiMoneyStart() : aiChatPickTool(tool)) }));
+}
+
+// ---------- 🧑‍🍳 הוספת מתכון (בקשתה 2026-12-05: "הוספת מתכון" במקום "סריקת מתכון" - מתמונה, מקישור או מטקסט) ----------
+// "איך להוסיף את המתכון?": תמונה או קובץ (הסריקה כמו קודם) / קישור (נכתב כאן בשיחה, והשרת קורא את הדף) / טקסט (המתכון
+// השלם לא נכנס לשורה של השיחה - נפתח "מתכון חדש" עם התיבה להדבקה). המתכון תמיד נכנס לטופס, לבדיקה ולשמירה
+let aiRecipe = null;   // { step: 'how' | 'link' }
+function aiRecipeLinkOn() { return typeof recipeLinkLive === 'function' && recipeLinkLive(); }
+function aiRecipeEnd() {
+    aiRecipe = null;
+    const f = document.getElementById('ai-chat-field');
+    if (f) f.maxLength = 600;
+}
+function aiRecipeStart() {
+    if (!aiChatIsOpen()) return;
+    aiChatTool = null;
+    aiChatSyncNote();
+    aiChatHighlightTool('photo');
+    if (aiChatAsk) aiChatAsk.forEach(el => el && el.remove());
+    aiRecipe = { step: 'how' };
+    const ask = aiChatBubble(t('ai_recipe_q_how'), 'bot');
+    const row = aiChatChips([
+        { label: t('ai_recipe_by_photo'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest', onClick: () => { aiRecipeEnd(); aiChatPhoto(); } },
+        ...(aiRecipeLinkOn() ? [{ label: t('ai_recipe_by_link'), icon: AI_CHAT_SVG.link, cls: 'ai-chat-dest', onClick: () => aiRecipeAskLink() }] : []),
+        { label: t('ai_recipe_by_text'), icon: AI_CHAT_SVG.text, cls: 'ai-chat-dest', onClick: () => { aiRecipeEnd(); aiRecipeText(); } },
+    ]);
+    aiChatAsk = [ask, row].filter(Boolean);
+}
+function aiRecipeAskLink() {
+    if (!aiChatIsOpen()) return;
+    const f = document.getElementById('ai-chat-field');
+    if (!(aiRecipe && aiRecipe.step === 'link')) {
+        aiRecipe = { step: 'link' };
+        aiChatBubble(t('ai_recipe_by_link'), 'me');
+        aiChatSay(t('ai_recipe_q_link'), null, 'is-ask');
+    }
+    if (f) { f.maxLength = 2048; f.focus(); }
+}
+function aiRecipeText() {
+    closeAiChat();
+    if (typeof openAddRecipeForm !== 'function') return;
+    openAddRecipeForm();
+    setTimeout(() => { const ta = document.getElementById('recipe-ai-raw-input'); if (ta) ta.focus(); }, 350);
+}
+// המתכון מהקישור: הצליח - השיחה נסגרת והוא נכנס ל"מתכון חדש"; לא נקרא - אפשר להדביק את הטקסט או לצלם
+async function aiRecipeFromLink(url) {
+    aiRecipeEnd();
+    const typing = aiChatBubble(t('recipe_link_reading'), 'bot', 'is-typing');
+    aiChatBusy = true;
+    let r;
+    try { r = await fetchRecipeFromLink(url); } catch (e) { r = { status: 'failed' }; } finally { aiChatBusy = false; if (typing) typing.remove(); }
+    if (r.status === 'ok' || r.status === 'limit') {
+        // גם אם השיחה נסגרה בינתיים - המתכון כבר נקרא (ונספר), אז הוא נפתח בטופס
+        closeAiChat();
+        if (r.status === 'limit') { showAppToast(t('recipe_scan_limit_desc'), 'error'); openPremiumUpgradeModal(); return; }
+        openAddRecipeForm();
+        applyRecipeScanResult(r.recipe, true);
+        return;
+    }
+    if (!aiChatIsOpen()) return;
+    if (r.status === 'premium_limit') { aiChatSay(t('ai_monthly_limit_reached'), null, 'is-error'); return; }
+    if (r.status === 'offline') { aiChatSay(t('error_not_connected'), null, 'is-error'); return; }
+    aiChatSay(t('recipe_link_failed'), [
+        { label: t('ai_recipe_by_text'), icon: AI_CHAT_SVG.text, cls: 'ai-chat-dest', onClick: () => aiRecipeText() },
+        { label: t('ai_recipe_by_photo'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest', onClick: () => aiChatPhoto() },
+    ], 'is-error');
 }
 
 // ---------- 💰 שיחה על כסף (הבחירה שלה, 2026-11-15: w4 "העוזר מוביל לתקציב") ----------
@@ -361,6 +434,7 @@ function aiChatHighlightTool(tool) {
 function aiChatSyncNote() { const el = aiChatEl(); if (el) el.classList.toggle('is-schedule', aiChatTool === 'schedule'); }
 function aiChatPickTool(tool) {
     if (!aiChatIsOpen()) return;
+    aiRecipeEnd();
     aiChatTool = tool;
     aiChatSyncNote();
     aiChatHighlightTool(tool);
@@ -582,6 +656,7 @@ const AI_DEST_ICONS = {
     goal: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
     note: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8.5 12h7M8.5 16h5"/></svg>',
     shopping: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>',
+    recipe: AI_CHAT_SVG.photo,
 };
 // "ב-7 בבוקר" / "at 7pm" / "13:30" / "ב-8 בערב" → "07:00" / "19:00" / "13:30" / "20:00"; בלי שעה → null
 function aiChatGuessTime(text) {
@@ -602,17 +677,22 @@ function aiChatGuessTime(text) {
 const AI_WORKOUT_WORDS = /אימון|אימונים|להתאמן|התעמלות|ספורט|workout|exercis|\btrain(ing)?\b|\bsport|entrena|ejercicio|entraîn|trainier|тренир|تمرين|رياضة|allenam|treino|exercício|antrenman|egzersiz|latihan|olahraga|tập luyện|trening|ćwicz|cvič|edzés|harjoit|treen|άσκηση|προπόνη|exercici|antrenament|mazoezi|eré-ìmárale|ออกกำลัง|トレーニング|运动|锻炼|训练|운동|व्यायाम|वर्कआउट|ورزش|ব্যায়াম|ওয়ার্কআউট/i;
 function aiChatWorkoutLike(text) { return !!((typeof wkGuessKind === 'function' && wkGuessKind(text)) || AI_WORKOUT_WORDS.test(String(text || ''))); }
 function aiChatAskDest(text) {
-    const kind = aiChatWorkoutLike(text);
-    const order = kind ? ['workout', 'schedule', 'routine', 'goal', 'note', 'shopping'] : ['schedule', 'routine', 'workout', 'goal', 'note', 'shopping'];
+    // קישור לבד (כשקריאת מתכון מקישור פעילה): "למתכונים שלי" ראשון ומודגש, ואחריו הפתקים
+    const link = aiRecipeLinkOn() ? recipeLinkIn(text) : null;
+    const isLink = !!(link && link.onlyLink);
+    const kind = !isLink && aiChatWorkoutLike(text);
+    const order = isLink ? ['recipe', 'note', 'schedule', 'routine', 'workout', 'goal', 'shopping']
+        : kind ? ['workout', 'schedule', 'routine', 'goal', 'note', 'shopping'] : ['schedule', 'routine', 'workout', 'goal', 'note', 'shopping'];
     const row = [];
     const chips = order.map((k, i) => ({
-        label: t('ai_dest_' + k), icon: AI_DEST_ICONS[k], cls: 'ai-chat-dest', on: i === 0 && !!kind,
+        label: t('ai_dest_' + k), icon: AI_DEST_ICONS[k], cls: 'ai-chat-dest', on: i === 0 && (!!kind || isLink),
         onClick: () => { row.forEach(el => el && el.remove()); aiChatBubble(t('ai_dest_' + k), 'me'); aiChatAddTo(k, text); },
     }));
     row.push(aiChatBubble(t(kind ? 'ai_dest_q_workout' : 'ai_dest_q'), 'bot'));
     row.push(aiChatChips(chips));
 }
 async function aiChatAddTo(dest, text) {
+    if (dest === 'recipe') { const link = recipeLinkIn(text); if (link) await aiRecipeFromLink(link.url); return; }
     // ליומן: כמו תמיד. אחר כך ההודעה הבאה שוב נשאלת (לא "נתקעים" על היומן)
     if (dest === 'schedule') { await aiChatRun('schedule', text); aiChatTool = null; aiChatSyncNote(); return; }
     if (dest === 'note' || dest === 'shopping') {
@@ -694,10 +774,21 @@ async function aiChatSend() {
             return;
         }
     }
+    // 🧑‍🍳 שאלנו על מתכון: קישור - קוראים את המתכון מהדף. משהו אחר - יוצאים מהמתכון, והבקשה ממשיכה כרגיל
+    if (aiRecipe) {
+        const link = aiRecipeLinkOn() ? recipeLinkIn(text) : null;
+        aiRecipeEnd();
+        if (link) { await aiRecipeFromLink(link.url); return; }
+    }
     // באמצע השיחה על כסף - התשובה הולכת לשאלה ששאלנו
     if (aiMoney) { aiMoneyAnswer(text); return; }
     // ❓ שאלנו "מה להוסיף?" על יום / שעה - התשובה + הבקשה הקודמת = בקשה אחת שלמה ("מבחן" + "יום שבת")
     if (aiChatWhat) { const base = aiChatWhat; aiChatWhat = null; await aiChatRun('schedule', `${text} ${base}`); return; }
+    // 🔗 רק קישור, בלי כלי שנבחר: "לאן להוסיף?" עם המתכונים ראשונים - ולא ניחוש לפי מילים שבתוך הקישור ("dinner" ← אוכל)
+    if (!aiChatTool && aiRecipeLinkOn()) {
+        const link = recipeLinkIn(text);
+        if (link && link.onlyLink) { aiChatAskDest(text); return; }
+    }
     let tool = aiChatTool || aiChatDetect(text);
     if (tool === 'money' && !aiChatTool) { aiMoneyStart(); return; }
     if (tool === 'money') tool = aiChatDetect(text) === 'money_log' ? 'money_log' : 'money';
@@ -786,7 +877,7 @@ async function aiChatRun(tool, text) {
     if (!aiChatAnswered) aiChatSay(t('ai_chat_done'), aiChatAfterChips(tool), 'is-ok');
 }
 
-// תמונה של מתכון (או ארוחה): כמו הלשונית "תמונה" בחלון הקודם - בוחרים תמונה והסריקה ממשיכה בטופס המתכון
+// תמונה של מתכון: כמו הלשונית "תמונה" בחלון הקודם - בוחרים תמונה או קובץ, והסריקה ממשיכה בטופס המתכון
 function aiChatPhoto() {
     closeAiChat();
     const inp = document.getElementById('ai-brain-image-input');

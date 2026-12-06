@@ -10,6 +10,10 @@
 // edited in the form, so the total calories are estimated again from the ingredient text alone (a small text-only call).
 // Not counted as a scan; free users only once they have used recipe AI; at most 40 a day (rate limiter "recipe-recalc").
 //
+// Third mode, { url, lang } → { ok, recipe, scansUsed }: a link to a recipe page. The page is read here (a browser can't
+// read another site), carefully - see _shared/recipe-page.ts - and the recipe data on the page (or its text) goes to the
+// same extract_recipe tool. Counted as one scan, only when it worked.
+//
 // Usage limits (server-side, since a client-only check can be bypassed):
 // - Free (non-premium) users: RECIPE_SCAN_FREE_LIFETIME_LIMIT scans EVER (not monthly -
 //   tracked in user_ai_usage.recipe_image_scan_lifetime_used, never resets), matching
@@ -27,6 +31,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
+import { fetchRecipePage, ldRecipeResult, ldRecipeText, pageText, recipeFromJsonLd, recipeUrlFrom } from "../_shared/recipe-page.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -43,6 +48,42 @@ const RECIPE_CATEGORIES = [
     "appetizers", "breakfast", "meat_mains", "dairy_mains",
     "sides", "snacks", "salads", "soups", "desserts", "vegan",
 ];
+
+// הכלי והכללים של העתקת המתכון - משותפים לתמונות ולקישור
+const EXTRACT_RECIPE_TOOL = {
+    name: "extract_recipe",
+    description: "Extract a structured recipe from the transcribed image text.",
+    input_schema: {
+        type: "object",
+        properties: {
+            title: { type: "string", description: "The recipe's own title/name only - never a device name, clock, date, or other UI text" },
+            category: { type: "string", enum: RECIPE_CATEGORIES },
+            estimated_total_calories: { type: ["integer", "null"], description: "Best-effort estimated total calories for the WHOLE recipe as written, summed across all ingredients at their stated quantities - not per serving" },
+            ingredients: { type: "string", description: "One ingredient per line, newline-separated. Ingredients only - never include instruction/method text here" },
+            instructions: { type: "string", description: "One step per line, newline-separated. Preparation steps only - never repeat the ingredient list here" },
+            servings: { type: ["integer", "null"], description: "Number of servings/pieces the recipe makes, only when the source states it" },
+            prep_minutes: { type: ["integer", "null"], description: "Preparation (or total) time in minutes, only when the source states it" },
+            grams_per_serving: { type: ["integer", "null"], description: "Weight of one serving in grams, only when the source states it" },
+        },
+        required: ["title", "category", "ingredients", "instructions"],
+    },
+};
+const RECIPE_LIST_RULES =
+    "Copy EVERY ingredient line - never stop early. Keep separate sub-lists (for example " +
+    "'For the topping:', 'For the sauce:', 'לעיטור מעל:') with their sub-heading as its own line, " +
+    "followed by their items. An ingredient that is also mentioned inside a step (an egg, milk) " +
+    "is still an ingredient - keep it in the list, and if the same ingredient is listed twice " +
+    "(once in the dough and once for brushing on top), keep both lines.\n\n" +
+    "If the source states the number of servings/pieces (e.g. '24 בורקסים', 'serves 4'), " +
+    "return it as servings; a stated preparation/total time as prep_minutes; a stated weight " +
+    "of one serving as grams_per_serving. Leave them null when not stated.\n\n" +
+    "For estimated_total_calories: if the source explicitly states a calorie count, use " +
+    "that (when it is stated PER SERVING and the number of servings is stated, multiply them " +
+    "to get the total). Otherwise calculate your own best estimate of the TOTAL calories for the " +
+    "entire recipe/dish as written (not per serving, not per single ingredient) by " +
+    "summing standard nutritional values for every listed ingredient at its stated " +
+    "quantity. Return your best numeric estimate rather than null whenever the " +
+    "ingredient list is legible enough to estimate from.";
 
 const CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
@@ -185,6 +226,83 @@ Deno.serve(async (req) => {
             return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: recipeScanLifetimeUsed, limit: RECIPE_SCAN_FREE_LIFETIME_LIMIT }, 402);
         }
 
+        // עדכון המונה המתאים בלבד - שניהם כותבים month_key מעודכן, גם אם
+        // התאפס הרגע (upsert בשני המקרים, כי גם מונה חינמי צריך month_key). מחזיר את המספר החדש
+        const countScan = async () => {
+            if (isPremium) {
+                await supabase.from("user_ai_usage").upsert(
+                    { user_id: userId, username: userData.user.email, premium_image_scans_month_key: monthKey, premium_image_scans_month_used: premiumMonthUsed + 1 },
+                    { onConflict: "user_id" },
+                );
+                return premiumMonthUsed + 1;
+            }
+            await supabase.from("user_ai_usage").upsert(
+                { user_id: userId, username: userData.user.email, recipe_image_scan_lifetime_used: recipeScanLifetimeUsed + 1 },
+                { onConflict: "user_id" },
+            );
+            return recipeScanLifetimeUsed + 1;
+        };
+
+        // 🔗 קישור למתכון (בקשתה 2026-12-05): הדף נקרא כאן (ר' _shared/recipe-page.ts). יש בדף נתוני מתכון מסודרים - הם מה
+        // שנשלח ל-AI (קצר ומדויק); אין - הטקסט של הדף. נספר כמו סריקה אחת, רק כשהצליח: דף שלא נקרא או בלי מתכון לא נספר
+        if (typeof body.url === "string" && body.url.trim()) {
+            const target = recipeUrlFrom(body.url);
+            if (!target) return jsonResponse({ error: "invalid_url" }, 400);
+            const page = await fetchRecipePage(target, String(body.lang || "").slice(0, 2).toLowerCase());
+            if (!page.ok) return jsonResponse({ error: "fetch_failed", reason: page.reason }, 502);
+            const ld = recipeFromJsonLd(page.html);
+            const source = ld ? ldRecipeText(ld) : pageText(page.html);
+            if (!ld && source.length < 200) return jsonResponse({ error: "no_recipe" }, 422);
+            const host = new URL(page.url).hostname.replace(/^www\./, "");
+            const linkRes = await fetch("https://api.anthropic.com/v1/messages", {
+                method: "POST",
+                headers: {
+                    "x-api-key": ANTHROPIC_API_KEY,
+                    "anthropic-version": "2023-06-01",
+                    "content-type": "application/json",
+                },
+                body: JSON.stringify({
+                    model: ANTHROPIC_MODEL,
+                    max_tokens: 3000,
+                    messages: [{
+                        role: "user",
+                        content: [{
+                            type: "text",
+                            text:
+                                (ld
+                                    ? `This is the recipe data published on a web page (${host}).`
+                                    : `This is the text of a web page (${host}) that was saved as a recipe link. A page also has ` +
+                                      "menus, ads, comments, related recipes and other text - ignore all of that and take only the ONE " +
+                                      "main recipe of the page.") +
+                                "\n\n<page>\n" + source + "\n</page>\n\n" +
+                                "Extract the recipe with the extract_recipe tool. Keep it in the language it is written in - never " +
+                                "translate it. Keep ingredients and instructions as written - do not invent, embellish, or add " +
+                                "anything that isn't actually there. If the page does not contain a recipe at all, return an empty " +
+                                "title, ingredients and instructions.\n\n" +
+                                RECIPE_LIST_RULES,
+                        }],
+                    }],
+                    tools: [{ ...EXTRACT_RECIPE_TOOL, description: "Extract the main recipe of the web page." }],
+                    tool_choice: { type: "tool", name: "extract_recipe" },
+                }),
+            });
+            let recipe: Record<string, unknown> | null = null;
+            if (linkRes.ok) {
+                const linkJson = await linkRes.json();
+                const block = (linkJson.content || []).find((b: any) => b.type === "tool_use");
+                const input = block?.input;
+                if (input && String(input.ingredients || "").trim()) {
+                    recipe = { ...input, calories: input.estimated_total_calories ?? input.calories ?? null };
+                }
+            } else {
+                await noteAiProviderError(supabase, "scan-recipe-image", linkRes.clone());
+            }
+            // ה-AI לא זמין, אבל בדף היו נתונים מסודרים - הם נכנסים כמו שהם
+            if (!recipe && ld) recipe = ldRecipeResult(ld);
+            if (!recipe) return linkRes.ok ? jsonResponse({ error: "no_recipe" }, 422) : jsonResponse({ error: "ai_provider_error" }, 502);
+            return jsonResponse({ ok: true, recipe, scansUsed: await countScan(), source: "link" });
+        }
+
         // images: כמה קבצים למתכון אחד, לכל אחד part = all / ingredients / steps. imageBase64 + mediaType: קובץ אחד, כמו פעם
         const rawItems: Array<{ base64?: string; mediaType?: string; part?: string }> = Array.isArray(body.images) && body.images.length
             ? body.images
@@ -244,45 +362,12 @@ Deno.serve(async (req) => {
                                     "ingredients and instructions exactly as written - do not invent, " +
                                     "embellish, or add anything that isn't actually there. If a word is illegible, skip " +
                                     "it rather than guessing.\n\n" +
-                                    "Copy EVERY ingredient line - never stop early. Keep separate sub-lists (for example " +
-                                    "'For the topping:', 'For the sauce:', 'לעיטור מעל:') with their sub-heading as its own line, " +
-                                    "followed by their items. An ingredient that is also mentioned inside a step (an egg, milk) " +
-                                    "is still an ingredient - keep it in the list, and if the same ingredient is listed twice " +
-                                    "(once in the dough and once for brushing on top), keep both lines.\n\n" +
-                                    "If the source states the number of servings/pieces (e.g. '24 בורקסים', 'serves 4'), " +
-                                    "return it as servings; a stated preparation/total time as prep_minutes; a stated weight " +
-                                    "of one serving as grams_per_serving. Leave them null when not stated.\n\n" +
-                                    "For estimated_total_calories: if the source explicitly states a calorie count, use " +
-                                    "that (when it is stated PER SERVING and the number of servings is stated, multiply them " +
-                                    "to get the total). Otherwise calculate your own best estimate of the TOTAL calories for the " +
-                                    "entire recipe/dish as written (not per serving, not per single ingredient) by " +
-                                    "summing standard nutritional values for every listed ingredient at its stated " +
-                                    "quantity. Return your best numeric estimate rather than null whenever the " +
-                                    "ingredient list is legible enough to estimate from.",
+                                    RECIPE_LIST_RULES,
                             },
                         ],
                     },
                 ],
-                tools: [
-                    {
-                        name: "extract_recipe",
-                        description: "Extract a structured recipe from the transcribed image text.",
-                        input_schema: {
-                            type: "object",
-                            properties: {
-                                title: { type: "string", description: "The recipe's own title/name only - never a device name, clock, date, or other UI text" },
-                                category: { type: "string", enum: RECIPE_CATEGORIES },
-                                estimated_total_calories: { type: ["integer", "null"], description: "Best-effort estimated total calories for the WHOLE recipe as written, summed across all ingredients at their stated quantities - not per serving" },
-                                ingredients: { type: "string", description: "One ingredient per line, newline-separated. Ingredients only - never include instruction/method text here" },
-                                instructions: { type: "string", description: "One step per line, newline-separated. Preparation steps only - never repeat the ingredient list here" },
-                                servings: { type: ["integer", "null"], description: "Number of servings/pieces the recipe makes, only when the source states it" },
-                                prep_minutes: { type: ["integer", "null"], description: "Preparation (or total) time in minutes, only when the source states it" },
-                                grams_per_serving: { type: ["integer", "null"], description: "Weight of one serving in grams, only when the source states it" },
-                            },
-                            required: ["title", "category", "ingredients", "instructions"],
-                        },
-                    },
-                ],
+                tools: [EXTRACT_RECIPE_TOOL],
                 tool_choice: { type: "tool", name: "extract_recipe" },
             }),
         });
@@ -303,21 +388,7 @@ Deno.serve(async (req) => {
         const toolInput = toolUseBlock.input;
         const recipe = { ...toolInput, calories: toolInput.estimated_total_calories ?? toolInput.calories ?? null };
 
-        // עדכון המונה המתאים בלבד - שניהם כותבים month_key מעודכן, גם אם
-        // התאפס הרגע (upsert בשני המקרים, כי גם מונה חינמי צריך month_key)
-        if (isPremium) {
-            await supabase.from("user_ai_usage").upsert(
-                { user_id: userId, username: userData.user.email, premium_image_scans_month_key: monthKey, premium_image_scans_month_used: premiumMonthUsed + 1 },
-                { onConflict: "user_id" },
-            );
-        } else {
-            await supabase.from("user_ai_usage").upsert(
-                { user_id: userId, username: userData.user.email, recipe_image_scan_lifetime_used: recipeScanLifetimeUsed + 1 },
-                { onConflict: "user_id" },
-            );
-        }
-
-        return jsonResponse({ ok: true, recipe, scansUsed: isPremium ? premiumMonthUsed + 1 : recipeScanLifetimeUsed + 1 });
+        return jsonResponse({ ok: true, recipe, scansUsed: await countScan() });
     } catch (err) {
         await noteAiCrash(supabase, "scan-recipe-image", err);
         return jsonResponse({ error: "server_error", detail: redactKey(String(err)) }, 500);

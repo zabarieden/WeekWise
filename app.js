@@ -2274,7 +2274,8 @@ const APP_TOUR_STEPS = [
     { id: 'ai', ch: 'ai', ctx: 'home', icon: '🌟', target: '#btn-ai-brain-fab', titleKey: 'ai_brain_fab_title', text: 'apptour_ai_text', link: 'apptour_ai_link', optional: true },
     { id: 'ai_schedule', ch: 'ai', ctx: 'ai', tab: 'schedule', target: '#ai-chat .ai-chat-tool[data-tool="schedule"]', titleKey: 'ai_brain_tab_schedule', text: 'apptour_ai_schedule_text', link: 'apptour_ai_schedule_link' },
     { id: 'ai_food', ch: 'ai', ctx: 'ai', tab: 'food', target: '#ai-chat .ai-chat-tool[data-tool="food"]', titleKey: 'ai_brain_tab_food', text: 'apptour_ai_food_text', link: 'apptour_ai_food_link' },
-    { id: 'ai_photo', ch: 'ai', ctx: 'ai', tab: 'photo', target: '#ai-chat .ai-chat-tool[data-tool="photo"]', titleKey: 'ai_brain_tab_photo', text: 'apptour_ai_photo_text', link: 'apptour_ai_photo_link' },
+    // 🧑‍🍳 "הוספת מתכון" (בקשתה 2026-12-05, במקום "סריקת מתכון"): מתמונה, מטקסט - ומקישור כשהוא פעיל
+    { id: 'ai_photo', ch: 'ai', ctx: 'ai', tab: 'photo', target: '#ai-chat .ai-chat-tool[data-tool="photo"]', titleKey: 'ai_chat_tool_photo', text: recipeLinkLive() ? 'apptour_ai_photo_text_link' : 'apptour_ai_photo_text', link: 'apptour_ai_photo_link' },
     { id: 'ai_table', ch: 'ai', ctx: 'ai', tab: 'table', target: '#ai-chat .ai-chat-tool[data-tool="table"]', titleKey: 'ai_brain_tab_table', text: 'apptour_ai_table_text' },
     { id: 'ai_money', ch: 'ai', ctx: 'ai', tab: 'money', target: '#ai-chat .ai-chat-tool[data-tool="money"]', titleKey: 'ai_chat_tool_money', text: 'apptour_ai_money_text' },
     { id: 'menu', ch: 'menu', ctx: 'home', icon: '☰', target: () => appTourVisible('#btn-hamburger-menu') || appTourVisible('#btn-categories-menu'), titleKey: 'hamburger_menu_title', text: 'apptour_menu_text' },
@@ -11898,7 +11899,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_goals', ids: ['achievements', 'goal_edit', 'change_flow', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
-    { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', 'food_not_fried_default'] },
+    { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
     { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_custom_kcal', 'new_me_tracking', 'new_me_ai_log', 'new_me_swap', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_month', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link', 'nm_hunger'] },
     { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'new_me_week_challenge', 'new_me_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'new_me_advanced', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar'] },
@@ -15488,11 +15489,14 @@ async function incrementAiUsage() {
 }
 
 async function parseRecipeWithAI() {
+    const raw = document.getElementById('recipe-ai-raw-input').value.trim();
+    // 🔗 רק קישור בתיבה - קוראים את המתכון מהדף (ולא מפרקים את הקישור כאילו היה מתכון). נספר כמו סריקה, לא כהדבקה
+    const link = raw && recipeLinkLive() ? recipeLinkIn(raw) : null;
+    if (link && link.onlyLink) { await runRecipeLinkImport(link.url); return; }
     if (!isPremiumUser && cachedAiUsage >= RECIPE_AI_FREE_LIMIT) {
         showAiFreeLimitReached('feature_name_recipe_ai', RECIPE_AI_FREE_LIMIT);
         return;
     }
-    const raw = document.getElementById('recipe-ai-raw-input').value.trim();
     if (!raw) { showAppToast(t('recipe_ai_empty'), 'error'); return; }
 
     const parsed = parseRecipeText(raw);
@@ -15840,6 +15844,86 @@ async function attemptRecipeCloudScan(token, images) {
     }
 }
 
+// 🔗 מתכון מקישור (בקשתה 2026-12-05: בעוזר "הוספת מתכון" במקום "סריקת מתכון" - מתמונה, מקישור או מטקסט). השרת קורא את
+// הדף (scan-recipe-image עם { url }) ומחזיר מתכון כמו בסריקה, ונספר כמו סריקה. נדלק רק אחרי שהפונקציה בשרת עודכנה
+function recipeLinkLive() { return false; }
+// התיבה שבראש "מתכון חדש" מזכירה גם קישור - רק כשזה עובד
+if (recipeLinkLive()) { const ta = document.getElementById('recipe-ai-raw-input'); if (ta) ta.setAttribute('data-i18n-placeholder', 'recipe_ai_paste_placeholder_link'); }
+// קישור בטקסט ("https://...", "www....", "site.co.il/...") → { url, onlyLink }. onlyLink: מלבד הקישור יש לכל היותר שורה
+// קצרה (כמו שם המתכון ששותף איתו) - ולא מתכון שלם שבסופו קישור
+function recipeLinkIn(text) {
+    const s = String(text || '').trim();
+    const m = s.match(/https?:\/\/[^\s<>"'״]+/i) || s.match(/(?:^|\s)((?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\/[^\s<>"'״]*)/i) || s.match(/(?:^|\s)(www\.[a-z0-9-]+(?:\.[a-z0-9-]+)+)/i);
+    if (!m) return null;
+    const found = (m[1] || m[0]).replace(/[)\].,;:!?»”’]+$/, '');
+    try {
+        const u = new URL(/^https?:\/\//i.test(found) ? found : 'https://' + found);
+        if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return null;
+        const rest = s.replace(found, '').trim();
+        return { url: u.href, onlyLink: !rest.includes('\n') && rest.length <= 100 };
+    } catch { return null; }
+}
+// מחזירה { status: 'ok' | 'limit' | 'premium_limit' | 'failed' | 'offline', recipe }
+async function fetchRecipeFromLink(url) {
+    if (!isPremiumUser && cachedImageScansUsed >= IMAGE_SCAN_FREE_LIMIT) return { status: 'limit' };
+    if (!supabaseClient || !currentUserId) return { status: 'offline' };
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+    if (!token) return { status: 'offline' };
+    const once = async () => {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/functions/v1/scan-recipe-image`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ url, lang: currentLang }),
+            });
+            const result = await res.json().catch(() => ({}));
+            if (result.error === 'limit_reached' && result.scope === 'premium_monthly') return { status: 'premium_limit' };
+            if (res.status === 402 || result.error === 'limit_reached') return { status: 'limit' };
+            if (res.ok && result.recipe) return { status: 'ok', recipe: result.recipe, scansUsed: result.scansUsed };
+            // דף שלא נקרא או שאין בו מתכון - אין טעם לנסות שוב. תקלה בשרת / ב-AI - עוד ניסיון אחד
+            return { status: ['ai_provider_error', 'server_error'].includes(result.error) || (res.status >= 500 && !result.error) ? 'retry' : 'failed' };
+        } catch {
+            return { status: 'retry' };
+        }
+    };
+    let r = await once();
+    if (r.status === 'retry') r = await once();
+    if (r.status === 'retry') r = { status: 'failed' };
+    if (r.status === 'ok' && typeof r.scansUsed === 'number') { cachedImageScansUsed = r.scansUsed; renderRecipeScanUsageHint(); }
+    return r;
+}
+// קישור שהודבק בתיבה שבראש "מתכון חדש" (הטופס כבר פתוח)
+async function runRecipeLinkImport(url) {
+    showAppToast(t('recipe_link_reading'));
+    const loadingTimer = setTimeout(showRecipeScanLoading, 5000);
+    let r;
+    try { r = await fetchRecipeFromLink(url); } finally { clearTimeout(loadingTimer); hideRecipeScanLoading(); }
+    if (r.status === 'ok') { applyRecipeScanResult(r.recipe, true); return; }
+    if (r.status === 'limit') { showAppToast(t('recipe_scan_limit_desc'), 'error'); openPremiumUpgradeModal(); return; }
+    if (r.status === 'premium_limit') { showAppToast(t('ai_monthly_limit_reached'), 'error'); return; }
+    if (r.status === 'offline') { showAppToast(t('error_not_connected'), 'error'); return; }
+    showAppToast(t('recipe_link_failed'), 'error');
+}
+// תוצאה של ה-AI (סריקה או קישור) נכנסת לטופס הפתוח - משלימה, לא מוחקת מה שכבר בו. בסריקה: סינון-רעש הגנתי גם על
+// תוצאת ה-AI (לא רק על ה-OCR המקומי): גם כשה-AI מתבקש במפורש להתעלם מכרום הצ'אט (שעון/תאריך/שם שולח), הוא לפעמים עדיין
+// מדליף שאריות כאלה לתוך אחד השדות - אותו ניקוי בדיוק כמו ב-parseRecipeText מתמודד עם זה כרשת ביטחון נוספת
+function applyRecipeScanResult(recipe, fromLink) {
+    const clean = s => (fromLink ? String(s || '') : sanitizeOcrText(s || ''));
+    const calWasEmpty = !document.getElementById('recipe-calories-input').value.trim();
+    mergeRecipeScanIntoForm({
+        ...recipe,
+        title: clean(recipe.title),
+        ingredients: clean(recipe.ingredients),
+        instructions: clean(recipe.instructions),
+    });
+    setRecipeCaloriesEstimateHint(false);
+    recipeCalAfterFill(calWasEmpty);
+    document.getElementById('recipe-ai-raw-input').value = '';
+    showAppToast(t(fromLink ? 'recipe_link_success' : 'recipe_scan_success'));
+    renderRecipeScanFollowup();
+}
+
 // מנותקת מ-handleRecipeImageSelected כדי שגם ה-AI Brain (שמזין קובץ שנבחר
 // דרך קלט קובץ אחר לגמרי) יוכל להריץ בדיוק את אותה לוגיקת סריקה, בלי כפילות
 // מקבלת קובץ אחד (גם מה-AI Brain) או רשימה של { file, part } מהטופס. מחזירה true כשהסריקה הסתיימה (גם בנפילה ל-OCR),
@@ -15900,23 +15984,8 @@ async function runRecipeImageScan(fileOrItems) {
         }
 
         if (recipe) {
-            // סינון-רעש הגנתי גם על תוצאת ה-AI (לא רק על ה-OCR המקומי): גם
-            // כשה-AI מתבקש במפורש להתעלם מכרום הצ'אט (שעון/תאריך/שם שולח),
-            // הוא לפעמים עדיין מדליף שאריות כאלה לתוך אחד השדות - אותו ניקוי
-            // בדיוק כמו ב-parseRecipeText מתמודד עם זה כרשת ביטחון נוספת.
             // מ-2026-11-24 התוצאה משלימה את הטופס (mergeRecipeScanIntoForm) ולא מוחקת מה שכבר בו
-            const calWasEmpty = !document.getElementById('recipe-calories-input').value.trim();
-            mergeRecipeScanIntoForm({
-                ...recipe,
-                title: sanitizeOcrText(recipe.title || ''),
-                ingredients: sanitizeOcrText(recipe.ingredients || ''),
-                instructions: sanitizeOcrText(recipe.instructions || ''),
-            });
-            setRecipeCaloriesEstimateHint(false);
-            recipeCalAfterFill(calWasEmpty);
-            document.getElementById('recipe-ai-raw-input').value = '';
-            showAppToast(t('recipe_scan_success'));
-            renderRecipeScanFollowup();
+            applyRecipeScanResult(recipe, false);
             return true;
         }
 
