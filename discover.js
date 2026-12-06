@@ -159,8 +159,29 @@ function discSave(patch) { if (typeof calSavePrefs === 'function') calSavePrefs(
 function discMark(id, val) { discSave({ shown: { ...(discState().shown || {}), [id]: val } }); }
 // כמה תחנות כבר אפשר לראות ביום n של המסע: שבוע ראשון - כל יום, אחר כך כל יומיים
 function discAllowed(n) { return n <= 7 ? n : 7 + Math.floor((n - 7) / 2); }
-// "נראה" = הוצג (נוסה / לא עכשיו שכבר עבר / נסגר). 'had' = כבר היה בשימוש ודולג, 'later:<תאריך>' = חוזר מחר
+// "נראה" = הוצג (נוסה / לא עכשיו שכבר עבר / נסגר). 'had' = כבר היה בשימוש (או כבר נראה כולו בסיור) ודולג,
+// 'later:<תאריך>' = חוזר מחר
 function discWasShown(v) { return !!v && v !== 'had' && !String(v).startsWith('later:'); }
+// 🧭 הסדר לפי התשובות לשאלות של הסיור הראשון (calPrefs.tourAns, בחירתה 2026-12-05: "2-3 שאלות שמעצבות את הסיור והגילויים"):
+// התחנות של מה שנבחר - ראשונות (באותו סדר ביניהן), ואחריהן כל השאר. "הכול" תמיד אחרונה
+const DISC_INTEREST = { day: ['routine', 'calendar', 'focus'], goals: ['goals', 'ach', 'change', 'books'], food: ['recipes', 'meals', 'water'], sport: ['sport'], money: ['budget', 'receipts'], lists: ['notes', 'shopping', 'notelook', 'bag'] };
+function discOrder() {
+    const a = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.tourAns : null;
+    const first = new Set();
+    if (a && Array.isArray(a.int)) a.int.forEach(k => (DISC_INTEREST[k] || []).forEach(id => first.add(id)));
+    if (a && (a.style === 'ai' || a.style === 'both')) first.add('ai');
+    if (!first.size) return DISC_STEPS;
+    return DISC_STEPS.filter(s => first.has(s.id)).concat(DISC_STEPS.filter(s => !first.has(s.id)));
+}
+// 🧭 גילוי שכל השלבים של הסיור הקצר שלו כבר נראו בסיור (הקצר / המלא / נושא - appTourSeenSet ב-app.js) כבר מוכר,
+// ומדולג כמו מה שבשימוש. מזג האוויר והמים - לא (יש להם פעולה משלהם בפעם הראשונה)
+function discKnownByTour(s) {
+    if (s.kind === 'weather' || s.kind === 'water' || s.kind === 'all' || typeof appTourSeenSet !== 'function') return false;
+    const steps = (discTourSteps(s) || []).filter(x => !x.when || x.when());
+    if (!steps.length) return false;
+    const seen = appTourSeenSet();
+    return steps.every(x => seen.has(x.id));
+}
 async function discOpenDays() {
     try {
         const { count, error } = await supabaseClient.from('app_opens').select('day', { count: 'exact', head: true }).eq('user_id', currentUserId);
@@ -200,10 +221,11 @@ async function discMaybeShow() {
         const shown = { ...(st.shown || {}) };
         if (DISC_STEPS.filter(s => discWasShown(shown[s.id])).length >= discAllowed(n)) { discCheckedDay = today; return; }
         let step = null;
-        for (const s of DISC_STEPS) {
+        for (const s of discOrder()) {
             const v = shown[s.id];
             if (discWasShown(v) || v === 'had') continue;
             if (String(v || '').startsWith('later:') && v.slice(6) >= today) continue;
+            if (discKnownByTour(s)) { shown[s.id] = 'had'; continue; }
             // fresh = כמו בחשבון ריק (איפוס הסיורים של המפתחת, ר' devToursFreshStart ב-app.js): לא מדלגים על מה שכבר בשימוש
             if (s.id !== 'all' && !st.fresh && await s.used()) { shown[s.id] = 'had'; continue; }
             step = s;
@@ -269,7 +291,13 @@ async function discShow(step, opts = {}) {
     const today = getLocalDateString();
     const replay = !!opts.replay;
     // 🧭 "לסיור קצר" גם בפעם הראשונה (חוץ ממזג האוויר והמים, שיש להם פעולה משלהם בפעם הראשונה)
-    const tour = replay || (step.kind !== 'weather' && step.kind !== 'water') ? discTourSteps(step) : null;
+    let tour = replay || (step.kind !== 'weather' && step.kind !== 'water') ? discTourSteps(step) : null;
+    // 🧭 בפעם הראשונה - רק מה שעוד לא נראה בסיור (בחזרה מהאלבום - הכול)
+    if (tour && !replay && typeof appTourSeenSet === 'function') {
+        const seen = appTourSeenSet();
+        const fresh = tour.filter(x => !seen.has(x.id));
+        if (fresh.length) tour = fresh;
+    }
     // בחזרה מהאלבום - שום דבר לא נשמר במסע
     const mark = (id, val) => { if (!replay) discMark(id, val); };
     if (!replay) discSave({ last: today, lastId: step.id });
@@ -368,7 +396,7 @@ function discOpenBoard() {
         ov.innerHTML = `<div class="disc-board" role="dialog" aria-modal="true" aria-label="${discEsc(t('disc_board_title'))}">
             <h3>${GIFT_SVG} ${discEsc(t('disc_board_title'))}</h3>
             <p class="disc-board-sub">${discEsc(t('disc_board_sub'))}</p>
-            <div class="disc-grid">${DISC_STEPS.map((s, i) => {
+            <div class="disc-grid">${discOrder().map((s, i) => {
                 const v = shown[s.id];
                 const open = discWasShown(v) || v === 'had';
                 const isToday = open && st.last === today && st.lastId === s.id;

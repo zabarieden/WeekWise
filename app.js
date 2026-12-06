@@ -2256,7 +2256,8 @@ const APP_TOUR_STEPS = [
     { id: 'welcome', ch: 'home', ctx: 'home', titleKey: 'apptour_welcome_title', text: 'apptour_welcome_text', agenda: true },
     // מסך הבית - הכול (לפי בקשה מפורשת, 2026-10-13: "את הסיור יותר טוב לעשות שיראה הכל"): התאריך, מצב פוקוס, הפתק המהיר והיום שלי
     { id: 'date', ch: 'home', ctx: 'home', icon: '📅', target: '#home-greeting-date', titleKey: 'apptour_date_title', text: 'apptour_date_text', optional: true },
-    { id: 'focus', ch: 'home', ctx: 'home', icon: '◎', target: '#btn-home-focus', titleKey: 'home_focus_label', text: 'apptour_focus_text', optional: true },
+    // opens = 👆 לומדים תוך כדי עשייה (בחירתה 2026-12-05): כשהשלב הבא בתוך מה שהכפתור פותח - נוגעים בכפתור האמיתי כדי להיכנס
+    { id: 'focus', ch: 'home', ctx: 'home', icon: '◎', target: '#btn-home-focus', titleKey: 'home_focus_label', text: 'apptour_focus_text', optional: true, opens: 'focus' },
     // בתוך מצב הפוקוס עצמו (לפי בקשה מפורשת, 2026-11-08: "שהסיור יסביר על הפוקוס"): הכרטיס, פתק באמצע, יציאה
     { id: 'f_card', ch: 'home', ctx: 'focus', icon: '◎', target: '#home-focus-body', titleKey: 'apptour_f_card_title', text: 'apptour_f_card_text', when: appTourFocusAvailable },
     // 🔗 בלוק בפוקוס (2026-11-18: "אני רוצה את הפוקוס גם שתהיה דוגמא וגם את הסיור") - כשאין עוד בלוק, בלוק לדוגמה (homeFocusDemoBlock)
@@ -2271,7 +2272,7 @@ const APP_TOUR_STEPS = [
     // הכותרת שלה - החלק התחתון של המגירה נמצא מאחורי הפס הקבוע של כפתורי הסיור
     { id: 'peek', ch: 'home', ctx: 'home', icon: '🗓️', target: '#myday-bar .myday-bar-top', titleKey: 'today_tasks_title', text: 'apptour_peek_text', link: 'apptour_peek_link', optional: true },
     // העוזר: קודם ההסבר הכללי (על הכפתור), ואז הלשוניות שבפנים - לפי הסדר שלהן (הלו"ז ראשון)
-    { id: 'ai', ch: 'ai', ctx: 'home', icon: '🌟', target: '#btn-ai-brain-fab', titleKey: 'ai_brain_fab_title', text: 'apptour_ai_text', link: 'apptour_ai_link', optional: true },
+    { id: 'ai', ch: 'ai', ctx: 'home', icon: '🌟', target: '#btn-ai-brain-fab', titleKey: 'ai_brain_fab_title', text: 'apptour_ai_text', link: 'apptour_ai_link', optional: true, opens: 'ai' },
     { id: 'ai_schedule', ch: 'ai', ctx: 'ai', tab: 'schedule', target: '#ai-chat .ai-chat-tool[data-tool="schedule"]', titleKey: 'ai_brain_tab_schedule', text: 'apptour_ai_schedule_text', link: 'apptour_ai_schedule_link' },
     { id: 'ai_food', ch: 'ai', ctx: 'ai', tab: 'food', target: '#ai-chat .ai-chat-tool[data-tool="food"]', titleKey: 'ai_brain_tab_food', text: 'apptour_ai_food_text', link: 'apptour_ai_food_link' },
     // 🧑‍🍳 "הוספת מתכון" (בקשתה 2026-12-05, במקום "סריקת מתכון"): מתמונה, מטקסט - ומקישור כשהוא פעיל
@@ -2280,7 +2281,7 @@ const APP_TOUR_STEPS = [
     // 💰 "התקציב שלי" רק למי שהדליק (בקשתה 2026-12-05) - כבוי: השלב מראה את שורת הכלים ואומר איפה מדליקים
     { id: 'ai_money', ch: 'ai', ctx: 'ai', tab: 'money', target: () => appTourVisible(aiBudgetOn() ? '#ai-chat .ai-chat-tool[data-tool="money"]' : '#ai-chat .ai-chat-chips.is-tools'), titleKey: 'ai_chat_tool_money', text: 'apptour_ai_money_text',
         dyn: () => (aiBudgetOn() ? null : { titleKey: 'ai_chat_tool_money', text: 'apptour_ai_money_off_text' }) },
-    { id: 'menu', ch: 'menu', ctx: 'home', icon: '☰', target: () => appTourVisible('#btn-hamburger-menu') || appTourVisible('#btn-categories-menu'), titleKey: 'hamburger_menu_title', text: 'apptour_menu_text' },
+    { id: 'menu', ch: 'menu', ctx: 'home', icon: '☰', target: () => appTourVisible('#btn-hamburger-menu') || appTourVisible('#btn-categories-menu'), titleKey: 'hamburger_menu_title', text: 'apptour_menu_text', opens: 'menu' },
     // התפריט - כל פריט, לפי הסדר שבו הוא מופיע: למעלה מצב לילה, רשימה/אריחים וחיפוש, ואז הפריטים מלמעלה למטה
     // 🌙 צריך לגעת בכפתור באמת (לפי בקשה מפורשת, 2026-11-17): כל האפליקציה עוברת ללילה (או ליום) בעיגול שמתפשט, ואז הסיור ממשיך
     { id: 'm_night', ch: 'menu', ctx: 'menu', icon: '🌙', target: '#hamburger-drawer-overlay .js-night-btn', titleKey: 'menu_night_mode', text: 'apptour_night_text',
@@ -2294,7 +2295,7 @@ const APP_TOUR_STEPS = [
     { id: 'm_search', ch: 'menu', ctx: 'menu', icon: '🔎', target: '#hamburger-drawer-overlay .hamburger-search', titleKey: 'home_search_aria', text: 'apptour_search_text' },
     // 🎯 היעדים שלי: הפריט בתפריט, ואז פנימה - שביל דוגמה שמצטייר (תחנות, האבן של היום והדגל),
     // הצעדים הקטנים של היום (כשיש יעדים), והוספת יעד
-    { id: 'm_vision', ch: 'menu', ctx: 'menu', target: '[data-tour="m-vision"]', text: 'apptour_m_vision_text' },
+    { id: 'm_vision', ch: 'menu', ctx: 'menu', target: '[data-tour="m-vision"]', text: 'apptour_m_vision_text', opens: 'goals' },
     { id: 'g_demo', ch: 'goals', ctx: 'goals', icon: '👣', titleKey: 'apptour_g_path_title', text: 'apptour_g_path_text', link: 'apptour_m_vision_link', demo: 'goal' },
     { id: 'g_today', ch: 'goals', ctx: 'goals', icon: '✅', target: '#gv-today', titleKey: 'gv_today_title', text: 'apptour_g_today_text', when: () => visionGoalsCache.some(g => !g.is_achieved) },
     { id: 'g_add', ch: 'goals', ctx: 'goals', icon: '➕', target: '#vision-drawer-overlay .gv-add-btn', titleKey: 'apptour_g_add_title', text: 'apptour_g_add_text' },
@@ -2310,7 +2311,7 @@ const APP_TOUR_STEPS = [
     { id: 'm_sport', ch: 'menu', ctx: 'menu', target: '[data-tour="m-sport"]', text: 'apptour_m_sport_text', link: 'apptour_m_sport_link' },
     { id: 'm_myweek', ch: 'menu', ctx: 'menu', target: '[data-tour="m-myweek"]', text: 'apptour_m_myweek_text', link: 'apptour_m_myweek_link' },
     // ⏰ השגרה שלי - הכפתור שלה עבר מהבית לתפריט (וגם "לערוך את השגרה" ב"היום שלי")
-    { id: 'routine', ch: 'menu', ctx: 'menu', target: '[data-tour="m-routine"]', text: 'apptour_routine_text', link: 'apptour_routine_link', optional: true },
+    { id: 'routine', ch: 'menu', ctx: 'menu', target: '[data-tour="m-routine"]', text: 'apptour_routine_text', link: 'apptour_routine_link', optional: true, opens: 'routine' },
     // בתוך "השגרה שלי" (לפי בקשה מפורשת, 2026-11-15: "האם יש סיור לשגרה שלי סופר חשוב?"; 2026-12-01: "בכניסה בסיור להסביר על
     // השגרה ועל הבלוקים והכל" - גם בסיור הקצר של הכניסה, ופעם אחת למי שכבר עבר/ה את הסיור, ר' routineTourMaybe): טאבים, שעות,
     // בלי שעה, בלוקים + בלוק לדוגמה, מבט-על חודשי, ⚙️, עוזר השגרה ו-➕
@@ -2326,7 +2327,7 @@ const APP_TOUR_STEPS = [
     { id: 'r_ai', ch: 'routine', ctx: 'routine', icon: SPARK_SVG, target: '#daily-board-ai-btn', titleKey: 'routine_ai_title', text: 'apptour_r_ai_text' },
     { id: 'r_add', ch: 'routine', ctx: 'routine', icon: '➕', target: '#daily-board-add-btn', titleKey: 'daily_board_add_tab_title', text: 'apptour_r_add_text' },
     // 🎒 התיק שלי: הפריט בתפריט, ואז התיק עצמו (הכיסים)
-    { id: 'm_study', ch: 'menu', ctx: 'menu', target: '[data-tour="m-study"]', text: 'apptour_m_study_text' },
+    { id: 'm_study', ch: 'menu', ctx: 'menu', target: '[data-tour="m-study"]', text: 'apptour_m_study_text', opens: 'notebooks' },
     { id: 'nb_inside', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#bag-content', titleKey: 'apptour_nb_inside_title', text: 'apptour_nb_inside_text', link: 'apptour_m_study_link' },
     // כל מה שיש בתיק (לפי בקשה מפורשת, 2026-11-08: "חשוב להדגיש בסיור שלי את כל מה שיש בתיק שלי"). חיפוש וכיס חדש - רק בפרימיום
     { id: 'nb_add', ch: 'menu', ctx: 'notebooks', icon: '📓', target: '#notebooks-section .bag-add-btn', titleKey: 'apptour_nb_add_title', text: 'apptour_nb_add_text' },
@@ -2385,6 +2386,48 @@ const APP_TOUR_FLOWS = [
     [['🔁', 'apptour_flow_recurring'], '>', ['📊', 'bottom_tab_finance']],
 ];
 
+// 🧭 סיורים חכמים יותר (הבחירה שלה 2026-12-05 - כל ארבעת הרעיונות, אחרי מחקר על סיורי היכרות):
+//  1. שתי שאלות קצרות בתחילת הסיור הראשון (מה הכי חשוב עכשיו / איך נוח להוסיף) - מוסיפות לסיור את מה שמתאים, וקובעות
+//     את הסדר של מסע הגילויים (discOrder ב-discover.js). התשובות בחשבון: calPrefs.tourAns
+//  2. לומדים תוך כדי עשייה: בשלב עם opens נוגעים בכפתור האמיתי כדי להיכנס (appTourOpenTap)
+//  3. בחירת נושא בסיור המלא: במסך הפתיחה - נושאים במקום רשימת החלקים, ונושא שכבר נראה מסומן ב-✓
+//  4. דילוג על מה שכבר מוכר: כל שלב שהוצג (בסיור, בנושא או בגילוי) נשמר בחשבון (calPrefs.tourSeen), ו"רק מה שעוד לא
+//     ראיתי" מדלג עליו ועל מה שכבר בשימוש. גם הגילויים והסיור של "השגרה שלי" לא חוזרים על מה שכבר נראה
+// סיורים קצרים מצליחים יותר מארוכים, ולכן נושא אחד או רק מה שחדש
+const APP_TOUR_INTERESTS = [
+    { id: 'day', icon: '🗓️', key: 'apptour_int_day' },
+    { id: 'goals', icon: '🎯', key: 'apptour_int_goals' },
+    { id: 'food', icon: '🥗', key: 'apptour_int_food' },
+    { id: 'sport', icon: '🏋️', key: 'apptour_int_sport' },
+    { id: 'money', icon: '💰', key: 'apptour_int_money' },
+    { id: 'lists', icon: '📝', key: 'apptour_int_lists' },
+];
+const APP_TOUR_STYLES = [
+    { id: 'ai', icon: '💬', key: 'apptour_style_ai' },
+    { id: 'tap', icon: '👆', key: 'apptour_style_tap' },
+    { id: 'both', icon: '🤝', key: 'apptour_style_both' },
+];
+const APP_TOUR_ASK_STEPS = [
+    { id: 'ask_int', ch: 'home', ctx: 'home', ask: 'int', icon: '🧭', titleKey: 'apptour_ask_int_title', text: 'apptour_ask_int_text' },
+    { id: 'ask_style', ch: 'home', ctx: 'home', ask: 'style', icon: '💬', titleKey: 'apptour_ask_style_title' },
+];
+// מה כל תחום מוסיף לסיור הקצר (פריט אחד בתפריט, וביעדים גם השביל לדוגמה) - לפי סדר התפריט
+const APP_TOUR_INT_STEPS = { day: ['m_myweek'], goals: ['m_vision', 'g_demo'], food: ['m_recipes'], sport: ['m_sport'], money: ['m_budget'], lists: ['m_shopping'] };
+// הנושאים בסיור המלא. x_* = השלבים שבפנים מהסיורים הקצרים של הגילויים (DISC_TOUR ב-discover.js)
+const APP_TOUR_TOPICS = [
+    { id: 'home', icon: '🏠', key: 'apptour_ch_home', pick: s => s.ch === 'home' && !s.agenda },
+    { id: 'ai', icon: '🌟', key: 'ai_brain_fab_title', pick: s => s.ch === 'ai' },
+    { id: 'day', icon: '🗓️', key: 'apptour_int_day', ids: ['m_myweek', 'x_cal_views', 'x_cal_add', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
+    { id: 'goals', icon: '🎯', key: 'apptour_int_goals', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_change', 'g_lib', 'g_progress', 'm_books', 'x_books_add', 'x_books_tabs'] },
+    { id: 'food', icon: '🥗', key: 'apptour_int_food', ids: ['m_recipes', 'x_rec_add', 'x_rec_search', 'm_presets', 'm_meals', 'x_meals_row', 'x_meals_copy', 'm_calories', 'm_water', 'x_water_lake', 'm_newme'] },
+    { id: 'sport', icon: '🏋️', key: 'apptour_int_sport', ids: ['m_sport', 'x_sport_plan', 'x_sport_log'] },
+    { id: 'money', icon: '💰', key: 'apptour_int_money', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_ai', 'm_receipts', 'x_receipts'] },
+    { id: 'lists', icon: '📝', key: 'apptour_int_lists', ids: ['m_notes', 'x_notes_add', 'x_notes_triage', 'm_shopping', 'x_shop_add', 'x_shop_order', 'm_work', 'm_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
+    { id: 'settings', icon: '⚙️', key: 'settings_title', pick: s => s.ch === 'settings' },
+];
+// פריט בתפריט שהדבר שלו כבר בשימוש = כבר מוכר (אותן בדיקות של מסע הגילויים, DISC_STEPS[].used)
+const APP_TOUR_AREA = { m_vision: 'goals', m_books: 'books', m_sport: 'sport', m_myweek: 'calendar', routine: 'routine', m_study: 'bag', m_notes: 'notes', m_shopping: 'shopping', m_recipes: 'recipes', m_meals: 'meals', m_water: 'water', m_budget: 'budget', m_receipts: 'receipts' };
+
 let appTourActive = false;
 let appTourLayer = null;
 // אותו מנגנון משמש גם לסיור הקטן של New Me (שלבים משלו, על המסך של New Me בלי לחזור לבית)
@@ -2405,6 +2448,12 @@ let appTourFinished = false; // הגיעו עד הסוף (אז אין "להמש�
 let appTourQuick = false;      // הסיור הקצר של הכניסה הראשונה
 let appTourStartId = null;   // להתחיל משלב מסוים (סיור של New Me שנקטע באמצע - Me1 שואל "נמשיך?")
 const appTourTapped = new Set(); // שלבים של "לגעת באמת" שכבר נגעו בהם בסיור הזה
+let appTourTopic = null;          // 🧭 נושא אחד מתוך הסיור המלא (APP_TOUR_TOPICS)
+let appTourAns = { int: [], style: '' }; // התשובות לשאלות של הסיור הראשון
+let appTourAskOn = false;         // השאלות הן חלק מהסיור הזה
+let appTourOnlyNew = null;        // "רק מה שעוד לא ראיתי": null = לבד (דלוק כשחלק מהסיור כבר מוכר)
+let appTourUsed = new Set();      // שלבים שהדבר שלהם כבר בשימוש
+let appTourSeenAdd = new Set();   // מה שהוצג בסיור הזה ועוד לא נשמר בחשבון
 
 function appTourPartOf(step) { return APP_TOUR_PART_OF[step.ch] || step.ch; }
 function appTourPartIcon(key) { return key === 'newme' ? NM_ICON_SVG : key === 'disc' && typeof GIFT_SVG !== 'undefined' ? GIFT_SVG : (APP_TOUR_PART_ICONS[key] || ''); }
@@ -2413,7 +2462,7 @@ function appTourParts() {
     const parts = [];
     appTourPlan.forEach((idx, pos) => {
         const step = appTourSteps[idx];
-        if (!step || step.agenda) return;
+        if (!step || step.agenda || step.ask) return;
         const key = appTourPartOf(step);
         const last = parts[parts.length - 1];
         if (last && last.key === key) last.end = pos;
@@ -2421,9 +2470,15 @@ function appTourParts() {
     });
     return parts;
 }
+// כמה כרטיסים בהתחלה לא נספרים במונה: מסך הפתיחה והשאלות
 function appTourAgendaOffset() {
-    const first = appTourSteps[appTourPlan[0]];
-    return first && first.agenda ? 1 : 0;
+    let n = 0;
+    while (n < appTourPlan.length) {
+        const step = appTourSteps[appTourPlan[n]];
+        if (!step || !(step.agenda || step.ask)) break;
+        n++;
+    }
+    return n;
 }
 // "להמשיך מאיפה שעצרתי" - השלב שבו נסגר הסיור בפעם הקודמת (רק בסיור הראשי, במכשיר הזה)
 function appTourResumePos() {
@@ -2432,8 +2487,178 @@ function appTourResumePos() {
     try { id = localStorage.getItem(APP_TOUR_RESUME_KEY) || ''; } catch {}
     return id ? appTourPlan.findIndex(i => appTourSteps[i].id === id) : -1;
 }
+// 🧭 מסך הפתיחה של הסיור המלא: נושאים (נגיעה = רק הנושא הזה; ✓ = כבר נראה כולו), ו"רק מה שעוד לא ראיתי" כשחלק כבר מוכר.
+// "להתחיל את הסיור" = הכול
 function appTourAgendaHtml() {
-    return appTourParts().map(p => `<button type="button" class="app-tour-agenda-item" onclick="appTourJump(${p.start})"><span class="app-tour-agenda-icon" aria-hidden="true">${appTourPartIcon(p.key)}</span><span class="app-tour-agenda-name">${appTourEsc(t(APP_TOUR_CHAPTERS[p.key] || 'apptour_ch_home'))}</span><span class="app-tour-agenda-go" aria-hidden="true">${APP_TOUR_CHEVRON_NEXT}</span></button>`).join('');
+    const seen = appTourSeenSet();
+    const tiles = APP_TOUR_TOPICS.map(tp => {
+        const steps = appTourTopicSteps(tp, true);
+        if (!steps.length) return '';
+        const name = t(tp.key);
+        const done = steps.every(s => seen.has(s.id) || appTourUsed.has(s.id));
+        return `<button type="button" class="app-tour-topic${done ? ' is-done' : ''}" onclick="appTourPickTopic('${tp.id}')"${done ? ` aria-label="${appTourEsc(`${name} – ${t('apptour_topic_seen')}`)}"` : ''}><span class="app-tour-topic-icon" aria-hidden="true">${tp.icon}</span><span class="app-tour-topic-name">${appTourEsc(name)}</span>${done ? '<span class="app-tour-topic-check" aria-hidden="true">✓</span>' : ''}</button>`;
+    }).join('');
+    const base = appTourBasePlan();
+    const { total, fresh } = appTourNewCounts(base);
+    const on = appTourOnlyNewOn(base);
+    const toggle = fresh > 0 && fresh < total
+        ? `<button type="button" class="app-tour-onlynew${on ? ' is-on' : ''}" role="switch" aria-checked="${on}" onclick="appTourToggleOnlyNew()"><span class="app-tour-onlynew-knob" aria-hidden="true"></span><span>${appTourEsc(t('apptour_only_new').replace('{n}', fresh))}</span></button>`
+        : '';
+    return `<div class="app-tour-topics">${tiles}</div>${toggle}`;
+}
+
+// ---- 🧭 מה כבר נראה (בחשבון, אותו דבר בכל מכשיר) ----
+function appTourSeenSet() {
+    const p = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.tourSeen : null;
+    const s = new Set(Array.isArray(p) ? p : []);
+    appTourSeenAdd.forEach(id => s.add(id));
+    return s;
+}
+function appTourNoteSeen(step) {
+    if (!step || !step.id || step.agenda || step.ask || step.ch === 'summary' || step.ch === 'newme') return;
+    if (appTourSeenSet().has(step.id)) return;
+    appTourSeenAdd.add(step.id);
+    if (appTourSeenAdd.size >= 6) appTourFlushSeen();
+}
+function appTourFlushSeen() {
+    if (!appTourSeenAdd.size || typeof calSavePrefs !== 'function') return;
+    const all = [...appTourSeenSet()].slice(-300);
+    appTourSeenAdd = new Set();
+    calSavePrefs({ tourSeen: all });
+}
+// מה שכבר בשימוש (רק בסיור המלא, ולא אחרי איפוס הסיורים של המפתחת - שם הכול כמו בחשבון חדש)
+async function appTourCheckUsed() {
+    appTourUsed = new Set();
+    if (typeof DISC_STEPS === 'undefined' || (typeof discState === 'function' && discState().fresh)) return;
+    await Promise.all(Object.entries(APP_TOUR_AREA).map(async ([stepId, area]) => {
+        const st = DISC_STEPS.find(s => s.id === area);
+        try { if (st && await st.used()) appTourUsed.add(stepId); } catch { /* לא ידוע - לא מדלגים */ }
+    }));
+}
+
+// ---- 🧭 התוכנית: מה נכלל ----
+// שלבים אופציונליים במסך הבית נבדקים עכשיו (מוצגים / לא מוצגים לפי הגדרות ורכישות); when - לפי המצב
+function appTourBasePlan() {
+    return appTourSteps.map((step, index) => ({ step, index }))
+        .filter(({ step }) => !(step.optional && (step.ctx === 'home' || step.ctx === 'newme') && !appTourResolveTarget(step)))
+        .filter(({ step }) => !step.when || step.when());
+}
+function appTourNewCounts(base) {
+    const seen = appTourSeenSet();
+    const content = base.filter(({ step }) => !step.agenda && !step.ask && step.ch !== 'summary');
+    return { total: content.length, fresh: content.filter(({ step }) => !seen.has(step.id) && !appTourUsed.has(step.id)).length };
+}
+// "רק מה שעוד לא ראיתי" - רק בסיור המלא. לבד: דלוק כשלפחות 3 שלבים כבר מוכרים ונשאר משהו חדש
+function appTourOnlyNewOn(base) {
+    if (appTourSteps !== APP_TOUR_STEPS || appTourQuick || appTourTopic) return false;
+    const { total, fresh } = appTourNewCounts(base || appTourBasePlan());
+    if (!(fresh > 0 && fresh < total)) return false;
+    return appTourOnlyNew !== null ? appTourOnlyNew : total - fresh >= 3;
+}
+function appTourBuildPlan() {
+    const base = appTourBasePlan();
+    const onlyNew = appTourOnlyNewOn(base);
+    const seen = appTourSeenSet();
+    appTourPlan = base
+        .filter(({ step }) => !onlyNew || step.agenda || step.ask || step.ch === 'summary' || (!seen.has(step.id) && !appTourUsed.has(step.id)))
+        .map(({ index }) => index);
+}
+function appTourToggleOnlyNew() {
+    if (!appTourActive) return;
+    appTourOnlyNew = !appTourOnlyNewOn();
+    appTourBuildPlan();
+    appTourPos = 0;
+    appTourDir = 0;
+    appTourRender(appTourSteps[appTourPlan[0]]);
+    // המיקוד נשאר על המתג (מקלדת / קורא מסך) ולא קופץ לכרטיס
+    const sw = appTourLayer && appTourLayer.querySelector('.app-tour-onlynew');
+    if (sw) { try { sw.focus({ preventScroll: true }); } catch {} }
+}
+
+// ---- 🧭 נושא אחד ----
+// שלב לפי id: מהסיור עצמו, או שלב פנימי מהסיורים הקצרים של הגילויים (נכנסים למסך של הדבר - ctx 'section')
+function appTourStepById(id) {
+    const s = APP_TOUR_STEPS.find(x => x.id === id);
+    if (s) return s;
+    if (typeof DISC_TOUR === 'undefined') return null;
+    for (const plan of Object.values(DISC_TOUR)) {
+        const x = plan.find(p => p && typeof p === 'object' && p.id === id);
+        if (x) return { ctx: 'section', ch: 'menu', ...x };
+    }
+    return null;
+}
+function appTourTopicSteps(tp, filtered) {
+    const list = (tp.pick ? APP_TOUR_STEPS.filter(tp.pick) : tp.ids.map(appTourStepById).filter(Boolean)).map(s => ({ ...s, chKey: tp.key }));
+    if (!filtered) return list;
+    return list.filter(s => !(s.optional && (s.ctx === 'home' || s.ctx === 'newme') && !appTourResolveTarget(s))).filter(s => !s.when || s.when());
+}
+function appTourPickTopic(id) {
+    if (!appTourActive) return;
+    const tp = APP_TOUR_TOPICS.find(x => x.id === id);
+    if (!tp) return;
+    appTourTopic = tp.id;
+    appTourSteps = appTourTopicSteps(tp, false).concat([{ id: 'topic_done', ch: 'summary', ctx: 'home', icon: tp.icon, titleKey: tp.key, text: 'apptour_topic_done_text', moreTopics: true }]);
+    appTourBuildPlan();
+    appTourPos = 0;
+    appTourDir = 1;
+    appTourShow();
+}
+// "לנושא נוסף" (ו"חזרה" בשלב הראשון של נושא) - חזרה למסך הפתיחה עם הנושאים
+function appTourBackToTopics() {
+    if (!appTourActive) return;
+    appTourFlushSeen();
+    appTourTopic = null;
+    appTourSteps = APP_TOUR_STEPS;
+    appTourBuildPlan();
+    appTourPos = 0;
+    appTourDir = -1;
+    appTourShow();
+}
+
+// ---- 🧭 השאלות בתחילת הסיור הראשון ----
+function appTourSavedAns() {
+    const a = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.tourAns : null;
+    return a && typeof a === 'object' && !Array.isArray(a) ? a : null;
+}
+function appTourAskHtml(step) {
+    const multi = step.ask === 'int';
+    return (multi ? APP_TOUR_INTERESTS : APP_TOUR_STYLES).map(o => {
+        const on = multi ? appTourAns.int.includes(o.id) : appTourAns.style === o.id;
+        return `<button type="button" class="app-tour-opt${on ? ' is-on' : ''}" aria-pressed="${on}" data-ask="${step.ask}" data-opt="${o.id}" onclick="appTourPickAsk(this)"><span class="app-tour-opt-icon" aria-hidden="true">${o.icon}</span><span class="app-tour-opt-name">${appTourEsc(t(o.key))}</span></button>`;
+    }).join('');
+}
+function appTourPickAsk(btn) {
+    if (!appTourActive || !btn) return;
+    const kind = btn.dataset.ask;
+    const id = btn.dataset.opt;
+    if (kind === 'int') {
+        const i = appTourAns.int.indexOf(id);
+        if (i >= 0) appTourAns.int.splice(i, 1);
+        else appTourAns.int.push(id);
+    } else appTourAns.style = appTourAns.style === id ? '' : id;
+    const box = btn.closest('.app-tour-ask');
+    if (box) box.querySelectorAll('.app-tour-opt').forEach(b => {
+        const on = kind === 'int' ? appTourAns.int.includes(b.dataset.opt) : appTourAns.style === b.dataset.opt;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', String(on));
+    });
+    // בחירה אחת (איך להוסיף) - ממשיכים לבד אחרי רגע
+    if (kind !== 'int' && appTourAns.style) {
+        const token = appTourToken;
+        setTimeout(() => { if (appTourActive && token === appTourToken) appTourNext(); }, 420);
+    }
+}
+function appTourSaveAns() {
+    if (typeof calSavePrefs !== 'function') return;
+    calSavePrefs({ tourAns: { int: appTourAns.int.slice(), style: appTourAns.style || '' } });
+}
+
+// ---- 👆 לגעת בכפתור האמיתי ----
+// שלב עם opens, כשהשלב הבא בתוך מה שהכפתור פותח: "המשך" מוסתר, והנגיעה בכפתור עצמו מכניסה (כמו בשימוש רגיל)
+function appTourOpenTap(step) {
+    if (!step || !step.opens || !appTourTarget || appTourTapped.has(step.id)) return false;
+    const next = appTourSteps[appTourPlan[appTourPos + 1]];
+    return !!next && next.ctx === step.opens;
 }
 
 function appTourVisible(selector) {
@@ -2483,9 +2708,17 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     appTourStay = !!opts.stay;
     appTourStartId = opts.startId || null;
     appTourQuick = !!opts.quick;
+    appTourTopic = null;
+    appTourOnlyNew = null;
+    appTourUsed = new Set();
+    appTourTapped.clear();
+    // 🧭 השאלות - רק בסיור הראשון, ורק אם עוד לא נענו (התשובות בחשבון)
+    const savedAns = appTourSavedAns();
+    appTourAns = { int: savedAns && Array.isArray(savedAns.int) ? savedAns.int.filter(x => typeof x === 'string') : [], style: savedAns && typeof savedAns.style === 'string' ? savedAns.style : '' };
+    appTourAskOn = !!opts.quick && !savedAns;
     // 🎁 מסע הגילויים (discover.js) לא מופיע ביום שהיה בו סיור
     try { localStorage.setItem(`weekwise_tour_day_${currentUserId || 'x'}`, getLocalDateString()); } catch {}
-    if (opts.quick) appTourSteps = appTourQuickSteps();
+    if (opts.quick) appTourSteps = appTourQuickSteps(appTourAskOn);
     if (!opts.steps) markAppTourSeen();
     // מתחילים ממסך בית נקי - סוגרים כל חלון/מגירה שפתוחים (הסיור של "השגרה שלי" נשאר בתוכה)
     document.querySelectorAll('.apple-modal.open').forEach(m => { if (!(appTourKeepScreen && m.id === 'modal-daily-board')) closeModal(m.id); });
@@ -2502,18 +2735,25 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     window.addEventListener('resize', appTourOnResize);
     // מעקב: אם האלמנט המודגש זז (חלון שמשנה גובה, תוכן שנטען) - הזרקור והכרטיס זזים איתו
     appTourTrackTimer = setInterval(appTourTrack, 300);
-    // מה נכלל: שלבים אופציונליים במסך הבית נבדקים עכשיו (הם מוצגים/לא מוצגים לפי
-    // הגדרות ורכישות); שלבים בתוך חלונות קיימים תמיד
+    // מה נכלל: ר' appTourBuildPlan (אופציונליים במסך הבית נבדקים עכשיו, when, "רק מה שעוד לא ראיתי")
+    const mainTour = appTourSteps === APP_TOUR_STEPS;
     requestAnimationFrame(() => {
-        appTourPlan = appTourSteps.map((step, index) => ({ step, index }))
-            .filter(({ step }) => !(step.optional && (step.ctx === 'home' || step.ctx === 'newme') && !appTourResolveTarget(step)))
-            .filter(({ step }) => !step.when || step.when())
-            .map(({ index }) => index);
+        appTourBuildPlan();
         // שלב שכבר לא מוצג (למשל כפתור שנעלם) - ממשיכים מהשלב הבא שקיים אחריו
         const startIdx = appTourStartId ? appTourSteps.findIndex(s => s.id === appTourStartId) : -1;
         appTourPos = startIdx < 0 ? 0 : appTourPlan.findIndex(i => i >= startIdx);
         if (appTourPos < 0) appTourPos = Math.max(0, appTourPlan.length - 1);
         appTourShow();
+        // 🧭 הסיור המלא: מה שכבר בשימוש נבדק ברקע, ומסך הנושאים מתעדכן כשמגיעה התשובה
+        if (mainTour) {
+            appTourCheckUsed().then(() => {
+                const cur = appTourActive && appTourSteps === APP_TOUR_STEPS ? appTourSteps[appTourPlan[appTourPos]] : null;
+                if (!cur || !cur.agenda || !appTourUsed.size) return;
+                appTourBuildPlan();
+                appTourPos = 0;
+                appTourRender(appTourSteps[appTourPlan[0]]);
+            });
+        }
     });
 }
 
@@ -2544,6 +2784,8 @@ function appTourBuildLayer() {
                 <div class="app-tour-demo hidden"></div>
                 <h3 class="app-tour-title" id="app-tour-title"></h3>
                 <p class="app-tour-text" id="app-tour-text"></p>
+                <div class="app-tour-ask hidden"></div>
+                <span class="app-tour-taphint hidden"></span>
                 <div class="app-tour-agenda hidden"></div>
                 <div class="app-tour-link"></div>
                 <div class="app-tour-flows"></div>
@@ -2758,6 +3000,7 @@ async function appTourShow() {
     if (token !== appTourToken || !appTourActive) return;
     appTourTarget = appTourResolveTarget(step);
     appTourRender(step);
+    appTourNoteSeen(step);
     if (appTourSteps !== APP_TOUR_STEPS && !appTourQuick && typeof nmTourTrack === 'function') nmTourTrack(step);
 }
 
@@ -2770,18 +3013,23 @@ function appTourRender(step) {
     const fromTarget = !step.titleKey && appTourTarget ? appTourLabelFromTarget(appTourTarget) : null;
     const title = dyn ? t(dyn.titleKey) : step.titleKey ? t(step.titleKey) : (fromTarget ? fromTarget.label : '');
     const icon = (dyn && dyn.icon) || step.icon || (fromTarget ? fromTarget.icon : '');
-    const tapWait = !!step.tap && !tapDone;
+    // 👆 נגיעה בכפתור האמיתי: הירח (tap - עושה ומראה את התוצאה), או כפתור שפותח את השלב הבא (opens - נכנסים פנימה)
+    const openTap = !step.tap && appTourOpenTap(step);
+    const tapWait = (!!step.tap && !tapDone) || openTap;
     layer.classList.toggle('is-tap-wait', tapWait);
     layer.classList.toggle('is-reveal', tapDone);
     const tapEl = layer.querySelector('.app-tour-tap');
-    tapEl.classList.toggle('hidden', !step.tap || !appTourTarget);
+    tapEl.classList.toggle('hidden', !(step.tap || openTap) || !appTourTarget);
     tapEl.setAttribute('aria-label', title);
+    const hintEl = layer.querySelector('.app-tour-taphint');
+    hintEl.textContent = openTap ? t('apptour_tap_hint') : '';
+    hintEl.classList.toggle('hidden', !openTap);
     const isCenter = !appTourTarget;
     // 🎁 סיור קצר של גילוי (discover.js): השם של הגילוי עצמו (chKey)
     const chapterLabel = t(step.chKey || APP_TOUR_CHAPTERS[step.ch] || 'apptour_ch_home');
     layer.querySelector('.app-tour-chapter').textContent = chapterLabel;
     layer.querySelector('.app-tour-part-icon').innerHTML = appTourPartIcon(appTourPartOf(step));
-    layer.querySelector('.app-tour-chip-wrap').classList.toggle('invisible', !!step.agenda);
+    layer.querySelector('.app-tour-chip-wrap').classList.toggle('invisible', !!(step.agenda || step.ask));
     const skip = layer.querySelector('.app-tour-skip');
     skip.setAttribute('aria-label', t('apptour_skip'));
     skip.title = t('apptour_skip');
@@ -2800,7 +3048,16 @@ function appTourRender(step) {
     else appTourResetNoteDest();
     const titleEl = layer.querySelector('.app-tour-title');
     titleEl.innerHTML = (!isCenter && icon ? `<span class="app-tour-title-icon" aria-hidden="true">${appTourIconHtml(icon)}</span>` : '') + `<span>${appTourEsc(title)}</span>`;
-    setTextWithBins(layer.querySelector('.app-tour-text'), t(dyn ? dyn.text : step.text));
+    const textKey = dyn ? dyn.text : step.text;
+    setTextWithBins(layer.querySelector('.app-tour-text'), textKey ? t(textKey) : '');
+    // 🧭 השאלות בתחילת הסיור הראשון: כמה תחומים (ענן של כפתורים), או בחירה אחת (שורות)
+    const askEl = layer.querySelector('.app-tour-ask');
+    askEl.innerHTML = step.ask ? appTourAskHtml(step) : '';
+    askEl.classList.toggle('hidden', !step.ask);
+    askEl.classList.toggle('is-single', step.ask === 'style');
+    if (step.ask) askEl.setAttribute('aria-label', title);
+    else askEl.removeAttribute('aria-label');
+    askEl.setAttribute('role', 'group');
     const agendaEl = layer.querySelector('.app-tour-agenda');
     agendaEl.innerHTML = step.agenda ? appTourAgendaHtml() : '';
     agendaEl.classList.toggle('hidden', !step.agenda);
@@ -2820,6 +3077,7 @@ function appTourRender(step) {
     // בלי ה-❓ שבתחילת הטקסט של ההגדרות (בקשתה 2026-12-05: "להוריד את האימוגים פה")
     else if (step.faq) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourOpenFaq()">${appTourEsc(t('settings_help_faq_btn').replace(/^[\p{Extended_Pictographic}️\s]+/u, ''))}</button>`;
     else if (step.fullTour) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourOpenFull()">${appTourEsc(t('apptour_full_btn'))}</button>`;
+    else if (step.moreTopics) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourBackToTopics()">${appTourEsc(t('apptour_more_topics'))}</button>`;
     extraEl.innerHTML = extraHtml;
     extraEl.classList.toggle('hidden', !extraHtml);
     // פס התקדמות מחולק לפי חלקים, ומונה שלא סופר את מסך הפתיחה
@@ -2831,10 +3089,11 @@ function appTourRender(step) {
     }).join('');
     const total = appTourPlan.length;
     const offset = appTourAgendaOffset();
-    layer.querySelector('.app-tour-count').innerHTML = step.agenda ? '' : `<bdi dir="ltr">${appTourPos + 1 - offset} / ${total - offset}</bdi>`;
+    layer.querySelector('.app-tour-count').innerHTML = step.agenda || step.ask ? '' : `<bdi dir="ltr">${appTourPos + 1 - offset} / ${total - offset}</bdi>`;
     const backBtn = layer.querySelector('.app-tour-back');
     backBtn.innerHTML = step.agenda ? `<span>${appTourEsc(t('apptour_later'))}</span>` : `${APP_TOUR_CHEVRON_BACK}<span>${appTourEsc(t('apptour_back'))}</span>`;
-    backBtn.classList.toggle('invisible', appTourPos === 0 && !step.agenda);
+    // בשלב הראשון של נושא - "חזרה" מחזיר לנושאים
+    backBtn.classList.toggle('invisible', appTourPos === 0 && !step.agenda && !appTourTopic);
     backBtn.classList.toggle('is-later', !!step.agenda);
     const isLast = appTourPos === total - 1;
     const nextBtn = layer.querySelector('.app-tour-next');
@@ -2853,7 +3112,7 @@ function appTourRender(step) {
     body.classList.remove('slide-next', 'slide-back', 'fade-in');
     void body.offsetWidth;
     body.classList.add(appTourDir > 0 ? 'slide-next' : appTourDir < 0 ? 'slide-back' : 'fade-in');
-    layer.querySelector('.app-tour-live').textContent = step.agenda ? title : `${chapterLabel}: ${title}`;
+    layer.querySelector('.app-tour-live').textContent = (step.agenda || step.ask ? title : `${chapterLabel}: ${title}`) + (openTap ? ` – ${t('apptour_tap_hint')}` : '');
     appTourPosition();
     // מיקום שני אחרי שהפריסה/האנימציות התייצבו
     setTimeout(() => { if (appTourActive) appTourPosition(); }, 260);
@@ -2996,23 +3255,39 @@ function appTourPosition() {
     }
 }
 
-function appTourNext() {
+// fromTap - הגיע מנגיעה בכפתור האמיתי (שלב opens), אז לא מחכים לנגיעה
+function appTourNext(fromTap) {
     if (!appTourActive) return;
     const cur = appTourSteps[appTourPlan[appTourPos]];
-    if (cur && cur.tap && !appTourTapped.has(cur.id) && appTourTarget) {
+    if (fromTap !== true && cur && ((cur.tap && !appTourTapped.has(cur.id) && appTourTarget) || (!cur.tap && appTourOpenTap(cur)))) {
         const spot = appTourLayer && appTourLayer.querySelector('.app-tour-spot');
         if (spot) { spot.classList.remove('nudge'); void spot.offsetWidth; spot.classList.add('nudge'); }
         return;
+    }
+    // 🧭 אחרי השאלות: התשובות נשמרות בחשבון, והסיור נבנה מחדש לפיהן (השאלות נשארות בהתחלה - "חזרה" מגיע אליהן)
+    if (cur && cur.ask) {
+        appTourSaveAns();
+        const nextStep = appTourSteps[appTourPlan[appTourPos + 1]];
+        if (appTourQuick && !(nextStep && nextStep.ask)) {
+            appTourSteps = appTourQuickSteps(true);
+            appTourBuildPlan();
+        }
     }
     if (appTourPos >= appTourPlan.length - 1) { appTourFinished = true; closeAppTour(); return; }
     appTourDir = 1;
     appTourPos++;
     appTourShow();
 }
-// נגיעה אמיתית בכפתור שבזרקור (למשל הירח): עושה את הפעולה, מראה את התוצאה, ואחרי רגע ממשיך לבד
+// נגיעה אמיתית בכפתור שבזרקור. הירח: עושה את הפעולה, מראה את התוצאה, ואחרי רגע ממשיך לבד.
+// כפתור שפותח את השלב הבא (opens): נכנסים פנימה מיד - השלב הבא פותח את המסך שלו, בדיוק כמו נגיעה רגילה
 function appTourDoTap() {
     if (!appTourActive) return;
     const step = appTourSteps[appTourPlan[appTourPos]];
+    if (step && !step.tap && appTourOpenTap(step)) {
+        appTourTapped.add(step.id);
+        appTourNext(true);
+        return;
+    }
     if (!step || !step.tap || appTourTapped.has(step.id)) return;
     const token = appTourToken;
     const wasLight = document.documentElement.classList.contains('light-mode');
@@ -3034,7 +3309,7 @@ function appTourBack() {
     // במסך הפתיחה הכפתור הזה הוא "לא עכשיו"
     const step = appTourSteps[appTourPlan[appTourPos]];
     if (step && step.agenda) { closeAppTour(); return; }
-    if (appTourPos === 0) return;
+    if (appTourPos === 0) { if (appTourTopic) appTourBackToTopics(); return; }
     appTourDir = -1;
     appTourPos--;
     appTourShow();
@@ -3099,6 +3374,11 @@ function closeAppTour() {
     if (!appTourActive) return;
     appTourActive = false;
     appTourToken++;
+    // 🧭 מה שהוצג נשמר בחשבון; תשובות שכבר נבחרו לפני שהסיור נסגר באמצע השאלות - נשמרות
+    appTourFlushSeen();
+    if (appTourAskOn && !appTourSavedAns() && (appTourAns.int.length || appTourAns.style)) appTourSaveAns();
+    appTourAskOn = false;
+    appTourTopic = null;
     // 🎁 סיור של גילוי שהסתיים בתוך המסך של הדבר - נשארים שם, כדי לנסות מיד (opts.stay)
     const stayHere = appTourStay && appTourCtx === 'section';
     appTourStay = false;
@@ -3155,9 +3435,21 @@ async function markAppTourSeen() {
 // + "השגרה שלי" מבפנים, עם הבלוקים (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים והכל")
 // 📝 כפתור הפתקים ראשון - לפני הכול (לפי בקשה מפורשת, 2026-12-05); 🗣️ שיחת סוף שבוע - רק למי שעוד לא פגש אותה
 const APP_TOUR_QUICK_IDS = ['notedest', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'];
-function appTourQuickSteps() {
-    return APP_TOUR_QUICK_IDS.map(id => APP_TOUR_STEPS.find(st => st.id === id)).filter(Boolean)
-        .concat([{ id: 'quick_done', ch: 'summary', ctx: 'home', titleKey: 'apptour_quick_done_title', text: 'apptour_quick_done_text', fullTour: true }]);
+// 🧭 לפי התשובות (appTourAns): "לכתוב במילים שלי" / "גם וגם" - גם כלי הלו"ז של העוזר; כל תחום שנבחר - הפריט שלו בתפריט
+// (לפי סדר התפריט: מה שלפני "השגרה שלי" לפניה, והשאר אחרי החלק של השגרה). withAsk - השאלות עצמן בהתחלה.
+// בכרטיס האחרון - המתנה של מסע הגילויים, שמתחיל מחר
+function appTourQuickSteps(withAsk) {
+    const ids = APP_TOUR_QUICK_IDS.slice();
+    if (appTourAns.style === 'ai' || appTourAns.style === 'both') ids.splice(ids.indexOf('ai') + 1, 0, 'ai_schedule');
+    const order = APP_TOUR_STEPS.map(st => st.id);
+    const extra = [...new Set(appTourAns.int.flatMap(k => APP_TOUR_INT_STEPS[k] || []))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    const at = order.indexOf('routine');
+    ids.splice(ids.indexOf('routine'), 0, ...extra.filter(id => order.indexOf(id) < at));
+    ids.splice(ids.indexOf('r_add') + 1, 0, ...extra.filter(id => order.indexOf(id) > at));
+    return (withAsk ? APP_TOUR_ASK_STEPS : []).concat(
+        ids.map(id => APP_TOUR_STEPS.find(st => st.id === id)).filter(Boolean),
+        [{ id: 'quick_done', ch: 'summary', ctx: 'home', icon: typeof GIFT_SVG !== 'undefined' ? GIFT_SVG : undefined, titleKey: 'apptour_quick_done_title', text: 'apptour_quick_done_text', fullTour: true }],
+    );
 }
 function appTourOpenFull() {
     appTourFinished = true;
@@ -3208,7 +3500,8 @@ async function devToursFreshStart(user) {
     if (calPrefs.toursReset !== DEV_TOURS_RESET_TOKEN) {
         const { error } = await supabaseClient.from('user_premium').update({ app_tour_version: 0 }).eq('user_id', user.id);
         if (error) return '';
-        calSavePrefs({ disc: { v: typeof DISC_V !== 'undefined' ? DISC_V : 2, fresh: true }, toursReset: DEV_TOURS_RESET_TOKEN });
+        // 🧭 גם מה שכבר נראה בסיורים והתשובות לשאלות של הסיור הראשון - מתחילים מחדש
+        calSavePrefs({ disc: { v: typeof DISC_V !== 'undefined' ? DISC_V : 2, fresh: true }, toursReset: DEV_TOURS_RESET_TOKEN, tourSeen: [], tourAns: null });
         // היום = יום הסיור (כמו אצל משתמש חדש): מסע הגילויים מתחיל מחר, גם אם "ברוכים הבאים" נסגר לפני שהסיור עלה
         try { localStorage.setItem(`weekwise_tour_day_${user.id}`, getLocalDateString()); } catch {}
         where = 'account';
@@ -20651,10 +20944,13 @@ function routineTourMaybe() {
     } catch { return; }
     // בתוך סיור (הקצר או המלא) השגרה כבר מוסברת
     if (appTourActive) return;
+    // 🧭 מה שכבר נראה בסיור (בכל מכשיר) לא חוזר
+    const seen = appTourSeenSet();
+    if (routineTourSteps().filter(st => !st.when || st.when()).every(st => seen.has(st.id))) return;
     setTimeout(() => {
         const modal = document.getElementById('modal-daily-board');
         if (appTourActive || !modal || !modal.classList.contains('open')) return;
-        openAppTour(true, null, { steps: routineTourSteps(), keepScreen: true });
+        openAppTour(true, null, { steps: routineTourSteps().filter(st => !seen.has(st.id)), keepScreen: true });
     }, 700);
 }
 

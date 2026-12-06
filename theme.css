@@ -6624,16 +6624,45 @@ html[dir="rtl"] .app-tour-layer { --tour-slide: -18px; }
 .app-tour-title { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.12rem; font-weight: 800; line-height: 1.3; color: var(--tour-card-fg); text-wrap: balance; }
 .app-tour-title-icon { width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--tour-tint); font-size: 1.05rem; }
 .app-tour-text { margin: 0; font-size: .92rem; line-height: 1.6; color: var(--tour-card-fg); opacity: .9; }
-/* מסך הפתיחה: חלקי הסיור כרשימה - נגיעה בחלק קופצת אליו */
-.app-tour-agenda { display: flex; flex-direction: column; margin-top: 14px; border: 1px solid var(--tour-line); border-radius: 16px; overflow: hidden; }
-.app-tour-agenda-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: none; border-bottom: 1px solid var(--tour-line); background: transparent; color: var(--tour-card-fg); font: inherit; font-size: .9rem; font-weight: 700; text-align: start; cursor: pointer; transition: background .15s ease; }
-.app-tour-agenda-item:last-child { border-bottom: none; }
-.app-tour-agenda-item:hover, .app-tour-agenda-item:focus-visible { background: var(--tour-tint); outline: none; }
-.app-tour-agenda-icon { width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px; display: grid; place-items: center; background: var(--tour-tint); color: var(--tour-accent); }
-.app-tour-agenda-icon svg { width: 17px; height: 17px; }
-.app-tour-agenda-icon .nm-icon { width: 17px; height: 17px; }
-.app-tour-agenda-name { flex: 1; min-width: 0; }
-.app-tour-agenda-go { display: inline-flex; width: 16px; height: 16px; flex-shrink: 0; color: var(--tour-muted); }
+/* 🧭 מסך הפתיחה של הסיור המלא (2026-12-06): נושאים - נגיעה = רק הנושא הזה, ✓ = כבר נראה כולו; "רק מה שעוד לא ראיתי".
+   האייקון מעל השם (כל רוחב האריח לשם - מילים ארוכות כמו Startbildschirm לא נחתכות ב-360px), וה-✓ בפינה */
+.app-tour-agenda { margin-top: 14px; }
+.app-tour-topics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.app-tour-topic { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 56px; padding: 6px 5px; border-radius: 14px; border: 1px solid var(--tour-line); background: var(--tour-tint); color: var(--tour-card-fg); font: inherit; font-size: .82rem; font-weight: 700; line-height: 1.2; text-align: center; cursor: pointer; transition: filter .15s ease, transform .12s ease; }
+.app-tour-topic:hover { filter: brightness(1.08); }
+.app-tour-topic:active { transform: scale(.98); }
+.app-tour-topic:focus-visible { outline: 2px solid var(--tour-accent); outline-offset: 2px; }
+.app-tour-topic-icon { flex-shrink: 0; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; background: var(--tour-card-bg); font-size: .95rem; line-height: 1; }
+.app-tour-topic-name { max-width: 100%; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.app-tour-topic-check { position: absolute; top: 5px; inset-inline-end: 5px; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-size: .6rem; font-weight: 900; line-height: 1; color: #fff; background: linear-gradient(135deg, var(--accent-pink, #ec4899), var(--accent-purple, #a855f7)); }
+.app-tour-topic.is-done .app-tour-topic-name { opacity: .8; }
+/* במסך נמוך - הספר של מסך הפתיחה קטן יותר, כדי שהנושאים ייכנסו בלי גלילה */
+@media (max-height: 860px) { .app-tour-hero.is-brand { width: 92px; margin-bottom: 10px; } }
+.app-tour-onlynew { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 8px 4px; border: none; background: transparent; color: var(--tour-card-fg); font: inherit; font-size: .84rem; font-weight: 700; line-height: 1.3; text-align: start; cursor: pointer; }
+.app-tour-onlynew:focus-visible { outline: 2px solid var(--tour-accent); outline-offset: 2px; border-radius: 10px; }
+.app-tour-onlynew-knob { position: relative; flex-shrink: 0; width: 38px; height: 22px; border-radius: 999px; background: var(--tour-line); transition: background .2s ease; }
+.app-tour-onlynew-knob::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: inset-inline-start .2s ease; }
+.app-tour-onlynew.is-on .app-tour-onlynew-knob { background: linear-gradient(135deg, var(--accent-pink, #ec4899), var(--accent-purple, #a855f7)); }
+.app-tour-onlynew.is-on .app-tour-onlynew-knob::after { inset-inline-start: 19px; }
+/* 🧭 השאלות בתחילת הסיור הראשון: כמה תחומים - ענן של כפתורים; בחירה אחת (איך להוסיף) - שורות */
+.app-tour-ask { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.app-tour-ask.is-single { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.app-tour-opt { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 42px; padding: 7px 14px 7px 10px; border-radius: 999px; border: 1px solid var(--tour-line); background: transparent; color: var(--tour-card-fg); font: inherit; font-size: .86rem; font-weight: 700; line-height: 1.25; text-align: start; cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .12s ease; }
+html[dir="rtl"] .app-tour-opt { padding: 7px 10px 7px 14px; }
+.app-tour-ask.is-single .app-tour-opt { border-radius: 16px; min-height: 48px; padding: 8px 12px; }
+.app-tour-opt:hover { background: var(--tour-tint); }
+.app-tour-opt:active { transform: scale(.98); }
+.app-tour-opt:focus-visible { outline: 2px solid var(--tour-accent); outline-offset: 2px; }
+.app-tour-opt.is-on { border-color: var(--tour-accent); background: var(--tour-tint); box-shadow: inset 0 0 0 1px var(--tour-accent); }
+.app-tour-opt-icon { flex-shrink: 0; font-size: 1.05rem; line-height: 1; }
+.app-tour-opt-name { min-width: 0; }
+/* 👆 רמז לנגיעה בכפתור האמיתי (שלב opens): נקודה פועמת + משפט קצר */
+.app-tour-taphint { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 5px 12px 5px 10px; border-radius: 999px; background: var(--tour-tint); color: var(--tour-accent); font-size: .8rem; font-weight: 800; line-height: 1.3; }
+html[dir="rtl"] .app-tour-taphint { padding: 5px 10px 5px 12px; }
+.app-tour-taphint.hidden { display: none; }
+.app-tour-taphint::before { content: ''; flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: appTourTapDot 1.3s ease-out infinite; }
+@keyframes appTourTapDot { 0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, .55); } 100% { box-shadow: 0 0 0 9px rgba(168, 85, 247, 0); } }
+@media (prefers-reduced-motion: reduce) { .app-tour-taphint::before { animation: none; } }
 .app-tour-chev { width: 100%; height: 100%; display: block; }
 html[dir="rtl"] .app-tour-chev { transform: scaleX(-1); }
 .app-tour-link { display: flex; align-items: flex-start; gap: 9px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--tour-tint); font-size: .82rem; line-height: 1.5; color: var(--tour-card-fg); }
@@ -6668,6 +6697,8 @@ html[dir="rtl"] .app-tour-chev { transform: scaleX(-1); }
 .app-tour-back.is-later { min-width: 0; padding-inline: 10px; border-color: transparent; color: var(--tour-muted); }
 .app-tour-next { min-width: 118px; border: none; color: #fff; background: linear-gradient(135deg, var(--accent-pink, #ec4899), var(--accent-purple, #a855f7)); box-shadow: 0 8px 20px rgba(168, 85, 247, .35); }
 .app-tour-next:hover { filter: brightness(1.06); }
+/* 👆 שלב שצריך לגעת בו בכפתור האמיתי (הירח, או כפתור שפותח את השלב הבא): "המשך" מוסתר עד הנגיעה - המקום שלו נשמר */
+.app-tour-next.invisible { visibility: hidden; }
 .app-tour-back .app-tour-chev, .app-tour-next .app-tour-chev { width: 15px; height: 15px; flex-shrink: 0; }
 .app-tour-next:active, .app-tour-back:active { transform: scale(.97); }
 .app-tour-skip-part { align-self: center; margin-top: 8px; padding: 4px 6px; border: none; background: none; color: var(--tour-muted); font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer; }
@@ -12234,7 +12265,7 @@ html[dir="rtl"] .gv-letter { padding: 12px 14px 12px 44px; }
 .app-tour-spot.nudge { animation: appTourNudge .42s ease; }
 @keyframes appTourNudge { 0%, 100% { translate: 0; } 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
 .app-tour-layer.is-reveal .app-tour-spot { box-shadow: 0 0 0 200vmax rgba(12, 8, 26, .12); }
-/* 🌓 מעבר יום/לילה כמו בטלגרם: עיגול שמתפשט מהכפתור (animateThemeSwitch ב-app.js) */
+/* 🌓 מעבר יום/לילה: עיגול שמתפשט מהכפתור (animateThemeSwitch ב-app.js) */
 :root.theme-switching::view-transition-old(root), :root.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 :root.theme-switching::view-transition-new(root) { z-index: 2; }
 :root.theme-switching *, :root.theme-switching *::before, :root.theme-switching *::after { transition: none !important; }
