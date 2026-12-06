@@ -15,6 +15,7 @@ let workCache = [];
 let workFilter = '';
 let workWeekOpen = false;
 let workShowDone = false;
+let workShowSums = false;
 let workFocusT = null;
 
 function workEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
@@ -114,7 +115,8 @@ async function workSetDone(item, done) {
     if (workIsRep(w)) {
         const doneOn = (w.doneOn || []).filter(d => d !== today);
         if (done) doneOn.push(today);
-        ok = await workUpdate(item, null, { doneOn: doneOn.slice(-60) });
+        // עד 120 ימים אחורה - מספיק לשלושה חודשים של סיכומי שבוע גם למשימה יומית
+        ok = await workUpdate(item, null, { doneOn: doneOn.slice(-120) });
     } else ok = await workUpdate(item, { is_completed: !!done }, { doneAt: done ? new Date().toISOString() : null });
     if (!ok) return;
     workRefreshAll();
@@ -210,6 +212,23 @@ function workRender() {
             li.querySelector('button').onclick = () => { workShowDone = !workShowDone; workRender(); };
             list.appendChild(li);
             if (workShowDone) sec.hist.slice(0, 60).forEach(it => list.appendChild(workRow(it)));
+        }
+        // 🌟 סיכומי השבועות הקודמים - מקופל; נגיעה בשבוע פותחת את הסיכום שלו (תמונה ושיתוף, כמו של השבוע הזה)
+        const weeks = workPastWeeks();
+        if (weeks.length) {
+            const li = document.createElement('li');
+            li.className = 'wk2-head wk2-done-head wk2-sums-head';
+            li.innerHTML = `<button type="button" aria-expanded="${workShowSums}"><span>${workEsc(t('work_sum_hist'))}</span><small>${weeks.length}</small><span aria-hidden="true">${workShowSums ? '▴' : '▾'}</span></button>`;
+            li.querySelector('button').onclick = () => { workShowSums = !workShowSums; workRender(); };
+            list.appendChild(li);
+            const day = ds => typeof calFmtDateSafe === 'function' ? calFmtDateSafe(ds, { day: 'numeric', month: 'short' }) : workFmtDate(ds);
+            if (workShowSums) weeks.forEach(wk => {
+                const row = document.createElement('li');
+                row.className = 'wk2-item wk2-sumrow';
+                row.innerHTML = `<button type="button" class="wk2-main"><span class="wk2-title"><bdi>${workEsc(day(wk.start))} – ${workEsc(day(workAddDays(wk.start, 6)))}</bdi></span><span class="wk2-tags"><span class="wk2-tag">✓ ${wk.n}</span></span></button>`;
+                row.querySelector('button').onclick = () => workSummary(wk.start);
+                list.appendChild(row);
+            });
         }
     }
     let foot = host.querySelector('.wk2-foot');
@@ -645,10 +664,11 @@ async function workSave(item, content, d, cal) {
 }
 
 // ---------- 🗓️ הטבלה השבועית: גוררים משימה ליום אחר ----------
-function workWeekStart() {
+// תחילת השבוע (לפי היום הראשון בשבוע של היומן) של תאריך כלשהו; בלי תאריך - של השבוע הזה
+function workWeekStart(dateStr) {
     const fd = typeof calPrefs !== 'undefined' && calPrefs ? Number(calPrefs.firstDay) || 0 : 0;
-    const today = workToday();
-    return workAddDays(today, -((workDow(today) - fd + 7) % 7));
+    const ref = dateStr || workToday();
+    return workAddDays(ref, -((workDow(ref) - fd + 7) % 7));
 }
 function workWeekHtml() {
     // 7 הימים מהיום והלאה - לתכנן קדימה (גם בסוף השבוע רואים את הימים הבאים)
@@ -763,23 +783,41 @@ function workFocus(item) {
 // דוח פשוט, בלי גביע ובלי "הישג" (בקשתה 2026-12-05: "שיהיה רק דוח שאפשר לשתף נגיד לתמונה או לשיתוף רגיל וזהו"):
 // תמונה של הדוח בבורר השיתוף - שם שומרים אותה כתמונה או משתפים כטקסט
 function workDoneDate(it) { const w = workW(it); return w.doneAt ? getLocalDateString(new Date(w.doneAt)) : null; }
-async function workSummary() {
-    const start = workWeekStart(), today = workToday();
-    const inWeek = d => d && d >= start && d <= today;
+// כל התאריכים שבהם משימה הושלמה (חוזרת - כל הימים שסומנו; של פעם אחת - היום שבו הושלמה)
+function workDoneDates(it) {
+    const w = workW(it);
+    if (workIsRep(w)) return (w.doneOn || []).filter(Boolean);
+    const d = it.is_completed ? workDoneDate(it) : null;
+    return d ? [d] : [];
+}
+// 🗂️ היסטוריית סיכומי השבוע (בקשתה 2026-12-05: "תשאיר שם סיכומי שבוע + היסטוריה"): השבועות הקודמים שהושלם בהם משהו,
+// מהחדש לישן - נגיעה בשבוע פותחת את הסיכום שלו
+function workPastWeeks() {
+    const cur = workWeekStart();
+    const map = new Map();
+    workCache.forEach(it => workDoneDates(it).forEach(d => {
+        if (d >= cur) return;
+        const ws = workWeekStart(d);
+        map.set(ws, (map.get(ws) || 0) + 1);
+    }));
+    return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12).map(([start, n]) => ({ start, n }));
+}
+async function workSummary(weekStart) {
+    // שבוע קודם - מההתחלה שלו ועד הסוף; השבוע הזה - עד היום
+    const past = !!weekStart && weekStart < workWeekStart();
+    const start = past ? weekStart : workWeekStart(), end = past ? workAddDays(weekStart, 6) : workToday();
+    const inWeek = d => d && d >= start && d <= end;
     const doneList = [];
-    workCache.forEach(it => {
-        const w = workW(it);
-        if (workIsRep(w)) (w.doneOn || []).filter(inWeek).forEach(d => doneList.push({ t: it.content, d }));
-        else if (it.is_completed && inWeek(workDoneDate(it))) doneList.push({ t: it.content, d: workDoneDate(it) });
-    });
+    workCache.forEach(it => workDoneDates(it).filter(inWeek).forEach(d => doneList.push({ t: it.content, d })));
     doneList.sort((a, b) => a.d.localeCompare(b.d));
     const carried = workCache.filter(it => !it.is_completed && (Number(workW(it).carry) || 0) > 0).length;
     const open = workCache.filter(it => !workIsRep(workW(it)) && !it.is_completed).length;
     const title = t('work_sum_eyebrow');
-    const range = `${workFmtDate(start)} – ${workFmtDate(today)}`;
-    const line1 = t('work_sum_title').replace('{n}', doneList.length);
-    const line2 = t('work_sum_desc').replace('{c}', carried).replace('{o}', open);
-    const text = [`${WORK_EMOJI} ${typeof shareBold === 'function' ? shareBold(title) : title}`, range, '', line1, line2,
+    const range = `${workFmtDate(start)} – ${workFmtDate(end)}`;
+    const line1 = t(past ? 'work_sum_done' : 'work_sum_title').replace('{n}', doneList.length);
+    // כמה עברו ליום אחר / עוד פתוחות - רק על השבוע הזה (על שבוע שעבר אין לזה משמעות)
+    const line2 = past ? '' : t('work_sum_desc').replace('{c}', carried).replace('{o}', open);
+    const text = [`${WORK_EMOJI} ${typeof shareBold === 'function' ? shareBold(title) : title}`, range, '', line1, ...(line2 ? [line2] : []),
         ...(doneList.length ? ['', ...doneList.map(x => `✓ ${x.t}`)] : []), '', '💜'].join('\n');
     if (typeof scStart !== 'function' || typeof openSharePicker !== 'function') {
         if (typeof openSharePicker === 'function') openSharePicker(text, { subject: title });
@@ -789,21 +827,23 @@ async function workSummary() {
     const st = scStyle();
     const m = scMeasurer(scF(st, 600, 34));
     const rows = doneList.slice(0, 14).map(x => ({ lines: scWrap(m, x.t, SC_W - SC_PAD * 2 - 230, 2), d: x.d }));
-    const statsH = 196;
+    const statsH = line2 ? 196 : 120;
     const listH = rows.length ? 30 + rows.reduce((a, r) => a + r.lines.length * 46 + 18, 0) + 20 : 0;
     const H = Math.max(1080, scHeadHeight(st, title, range) + statsH + 24 + listH + 120);
     const { canvas, ctx, s } = scStart(H);
     let y = scHead(ctx, s, title, range);
-    // שלושה מספרים: הושלמו / עברו ליום אחר / עוד פתוחות
+    // שלושה מספרים: הושלמו / עברו ליום אחר / עוד פתוחות (בשבוע קודם - רק הושלמו)
     scGlass(ctx, s, SC_PAD, y, SC_W - SC_PAD * 2, statsH, 28);
     ctx.textAlign = 'start';
     const sx = s.rtl ? SC_W - SC_PAD - 36 : SC_PAD + 36;
     ctx.fillStyle = s.ink;
     ctx.font = scF(s, 800, 50);
     ctx.fillText(wkFitText(ctx, line1, SC_W - SC_PAD * 2 - 72), sx, y + 70);
-    ctx.fillStyle = s.sub;
-    ctx.font = scF(s, 600, 34);
-    ctx.fillText(wkFitText(ctx, line2, SC_W - SC_PAD * 2 - 72), sx, y + 140);
+    if (line2) {
+        ctx.fillStyle = s.sub;
+        ctx.font = scF(s, 600, 34);
+        ctx.fillText(wkFitText(ctx, line2, SC_W - SC_PAD * 2 - 72), sx, y + 140);
+    }
     y += statsH + 24;
     if (rows.length) {
         scGlass(ctx, s, SC_PAD, y, SC_W - SC_PAD * 2, listH, 28);

@@ -326,24 +326,29 @@ async function rpSave(btn) {
 }
 
 // =====================================================================================================================
-// 7 · 🗣️ שיחת סוף שבוע: פעם בשבוע, ביום שבוחרים (⚙️ של "השגרה שלי"; ברירת המחדל - היום האחרון בשבוע). כרטיס בראש השגרה
-// (גם ביום שאחריו, אם עוד לא דיברו): כמה ✓ השבוע, מה עבד, מה לא - ולכל מה שלא עבד שינוי בנגיעה: שעה אחרת / פחות ימים /
-// להוריד. נשמר בחשבון יחד עם הגדרות היומן (calPrefs.weekTalkDay, calPrefs.weekTalkDone)
+// 7 · 🗣️ שיחת סוף שבוע: פעם בשבוע, ביום הראשון של סוף השבוע לפי המדינה שבהגדרות (בקשתה 2026-12-05: "בישראל שיהיה
+// בשישי, בארה"ב שבת"). כרטיס בראש השגרה רק באותו יום - אם לא נפתח, למחרת הוא נסגר לבד: כמה ✓ השבוע, מה עבד, מה לא -
+// ולכל מה שלא עבד שינוי בנגיעה: שעה אחרת / פחות ימים / להוריד. ב-⚙️ של "השגרה שלי" רק דלוק או כבוי. נשמר בחשבון
+// יחד עם הגדרות היומן (calPrefs.weekTalkDay: -1 = כבוי, calPrefs.weekTalkDone)
 // =====================================================================================================================
-function rpTalkDay() {
-    if (typeof calPrefs === 'undefined') return 6;
-    const v = calPrefs.weekTalkDay;
-    if (v === -1 || v === '-1') return -1;
-    if (Number.isInteger(Number(v)) && v !== null && v !== '' && Number(v) >= 0 && Number(v) <= 6) return Number(v);
-    return ((Number(calPrefs.firstDay) || 0) + 6) % 7;
+// מדינות שסוף השבוע בהן מתחיל ביום שישי; בכל השאר - שבת
+const RP_WEEKEND_FRI = ['il', 'ps', 'sa', 'bh', 'kw', 'qa', 'om', 'jo', 'eg', 'iq', 'sy', 'ye', 'ly', 'dz', 'sd', 'bd', 'mv', 'ir', 'af', 'so', 'dj'];
+function rpWeekendStart() {
+    const c = typeof getUserCountry === 'function' ? String(getUserCountry() || '').toLowerCase() : 'il';
+    return RP_WEEKEND_FRI.includes(c) ? 5 : 6;
 }
-// השבוע שהשיחה עליו: ביום השיחה - השבוע הזה; ביום שאחריו - השבוע שעבר
+function rpTalkOff() {
+    const v = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.weekTalkDay : null;
+    return v === -1 || v === '-1';
+}
+function rpTalkDay() { return rpTalkOff() ? -1 : rpWeekendStart(); }
+// כבר פגשו את השיחה (דיברו, סגרו או כיבו) - הסיורים לא מראים אותה שוב
+function rpTalkUsed() { return rpTalkOff() || !!(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.weekTalkDone); }
+// השבוע שהשיחה עליו - רק ביום השיחה עצמו (מתחילת השבוע של היומן ועד היום)
 function rpTalkWeek() {
     const day = rpTalkDay();
-    if (day < 0) return null;
-    const today = new Date().getDay();
-    const ref = today === day ? getLocalDateString() : today === (day + 1) % 7 ? addDaysToDateStr(getLocalDateString(), -1) : null;
-    if (!ref) return null;
+    if (day < 0 || new Date().getDay() !== day) return null;
+    const ref = getLocalDateString();
     const first = Number(calPrefs.firstDay) || 0;
     const [y, m, d] = ref.split('-').map(Number);
     const back = (new Date(y, m - 1, d).getDay() - first + 7) % 7;
@@ -463,7 +468,7 @@ async function rpTalkSetTime(r, v) {
     if (typeof syncRoutineEditToWorkout === 'function') await syncRoutineEditToWorkout(r.it.id, { time: v, days_of_week: r.it.days_of_week });
     showAppToast(t('rp_talk_time_done').replace('{time}', v));
 }
-// ⚙️ בהגדרות של "השגרה שלי": באיזה יום השיחה (או כבוי) - נכנס לקבוצת "בלי שעה" ← אחריה
+// ⚙️ בהגדרות של "השגרה שלי": דלוק (שם היום לפי המדינה) או כבוי - אחרי קבוצת "בלי שעה"
 if (typeof renderDailyBoardHourSettings === 'function') {
     const rpOrigHourSettings = renderDailyBoardHourSettings;
     renderDailyBoardHourSettings = function () {
@@ -478,14 +483,12 @@ if (typeof renderDailyBoardHourSettings === 'function') {
                 box.id = 'board-week-talk';
                 group.after(box);
             }
-            const cur = rpTalkDay();
-            const first = Number(calPrefs.firstDay) || 0;
-            const days = [0, 1, 2, 3, 4, 5, 6].map(i => (first + i) % 7);
+            const off = rpTalkOff();
             box.innerHTML = `<span class="daily-board-hours-settings-group-label">🗣️ ${rpEsc(t('rp_talk_title'))}</span>
-                <div class="daily-board-hours-chips" role="group" aria-label="${rpEsc(t('rp_talk_title'))}">${days.map(d => `<button type="button" class="board-hour-chip${cur === d ? ' active' : ''}" aria-pressed="${cur === d}" data-talk-day="${d}" aria-label="${rpEsc(t(dayNameKeys[d]))}">${rpEsc(rpDayShort(d))}</button>`).join('')}<button type="button" class="board-hour-chip${cur === -1 ? ' active' : ''}" aria-pressed="${cur === -1}" data-talk-day="-1">${rpEsc(t('rp_talk_off'))}</button></div>`;
+                <div class="daily-board-hours-chips" role="group" aria-label="${rpEsc(t('rp_talk_title'))}"><button type="button" class="board-hour-chip${off ? '' : ' active'}" aria-pressed="${!off}" data-talk-day="on">${rpEsc(t(dayNameKeys[rpWeekendStart()]))}</button><button type="button" class="board-hour-chip${off ? ' active' : ''}" aria-pressed="${off}" data-talk-day="-1">${rpEsc(t('rp_talk_off'))}</button></div>`;
             box.querySelectorAll('[data-talk-day]').forEach(b => b.onclick = async () => {
                 if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
-                calSavePrefs({ weekTalkDay: Number(b.dataset.talkDay) });
+                calSavePrefs({ weekTalkDay: b.dataset.talkDay === '-1' ? -1 : null });
                 renderDailyBoardHourSettings();
                 renderDailyBoard();
             });

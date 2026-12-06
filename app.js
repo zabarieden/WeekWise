@@ -2321,6 +2321,8 @@ const APP_TOUR_STEPS = [
     { id: 'r_block_demo', ch: 'routine', ctx: 'routine', icon: '🔗', titleKey: 'apptour_r_block_demo_title', text: 'apptour_r_block_demo_text', demo: 'block' },
     { id: 'r_month', ch: 'routine', ctx: 'routine', icon: '📅', target: '#daily-board-overview-btn', titleKey: 'habits_overview_btn_title', text: 'apptour_r_month_text' },
     { id: 'r_settings', ch: 'routine', ctx: 'routine', icon: '⚙️', target: '#daily-board-settings-btn', titleKey: 'apptour_r_settings_title', text: 'apptour_r_settings_text' },
+    // 🗣️ שיחת סוף שבוע - גם בסיורים הראשונים, רק למי שעוד לא פגש אותה (בקשתה 2026-12-05)
+    { id: 'r_talk', ch: 'routine', ctx: 'routine', icon: '🗣️', target: () => appTourVisible('#daily-board-body .rp-talk-card') || appTourVisible('#daily-board-body'), titleKey: 'rp_talk_title', text: 'apptour_r_talk_text', when: () => typeof rpTalkUsed !== 'function' || !rpTalkUsed() },
     { id: 'r_ai', ch: 'routine', ctx: 'routine', icon: SPARK_SVG, target: '#daily-board-ai-btn', titleKey: 'routine_ai_title', text: 'apptour_r_ai_text' },
     { id: 'r_add', ch: 'routine', ctx: 'routine', icon: '➕', target: '#daily-board-add-btn', titleKey: 'daily_board_add_tab_title', text: 'apptour_r_add_text' },
     // 🎒 התיק שלי: הפריט בתפריט, ואז התיק עצמו (הכיסים)
@@ -3151,8 +3153,8 @@ async function markAppTourSeen() {
 // אם המשתמש/ת כבר עבר/ה למסך אחר - לא מפריעים; ננסה שוב בכניסה הבאה
 // 🚀 הסיור הקצר: 5 דברים שהכי חשוב להכיר (ירח הלילה עם הנגיעה האמיתית ביניהם), וכרטיס סיום עם "לסיור המלא"
 // + "השגרה שלי" מבפנים, עם הבלוקים (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים והכל")
-// 📝 כפתור הפתקים ראשון - לפני הכול (לפי בקשה מפורשת, 2026-12-05)
-const APP_TOUR_QUICK_IDS = ['notedest', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_ai', 'r_add'];
+// 📝 כפתור הפתקים ראשון - לפני הכול (לפי בקשה מפורשת, 2026-12-05); 🗣️ שיחת סוף שבוע - רק למי שעוד לא פגש אותה
+const APP_TOUR_QUICK_IDS = ['notedest', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'];
 function appTourQuickSteps() {
     return APP_TOUR_QUICK_IDS.map(id => APP_TOUR_STEPS.find(st => st.id === id)).filter(Boolean)
         .concat([{ id: 'quick_done', ch: 'summary', ctx: 'home', titleKey: 'apptour_quick_done_title', text: 'apptour_quick_done_text', fullTour: true }]);
