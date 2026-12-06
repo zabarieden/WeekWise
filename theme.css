@@ -14411,6 +14411,9 @@ html[dir="rtl"] .home-shop-star::after { right: auto; left: 0; background: linea
 @media (prefers-reduced-motion: reduce) { .home-shop-star, .home-shop-star.is-leaving { animation: none; } }
 body.home-focus-on .home-shop-star { display: none; }
 
+/* 🛡️ כפתור ששומר עכשיו (לחיצה כפולה לא מוסיפה פעמיים, PRESS_GUARD ב-app.js): לא מקבל עוד לחיצה, ומתעמעם קצת רק אם השמירה לוקחת זמן */
+.press-busy[aria-busy="true"] { opacity: .6 !important; cursor: progress !important; transition: opacity .2s ease .25s !important; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

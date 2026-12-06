@@ -168,6 +168,108 @@ function dbWatchFetch(input, init) {
         return res;
     });
 }
+// 🛡️ לחיצה כפולה לא מוסיפה פעמיים (לפי בקשה מפורשת, 2026-12-06: "לחצתי הוספה כמה פעמים... שזה לא יקרה יותר גם אם אני
+// לוחצת כמה פעמים... גם בעוד מקומות באפליקציה"). כפתור (או Enter בשורת כתיבה) שהתחיל משהו חדש בשרת - הוספה, בקשה ל-AI,
+// העלאת תמונה - לא מגיב שוב עד שזה חוזר (ועוד רגע קטן). רק הוא: שאר האפליקציה ממשיכה כרגיל. עדכון, מחיקה ושמירת הגדרות
+// (upsert על אותה שורה) לא נחסמים - הם לא יוצרים כפילות. כפתור שצויר מחדש באמצע השמירה (אותו כפתור, אלמנט חדש) חסום גם הוא.
+// ולחיצה כפולה מהירה (דאבל-קליק במחשב) בזמן שהלחיצה הראשונה עוד בודקת משהו בשרת - גם היא נבלעת: יש פעולות שקודם בודקות
+// ורק אחר כך שומרות, ובלי זה השנייה הייתה מספיקה להיכנס לפני שהשמירה הראשונה התחילה
+const PRESS_GUARD = (() => {
+    const busy = new Map();   // הכפתור → { n: כמה בקשות עוד בדרך, sig, timer, kill }
+    let last = null;          // הלחיצה האחרונה: { el, sig, t, pend: כמה קריאות שהיא התחילה עוד בדרך, reads: כמה התחילה בכלל }
+    const sigOf = el => {
+        let s = `${el.tagName}#${el.id}|${el.getAttribute('onclick') || ''}|${el.getAttribute('name') || ''}|${el.getAttribute('aria-label') || ''}|${(el.textContent || '').trim().slice(0, 40)}`;
+        for (const a of el.attributes) if (a.name.startsWith('data-')) s += `|${a.name}=${a.value}`;
+        return s;
+    };
+    const isBusy = el => {
+        if (!busy.size) return false;
+        if (busy.has(el)) return true;
+        const sig = sigOf(el);
+        for (const [b, st] of busy) if (!b.isConnected && st.sig === sig) return true;
+        return false;
+    };
+    const mark = (el, on) => {
+        if (el.tagName === 'INPUT') return;   // שורת כתיבה לא מתעמעמת - אפשר להמשיך להקליד את הבא
+        el.classList.toggle('press-busy', on);
+        if (on) el.setAttribute('aria-busy', 'true'); else el.removeAttribute('aria-busy');
+    };
+    const release = el => { const st = busy.get(el); if (!st) return; clearTimeout(st.timer); clearTimeout(st.kill); busy.delete(el); mark(el, false); };
+    const swallow = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+    // עוד לחיצה על אותו כפתור כשהקודמת עוד בודקת בשרת (עד 2.5 שניות), או תוך 350ms מלחיצה שבדקה משהו (דאבל-קליק).
+    // כפתור בלי שרת (למשל ‎+/-‎ מקומי) ועדכון ששומר מיד - לא נספרים, כל לחיצה בהם עובדת
+    const isRepeat = (el, now) => !!last && (last.el === el || (!last.el.isConnected && last.sig === sigOf(el)))
+        && ((last.pend > 0 && now - last.t < 2500) || (last.reads > 0 && now - last.t < 350));
+    const press = (e, el) => {
+        // רק לחיצה אמיתית של אדם: לחיצות שהקוד עצמו עושה (למשל הסיור שפותח ונסגר) עוברות תמיד
+        if (!e.isTrusted && !window.__pressGuardTest) return;
+        const now = Date.now();
+        if (isBusy(el) || isRepeat(el, now)) { swallow(e); return; }
+        last = { el, sig: sigOf(el), t: now, pend: 0, reads: 0 };
+    };
+    window.addEventListener('click', e => {
+        const el = e.target && e.target.closest ? e.target.closest('button, [role="button"], input[type="submit"], input[type="button"]') : null;
+        if (el) press(e, el);
+    }, true);
+    window.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;   // 229 = עוד מרכיבים מילה במקלדת
+        const el = e.target;
+        if (el && el.tagName === 'INPUT') press(e, el);
+    }, true);
+    // בקשה לשרת שלנו (לא כניסה)
+    const ours = input => {
+        const url = typeof input === 'string' ? input : String((input && input.url) || '');
+        return typeof SUPABASE_URL !== 'undefined' && url.startsWith(SUPABASE_URL) && !url.includes('/auth/v1/');
+    };
+    // האם הבקשה יוצרת משהו חדש: POST לשרת שלנו - חוץ מ-upsert ששומר על אותה שורה
+    const creates = (input, init) => {
+        const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+        if (method !== 'POST' || !ours(input)) return false;
+        const url = typeof input === 'string' ? input : String((input && input.url) || '');
+        if (url.includes('/rest/v1/') && !url.includes('/rest/v1/rpc/')) {
+            let pref = '';
+            try { const h = init && init.headers; pref = (h ? (typeof h.get === 'function' ? h.get('Prefer') : (h.Prefer || h.prefer)) : '') || ''; } catch { /* בלי כותרות */ }
+            if (/resolution=/.test(pref)) return false;
+        }
+        return true;
+    };
+    // בקשה שיצאה שייכת לכפתור שנלחץ ממש עכשיו, או לכפתור שעוד מחכה (למשל AI, ואחריו השמירה של מה שחזר)
+    const track = promise => {
+        const now = Date.now();
+        let owner = last && now - last.t < 1500 ? last : null;
+        if (!owner) for (const [el, st] of busy) owner = { el, sig: st.sig };   // האחרון שעוד מחכה
+        if (!owner || !owner.el) return;
+        const el = owner.el;
+        let st = busy.get(el);
+        if (!st) {
+            st = { n: 0, sig: owner.sig, timer: 0, kill: setTimeout(() => release(el), 25000) };   // אף פעם לא יותר מ-25 שניות
+            busy.set(el, st);
+            mark(el, true);
+        }
+        clearTimeout(st.timer);
+        st.n++;
+        const done = () => { if (--st.n <= 0) st.timer = setTimeout(() => release(el), 400); };
+        Promise.resolve(promise).then(done, done);
+    };
+    // קריאה (GET - בדיקה, טעינה) שהלחיצה האחרונה התחילה עכשיו - בשביל isRepeat
+    const pend = promise => {
+        const rec = last;
+        if (!rec || Date.now() - rec.t > 300) return;
+        rec.pend++; rec.reads++;
+        const done = () => { rec.pend--; };
+        Promise.resolve(promise).then(done, done);
+    };
+    const isRead = (input, init) => /^(GET|HEAD)$/.test(String((init && init.method) || (input && input.method) || 'GET').toUpperCase());
+    if (typeof window.fetch === 'function') {
+        const origFetch = window.fetch;
+        window.fetch = function (input, init) {
+            const p = origFetch.apply(this, arguments);
+            try { if (creates(input, init)) track(p); else if (ours(input) && isRead(input, init)) pend(p); } catch { /* השמירה עצמה לא נפגעת */ }
+            return p;
+        };
+    }
+    return { track, pend, isBusy, creates };
+})();
 // מבקשים מהדפדפן לא למחוק את הנתונים של האפליקציה כשחסר מקום בטלפון - בלי זה הכניסה השמורה יכולה להימחק בשקט.
 // באייפון זה עובד בעיקר כשהאפליקציה מותקנת למסך הבית
 function requestPersistentStorage() {
@@ -12208,7 +12310,7 @@ document.addEventListener('pointerdown', e => {
     setTimeout(() => host.classList.remove('bin-open'), 650);
 }, { passive: true });
 const HELP_FAQ_GROUPS = [
-    { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
+    { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'press_twice', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },

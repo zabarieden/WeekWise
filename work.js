@@ -391,13 +391,23 @@ function workParse(text) {
     const content = s.replace(/[\s,،、，]+/g, ' ').replace(/^[\s\-–:,]+|[\s\-–:,]+$/g, '').trim();
     return { content: content || String(text || '').trim(), w };
 }
+// לחיצה כפולה / Enter כפול לא מוסיפים פעמיים (בקשתה 2026-12-06: "לחצתי הוספה כמה פעמים ונתקע"): השורה מתרוקנת מיד,
+// כך שללחיצה נוספת אין מה להוסיף, ובזמן השמירה עוד לחיצה לא עושה כלום. אם השמירה נכשלה - הטקסט חוזר לשורה
+let workQuickBusy = false;
 async function workQuickAdd() {
+    if (workQuickBusy) return;
     const inp = document.getElementById('wk2-quick');
     const text = inp ? inp.value.trim() : '';
     if (!text) { workOpenEditor(null); return; }
-    const { content, w } = workParse(text);
-    const ok = await workInsert(content.slice(0, 500), w);
-    if (ok && inp) { inp.value = ''; }
+    workQuickBusy = true;
+    if (inp) inp.value = '';
+    try {
+        const { content, w } = workParse(text);
+        const ok = await workInsert(content.slice(0, 500), w);
+        // הרשימה מצוירת מחדש אחרי השמירה - מחפשים את השורה מחדש
+        const now = document.getElementById('wk2-quick');
+        if (!ok && now && !now.value.trim()) now.value = text;
+    } finally { workQuickBusy = false; }
 }
 async function workInsert(content, w) {
     if (!supabaseClient || !currentUserId) return false;
@@ -627,6 +637,8 @@ function workOpenEditor(item) {
             if (d.rep === 'w' && !(d.days || []).length) d.rep = null;
             if (d.link) d.link = d.link.slice(0, 500);
             const saved = await workSave(item, content.slice(0, 500), d, calOn ? calD : null);
+            // משימה חדשה שהתחילה בשורה המהירה - השורה מתרוקנת (אחרת נראה כאילו לא נוסף, ומוסיפים שוב)
+            if (saved && !item) { const q = document.getElementById('wk2-quick'); if (q) q.value = ''; }
             if (saved) ov.remove(); else b.disabled = false;
             return;
         } else return;
