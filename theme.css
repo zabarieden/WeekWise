@@ -14097,6 +14097,21 @@ textarea.wk2-in { resize: vertical; min-height: 44px; }
 .wk2-step.is-done .wk2-in { text-decoration: line-through; color: var(--text-secondary); }
 .wk2-add-step { align-self: flex-start; padding: 6px 12px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--accent-purple) 50%, transparent); background: none; color: var(--accent-purple-light-text); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
 .wk2-sheet .action-buttons-wrap { margin-top: 10px; }
+/* ＋ חדש בכותרת (במקום ➕ בלי מילים, בקשתה 2026-12-05) + התפריט הקטן: משימה חדשה / פרויקט חדש */
+[data-subview="work"] .card-header-actions { position: relative; }
+.wk2-new-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; max-width: 46vw; padding: 4px 13px 4px 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-pink) 32%, transparent); background: color-mix(in srgb, var(--accent-pink) 10%, transparent); color: var(--accent-pink-text); font: inherit; font-size: .84rem; font-weight: 800; line-height: 1.15; text-align: start; overflow-wrap: anywhere; cursor: pointer; box-sizing: border-box; transition: var(--transition); }
+.wk2-new-btn svg { width: 15px; height: 15px; flex: none; }
+.wk2-new-btn:active { transform: scale(.95); }
+.wk2-new-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--accent-pink) 20%, transparent); border-color: color-mix(in srgb, var(--accent-pink) 55%, transparent); }
+.wk2-new-btn:focus-visible, .wk2-new-menu button:focus-visible, .wk2-edit:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.wk2-new-menu { position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 40; display: flex; flex-direction: column; gap: 2px; min-width: 200px; max-width: min(280px, calc(100vw - 48px)); padding: 6px; border-radius: 18px; background: var(--bg-sheet); border: 1px solid var(--border-color); box-shadow: 0 14px 36px rgba(0, 0, 0, .35); box-sizing: border-box; }
+.wk2-new-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: none; border-radius: 12px; background: none; color: var(--text-primary); font: inherit; font-size: .92rem; font-weight: 700; line-height: 1.25; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.wk2-new-menu button:hover { background: color-mix(in srgb, var(--accent-purple) 10%, transparent); }
+.wk2-new-menu svg { width: 20px; height: 20px; flex: none; color: var(--accent-pink-text); }
+/* ✏️ עיפרון קטן בצד השורה, כמו בתחנות ב"היעדים שלי" */
+#work-list li.wk2-item .wk2-edit { flex: none; opacity: .75; padding: 6px 4px; }
+/* ✓ מתי הושלמה - רק בחלון העריכה */
+.wk2-done-on { align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent-green) 16%, transparent); color: var(--accent-green-text); font-size: .78rem; font-weight: 700; }
 /* ⏱️ פוקוס */
 .wk2-fov { position: fixed; inset: 0; z-index: 2200; display: grid; place-items: center; padding: 16px; box-sizing: border-box; background: radial-gradient(ellipse 70% 50% at 30% 35%, color-mix(in srgb, var(--accent-purple) 45%, transparent), transparent 70%), rgba(12, 7, 22, .8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .wk2-fcard { position: relative; width: min(340px, 100%); padding: 18px 16px 16px; border-radius: 28px; background: var(--bg-sheet); border: 1px solid var(--border-color); box-shadow: 0 20px 50px rgba(0, 0, 0, .4); color: var(--text-primary); text-align: center; box-sizing: border-box; }

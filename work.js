@@ -209,7 +209,7 @@ function workRender() {
             li.innerHTML = `<button type="button" data-wk2="done" aria-expanded="${workShowDone}"><span>${workEsc(t('sport_history_title'))}</span><small>${sec.hist.length}</small><span aria-hidden="true">${workShowDone ? '▴' : '▾'}</span></button>`;
             li.querySelector('button').onclick = () => { workShowDone = !workShowDone; workRender(); };
             list.appendChild(li);
-            if (workShowDone) sec.hist.slice(0, 60).forEach(it => list.appendChild(workRow(it, true)));
+            if (workShowDone) sec.hist.slice(0, 60).forEach(it => list.appendChild(workRow(it)));
         }
     }
     let foot = host.querySelector('.wk2-foot');
@@ -235,15 +235,14 @@ function workRender() {
     homeRow.querySelector('input').checked = isHomeWorkShortcutOn();
     if (workWeekOpen) workBindWeekDrag(tools.querySelector('.wk2-week'));
 }
-function workRow(item, inHistory) {
+function workRow(item) {
     const w = workW(item), today = workToday();
     const done = workDoneOn(item, today);
     const li = document.createElement('li');
     li.className = 'wk2-item' + (done ? ' is-done' : '') + (w.urg ? ` wk2-u-${w.urg}` : '');
     li.setAttribute('data-item-id', item.id);
     const tags = [];
-    // בהיסטוריה - מתי הושלמה
-    if (inHistory && workDoneDate(item)) tags.push(`<span class="wk2-tag">✓ ${workEsc(workFmtDate(workDoneDate(item)))}</span>`);
+    // מתי הושלמה - רק בחלון העריכה, לא בשורה (בקשתה 2026-12-05)
     if (w.urg) tags.push(`<span class="wk2-tag wk2-tag-u">${workEsc(t('work_urg_' + w.urg))}</span>`);
     const nd = workNextDate(item);
     if (nd && nd !== today && !(workIsToday(item))) tags.push(`<span class="wk2-tag">${workEsc(workFmtDate(nd))}</span>`);
@@ -260,11 +259,14 @@ function workRow(item, inHistory) {
     const canStar = !(!workIsRep(w) && item.is_completed);
     li.innerHTML = `<button type="button" class="btn-complete-item${done ? ' checked' : ''}" aria-pressed="${done}" aria-label="✓ ${workEsc(item.content)}">${done ? '✓' : ''}</button>
         <button type="button" class="wk2-main"><span class="wk2-title">${workEsc(item.content)}</span>${tags.length ? `<span class="wk2-tags">${tags.join('')}</span>` : ''}${Array.isArray(w.steps) && w.steps.length ? `<span class="wk2-bar" aria-hidden="true"><i style="width:${Math.round(100 * w.steps.filter(s => s.d).length / w.steps.length)}%"></i></span>` : ''}</button>
+        <button type="button" class="btn-edit-item wk2-edit" aria-label="${workEsc(t('edit_btn'))}: ${workEsc(item.content)}" title="${workEsc(t('edit_btn'))}">${EDIT_ICON_SVG}</button>
         ${w.link ? `<a class="wk2-link" href="${workEsc(workSafeUrl(w.link))}" target="_blank" rel="noopener" aria-label="${workEsc(t('work_f_link'))}">🔗</a>` : ''}
         ${canStar ? `<button type="button" class="wk2-star${isTop ? ' is-on' : ''}" aria-pressed="${isTop}" aria-label="${workEsc(t('work_sec_top'))}" title="${workEsc(t('work_sec_top'))}">${isTop ? '★' : '☆'}</button>` : ''}
         <button type="button" class="btn-delete-item" aria-label="${workEsc(t('workout_delete_btn'))}">✕</button>`;
     li.querySelector('.btn-complete-item').onclick = () => workSetDone(item, !done);
     li.querySelector('.wk2-main').onclick = () => workOpenEditor(item);
+    // ✏️ עיפרון קטן בצד השורה, כמו בתחנות ב"היעדים שלי" (בקשתה 2026-12-05)
+    li.querySelector('.wk2-edit').onclick = () => workOpenEditor(item);
     if (canStar) li.querySelector('.wk2-star').onclick = () => workToggleTop(item);
     li.querySelector('.btn-delete-item').onclick = () => workDelete(item);
     return li;
@@ -390,6 +392,118 @@ async function workInsert(content, w) {
     workRefreshAll();
     return true;
 }
+// כמה משימות בבת אחת (פרויקט חדש) - לפי הסדר שנכתבו, כולן מעל הקיימות
+async function workInsertMany(contents, w) {
+    if (!supabaseClient || !currentUserId || !contents.length) return false;
+    const minOrder = workCache.reduce((m, it) => Math.min(m, it.sort_order ?? 0), 0);
+    const rows = contents.map((content, i) => ({
+        user_id: currentUserId, username: currentUsername, task_type: 'work', content, is_completed: false,
+        sort_order: minOrder - contents.length + i, work: { ...w },
+    }));
+    const { data, error } = await supabaseClient.from('my_center_tasks').insert(rows).select();
+    if (error || !Array.isArray(data)) { showAppToast(t('error_adding_item') + (error ? error.message : ''), 'error'); return false; }
+    workCache.unshift(...data);
+    return true;
+}
+
+// ---------- ＋ חדש בכותרת: משימה חדשה / פרויקט חדש (במקום ➕ בלי מילים, בקשתה 2026-12-05) ----------
+const WORK_ICO_TASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.6 12.3l2.3 2.3 4.6-4.9"/></svg>';
+const WORK_ICO_PROJ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.4a2 2 0 0 1 2-2h3.9l2.1 2.3h7a2 2 0 0 1 2 2v7.9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M8 12.6h8M8 15.8h5"/></svg>';
+function workNewMenuOutside(e) { if (!e.target.closest('.wk2-new-menu, .wk2-new-btn')) workCloseNewMenu(); }
+function workCloseNewMenu() {
+    document.querySelectorAll('.wk2-new-menu').forEach(m => m.remove());
+    document.querySelectorAll('.wk2-new-btn[aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    document.removeEventListener('click', workNewMenuOutside, true);
+}
+function workOpenNewMenu(btn) {
+    if (document.querySelector('.wk2-new-menu')) { workCloseNewMenu(); return; }
+    const m = document.createElement('div');
+    m.className = 'wk2-new-menu';
+    m.setAttribute('role', 'menu');
+    m.innerHTML = `<button type="button" role="menuitem" data-new="task">${WORK_ICO_TASK}<span>${workEsc(t('work_new_title'))}</span></button><button type="button" role="menuitem" data-new="proj">${WORK_ICO_PROJ}<span>${workEsc(t('work_new_proj'))}</span></button>`;
+    // הכותרת של הכרטיס מקפלת אותו בלחיצה - לחיצה בתפריט לא עוברת אליה
+    m.addEventListener('click', e => {
+        e.stopPropagation();
+        const b = e.target.closest('[data-new]');
+        if (!b) return;
+        workCloseNewMenu();
+        if (b.dataset.new === 'proj') workOpenProjectEditor(); else workOpenEditor(null);
+    });
+    m.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); workCloseNewMenu(); btn.focus(); } });
+    btn.parentElement.appendChild(m);
+    btn.setAttribute('aria-expanded', 'true');
+    setTimeout(() => document.addEventListener('click', workNewMenuOutside, true), 0);
+    m.querySelector('button').focus();
+}
+// 📁 פרויקט חדש: שם, המשימות שבו (שורה לכל משימה) ועד מתי - כל המשימות נשמרות עם שם הפרויקט
+function workOpenProjectEditor() {
+    document.querySelectorAll('.wk2-ov').forEach(x => x.remove());
+    const st = { name: '', tasks: ['', ''], due: '' };
+    const projects = [...new Set(workCache.map(it => workW(it).proj).filter(Boolean))];
+    const ov = document.createElement('div');
+    ov.className = 'wk2-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', t('work_new_proj'));
+    const draw = () => {
+        ov.innerHTML = `<div class="wk2-sheet">
+            <div class="wk2-sheet-top"><b>${workEsc(t('work_new_proj'))}</b><button type="button" class="wk2-x" data-e="close" aria-label="${workEsc(t('close_btn'))}">✕</button></div>
+            <span class="wk2-label">${workEsc(t('work_proj_name'))}</span>
+            <input type="text" class="wk2-in wk2-title-in" id="wk2-p-name" maxlength="40" list="wk2-pp-list" value="${workEsc(st.name)}" aria-label="${workEsc(t('work_proj_name'))}" autocomplete="off">
+            <datalist id="wk2-pp-list">${projects.map(p => `<option value="${workEsc(p)}">`).join('')}</datalist>
+            <span class="wk2-label">${workEsc(t('work_proj_tasks'))}</span>
+            <div class="wk2-steps">${st.tasks.map((s, i) => `<div class="wk2-step"><input type="text" class="wk2-in" data-pt="${i}" maxlength="500" value="${workEsc(s)}" placeholder="${workEsc(t('work_title_ph'))}" aria-label="${workEsc(t('work_title_ph'))}" autocomplete="off">${st.tasks.length > 1 ? `<button type="button" class="wk2-x" data-pt-del="${i}" aria-label="${workEsc(t('workout_delete_btn'))}">✕</button>` : ''}</div>`).join('')}
+                <button type="button" class="wk2-add-step" data-e="add">${workEsc(t('work_proj_add'))}</button></div>
+            <span class="wk2-label">${workEsc(t('work_f_due'))}</span>
+            <input type="date" class="wk2-in" id="wk2-p-due" value="${workEsc(st.due)}" aria-label="${workEsc(t('work_f_due'))}">
+            <div class="action-buttons-wrap"><button type="button" class="btn-primary" data-e="save">${workEsc(t('save_generic'))}</button><button type="button" class="btn-clear-specific" data-e="close">${workEsc(t('cancel_btn'))}</button></div>
+        </div>`;
+    };
+    const read = () => {
+        const n = ov.querySelector('#wk2-p-name'); if (n) st.name = n.value;
+        ov.querySelectorAll('[data-pt]').forEach(inp => { st.tasks[+inp.dataset.pt] = inp.value; });
+        const du = ov.querySelector('#wk2-p-due'); if (du) st.due = du.value;
+    };
+    const focusRow = i => { const ins = ov.querySelectorAll('[data-pt]'); (ins[i] || ins[ins.length - 1])?.focus(); };
+    const addRow = () => { read(); st.tasks.push(''); draw(); focusRow(st.tasks.length - 1); };
+    draw();
+    ov.addEventListener('click', async e => {
+        if (e.target === ov) { ov.remove(); return; }
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.e === 'close') { ov.remove(); return; }
+        if (b.dataset.e === 'add') { addRow(); return; }
+        if (b.dataset.ptDel !== undefined) { read(); st.tasks.splice(+b.dataset.ptDel, 1); draw(); return; }
+        if (b.dataset.e !== 'save') return;
+        read();
+        const name = st.name.trim().slice(0, 40);
+        const tasks = st.tasks.map(s => s.trim().slice(0, 500)).filter(Boolean);
+        if (!name) { showAppToast(t('work_proj_need_name'), 'error'); ov.querySelector('#wk2-p-name')?.focus(); return; }
+        if (!tasks.length) { showAppToast(t('work_proj_need_task'), 'error'); focusRow(0); return; }
+        b.disabled = true;
+        const w = { proj: name };
+        if (st.due) w.due = st.due;
+        const ok = await workInsertMany(tasks, w);
+        if (!ok) { b.disabled = false; return; }
+        ov.remove();
+        workFilter = name;
+        workRefreshAll();
+    });
+    // Enter בשם עובר למשימה הראשונה, ובמשימה - שורה חדשה (בשורה האחרונה שכבר כתוב בה משהו)
+    ov.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { ov.remove(); return; }
+        if (e.key !== 'Enter' || e.isComposing) return;
+        if (e.target.id === 'wk2-p-name') { e.preventDefault(); focusRow(0); return; }
+        if (e.target.dataset && e.target.dataset.pt !== undefined) {
+            e.preventDefault();
+            const i = +e.target.dataset.pt;
+            if (i < st.tasks.length - 1) focusRow(i + 1);
+            else if (e.target.value.trim()) addRow();
+        }
+    });
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+    setTimeout(() => ov.querySelector('#wk2-p-name')?.focus(), 60);
+}
 
 // ---------- ✏️ חלון המשימה ----------
 function workOpenEditor(item) {
@@ -408,11 +522,14 @@ function workOpenEditor(item) {
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', t(item ? 'work_edit_title' : 'work_new_title'));
     const projects = [...new Set(workCache.map(it => workW(it).proj).filter(Boolean))];
+    // ✓ מתי הושלמה - מוצג רק כאן, בחלון העריכה (בקשתה 2026-12-05)
+    const doneDate = item && item.is_completed && !workIsRep(workW(item)) ? workDoneDate(item) : null;
     const draw = () => {
         const whenKey = workIsRep(d) ? 'rep' : d.date === today ? 'today' : d.date === workAddDays(today, 1) ? 'tomorrow' : d.date ? 'date' : 'none';
         const estOther = d.est && !WORK_EST.includes(Number(d.est));
         ov.innerHTML = `<div class="wk2-sheet">
             <div class="wk2-sheet-top"><b>${workEsc(t(item ? 'work_edit_title' : 'work_new_title'))}</b>${item ? `<button type="button" class="wk2-pill" data-e="focus">⏱ ${workEsc(t('work_focus_btn'))}</button>` : ''}<button type="button" class="wk2-x" data-e="close" aria-label="${workEsc(t('close_btn'))}">✕</button></div>
+            ${doneDate ? `<span class="wk2-done-on">✓ ${workEsc(t('work_done_on').replace('{date}', workFmtDate(doneDate)))}</span>` : ''}
             <textarea class="wk2-in wk2-title-in" id="wk2-e-title" rows="2" maxlength="500" placeholder="${workEsc(t('work_title_ph'))}" aria-label="${workEsc(t('work_title_ph'))}">${workEsc(content)}</textarea>
             <span class="wk2-label">${workEsc(t('work_f_when'))}</span>
             <div class="wk2-chips">${[['today', t('work_today')], ['tomorrow', t('work_tomorrow')], ['date', '📅 ' + t('work_date')], ['none', t('work_nodate')]].map(([k, l]) => `<button type="button" class="wk2-chip${whenKey === k ? ' is-on' : ''}" data-when="${k}">${workEsc(l)}</button>`).join('')}</div>
