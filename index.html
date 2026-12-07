@@ -177,7 +177,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=759" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=760" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1168,19 +1168,24 @@
                      ההמבורגר -->
                 <section class="tab-content" id="receipts-section">
                     <button class="btn-back-home" onclick="goHome()"><span aria-hidden="true">←</span> <span data-i18n="back_to_home_btn">Back to Home</span></button>
+                    <!-- 🧾 כותרת + ⓘ (מה הכלי עושה ומה לא - בלי שורת הסבר קבועה במסך) -->
+                    <div class="rcp-head">
+                        <h2 class="rcp-head-title" data-i18n="rcp_title">Invoices &amp; receipts</h2>
+                        <button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="rcp-info" data-i18n-aria-label="rcp_info_aria" aria-label="About this tool" onclick="toggleSettingsInfo(this)">i</button>
+                    </div>
+                    <p class="settings-info-text rcp-info-text hidden" id="rcp-info" data-i18n="rcp_info"></p>
                     <div class="sub-tile-grid">
                         <div class="sub-tile" onclick="openReceiptCategory('home')">
-                            <span class="sub-tile-icon">🏠</span>
+                            <span class="sub-tile-icon rcp-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4.5l8.5 7"/><path d="M6 10v9.5h12V10"/><path d="M10.2 19.5v-5h3.6v5"/></svg></span>
                             <span class="sub-tile-title" data-i18n="receipt_category_home">Home expenses</span>
                         </div>
                         <div class="sub-tile" onclick="openReceiptCategory('business')">
-                            <span class="sub-tile-icon">🏢</span>
-                            <span class="sub-tile-title" data-i18n="receipt_category_business">Business expenses</span>
+                            <span class="sub-tile-icon rcp-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="17" rx="1.6"/><path d="M9 7.5h1.4M13.6 7.5H15M9 11h1.4M13.6 11H15M9 14.5h1.4M13.6 14.5H15M10.5 20.5v-3h3v3"/></svg></span>
+                            <span class="sub-tile-title" data-i18n="receipt_category_business">Business documents</span>
                         </div>
-                        <!-- סיכום כל החשבוניות משתי הקטגוריות לטווח שנים - שואל רק משנה עד שנה -->
                         <div class="sub-tile" onclick="openReceiptsTotalModal()">
-                            <span class="sub-tile-icon">🧮</span>
-                            <span class="sub-tile-title" data-i18n="receipts_total_tile">Total of all receipts</span>
+                            <span class="sub-tile-icon rcp-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.6" rx="1.2"/><path d="M5 8.6v9.9A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V8.6"/><path d="M12 11.5v5M9.8 14.4 12 16.6l2.2-2.2"/></svg></span>
+                            <span class="sub-tile-title" data-i18n="receipts_total_tile">Summary &amp; export</span>
                         </div>
                     </div>
 
@@ -1191,12 +1196,13 @@
                                 <h2 id="receipts-list-title"></h2>
                                 <div class="card-header-actions">
                                     <button type="button" class="receipt-export-btn" onclick="shareAllReceiptPhotos()" data-i18n-title="receipt_photos_all" data-i18n-aria-label="receipt_photos_all" title="All the photos" aria-label="All the photos">🖼️</button>
-                                    <button type="button" class="receipt-export-btn" onclick="exportReceiptsCategoryPdf(currentReceiptCategory)" data-i18n-title="receipt_export_btn" title="Export as PDF">📄</button>
-                                    <button type="button" class="btn-floating-add" onclick="openAddReceiptModal()">➕</button>
+                                    <button type="button" class="receipt-export-btn rcp-head-btn" onclick="exportReceiptsCategoryPdf(currentReceiptCategory)" data-i18n-title="receipts_total_tile" data-i18n-aria-label="receipts_total_tile" title="Summary &amp; export" aria-label="Summary &amp; export"><svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.6" rx="1.2"/><path d="M5 8.6v9.9A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V8.6"/><path d="M12 11.5v5M9.8 14.4 12 16.6l2.2-2.2"/></svg></button>
+                                    <button type="button" class="btn-floating-add" onclick="openAddReceiptModal()" data-i18n-aria-label="receipts_add_btn" aria-label="Add a document">➕</button>
                                 </div>
                             </div>
                             <div class="card-body">
-                                <ul id="receipts-list" class="center-list"></ul>
+                                <div id="receipts-filters" class="rcp-filters hidden"></div>
+                                <ul id="receipts-list" class="center-list rcp-list"></ul>
                             </div>
                         </div>
                     </div>
@@ -2854,49 +2860,137 @@
             </div>
         </div>
 
-        <!-- חלון צף: הוספה/עריכה של קבלה בתוך חשבוניות/קבלות (תת-תצוגה בהוצאות) -
-             תמונה + כותרת + סכום + תאריך (ברירת מחדל היום, ניתן לעריכה) -->
+        <!-- 🧾 הוספה ועריכה של מסמך (receipts.js): התקבל/הוצא, קובץ (צילום או PDF) עם "מילוי אוטומטי מהמסמך",
+             סוג, תאריך, מספר, שם ספק או לקוח, סכום ומטבע, מע"מ מקופל (לא חובה), קטגוריה, תיוג והערות -->
         <div id="modal-add-receipt" class="apple-modal">
-            <div class="modal-sheet">
+            <div class="modal-sheet rcp-sheet">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
-                <h3 id="receipt-modal-title" data-i18n="receipts_add_btn">Add Receipt</h3>
-                <input type="file" id="receipt-photo-input" accept="image/*" class="hidden" onchange="handleReceiptPhotoSelected(event)">
-                <button type="button" class="btn-secondary" style="width: 100%; margin-top: 10px;" onclick="document.getElementById('receipt-photo-input').click()" data-i18n="receipt_add_photo_btn">📷 Add a photo</button>
-                <img id="receipt-photo-preview" class="recipe-image-preview hidden" alt="">
-                <input type="hidden" id="receipt-photo-url-input">
-                <input type="text" id="receipt-title-input" style="margin-top: 10px;" data-i18n-placeholder="receipt_title_placeholder" placeholder="What is this receipt for?">
-                <input type="number" step="0.01" id="receipt-amount-input" style="margin-top: 10px;" data-i18n-placeholder="receipt_amount_placeholder" placeholder="Amount">
-                <button type="button" class="date-picker-field-trigger" style="margin-top: 10px;" onclick="openDateFieldPicker('receipt-date-input')">
-                    <svg class="date-picker-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line></svg>
-                    <span id="receipt-date-input-display" data-placeholder=""></span>
-                </button>
-                <input type="date" id="receipt-date-input" class="date-picker-hidden-input">
+                <h3 id="receipt-modal-title" data-i18n="receipts_add_btn">Add a document</h3>
+                <div class="rcp-seg" id="rcp-dir-seg" role="group" data-i18n-aria-label="rcp_direction_aria" aria-label="Document direction">
+                    <button type="button" data-dir="in" aria-pressed="true" onclick="rcpSetDirection('in')"><svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M7 9v8h8"/></svg><span data-i18n="rcp_dir_in">Received</span></button>
+                    <button type="button" data-dir="out" aria-pressed="false" onclick="rcpSetDirection('out')"><svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg><span data-i18n="rcp_dir_out">Issued</span></button>
+                </div>
+                <div id="rcp-ai-banner" class="rcp-ai-banner hidden" role="status" aria-live="polite"></div>
+                <input type="file" id="receipt-photo-input" accept="image/*,application/pdf" class="hidden" onchange="handleReceiptPhotoSelected(event)">
+                <div id="rcp-attach" class="rcp-attach"></div>
+                <div class="rcp-field">
+                    <span class="rcp-label" id="rcp-type-label"><span data-i18n="rcp_type_label">Document type</span></span>
+                    <div class="rcp-chips" id="rcp-type-chips" role="group" aria-labelledby="rcp-type-label"></div>
+                    <input type="text" id="rcp-type-other" class="hidden" maxlength="80" data-i18n-placeholder="rcp_type_other_ph" placeholder="Which document?">
+                </div>
+                <div class="rcp-two">
+                    <div class="rcp-field">
+                        <span class="rcp-label" id="rcp-date-label"><span data-i18n="rcp_date_label">Document date</span></span>
+                        <button type="button" class="date-picker-field-trigger" aria-labelledby="rcp-date-label receipt-date-input-display" onclick="openDateFieldPicker('receipt-date-input')">
+                            <svg class="date-picker-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line></svg>
+                            <span id="receipt-date-input-display" data-placeholder=""></span>
+                        </button>
+                        <input type="date" id="receipt-date-input" class="date-picker-hidden-input">
+                    </div>
+                    <div class="rcp-field">
+                        <label class="rcp-label" for="rcp-number"><span data-i18n="rcp_number_label">Document number</span></label>
+                        <input type="text" id="rcp-number" class="rcp-ltr" maxlength="80" autocomplete="off">
+                    </div>
+                </div>
+                <div class="rcp-field">
+                    <label class="rcp-label" for="rcp-party"><span id="rcp-party-label-text" data-i18n="rcp_party_in">Supplier name</span></label>
+                    <input type="text" id="rcp-party" maxlength="200" autocomplete="off">
+                </div>
+                <div class="rcp-field">
+                    <label class="rcp-label" for="receipt-amount-input"><span data-i18n="rcp_total_label">Total amount</span></label>
+                    <div class="rcp-amount-row">
+                        <input type="text" id="receipt-amount-input" class="rcp-ltr" inputmode="decimal" autocomplete="off">
+                        <div class="rcp-curs" id="rcp-cur-chips" role="group" data-i18n-aria-label="rcp_currency_aria" aria-label="Currency"></div>
+                    </div>
+                    <input type="text" id="rcp-cur-other" class="hidden rcp-ltr" maxlength="12" data-i18n-placeholder="rcp_cur_other_ph" placeholder="Currency (for example GBP)">
+                </div>
+                <details id="rcp-vat" class="rcp-vat">
+                    <summary><span data-i18n="rcp_vat_fold">VAT (optional)</span><svg class="rcp-ic rcp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <div class="rcp-two">
+                        <div class="rcp-field">
+                            <label class="rcp-label" for="rcp-net"><span data-i18n="rcp_before_vat">Before VAT</span></label>
+                            <input type="text" id="rcp-net" class="rcp-ltr" inputmode="decimal" autocomplete="off">
+                        </div>
+                        <div class="rcp-field">
+                            <label class="rcp-label" for="rcp-vat-amt"><span data-i18n="rcp_vat">VAT</span></label>
+                            <input type="text" id="rcp-vat-amt" class="rcp-ltr" inputmode="decimal" autocomplete="off">
+                        </div>
+                    </div>
+                </details>
+                <div class="rcp-field">
+                    <span class="rcp-label" id="rcp-cat-label"><span data-i18n="rcp_cat_label">Category</span></span>
+                    <div class="rcp-seg" id="rcp-cat-seg" role="group" aria-labelledby="rcp-cat-label">
+                        <button type="button" data-cat="home" aria-pressed="true" onclick="rcpSetCategory('home')" data-i18n="rcp_cat_home">Home</button>
+                        <button type="button" data-cat="business" aria-pressed="false" onclick="rcpSetCategory('business')" data-i18n="rcp_cat_business">Business</button>
+                    </div>
+                </div>
+                <div class="rcp-field">
+                    <label class="rcp-label" for="rcp-tag"><span data-i18n="rcp_tag_label">Tag</span></label>
+                    <input type="text" id="rcp-tag" maxlength="80" autocomplete="off">
+                </div>
+                <div class="rcp-field">
+                    <label class="rcp-label" for="rcp-note"><span data-i18n="rcp_note_label">Notes</span></label>
+                    <textarea id="rcp-note" rows="2" maxlength="2000"></textarea>
+                </div>
                 <div class="action-buttons-wrap" style="margin-top: 12px;">
                     <button type="button" class="btn-primary" onclick="submitReceiptEntry()" data-i18n="receipt_save_btn">Save</button>
-                    <button type="button" class="btn-clear-specific" onclick="closeModal('modal-add-receipt')" data-i18n="cancel_btn">Cancel</button>
+                    <button type="button" class="btn-clear-specific" onclick="rcpCloseForm()" data-i18n="cancel_btn">Cancel</button>
                 </div>
             </div>
         </div>
 
-        <!-- סיכום כל החשבוניות (בית + עסק) לטווח שנים - שואל רק משנה עד שנה -->
-        <div id="modal-receipts-total" class="apple-modal">
-            <div class="modal-sheet">
+        <!-- 🧾 פרטי מסמך (receipts.js): הקובץ, כל השדות, גרסאות קודמות של מסמך שהוצא, ועריכה / ביטול / החזרה / מחיקה -->
+        <div id="modal-receipt-details" class="apple-modal">
+            <div class="modal-sheet rcp-sheet" role="dialog" aria-modal="true" aria-labelledby="rcp-det-title">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
-                <h3 data-i18n="receipts_total_title">Total of all receipts</h3>
-                <div class="receipts-total-years">
-                    <label class="receipts-total-field">
-                        <span data-i18n="receipts_total_from_year">From year</span>
-                        <input type="number" id="receipts-total-from" inputmode="numeric" min="1990" max="2100" step="1">
-                    </label>
-                    <label class="receipts-total-field">
-                        <span data-i18n="receipts_total_to_year">To year</span>
-                        <input type="number" id="receipts-total-to" inputmode="numeric" min="1990" max="2100" step="1">
-                    </label>
+                <div id="receipt-details-body"></div>
+            </div>
+        </div>
+
+        <!-- 🧾 סיכום וייצוא (receipts.js): שנה או טווח תאריכים, כיוון וקטגוריה; ZIP לרואה חשבון (קובץ סיכום + כל הקבצים) או PDF מסודר -->
+        <div id="modal-receipts-export" class="apple-modal">
+            <div class="modal-sheet rcp-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <h3 data-i18n="receipts_total_title">Summary &amp; export</h3>
+                <div class="rcp-field">
+                    <span class="rcp-label" id="rcp-exp-period-label"><span data-i18n="rcp_period">Period</span></span>
+                    <div class="rcp-seg" id="rcp-exp-mode" role="group" aria-labelledby="rcp-exp-period-label">
+                        <button type="button" data-mode="year" aria-pressed="true" onclick="rcpExpSet('mode','year')" data-i18n="rcp_period_year">Year</button>
+                        <button type="button" data-mode="range" aria-pressed="false" onclick="rcpExpSet('mode','range')" data-i18n="rcp_period_range">Date range</button>
+                    </div>
+                    <div class="rcp-chips" id="rcp-exp-years"></div>
+                    <div class="rcp-two hidden" id="rcp-exp-range">
+                        <div class="rcp-field">
+                            <span class="rcp-label" id="rcp-exp-from-label"><span data-i18n="rcp_from">From</span></span>
+                            <button type="button" class="date-picker-field-trigger" aria-labelledby="rcp-exp-from-label rcp-exp-from-display" onclick="openDateFieldPicker('rcp-exp-from')">
+                                <svg class="date-picker-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line></svg>
+                                <span id="rcp-exp-from-display" data-placeholder=""></span>
+                            </button>
+                            <input type="date" id="rcp-exp-from" class="date-picker-hidden-input">
+                        </div>
+                        <div class="rcp-field">
+                            <span class="rcp-label" id="rcp-exp-to-label"><span data-i18n="rcp_to">To</span></span>
+                            <button type="button" class="date-picker-field-trigger" aria-labelledby="rcp-exp-to-label rcp-exp-to-display" onclick="openDateFieldPicker('rcp-exp-to')">
+                                <svg class="date-picker-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line></svg>
+                                <span id="rcp-exp-to-display" data-placeholder=""></span>
+                            </button>
+                            <input type="date" id="rcp-exp-to" class="date-picker-hidden-input">
+                        </div>
+                    </div>
                 </div>
-                <div id="receipts-total-result" class="receipts-total-result hidden"></div>
-                <div class="action-buttons-wrap" style="margin-top: 12px;">
-                    <button type="button" class="btn-primary" onclick="calculateReceiptsTotal()" data-i18n="receipts_total_calc_btn">Calculate</button>
-                    <button type="button" class="btn-clear-specific" onclick="closeModal('modal-receipts-total')" data-i18n="close_btn">Close</button>
+                <div class="rcp-field">
+                    <span class="rcp-label" id="rcp-exp-dir-label"><span data-i18n="rcp_direction">Direction</span></span>
+                    <div class="rcp-chips" id="rcp-exp-dir" role="group" aria-labelledby="rcp-exp-dir-label"></div>
+                </div>
+                <div class="rcp-field">
+                    <span class="rcp-label" id="rcp-exp-cat-label"><span data-i18n="rcp_cat_label">Category</span></span>
+                    <div class="rcp-chips" id="rcp-exp-cat" role="group" aria-labelledby="rcp-exp-cat-label"></div>
+                </div>
+                <div class="rcp-summary" id="rcp-exp-summary" aria-live="polite"></div>
+                <button type="button" id="rcp-exp-zip" class="btn-primary rcp-exp-btn" onclick="rcpExportZip()"><svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M10 3.5v1.6M10 6.7v1.6M10 9.9v1.6"/><rect x="8.6" y="13.2" width="2.8" height="3.4" rx=".7"/></svg><span data-i18n="rcp_export_zip">ZIP for the accountant</span></button>
+                <button type="button" id="rcp-exp-pdf" class="btn-secondary rcp-exp-btn" onclick="rcpExportPdf()"><svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M8.5 13h7M8.5 16.5h5"/></svg><span data-i18n="rcp_export_pdf">Tidy PDF</span></button>
+                <div class="action-buttons-wrap" style="margin-top: 8px;">
+                    <button type="button" class="btn-clear-specific" onclick="closeModal('modal-receipts-export')" data-i18n="close_btn">Close</button>
                 </div>
             </div>
         </div>
@@ -5110,10 +5204,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=694"></script>
+    <script src="i18n/core.js?v=696"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=772"></script>
+    <script src="app.js?v=773"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=2"></script>
@@ -5148,6 +5242,8 @@
     <script src="shop.js?v=11"></script>
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
     <script src="work.js?v=10"></script>
+    <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
+    <script src="receipts.js?v=1"></script>
     <script>
         // 🌍 אם הקוד הראשי לא הגיע (רשת חלשה) - טעינה מחדש פעם אחת, במקום מסך תקוע
         (function () {

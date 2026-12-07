@@ -14776,6 +14776,145 @@ html[dir="ltr"] .qna-send svg { transform: scaleX(-1); }
 .chg-end { padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent-pink) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent-pink) 40%, transparent); }
 .chg-end > b { font-size: 1rem; line-height: 1.35; overflow-wrap: break-word; }
 
+/* 🧾 חשבוניות וקבלות (receipts.js, 2026-12-07): כותרת + ⓘ, קוביות מצוירות, רשימה עם סינון התקבל/הוצא,
+   טופס עם מילוי אוטומטי ושדות "לבדיקה", פרטי מסמך, חלון אישור משלו, סיכום וייצוא. בלי אדום, הכל לפי ערכת הנושא */
+.rcp-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.rcp-head { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 14px; }
+.rcp-head-title { margin: 0; font-size: 1.35rem; font-weight: 800; color: var(--text-primary); text-align: center; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.rcp-info-text { margin: -4px auto 16px; max-width: 440px; }
+#receipts-section:has(.subview-panel.open) .rcp-head, #receipts-section:has(.subview-panel.open) .rcp-info-text { display: none; }
+.rcp-tile-icon svg { width: 40px; height: 40px; fill: none; stroke: var(--accent-purple-light-text, #d8b4fe); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rcp-head-btn { display: inline-grid; place-items: center; color: var(--accent-purple-light-text); }
+.rcp-head-btn .rcp-ic { width: 22px; height: 22px; }
+.rcp-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.rcp-filters.hidden, .rcp-chips.hidden, .rcp-two.hidden { display: none; }
+.rcp-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rcp-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; max-width: 100%; box-sizing: border-box; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: .88rem; font-weight: 600; line-height: 1.3; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
+.rcp-chip .rcp-ic { width: 15px; height: 15px; }
+.rcp-seg .rcp-ic { width: 16px; height: 16px; }
+.rcp-chip.is-on, .rcp-cur.is-on, .rcp-seg button.is-on { background: color-mix(in srgb, var(--accent-purple) 30%, transparent); border-color: var(--accent-purple); box-shadow: inset 0 0 0 1px var(--accent-purple); color: var(--text-primary); }
+.rcp-chip:focus-visible, .rcp-seg button:focus-visible, .rcp-cur:focus-visible, .rcp-icon-btn:focus-visible, .rcp-small-btn:focus-visible, .rcp-act:focus-visible, .rcp-row-main:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.rcp-list { gap: 10px; }
+.rcp-row { display: flex; align-items: stretch; gap: 6px; padding: 10px; border-radius: 18px; background: var(--bg-row, rgba(255, 255, 255, .04)); border: 1px solid var(--border-color); box-sizing: border-box; }
+.rcp-row.is-canceled { opacity: .62; }
+.rcp-row.is-canceled .rcp-row-amt { text-decoration: line-through; }
+.rcp-row-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; gap: 10px; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: 12px; }
+.rcp-thumb, .rcp-file-thumb, .rcp-attach-doc { flex: none; overflow: hidden; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--accent-purple) 14%, transparent); color: var(--accent-purple-light-text); }
+.rcp-thumb { width: 46px; height: 46px; }
+.rcp-thumb img, .rcp-file-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rcp-thumb .rcp-ic, .rcp-attach-doc .rcp-ic { width: 22px; height: 22px; }
+.rcp-row-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.rcp-row-name { font-weight: 700; font-size: .95rem; color: var(--text-primary); overflow-wrap: anywhere; line-height: 1.3; }
+.rcp-row-meta { font-size: .78rem; color: var(--text-secondary); overflow-wrap: anywhere; line-height: 1.35; }
+.rcp-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.rcp-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; line-height: 1.5; color: var(--text-primary); }
+.rcp-badge .rcp-ic { width: 12px; height: 12px; stroke-width: 2.6; }
+.rcp-badge.is-in { background: color-mix(in srgb, var(--accent-purple) 20%, transparent); }
+.rcp-badge.is-out { background: color-mix(in srgb, var(--accent-pink) 24%, transparent); }
+.rcp-badge.is-canceled { border: 1px solid color-mix(in srgb, var(--text-secondary) 60%, transparent); color: var(--text-secondary); }
+.rcp-badge.is-active { border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); color: var(--text-secondary); }
+.rcp-row-end { flex: none; max-width: 46%; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 6px; }
+.rcp-row-amt { font-weight: 800; font-size: .95rem; color: var(--accent-pink-text, var(--accent-purple-light-text)); font-variant-numeric: tabular-nums; text-align: end; overflow-wrap: anywhere; }
+.rcp-row-acts { display: flex; align-items: center; gap: 2px; }
+.rcp-row-acts .btn-delete-slot { width: 34px; height: 34px; font-size: .95rem; padding: 0; }
+.rcp-icon-btn { width: 34px; height: 34px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; padding: 0; }
+.rcp-icon-btn.is-lock { color: var(--accent-purple-light-text); }
+.rcp-sheet h3 { overflow-wrap: anywhere; }
+.rcp-seg { display: flex; gap: 4px; padding: 4px; margin-top: 10px; border-radius: 16px; background: color-mix(in srgb, var(--text-secondary) 10%, transparent); border: 1px solid var(--border-color); }
+.rcp-seg button { flex: 1 1 0; min-width: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--text-secondary); font: inherit; font-weight: 700; font-size: .88rem; line-height: 1.25; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+.rcp-field { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; min-width: 0; }
+.rcp-label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: .82rem; font-weight: 700; color: var(--text-secondary); line-height: 1.3; overflow-wrap: anywhere; }
+.rcp-field input[type="text"], .rcp-field textarea { width: 100%; box-sizing: border-box; margin: 0; }
+.rcp-sheet input[type="text"], .rcp-sheet textarea { background-color: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 14px; padding: 12px; font-size: 0.9rem; font-family: inherit; outline: none; }
+.rcp-sheet input[type="text"]:focus, .rcp-sheet textarea:focus { border-color: var(--accent-purple); }
+.rcp-sheet input::placeholder, .rcp-sheet textarea::placeholder { color: var(--text-secondary); opacity: .85; }
+.rcp-tag { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 600; line-height: 1.5; color: var(--text-secondary); background: color-mix(in srgb, var(--text-secondary) 12%, transparent); overflow-wrap: anywhere; }
+.rcp-field textarea { resize: vertical; min-height: 64px; font: inherit; }
+.rcp-field .date-picker-field-trigger { margin: 0; width: 100%; box-sizing: border-box; }
+.rcp-ltr { font-variant-numeric: tabular-nums; }
+.rcp-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 0 12px; }
+.rcp-amount-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rcp-amount-row #receipt-amount-input { flex: 1 1 120px; width: auto; min-width: 0; margin: 0; }
+.rcp-curs { display: flex; flex-wrap: wrap; gap: 6px; }
+.rcp-cur { min-width: 42px; height: 42px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer; }
+.rcp-vat { margin-top: 12px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--border-color); }
+.rcp-vat[open] { padding-bottom: 12px; }
+.rcp-vat > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 700; font-size: .9rem; color: var(--text-primary); }
+.rcp-vat > summary::-webkit-details-marker { display: none; }
+.rcp-vat[open] > summary .rcp-chev { transform: rotate(180deg); }
+.rcp-flag { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--accent-purple) 75%, transparent); background: color-mix(in srgb, var(--accent-purple) 14%, transparent); color: var(--text-primary); font-size: .7rem; font-weight: 700; }
+.rcp-field.rcp-check input[type="text"], .rcp-field.rcp-check #receipt-amount-input, .rcp-field.rcp-check .date-picker-field-trigger { border: 1.5px dashed color-mix(in srgb, var(--accent-purple) 80%, transparent); background: color-mix(in srgb, var(--accent-purple) 7%, transparent); }
+.rcp-field.rcp-check .rcp-chips, .rcp-field.rcp-check .rcp-curs { outline: 1.5px dashed color-mix(in srgb, var(--accent-purple) 80%, transparent); outline-offset: 4px; border-radius: 12px; }
+.rcp-ai-banner { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent-purple) 12%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 35%, transparent); color: var(--text-primary); font-size: .85rem; line-height: 1.5; overflow-wrap: anywhere; }
+.rcp-ai-banner.hidden { display: none; }
+.rcp-ai-banner svg, .rcp-ai-btn svg { width: 18px; height: 18px; flex: none; }
+.rcp-ai-banner svg { margin-top: 2px; }
+.rcp-attach { margin-top: 12px; }
+.rcp-attach-btn { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--accent-purple) 60%, transparent); background: color-mix(in srgb, var(--accent-purple) 8%, transparent); color: var(--text-primary); font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+.rcp-attach-card { display: flex; flex-direction: column; gap: 10px; padding: 10px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-row, transparent); }
+.rcp-attach-preview { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, .55); cursor: zoom-in; }
+.rcp-attach-preview img { display: block; width: 100%; max-height: 240px; object-fit: contain; }
+.rcp-zoom-chip { position: absolute; bottom: 8px; inset-inline-start: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font-size: .75rem; font-weight: 700; }
+.rcp-zoom-chip .rcp-ic { width: 14px; height: 14px; }
+.rcp-attach-doc { width: 40px; height: 40px; }
+.rcp-attach-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.rcp-attach-name { flex: 1 1 110px; min-width: 0; font-size: .85rem; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.rcp-attach-busy { font-size: .78rem; color: var(--text-secondary); }
+.rcp-small-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: .82rem; font-weight: 700; line-height: 1.25; cursor: pointer; text-align: center; }
+.rcp-small-btn svg { width: 16px; height: 16px; flex: none; }
+.rcp-ai-btn { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 14px; border-radius: 14px; border: 1px solid var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 24%, transparent); color: var(--text-primary); font: inherit; font-weight: 800; font-size: .92rem; line-height: 1.3; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+.rcp-ai-btn[disabled] { opacity: .7; cursor: progress; }
+.rcp-det-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.rcp-det-head h3 { margin: 0; text-align: start; min-width: 0; }
+.rcp-file { display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; padding: 10px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-row, transparent); }
+.rcp-file-thumb { width: 64px; height: 64px; }
+.rcp-file-thumb .rcp-ic { width: 28px; height: 28px; }
+.rcp-file-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.rcp-file-name { font-size: .85rem; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; text-align: start; }
+.rcp-attach-name, .rcp-hist-item, .rcp-dl, .rcp-field, .rcp-summary { text-align: start; }
+.rcp-file-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.rcp-dl { margin: 6px 0 0; display: flex; flex-direction: column; }
+.rcp-kv { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 9px 2px; border-bottom: 1px solid var(--border-color); }
+.rcp-kv dt { color: var(--text-secondary); font-size: .85rem; }
+.rcp-kv dd { margin: 0; min-width: 0; color: var(--text-primary); font-weight: 600; font-size: .9rem; text-align: end; overflow-wrap: anywhere; }
+.rcp-kv.is-total dd { font-weight: 800; font-size: 1.05rem; color: var(--accent-pink-text, var(--text-primary)); }
+.rcp-hist-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.rcp-hist { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.rcp-hist.hidden { display: none; }
+.rcp-hist-item { padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--text-secondary) 9%, transparent); font-size: .8rem; line-height: 1.45; }
+.rcp-hist-when { color: var(--text-secondary); font-size: .74rem; margin-bottom: 2px; }
+.rcp-hist-what { color: var(--text-primary); overflow-wrap: anywhere; }
+.rcp-hist-note { color: var(--text-secondary); overflow-wrap: anywhere; margin-top: 2px; }
+.rcp-det-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.rcp-act { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 14px; border-radius: 14px; font: inherit; font-weight: 800; font-size: .95rem; line-height: 1.3; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+.rcp-act.is-main { border: 0; background: var(--text-primary); color: var(--bg-sheet); }
+.rcp-act.is-soft { border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); }
+.rcp-confirm-ov { position: fixed; inset: 0; z-index: 2700; display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; background: rgba(0, 0, 0, .6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.rcp-confirm { width: 100%; max-width: 360px; box-sizing: border-box; padding: 22px 18px 16px; border-radius: 22px; background: var(--bg-sheet); border: 1px solid var(--border-color); box-shadow: 0 16px 50px rgba(0, 0, 0, .5); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.rcp-confirm-icon { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--accent-purple) 16%, transparent); color: var(--accent-purple-light-text); }
+.rcp-confirm-icon .rcp-ic { width: 26px; height: 26px; }
+.rcp-confirm h3 { margin: 0; font-size: 1.08rem; color: var(--text-primary); overflow-wrap: anywhere; }
+.rcp-confirm p { margin: 0 0 6px; font-size: .88rem; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
+.rcp-confirm-yes, .rcp-confirm-back { width: 100%; min-height: 46px; padding: 8px 14px; border-radius: 14px; font: inherit; font-weight: 800; font-size: .95rem; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
+.rcp-confirm-yes { border: 0; background: var(--text-primary); color: var(--bg-sheet); }
+.rcp-confirm-back { border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); }
+.rcv-ov { z-index: 2600; }
+#rcp-exp-years, #rcp-exp-range { margin-top: 8px; }
+.rcp-summary { margin-top: 14px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent-purple) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); display: flex; flex-direction: column; gap: 8px; }
+.rcp-summary:empty { display: none; }
+.rcp-sum-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.rcp-sum-head h4 { margin: 0; font-size: .98rem; color: var(--text-primary); overflow-wrap: anywhere; }
+.rcp-sum-n { font-size: .8rem; color: var(--text-secondary); }
+.rcp-sum-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.rcp-sum-amt { margin-inline-start: auto; display: flex; flex-direction: column; align-items: flex-end; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; text-align: end; }
+.rcp-sum-amt bdi { white-space: nowrap; }
+.rcp-sum-amt .is-more { font-size: .85rem; font-weight: 700; color: var(--text-secondary); }
+.rcp-sum-amt.is-muted { color: var(--text-secondary); }
+.rcp-sum-empty { margin: 0; color: var(--text-secondary); font-size: .88rem; text-align: center; }
+.rcp-exp-btn { width: 100%; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.3; }
+.rcp-exp-btn[disabled] { opacity: .5; cursor: not-allowed; }
+.rcp-exp-btn .rcp-ic { width: 20px; height: 20px; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

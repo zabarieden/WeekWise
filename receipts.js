@@ -1,0 +1,1091 @@
+// 🧾 חשבוניות וקבלות - השדרוג (אישרה את התוכנית וההדמיה, 2026-12-07): כל מסמך הוא "התקבל" או "הוצא", עם סוג מסמך,
+// שם ספק או לקוח, מספר, סכום כולל, מע"מ (לא חובה), מטבע, תיוג, הערות וקובץ (צילום או PDF) בתיקייה פרטית.
+// מסמך שהוצא לא נמחק - רק מבוטל (גם השרת חוסם מחיקה שלו), ועריכה שלו שואלת קודם; הגרסה הקודמת נשמרת בשרת (history).
+// "סיכום וייצוא": שנה או טווח תאריכים, כיוון וקטגוריה; ZIP עם קובץ סיכום (13 עמודות, UTF-8 עם BOM) וכל הקבצים בשמות
+// שזהים לעמודה "שם קובץ", ו-PDF מסודר כמו קודם. "מילוי אוטומטי מהמסמך" רק בלחיצה (הבחירה שלה), והתוצאה היא טיוטה:
+// מה שלא ברור נשאר ריק ומסומן "לבדיקה", ושום דבר לא נשמר בלי "שמירה". החליף את הקוד הישן של הקבלות ב-app.js.
+// חינמי כמו קודם (רק המילוי האוטומטי נספר במכסת ה-AI)
+
+const RCP_BUCKET = 'receipt-files';
+const RCP_LEGACY_BUCKET = 'receipt-photos';
+const RCP_TYPES = ['invoice', 'receipt', 'tax_invoice', 'tax_invoice_receipt', 'other'];
+const RCP_CURS = ['ILS', 'USD', 'EUR'];
+const RCP_CUR_SIGN = { ILS: '₪', USD: '$', EUR: '€' };
+const RCP_MAX_BYTES = 10 * 1024 * 1024;
+const RCP_AI_FREE_LIMIT = 5;
+// המילוי האוטומטי דולק - הפונקציה scan-receipt עלתה לשרת באישור שלה (2026-12-07)
+const RCP_AI_LIVE = true;
+
+let currentReceiptCategory = null;
+let editingReceiptId = null;
+let cachedReceiptsRows = [];
+let rcpFilter = { dir: 'all', year: 'all' };
+let rcpDraft = null;
+let rcpDetailsId = null;
+let rcvIndex = 0;
+let rcvRows = [];
+const rcpSigned = new Map();
+
+const RCP_SVG = {
+    in: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7 7 17M7 9v8h8"/></svg>',
+    out: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>',
+    doc: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M8.5 13h7M8.5 16.5h5"/></svg>',
+    img: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m20 15-4.5-4.5L7 19"/></svg>',
+    lock: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
+    export: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.6" rx="1.2"/><path d="M5 8.6v9.9A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V8.6"/><path d="M12 11.5v5M9.8 14.4 12 16.6l2.2-2.2"/></svg>',
+    zip: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M10 3.5v1.6M10 6.7v1.6M10 9.9v1.6"/><rect x="8.6" y="13.2" width="2.8" height="3.4" rx=".7"/></svg>',
+    cancel: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/></svg>',
+    restore: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>',
+    history: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 2"/></svg>',
+    eye: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+    zoom: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4M11 8.5v5M8.5 11h5"/></svg>',
+    clip: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5 12.3 19.2a5 5 0 0 1-7-7L13 4.5a3.4 3.4 0 0 1 4.8 4.8l-7.7 7.7a1.7 1.7 0 0 1-2.4-2.4l7-7"/></svg>',
+    pencil: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>',
+    x: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    download: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>',
+};
+
+function rcpEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
+function rcpIsOut(r) { return r && r.direction === 'out'; }
+function rcpIsCanceled(r) { return r && r.status === 'canceled'; }
+function rcpDirLabel(dir) { return t(dir === 'out' ? 'rcp_dir_out' : 'rcp_dir_in'); }
+function rcpTypeLabel(r) {
+    if (!r || !r.doc_type) return '';
+    if (r.doc_type === 'other') return (r.doc_type_other || '').trim() || t('rcp_type_other');
+    return t('rcp_type_' + r.doc_type);
+}
+function rcpName(r) { return (r.party_name || '').trim() || (r.title || '').trim() || rcpTypeLabel(r) || t('rcp_untitled'); }
+function rcpCatLabel(cat) { return t(cat === 'business' ? 'rcp_cat_business' : 'rcp_cat_home'); }
+function rcpDateLabel(iso, long) {
+    if (!iso) return '';
+    const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(currentLang, long ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function rcpMoney(n, cur) {
+    const v = Number(n);
+    if (!isFinite(v)) return '';
+    const code = String(cur || 'ILS').trim();
+    if (/^[A-Z]{3}$/.test(code)) {
+        // ₪ / $ / € בכל השפות, במקום ובמרווח של אותה שפה (בלי זה חלק מהשפות כותבות "ILS" ארוך); מטבע אחר נשאר עם הסימן המלא שלו (CA$, A$)
+        try {
+            const nf = new Intl.NumberFormat(currentLang, { style: 'currency', currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (!RCP_CUR_SIGN[code]) return nf.format(v);
+            return nf.formatToParts(v).map(p => p.type === 'currency' ? RCP_CUR_SIGN[code] : p.value).join('');
+        } catch (e) { /* קוד מטבע לא מוכר - כמו טקסט */ }
+    }
+    return `${v.toLocaleString(currentLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${code}`;
+}
+// "1,170.50" / "1.170,50" / "1170,5" / "₪ 99" → מספר; ריק → null; לא מספר → NaN
+function rcpParseNum(s) {
+    let v = String(s == null ? '' : s).replace(/[^\d.,\-]/g, '');
+    if (!v) return null;
+    const lastDot = v.lastIndexOf('.'), lastComma = v.lastIndexOf(',');
+    if (lastDot >= 0 && lastComma >= 0) {
+        const dec = lastDot > lastComma ? '.' : ',';
+        v = v.split(dec === '.' ? ',' : '.').join('').replace(dec, '.');
+    } else if (lastComma >= 0) {
+        const parts = v.split(',');
+        v = (parts.length === 2 && parts[1].length && parts[1].length <= 2) ? parts.join('.') : parts.join('');
+    } else if ((v.match(/\./g) || []).length > 1) {
+        v = v.split('.').join('');
+    }
+    const n = Number(v);
+    return isFinite(n) ? Math.round(n * 100) / 100 : NaN;
+}
+function rcpNumStr(n) { return n == null || !isFinite(Number(n)) ? '' : (Math.round(Number(n) * 100) / 100).toFixed(2); }
+function rcpFileType(r) { return r.file_path ? (r.file_type || '') : (r.image_url ? 'image/legacy' : ''); }
+function rcpIsImage(r) { return /^image\//.test(rcpFileType(r)); }
+function rcpHasFile(r) { return !!(r.file_path || r.image_url); }
+function rcpLegacyPath(url) {
+    const m = String(url || '').match(/\/receipt-photos\/(.+?)(\?|$)/);
+    return m ? decodeURIComponent(m[1]) : null;
+}
+
+// --- קישורים חתומים לקבצים בתיקייה הפרטית (שעה), במטמון כדי שהרשימה לא תבקש שוב ושוב ---
+async function rcpSign(paths) {
+    const now = Date.now();
+    const need = [...new Set(paths.filter(p => p && !(rcpSigned.get(p) && rcpSigned.get(p).exp > now + 60000)))];
+    if (need.length && supabaseClient) {
+        try {
+            const { data } = await supabaseClient.storage.from(RCP_BUCKET).createSignedUrls(need, 3600);
+            (data || []).forEach(d => { if (d && d.signedUrl && d.path) rcpSigned.set(d.path, { url: d.signedUrl, exp: now + 3500 * 1000 }); });
+        } catch (e) { /* בלי קישור - הקובץ פשוט לא מוצג */ }
+    }
+}
+function rcpUrlNow(r) {
+    if (r.file_path) { const s = rcpSigned.get(r.file_path); return s ? s.url : ''; }
+    return r.image_url || '';
+}
+async function rcpUrl(r) {
+    if (r.file_path) { await rcpSign([r.file_path]); return rcpUrlNow(r); }
+    return r.image_url || '';
+}
+
+// =================== המסך הראשי והרשימה ===================
+function openReceiptCategory(category) {
+    currentReceiptCategory = category;
+    rcpFilter = { dir: 'all', year: 'all' };
+    const title = document.getElementById('receipts-list-title');
+    if (title) title.textContent = rcpCatTitle(category);
+    openSubTile('receipts-section', 'list');
+    loadReceipts(category);
+}
+function rcpCatTitle(cat) { return t(cat === 'business' ? 'receipt_category_business' : 'receipt_category_home'); }
+
+async function loadReceipts(category) {
+    if (!supabaseClient || !currentUserId) return;
+    const { data } = await supabaseClient.from('receipts').select('*')
+        .eq('user_id', currentUserId).eq('category', category || currentReceiptCategory)
+        .order('receipt_date', { ascending: false }).order('created_at', { ascending: false });
+    cachedReceiptsRows = data || [];
+    await rcpSign(cachedReceiptsRows.map(r => r.file_path).filter(Boolean));
+    renderReceiptsList();
+    if (rcpDetailsId && document.getElementById('modal-receipt-details')?.classList.contains('open')) rcpRenderDetails();
+}
+
+function rcpYears(rows) {
+    return [...new Set(rows.map(r => String(r.receipt_date || '').slice(0, 4)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+}
+function rcpFiltered() {
+    return cachedReceiptsRows.filter(r => (rcpFilter.dir === 'all' || (r.direction || 'in') === rcpFilter.dir)
+        && (rcpFilter.year === 'all' || String(r.receipt_date || '').startsWith(rcpFilter.year)));
+}
+function rcpSetFilter(kind, value) {
+    rcpFilter[kind] = value;
+    renderReceiptsList();
+}
+
+function renderReceiptsFilters() {
+    const box = document.getElementById('receipts-filters');
+    if (!box) return;
+    const years = rcpYears(cachedReceiptsRows);
+    if (rcpFilter.year !== 'all' && !years.includes(rcpFilter.year)) rcpFilter.year = 'all';
+    const chip = (kind, value, label) => `<button type="button" class="rcp-chip${rcpFilter[kind] === value ? ' is-on' : ''}" aria-pressed="${rcpFilter[kind] === value}" onclick="rcpSetFilter('${kind}','${value}')">${label}</button>`;
+    const hasOut = cachedReceiptsRows.some(rcpIsOut);
+    const dirRow = (hasOut || rcpFilter.dir !== 'all') ? `<div class="rcp-chips" role="group" aria-label="${rcpEsc(t('rcp_direction_aria'))}">${chip('dir', 'all', rcpEsc(t('rcp_f_all')))}${chip('dir', 'in', RCP_SVG.in + rcpEsc(t('rcp_dir_in')))}${chip('dir', 'out', RCP_SVG.out + rcpEsc(t('rcp_dir_out')))}</div>` : '';
+    const yearRow = years.length > 1 ? `<div class="rcp-chips rcp-years">${chip('year', 'all', rcpEsc(t('rcp_year_all')))}${years.map(y => chip('year', y, `<bdi>${y}</bdi>`)).join('')}</div>` : '';
+    box.innerHTML = dirRow + yearRow;
+    box.classList.toggle('hidden', !dirRow && !yearRow);
+}
+
+function rcpThumbHtml(r, cls) {
+    const url = rcpIsImage(r) ? rcpUrlNow(r) : '';
+    if (url) return `<span class="${cls}"><img src="${rcpEsc(url)}" alt="" loading="lazy"></span>`;
+    return `<span class="${cls} is-icon">${rcpHasFile(r) ? RCP_SVG.doc : RCP_SVG.doc}</span>`;
+}
+function rcpBadges(r, withTag) {
+    const dir = r.direction === 'out' ? 'out' : 'in';
+    let html = `<span class="rcp-badge is-${dir}">${RCP_SVG[dir]}${rcpEsc(rcpDirLabel(dir))}</span>`;
+    if (rcpIsCanceled(r)) html += `<span class="rcp-badge is-canceled">${rcpEsc(t('rcp_canceled'))}</span>`;
+    if (withTag && r.tag) html += `<span class="rcp-tag">${rcpEsc(r.tag)}</span>`;
+    return html;
+}
+function rcpMeta(r) {
+    const parts = [];
+    const type = rcpTypeLabel(r);
+    if (type && type !== rcpName(r)) parts.push(rcpEsc(type));
+    if (r.doc_number) parts.push(`<bdi>${rcpEsc(r.doc_number)}</bdi>`);
+    parts.push(rcpEsc(rcpDateLabel(r.receipt_date)));
+    return parts.join(' · ');
+}
+
+function renderReceiptsList() {
+    const list = document.getElementById('receipts-list');
+    if (!list) return;
+    renderReceiptsFilters();
+    const rows = rcpFiltered();
+    if (!rows.length) {
+        list.innerHTML = `<li class="finance-history-empty">${rcpEsc(t(cachedReceiptsRows.length ? 'rcp_empty_filter' : 'receipts_empty_hint'))}</li>`;
+        return;
+    }
+    list.innerHTML = rows.map(r => {
+        const out = rcpIsOut(r), canceled = rcpIsCanceled(r);
+        const lastBtn = out
+            ? `<button type="button" class="rcp-icon-btn is-lock" onclick="openReceiptDetails('${r.id}')" aria-label="${rcpEsc(t('rcp_locked_aria'))}" title="${rcpEsc(t('rcp_locked_aria'))}">${RCP_SVG.lock}</button>`
+            : `<button type="button" class="btn-delete-slot" onclick="deleteReceipt('${r.id}')" aria-label="${rcpEsc(t('rcp_delete'))}">✕</button>`;
+        return `<li class="rcp-row${canceled ? ' is-canceled' : ''}">
+            <button type="button" class="rcp-row-main" onclick="openReceiptDetails('${r.id}')">
+                ${rcpThumbHtml(r, 'rcp-thumb')}
+                <span class="rcp-row-text">
+                    <span class="rcp-row-name">${rcpEsc(rcpName(r))}</span>
+                    <span class="rcp-row-meta">${rcpMeta(r)}</span>
+                    <span class="rcp-badges">${rcpBadges(r, true)}</span>
+                </span>
+            </button>
+            <span class="rcp-row-end">
+                <span class="rcp-row-amt"><bdi>${rcpEsc(rcpMoney(r.amount, r.currency))}</bdi></span>
+                <span class="rcp-row-acts">
+                    <button type="button" class="btn-edit-item" onclick="openEditReceiptModal('${r.id}')" aria-label="${rcpEsc(t('rcp_edit'))}">${EDIT_ICON_SVG}</button>
+                    ${lastBtn}
+                </span>
+            </span>
+        </li>`;
+    }).join('');
+}
+
+// =================== חלון אישור משלנו (בלי "ביטול" ליד "ביטול המסמך") ===================
+function rcpConfirm({ icon, title, text, yes, tone }) {
+    return new Promise(resolve => {
+        document.querySelectorAll('.rcp-confirm-ov').forEach(x => x.remove());
+        const ov = document.createElement('div');
+        ov.className = 'rcp-confirm-ov';
+        ov.innerHTML = `<div class="rcp-confirm" role="alertdialog" aria-modal="true" aria-labelledby="rcp-confirm-t" aria-describedby="rcp-confirm-d">
+            <span class="rcp-confirm-icon is-${tone || 'soft'}">${icon || RCP_SVG.cancel}</span>
+            <h3 id="rcp-confirm-t">${rcpEsc(title)}</h3>
+            <p id="rcp-confirm-d">${rcpEsc(text)}</p>
+            <button type="button" class="rcp-confirm-yes is-${tone || 'soft'}" data-a="yes">${rcpEsc(yes)}</button>
+            <button type="button" class="rcp-confirm-back" data-a="back">${rcpEsc(t('rcp_back'))}</button>
+        </div>`;
+        const done = v => { ov.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
+        const onKey = e => { if (e.key === 'Escape') done(false); };
+        ov.addEventListener('click', e => {
+            const a = e.target.closest('[data-a]');
+            if (a) done(a.dataset.a === 'yes');
+            else if (e.target === ov) done(false);
+        });
+        document.addEventListener('keydown', onKey);
+        (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+        setTimeout(() => { const b = ov.querySelector('[data-a="yes"]'); if (b) b.focus(); }, 30);
+    });
+}
+
+// =================== פרטי מסמך ===================
+function openReceiptDetails(id) {
+    rcpDetailsId = id;
+    rcpRenderDetails();
+    openModal('modal-receipt-details');
+}
+function rcpRenderDetails() {
+    const body = document.getElementById('receipt-details-body');
+    const r = cachedReceiptsRows.find(x => x.id === rcpDetailsId);
+    if (!body) return;
+    if (!r) { closeModal('modal-receipt-details'); return; }
+    const out = rcpIsOut(r), canceled = rcpIsCanceled(r);
+    const kv = (label, value, cls) => value === '' || value == null ? '' : `<div class="rcp-kv${cls ? ' ' + cls : ''}"><dt>${rcpEsc(label)}</dt><dd>${value}</dd></div>`;
+    const money = n => n == null ? '' : `<bdi>${rcpEsc(rcpMoney(n, r.currency))}</bdi>`;
+    const fileName = r.file_name || (r.image_url ? (rcpLegacyPath(r.image_url) || '').split('/').pop() : '');
+    const fileCard = rcpHasFile(r) ? `<div class="rcp-file">
+            ${rcpThumbHtml(r, 'rcp-file-thumb')}
+            <div class="rcp-file-main">
+                <span class="rcp-file-name"><bdi>${rcpEsc(fileName || t('rcp_file'))}</bdi></span>
+                <div class="rcp-file-acts">
+                    <button type="button" class="rcp-small-btn" onclick="rcpOpenFile('${r.id}')">${RCP_SVG.eye}<span>${rcpEsc(t('rcp_open'))}</span></button>
+                    <button type="button" class="rcp-small-btn" onclick="rcpShareFile('${r.id}')">${typeof SPORT_SHARE_ICON !== 'undefined' ? SPORT_SHARE_ICON : ''}<span>${rcpEsc(t('workout_share_btn'))}</span></button>
+                    <button type="button" class="rcp-small-btn" onclick="rcpDownloadFile('${r.id}')">${RCP_SVG.download}<span>${rcpEsc(t('receipt_download'))}</span></button>
+                </div>
+            </div>
+        </div>` : '';
+    const hist = Array.isArray(r.history) ? r.history : [];
+    const catTag = rcpEsc(rcpCatLabel(r.category)) + (r.tag ? ` · ${rcpEsc(r.tag)}` : '');
+    const actions = [`<button type="button" class="rcp-act is-main" onclick="openEditReceiptModal('${r.id}')">${RCP_SVG.pencil}<span>${rcpEsc(t('rcp_edit'))}</span></button>`];
+    if (out && !canceled) actions.push(`<button type="button" class="rcp-act is-soft" onclick="rcpCancelDoc('${r.id}')">${RCP_SVG.cancel}<span>${rcpEsc(t('rcp_cancel_doc'))}</span></button>`);
+    else if (canceled) actions.push(`<button type="button" class="rcp-act is-soft" onclick="rcpRestoreDoc('${r.id}')">${RCP_SVG.restore}<span>${rcpEsc(t('rcp_restore'))}</span></button>`);
+    else actions.push(`<button type="button" class="rcp-act is-soft" onclick="deleteReceipt('${r.id}')"><span aria-hidden="true">✕</span><span>${rcpEsc(t('rcp_delete'))}</span></button>`);
+    body.innerHTML = `
+        <div class="rcp-det-head">
+            <h3 id="rcp-det-title">${rcpEsc(rcpTypeLabel(r) || rcpName(r))}</h3>
+            <button type="button" class="rcp-icon-btn" onclick="closeModal('modal-receipt-details')" aria-label="${rcpEsc(t('close_btn'))}">${RCP_SVG.x}</button>
+        </div>
+        <div class="rcp-badges">${rcpBadges(r)}${canceled ? '' : `<span class="rcp-badge is-active">${rcpEsc(t('rcp_status_active'))}</span>`}</div>
+        ${fileCard}
+        <dl class="rcp-dl">
+            ${kv(t('rcp_date_label'), rcpEsc(rcpDateLabel(r.receipt_date, true)))}
+            ${kv(t(out ? 'rcp_party_out' : 'rcp_party_in'), r.party_name || r.title ? rcpEsc((r.party_name || r.title).trim()) : '')}
+            ${kv(t('rcp_number_label'), r.doc_number ? `<bdi>${rcpEsc(r.doc_number)}</bdi>` : '')}
+            ${kv(t('rcp_before_vat'), money(r.amount_before_vat))}
+            ${kv(t('rcp_vat'), money(r.vat_amount))}
+            ${kv(t('rcp_total_label'), money(r.amount), 'is-total')}
+            ${kv(t('rcp_cat_label'), catTag)}
+            ${kv(t('rcp_note_label'), r.note ? rcpEsc(r.note) : '')}
+        </dl>
+        ${hist.length ? `<button type="button" class="rcp-hist-btn" aria-expanded="false" onclick="rcpToggleHistory(this)">${RCP_SVG.history}<span>${rcpEsc(t('rcp_history_btn').replace('{n}', hist.length))}</span></button><div class="rcp-hist hidden" id="rcp-hist"></div>` : ''}
+        <div class="rcp-det-actions">${actions.join('')}</div>`;
+}
+function rcpToggleHistory(btn) {
+    const box = document.getElementById('rcp-hist');
+    const r = cachedReceiptsRows.find(x => x.id === rcpDetailsId);
+    if (!box || !r) return;
+    const open = box.classList.toggle('hidden') === false;
+    btn.setAttribute('aria-expanded', String(open));
+    if (!open) return;
+    const hist = (Array.isArray(r.history) ? r.history : []).slice().reverse();
+    box.innerHTML = hist.map(h => {
+        const when = h.saved_at ? new Date(h.saved_at).toLocaleString(currentLang, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        const bits = [rcpTypeLabel(h), (h.party_name || h.title || '').trim(), h.doc_number ? h.doc_number : '', rcpDateLabel(h.receipt_date),
+            rcpMoney(h.amount, h.currency), h.direction ? rcpDirLabel(h.direction) : '', h.status === 'canceled' ? t('rcp_canceled') : ''].filter(Boolean);
+        return `<div class="rcp-hist-item"><div class="rcp-hist-when"><bdi>${rcpEsc(when)}</bdi></div><div class="rcp-hist-what">${bits.map(b => `<bdi>${rcpEsc(b)}</bdi>`).join(' · ')}</div>${h.note ? `<div class="rcp-hist-note">${rcpEsc(h.note)}</div>` : ''}</div>`;
+    }).join('');
+}
+
+async function rcpOpenFile(id) {
+    const r = cachedReceiptsRows.find(x => x.id === id);
+    if (!r) return;
+    if (rcpIsImage(r)) { openReceiptViewer(id); return; }
+    const url = await rcpUrl(r);
+    if (!url) { showAppToast(t('receipt_photo_failed'), 'error'); return; }
+    window.open(url, '_blank', 'noopener');
+}
+async function rcpFileObj(r, name) {
+    const url = await rcpUrl(r);
+    if (!url) throw new Error('nourl');
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('fetch');
+    const blob = await res.blob();
+    const type = blob.type || r.file_type || 'image/jpeg';
+    return new File([blob], name || rcpNiceFileName(r, type), { type });
+}
+function rcpExt(type, fileName) {
+    const fromName = String(fileName || '').match(/\.([A-Za-z0-9]{2,5})$/);
+    if (fromName) return fromName[1].toLowerCase().replace('jpeg', 'jpg');
+    if (/pdf/.test(type)) return 'pdf';
+    const sub = (String(type).split('/')[1] || 'jpg').toLowerCase();
+    return sub.replace('jpeg', 'jpg').replace('legacy', 'jpg');
+}
+function rcpNiceFileName(r, type) {
+    const base = String(rcpName(r)).replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'document';
+    return `${base}-${r.receipt_date}.${rcpExt(type, r.file_name)}`;
+}
+async function rcpShareFile(id) {
+    const r = cachedReceiptsRows.find(x => x.id === id);
+    if (!r) return;
+    let file;
+    try { file = await rcpFileObj(r); } catch { showAppToast(t('receipt_photo_failed'), 'error'); return; }
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: rcpName(r) }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    if (!rcpIsImage(r)) { saveFileToDevice(file); return; }
+    closeReceiptViewer();
+    openSharePicker(`🧾 ${shareBold(rcpName(r))}\n${rcpDateLabel(r.receipt_date)} · ${rcpMoney(r.amount, r.currency)}`, { imageBlob: file, imageName: file.name, subject: rcpName(r) });
+}
+async function rcpDownloadFile(id) {
+    const r = cachedReceiptsRows.find(x => x.id === id);
+    if (!r) return;
+    try { saveFileToDevice(await rcpFileObj(r)); } catch { showAppToast(t('receipt_photo_failed'), 'error'); }
+}
+function saveFileToDevice(file) {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url; a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+// =================== תמונה בגדול (חצים / החלקה, שיתוף והורדה) ===================
+function receiptPhotoRows() { return rcpFiltered().filter(r => rcpIsImage(r)); }
+function openReceiptViewer(id, rowsOverride) {
+    rcvRows = rowsOverride || receiptPhotoRows();
+    rcvIndex = Math.max(0, rcvRows.findIndex(r => r.id === id));
+    document.querySelectorAll('.rcv-ov').forEach(x => x.remove());
+    const ov = document.createElement('div');
+    ov.className = 'rcv-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+    let x0 = null;
+    ov.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    ov.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0;
+        x0 = null;
+        if (Math.abs(dx) > 50) receiptViewerStep((dx < 0) !== (document.documentElement.dir === 'rtl') ? 1 : -1);
+    });
+    ov.addEventListener('click', e => {
+        const b = e.target.closest('[data-rcv]');
+        if (!b) { if (e.target === ov) closeReceiptViewer(); return; }
+        const a = b.dataset.rcv, r = rcvRows[rcvIndex];
+        if (a === 'close') closeReceiptViewer();
+        else if (a === 'prev') receiptViewerStep(-1);
+        else if (a === 'next') receiptViewerStep(1);
+        else if (a === 'share' && r) rcpShareFile(r.id);
+        else if (a === 'download' && r) rcpDownloadFile(r.id);
+    });
+    document.addEventListener('keydown', receiptViewerKey);
+    renderReceiptViewer();
+}
+function receiptViewerKey(e) {
+    if (!document.querySelector('.rcv-ov')) { document.removeEventListener('keydown', receiptViewerKey); return; }
+    const rtl = document.documentElement.dir === 'rtl';
+    if (e.key === 'Escape') closeReceiptViewer();
+    else if (e.key === 'ArrowRight') receiptViewerStep(rtl ? -1 : 1);
+    else if (e.key === 'ArrowLeft') receiptViewerStep(rtl ? 1 : -1);
+}
+function closeReceiptViewer() {
+    document.querySelectorAll('.rcv-ov').forEach(x => x.remove());
+    document.removeEventListener('keydown', receiptViewerKey);
+}
+function receiptViewerStep(d) {
+    const n = rcvRows.length;
+    if (n < 2) return;
+    rcvIndex = (rcvIndex + d + n) % n;
+    renderReceiptViewer();
+}
+async function renderReceiptViewer() {
+    const ov = document.querySelector('.rcv-ov');
+    const r = rcvRows[rcvIndex];
+    if (!ov || !r) { closeReceiptViewer(); return; }
+    const url = r.localUrl || await rcpUrl(r);
+    if (!document.querySelector('.rcv-ov')) return;
+    const esc = rcpEsc;
+    const n = rcvRows.length;
+    const canAct = !!r.id && !r.localUrl;
+    ov.innerHTML = `
+        <div class="rcv-top"><button type="button" class="rcv-x" data-rcv="close" aria-label="${esc(t('close_btn'))}">✕</button>${n > 1 ? `<span class="rcv-count"><bdi dir="ltr">${rcvIndex + 1} / ${n}</bdi></span>` : ''}</div>
+        <div class="rcv-stage"><img class="rcv-img" src="${esc(url)}" alt="${esc(r.localUrl ? '' : rcpName(r))}"></div>
+        ${n > 1 ? `<button type="button" class="rcv-nav is-prev" data-rcv="prev" aria-label="${esc(t('calv_prev'))}">‹</button><button type="button" class="rcv-nav is-next" data-rcv="next" aria-label="${esc(t('calv_next'))}">›</button>` : ''}
+        ${canAct ? `<div class="rcv-bar">
+            <div class="rcv-cap"><b>${esc(rcpName(r))}</b><span>${esc(rcpDateLabel(r.receipt_date))} · <bdi>${esc(rcpMoney(r.amount, r.currency))}</bdi></span></div>
+            <div class="rcv-acts">
+                <button type="button" data-rcv="share">${typeof SPORT_SHARE_ICON !== 'undefined' ? SPORT_SHARE_ICON : ''}<span>${esc(t('workout_share_btn'))}</span></button>
+                <button type="button" data-rcv="download">${RCP_SVG.download}<span>${esc(t('receipt_download'))}</span></button>
+            </div>
+        </div>` : ''}`;
+}
+async function shareAllReceiptPhotos() {
+    const rows = receiptPhotoRows().slice(0, 60);
+    if (!rows.length) { showAppToast(t('receipt_photos_none'), 'error'); return; }
+    const files = (await Promise.all(rows.map(r => rcpFileObj(r).catch(() => null)))).filter(Boolean);
+    if (!files.length) { showAppToast(t('receipt_photo_failed'), 'error'); return; }
+    try {
+        if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: document.getElementById('receipts-list-title')?.textContent || '' }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    for (const f of files) { saveFileToDevice(f); await new Promise(res => setTimeout(res, 350)); }
+    showAppToast(t('receipt_photos_done').replace('{n}', files.length));
+}
+
+// =================== ביטול, החזרה ומחיקה ===================
+async function rcpCancelDoc(id) {
+    const ok = await rcpConfirm({ icon: RCP_SVG.cancel, title: t('rcp_cancel_q'), text: t('rcp_cancel_msg'), yes: t('rcp_cancel_yes'), tone: 'soft' });
+    if (!ok) return;
+    const { error } = await supabaseClient.from('receipts').update({ status: 'canceled' }).eq('id', id);
+    if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
+    showAppToast(t('rcp_canceled_toast'));
+    await loadReceipts(currentReceiptCategory);
+}
+async function rcpRestoreDoc(id) {
+    const ok = await rcpConfirm({ icon: RCP_SVG.restore, title: t('rcp_restore_q'), text: t('rcp_restore_msg'), yes: t('rcp_restore'), tone: 'main' });
+    if (!ok) return;
+    const { error } = await supabaseClient.from('receipts').update({ status: 'active' }).eq('id', id);
+    if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
+    showAppToast(t('rcp_restored_toast'));
+    await loadReceipts(currentReceiptCategory);
+}
+async function deleteReceipt(id) {
+    const r = cachedReceiptsRows.find(x => x.id === id);
+    if (!r) return;
+    if (rcpIsOut(r)) { openReceiptDetails(id); return; }
+    const ok = await rcpConfirm({ icon: RCP_SVG.x, title: t('rcp_delete_q'), text: t(rcpHasFile(r) ? 'rcp_delete_msg_file' : 'rcp_delete_msg'), yes: t('rcp_delete'), tone: 'soft' });
+    if (!ok) return;
+    const { error } = await supabaseClient.from('receipts').delete().eq('id', id);
+    if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
+    if (r.file_path) supabaseClient.storage.from(RCP_BUCKET).remove([r.file_path]).catch(() => {});
+    const legacy = rcpLegacyPath(r.image_url);
+    if (legacy) supabaseClient.storage.from(RCP_LEGACY_BUCKET).remove([legacy]).catch(() => {});
+    if (rcpDetailsId === id) closeModal('modal-receipt-details');
+    showAppToast(t('rcp_deleted_toast'));
+    await loadReceipts(currentReceiptCategory);
+}
+
+// =================== טופס הוספה ועריכה ===================
+function rcpEl(id) { return document.getElementById(id); }
+function rcpNewDraft(row) {
+    const cur = row ? String(row.currency || 'ILS') : 'ILS';
+    return {
+        direction: row ? (row.direction || 'in') : 'in',
+        doc_type: row ? (row.doc_type || null) : null,
+        currency: RCP_CURS.includes(cur) ? cur : 'other',
+        category: row ? row.category : (currentReceiptCategory || 'home'),
+        file: row && rcpHasFile(row) ? { path: row.file_path || null, name: row.file_name || '', type: rcpFileType(row), legacyUrl: row.file_path ? null : row.image_url, isNew: false } : null,
+        removedFile: null,
+        uploading: null,
+        auto: {},
+        flags: new Set(),
+        aiBusy: false,
+    };
+}
+function openAddReceiptModal() {
+    rcpDiscardDraftUpload();
+    editingReceiptId = null;
+    rcpDraft = rcpNewDraft(null);
+    rcpFillForm(null);
+    rcpEl('receipt-modal-title').textContent = t('receipts_add_btn');
+    openModal('modal-add-receipt');
+}
+async function openEditReceiptModal(id) {
+    const row = cachedReceiptsRows.find(r => r.id === id);
+    if (!row) return;
+    if (rcpIsOut(row)) {
+        const ok = await rcpConfirm({ icon: RCP_SVG.pencil, title: t('rcp_edit_q'), text: t('rcp_edit_msg'), yes: t('rcp_edit'), tone: 'main' });
+        if (!ok) return;
+    }
+    rcpDiscardDraftUpload();
+    editingReceiptId = id;
+    rcpDraft = rcpNewDraft(row);
+    rcpFillForm(row);
+    rcpEl('receipt-modal-title').textContent = t('rcp_edit_title');
+    openModal('modal-add-receipt');
+}
+function rcpFillForm(row) {
+    rcpEl('rcp-type-other').value = row && row.doc_type === 'other' ? (row.doc_type_other || '') : '';
+    rcpEl('rcp-number').value = row ? (row.doc_number || '') : '';
+    rcpEl('rcp-party').value = row ? (row.party_name || row.title || '') : '';
+    rcpEl('receipt-amount-input').value = row ? rcpNumStr(row.amount) : '';
+    rcpEl('rcp-cur-other').value = row && !RCP_CURS.includes(String(row.currency || 'ILS')) ? row.currency : '';
+    rcpEl('rcp-net').value = row ? rcpNumStr(row.amount_before_vat) : '';
+    rcpEl('rcp-vat-amt').value = row ? rcpNumStr(row.vat_amount) : '';
+    rcpEl('rcp-tag').value = row ? (row.tag || '') : '';
+    rcpEl('rcp-note').value = row ? (row.note || '') : '';
+    const vatFold = rcpEl('rcp-vat');
+    if (vatFold) vatFold.open = !!(row && (row.amount_before_vat != null || row.vat_amount != null));
+    const dateInput = rcpEl('receipt-date-input');
+    dateInput.value = row ? row.receipt_date : getLocalDateString();
+    updateDateFieldDisplay('receipt-date-input');
+    rcpEl('rcp-ai-banner').classList.add('hidden');
+    rcpRenderForm();
+}
+function rcpRenderForm() {
+    if (!rcpDraft) return;
+    const d = rcpDraft;
+    document.querySelectorAll('#rcp-dir-seg [data-dir]').forEach(b => { const on = b.dataset.dir === d.direction; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    document.querySelectorAll('#rcp-cat-seg [data-cat]').forEach(b => { const on = b.dataset.cat === d.category; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    const partyLabel = rcpEl('rcp-party-label-text');
+    if (partyLabel) { const k = d.direction === 'out' ? 'rcp_party_out' : 'rcp_party_in'; partyLabel.setAttribute('data-i18n', k); partyLabel.textContent = t(k); }
+    const types = rcpEl('rcp-type-chips');
+    types.innerHTML = RCP_TYPES.map(k => `<button type="button" class="rcp-chip${d.doc_type === k ? ' is-on' : ''}" aria-pressed="${d.doc_type === k}" onclick="rcpSetType('${k}')">${k === 'other' ? RCP_SVG.pencil : ''}${rcpEsc(t('rcp_type_' + k))}</button>`).join('');
+    rcpEl('rcp-type-other').classList.toggle('hidden', d.doc_type !== 'other');
+    const curs = rcpEl('rcp-cur-chips');
+    curs.innerHTML = [...RCP_CURS, 'other'].map(c => `<button type="button" class="rcp-cur${d.currency === c ? ' is-on' : ''}" aria-pressed="${d.currency === c}" onclick="rcpSetCurrency('${c}')"${c === 'other' ? '' : ` aria-label="${c}"`}>${c === 'other' ? rcpEsc(t('rcp_cur_other')) : RCP_CUR_SIGN[c]}</button>`).join('');
+    rcpEl('rcp-cur-other').classList.toggle('hidden', d.currency !== 'other');
+    rcpRenderAttach();
+    rcpApplyFlags();
+}
+function rcpSetDirection(dir) { if (!rcpDraft) return; rcpDraft.direction = dir === 'out' ? 'out' : 'in'; rcpRenderForm(); }
+function rcpSetCategory(cat) { if (!rcpDraft) return; rcpDraft.category = cat === 'business' ? 'business' : 'home'; rcpRenderForm(); }
+function rcpSetType(k) {
+    if (!rcpDraft) return;
+    rcpDraft.doc_type = rcpDraft.doc_type === k ? null : k;
+    rcpDraft.flags.delete('type');
+    rcpRenderForm();
+    if (rcpDraft.doc_type === 'other') setTimeout(() => rcpEl('rcp-type-other').focus(), 30);
+}
+function rcpSetCurrency(c) {
+    if (!rcpDraft) return;
+    rcpDraft.currency = c;
+    rcpDraft.flags.delete('currency');
+    rcpRenderForm();
+    if (c === 'other') setTimeout(() => rcpEl('rcp-cur-other').focus(), 30);
+}
+
+// --- מע"מ: כשממלאים שניים משלושת הסכומים, השלישי מחושב לבד (ומתעדכן כל עוד לא נגעו בו) ---
+const RCP_VAT_IDS = ['receipt-amount-input', 'rcp-net', 'rcp-vat-amt'];
+function rcpVatInput(id) {
+    if (!rcpDraft) return;
+    delete rcpDraft.auto[id];
+    const [tot, net, vat] = RCP_VAT_IDS;
+    const val = k => rcpParseNum(rcpEl(k).value);
+    const typed = k => rcpEl(k).value.trim() !== '' && !rcpDraft.auto[k] && isFinite(val(k));
+    const setAuto = (k, n) => { rcpEl(k).value = rcpNumStr(n); rcpDraft.auto[k] = true; rcpDraft.flags.delete(rcpFlagKey(k)); };
+    const free = k => rcpEl(k).value.trim() === '' || rcpDraft.auto[k];
+    if (typed(tot) && typed(net) && free(vat) && val(tot) - val(net) >= 0) setAuto(vat, val(tot) - val(net));
+    else if (typed(tot) && typed(vat) && free(net) && val(tot) - val(vat) >= 0) setAuto(net, val(tot) - val(vat));
+    else if (typed(net) && typed(vat) && free(tot)) setAuto(tot, val(net) + val(vat));
+    else RCP_VAT_IDS.forEach(k => { if (rcpDraft.auto[k]) { rcpEl(k).value = ''; delete rcpDraft.auto[k]; } });
+    rcpApplyFlags();
+}
+
+// --- שדות "לבדיקה" אחרי מילוי אוטומטי: מסגרת עדינה ותגית קטנה, ונעלמים כשנוגעים בשדה ---
+const RCP_FLAG_FIELDS = { type: 'rcp-type-chips', date: 'receipt-date-input', number: 'rcp-number', party: 'rcp-party', total: 'receipt-amount-input', currency: 'rcp-cur-chips', net: 'rcp-net', vat: 'rcp-vat-amt' };
+const RCP_FLAG_INPUTS = ['number', 'party', 'total', 'net', 'vat'];
+function rcpFlagKey(id) { return Object.keys(RCP_FLAG_FIELDS).find(k => RCP_FLAG_FIELDS[k] === id) || id; }
+function rcpApplyFlags() {
+    if (!rcpDraft) return;
+    // סכום ומטבע יושבים באותו שדה - השדה מסומן אם אחד מהם לבדיקה
+    const fields = new Map();
+    Object.entries(RCP_FLAG_FIELDS).forEach(([key, id]) => {
+        const el = rcpEl(id);
+        const field = el && el.closest('.rcp-field');
+        if (!field) return;
+        const on = rcpDraft.flags.has(key);
+        fields.set(field, !!fields.get(field) || on);
+        if (RCP_FLAG_INPUTS.includes(key)) el.placeholder = on ? t('rcp_ai_not_found') : '';
+    });
+    fields.forEach((on, field) => {
+        field.classList.toggle('rcp-check', on);
+        const label = field.querySelector('.rcp-label');
+        if (!label) return;
+        let pill = label.querySelector('.rcp-flag');
+        if (on && !pill) { pill = document.createElement('span'); pill.className = 'rcp-flag'; label.appendChild(pill); }
+        if (pill) { if (on) pill.textContent = t('rcp_ai_check'); else pill.remove(); }
+    });
+    const dateShow = rcpEl('receipt-date-input-display');
+    if (dateShow) dateShow.setAttribute('data-placeholder', rcpDraft.flags.has('date') ? t('rcp_ai_not_found') : '');
+    if (!rcpEl('receipt-date-input').value) updateDateFieldDisplay('receipt-date-input');
+    if (rcpDraft.flags.has('net') || rcpDraft.flags.has('vat')) { const f = rcpEl('rcp-vat'); if (f) f.open = true; }
+}
+function rcpFieldTouched(id) {
+    if (!rcpDraft) return;
+    const key = rcpFlagKey(id);
+    if (rcpDraft.flags.delete(key)) rcpApplyFlags();
+}
+
+// --- הקובץ: צילום או PDF עד 10MB, נכנס לתיקייה הפרטית כבר בבחירה (כדי שהמילוי האוטומטי יוכל לקרוא אותו) ---
+function rcpRenderAttach() {
+    const box = rcpEl('rcp-attach');
+    if (!box || !rcpDraft) return;
+    const f = rcpDraft.file;
+    if (!f) {
+        box.innerHTML = `<button type="button" class="rcp-attach-btn" onclick="rcpPickFile()">${RCP_SVG.clip}<span>${rcpEsc(t('rcp_attach'))}</span></button>`;
+        return;
+    }
+    const isImg = /^image\//.test(f.type || '');
+    const url = f.localUrl || (f.path ? (rcpSigned.get(f.path) || {}).url : f.legacyUrl) || '';
+    const preview = isImg && url
+        ? `<button type="button" class="rcp-attach-preview" onclick="rcpZoomDraft()" aria-label="${rcpEsc(t('rcp_zoom'))}"><img src="${rcpEsc(url)}" alt=""><span class="rcp-zoom-chip" aria-hidden="true">${RCP_SVG.zoom}<span>${rcpEsc(t('rcp_zoom'))}</span></span></button>`
+        : '';
+    const aiOk = RCP_AI_LIVE && f.path && !rcpDraft.uploading && /^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(f.type || '');
+    box.innerHTML = `<div class="rcp-attach-card${preview ? ' has-img' : ''}">
+            ${preview}
+            <div class="rcp-attach-row">
+                ${preview ? '' : `<span class="rcp-attach-doc">${isImg ? RCP_SVG.img : RCP_SVG.doc}</span>`}
+                <span class="rcp-attach-name"><bdi>${rcpEsc(f.name || t('rcp_file'))}</bdi></span>
+                ${rcpDraft.uploading ? `<span class="rcp-attach-busy" role="status">${rcpEsc(t('rcp_uploading'))}</span>` : ''}
+                <button type="button" class="rcp-small-btn" onclick="rcpPickFile()">${rcpEsc(t('rcp_replace'))}</button>
+                <button type="button" class="rcp-icon-btn" onclick="rcpRemoveFile()" aria-label="${rcpEsc(t('rcp_remove_file'))}">${RCP_SVG.x}</button>
+            </div>
+            ${aiOk ? `<button type="button" class="rcp-ai-btn" onclick="rcpAiFill()"${rcpDraft.aiBusy ? ' disabled aria-busy="true"' : ''}>${typeof SPARK_SVG !== 'undefined' ? SPARK_SVG : ''}<span>${rcpEsc(t(rcpDraft.aiBusy ? 'rcp_ai_reading' : 'rcp_ai_btn'))}</span></button>` : ''}
+        </div>`;
+}
+function rcpPickFile() { const i = rcpEl('receipt-photo-input'); if (i) i.click(); }
+function rcpZoomDraft() {
+    const f = rcpDraft && rcpDraft.file;
+    if (!f) return;
+    const url = f.localUrl || (f.path ? (rcpSigned.get(f.path) || {}).url : f.legacyUrl);
+    if (url) openReceiptViewer('draft', [{ id: 'draft', localUrl: url }]);
+}
+function rcpRemoveFile() {
+    if (!rcpDraft || !rcpDraft.file) return;
+    const f = rcpDraft.file;
+    if (f.isNew && f.path) supabaseClient.storage.from(RCP_BUCKET).remove([f.path]).catch(() => {});
+    else rcpDraft.removedFile = f;
+    rcpDraft.file = null;
+    rcpRenderAttach();
+}
+// טיוטה שנסגרה בלי שמירה - הקובץ שהועלה בשבילה לא נשאר בתיקייה
+function rcpDiscardDraftUpload() {
+    const f = rcpDraft && rcpDraft.file;
+    if (f && f.isNew && f.path && supabaseClient) supabaseClient.storage.from(RCP_BUCKET).remove([f.path]).catch(() => {});
+    rcpDraft = null;
+}
+function rcpCloseForm() {
+    rcpDiscardDraftUpload();
+    closeModal('modal-add-receipt');
+}
+// צילום גדול → JPEG עד 2400 פיקסלים (קובץ קטן יותר, וגם ה-AI קורא אותו טוב יותר). אם הדפדפן לא מצליח לפתוח - הקובץ כמו שהוא
+async function rcpShrinkImage(file) {
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(file.type) || (file.size < 1.5 * 1024 * 1024 && file.type !== 'image/heic' && file.type !== 'image/heif')) return file;
+    try {
+        const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        const scale = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.86));
+        if (!blob || blob.size >= file.size) return file;
+        return new File([blob], String(file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+    } catch (e) { return file; }
+}
+async function handleReceiptPhotoSelected(event) {
+    const input = event.target;
+    let file = input.files && input.files[0];
+    input.value = '';
+    if (!file || !rcpDraft || !supabaseClient || !currentUserId) return;
+    if (!/^image\//.test(file.type) && file.type !== 'application/pdf') { showAppToast(t('rcp_file_type'), 'error'); return; }
+    file = await rcpShrinkImage(file);
+    if (file.size > RCP_MAX_BYTES) { showAppToast(t('rcp_file_too_big'), 'error'); return; }
+    const prev = rcpDraft.file;
+    if (prev && prev.isNew && prev.path) supabaseClient.storage.from(RCP_BUCKET).remove([prev.path]).catch(() => {});
+    else if (prev && !prev.isNew) rcpDraft.removedFile = prev;
+    const draft = rcpDraft;
+    const ext = rcpExt(file.type, file.name);
+    const path = `${currentUserId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    draft.file = { path: null, name: String(file.name || `document.${ext}`).slice(0, 200), type: file.type, localUrl: /^image\//.test(file.type) ? URL.createObjectURL(file) : null, isNew: true };
+    const job = supabaseClient.storage.from(RCP_BUCKET).upload(path, file, { upsert: false, contentType: file.type }).then(({ error }) => !error);
+    draft.uploading = job;
+    rcpRenderAttach();
+    const ok = await job.catch(() => false);
+    if (draft.uploading === job) draft.uploading = null;
+    if (rcpDraft !== draft) { if (ok) supabaseClient.storage.from(RCP_BUCKET).remove([path]).catch(() => {}); return; }
+    if (!ok) { draft.file = null; showAppToast(t('receipt_photo_upload_failed'), 'error'); rcpRenderAttach(); return; }
+    draft.file.path = path;
+    rcpRenderAttach();
+}
+
+async function submitReceiptEntry() {
+    if (!supabaseClient || !currentUserId || !rcpDraft) return;
+    const d = rcpDraft;
+    if (d.uploading) await d.uploading.catch(() => false);
+    if (d.file && !d.file.path && !d.file.legacyUrl) { showAppToast(t('receipt_photo_upload_failed'), 'error'); return; }
+    if (!rcpEl('receipt-date-input').value) { showAppToast(t('rcp_need_date'), 'error'); openDateFieldPicker('receipt-date-input'); return; }
+    const amount = rcpParseNum(rcpEl('receipt-amount-input').value);
+    if (amount == null || !isFinite(amount) || amount <= 0) { showAppToast(t('finance_invalid_amount'), 'error'); rcpEl('receipt-amount-input').focus(); return; }
+    const net = rcpParseNum(rcpEl('rcp-net').value), vat = rcpParseNum(rcpEl('rcp-vat-amt').value);
+    if ((net != null && !isFinite(net)) || (vat != null && !isFinite(vat))) { showAppToast(t('finance_invalid_amount'), 'error'); return; }
+    let currency = d.currency === 'other' ? rcpEl('rcp-cur-other').value.trim() : d.currency;
+    if (!currency) currency = 'ILS';
+    if (/^[a-z]{3}$/i.test(currency)) currency = currency.toUpperCase();
+    const txt = id => { const v = rcpEl(id).value.trim(); return v || null; };
+    const payload = {
+        direction: d.direction,
+        doc_type: d.doc_type,
+        doc_type_other: d.doc_type === 'other' ? txt('rcp-type-other') : null,
+        party_name: txt('rcp-party'),
+        doc_number: txt('rcp-number'),
+        receipt_date: rcpEl('receipt-date-input').value || getLocalDateString(),
+        amount,
+        amount_before_vat: net,
+        vat_amount: vat,
+        currency: currency.slice(0, 12),
+        category: d.category,
+        tag: txt('rcp-tag'),
+        note: txt('rcp-note'),
+        file_path: d.file && d.file.path ? d.file.path : null,
+        file_name: d.file && d.file.path ? (d.file.name || null) : null,
+        file_type: d.file && d.file.path ? (d.file.type || null) : null,
+        image_url: d.file && d.file.legacyUrl ? d.file.legacyUrl : null,
+    };
+    // קבלה מהגרסה הקודמת: הכותרת הישנה הופיעה בשדה השם, אז מה שנשמר עכשיו בשדה הוא השם, והכותרת הישנה מתפנה
+    const old = editingReceiptId ? cachedReceiptsRows.find(r => r.id === editingReceiptId) : null;
+    if (old && old.title) payload.title = null;
+    let error;
+    if (editingReceiptId) {
+        ({ error } = await supabaseClient.from('receipts').update(payload).eq('id', editingReceiptId));
+    } else {
+        ({ error } = await supabaseClient.from('receipts').insert({ user_id: currentUserId, username: currentUsername, ...payload }));
+    }
+    if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
+    // קובץ שהוחלף או הוסר במסמך שהתקבל - נמחק. במסמך שהוצא הוא נשאר, כי הגרסה הקודמת מצביעה עליו
+    const gone = d.removedFile;
+    if (gone && old && !rcpIsOut(old)) {
+        if (gone.path) supabaseClient.storage.from(RCP_BUCKET).remove([gone.path]).catch(() => {});
+        const legacy = rcpLegacyPath(gone.legacyUrl);
+        if (legacy) supabaseClient.storage.from(RCP_LEGACY_BUCKET).remove([legacy]).catch(() => {});
+    }
+    if (d.file) d.file.isNew = false;
+    rcpDraft = null;
+    const savedCat = payload.category;
+    closeModal('modal-add-receipt');
+    showAppToast(t(editingReceiptId ? 'rcp_saved_toast' : 'item_added_success'));
+    editingReceiptId = null;
+    if (currentReceiptCategory && savedCat !== currentReceiptCategory) showAppToast(t('rcp_moved_toast').replace('{name}', rcpCatTitle(savedCat)));
+    await loadReceipts(currentReceiptCategory);
+}
+
+// =================== מילוי אוטומטי מהמסמך (scan-receipt) ===================
+async function rcpAiFill() {
+    const d = rcpDraft;
+    if (!d || !d.file || !d.file.path || d.aiBusy) return;
+    if (!supabaseClient) return;
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+    if (!token) { showAppToast(t('error_not_connected'), 'error'); return; }
+    d.aiBusy = true;
+    rcpRenderAttach();
+    let out = null;
+    try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/scan-receipt`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            // הכיוון קובע את מי לקרוא כ"ספק או לקוח": במסמך שהתקבל - מי שהוציא אותו; במסמך שהוצא - הלקוח
+            body: JSON.stringify({ path: d.file.path, lang: currentLang, direction: d.direction === 'out' ? 'out' : 'in' }),
+        });
+        out = await res.json().catch(() => ({}));
+    } catch (e) { out = { error: 'network' }; }
+    d.aiBusy = false;
+    if (rcpDraft !== d) return;
+    rcpRenderAttach();
+    if (out && out.error === 'limit_reached') {
+        if (out.scope === 'free_lifetime' && typeof showAiFreeLimitReached === 'function') showAiFreeLimitReached('feature_name_receipt_ai', RCP_AI_FREE_LIMIT);
+        else showAppToast(t('routine_ai_limit'), 'error');
+        return;
+    }
+    const f = out && out.fields;
+    if (!f || out.error) { rcpAiBanner(t('rcp_ai_none')); return; }
+    rcpApplyAi(f);
+}
+// מה שזוהה בביטחון - נכנס; מה שלא ברור - נשאר ריק ומסומן. ערך שכבר נכתב ידנית לא נדרס
+function rcpApplyAi(f) {
+    const d = rcpDraft;
+    if (!d) return;
+    const sure = k => f[k] && f[k].value != null && f[k].value !== '' && f[k].sure !== false;
+    const setText = (id, key, v) => { const el = rcpEl(id); if (!el.value.trim()) el.value = v; d.flags.delete(key); };
+    const flag = key => d.flags.add(key);
+    // הכיוון (התקבל/הוצא) נשאר תמיד הבחירה של מי שממלא - מהמסמך עצמו אי אפשר לדעת בוודאות
+    if (d.doc_type) { /* כבר נבחר ידנית */ }
+    else if (sure('doc_type') && RCP_TYPES.includes(f.doc_type.value)) { d.doc_type = f.doc_type.value; if (f.doc_type.value === 'other' && f.doc_type_other && f.doc_type_other.value) rcpEl('rcp-type-other').value = String(f.doc_type_other.value).slice(0, 80); }
+    else flag('type');
+    // תאריך: מה שנבחר ידנית (או של מסמך קיים) נשאר; תאריך ברירת המחדל (היום) מתחלף במה שזוהה, ואם לא זוהה - ריק ולבדיקה
+    const dateEl = rcpEl('receipt-date-input');
+    if (d.dateTouched || editingReceiptId) { /* נשאר */ }
+    else if (sure('date') && /^\d{4}-\d{2}-\d{2}$/.test(f.date.value)) { dateEl.value = f.date.value; d.flags.delete('date'); }
+    else { dateEl.value = ''; flag('date'); }
+    updateDateFieldDisplay('receipt-date-input');
+    if (sure('party')) setText('rcp-party', 'party', String(f.party.value).slice(0, 200)); else if (!rcpEl('rcp-party').value.trim()) flag('party');
+    if (sure('number')) setText('rcp-number', 'number', String(f.number.value).slice(0, 80)); else if (!rcpEl('rcp-number').value.trim()) flag('number');
+    if (sure('currency')) { const c = String(f.currency.value).toUpperCase(); if (RCP_CURS.includes(c)) d.currency = c; else { d.currency = 'other'; rcpEl('rcp-cur-other').value = c.slice(0, 12); } } else flag('currency');
+    const num = k => sure(k) && isFinite(Number(f[k].value)) ? Number(f[k].value) : null;
+    const tot = num('total'), net = num('net'), vat = num('vat');
+    if (tot != null) setText('receipt-amount-input', 'total', rcpNumStr(tot)); else if (!rcpEl('receipt-amount-input').value.trim()) flag('total');
+    if (net != null) setText('rcp-net', 'net', rcpNumStr(net)); else if (!rcpEl('rcp-net').value.trim()) flag('net');
+    if (vat != null) setText('rcp-vat-amt', 'vat', rcpNumStr(vat)); else if (!rcpEl('rcp-vat-amt').value.trim()) flag('vat');
+    rcpRenderForm();
+    rcpAiBanner(t(d.flags.size ? 'rcp_ai_done' : 'rcp_ai_all'));
+}
+function rcpAiBanner(text) {
+    const b = rcpEl('rcp-ai-banner');
+    if (!b) return;
+    b.innerHTML = `${typeof SPARK_SVG !== 'undefined' ? SPARK_SVG : ''}<span>${rcpEsc(text)}</span>`;
+    b.classList.remove('hidden');
+}
+
+// =================== סיכום וייצוא ===================
+let rcpExp = { mode: 'year', year: '', from: '', to: '', dir: 'all', cat: 'all', rows: [] };
+function openReceiptsTotalModal() { openReceiptsExport(null); }
+async function openReceiptsExport(cat) {
+    if (!supabaseClient || !currentUserId) return;
+    const { data } = await supabaseClient.from('receipts').select('*').eq('user_id', currentUserId)
+        .order('receipt_date', { ascending: true }).order('created_at', { ascending: true });
+    const rows = data || [];
+    const years = rcpYears(rows);
+    const thisYear = String(new Date().getFullYear());
+    rcpExp = { mode: 'year', year: years.includes(thisYear) || !years.length ? thisYear : years[0], from: '', to: '', dir: 'all', cat: cat || 'all', rows };
+    const fromEl = rcpEl('rcp-exp-from'), toEl = rcpEl('rcp-exp-to');
+    if (fromEl) { fromEl.value = `${rcpExp.year}-01-01`; updateDateFieldDisplay('rcp-exp-from'); }
+    if (toEl) { toEl.value = getLocalDateString(); updateDateFieldDisplay('rcp-exp-to'); }
+    rcpRenderExport();
+    openModal('modal-receipts-export');
+}
+function rcpExpSet(kind, value) { rcpExp[kind] = value; rcpRenderExport(); }
+function rcpExpRange() {
+    if (rcpExp.mode === 'year') return [`${rcpExp.year}-01-01`, `${rcpExp.year}-12-31`];
+    let a = rcpEl('rcp-exp-from').value || '0000-01-01', b = rcpEl('rcp-exp-to').value || '9999-12-31';
+    if (a > b) [a, b] = [b, a];
+    return [a, b];
+}
+function rcpExpRows() {
+    const [a, b] = rcpExpRange();
+    return rcpExp.rows.filter(r => r.receipt_date >= a && r.receipt_date <= b
+        && (rcpExp.dir === 'all' || (r.direction || 'in') === rcpExp.dir)
+        && (rcpExp.cat === 'all' || r.category === rcpExp.cat));
+}
+function rcpRenderExport() {
+    if (!rcpEl('rcp-exp-summary')) return;
+    const chip = (kind, value, label) => `<button type="button" class="rcp-chip${String(rcpExp[kind]) === String(value) ? ' is-on' : ''}" aria-pressed="${String(rcpExp[kind]) === String(value)}" onclick="rcpExpSet('${kind}','${value}')">${label}</button>`;
+    const years = rcpYears(rcpExp.rows);
+    if (!years.includes(rcpExp.year)) years.unshift(rcpExp.year);
+    years.sort((a, b) => b.localeCompare(a));
+    rcpEl('rcp-exp-years').innerHTML = years.map(y => chip('year', y, `<bdi>${y}</bdi>`)).join('');
+    document.querySelectorAll('#rcp-exp-mode [data-mode]').forEach(b => { const on = b.dataset.mode === rcpExp.mode; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+    rcpEl('rcp-exp-years').classList.toggle('hidden', rcpExp.mode !== 'year');
+    rcpEl('rcp-exp-range').classList.toggle('hidden', rcpExp.mode !== 'range');
+    rcpEl('rcp-exp-dir').innerHTML = chip('dir', 'all', rcpEsc(t('rcp_f_all'))) + chip('dir', 'in', RCP_SVG.in + rcpEsc(t('rcp_dir_in'))) + chip('dir', 'out', RCP_SVG.out + rcpEsc(t('rcp_dir_out')));
+    rcpEl('rcp-exp-cat').innerHTML = chip('cat', 'all', rcpEsc(t('rcp_f_all'))) + chip('cat', 'home', rcpEsc(t('rcp_cat_home'))) + chip('cat', 'business', rcpEsc(t('rcp_cat_business')));
+    const rows = rcpExpRows();
+    const sums = dir => {
+        const act = rows.filter(r => (r.direction || 'in') === dir && !rcpIsCanceled(r));
+        const by = {};
+        act.forEach(r => { const c = String(r.currency || 'ILS'); by[c] = (by[c] || 0) + (Number(r.amount) || 0); });
+        const curs = Object.keys(by).sort((a, b) => (a === 'ILS' ? -1 : b === 'ILS' ? 1 : a.localeCompare(b)));
+        return { n: act.length, lines: curs.map(c => rcpMoney(by[c], c)) };
+    };
+    const line = (dir, s) => `<div class="rcp-sum-row"><span class="rcp-badge is-${dir}">${RCP_SVG[dir]}${rcpEsc(rcpDirLabel(dir))}</span><span class="rcp-sum-n">${rcpEsc(t('rcp_docs_count').replace('{n}', s.n))}</span><span class="rcp-sum-amt">${s.lines.length ? s.lines.map((l, i) => `<bdi class="${i ? 'is-more' : ''}">${rcpEsc(l)}</bdi>`).join('') : '—'}</span></div>`;
+    const canceled = rows.filter(rcpIsCanceled).length;
+    const sIn = sums('in'), sOut = sums('out');
+    const [a, b] = rcpExpRange();
+    const periodLabel = rcpExp.mode === 'year' ? rcpExp.year : `${rcpDateLabel(a)} – ${rcpDateLabel(b)}`;
+    rcpEl('rcp-exp-summary').innerHTML = rows.length ? `
+        <div class="rcp-sum-head"><h4><bdi>${rcpEsc(periodLabel)}</bdi>${rcpExp.cat !== 'all' ? ` · ${rcpEsc(rcpCatLabel(rcpExp.cat))}` : ''}</h4><span class="rcp-sum-n">${rcpEsc(t('rcp_docs_count').replace('{n}', rows.length))}</span></div>
+        ${rcpExp.dir !== 'out' ? line('in', sIn) : ''}
+        ${rcpExp.dir !== 'in' ? line('out', sOut) : ''}
+        ${canceled ? `<div class="rcp-sum-row"><span class="rcp-badge is-canceled">${rcpEsc(t('rcp_canceled'))}</span><span class="rcp-sum-n">${rcpEsc(t('rcp_docs_count').replace('{n}', canceled))}</span><span class="rcp-sum-amt is-muted">—</span></div>` : ''}`
+        : `<p class="rcp-sum-empty">${rcpEsc(t('rcp_export_empty'))}</p>`;
+    rcpEl('rcp-exp-zip').disabled = !rows.length;
+    rcpEl('rcp-exp-pdf').disabled = !rows.length;
+}
+
+// --- קובץ הסיכום: 13 העמודות בסדר שביקשה, UTF-8 עם BOM. בעברית/אנגלית פסיק ונקודה עשרונית; בשפות עם פסיק עשרוני - ; ופסיק ---
+function rcpCsvSep() {
+    let decComma = false;
+    try { decComma = (1.5).toLocaleString(currentLang).includes(','); } catch (e) {}
+    return decComma ? { sep: ';', dec: ',' } : { sep: ',', dec: '.' };
+}
+function rcpCsv(rows, fileNames) {
+    const { sep, dec } = rcpCsvSep();
+    const num = n => n == null || !isFinite(Number(n)) ? '' : rcpNumStr(n).replace('.', dec);
+    const cell = (v, isNum) => {
+        let s = v == null ? '' : String(v);
+        if (!isNum && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return /["\r\n]/.test(s) || s.includes(sep) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const head = ['rcp_csv_date', 'rcp_csv_dir', 'rcp_csv_type', 'rcp_csv_party', 'rcp_csv_number', 'rcp_csv_net', 'rcp_csv_vat', 'rcp_csv_total', 'rcp_csv_cur', 'rcp_csv_tag', 'rcp_csv_note', 'rcp_csv_status', 'rcp_csv_file'].map(k => cell(t(k)));
+    const lines = [head.join(sep)];
+    rows.forEach((r, i) => {
+        lines.push([
+            cell(String(r.receipt_date || '').slice(0, 10)),
+            cell(rcpDirLabel(r.direction)),
+            cell(rcpTypeLabel(r)),
+            cell((r.party_name || r.title || '').trim()),
+            cell(r.doc_number || ''),
+            cell(num(r.amount_before_vat), true),
+            cell(num(r.vat_amount), true),
+            cell(num(r.amount), true),
+            cell(String(r.currency || 'ILS')),
+            cell(rcpCatLabel(r.category) + (r.tag ? ' · ' + r.tag : '')),
+            cell(r.note || ''),
+            cell(t(rcpIsCanceled(r) ? 'rcp_canceled' : 'rcp_status_active')),
+            cell(fileNames[i] || ''),
+        ].join(sep));
+    });
+    return '﻿' + lines.join('\r\n') + '\r\n';
+}
+
+// --- ZIP בלי ספרייה: "store" (בלי דחיסה - צילומים ו-PDF כבר דחוסים), שמות ASCII, CRC32 ---
+const RCP_CRC = (() => { const tb = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; } return tb; })();
+function rcpCrc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = RCP_CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function rcpZip(files) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const parts = [], central = [];
+    let offset = 0;
+    files.forEach(f => {
+        const name = enc.encode(f.name);
+        const data = f.data;
+        const crc = rcpCrc32(data);
+        const lh = new DataView(new ArrayBuffer(30));
+        lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+        lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true); lh.setUint32(14, crc, true);
+        lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+        parts.push(new Uint8Array(lh.buffer), name, data);
+        const ch = new DataView(new ArrayBuffer(46));
+        ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+        ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true); ch.setUint32(16, crc, true);
+        ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true);
+        ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+        central.push(new Uint8Array(ch.buffer), name);
+        offset += 30 + name.length + data.length;
+    });
+    const cdSize = central.reduce((a, p) => a + p.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+function rcpExpNames() {
+    const [a, b] = rcpExpRange();
+    const period = rcpExp.mode === 'year' ? rcpExp.year : `${a}_${b}`;
+    const cat = rcpExp.cat === 'all' ? 'all' : rcpExp.cat;
+    const dir = rcpExp.dir === 'in' ? '_received' : rcpExp.dir === 'out' ? '_issued' : '';
+    return { zip: `NOT10_${period}_${cat}${dir}.zip`, csv: `summary_${period}.csv`, pdfTitle: period };
+}
+function rcpZipFileName(r, i) {
+    if (!rcpHasFile(r)) return '';
+    const num = String(r.doc_number || '').normalize('NFKD').replace(/[^A-Za-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'no-number';
+    return `${String(i + 1).padStart(3, '0')}_${String(r.receipt_date).slice(0, 10)}_${rcpIsOut(r) ? 'issued' : 'received'}_${num}.${rcpExt(rcpFileType(r), r.file_name)}`;
+}
+async function rcpExportZip() {
+    const rows = rcpExpRows();
+    if (!rows.length) { showAppToast(t('rcp_export_empty'), 'error'); return; }
+    const btn = rcpEl('rcp-exp-zip');
+    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+    showAppToast(t('rcp_zip_making'));
+    try {
+        const names = rows.map(rcpZipFileName);
+        await rcpSign(rows.map(r => r.file_path).filter(Boolean));
+        const files = [];
+        let missing = 0;
+        for (let i = 0; i < rows.length; i++) {
+            if (!names[i]) continue;
+            try {
+                const url = rcpUrlNow(rows[i]) || await rcpUrl(rows[i]);
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('fetch');
+                files.push({ name: names[i], data: new Uint8Array(await res.arrayBuffer()) });
+            } catch (e) { missing++; names[i] = ''; }
+        }
+        const n = rcpExpNames();
+        files.unshift({ name: n.csv, data: new TextEncoder().encode(rcpCsv(rows, names)) });
+        const zip = new File([rcpZip(files)], n.zip, { type: 'application/zip' });
+        if (missing) showAppToast(t('rcp_zip_missing').replace('{n}', missing), 'error');
+        const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        try {
+            if (coarse && navigator.canShare && navigator.canShare({ files: [zip] })) { await navigator.share({ files: [zip], title: n.zip }); return; }
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+        saveFileToDevice(zip);
+        showAppToast(t('rcp_zip_done'));
+    } catch (e) {
+        showAppToast(t('settings_export_data_failed'), 'error');
+    } finally {
+        if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
+    }
+}
+
+// --- PDF מסודר (כמו קודם: חלון הדפסה עם HTML אמיתי), עכשיו לפי הסינון של הייצוא ---
+async function rcpExportPdf() {
+    const rows = rcpExpRows();
+    if (!rows.length) { showAppToast(t('rcp_export_empty'), 'error'); return; }
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) { showAppToast(t('settings_export_data_failed'), 'error'); return; }
+    await rcpSign(rows.map(r => r.file_path).filter(Boolean));
+    const isRtl = document.documentElement.dir === 'rtl';
+    const esc = rcpEsc;
+    const n = rcpExpNames();
+    const sub = [n.pdfTitle, rcpExp.cat !== 'all' ? rcpCatLabel(rcpExp.cat) : '', rcpExp.dir !== 'all' ? rcpDirLabel(rcpExp.dir) : ''].filter(Boolean).join(' · ');
+    const entries = rows.map(r => {
+        const img = rcpIsImage(r) ? rcpUrlNow(r) : '';
+        const meta = [rcpDateLabel(r.receipt_date), rcpTypeLabel(r), r.doc_number || '', rcpDirLabel(r.direction), r.tag || ''].filter(Boolean).map(esc).join(' · ');
+        return `<div class="entry${rcpIsCanceled(r) ? ' canceled' : ''}">
+            ${img ? `<img class="entry-img" src="${esc(img)}" alt="">` : ''}
+            <div class="entry-text">
+                <div class="entry-main">${esc(rcpName(r))}${rcpIsCanceled(r) ? ` <span class="tag">${esc(t('rcp_canceled'))}</span>` : ''}</div>
+                <div class="entry-sub">${meta}</div>
+                ${r.note ? `<div class="entry-sub">${esc(r.note)}</div>` : ''}
+            </div>
+            <div class="entry-value">${esc(rcpMoney(r.amount, r.currency))}</div>
+        </div>`;
+    }).join('');
+    printWindow.document.write(`<!DOCTYPE html><html dir="${isRtl ? 'rtl' : 'ltr'}" lang="${esc(currentLang)}"><head><meta charset="utf-8"><title>NOT10.ai - ${esc(sub)}</title>
+<style>
+    body { font-family: 'Segoe UI', Arial, Tahoma, sans-serif; padding: 32px; color: #2b2438; background: #fff; }
+    .header-banner { text-align: center; margin-bottom: 26px; }
+    h1 { color: #a855f7; margin: 0; font-size: 2rem; letter-spacing: 1px; }
+    .sub { color: #918da3; font-size: 0.9rem; margin-top: 4px; }
+    .entry { display: flex; align-items: center; gap: 14px; background: linear-gradient(135deg, #fdf3ff, #fff0f7); border: 1px solid #f3d9f7; border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; break-inside: avoid; }
+    .entry.canceled { opacity: .6; }
+    .entry.canceled .entry-value { text-decoration: line-through; }
+    .entry-img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+    .entry-text { flex: 1; min-width: 0; }
+    .entry-main { font-weight: 700; color: #3a2e4d; font-size: 0.95rem; }
+    .entry-sub { color: #918da3; font-size: 0.8rem; margin-top: 2px; overflow-wrap: anywhere; }
+    .entry-value { font-weight: 700; color: #a855f7; white-space: nowrap; unicode-bidi: isolate; }
+    .tag { font-size: .72rem; font-weight: 700; color: #7c6a99; border: 1px solid #c9bde0; border-radius: 999px; padding: 1px 8px; }
+    @media print { body { padding: 10px; } }
+</style>
+</head><body><div class="header-banner"><h1>NOT10.ai</h1><p class="sub">${esc(sub)}</p></div>${entries}</body></html>`);
+    printWindow.document.close();
+    setTimeout(() => { try { printWindow.focus(); printWindow.print(); } catch (err) {} }, 600);
+}
+// הכפתור הישן ב-HTML (📄 בכותרת הרשימה) - עכשיו פותח את סיכום וייצוא של הקטגוריה
+function exportReceiptsCategoryPdf(category) { openReceiptsExport(category || currentReceiptCategory); }
+
+// --- שדות הטופס: נגיעה בשדה מסומן מורידה את הסימון; מע"מ מחושב תוך כדי הקלדה ---
+document.addEventListener('input', e => {
+    const id = e.target && e.target.id;
+    if (!id || !rcpDraft || !e.target.closest('#modal-add-receipt')) return;
+    if (RCP_VAT_IDS.includes(id)) rcpVatInput(id);
+    rcpFieldTouched(id);
+});
+document.addEventListener('change', e => {
+    const id = e.target && e.target.id;
+    if (id === 'receipt-date-input' && rcpDraft) { rcpDraft.dateTouched = true; rcpFieldTouched(id); }
+    if ((id === 'rcp-exp-from' || id === 'rcp-exp-to') && document.getElementById('modal-receipts-export')?.classList.contains('open')) rcpRenderExport();
+});
