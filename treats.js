@@ -1,7 +1,7 @@
 // ☕ תפריט הפינוקים (בקשתה 2026-12-02: "טבלה של מה עושה לי טוב ונעים ולעשות את זה לפחות פעם בשבוע - אולי לקשר את זה
 // איכשהוא לדברים הקטנים של השבועיים"; הבחירה שלה: רעיון 4 - "תפריט פינוקים"). כרטיס כמו תפריט של בית קפה: קטנים (5 דקות),
 // בינוניים (חצי שעה) וגדולים (יום). כל שבוע "מזמינים" פינוק (נגיעה בשורה) ומסמנים "עשיתי" - חותמת "נהניתי!". שבוע עם פינוק
-// נספר בהישגים הקטנים של היעדים השבועיים (goals-library.js GLIB_WK_BADGES). הכפתור - בראש "היעדים שלי", ליד יומן החלומות.
+// נספר בהישגים הקטנים של היעדים השבועיים (goals-library.js GLIB_WK_BADGES). השורה שלו - בלשונית "בשבילי" של "היעדים שלי", ליד יומן החלומות.
 // treat_items = התפריט האישי (בפעם הראשונה - 15 פינוקים מוכנים, tkey = טקסט מתורגם); treat_log = הזמנות השבוע (done_on = נעשה)
 const TREAT_SIZES = ['small', 'medium', 'big'];
 const TREAT_DEFAULTS = {
@@ -113,7 +113,8 @@ async function openTreatMenu() {
     await treatLoad();
     treatRender();
 }
-function closeTreatMenu() { document.querySelectorAll('.treat-ov').forEach(x => x.remove()); }
+// סוגרים - גם השורה של הפינוקים ב"בשבילי" מתעדכנת (gvRenderTreat ב-app.js)
+function closeTreatMenu() { document.querySelectorAll('.treat-ov').forEach(x => x.remove()); if (typeof gvRenderTreat === 'function') gvRenderTreat(); }
 
 function treatRender() {
     const card = document.getElementById('treat-card');

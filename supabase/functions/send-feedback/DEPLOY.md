@@ -42,7 +42,7 @@ free tier is enough for this volume. Sign up, then get an API key from the dashb
 supabase secrets set RESEND_API_KEY=<your-resend-api-key-here>
 ```
 
-`SUPPORT_EMAIL` defaults to `obeko.support@gmail.com` if not set. Only set it explicitly
+`SUPPORT_EMAIL` defaults to `not10.ai.00@gmail.com` if not set. Only set it explicitly
 if a different inbox should receive these:
 
 ```bash

@@ -149,7 +149,7 @@ async function lookupOpenFoodFacts(text: string): Promise<string | null> {
         const timeout = setTimeout(() => controller.abort(), 4000);
         const res = await fetch(
             `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(text)}&search_simple=1&action=process&json=1&page_size=3`,
-            { headers: { "User-Agent": "NOT10ai/1.0 (contact: obeko.support@gmail.com)" }, signal: controller.signal },
+            { headers: { "User-Agent": "NOT10ai/1.0 (contact: not10.ai.00@gmail.com)" }, signal: controller.signal },
         );
         clearTimeout(timeout);
         if (!res.ok) return null;

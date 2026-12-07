@@ -177,7 +177,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=748" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=749" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1598,6 +1598,9 @@
                         <button type="button" class="home-calorie-badge hidden" id="home-calorie-badge" onclick="event.stopPropagation(); navigateFromMenu('nutrition-section', 'calories')" data-i18n-tooltip="home_calorie_badge_title" data-i18n-aria-label="home_calorie_badge_title" aria-label="Today's calories">
                             🔥 <span id="home-calorie-badge-value">0</span>
                         </button>
+                        <!-- ✏️ ו-＋ ליד ה-✕ במקום השורה בתחתית (הבחירה שלה 2026-12-07, אפשרות 10 "הכול למעלה") -->
+                        <button type="button" class="myday-head-btn" onclick="openMyDayRoutineEditor()" data-i18n-aria-label="myday_edit_routine" data-i18n-title="myday_edit_routine" aria-label="Edit my routine" title="Edit my routine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+                        <button type="button" class="myday-head-btn is-add" onclick="openMyDayAddTask()" data-i18n-aria-label="myday_add_today_lbl" data-i18n-title="myday_add_today_lbl" aria-label="Add for today" title="Add for today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
                         <!-- כפתור סגירה מפורש - לפי בקשה מפורשת ("אין איך לסגור את
                              זה"): הלשונית עצמה נעלמת כשפתוח (ר' theme.css), ואזור
                              הרקע המעומעם ל"לחיצה בחוץ" צר מדי במובייל (הפאנל תופס
@@ -1615,10 +1618,6 @@
                     <button type="button" class="myday-filter is-calendar" data-filter="calendar" aria-pressed="false" onclick="setMyDayFilter('calendar')" data-i18n="myday_filter_calendar">Calendar</button>
                 </div>
                 <div id="today-tasks-list" class="today-tasks-list"></div>
-                <div class="myday-sheet-foot">
-                    <button type="button" class="myday-foot-btn" onclick="openMyDayRoutineEditor()" data-i18n="myday_edit_routine">Edit my routine</button>
-                    <button type="button" class="myday-foot-btn primary" onclick="openMyDayAddTask()" data-i18n="myday_add_today">＋ Add for today</button>
-                </div>
             </div>
 
             <div id="hamburger-drawer-overlay" class="hamburger-drawer-overlay" onclick="closeHamburgerMenu()">
@@ -1767,23 +1766,46 @@
                     </button>
                 </div>
                 <div class="gv-scroll" id="goals-view-scroll">
-                    <!-- 🏆 "יעדים | הישגים" (הישגים גרסה 3, מקום B שבחרה 2026-11-26) - progress.js -->
+                    <!-- 🗂️ "יעדים | בשבילי" (רעיון 3 שבחרה, 2026-12-07, במקום "יעדים | הישגים"): ב"יעדים" - הצעדים והיעדים;
+                         ב"בשבילי" - מה מפריע לי (רק התוכניות שלו), תפריט הפינוקים ויומן החלומות (ר' gvShowTab ב-app.js) -->
                     <div class="gv-tabs" id="gv-tabs" role="tablist">
-                        <button type="button" role="tab" class="gv-tab is-on" data-gv-tab="goals" aria-selected="true" data-i18n="prog_tab_goals">Goals</button>
-                        <button type="button" role="tab" class="gv-tab" data-gv-tab="progress" aria-selected="false" data-i18n="prog_tab_progress">Achievements</button>
+                        <button type="button" role="tab" class="gv-tab is-on" id="gv-tab-goals" data-gv-tab="goals" aria-selected="true" aria-controls="gv-pane-goals" data-i18n="prog_tab_goals">Goals</button>
+                        <button type="button" role="tab" class="gv-tab" id="gv-tab-me" data-gv-tab="me" aria-selected="false" aria-controls="gv-pane-me" data-i18n="gv_tab_me">For me</button>
                     </div>
-                    <div id="gv-progress" class="gv-progress hidden" role="tabpanel"></div>
+                    <!-- 🌿 "בשבילי": שורות סגורות שנפתחות בנגיעה (gvRenderMe). 🟣 data-gglyph = הציור מ-GOAL_GLYPHS (app.js) -->
+                    <div id="gv-pane-me" class="gv-pane hidden" role="tabpanel" aria-labelledby="gv-tab-me">
+                        <section class="gv-me-sec" data-me="chg">
+                            <button type="button" class="gv-me-head" data-me-toggle="chg" aria-expanded="false" aria-controls="gv-me-body-chg">
+                                <span class="gv-me-ic"><span class="gv-gl" data-gglyph="change" aria-hidden="true"></span></span>
+                                <span class="gv-me-t"><b data-i18n="chg_btn">What bothers me</b><small id="gv-me-sub-chg" class="gv-me-sub"></small></span>
+                                <svg class="gv-me-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                            </button>
+                            <div id="gv-me-body-chg" class="gv-me-body hidden">
+                                <div id="gv-plan-chips" class="gv-plan-chips"></div>
+                                <!-- הפאנל של התוכנית שנבחרה (#gv-goal) עובר לכאן -->
+                                <div id="gv-plan-slot" class="gv-plan-slot"></div>
+                            </div>
+                        </section>
+                        <section class="gv-me-sec" data-me="treat">
+                            <button type="button" class="gv-me-head" data-me-toggle="treat" aria-expanded="false" aria-controls="gv-me-body-treat">
+                                <span class="gv-me-ic is-treat"><span class="gv-gl" data-gglyph="☕" aria-hidden="true"></span></span>
+                                <span class="gv-me-t"><b data-i18n="treat_title">Treat menu</b><small id="gv-me-sub-treat" class="gv-me-sub"></small></span>
+                                <svg class="gv-me-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                            </button>
+                            <div id="gv-me-body-treat" class="gv-me-body hidden"></div>
+                        </section>
+                        <section class="gv-me-sec" data-me="dream">
+                            <button type="button" class="gv-me-head" data-me-toggle="dream" aria-expanded="false" aria-controls="gv-me-body-dream">
+                                <span class="gv-me-ic is-dream"><span class="gv-gl" data-gglyph="📔" aria-hidden="true"></span></span>
+                                <span class="gv-me-t"><b data-i18n="dream_title">Dream diary</b><small id="gv-me-sub-dream" class="gv-me-sub"></small></span>
+                                <svg class="gv-me-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                            </button>
+                            <div id="gv-me-body-dream" class="gv-me-body hidden"></div>
+                        </section>
+                    </div>
+                    <div id="gv-pane-goals" class="gv-pane" role="tabpanel" aria-labelledby="gv-tab-goals">
                     <!-- התאריך של היום (אפשרות 9 שבחרה, 2026-11-15; הפתק הצהוב "בדרך ל-10" נמחק לבקשתה) -->
-                    <div class="gv-top-row"><p id="gv-date" class="gv-date"></p><button type="button" id="gv-level-chip" class="gv-level-chip hidden" onclick="openAchievements()"></button></div>
-                    <!-- 🔄 "מה מפריע לי" - כפתור משלו בראש "היעדים שלי" (ההחלטה שלה, 2026-11-18) - change.js -->
-                    <!-- 🟣 data-gglyph = הציור מ-GOAL_GLYPHS (app.js) במקום האימוג'י (הבחירה שלה 2026-12-03) -->
-                    <button type="button" id="gv-change-btn" class="gv-change-btn" onclick="openChangeFlow()"><span class="gv-gl" data-gglyph="change" aria-hidden="true"></span> <span data-i18n="chg_btn">What bothers me</span></button>
-                    <!-- 📔 יומן החלומות (dream-diary.js) - יומן נוצץ קטן שנפתח -->
-                    <div class="gv-me-row">
-                        <button type="button" id="gv-dream-btn" class="gv-dream-btn" onclick="openDreamDiary()"><span class="gv-gl" data-gglyph="📔" aria-hidden="true"></span><span data-i18n="dream_title">Dream diary</span></button>
-                        <!-- ☕ תפריט הפינוקים (treats.js) -->
-                        <button type="button" id="gv-treat-btn" class="gv-dream-btn gv-treat-btn" onclick="openTreatMenu()"><span class="gv-gl" data-gglyph="☕" aria-hidden="true"></span><span data-i18n="treat_title">Treat menu</span></button>
-                    </div>
+                    <p id="gv-date" class="gv-date"></p>
                     <!-- הצעדים הקטנים של היום מכל היעדים, עם ✓ מהיר (אותם פריטים כמו בהצצה להיום) -->
                     <section id="gv-today" class="gv-today hidden">
                         <div class="gv-section-head">
@@ -1822,6 +1844,7 @@
                     <div class="cat-switch-row">
                         <span class="cat-switch-label" data-i18n="gp_toggle_label"></span>
                         <label class="switch"><input type="checkbox" data-mirror="goals-peek-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -5038,24 +5061,24 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=685"></script>
+    <script src="i18n/core.js?v=687"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=765"></script>
+    <script src="app.js?v=766"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
-    <script src="sync-prefs.js?v=1"></script>
+    <script src="sync-prefs.js?v=2"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
     <script src="calendar-extras.js?v=3"></script>
     <script src="ai-chat.js?v=18"></script>
     <script src="goals-library.js?v=12"></script>
-    <script src="dream-diary.js?v=3"></script>
-    <script src="treats.js?v=3"></script>
-    <script src="change.js?v=8"></script>
+    <script src="dream-diary.js?v=4"></script>
+    <script src="treats.js?v=4"></script>
+    <script src="change.js?v=9"></script>
     <script src="bag.js?v=10"></script>
     <script src="tables.js?v=5"></script>
-    <script src="workouts.js?v=24"></script>
+    <script src="workouts.js?v=25"></script>
     <script src="workout-log.js?v=3"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=5"></script>
@@ -5063,19 +5086,19 @@
     <script src="books.js?v=14"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=64"></script>
-    <script src="water.js?v=12"></script>
+    <script src="home.js?v=65"></script>
+    <script src="water.js?v=13"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
-    <script src="progress.js?v=3"></script>
+    <script src="progress.js?v=4"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=3"></script>
-    <script src="discover.js?v=15"></script>
-    <script src="goals-peek.js?v=4"></script>
+    <script src="discover.js?v=16"></script>
+    <script src="goals-peek.js?v=5"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>
     <script src="shop.js?v=11"></script>
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
-    <script src="work.js?v=9"></script>
+    <script src="work.js?v=10"></script>
     <script>
         // 🌍 אם הקוד הראשי לא הגיע (רשת חלשה) - טעינה מחדש פעם אחת, במקום מסך תקוע
         (function () {

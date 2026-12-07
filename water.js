@@ -787,6 +787,7 @@ function waterCheckinTips(ov) {
 // פעם אחת (water_prefs.invite), רק למי שעוד לא רשם מים: כמה רוצים לשתות ביום? 1.5 / 2 / 2.5 / 3 ליטר או "אחר".
 // אחרי הבחירה - הבועה עוברת ל-"+" ומראה איפה מוסיפים
 const WATER_INVITE_GOALS = [1500, 2000, 2500, 3000];
+const WATER_CUP_MINI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5h12l-1.5 14.6a1.8 1.8 0 0 1-1.8 1.6H9.3a1.8 1.8 0 0 1-1.8-1.6z"/><path d="M6.6 10h10.8"/></svg>';
 let waterInviteAsked = false;
 // 🍶 כמה בקבוקים ביום - ישר מ"היום שלי" (לפי בקשה מפורשת, 2026-12-02: "ואם בא לי שיהיה 3 בקבוקים? ... או 4 או לא משנה כמה,
 // בחירה שלי, כמו הכוסות"): נגיעה בספירה (1/2) פותחת בועה קטנה עם 1–6 או "אחר" - היעד = בקבוקים × גודל הבקבוק
@@ -802,6 +803,7 @@ function waterBottlePickOpen(anchor) {
     pop.innerHTML = `<p class="water-inv-q">${waterBottleSvg(0.6, 'is-inline')} ${waterEsc(t('water_bottle_per_day'))}</p>
         <div class="water-inv-goals">${[1, 2, 3, 4, 5, 6].map(n => `<button type="button" class="${n === cur ? 'on' : ''}" data-bp="${n}" aria-pressed="${n === cur}"><bdi>${n}</bdi></button>`).join('')}<button type="button" data-bp-other>${waterEsc(t('water_drink_other'))}</button></div>
         <form class="water-inv-own hidden"><input type="number" inputmode="numeric" min="1" max="20" step="1" aria-label="${waterEsc(t('water_bottle_per_day'))}"><button type="submit" class="btn-primary" aria-label="${waterEsc(t('water_bottle_per_day'))}">✓</button></form>
+        <button type="button" class="water-bp-cups" data-bp-cups>${WATER_CUP_MINI}<span>${waterEsc(t('water_bp_to_cups'))}</span></button>
         <i class="water-inv-arrow" aria-hidden="true"></i>`;
     const place = () => {
         if (!anchor.isConnected) { done(); return; }
@@ -827,7 +829,16 @@ function waterBottlePickOpen(anchor) {
         if (typeof loadMyDayWater === 'function') await loadMyDayWater();
         if (typeof loadWaterData === 'function') loadWaterData();
     };
+    // 🥛 "לספור בכוסות" - בעדינות בתחתית הבועה (בקשתה 2026-12-07: "שבפתיחה של זה כבר יהיה האפשרות לשנות לכוסות שיהיה עדין"):
+    // מכבה את הבקבוק, היעד היומי נשאר אותו דבר
+    const toCups = async () => {
+        done();
+        await waterSavePrefs({ bottle: { ...waterP().bottle, on: false } });
+        if (typeof loadMyDayWater === 'function') await loadMyDayWater();
+        if (typeof loadWaterData === 'function') loadWaterData();
+    };
     pop.addEventListener('click', e => {
+        if (e.target.closest('[data-bp-cups]')) { toCups(); return; }
         const c = e.target.closest('[data-bp]');
         if (c) { choose(c.dataset.bp); return; }
         if (e.target.closest('[data-bp-other]')) { const f = pop.querySelector('.water-inv-own'); f.classList.remove('hidden'); f.querySelector('input').focus(); place(); }

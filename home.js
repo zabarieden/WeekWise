@@ -733,7 +733,8 @@ async function saveHomeFocusGoals(list) {
     if (!supabaseClient || !currentUserId) return;
     try { await supabaseClient.from('user_premium').upsert({ user_id: currentUserId, username: currentUsername, focus_goals: list }, { onConflict: 'user_id' }); } catch {}
 }
-function homeFocusActiveGoals() { return (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).filter(g => !g.is_achieved); }
+// בלי התוכניות של "מה מפריע לי" - הן בלשונית "בשבילי" ולא בין היעדים (בקשתה 2026-12-07: "זה אמור להיות בנפרד")
+function homeFocusActiveGoals() { return (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).filter(g => !g.is_achieved && !(typeof visionIsPlan === 'function' && visionIsPlan(g))); }
 // הבחירה נשמרת כרשימה: מזהה של יעד מ"היעדים שלי", או { t: 'טקסט' } - מטרה שנכתבה ביד (לפי בקשה מפורשת, 2026-11-17:
 // "2 מטרות שאפשר לרשום ידנית - עד 2 מטרות עיקריות"). בסך הכל עד 2
 function homeFocusGoals() {
@@ -1345,7 +1346,20 @@ function goodThingsPremiumDays() {
     }
     return Math.floor((Date.now() - new Date(since).getTime()) / 86400000);
 }
-function goodThingsUnlocked() { return goodThingsPremiumDays() >= 7; }
+// 🔄 מי שחיבר/ה את זה לתוכנית ב"מה מפריע לי" (השוואה לאחרים, בקשתה 2026-12-07: "מתג שקשור ל3 דברים אבל הבן אדם מחליט באיזה
+// שעה") - נפתח כבר עכשיו, מהשעה שנבחרה (calPrefs.gtAt) ועד 04:00. בלי חיבור - מ-18:00
+function goodThingsLinkedAt() {
+    const at = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.gtAt : null;
+    return typeof at === 'string' && /^\d{2}:\d{2}$/.test(at) && typeof isPremiumUser !== 'undefined' && isPremiumUser ? at : null;
+}
+function goodThingsOpenNow() {
+    const at = goodThingsLinkedAt();
+    if (!at) return isHomeEvening();
+    const d = new Date();
+    const [h, m] = at.split(':').map(Number);
+    return d.getHours() * 60 + d.getMinutes() >= h * 60 + m || d.getHours() < 4;
+}
+function goodThingsUnlocked() { return goodThingsPremiumDays() >= 7 || !!goodThingsLinkedAt(); }
 // 🌙 פעם אחת, כשזה נפתח: סיור קטן - הצ'יפ, ואיפה מכבים אותו בהגדרות
 function maybeIntroGoodThings() {
     const key = `weekwise_good_things_intro_${currentUserId}`;
@@ -1359,7 +1373,7 @@ function maybeIntroGoodThings() {
     ] });
 }
 function goodThingsChipVisible() {
-    if (!isGoodThingsOn() || !isHomeEvening() || !goodThingsUnlocked()) return false;
+    if (!isGoodThingsOn() || !goodThingsOpenNow() || !goodThingsUnlocked()) return false;
     let skipped = null;
     try { skipped = localStorage.getItem(`weekwise_good_things_skip_${currentUserId}`); } catch {}
     return goodThingsSaved() || skipped !== goodThingsDay();
@@ -1383,6 +1397,8 @@ async function saveGoodThings() {
     closeModal('modal-good-things');
     if (items.length) showAppToast(t('good_things_saved_toast'));
     renderHomeChips();
+    // 🔄 תוכנית של "מה מפריע לי" שמחוברת לזה - ✓ של היום
+    if (items.length && typeof chgGratitudeSaved === 'function') chgGratitudeSaved();
     let error = null;
     try {
         if (items.length) {

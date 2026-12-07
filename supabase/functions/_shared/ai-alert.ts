@@ -9,7 +9,7 @@
 // user's request, and the API key is never written into an email or an error reply.
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY") || "";
-const ALERT_EMAIL = Deno.env.get("SUPPORT_EMAIL") || "obeko.support@gmail.com";
+const ALERT_EMAIL = Deno.env.get("SUPPORT_EMAIL") || "not10.ai.00@gmail.com";
 
 // The ANTHROPIC_API_KEY secret, cleaned. On 2026-11-15 the console's copy button put a whole curl example (with the key
 // inside) into the secret: fetch then threw "Invalid header value: <the whole text>", and the functions' error replies

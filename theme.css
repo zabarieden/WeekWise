@@ -8198,9 +8198,13 @@ button.myday-sheet-handle::before { content: ''; position: absolute; inset: -12p
 .myday-filter.is-routine { border-color: color-mix(in srgb, var(--accent-pink) 45%, transparent); }
 .myday-filter.is-calendar { border-color: color-mix(in srgb, var(--accent-purple) 50%, transparent); }
 .myday-filter[aria-pressed="true"] { background: var(--text-primary); color: var(--bg-sheet); border-color: transparent; }
-.myday-sheet-foot { flex: none; display: flex; gap: 8px; }
-.myday-foot-btn { flex: 1; min-height: 48px; border-radius: 16px; border: 1px solid var(--border-color); background: color-mix(in srgb, var(--text-primary) 5%, transparent); color: var(--text-primary); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
-.myday-foot-btn.primary { border: none; background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); color: #fff; font-weight: 800; }
+/* ✏️ ו-＋ ליד ה-✕ בכותרת של "היום שלי" (הבחירה שלה 2026-12-07, אפשרות 10) - במקום השורה שהייתה בתחתית */
+.myday-head-btn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: none; background: color-mix(in srgb, var(--text-primary) 9%, transparent); color: var(--text-primary); cursor: pointer; }
+.myday-head-btn svg { width: 16px; height: 16px; }
+.myday-head-btn.is-add { background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-pink) 32%, transparent); }
+.myday-head-btn.is-add svg { width: 17px; height: 17px; }
+.myday-head-btn:active { transform: scale(0.93); }
+.myday-head-btn:focus-visible { outline: 2px solid var(--accent-pink-text, var(--accent-pink)); outline-offset: 2px; }
 
 /* --- ציר הזמן --- */
 .myday-untimed { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; padding: 8px 12px; border-radius: 16px; background: color-mix(in srgb, var(--text-primary) 4%, transparent); }
@@ -10388,7 +10392,7 @@ html[data-color-theme^="magic_"] .hamburger-drawer {
 }
 
 /* ברק שעובר על הכפתורים הראשיים, וטקסט כהה על הצבעים הבהירים של הערכה */
-html[data-color-theme^="magic_"] :is(.btn-primary, .btn-premium-cta, .app-tour-next, .myday-foot-btn.primary) {
+html[data-color-theme^="magic_"] :is(.btn-primary, .btn-premium-cta, .app-tour-next, .myday-head-btn.is-add) {
     color: #1b1030;
     background-image: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.6) 50%, transparent 60%), linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
     background-size: 250% 100%, 100% 100%;
@@ -10455,7 +10459,7 @@ html[data-color-theme^="magic_"] .nm-btn-primary {
     html[data-color-theme^="magic_"] .magic-extra,
     html[data-color-theme^="magic_"] .home-sky-scene .home-theme-pattern::before, html[data-color-theme^="magic_"] .home-sky-scene .home-theme-pattern::after,
     [data-color-theme^="magic_"] > .home-theme-pattern::before, [data-color-theme^="magic_"] > .home-theme-pattern::after,
-    html[data-color-theme^="magic_"] :is(.btn-primary, .btn-premium-cta, .app-tour-next, .myday-foot-btn.primary, .nm-btn-primary) { animation: none; }
+    html[data-color-theme^="magic_"] :is(.btn-primary, .btn-premium-cta, .app-tour-next, .myday-head-btn.is-add, .nm-btn-primary) { animation: none; }
     html[data-color-theme^="magic_"] .magic-sky::before, html[data-color-theme^="magic_"] .magic-sky::after { opacity: .6; }
     html[data-color-theme="magic_stardust"] .magic-extra { display: none; }
 }
@@ -12151,9 +12155,6 @@ html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
 .ai-money-form input { width: 96px; }
 
 /* 🏅 levels + "My achievements" */
-.gv-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.gv-top-row .gv-date { margin-top: 6px; }
-.gv-level-chip { min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); background: color-mix(in srgb, var(--accent-purple) 12%, var(--bg-sheet)); color: var(--text-primary); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .ach-overlay { position: absolute; inset: 0; z-index: 4200; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .5); }
 .ach-sheet { width: 100%; max-width: 520px; max-height: 88%; display: flex; flex-direction: column; border-radius: 24px 24px 0 0; background: var(--bg-sheet); color: var(--text-primary); box-shadow: 0 -10px 30px rgba(0, 0, 0, .3); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .ach-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px 8px; }
@@ -12696,7 +12697,6 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 /* 🏆 גביע אחד לכל ההישגים (בחירתה 2026-11-24: 35 בזהב, trophy.svg) - הגודל לפי font-size של המקום, כמו האימוג'י שהיה */
 .ach-trophy { display: inline-block; width: 1.45em; height: 1.45em; object-fit: contain; vertical-align: -0.35em; pointer-events: none; -webkit-user-drag: none; }
 .ach-trophy.is-chip { width: 1.5em; height: 1.5em; margin-inline-end: 4px; }
-.gv-level-chip { display: inline-flex; align-items: center; gap: 2px; }
 .ach-trophy.is-head { width: 1.5em; height: 1.5em; }
 .ach-trophy.is-glass { width: 1.75em; height: 1.75em; }
 .ach-trophy.is-mini { width: 1.3em; height: 1.3em; vertical-align: middle; }
@@ -13108,68 +13108,11 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 .hamburger-drawer-item.menu-pop { animation: menuPop .26s ease both; animation-delay: calc(var(--n, 0) * 30ms); }
 @keyframes menuPop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hamburger-drawer-item.menu-pop { animation: none; } .menu-fold-head::after { transition: none; } }
-/* 🏆 "ההתקדמות שלי" - לשונית "הישגים" בתוך "היעדים שלי" (progress.js, גרסה 3 שבחרה 2026-11-26): גרדיאנט ורוד-סגול-כחול וזכוכית */
+/* 🗂️ הלשוניות "יעדים | בשבילי" בראש "היעדים שלי" (עד 2026-12-07 "יעדים | הישגים"): גרדיאנט ורוד-סגול-כחול */
 .gv-tabs { display: flex; gap: 6px; padding: 4px; margin: 0 0 12px; border-radius: 999px; background: color-mix(in srgb, var(--text-primary) 6%, transparent); border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent); }
 .gv-tab { flex: 1 1 0; min-width: 0; padding: 8px 10px; border: none; border-radius: 999px; background: none; color: var(--text-secondary); font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; overflow-wrap: anywhere; }
 .gv-tab.is-on { color: #fff; background: linear-gradient(120deg, #f472b6, #a78bfa 55%, #60a5fa); box-shadow: 0 4px 14px rgba(167, 139, 250, .35); }
 .gv-tab:focus-visible { outline: 2px solid var(--accent-purple, #a78bfa); outline-offset: 2px; }
-#goals-view-scroll.is-progress > :not(.gv-tabs):not(#gv-progress) { display: none !important; }
-.gv-progress { display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px; }
-.pg-loading { height: 160px; border-radius: 20px; background: linear-gradient(100deg, color-mix(in srgb, var(--text-primary) 5%, transparent) 30%, color-mix(in srgb, var(--text-primary) 11%, transparent) 50%, color-mix(in srgb, var(--text-primary) 5%, transparent) 70%); background-size: 200% 100%; animation: pgShimmer 1.4s linear infinite; }
-@keyframes pgShimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-.pg-hero { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 22px; background: linear-gradient(140deg, rgba(167, 139, 250, .28), rgba(244, 114, 182, .18) 60%, rgba(96, 165, 250, .2)); border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent); }
-.pg-hero .ach-trophy.is-hero { width: 56px; height: 56px; flex-shrink: 0; filter: drop-shadow(0 0 10px rgba(245, 185, 58, .55)); }
-.pg-hero-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pg-big { font-size: 2.1rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text-primary); }
-.pg-label, .pg-next { font-size: .8rem; color: var(--text-secondary); overflow-wrap: anywhere; }
-.pg-level { font-size: 1.05rem; margin-top: 3px; color: var(--text-primary); overflow-wrap: anywhere; }
-.pg-info { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-inline-start: 3px; padding: 0; border-radius: 50%; border: none; vertical-align: 1px; font: italic 800 .66rem/1 Georgia, serif; color: #fff; background: color-mix(in srgb, var(--text-secondary) 55%, transparent); cursor: pointer; }
-.pg-info[aria-expanded="true"] { background: linear-gradient(135deg, #f472b6, #a78bfa); }
-.pg-bubble { margin: -4px 0 0; padding: 10px 12px; border-radius: 14px; font-size: .84rem; line-height: 1.55; color: var(--text-primary); background: color-mix(in srgb, #a78bfa 14%, transparent); border: 1px solid color-mix(in srgb, #f472b6 40%, transparent); }
-.pg-road { position: relative; padding: 4px 2px 0; }
-.pg-lane { position: absolute; inset-inline: 16px; top: 15px; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--text-primary) 12%, transparent); overflow: hidden; }
-.pg-lane i { position: absolute; inset-inline-start: 0; top: 0; bottom: 0; border-radius: inherit; background: linear-gradient(90deg, #f472b6, #a78bfa, #60a5fa); }
-.pg-signs { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
-.pg-sign { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 0; border: none; background: none; color: inherit; font: inherit; cursor: pointer; }
-.pg-dot { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: color-mix(in srgb, var(--text-primary) 14%, var(--bg-card, #1d1236)); border: 2px solid color-mix(in srgb, var(--text-primary) 28%, transparent); }
-.pg-sign.is-done .pg-dot { background: linear-gradient(135deg, #f472b6, #60a5fa); border-color: #fff; }
-.pg-sign.is-now .pg-dot { width: 24px; height: 24px; margin-top: -1px; background: linear-gradient(135deg, #f472b6, #a78bfa, #60a5fa); border-color: #fff; box-shadow: 0 0 0 4px rgba(244, 114, 182, .3), 0 0 14px rgba(167, 139, 250, .8); }
-.pg-sign small { font-size: .66rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.pg-sign.is-fog { opacity: .5; }
-.pg-run { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; border-radius: 16px; font-size: .84rem; color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 6%, transparent); border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent); }
-.pg-run > span:last-child { color: var(--text-secondary); }
-.pg-cal { padding: 10px; border-radius: 18px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent); }
-.pg-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; color: var(--text-primary); font-size: .9rem; }
-.pg-cal-nav { width: 30px; height: 30px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--text-primary) 15%, transparent); background: none; color: var(--text-primary); font: inherit; font-size: 1.1rem; line-height: 1; cursor: pointer; }
-.pg-cal-nav:disabled { opacity: .3; cursor: default; }
-.pg-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.pg-cal-grid span { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; color: var(--text-secondary); background: color-mix(in srgb, var(--text-primary) 5%, transparent); font-variant-numeric: tabular-nums; }
-.pg-cal-wd span { aspect-ratio: auto; background: none; font-weight: 800; font-size: .66rem; }
-.pg-cal-grid .pg-cal-pad { background: none; }
-.pg-cal-grid .is-p { color: #fff; font-weight: 800; background: linear-gradient(135deg, rgba(244, 114, 182, .85), rgba(96, 165, 250, .85)); }
-.pg-cal-grid .is-rest { color: var(--text-primary); background: color-mix(in srgb, #a78bfa 22%, transparent); border: 1px dashed color-mix(in srgb, var(--text-primary) 45%, transparent); }
-.pg-cal-grid .is-today { box-shadow: 0 0 0 2px #f5b93a; }
-.pg-sub { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0 0; font-size: .95rem; color: var(--text-primary); }
-.pg-sub small { font-size: .74rem; font-weight: 500; color: var(--text-secondary); }
-.pg-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.pg-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 14px 8px 10px; border-radius: 18px; text-align: center; color: var(--text-primary); font: inherit; cursor: pointer; overflow: hidden; background: color-mix(in srgb, var(--text-primary) 6%, transparent); border: 1px solid color-mix(in srgb, var(--text-primary) 13%, transparent); }
-.pg-tile.is-wide { grid-column: 1 / -1; }
-.pg-tile .ach-trophy.is-tile { width: 28px; height: 28px; }
-.pg-tile.is-new .ach-trophy.is-tile { opacity: .45; filter: grayscale(.6); }
-.pg-tile b { font-size: .84rem; line-height: 1.25; overflow-wrap: anywhere; }
-.pg-tile-st { font-size: .72rem; line-height: 1.3; color: var(--text-secondary); overflow-wrap: anywhere; }
-.pg-times { position: absolute; top: 7px; inset-inline-start: 7px; padding: 1px 7px; border-radius: 999px; font-size: .68rem; font-weight: 900; color: #ffe7a8; background: rgba(245, 185, 58, .22); border: 1px solid rgba(245, 185, 58, .5); font-variant-numeric: tabular-nums; }
-.pg-tile.is-new .pg-times { color: var(--text-secondary); background: none; border-color: color-mix(in srgb, var(--text-primary) 18%, transparent); }
-.pg-tile.is-got { border-color: rgba(245, 185, 58, .65); box-shadow: 0 0 18px rgba(245, 185, 58, .22) inset; }
-.pg-tile.is-got::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .16) 50%, transparent 65%); transform: translateX(-100%); animation: pgShine 3.4s ease-in-out infinite; }
-@keyframes pgShine { 0%, 40% { transform: translateX(-100%); } 70%, 100% { transform: translateX(100%); } }
-.pg-dots { display: grid; grid-template-columns: repeat(7, 15px); gap: 3px; justify-content: center; }
-.pg-dots i { height: 15px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: .5rem; font-weight: 800; color: var(--text-secondary); background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
-.pg-dots i.on { color: #fff; background: linear-gradient(135deg, #f472b6, #60a5fa); }
-.pg-dots i.later { background: none; border: 1px dashed color-mix(in srgb, var(--text-primary) 22%, transparent); }
-.pg-tile.is-goal { padding-top: 12px; }
-html.light-mode .pg-times { color: #8a5a00; }
-@media (prefers-reduced-motion: reduce) { .pg-tile.is-got::after, .pg-loading { animation: none; } }
 /* 🎨 / 🍽️ קבוצות סגורות בהגדרות (2026-11-26): כותרת עם חץ שמסתובב, ✓ על הקבוצה של הערכה הנוכחית, תווית פרימיום */
 .settings-fold { margin: 6px 0 8px; border-radius: 16px; background: color-mix(in srgb, var(--text-primary) 4%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple, #a78bfa) 22%, transparent); }
 .settings-fold[open] { border-color: color-mix(in srgb, var(--accent-purple, #a78bfa) 42%, transparent); }
@@ -13755,16 +13698,10 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 .app-tour-demo-block { --text-primary: var(--tour-card-fg); --text-secondary: var(--tour-muted); --focus-neon: var(--tour-accent); --focus-glass: var(--tour-tint); --focus-glass-line: var(--tour-line); text-align: start; }
 .app-tour-demo-block .hf-list { margin: 0; }
 .app-tour-demo-block .hf-mini.on { color: var(--tour-card-bg); }
-/* 🏆 "2 שבועות" במקום ×2 בתגים של השבוע (progress.js) */
-.pg-times { display: inline-flex; align-items: center; gap: 3px; max-width: calc(100% - 14px); line-height: 1.25; }
-.pg-times .ach-trophy.is-mini { width: 1.1em; height: 1.1em; flex-shrink: 0; }
 /* ℹ️ i קטן ליד "הצעד הקטן" ביעדים - הסבר בנגיעה (app.js buildGoalActionCard) */
 .gv-step-info { width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; font: italic 800 .68rem/1 Georgia, serif; display: grid; place-items: center; padding: 0; cursor: pointer; margin-inline-end: auto; opacity: .85; }
 /* ☕ תפריט הפינוקים (treats.js): כרטיס כמו תפריט של בית קפה - נייר חם, קווים מנוקדים בין השם להזמנה, חותמות "נהניתי!".
    כמו יומן החלומות - חפץ עם צבעים קבועים בכל ערכה */
-/* יומן החלומות ותפריט הפינוקים - אחד מתחת לשני, גם במחשב (בקשתה 2026-12-03) */
-.gv-me-row { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.gv-treat-btn { border-color: color-mix(in srgb, #e8a87c 60%, transparent); background: linear-gradient(135deg, color-mix(in srgb, #e8a87c 18%, transparent), color-mix(in srgb, var(--accent-purple) 10%, transparent)); }
 .treat-mini { font-size: 18px; line-height: 1; }
 .treat-ov { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px)); background: rgba(20, 10, 6, .58); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-sizing: border-box; }
 .treat-card { width: min(420px, 100%); max-height: 100%; overflow-y: auto; box-sizing: border-box; padding: 18px 18px 16px; border-radius: 22px; background: #fbf4ea; color: #3a2a20; box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 0 0 6px #fbf4ea, inset 0 0 0 7px #d9bfa0; text-align: start; }
@@ -13805,7 +13742,6 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 @media (prefers-reduced-motion: reduce) { .treat-stamp.is-new { animation: none; } }
 /* 📔 יומן החלומות (dream-diary.js): כפתור בראש "היעדים שלי", וכריכה מנצנצת שנפתחת לדפים עם שורות. היומן הוא חפץ -
    הצבעים שלו קבועים בכל ערכה (נייר שמנת, כריכה סגולה-זהב) */
-.gv-dream-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin: 2px 0; padding: 8px 16px 8px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, #f4c95d 55%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--accent-purple) 18%, transparent), color-mix(in srgb, #f4c95d 16%, transparent)); color: var(--text-primary); font: inherit; font-weight: 800; cursor: pointer; overflow-wrap: anywhere; text-align: start; max-width: 100%; }
 .dream-mini { width: 20px; height: 24px; border-radius: 3px 6px 6px 3px; background: linear-gradient(150deg, #7c3aed, #c026d3 60%, #e9b44c); box-shadow: inset 3px 0 0 rgba(0, 0, 0, .22), 0 0 10px rgba(244, 201, 93, .45); position: relative; flex-shrink: 0; }
 .dream-mini::after { content: ""; position: absolute; top: 6px; left: 7px; width: 8px; height: 8px; background: #fff3c4; clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
 .dream-ov { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 14px max(16px, env(safe-area-inset-bottom, 0px)); background: rgba(10, 6, 24, .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-sizing: border-box; }
@@ -13951,7 +13887,6 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 .ggl-B .gs { display: none; }
 .gv-gl { display: inline-flex; align-items: center; }
 .vision-goal-icon-opt .ggl { width: 24px; height: 24px; vertical-align: middle; }
-.gv-dream-btn .gv-gl .ggl { width: 22px; height: 22px; }
 .gv-add-btn { background: color-mix(in srgb, var(--accent-purple) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent-purple) 25%, transparent); }
 .gv-add-btn .ggl { width: 24px; height: 24px; }
 /* 🏁 החגיגה: דגל בפסגה + זיקוקים לרגע (goalCelFirework) */
@@ -14582,6 +14517,76 @@ body.home-focus-on .home-shop-star { display: none; }
 .home-top-tools:has(> .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden)) { gap: 4px; }
 .home-top-tools:has(> .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden)) :is(#btn-newme-shortcut, #btn-home-focus, #btn-home-goals, #btn-home-moment, #btn-home-lists) { width: 44px; height: 44px; }
 .home-top-tools:has(> .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden)) :is(#btn-newme-shortcut, #btn-home-focus, #btn-home-goals, #btn-home-moment, #btn-home-lists) svg { width: 22px; height: 22px; }
+
+/* 🎂 ימי הולדת ושאר החלונות של היומן: שדות בסגנון של האפליקציה במקום האפור של הדפדפן, והבחירה בצבע של ערכת הצבעים
+   (בקשתה 2026-12-07: "תשנה את הנראות לפי מה שצריך ומתאים לאפליקציה") */
+.calxt-pop-card input:is([type="text"], [type="url"], [type="number"]) { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-glass, var(--bg-row)); color: var(--text-primary); font: inherit; font-size: .95rem; outline: none; -webkit-appearance: none; appearance: none; -moz-appearance: textfield; }
+.calxt-pop-card input:is([type="text"], [type="url"], [type="number"])::placeholder { color: var(--text-secondary); opacity: .75; }
+.calxt-pop-card input:is([type="text"], [type="url"], [type="number"]):focus { border-color: var(--accent-pink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-pink) 18%, transparent); }
+.calxt-pop-card input[type="number"]::-webkit-inner-spin-button, .calxt-pop-card input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.calxt-pop-card .cal-chip.on { background: color-mix(in srgb, var(--accent-pink) 22%, transparent); border-color: var(--accent-pink); color: var(--text-primary); }
+.calb-nums label > span { padding-inline-start: 4px; }
+/* 🤝 הפגישות ב"משימות לעבודה" (2026-12-07): שורה עם סמל אנשים במקום ה-✓, ובטבלת השבוע בלי גרירה */
+#work-list li.wk2-meet .wk2-meet-ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; color: #60a5fa; }
+#work-list li.wk2-meet .wk2-meet-ic svg { width: 21px; height: 21px; }
+#work-list li.wk2-meet { border-inline-start: 3px solid #60a5fa; }
+.wk2-wchip.is-meet { cursor: pointer; touch-action: auto; border-inline-start-color: #60a5fa; }
+/* 🏋️ אימונים עם הכוכב בטבלה השבועית של היומן */
+.weekly-table-item .wt-star { width: 15px; height: 15px; align-self: center; }
+/* 🥛 "לספור בכוסות" בבועה של הבקבוקים - קטן ועדין */
+.water-bp-cups { align-self: center; display: inline-flex; align-items: center; gap: 5px; min-height: 30px; margin-top: -2px; padding: 2px 10px; border: none; border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; }
+.water-bp-cups svg { flex: none; width: 15px; height: 15px; }
+.water-bp-cups:hover { color: var(--text-primary); }
+.water-bp-cups:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+/* 🗂️ "יעדים | בשבילי" (רעיון 3, 2026-12-07): כל לשונית בעמודה משלה; ב"בשבילי" שורות סגורות שנפתחות בנגיעה */
+.gv-pane { display: flex; flex-direction: column; gap: 18px; }
+.gv-pane > * { flex-shrink: 0; }
+#gv-pane-me { gap: 10px; }
+.gv-me-sec { border-radius: 18px; border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent); background: color-mix(in srgb, var(--text-primary) 4%, transparent); }
+.gv-me-sec.is-open { border-color: color-mix(in srgb, var(--accent-purple) 40%, transparent); }
+.gv-me-head { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: none; border-radius: 18px; background: none; color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
+.gv-me-head:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: -2px; }
+.gv-me-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: color-mix(in srgb, var(--accent-purple) 16%, transparent); }
+.gv-me-ic.is-treat { background: color-mix(in srgb, #e8a87c 20%, transparent); }
+.gv-me-ic.is-dream { background: color-mix(in srgb, #f4c95d 20%, transparent); }
+.gv-me-ic .ggl { width: 24px; height: 24px; }
+.gv-me-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.gv-me-t b { font-size: .98rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.gv-me-sub { font-size: .8rem; line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
+.gv-me-sub:empty { display: none; }
+.gv-me-chev { flex: none; opacity: .7; transition: transform .2s ease; }
+.gv-me-sec.is-open .gv-me-chev { transform: rotate(180deg); }
+.gv-me-body { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
+#gv-me-body-chg { padding-inline: 10px; }
+.gv-plan-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.gv-plan-chips .gv-chip-goal { max-width: 100%; min-height: 38px; }
+.gv-plan-chips .gv-chip-name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.25; padding-block: 6px; }
+.gv-plan-chips .gv-chip-goal.is-new { border-style: dashed; background: none; color: var(--text-secondary); font-weight: 700; }
+.gv-plan-chips .gv-change-btn { margin: 0; }
+.gv-plan-slot:empty { display: none; }
+.gv-me-label { font-size: .78rem; font-weight: 800; letter-spacing: .02em; color: var(--text-secondary); }
+.gv-me-item { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; padding: 9px 12px; border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+.gv-me-item-t { min-width: 0; flex: 1 1 140px; font-size: .92rem; line-height: 1.35; color: var(--text-primary); overflow-wrap: anywhere; }
+.gv-me-item.is-dream .gv-me-item-t::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 8px; border-radius: 50%; vertical-align: .12em; background: #f4c95d; box-shadow: 0 0 6px rgba(244, 201, 93, .7); }
+.gv-me-done { flex: none; min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--accent-pink); background: transparent; color: var(--text-primary); font: inherit; font-size: .85rem; font-weight: 800; cursor: pointer; }
+.gv-me-done:disabled { opacity: .55; }
+.gv-me-stamp { flex: none; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; color: var(--accent-pink-text, var(--text-primary)); border: 1.5px dashed color-mix(in srgb, var(--accent-pink) 70%, transparent); transform: rotate(-4deg); }
+.gv-me-line { margin: 0; font-size: .88rem; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; }
+.gv-me-more { font-size: .8rem; color: var(--text-secondary); }
+.gv-me-link { align-self: flex-start; min-height: 36px; padding: 0 4px; border: none; background: none; color: var(--accent-purple-light-text, var(--text-primary)); font: inherit; font-size: .88rem; font-weight: 800; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
+.gv-me-link:focus-visible, .gv-me-done:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.gv-me-go { display: inline-block; }
+[dir="rtl"] .gv-me-go { transform: scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .gv-me-chev { transition: none; } }
+/* 🕰️ הרגעים הקשים: השעה בקטן ליד התאריך */
+.chg-hist-time { margin-inline-start: 6px; font-size: .78em; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+/* 🎉 החגיגות (דרגה חדשה, תג של השבוע): שורה קטנה - אפשר לשתף רק עכשיו, זה לא נשמר */
+.glass-ach-note { position: relative; margin: -2px 0 0; font-size: .78rem; line-height: 1.4; color: rgba(255, 255, 255, .72); text-wrap: balance; }
+/* 🪨 התוויות ליד התחנות בשביל: יורדות שורה במקום "…" - שום תווית לא נחתכת (גם צעדים ארוכים, בכל השפות) */
+.gv-label { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: break-word; text-wrap: balance; line-height: 1.25; }
+/* ✏️ "עריכה" ליד שם היעד: כשהמילה ארוכה (למשל בהונגרית) הכפתור יורד שורה, ושם היעד לא נדחס */
+.gv-goal-title-row { flex-wrap: wrap; }
+.gv-goal-title { flex: 1 1 6.5em; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

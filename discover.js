@@ -56,8 +56,9 @@ const DISC_STEPS = [
     { id: 'shopping', icon: '🛒', title: 'general_title', go: () => navigateFromMenu('my-center-section', 'shopping'), used: () => discHas('my_center_tasks', q => q.eq('task_type', 'general')) },
     { id: 'receipts', icon: '🧾', title: 'receipts_entry_title', go: () => navigateFromMenu('receipts-section'), used: () => discHas('receipts') },
     { id: 'meals', icon: '🍽️', title: 'nutrition_daily_tracker_title', go: () => navigateFromMenu('nutrition-section', 'meals'), used: () => discHas('calorie_tracker') },
-    { id: 'ach', icon: '🏆', title: 'prog_tab_progress', go: () => { if (typeof openAchievements === 'function') openAchievements(); }, used: discNo },
-    { id: 'change', icon: '🔄', title: 'chg_title', go: () => { openGoalsVisionDrawer(); setTimeout(() => { const b = document.getElementById('gv-change-btn'); if (b) b.click(); }, 500); }, used: discNo },
+    // 🌿 "בשבילי" - הלשונית השנייה ב"היעדים שלי" (2026-12-07, במקום "הישגים"); "מה מפריע לי" פותח ישר את הבחירה
+    { id: 'me', icon: '🌿', title: 'gv_tab_me', go: () => { openGoalsVisionDrawer(); if (typeof gvShowTab === 'function') gvShowTab('me'); }, used: discNo },
+    { id: 'change', icon: '🔄', title: 'chg_title', go: () => { openGoalsVisionDrawer(); if (typeof gvShowTab === 'function') gvShowTab('me'); setTimeout(() => { if (typeof openChangeFlow === 'function') openChangeFlow(); }, 450); }, used: discNo },
     { id: 'themes', icon: DISC_PALETTE_SVG, title: 'disc_t_themes', go: () => { openSettingsDrawer(); setTimeout(() => { if (typeof openSettingsSubscreen === 'function') openSettingsSubscreen('appearance'); }, 320); }, used: async () => /sparkle/.test(document.documentElement.getAttribute('data-color-theme') || '') },
     { id: 'notelook', icon: '🗒️', title: 'disc_t_notelook', go: () => navigateFromMenu('my-center-section', 'notes'), used: discNo },
     { id: 'ai', icon: '🌟', title: 'ai_brain_fab_title', at: () => discQ('#btn-ai-brain-fab'), go: () => { if (typeof openAiChat === 'function') openAiChat(); }, used: discNo },
@@ -120,13 +121,10 @@ const DISC_TOUR = {
     meals: ['m_meals',
         { id: 'x_meals_row', section: 'nutrition-section', sub: 'meals', icon: '🍽️', target: () => discEl(document.querySelector('#nutrition-section [data-subview="meals"] .food-input')?.parentElement), titleKey: 'dt_meals_row_title', text: 'dt_meals_row_text' },
         { id: 'x_meals_copy', section: 'nutrition-section', sub: 'meals', icon: '📋', target: () => discEl('#btn-copy-yesterday'), titleKey: 'dt_meals_copy_title', text: 'dt_meals_copy_text' }],
-    // 🏆 ההישגים מחוברים ליעדים (בקשתה 2026-12-03: "הסיור של ההישגים היה מאוד קצר תחבר אותו ליעדים"): היעדים בתפריט, השביל,
-    // הצעדים של היום - ואז לשונית "הישגים": ימי ההתקדמות, הדרך, הרצף והתגים של השבוע. משפט אחד בכל שלב
-    ach: ['m_vision', 'g_demo', 'g_today', 'g_progress',
-        { id: 'x_ach_days', ctx: 'goals', gvTab: 'progress', icon: '🏆', target: () => discEl('#gv-progress .pg-hero'), titleKey: 'prog_days_label', text: 'dt_ach_days_text' },
-        { id: 'x_ach_road', ctx: 'goals', gvTab: 'progress', icon: '🛤️', target: () => discEl('#gv-progress .pg-road'), titleKey: 'dt_ach_road_title', text: 'dt_ach_road_text' },
-        { id: 'x_ach_run', ctx: 'goals', gvTab: 'progress', icon: '🔥', target: () => discEl('#gv-progress .pg-run'), titleKey: 'dt_ach_run_title', text: 'dt_ach_run_text' },
-        { id: 'x_ach_badges', ctx: 'goals', gvTab: 'progress', icon: '🎖️', target: () => discEl('#gv-progress .pg-tiles'), titleKey: 'prog_badges_title', text: 'dt_ach_badges_text' }],
+    // 🌿 "בשבילי": היעדים בתפריט, הלשונית, ואז כל שורה - מה מפריע לי, תפריט הפינוקים ויומן החלומות. משפט אחד בכל שלב
+    me: ['m_vision', 'g_me', 'g_change',
+        { id: 'x_me_treat', ctx: 'goals', gvTab: 'me', icon: '☕', target: () => discEl('#gv-pane-me [data-me-toggle="treat"]'), titleKey: 'treat_title', text: 'dt_me_treat_text' },
+        { id: 'x_me_dream', ctx: 'goals', gvTab: 'me', icon: '📔', target: () => discEl('#gv-pane-me [data-me-toggle="dream"]'), titleKey: 'dream_title', text: 'dt_me_dream_text' }],
     change: ['g_change'],
     // 🎨 הסיור של הערכות - ארוך יותר (בקשתה 2026-12-05: "הסיור של הערכות המיוחדות היה קצר, ולהחליף את האימוג'י"): מצב בהיר / כהה,
     // הערכות הרגילות, הנוצצות, העולמות המיוחדים, הקסומות של Nourish+ וצבע הטקסט. הקבוצה נפתחת בשלב שלה (discFold), והאייקון - פלטה מצוירת
@@ -164,7 +162,7 @@ function discAllowed(n) { return n <= 7 ? n : 7 + Math.floor((n - 7) / 2); }
 function discWasShown(v) { return !!v && v !== 'had' && !String(v).startsWith('later:'); }
 // 🧭 הסדר לפי התשובות לשאלות של הסיור הראשון (calPrefs.tourAns, בחירתה 2026-12-05: "2-3 שאלות שמעצבות את הסיור והגילויים"):
 // התחנות של מה שנבחר - ראשונות (באותו סדר ביניהן), ואחריהן כל השאר. "הכול" תמיד אחרונה
-const DISC_INTEREST = { day: ['routine', 'calendar', 'focus'], goals: ['goals', 'ach', 'change', 'books'], food: ['recipes', 'meals', 'water'], sport: ['sport'], money: ['budget', 'receipts'], lists: ['notes', 'shopping', 'notelook', 'bag'] };
+const DISC_INTEREST = { day: ['routine', 'calendar', 'focus'], goals: ['goals', 'me', 'change', 'books'], food: ['recipes', 'meals', 'water'], sport: ['sport'], money: ['budget', 'receipts'], lists: ['notes', 'shopping', 'notelook', 'bag'] };
 function discOrder() {
     const a = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.tourAns : null;
     const first = new Set();

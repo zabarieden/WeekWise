@@ -146,6 +146,7 @@ async function renderWorkList(data) {
     workCache = Array.isArray(data) ? data : [];
     const moved = await workCarryOver(workCache);
     workRender();
+    workMeetingsLoad();
     if (moved || workLink() !== 'off') { if (typeof loadTodayTasks === 'function') loadTodayTasks(); }
 }
 function workRender() {
@@ -195,8 +196,16 @@ function workRender() {
         li.innerHTML = `<span>${workEsc(t('work_sec_' + key))}</span><small>${items.length}${extra ? ` · ${workEsc(extra)}` : ''}</small>`;
         list.appendChild(li);
     };
+    // 🤝 הפגישות מהיום ועד שבוע קדימה - למעלה, לפני המשימות
+    if (workMeetings.length) {
+        const mh = document.createElement('li');
+        mh.className = 'wk2-head wk2-meet-head';
+        mh.innerHTML = `<span>${workEsc(t('work_sec_meet'))}</span><small>${workMeetings.length}</small>`;
+        list.appendChild(mh);
+        workMeetings.forEach(mt => list.appendChild(workMeetRow(mt)));
+    }
     if (!all.length) {
-        list.innerHTML = `<li class="wk2-empty">${workEsc(t('work_empty'))}</li>`;
+        list.insertAdjacentHTML('beforeend', `<li class="wk2-empty">${workEsc(t('work_empty'))}</li>`);
     } else {
         if (sec.top.length) { head('top', sec.top); sec.top.forEach(it => list.appendChild(workRow(it))); }
         if (sec.today.length) { head('today', sec.today, workFmtMin(todayMin)); sec.today.forEach(it => list.appendChild(workRow(it))); }
@@ -312,6 +321,8 @@ async function workToggleTop(item) {
     workRefreshAll();
 }
 function workToolsClick(e) {
+    const mb = e.target.closest('[data-wk2-mid]');
+    if (mb) { const mt = workMeetings.find(x => x.id === mb.dataset.wk2Mid); if (mt && typeof openEditCalendarEvent === 'function') openEditCalendarEvent(mt); return; }
     const b = e.target.closest('[data-wk2], [data-wk2-proj]');
     if (!b) return;
     if (b.dataset.wk2Proj !== undefined) { workFilter = b.dataset.wk2Proj; workRender(); return; }
@@ -438,6 +449,48 @@ async function workInsertMany(contents, w) {
 // ---------- ＋ חדש בכותרת: משימה חדשה / פרויקט חדש (במקום ➕ בלי מילים, בקשתה 2026-12-05) ----------
 const WORK_ICO_TASK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M8.6 12.3l2.3 2.3 4.6-4.9"/></svg>';
 const WORK_ICO_PROJ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.4a2 2 0 0 1 2-2h3.9l2.1 2.3h7a2 2 0 0 1 2 2v7.9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M8 12.6h8M8 15.8h5"/></svg>';
+// 🤝 פגישות (בקשתה 2026-12-07: "האם משימות לעבודה יש שם פגישות? תסנכרן בינהם"): אותן פגישות בדיוק כמו בכרטיס הפגישות
+// (calendar_events עם kind 'meeting') - בראש הרשימה מהיום ועד שבוע קדימה, בטבלה של השבוע, ו"פגישה" ב"＋ חדש".
+// מה שנוסף או משתנה כאן מופיע שם ולהפך (כל רענון של כרטיס הפגישות מרענן גם כאן)
+const WORK_ICO_MEET = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="8.3" r="3"/><circle cx="16.6" cy="9.4" r="2.5"/><path d="M3.4 19c.6-3.2 2.6-5 5.1-5s4.5 1.8 5.1 5M14.3 14.5c.7-.4 1.5-.6 2.3-.6 2 0 3.6 1.5 4 4.6"/></svg>';
+let workMeetings = [];
+let workMeetSeq = 0;
+async function workMeetingsLoad() {
+    if (!supabaseClient || !currentUserId) return;
+    const seq = ++workMeetSeq;
+    const from = workToday(), to = workAddDays(from, 6);
+    const { data, error } = await supabaseClient.from('calendar_events').select('*').eq('user_id', currentUserId).eq('kind', 'meeting')
+        .gte('event_date', from).lte('event_date', to).order('event_date', { ascending: true });
+    if (seq !== workMeetSeq || error) return;
+    workMeetings = (data || []).slice().sort((a, b) => `${a.event_date} ${a.event_time || '99'}`.localeCompare(`${b.event_date} ${b.event_time || '99'}`));
+    if (document.getElementById('work-list')) workRender();
+}
+function workMeetTitle(mt) { return typeof stripLeadingTimeFromTitle === 'function' ? stripLeadingTimeFromTitle(mt.event_title || '') : (mt.event_title || ''); }
+function workMeetTime(mt) {
+    if (typeof meetingTimeRange === 'function') return meetingTimeRange(mt);
+    const s = String(mt.event_time || '').slice(0, 5);
+    return s && typeof calFmtTime === 'function' ? calFmtTime(s) : s;
+}
+function workMeetRow(mt) {
+    const today = workToday();
+    const li = document.createElement('li');
+    li.className = 'wk2-item wk2-meet' + (mt.is_completed ? ' is-done' : '');
+    const when = [mt.event_date !== today ? workFmtDate(mt.event_date) : '', workMeetTime(mt)].filter(Boolean).join(' · ');
+    const tags = [];
+    if (when) tags.push(`<span class="wk2-tag"><bdi>${workEsc(when)}</bdi></span>`);
+    if (mt.meeting_with) tags.push(`<span class="wk2-tag">👤 ${workEsc(mt.meeting_with)}</span>`);
+    const isLink = mt.location && typeof isMeetingLink === 'function' && isMeetingLink(mt.location);
+    if (mt.location && !isLink) tags.push(`<span class="wk2-tag">📍 ${workEsc(mt.location)}</span>`);
+    li.innerHTML = `<span class="wk2-meet-ic" aria-hidden="true">${WORK_ICO_MEET}</span>
+        <button type="button" class="wk2-main"><span class="wk2-title">${workEsc(workMeetTitle(mt))}</span>${tags.length ? `<span class="wk2-tags">${tags.join('')}</span>` : ''}</button>
+        ${isLink && typeof meetingLinkHref === 'function' ? `<a class="wk2-link" href="${workEsc(meetingLinkHref(mt.location))}" target="_blank" rel="noopener" aria-label="${workEsc(t('meetings_join_link'))}" title="${workEsc(t('meetings_join_link'))}">🔗</a>` : ''}`;
+    li.querySelector('.wk2-main').onclick = () => { if (typeof openEditCalendarEvent === 'function') openEditCalendarEvent(mt); };
+    return li;
+}
+if (typeof loadMeetingsWeek === 'function') {
+    const workOrigMeet = loadMeetingsWeek;
+    loadMeetingsWeek = async function () { const r = await workOrigMeet.apply(this, arguments); if (document.getElementById('work-list')) workMeetingsLoad(); return r; };
+}
 function workNewMenuOutside(e) { if (!e.target.closest('.wk2-new-menu, .wk2-new-btn')) workCloseNewMenu(); }
 function workCloseNewMenu() {
     document.querySelectorAll('.wk2-new-menu').forEach(m => m.remove());
@@ -449,14 +502,16 @@ function workOpenNewMenu(btn) {
     const m = document.createElement('div');
     m.className = 'wk2-new-menu';
     m.setAttribute('role', 'menu');
-    m.innerHTML = `<button type="button" role="menuitem" data-new="task">${WORK_ICO_TASK}<span>${workEsc(t('work_new_title'))}</span></button><button type="button" role="menuitem" data-new="proj">${WORK_ICO_PROJ}<span>${workEsc(t('work_new_proj'))}</span></button>`;
+    m.innerHTML = `<button type="button" role="menuitem" data-new="task">${WORK_ICO_TASK}<span>${workEsc(t('work_new_title'))}</span></button><button type="button" role="menuitem" data-new="proj">${WORK_ICO_PROJ}<span>${workEsc(t('work_new_proj'))}</span></button>${typeof openAddMeeting === 'function' ? `<button type="button" role="menuitem" data-new="meet">${WORK_ICO_MEET}<span>${workEsc(t('work_new_meet'))}</span></button>` : ''}`;
     // הכותרת של הכרטיס מקפלת אותו בלחיצה - לחיצה בתפריט לא עוברת אליה
     m.addEventListener('click', e => {
         e.stopPropagation();
         const b = e.target.closest('[data-new]');
         if (!b) return;
         workCloseNewMenu();
-        if (b.dataset.new === 'proj') workOpenProjectEditor(); else workOpenEditor(null);
+        if (b.dataset.new === 'proj') workOpenProjectEditor();
+        else if (b.dataset.new === 'meet') openAddMeeting();
+        else workOpenEditor(null);
     });
     m.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); workCloseNewMenu(); btn.focus(); } });
     btn.parentElement.appendChild(m);
@@ -689,7 +744,10 @@ function workWeekHtml() {
     const shown = workCache.filter(it => !workFilter || workW(it).proj === workFilter);
     return `<div class="wk2-week-wrap"><div class="wk2-week">${days.map(dt => {
         const its = shown.filter(it => workOnDate(it, dt)).sort(workSort);
-        return `<div class="wk2-day${dt === today ? ' is-today' : ''}" data-wk2-day="${dt}"><b>${workEsc(workDayShort(workDow(dt)))} <bdi>${Number(dt.slice(8))}</bdi></b><span class="wk2-day-items">${its.map(it => {
+        // 🤝 הפגישות של היום - לא נגררות; נגיעה פותחת את הפגישה
+        const mts = workMeetings.filter(mt => mt.event_date === dt);
+        const meetHtml = mts.map(mt => { const tm = String(mt.event_time || '').slice(0, 5); return `<button type="button" class="wk2-wchip is-meet${mt.is_completed ? ' is-done' : ''}" data-wk2-mid="${workEsc(mt.id)}">${tm ? `<bdi>${workEsc(typeof calFmtTime === 'function' ? calFmtTime(tm) : tm)}</bdi> ` : ''}${workEsc(workMeetTitle(mt))}</button>`; }).join('');
+        return `<div class="wk2-day${dt === today ? ' is-today' : ''}" data-wk2-day="${dt}"><b>${workEsc(workDayShort(workDow(dt)))} <bdi>${Number(dt.slice(8))}</bdi></b><span class="wk2-day-items">${meetHtml}${its.map(it => {
             const w = workW(it); const done = workDoneOn(it, dt);
             return `<button type="button" class="wk2-wchip${w.urg ? ` wk2-u-${w.urg}` : ''}${done ? ' is-done' : ''}${workIsRep(w) ? ' is-rep' : ''}" data-wk2-wid="${workEsc(it.id)}">${workEsc(it.content)}</button>`;
         }).join('')}</span></div>`;

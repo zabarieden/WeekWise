@@ -7,7 +7,8 @@
 function gpEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function gpPrefs() { const p = typeof calPrefs !== 'undefined' && calPrefs && calPrefs.goalsPeek; return p && typeof p === 'object' ? p : { on: false, ids: [] }; }
 function gpSave(patch) { if (typeof calSavePrefs === 'function') calSavePrefs({ goalsPeek: { ...gpPrefs(), ...patch } }); }
-function gpActiveGoals() { return (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).filter(g => !g.is_achieved); }
+// בלי התוכניות של "מה מפריע לי" - הן בלשונית "בשבילי" ולא בין היעדים (בקשתה 2026-12-07: "זה אמור להיות בנפרד")
+function gpActiveGoals() { return (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).filter(g => !g.is_achieved && !(typeof visionIsPlan === 'function' && visionIsPlan(g))); }
 function gpChosen() {
     const all = gpActiveGoals();
     const ids = (gpPrefs().ids || []).filter(id => all.some(g => g.id === id));

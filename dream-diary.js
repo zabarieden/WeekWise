@@ -1,7 +1,7 @@
 // 📔 יומן החלומות (בקשתה 2026-12-02: "רשימה של יעדים בתוך קטגוריית היעדים שלי - אם יהיה לי את הכסף לזה אז אני אוכל...
 // אשמח שזה יראה כמו רשימה ביומן קטן נוצץ. שיתן לאנשים לראות את החלומות שלהם מול העיניים"; הבחירה שלה: רעיון 1 - יומן נוצץ
 // שנפתח). כריכה מנצנצת שנפתחת לדפים עם שורות: שורה לכל חלום, ואם רוצים - "מתי / אחרי מה" קטן מתחתיו. ✓ זהב כשהחלום מתגשם,
-// והוא עובר ל"התגשמו". מתחיל נקי: שתי דוגמאות אפורות עד החלום הראשון. הכפתור - בראש "היעדים שלי". נשמר ב-dream_items
+// והוא עובר ל"התגשמו". מתחיל נקי: שתי דוגמאות אפורות עד החלום הראשון. השורה שלו - בלשונית "בשבילי" של "היעדים שלי". נשמר ב-dream_items
 // (כל משתמש רואה רק את שלו)
 // ✕ מצויר (התו לא יושב באמצע העיגול) ונצנצים חיים במקום האייקון (בקשתה 2026-12-02: "האיקס לא ממורכז - ובמקום האימוגי של הנצנצים תעשה נצנצים אמיתיים שנוצצים שם כל הזמן")
 const DREAM_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -48,7 +48,8 @@ async function openDreamDiary() {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(open, reduce ? 0 : 750);
 }
-function closeDreamDiary() { document.querySelectorAll('.dream-ov').forEach(x => x.remove()); }
+// סוגרים - גם השורה של החלומות ב"בשבילי" מתעדכנת (gvRenderDream ב-app.js)
+function closeDreamDiary() { document.querySelectorAll('.dream-ov').forEach(x => x.remove()); if (typeof gvRenderDream === 'function') gvRenderDream(); }
 
 function dreamRowHtml(d) {
     const done = !!d.done_at;

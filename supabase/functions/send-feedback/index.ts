@@ -23,7 +23,7 @@ import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_s
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY")!;
-const SUPPORT_EMAIL = Deno.env.get("SUPPORT_EMAIL") || "obeko.support@gmail.com";
+const SUPPORT_EMAIL = Deno.env.get("SUPPORT_EMAIL") || "not10.ai.00@gmail.com";
 const ANTHROPIC_API_KEY = anthropicKey();
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
 

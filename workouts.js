@@ -1838,7 +1838,14 @@ function wkTodayMain() {
     const timed = live ? live.row : null;
     return { workouts, main: timed || workouts.find(w => !wkIsDone(w.id, today)) || workouts[workouts.length - 1] || null, timed, today };
 }
+// 🗓️ הטבלה השבועית ב"מבט ליומן" מציגה גם את האימונים עם הכוכבים (2026-12-07) - מתרעננת אחרי כל שינוי באימונים
+let wkWeeklyTableT = null;
+function wkRefreshWeeklyTableSoon() {
+    clearTimeout(wkWeeklyTableT);
+    wkWeeklyTableT = setTimeout(() => { if (typeof renderWeeklyTable === 'function') renderWeeklyTable(); }, 250);
+}
 function renderMyDayWorkoutChip() {
+    wkRefreshWeeklyTableSoon();
     const chip = document.getElementById('myday-workout-chip');
     if (!chip) return;
     const { workouts, main, timed, today } = wkTodayMain();
