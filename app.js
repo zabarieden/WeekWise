@@ -22059,6 +22059,9 @@ const GOAL_GLYPHS = {
     '📔': ['A', '<rect class="gf" x="5" y="3.5" width="14" height="17" rx="2"/><path class="gl" d="M8 3.5v17"/><path class="gf" d="M15.5 9.5h4v4h-4z"/><path class="gl" d="M12.4 8.6l.6 1.2 1.3.2-1 .9.3 1.3-1.2-.6-1.2.6.3-1.3-1-.9 1.3-.2z"/>'],
     '☕': ['A', '<path class="gf" d="M5 10h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path class="gl" d="M17 11.5h1.2a2.3 2.3 0 0 1 0 4.6h-1.6M9 3.8c-.8 1 .8 1.9 0 3M12.5 3.8c-.8 1 .8 1.9 0 3"/>'],
     '🏁': ['A', '<path class="gl" d="M6 21V3.5"/><path class="gf" d="M6 4.5h11l-2.5 3.5 2.5 3.5H6z"/>'],
+    // התגיות שמתחת לשם היעד (visionTagsHtml): 📅 כמה ימים נשארו, ⚠️ קצת מאחור (✅ בקצב כבר למעלה, 🚀 מקדים - בציורים של goals-library.js)
+    '📅': ['A', '<rect class="gf" x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path class="gl" d="M3.5 9.8h17M8 3.3v3.4M16 3.3v3.4M7.5 13.6h2M11 13.6h2M14.5 13.6h2M7.5 17h2M11 17h2"/><path class="gs" d="M6 7.3h1.8"/>'],
+    '⚠': ['A', '<path class="gf" d="M10.6 5.2a1.6 1.6 0 0 1 2.8 0l7.4 12.8a1.6 1.6 0 0 1-1.4 2.4H4.6a1.6 1.6 0 0 1-1.4-2.4z"/><path class="gl" d="M12 9.6v4.6M12 17.2v.01"/><path class="gs" d="M9.5 9.4l1.1-1.9"/>'],
 };
 function goalGlyphHtml(emoji, cls) {
     const g = GOAL_GLYPHS[String(emoji || '').replace(/️/g, '')];
@@ -24387,7 +24390,7 @@ function endEmojiDrag() {
 
 // --- "היעדים שלי" (לשעבר לוח החזון) - מאחד את לוח החזון ואת היעד החודשי, לפי בקשה
 // מפורשת ("לחבר את זה עם החזון... שאנשים יבינו"). כל יעד: כרטיס תמונה שמתהפך לצעדים,
-// ועכשיו גם "למה זה חשוב לי", עד מתי (ספירה לאחור + בדיקת קצב, בהשראת Strides), פרס 🎁,
+// ועכשיו גם "למה זה חשוב לי", עד מתי (ספירה לאחור + בדיקת קצב), פרס 🎁,
 // ומדידת התקדמות לפי צעדים / מספר / משקל. יעד אחד בכל חודש יכול להיות 🎯 "יעד החודש"
 // (פרימיום, כמו היעד החודשי שהוחלף) - מוצג ראשון, עם מסלול ההליכה, ובהצצה להיום ---
 // תוכניות מוכנות - בספריית היעדים (goals-library.js)
@@ -24567,7 +24570,7 @@ function visionCheckedToday(goalId, milestoneId) {
 function visionRoutineLinkFor(milestoneId) { return visionRoutineLinks.find(r => r.vision_milestone_id === milestoneId) || null; }
 function visionGoalRoutineLinkFor(goalId) { return visionGoalRoutineLinks.find(r => r.vision_goal_id === goalId) || null; }
 
-// קצב (כמו "pace line" ב-Strides): משווים את אחוז ההתקדמות לאחוז הזמן שעבר עד התאריך
+// קצב: משווים את אחוז ההתקדמות לאחוז הזמן שעבר עד התאריך
 function visionPace(goal, pct, deadline) {
     if (!deadline || pct >= 100) return null;
     const [y, m, d] = deadline.split('-').map(Number);
@@ -24596,7 +24599,7 @@ function visionTagsHtml(goal, prog) {
         // תוכנית של "מה מפריע לי" שהתקופה שלה נגמרה - בלי "התאריך עבר": הכרטיס שלה כבר שואל "התקופה נגמרה – להמשיך עוד?" (change.js)
         if (days !== null && !(days < 0 && visionIsPlan(goal))) {
             const cls = days < 0 ? ' is-overdue' : (days <= 3 ? ' is-soon' : '');
-            tags.push(`<span class="gv-tag${cls}">📅 ${visionEsc(visionDaysLeftText(days))}</span>`);
+            tags.push(`<span class="gv-tag${cls}">${goalGlyphHtml('📅') || '📅'} ${visionEsc(visionDaysLeftText(days))}</span>`);
         }
         const pace = visionPace(goal, prog.pct, deadline);
         const paceMap = { ahead: ['🚀', 'vision_pace_ahead', 'is-ahead'], on_track: ['✅', 'vision_pace_on_track', 'is-on-track'], behind: ['⚠️', 'vision_pace_behind', 'is-behind'] };
