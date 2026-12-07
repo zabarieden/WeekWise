@@ -233,6 +233,25 @@ signal for where a brand-new NOT10.ai event should go).
 No new deploy commands - same 7 functions, all now import the updated shared
 module.
 
+## Occurrences of app-made series coming back from Google (2026-12-08)
+
+A series made in NOT10.ai is pushed as ONE repeating Google event, and all its
+rows keep the series (master) id. The pull lists each occurrence under its own
+id (`master_YYYYMMDDTHHMMSSZ`, with `recurringEventId` + `originalStartTime`),
+so it used to insert every occurrence a second time (a copy without the
+reminder). `pullDeltaForWatch` now finds the app row by the occurrence's
+original day (`recurrence_original_date`, else `event_date`) and updates it in
+place; a cancelled occurrence deletes only that row, with no echo back to
+Google, through `delete_calendar_event_row_internal` (service role only).
+
+1. Run `supabase/sql/2026-12-08_calendar_delete_row_internal.sql`.
+2. Redeploy the three functions that pull:
+   ```
+   supabase functions deploy google-calendar-webhook --no-verify-jwt
+   supabase functions deploy google-calendar-oauth-callback --no-verify-jwt
+   supabase functions deploy google-calendar-reconcile
+   ```
+
 ## Known limitations
 
 - **Refresh tokens expire every 7 days while the OAuth consent screen is in
@@ -248,3 +267,6 @@ module.
   `calendar_events` sync.
 - **Outbox retries cap at 10 attempts** per row, then gives up (marks processed
   with `last_error` retained) rather than retrying forever.
+- **A series made in NOT10.ai and extended in Google** (more occurrences added
+  there) - the extra occurrences are not imported; an occurrence of a known app
+  series with no matching row is skipped on purpose, so a copy is never added.

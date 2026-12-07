@@ -190,6 +190,39 @@ function mapGoogleEventToRow(userId: string, username: string | null, calendarId
     };
 }
 
+const dayOf = (t: any): string | null => t?.date || (t?.dateTime ? String(t.dateTime).slice(0, 10) : null);
+const timeOf = (t: any): string | null => t?.dateTime ? String(t.dateTime).slice(11, 16) : null;
+const hhmm = (v: unknown): string | null => v ? String(v).slice(0, 5) : null;
+
+// סדרה חוזרת שהאפליקציה עצמה שלחה לגוגל נשלחת כאירוע חוזר אחד, וכל השורות שלה באפליקציה
+// שומרות את המזהה של הסדרה כולה (ר' google-calendar-outbox-drain). גוגל מחזירה כל מופע
+// במזהה משלו (מזהה-הסדרה_תאריך) עם recurringEventId ו-originalStartTime - ולכן ההתאמה
+// הרגילה לפי ev.id לא מצאה אותן, וכל מופע נוסף שוב כמשימה נפרדת בלי התזכורת (כך נוצרה
+// ההתראה הכפולה). כאן מוצאים את השורה של המופע לפי היום המקורי שלו (העוגן שלא זז),
+// ואם המופע כבר הוזז - לפי היום שבו הוא נמצא עכשיו (לא במחיקה: שם רק לפי העוגן, כדי
+// שלא תימחק בטעות שורה של מופע אחר שהוזז לאותו יום).
+// known = יש באפליקציה סדרה עם המזהה הזה (גם אם לא נמצאה שורה למופע הספציפי)
+async function findAppSeriesOccurrence(supabase: SupabaseClient, conn: GoogleConnection, watch: GoogleCalendarWatch, ev: any, allowMoved = true): Promise<{ known: boolean; row: any; origDate: string | null; origTime: string | null }> {
+    const origDate = dayOf(ev.originalStartTime);
+    const origTime = timeOf(ev.originalStartTime);
+    if (!ev.recurringEventId) return { known: false, row: null, origDate, origTime };
+    const { data } = await supabase.from("calendar_events")
+        .select("id, updated_at, event_date, event_time, recurrence_original_date, recurrence_original_time, google_calendar_id")
+        .eq("user_id", conn.user_id).eq("google_event_id", ev.recurringEventId).not("recurrence_group_id", "is", null);
+    const rows = (data ?? []).filter((r: any) => r.google_calendar_id === watch.google_calendar_id
+        || (!r.google_calendar_id && watch.google_calendar_id === conn.google_calendar_id));
+    if (!rows.length) return { known: false, row: null, origDate, origTime };
+    const byAnchor = origDate ? rows.filter((r: any) => (r.recurrence_original_date || r.event_date) === origDate) : [];
+    let row: any = byAnchor.find((r: any) => !origTime || hhmm(r.recurrence_original_time || r.event_time) === origTime) || byAnchor[0] || null;
+    const nowDate = dayOf(ev.start);
+    if (!row && nowDate && allowMoved) {
+        const nowTime = timeOf(ev.start);
+        const byNow = rows.filter((r: any) => r.event_date === nowDate);
+        row = byNow.find((r: any) => !nowTime || hhmm(r.event_time) === nowTime) || byNow[0] || null;
+    }
+    return { known: true, row, origDate, origTime };
+}
+
 // מבצעת משיכת-דלתא אחת (delta pull) עבור יומן ספציפי אחד (לא כל היומנים
 // ביחד): Events.list עם ה-sync_token השמור על אותו watch (או, אם אין/פג -
 // חלון-זמן חסום ל-90 יום אחורה כזריעה מחדש), מתאימה כל אירוע-שהוחזר לפי
@@ -246,6 +279,14 @@ export async function pullDeltaForWatch(supabase: SupabaseClient, conn: GoogleCo
                 await supabase.rpc("delete_calendar_event_internal", {
                     p_user_id: conn.user_id, p_google_event_id: ev.id, p_google_calendar_id: watch.google_calendar_id,
                 });
+                // מופע אחד שבוטל בגוגל מתוך סדרה של האפליקציה - השורות שלה שומרות את מזהה-הסדרה,
+                // אז הקריאה למעלה לא מוצאת אותו. נמחקת רק השורה של המופע הזה, גם היא בלי הד לגוגל
+                if (ev.recurringEventId) {
+                    const occ = await findAppSeriesOccurrence(supabase, conn, watch, ev, false);
+                    if (occ.row) {
+                        await supabase.rpc("delete_calendar_event_row_internal", { p_user_id: conn.user_id, p_event_id: occ.row.id });
+                    }
+                }
                 applied++;
                 continue;
             }
@@ -266,6 +307,36 @@ export async function pullDeltaForWatch(supabase: SupabaseClient, conn: GoogleCo
             }
 
             const row = mapGoogleEventToRow(conn.user_id, conn.username, watch.google_calendar_id, ev);
+
+            // מופע מתוך סדרה של האפליקציה (ר' findAppSeriesOccurrence): מעדכנים את השורה שכבר יש לו
+            // ולא מוסיפים עוד אחת. מזהה-הסדרה, הקבוצה, היומן והתזכורת נשארים - רק התוכן מתעדכן
+            if (!existing && ev.recurringEventId) {
+                const occ = await findAppSeriesOccurrence(supabase, conn, watch, ev);
+                if (occ.known) {
+                    if (occ.row) {
+                        const tracking = { google_etag: row.google_etag, google_updated: row.google_updated, google_synced_at: row.google_synced_at };
+                        const googleUpdated = ev.updated ? new Date(ev.updated).getTime() : 0;
+                        const localUpdated = occ.row.updated_at ? new Date(occ.row.updated_at).getTime() : 0;
+                        if (googleUpdated > localUpdated) {
+                            await supabase.from("calendar_events").update({
+                                event_title: row.event_title, event_date: row.event_date, event_time: row.event_time,
+                                end_date: row.end_date, is_free: row.is_free,
+                                // העוגן נשמר גם כשהמופע זז - בלעדיו לא היה אפשר למצוא אותו בפעם הבאה
+                                recurrence_original_date: occ.row.recurrence_original_date || occ.origDate || occ.row.event_date,
+                                recurrence_original_time: occ.row.recurrence_original_time || occ.origTime || occ.row.event_time,
+                                ...tracking,
+                            }).eq("id", occ.row.id);
+                        } else {
+                            await supabase.from("calendar_events").update(tracking).eq("id", occ.row.id);
+                        }
+                    }
+                    // סדרה מוכרת בלי שורה למופע הזה (למשל מופע שנמחק באפליקציה, והמחיקה עוד לא
+                    // הגיעה לגוגל) - לא מוסיפים אותו שוב
+                    applied++;
+                    continue;
+                }
+            }
+
             if (!existing) {
                 await supabase.from("calendar_events").insert(row);
                 applied++;

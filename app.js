@@ -6496,6 +6496,8 @@ async function applyBoundedRecurringScheduleEvents(events) {
                     username: currentUsername, user_id: currentUserId,
                     event_title: ev.task_title, event_date: eventDate, event_time: ev.time || null,
                     recurrence_group_id: groupId, source: 'calendar',
+                    // העוגן הקבוע של המופע (כמו בסדרה שנוצרת ביומן) - הסנכרון עם גוגל מוצא לפיו את המופע גם אחרי הזזה
+                    recurrence_original_date: eventDate, recurrence_original_time: ev.time || null,
                     reminder_minutes: plan.reminder_minutes,
                     reminder_text: aiReminderText || null,
                     ...(ev.end_time ? { end_time: ev.end_time, kind: 'event' } : {}),
