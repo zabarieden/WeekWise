@@ -2092,6 +2092,32 @@ function renderAuthConsent() {
         .replace('{privacy}', link('privacy', t('auth_consent_privacy')));
 }
 
+// 🆕 ברירות המחדל של חשבון חדש = ההגדרות של המפתחת (בקשתה 2026-12-07: "לשים מה שיש עכשיו כדיפולט כולל מתגים והכל", וכל
+// עשר ההגדרות שנבחרו): צליל שעון מעורר, צלצול פעם אחת, בלי "3 דברים טובים", ציטוטים כקיר, מזג אוויר בבית (מבקש מיקום בפתיחה
+// הראשונה), היעדים במבט מהיר, היעדים למעלה בפוקוס, 3 משימות העבודה החשובות בשגרה, "מה מחר" ב-21:00, 2 ארוחות ו-2 נשנושים.
+// רק לחשבון שעוד אין לו רשומת הגדרות (ignoreDuplicates) - חשבון קיים לא משתנה בכלום. נשמר בהרשמה, וגם בכניסה הראשונה:
+// כשההרשמה מחכה לאישור במייל, ברגע ההרשמה עוד אין חיבור ואי אפשר לשמור. ה-ls: ערכים של sync-prefs.js בזמן 1 - כל שינוי מנצח
+function accountDefaultsRow(uid, email) {
+    return {
+        user_id: uid, username: email, light_mode: false, theme: 'cherry_blossom', ai_fab_compact: true,
+        home_calorie_badge_enabled: true, routine_goals_enabled: true, language: currentLang || 'en',
+        reminder_chime_id: 'alarm_clock', reminder_ring_mode: 'once', good_things_enabled: false, quotes_look: 'wall',
+        calendar_prefs: {
+            homeWx: true, hfGoalsPos: 'top', evening: '21:00', goalsPeek: { on: true, ids: [] }, workLink: 'top',
+            ls: { weekwise_meal_count: ['2', 1], weekwise_snack_count: ['2', 1] },
+        },
+    };
+}
+async function ensureAccountDefaults(uid, email) {
+    if (!supabaseClient || !uid) return;
+    const flag = `weekwise_acct_defaults_${uid}`;
+    try { if (localStorage.getItem(flag) === '1') return; } catch {}
+    try {
+        const { error } = await supabaseClient.from('user_premium').upsert(accountDefaultsRow(uid, email), { onConflict: 'user_id', ignoreDuplicates: true });
+        if (!error) { try { localStorage.setItem(flag, '1'); } catch {} }
+    } catch {}
+}
+
 async function submitAuthForm() {
     const email = document.getElementById('auth-email-input').value.trim();
     const password = document.getElementById('auth-password-input').value;
@@ -2133,23 +2159,11 @@ async function submitAuthForm() {
         // ברגע ההרשמה עצמה, ולא כברירת מחדל כללית ב-isLightModeOn, כדי
         // לא לשנות בטעות משתמשות ותיקות שכבר סומכות על ברירת המחדל הישנה
         if (data.user) {
-            // onboarding_completed: false במפורש - ר' ההערה המלאה ליד
-            // openOnboarding על ההבדל בין הרשמה חדשה (עוברת את האשף) מול
-            // התחברות רגילה (לא, גם אם עדיין false משום מה ברשומה ישנה)
-            // ברירות המחדל של משתמש/ת חדש/ה = בדיוק המראה של האפליקציה כפי שהמפתחת
-            // הגדירה אותה (לפי בקשה מפורשת: "כל משתמש שמוריד זה מה שהוא רואה"):
-            // ערכת "ברירת מחדל" (הוורוד-סגול) במצב בהיר (לפי בקשה מפורשת, 2026-11-07: "זה קצת ריסקי כי זה ורוד אבל מאמינה שיותר
-            // בחורות ישתמשו וגברים יכולים לשנות בקלות"; עד אז מנטה), רובוט קטן, תג קלוריות בהצצה, פתק ורוד,
-            // צליל תזכורת wind_chime
-            await supabaseClient.from('user_premium').insert({
-                // מאז 2026-11-17 (לפי בקשה מפורשת): במצב כהה - והסיור מזמין לגעת בשמש ולראות את היום. הערכה: מאז 2026-12-03
-                // הוורוד, פריחת הדובדבן ("שהצבע הורוד יהיה ראשון וברירת מחדל"; עד אז הכחול blue_teal)
-                user_id: data.user.id, username: email, light_mode: false, onboarding_completed: false,
-                theme: 'cherry_blossom', ai_fab_compact: true, home_calorie_badge_enabled: true,
-                reminder_chime_id: 'wind_chime', routine_goals_enabled: true,
-                // השפה = מה שנבחר במסך ההרשמה (ברירת מחדל: אנגלית) - לא העברית של המפתחת
-                language: currentLang || 'en',
-            });
+            // ברירות המחדל של משתמש/ת חדש/ה = בדיוק המראה של האפליקציה כפי שהמפתחת הגדירה אותה (לפי בקשה מפורשת: "כל משתמש
+            // שמוריד זה מה שהוא רואה"): מאז 2026-11-17 במצב כהה, מאז 2026-12-03 הוורוד (פריחת הדובדבן), ומאז 2026-12-07 גם
+            // המתגים שלה - ר' accountDefaultsRow. השפה = מה שנבחר במסך ההרשמה (ברירת מחדל: אנגלית), לא העברית של המפתחת.
+            // עד 2026-12-07 נשלח כאן גם onboarding_completed - עמודה שלא קיימת, ולכן השמירה כולה נכשלה בשקט
+            await ensureAccountDefaults(data.user.id, email);
         }
         if (data.session) {
             openOnboarding(data.user);
@@ -2300,10 +2314,9 @@ async function finishOnboarding(startTour) {
     const user = onboardingUser;
     const preview = onboardingPreview;
     onboardingPreview = false;
+    // (עד 2026-12-07 נשמרו כאן onboarding_completed ו-phone - שתי עמודות שלא קיימות ב-user_premium, אז השמירה תמיד נכשלה.
+    // אף אחד לא קרא אותן: האשף נפתח רק מההרשמה עצמה, ושלב הטלפון לא מוצג מאז 2026-11-17)
     if (supabaseClient && user) {
-        const updates = { onboarding_completed: true };
-        if (onboardingPendingPhone) updates.phone = onboardingPendingPhone;
-        if (!preview) await supabaseClient.from('user_premium').update(updates).eq('user_id', user.id);
         if (onboardingPendingGoalTitle) {
             await supabaseClient.from('vision_goals').insert({ title: onboardingPendingGoalTitle, category: 'personal', user_id: user.id });
         }
@@ -2509,8 +2522,10 @@ const APP_TOUR_STYLES = [
     { id: 'tap', icon: '👆', key: 'apptour_style_tap' },
     { id: 'both', icon: '🤝', key: 'apptour_style_both' },
 ];
+// ♡ "מה הכי חשוב עכשיו?" - לב עם ניצוץ מצויר במקום המצפן (הבחירה שלה מתוך 6, 2026-12-07). לבן על אריח הגרדיאנט של הערכה
+const TOUR_HEART_SVG = '<svg class="ic-heart-spark" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M23 40s-13.5-7.8-13.5-18.2c0-4.6 3.4-8.3 7.8-8.3 2.6 0 4.5 1.2 5.7 3.3 1.2-2.1 3.1-3.3 5.7-3.3 4.4 0 7.8 3.7 7.8 8.3C36.5 32.2 23 40 23 40z" fill="currentColor" fill-opacity=".3"/><path d="M40.5 3.5c.5 3.4 1.9 4.8 5.3 5.3-3.4.5-4.8 1.9-5.3 5.3-.5-3.4-1.9-4.8-5.3-5.3 3.4-.5 4.8-1.9 5.3-5.3z" fill="currentColor" stroke-width="1.2"/></svg>';
 const APP_TOUR_ASK_STEPS = [
-    { id: 'ask_int', ch: 'home', ctx: 'home', ask: 'int', icon: '🧭', titleKey: 'apptour_ask_int_title', text: 'apptour_ask_int_text' },
+    { id: 'ask_int', ch: 'home', ctx: 'home', ask: 'int', icon: TOUR_HEART_SVG, titleKey: 'apptour_ask_int_title', text: 'apptour_ask_int_text' },
     { id: 'ask_style', ch: 'home', ctx: 'home', ask: 'style', icon: '💬', titleKey: 'apptour_ask_style_title' },
 ];
 // מה כל תחום מוסיף לסיור הקצר (פריט אחד בתפריט, וביעדים גם השביל לדוגמה) - לפי סדר התפריט
@@ -3637,6 +3652,9 @@ async function initAppAfterAuth(user) {
     const weightDateInput = document.getElementById('new-weight-date');
     if(weightDateInput) { weightDateInput.value = today; updateDateFieldDisplay('new-weight-date'); }
 
+    // 🆕 חשבון חדש שעוד אין לו הגדרות (למשל כשההרשמה חיכתה לאישור במייל) - מקבל את ברירות המחדל לפני שמשהו נטען.
+    // רק בחודשיים הראשונים של החשבון, ופעם אחת בכל מכשיר (ר' ensureAccountDefaults) - לחשבון ותיק אין כאן שום בקשה
+    if (!user.created_at || Date.now() - new Date(user.created_at).getTime() < 60 * 86400000) await ensureAccountDefaults(user.id, user.email);
     // 🔄 ההגדרות שנשמרו רק במכשיר מגיעות מהחשבון (sync-prefs.js; בקשתה 2026-12-05: "הכל הכל הכל") - יחד עם מצב
     // הפרימיום, ולפני שמשהו (שעות ברירת המחדל, המדינה, מסך הבית) קורא אותן
     const syncPrefsReady = typeof syncLsInit === 'function' ? syncLsInit() : null;
@@ -12366,7 +12384,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
-    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset','recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
+    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_total', 'receipt_view', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'sparkle_themes'] },

@@ -82,6 +82,7 @@ function openAiChat(tool) {
     aiMoney = null;
     aiChatChoice = null;
     aiRecipe = null;
+    aiShop = null;
     aiChatSay(t('ai_chat_hi'), aiChatToolChips(), 'is-hello');
     if (tool === 'photo') aiRecipeStart();
     else if (tool) aiChatPickTool(tool);
@@ -162,6 +163,7 @@ function aiRecipeEnd() {
 }
 function aiRecipeStart() {
     if (!aiChatIsOpen()) return;
+    aiShop = null;
     aiChatTool = null;
     aiChatSyncNote();
     aiChatHighlightTool('photo');
@@ -269,6 +271,7 @@ async function aiMoneyLoadHistory() {
 function aiMoneyHasHistory() { return !!(aiMoneyHist && (aiMoneyHist.income || Object.keys(aiMoneyHist.spent).length)); }
 async function aiMoneyStart() {
     if (!aiChatIsOpen()) return;
+    aiShop = null;
     if (aiChatAsk) aiChatAsk.forEach(el => el.remove());
     aiChatAsk = null;
     aiChatTool = 'money';
@@ -448,13 +451,17 @@ function aiChatSyncNote() { const el = aiChatEl(); if (el) el.classList.toggle('
 function aiChatPickTool(tool) {
     if (!aiChatIsOpen()) return;
     aiRecipeEnd();
+    aiShop = null;
     aiChatTool = tool;
     aiChatSyncNote();
     aiChatHighlightTool(tool);
     if (aiChatAsk) aiChatAsk.forEach(el => el.remove());
     const ask = aiChatBubble(t('ai_chat_ask_' + tool), 'bot');
     const modes = tool === 'schedule' ? aiChatChips(aiChatModeChips()) : null;
-    aiChatAsk = [ask, modes].filter(Boolean);
+    // ⭐🛒 "מה אכלתי": הארוחות הקבועות של השעה בנגיעה אחת, ו"לרשימת הקניות"
+    const saved = tool === 'food' ? aiFoodSavedRow() : null;
+    const shop = tool === 'food' ? aiChatChips([aiShopChip()]) : null;
+    aiChatAsk = [ask, modes, saved, shop].filter(Boolean);
     const i = aiChatEl().querySelector('.ai-chat-input input');
     if (i) i.focus();
 }
@@ -504,8 +511,8 @@ function aiChatAfterChips(tool) {
     if (tool === 'food') {
         const entry = aiChatFoodEntry();
         if (entry) chips.unshift({ label: t('ai_chat_food_edit'), cls: 'ai-chat-fix-chip', onClick: () => aiChatOpenFoodFix(entry) });
-        // ⭐ כל ארוחה שנרשמה - אפשר לשמור אותה כארוחה קבועה (בקשתה 2026-12-07)
-        if (entry) chips.splice(1, 0, aiChatPresetChip(entry));
+        // ⭐ כל ארוחה שנרשמה - אפשר לשמור אותה כארוחה קבועה (בקשתה 2026-12-07). מה שנרשם מהקבועות כבר שמור
+        if (entry && !entry.fromPreset) chips.splice(1, 0, aiChatPresetChip(entry));
         chips.push({ label: t('ai_chat_see_food'), onClick: () => { closeAiChat(); showTabSection('nutrition-section'); } });
     }
     return chips;
@@ -639,6 +646,227 @@ function aiChatOpenPresetSave(entry) {
     });
     b.appendChild(form);
     aiChatScroll();
+}
+
+// ---------- ⭐ ארוחות קבועות ו🛒 רשימת הקניות בתוך "מה אכלתי" (בחירתה 2026-12-07: אפשרות 1, עם הזיהוי מאפשרות 2) ----------
+// בקשתה: "תוסיף לעוזר אישי ארוחה קבועה ורשימה בתוך האוכל בצורה חכמה". ב"מה אכלתי": עד 3 ארוחות קבועות שמתאימות לשעה (בכל
+// קבוצה - מה שנבחר לאחרונה). נגיעה רושמת עם המספרים השמורים, בלי AI, בדיוק כמו "+ להיום" בדף שלהן; "כל הקבועות" פותח את
+// הדף. "לרשימת הקניות": מה שנכתב אחר כך נכנס לרשימה (shopAddMany - בלי כפילויות). וגם בכתיבה חופשית: שם של ארוחה קבועה
+// ("אכלתי טוסט גבינה") נרשם מהקבועות, וכשיש במשפט עוד משהו - שואלים קודם; "נגמר החלב והביצים" / "אין לנו לחם" מציע להוסיף
+// לרשימת הקניות, וכל פריט עם ✓ שאפשר להוריד
+let aiShop = null;   // { step: 'ask' } - נבחר "לרשימת הקניות": ההודעה הבאה נכנסת לרשימה
+function aiFoodPresets() { return typeof cachedPresets !== 'undefined' && Array.isArray(cachedPresets) ? cachedPresets : []; }
+function aiFoodHourCats() {
+    const h = new Date().getHours();
+    return h >= 5 && h < 11 ? ['morning'] : h >= 11 && h < 16 ? ['noon', 'soup'] : h >= 16 && h < 22 ? ['evening', 'soup'] : ['snack', 'sweet', 'dessert', 'drinks'];
+}
+function aiFoodPicks() {
+    const cats = aiFoodHourCats();
+    const recent = (a, b) => String(b.last_used_at || '').localeCompare(String(a.last_used_at || ''));
+    const all = aiFoodPresets();
+    return all.filter(p => cats.includes(p.meal_category)).sort(recent)
+        .concat(all.filter(p => !cats.includes(p.meal_category)).sort(recent)).slice(0, 3);
+}
+function aiFoodSavedRow() {
+    const b = aiChatBody();
+    const all = aiFoodPresets();
+    if (!b || !all.length) return null;
+    const picks = aiFoodPicks();
+    const row = document.createElement('div');
+    row.className = 'ai-chat-saved';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', t('menu_saved_meals'));
+    row.innerHTML = `<span class="ai-chat-saved-h" aria-hidden="true">⭐ ${aiChatEsc(t('menu_saved_meals'))}</span>`;
+    picks.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-chat-saved-card';
+        btn.innerHTML = `<b>${aiChatEsc(p.food_name)}</b><small>${aiChatEsc(`${p.calories} ${t('calories_unit')}`)}</small>`;
+        btn.addEventListener('click', () => aiFoodLogPreset(p, false));
+        row.appendChild(btn);
+    });
+    if (all.length > picks.length) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'ai-chat-saved-card is-all';
+        more.innerHTML = `<b>${aiChatEsc(t('ai_food_all_saved'))}</b><small>⭐ ${aiChatEsc(all.length.toLocaleString(currentLang))}</small>`;
+        more.addEventListener('click', () => { closeAiChat(); if (typeof openSavedMealsPage === 'function') openSavedMealsPage(); });
+        row.appendChild(more);
+    }
+    b.appendChild(row);
+    aiChatScroll();
+    return row;
+}
+// רישום של ארוחה קבועה מהשיחה: אותה דרך כמו "+ להיום" (המשבצת הפנויה הבאה, "לאחרונה"), והתשובה עם המספרים השמורים.
+// fromText - נכתבה בשיחה (ולא נבחרה בכרטיס): "נוסף מהארוחות הקבועות"
+async function aiFoodLogPreset(p, fromText) {
+    if (!p || aiChatBusy || !aiChatIsOpen()) return;
+    aiChatBusy = true;
+    aiShop = null;
+    aiChatTool = 'food';
+    aiChatSyncNote();
+    aiChatHighlightTool('food');
+    if (!fromText) aiChatBubble(p.food_name, 'me');
+    let entry = null;
+    try {
+        lastFoodQuickEntry = null;
+        await addQuickLogEntry(p.food_name, p.calories, p.meal_category, p.protein_grams);
+        entry = aiChatFoodEntry();
+        if (entry) {
+            // ⭐ כבר ארוחה קבועה - בלי "שמירה כארוחה קבועה" אחרי הרישום
+            entry.fromPreset = true;
+            if (typeof markPresetUsed === 'function') markPresetUsed(p.id);
+            if (typeof refreshTodayNutritionViewIfOpen === 'function') refreshTodayNutritionViewIfOpen();
+            if (typeof updateHomeCalorieBadge === 'function') updateHomeCalorieBadge();
+            if (typeof nmAfterTrackerChange === 'function') nmAfterTrackerChange();
+        }
+    } catch (e) {
+        console.error('ai saved meal failed', e);
+    } finally {
+        aiChatBusy = false;
+    }
+    if (!aiChatIsOpen()) return;
+    if (!entry) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
+    const nums = typeof presetNumsText === 'function' ? presetNumsText(p) : `${p.calories} ${t('calories_unit')}`;
+    aiChatSay(`${t(fromText ? 'ai_food_from_saved' : 'quick_add_logged_toast')} ${p.food_name} · ${nums}`, aiChatAfterChips('food'), 'is-ok');
+}
+// שם של ארוחה קבועה בתוך מה שנכתב. "מדויק" = חוץ מהשם יש במשפט רק מילים כמו "אכלתי" / "היום" / "לארוחת בוקר"
+// (ובעברית גם ה'/ו'/ב'... שמחוברות לשם). מספר ("2 טוסט") או עוד אוכל ("וסלט") - לא מדויק, ושואלים קודם
+const AI_FOOD_FILLER = new Set(['אכלתי', 'אכלנו', 'שתיתי', 'שתינו', 'נשנשתי', 'טעמתי', 'היום', 'עכשיו', 'הבוקר', 'בבוקר', 'בצהריים', 'הערב', 'בערב', 'בלילה',
+    'ארוחת', 'ארוחה', 'לארוחת', 'בוקר', 'צהריים', 'ערב', 'לבוקר', 'לצהריים', 'לערב', 'את', 'גם', 'קצת', 'לי', 'רק', 'אחת', 'אחד', 'של',
+    'ate', 'had', 'have', 'just', 'drank', 'for', 'breakfast', 'lunch', 'dinner', 'snack', 'an', 'the', 'some', 'today', 'now', 'my', 'this', 'morning', 'tonight', 'evening', 'also', 'at', 'as']);
+function aiFoodNorm(s) {
+    return String(s || '').normalize('NFC').toLocaleLowerCase().replace(/[֑-ׇ]/g, '')
+        .replace(/["'`״׳’.,!?;:()[\]{}…\-–—。、，！？：；（）「」『』]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+// תאית, יפנית, סינית וקוריאנית: השם יכול להיות צמוד למילים שלידו ("我吃了芝士吐司", "토스트를"), אז לא בודקים רווח סביבו
+const AI_FOOD_NOSPACE = /[฀-๿぀-ヿ㐀-鿿가-힯]/;
+function aiFoodSavedFind(text) {
+    const s = aiFoodNorm(text);
+    if (!s) return null;
+    let best = null;
+    aiFoodPresets().forEach(p => {
+        const n = aiFoodNorm(p.food_name);
+        if (!n) return;
+        const loose = n.length >= 2 && AI_FOOD_NOSPACE.test(n);
+        for (let at = s.indexOf(n); at >= 0; at = s.indexOf(n, at + 1)) {
+            const before = s.slice(0, at), after = s.slice(at + n.length);
+            if (!loose && (!(before === '' || before.endsWith(' ') || /(^| )[והבלמשכ]{1,2}$/.test(before)) || !(after === '' || after.startsWith(' ')))) continue;
+            const rest = `${before.replace(/[והבלמשכ]{1,2}$/, '')} ${after}`.split(' ').filter(w => (w.length > 1 || /\d/.test(w)) && !AI_FOOD_FILLER.has(w));
+            const c = { p, exact: !rest.length, len: n.length };
+            if (!best || (c.exact && !best.exact) || (c.exact === best.exact && c.len > best.len)) best = c;
+            break;
+        }
+    });
+    return best;
+}
+// isFood: נבחר "מה אכלתי" או שהמשפט נשמע כמו אוכל. אחרת - רק כשנכתב השם עצמו בדיוק
+async function aiFoodSavedTry(text, isFood) {
+    const m = aiFoodSavedFind(text);
+    if (!m) return false;
+    if (!isFood && !(m.exact && aiFoodNorm(text) === aiFoodNorm(m.p.food_name))) return false;
+    if (m.exact) { await aiFoodLogPreset(m.p, true); return true; }
+    aiChatAnswered = true;
+    aiChatTool = 'food';
+    aiChatSyncNote();
+    aiChatSay(t('ai_food_is_saved_q').replace('{name}', m.p.food_name), null, 'is-ask');
+    aiChatOnceChips([
+        { label: `${t('ai_food_saved_yes')} · ${m.p.calories} ${t('calories_unit')}`, onClick: () => aiFoodLogPreset(m.p, true) },
+        { label: t('ai_food_saved_no'), onClick: () => aiChatRun('food', text) },
+    ]);
+    return true;
+}
+function aiShopChip() {
+    return { label: t('ai_dest_shopping'), icon: AI_DEST_ICONS.shopping, cls: 'ai-chat-dest', onClick: aiShopAskStart };
+}
+function aiShopAskStart() {
+    if (!aiChatIsOpen()) return;
+    aiShop = { step: 'ask' };
+    aiChatSay(t('ai_shop_ask'), null, 'is-ask');
+    const i = aiChatEl().querySelector('.ai-chat-input input');
+    if (i) i.focus();
+}
+// "נגמר החלב והביצים" / "אין לנו לחם בבית" / "we're out of milk" → ['חלב', 'ביצים']. רק משפט קצר בלי מספרים (לא בקשה ליומן)
+const AI_SHOP_OUT_RE = [
+    /(?:^|\s)(?:נגמר|נגמרה|נגמרו|נגמרים|נגמרות|אזל|אזלה|אזלו)\s+(?:לנו\s+|לי\s+)?(.+)$/,
+    /(?:^|\s)אין\s+(?:לנו\s+(?:בבית\s+)?|בבית\s+)(.+)$/,
+    /\b(?:we(?:'re|’re| are)\s+out\s+of|i(?:'m|’m| am)\s+out\s+of|(?:we|i)(?:'ve|’ve| have)?\s+(?:ran|run)\s+out\s+of)\s+(.+)$/i,
+];
+// כמה פריטים בהודעה אחת: פסיק, או "ו"/"and" בשפת האפליקציה ("חלב וביצים", "lait et œufs", "leche y huevos").
+// ביפנית, בסינית ובתאית גם רווח מפריד. ו' שהיא תחילת המילה (וניל, וודקה, ופל) - לא "ו" החיבור
+const AI_SHOP_AND = { en: 'and', es: 'y|e', fr: 'et', ru: 'и', de: 'und', pt: 'e', hi: 'और', ko: '그리고', tr: 've', id: 'dan', it: 'e|ed', vi: 'và',
+    pl: 'i|oraz', ur: 'اور', bn: 'এবং|ও', sw: 'na', uk: 'і|й|та', el: 'και|κι', nl: 'en', ca: 'i', ro: 'și|şi', yo: 'àti|ati', sv: 'och', nb: 'og',
+    da: 'og', cs: 'a|i', hu: 'és', fi: 'ja' };
+function aiShopSplitRe() {
+    const and = [...new Set(['and', ...String(AI_SHOP_AND[currentLang] || '').split('|')])].filter(Boolean).join('|');
+    const space = ['ja', 'zh', 'th'].includes(currentLang) ? '|\\s+' : '';
+    return new RegExp(`\\s*(?:[,，،、;；؛]|\\s+(?:${and})\\s+|\\s+&\\s+|\\s+וגם\\s+|\\s+ו(?!ניל|ודקה|יסקי|יטמינ|ופל)(?=\\S)|\\s+و\\s*(?!رق|رد|افل)(?=\\S)|\\s*และ\\s*${space})\\s*`, 'i');
+}
+// "תוסיף חלב" / "add milk" / "צריך לקנות לחם" - רק מה שקונים נכנס לרשימה
+const AI_SHOP_LEAD = /^(?:(?:please\s+)?(?:add|buy|get)\s+|(?:צריך\s+|צריכים\s+)?(?:לקנות|להוסיף|תוסיף|תוסיפי|תוסיפו|תקנה|תקני|תקנו)\s+)/i;
+function aiShopItems(raw) {
+    let parts = String(raw || '').trim().replace(AI_SHOP_LEAD, '').replace(/[.!?…。！？]+$/, '')
+        .split(aiShopSplitRe())
+        .map(x => x.trim().replace(/\s+(?:בבית|לנו|לי|at home|please)$/i, '').replace(/^(?:the|some)\s+/i, '').trim())
+        .filter(Boolean);
+    // "החלב והביצים": ה' הידיעה יורדת רק כשכל הפריטים מתחילים בה
+    if (parts.length && parts.every(x => /^ה\S{2,}/.test(x))) parts = parts.map(x => x.slice(1));
+    return [...new Set(parts)].slice(0, 12);
+}
+// "נגמר לי הכוח" / "נגמרה לי הסבלנות" - לא משהו לקנות
+const AI_SHOP_NOT_ITEMS = new Set(['כוח', 'סבלנות', 'זמן', 'אנרגיה', 'מוטיבציה', 'אוויר', 'time', 'patience', 'energy', 'steam', 'ideas']);
+// "אין לנו לימודים מחר" / "נגמרה הפגישה" / "we're out of time this week" - משפט של זמן או של לו"ז, לא של קניות
+const AI_SHOP_NOT_SHOP = /(?:^|\s)[הבמלו]?(?:מחר|היום|הערב|הלילה|אתמול|שבוע|השבוע|סופ"ש|שבת|יום|פגישה|פגישות|שיעור|שיעורים|לימודים|סרט|חופש|חופשה|עבודה|משמרת|הרצאה|אימון|חג|חגים|תוכניות|תכניות|כסף)(?=\s|$)|\b(?:today|tomorrow|tonight|yesterday|week|weekend|meeting|class|school|work|shift|money|plans|movie)\b/i;
+function aiShopOutOf(text) {
+    const s = String(text || '').trim();
+    if (!s || /\d/.test(s) || s.split(/\s+/).length > 10) return null;
+    for (const re of AI_SHOP_OUT_RE) {
+        const m = s.match(re);
+        if (!m) continue;
+        if (AI_SHOP_NOT_SHOP.test(m[1])) return null;
+        const items = aiShopItems(m[1]).filter(x => !AI_SHOP_NOT_ITEMS.has(x.toLocaleLowerCase()) && !AI_SHOP_NOT_ITEMS.has(x.replace(/^ה/, '')));
+        if (items.length) return items;
+    }
+    return null;
+}
+function aiShopListText(items) {
+    try { return new Intl.ListFormat(currentLang, { type: 'conjunction' }).format(items); } catch { return items.join(', '); }
+}
+function aiShopOffer(items) {
+    aiChatAnswered = true;
+    const picked = new Set(items);
+    aiChatSay(t('ai_shop_offer_q'), null, 'is-ask');
+    const row = aiChatChips(items.map(it => ({
+        label: `✓ ${it}`, on: true, cls: 'ai-chat-shop-item',
+        onClick: e => {
+            const btn = e.currentTarget;
+            const on = !picked.has(it);
+            if (on) picked.add(it); else picked.delete(it);
+            btn.classList.toggle('is-on', on);
+            btn.setAttribute('aria-pressed', String(on));
+            btn.textContent = `${on ? '✓' : '+'} ${it}`;
+        },
+    })));
+    if (row) row.querySelectorAll('button').forEach(btn => btn.setAttribute('aria-pressed', 'true'));
+    const lock = () => { if (row) row.querySelectorAll('button').forEach(btn => { btn.disabled = true; }); };
+    aiChatOnceChips([
+        { label: t('ai_shop_add_btn'), cls: 'is-on', onClick: () => { lock(); aiShopAdd([...picked]); } },
+        { label: t('ai_nm_alt_no'), onClick: () => { lock(); aiChatSay(t('ai_chat_hi_again'), aiChatToolChips()); } },
+    ]);
+}
+async function aiShopAdd(items) {
+    const list = (items || []).map(x => String(x).trim()).filter(Boolean);
+    if (!list.length || typeof shopAddMany !== 'function') { aiChatSay(t('ai_chat_hi_again'), aiChatToolChips()); return; }
+    aiChatBusy = true;
+    let res = null;
+    try { res = await shopAddMany(list); } catch { res = null; } finally { aiChatBusy = false; }
+    if (!aiChatIsOpen()) return;
+    if (!res || res.error) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
+    if (typeof loadCenterItems === 'function') loadCenterItems('general');
+    aiChatSay(res.added ? t('ai_shop_added').replace('{items}', aiShopListText(list)) : t('tbl_shop_already'), [
+        { label: t('ai_dest_open_shopping'), onClick: () => { closeAiChat(); navigateFromMenu('my-center-section', 'shopping'); } },
+        { label: t('ai_chat_more'), onClick: () => { aiChatTool = null; aiChatSyncNote(); aiChatSay(t('ai_chat_hi_again'), aiChatToolChips()); } },
+    ], 'is-ok');
 }
 
 // ---------- 💎 NOT10 Nourish+: איזו ארוחה זו? ----------
@@ -881,6 +1109,11 @@ async function aiChatSend() {
     if (aiMoney) { aiMoneyAnswer(text); return; }
     // ❓ שאלנו "מה להוסיף?" על יום / שעה - התשובה + הבקשה הקודמת = בקשה אחת שלמה ("מבחן" + "יום שבת")
     if (aiChatWhat) { const base = aiChatWhat; aiChatWhat = null; await aiChatRun('schedule', `${text} ${base}`); return; }
+    // 🛒 נבחר "לרשימת הקניות" - מה שנכתב נכנס לרשימה ("חלב, ביצים ולחם" = שלושה פריטים)
+    if (aiShop) { aiShop = null; await aiShopAdd(aiShopItems(text)); return; }
+    // 🛒 "נגמר החלב והביצים" / "אין לנו לחם" - מציעים להוסיף לרשימת הקניות (לא כשנבחר כלי אחר, כמו היומן)
+    const outOf = !aiChatTool || aiChatTool === 'food' ? aiShopOutOf(text) : null;
+    if (outOf) { aiShopOffer(outOf); return; }
     // 🔗 רק קישור, בלי כלי שנבחר: "לאן להוסיף?" עם המתכונים ראשונים - ולא ניחוש לפי מילים שבתוך הקישור ("dinner" ← אוכל)
     if (!aiChatTool && aiRecipeLinkOn()) {
         const link = recipeLinkIn(text);
@@ -899,6 +1132,8 @@ async function aiChatSend() {
         aiChatSyncNote();
         return;
     }
+    // ⭐ שם של ארוחה קבועה ("אכלתי טוסט גבינה") - נרשם מהקבועות, בלי AI. בלי כלי ובלי מילה של אוכל - רק השם עצמו
+    if ((tool === 'food' || (tool === 'schedule' && !aiChatTool)) && await aiFoodSavedTry(text, tool === 'food')) return;
     // 🧭 לאן להוסיף? - כשלא נבחר כלי (הזיהוי נפל על היומן), או כשזה נראה כמו אימון גם בכלי היומן
     if (tool === 'schedule' && (!aiChatTool || aiChatWorkoutLike(text))) { aiChatAskDest(text); return; }
     await aiChatRun(tool, text);
