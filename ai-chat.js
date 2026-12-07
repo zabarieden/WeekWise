@@ -719,7 +719,8 @@ function aiFoodCard() {
     });
     b.appendChild(card);
     aiFoodCardEl = card;
-    aiFoodShowTab(aiFoodPresets().length ? 'saved' : 'write', false);
+    // ✏️ תמיד נפתח ב"מה אכלתי" (בקשתה 2026-12-07: "אני רוצה שזה יפתח ישר במה אכלתי כדיפולט"); הקבועות - בנגיעה בלשונית
+    aiFoodShowTab('write', false);
     aiFoodCardIntoView(card);
     return card;
 }

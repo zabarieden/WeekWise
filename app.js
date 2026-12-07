@@ -25187,7 +25187,10 @@ function gvRenderTreat() {
     const body = document.getElementById('gv-me-body-treat');
     const sub = document.getElementById('gv-me-sub-treat');
     if (!body || typeof treatThisWeek !== 'function') return;
-    const link = `<button type="button" class="gv-me-link" data-me-go="treat">${visionEsc(t('gv_me_treat_open'))} <span class="gv-me-go" aria-hidden="true">›</span></button>`;
+    // 🏠 המתג של הפתק במסך הבית - ממש כאן, בשורה (בקשתה 2026-12-07), ר' treatHomeOn ב-treats.js
+    const homeOn = typeof treatHomeOn !== 'function' || treatHomeOn();
+    const homeSw = `<label class="chg-switch gv-me-switch"><input type="checkbox" data-treat-home${homeOn ? ' checked' : ''}><span>${visionEsc(t('treat_home_switch'))}</span></label>`;
+    const link = `${homeSw}<button type="button" class="gv-me-link" data-me-go="treat">${visionEsc(t('gv_me_treat_open'))} <span class="gv-me-go" aria-hidden="true">›</span></button>`;
     if (treatLoadedFor !== currentUserId && treatLogFor !== currentUserId) {
         if (sub) sub.textContent = '';
         body.innerHTML = link;
@@ -25237,6 +25240,10 @@ document.getElementById('gv-pane-me')?.addEventListener('click', e => {
     const go = e.target.closest('[data-me-go]');
     if (go && go.dataset.meGo === 'treat' && typeof openTreatMenu === 'function') openTreatMenu();
     else if (go && go.dataset.meGo === 'dream' && typeof openDreamDiary === 'function') openDreamDiary();
+});
+document.getElementById('gv-pane-me')?.addEventListener('change', e => {
+    const sw = e.target.closest('[data-treat-home]');
+    if (sw && typeof treatSetHome === 'function') treatSetHome(sw.checked);
 });
 
 // --- הצעדים הקטנים של היום (אותם פריטים בדיוק כמו בהצצה להיום, ר' getPeekGoalTaskItems) - כרטיס

@@ -14602,13 +14602,16 @@ body.home-focus-on .home-shop-star { display: none; }
 .settings-info-text.cat-info-text { margin: 0 0 8px; }
 .settings-info-text.hidden { display: none; }
 
-/* 🌤️ המתג של מזג האוויר בתפריט ☰ - קטן בהרבה (בקשתה 2026-12-07: "ותקטין את הכפתור ממש") */
-.wx-switch-track { width: 36px; height: 20px; }
-.wx-switch-track::before { top: 5px; inset-inline-end: 7px; width: 1.5px; height: 1.5px; box-shadow: -5px 5px 0 #fde68a, -2px 9px 0 #fff, -9px 1px 0 #fff; }
-.wx-switch-track::after { bottom: 4px; inset-inline-start: 5px; width: 11px; height: 5px; border-radius: 4px; box-shadow: 3px -2px 0 1px #fff; }
-.wx-switch-knob { top: 3px; inset-inline-start: 3px; width: 14px; height: 14px; box-shadow: inset -3px -1px 0 #cbd5e1, 0 1px 2px rgba(0, 0, 0, .35); }
-.wx-switch input:checked + .wx-switch-track .wx-switch-knob { transform: translateX(16px); box-shadow: 0 0 7px #fcd34d, 0 1px 2px rgba(0, 0, 0, .2); }
-[dir="rtl"] .wx-switch input:checked + .wx-switch-track .wx-switch-knob { transform: translateX(-16px); }
+/* 🌤️ המתג של מזג האוויר בתפריט ☰ - קטן בהרבה (בקשתה 2026-12-07: "ותקטין את הכפתור ממש"), ואחר כך בלי המילה ועוד
+   יותר קטן (בקשתה 2026-12-07: "למחוק את המילה מזג אוויר והמתג שיהיה יותר קטן"): ⛅ והמתג צמודים, בשורה ברוחב התוכן */
+.menu-wx-row { width: fit-content; max-width: 100%; gap: 10px; padding-inline: 12px 14px; }
+.menu-wx-row .wx-switch { margin-inline-start: 0; }
+.wx-switch-track { width: 28px; height: 16px; }
+.wx-switch-track::before { top: 4px; inset-inline-end: 5px; width: 1.5px; height: 1.5px; box-shadow: -4px 4px 0 #fde68a, -2px 7px 0 #fff, -7px 1px 0 #fff; }
+.wx-switch-track::after { bottom: 3px; inset-inline-start: 4px; width: 9px; height: 4px; border-radius: 3px; box-shadow: 2px -2px 0 1px #fff; }
+.wx-switch-knob { top: 3px; inset-inline-start: 3px; width: 10px; height: 10px; box-shadow: inset -2px -1px 0 #cbd5e1, 0 1px 2px rgba(0, 0, 0, .35); }
+.wx-switch input:checked + .wx-switch-track .wx-switch-knob { transform: translateX(12px); box-shadow: 0 0 6px #fcd34d, 0 1px 2px rgba(0, 0, 0, .2); }
+[dir="rtl"] .wx-switch input:checked + .wx-switch-track .wx-switch-knob { transform: translateX(-12px); }
 
 /* ✏️ פוקוס: העיפרון של המטרות בצד ולא מתחתיהן (בקשתה 2026-12-07: "שהעריכה תהיה לא למטה אלא מצד ימין (או שמאל באנגלית)") -
    בתחילת השורה (בעברית מימין, באנגלית משמאל), באמצע הגובה של המטרות; המטרות נשארות באמצע, עם אותו רווח בשני הצדדים */
@@ -14761,6 +14764,9 @@ html[dir="ltr"] .qna-send svg { transform: scaleX(-1); }
     .qna-caret { animation: none; }
     .qna-tap.is-on { animation: none; opacity: .85; }
 }
+
+/* 🏠 תפריט הפינוקים ב"בשבילי": המתג של הפתק במסך הבית, מעל "התפריט המלא" (בקשתה 2026-12-07) */
+.gv-me-switch { padding: 2px 4px 0; font-size: .9rem; font-weight: 700; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

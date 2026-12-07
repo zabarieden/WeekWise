@@ -227,11 +227,19 @@ async function treatDone(logId) {
 // 🧾 ההזמנה של השבוע - פתק קטן שמרחף במסך הבית (בקשתה 2026-12-05: "עדיף למעלה כפתק כזה או משהו מרחף כמו אוכל שהזמינו"):
 // מתחת לצ'יפים של התאריך, עד שנוגעים ב"עשיתי ✓" - ואז חותמת "נהניתי!" והפתק עף. נגיעה בשם פותחת את התפריט
 let treatHomeLoading = false;
+// 🏠 מתג בשורה של תפריט הפינוקים ב"בשבילי" - בלי הפתק במסך הבית (בקשתה 2026-12-07: "שיהיה לו מתג לכבות גם אם מישהו לא רוצה
+// שזה יהיה על המסך הראשי ממש שם שהמתג יהיה"). נשמר בחשבון (calPrefs.treatHome; בלי ערך = דלוק)
+function treatHomeOn() { return !(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.treatHome === false); }
+async function treatSetHome(on) {
+    if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
+    if (typeof calSavePrefs === 'function') calSavePrefs({ treatHome: !!on });
+    treatHomeRender();
+}
 async function treatHomeRender() {
     const box = document.getElementById('home-treat-ticket');
     if (!box || box.classList.contains('is-stamped')) return;
     const hide = () => { box.classList.add('hidden'); box.innerHTML = ''; };
-    if (!currentUserId || !supabaseClient) { hide(); return; }
+    if (!currentUserId || !supabaseClient || !treatHomeOn()) { hide(); return; }
     if (treatLoadedFor !== currentUserId && treatLogFor !== currentUserId) {
         hide();
         if (treatHomeLoading) return;
