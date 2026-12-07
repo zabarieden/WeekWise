@@ -1932,15 +1932,48 @@ function srQuoteForm(wrap, ov, q) {
         <textarea class="sr-quote-input" rows="4" maxlength="1500" placeholder="${srEsc(t('room_quote_ph'))}" aria-label="${srEsc(t('room_quote_ph'))}">${q ? srEsc(q.quote) : ''}</textarea>
         <p class="sr-quote-label">${srEsc(t('room_quote_book'))}</p>
         <div class="sr-quote-books">${books.map(b => `<button type="button" class="sr-qbook" data-book="${b.id}" aria-pressed="false">${srEsc(srClip(b.title, 30))}</button>`).join('')}<button type="button" class="sr-qbook" data-book="other" aria-pressed="false">${srEsc(t('select_other_manual'))}</button></div>
-        <input type="text" class="sr-quote-title hidden" maxlength="200" placeholder="${srEsc(t('room_quote_book_ph'))}" aria-label="${srEsc(t('room_quote_book_ph'))}" value="${q && selBook === 'other' ? srEsc(q.book_title || '') : ''}">
-        <input type="text" class="sr-quote-author" maxlength="120" placeholder="${srEsc(t('room_quote_author_ph'))}" aria-label="${srEsc(t('room_quote_author_ph'))}" value="${q ? srEsc(q.author || '') : ''}">
+        <input type="text" class="sr-quote-title hidden" maxlength="200" autocomplete="off" placeholder="${srEsc(t('room_quote_book_ph'))}" aria-label="${srEsc(t('room_quote_book_ph'))}" value="${q && selBook === 'other' ? srEsc(q.book_title || '') : ''}">
+        <div class="book-lookup-results sr-quote-lookup hidden"></div>
+        <input type="text" class="sr-quote-author" maxlength="120" autocomplete="off" placeholder="${srEsc(t('room_quote_author_ph'))}" aria-label="${srEsc(t('room_quote_author_ph'))}" value="${q ? srEsc(q.author || '') : ''}">
         <button type="button" class="nm-btn-primary" data-qsave>${srEsc(t('save_generic'))}</button>
         <button type="button" class="nm-btn-ghost" data-qback>${srEsc(t('cancel_btn'))}</button>`;
     const titleIn = wrap.querySelector('.sr-quote-title');
     const authorIn = wrap.querySelector('.sr-quote-author');
+    // 🔎 ב"✏️ אחר" - אותו חיפוש ספרים כמו בפינת הקריאה (books.js), לפי שם הספר או לפי מי שכתב, בכל השפות
+    // (בקשתה 2026-12-07: "יש אפשרות לחפש פה גם את החיפוש של הספרים ? בכל השפות"). נגיעה בתוצאה ממלאת את
+    // שם הספר ומי שכתב. כשלא נמצא כלום - פשוט אין רשימה (בלי שורת הסבר)
+    const lookBox = wrap.querySelector('.sr-quote-lookup');
+    let lookTimer = null, lookSeq = 0;
+    const hideLook = () => { lookSeq++; clearTimeout(lookTimer); lookBox.innerHTML = ''; lookBox.classList.add('hidden'); };
+    const pickLook = (doc, mode) => {
+        const typed = titleIn.value.trim().toLowerCase();
+        // לפי מי שכתב: הספר שנבחר הוא השם. לפי שם: מה שהוקלד נשאר, אלא אם הוא חלק מהשם שנמצא
+        if (mode === 'author' || !typed || doc.title.toLowerCase().includes(typed)) titleIn.value = doc.title;
+        if (doc.author) authorIn.value = doc.author;
+        hideLook();
+    };
+    const lookFor = mode => {
+        hideLook();
+        const typed = (mode === 'author' ? authorIn : titleIn).value.trim();
+        if (selBook !== 'other' || typed.length < 3 || typeof bookSearchOnline !== 'function') return;
+        const seq = lookSeq;
+        lookTimer = setTimeout(async () => {
+            const stale = () => seq !== lookSeq || !wrap.isConnected;
+            const docs = await bookSearchOnline(typed, mode, mode === 'title' ? authorIn.value.trim() : '', stale);
+            if (!docs || stale() || !docs.length) return;
+            const anchor = mode === 'author' ? authorIn : titleIn;
+            if (anchor.nextElementSibling !== lookBox) anchor.insertAdjacentElement('afterend', lookBox);
+            docs.slice(0, 6).forEach(doc => lookBox.appendChild(bookLookupRow(doc, d => pickLook(d, mode))));
+            lookBox.insertAdjacentHTML('beforeend', bookLookupPoweredHtml(docs));
+            lookBox.classList.remove('hidden');
+        }, 650);
+    };
+    titleIn.addEventListener('input', () => lookFor('title'));
+    authorIn.addEventListener('input', () => lookFor('author'));
     const syncBooks = () => {
         wrap.querySelectorAll('.sr-qbook').forEach(b => { const on = b.dataset.book === selBook; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
         titleIn.classList.toggle('hidden', selBook !== 'other');
+        if (selBook !== 'other') hideLook();
     };
     syncBooks();
     wrap.querySelectorAll('.sr-qbook').forEach(b => b.addEventListener('click', () => {

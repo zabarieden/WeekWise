@@ -24951,7 +24951,8 @@ function visionTagsHtml(goal, prog) {
     if (!goal.is_achieved) {
         const deadline = visionEffectiveDeadline(goal);
         const days = visionDaysLeft(deadline);
-        if (days !== null) {
+        // תוכנית של "מה מפריע לי" שהתקופה שלה נגמרה - בלי "התאריך עבר": הכרטיס שלה כבר שואל "התקופה נגמרה – להמשיך עוד?" (change.js)
+        if (days !== null && !(days < 0 && visionIsPlan(goal))) {
             const cls = days < 0 ? ' is-overdue' : (days <= 3 ? ' is-soon' : '');
             tags.push(`<span class="gv-tag${cls}">📅 ${visionEsc(visionDaysLeftText(days))}</span>`);
         }
@@ -26473,6 +26474,9 @@ async function checkAndMarkGoalAchieved(goalId) {
         visionGoalsCache.push(goal);
     }
     if (goal.is_achieved) return;
+    // 🔄 תוכנית של "מה מפריע לי" לא נסגרת לבד, גם כשכל הסולם סומן (בקשתה 2026-12-07: "מה קורה במפריע לי הקטגוריה נסגרת?
+    // אני לא רוצה שתיסגר") - רק "זה כבר לא מפריע לי" או "סימון כהושג" סוגרים אותה (change.js)
+    if (visionIsPlan(goal)) return;
     if ((goal.track_type || 'steps') === 'steps') {
         const { data: milestones } = await supabaseClient.from('vision_goal_milestones').select('id, is_done').eq('goal_id', goalId);
         if (!milestones || !milestones.length || !milestones.every(m => m.is_done)) return;

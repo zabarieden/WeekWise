@@ -806,27 +806,58 @@ async function fetchGoogleBooks(q, mode, author) {
     } catch { return []; } finally { clearTimeout(timer); }
 }
 
-async function runBookLookup(q, mode) {
-    const seq = ++bookLookupSeq;
-    const author = mode === 'title' ? document.getElementById('book-author-input').value.trim() : '';
+// החיפוש עצמו - משותף לפינת הקריאה ולחלון "+ ציטוט" (secret-places.js). stale() = הוקלד כבר משהו
+// חדש, אז מחזירים null ולא מציגים תוצאות ישנות
+async function bookSearchOnline(q, mode, author, stale) {
     const ol = await fetchOpenLibraryBooks(q, mode, author);
-    if (seq !== bookLookupSeq) return;
-    let results = ol;
+    if (stale()) return null;
     // Open Library מצא מעט, או שמחפשים בעברית/ערבית (שם הוא חלש) - גם Google Books.
     // בעברית/ערבית - התוצאות של Google קודם
     const rtl = BOOK_RTL_SCRIPT.test(q + author);
-    if (ol.length < 3 || rtl) {
-        const google = await fetchGoogleBooks(q, mode, author);
-        if (seq !== bookLookupSeq) return;
-        const merged = [];
-        const seen = new Set();
-        (rtl ? [...google, ...ol] : [...ol, ...google]).forEach(b => {
-            const key = bookLookupKey(b);
-            if (!seen.has(key)) { seen.add(key); merged.push(b); }
-        });
-        results = merged;
+    if (ol.length >= 3 && !rtl) return ol;
+    const google = await fetchGoogleBooks(q, mode, author);
+    if (stale()) return null;
+    const merged = [];
+    const seen = new Set();
+    (rtl ? [...google, ...ol] : [...ol, ...google]).forEach(b => {
+        const key = bookLookupKey(b);
+        if (!seen.has(key)) { seen.add(key); merged.push(b); }
+    });
+    return merged;
+}
+
+async function runBookLookup(q, mode) {
+    const seq = ++bookLookupSeq;
+    const author = mode === 'title' ? document.getElementById('book-author-input').value.trim() : '';
+    const results = await bookSearchOnline(q, mode, author, () => seq !== bookLookupSeq);
+    if (results) renderBookLookup(results.slice(0, 6), mode);
+}
+
+// שורת תוצאה אחת (כריכה, שם, מי שכתב, עמודים) + קישור ל-Google Books בתוצאה משם (דרישת התנאים שלהם)
+function bookLookupRow(doc, onPick) {
+    const row = document.createElement('div');
+    row.className = 'book-lookup-row';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'book-lookup-item';
+    const meta = [doc.author, doc.pages ? t('books_pages_count').replace('{n}', bookFmt(doc.pages)) : ''].filter(Boolean).join(' · ');
+    btn.innerHTML = `${doc.thumb ? `<img src="${bookEsc(doc.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="book-lookup-noimg">${bookIcon('closed')}</span>`}
+        <span class="book-lookup-text"><span class="book-lookup-title">${bookEsc(doc.title)}</span><span class="book-lookup-meta">${bookEsc(meta)}</span></span>`;
+    btn.onclick = () => onPick(doc);
+    row.appendChild(btn);
+    if (doc.source === 'google' && doc.link) {
+        const link = document.createElement('a');
+        link.className = 'book-lookup-link';
+        link.href = doc.link;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Google Books ↗';
+        row.appendChild(link);
     }
-    renderBookLookup(results.slice(0, 6), mode);
+    return row;
+}
+function bookLookupPoweredHtml(docs) {
+    return docs.some(d => d.source === 'google') ? '<div class="book-lookup-powered"><img src="powered-by-google.png" alt="Powered by Google" width="62" height="30"></div>' : '';
 }
 
 function renderBookLookup(docs, mode) {
@@ -844,32 +875,9 @@ function renderBookLookup(docs, mode) {
         return;
     }
     box.innerHTML = `<p class="book-lookup-hint">${bookEsc(t(mode === 'author' ? 'books_lookup_hint_author' : 'books_lookup_hint'))}</p>`;
-    docs.forEach(doc => {
-        const row = document.createElement('div');
-        row.className = 'book-lookup-row';
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'book-lookup-item';
-        const meta = [doc.author, doc.pages ? t('books_pages_count').replace('{n}', bookFmt(doc.pages)) : ''].filter(Boolean).join(' · ');
-        btn.innerHTML = `${doc.thumb ? `<img src="${bookEsc(doc.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="book-lookup-noimg">${bookIcon('closed')}</span>`}
-            <span class="book-lookup-text"><span class="book-lookup-title">${bookEsc(doc.title)}</span><span class="book-lookup-meta">${bookEsc(meta)}</span></span>`;
-        btn.onclick = () => applyBookLookup(doc, mode);
-        row.appendChild(btn);
-        if (doc.source === 'google' && doc.link) {
-            const link = document.createElement('a');
-            link.className = 'book-lookup-link';
-            link.href = doc.link;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = 'Google Books ↗';
-            row.appendChild(link);
-        }
-        box.appendChild(row);
-    });
+    docs.forEach(doc => box.appendChild(bookLookupRow(doc, d => applyBookLookup(d, mode))));
     if (mode === 'title' && authorEmpty) box.insertAdjacentHTML('beforeend', `<p class="book-lookup-more">${bookEsc(t('books_lookup_try_author'))}</p>`);
-    if (docs.some(d => d.source === 'google')) {
-        box.insertAdjacentHTML('beforeend', '<div class="book-lookup-powered"><img src="powered-by-google.png" alt="Powered by Google" width="62" height="30"></div>');
-    }
+    box.insertAdjacentHTML('beforeend', bookLookupPoweredHtml(docs));
     box.classList.remove('hidden');
 }
 

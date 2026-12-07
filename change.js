@@ -137,6 +137,22 @@ const CHG_HELP_G = { phone_out: 'phoneAway', read10: 'book', calm_music: 'music'
 // בטח ובטח שלא יהיה שם עוגייה"). מה שנכתב במילים שלי - 🌱 (הרגל חדש)
 const CHG_I_ICON = { phone_out: '🔌', read10: '📖', calm_music: '🎵', journal: '📓', two_min: '⏱️', one_task: '🎯', pomodoro: '⏲️', list_evening: '📝', tea: '🍵', fruit: '🍎', kitchen_closed: '🕗', walk5: '🚶', screens_off: '📵', alarm_bed: '⏰', same_time: '🛏️', wind_down: '🛁', kind_line: '💗', three_good: '🌟', comfy_clothes: '👕', care10: '🧴', unfollow: '🧹', message_one: '💬', class_group: '👥', call: '📞', say_yes: '💌', write_down: '✍️', worry_time: '🕰️', breaths: '🌬️', walk_out: '🌳', app_limit: '⌛', no_phone_morning: '🌅', gratitude: '💛', friend_voice: '🤗', small_win: '🏅', not_ten: '😌', kind_note: '💝', breaths5: '🌬️', count10: '🔟', step_out: '🚪', say_feel: '💬', wait24: '⏳', list_only: '📋', week_sum: '💰', unsubscribe: '📭', walk10: '🚶', stairs: '🪜', stretch5: '🧘', dance: '💃', fruit2: '🍓', one_square: '🍫', not_home: '🛒', protein: '🥚', water_morning: '💧', sun10: '☀️', same_sleep: '🛏️', short_walk: '🚶', tidy5: '🧹', dishes: '🍽️', one_place: '📦', one_drawer: '🗄️', me15: '☕', hobby_week: '🎨', walk_alone: '🎧', say_no: '✋', leave10: '🏃', prep_evening: '🎒', alarm_early: '⏰', buffer: '📅', walk_instead: '🚶', water_gum: '💧', one_less: '📉', delay10: '⏳', hand_heart: '🤍', fair_line: '⚖️', name_it: '🏷️', ground5: '👀', busy_hands: '🧩', rewrite_dream: '📝', wake_ground: '🌬️', muscle_relax: '🧘', no_scary: '📺', evening_worries: '📓' };
 function chgGoalIcon(insteadId) { return (insteadId && CHG_I_ICON[insteadId]) || '🌱'; }
+// 🏷️ השם של התוכנית = מה שמפריע, לא מה שעוזר (בקשתה 2026-12-07: "אל תרשום משהו עם חלבון - תרשום במקומו את מה שמפריע
+// יותר חשוב - ברגע שמתחשק מתוק במקרה הזה - תחליף הכל"): רגע שהוא עצמו מה שמפריע ("ברגע שמתחשק מתוק") - הרגע; אחרת -
+// הנושא ("גלילה במיטה"), או מה שכתבו במילים שלהם. "ברגע שמרגישים שזה עולה" לא אומר לבד מה עולה - שם הנושא (כעס).
+// מה שעוזר נשאר ב"אז…", בתזכורת וב-✓ של השגרה
+const CHG_NAME_MOMENTS = ['urge_delay', 'urge_snack', 'urge_sweet', 'urge_buy', 'urge_smoke', 'thoughts_start', 'critic_up', 'woke_up'];
+function chgPlanName(momentKey, moment, bother, instead) {
+    const m = String(moment || '').trim();
+    if (momentKey && CHG_NAME_MOMENTS.includes(momentKey) && m) return m.slice(0, 80);
+    return String(bother || '').trim().slice(0, 80) || m.slice(0, 80) || String(instead || '').trim();
+}
+// הרגע של תוכנית ישנה (בלי mk) - לפי הטקסט שלו בשפה של עכשיו
+function chgMomentKeyOf(p) {
+    if (p && p.mk) return p.mk;
+    const m = String((p && p.moment) || '').trim();
+    return m ? CHG_NAME_MOMENTS.find(k => t('chg_m_' + k) === m) || null : null;
+}
 function chgSvg(name, cls) {
     return `<svg class="chg-ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${CHG_G[name] || CHG_G.spark}</svg>`;
 }
@@ -190,7 +206,7 @@ function chgAddMinutes(time, mins) {
 function chgHelpText(h) { return h ? (h.id ? t('chg_i_' + h.id) : (h.text || '')) : ''; }
 
 function openChangeFlow() {
-    chg = { step: 'topic', topicId: null, bother: '', more: false, helpers: [], moment: '', momentKey: null, time: '21:00', weekday: new Date().getDay(), instead: '', insteadId: null, why: '', planB: '', routine: true, own: false, timeOn: false, gt: null };
+    chg = { step: 'topic', topicId: null, bother: '', more: false, helpers: [], moment: '', momentKey: null, time: '21:00', weekday: new Date().getDay(), instead: '', insteadId: null, why: '', planB: '', routine: true, own: false, timeOn: false, gt: null, len: '3w', lenWeeks: 5 };
     let layer = document.getElementById('chg-layer');
     if (!layer) {
         layer = document.createElement('div');
@@ -244,9 +260,9 @@ function chgSyncMain() {
 }
 
 // צ'יפים לבחירה אחת, עם "אחר" שפותח שדה (כמו כל בחירה קבועה באפליקציה)
-// options: [[key, label, glyph]]; noOther - בלי "אחר" (ימי השבוע - הרשימה שלמה)
-function chgChips(name, options, current, otherOn, noOther) {
-    return `<div class="chg-chips" role="radiogroup">${options.map(([key, label, g]) => `<button type="button" class="chg-chip${!otherOn && current === key ? ' on' : ''}" role="radio" aria-checked="${!otherOn && current === key}" data-${name}="${chgEsc(key)}">${g ? chgSvg(g) : ''}<span>${chgEsc(label)}</span></button>`).join('')}${noOther ? '' : `<button type="button" class="chg-chip is-dashed${otherOn ? ' on' : ''}" role="radio" aria-checked="${!!otherOn}" data-${name}-other="1">${chgSvg('pencil')}<span>${chgEsc(t('nm_other'))}</span></button>`}</div>`;
+// options: [[key, label, glyph]]; noOther - בלי "אחר" (ימי השבוע - הרשימה שלמה); aria - השם של הקבוצה לקוראי מסך
+function chgChips(name, options, current, otherOn, noOther, aria) {
+    return `<div class="chg-chips" role="radiogroup"${aria ? ` aria-label="${chgEsc(aria)}"` : ''}>${options.map(([key, label, g]) => `<button type="button" class="chg-chip${!otherOn && current === key ? ' on' : ''}" role="radio" aria-checked="${!otherOn && current === key}" data-${name}="${chgEsc(key)}">${g ? chgSvg(g) : ''}<span>${chgEsc(label)}</span></button>`).join('')}${noOther ? '' : `<button type="button" class="chg-chip is-dashed${otherOn ? ' on' : ''}" role="radio" aria-checked="${!!otherOn}" data-${name}-other="1">${chgSvg('pencil')}<span>${chgEsc(t('nm_other'))}</span></button>`}</div>`;
 }
 function chgRender() {
     const layer = document.getElementById('chg-layer');
@@ -294,7 +310,7 @@ function chgRender() {
         } else when = `<h1 class="chg-title is-start chg-dirt">${chgEsc(t('chg_plan_title'))}</h1>`;
         if (!chg.planB) chg.planB = spec.item ? t('chg_h_' + spec.item.id) : tp ? t('chg_b_' + tp.id) : '';
         const time = chgPlanTime(spec);
-        const end = new Date(); end.setDate(end.getDate() + CHG_PLAN_DAYS);
+        const end = chgLenEnd(chg.len, chg.lenWeeks);
         const routineLabel = chgRoutineLabel(spec.k, time);
         // 🌙 "3 דברים טובים מהיום": המתג דלוק מההתחלה בפרימיום (בלי פרימיום - כבוי, ונגיעה פותחת את פרימיום)
         if (chg.gt === null) chg.gt = !!(typeof isPremiumUser !== 'undefined' && isPremiumUser);
@@ -302,7 +318,8 @@ function chgRender() {
         body = `${when}
             <label class="chg-label">${chgEsc(t('chg_why_label'))}<textarea class="chg-input chg-grow" id="chg-why" rows="1" maxlength="120" placeholder="${chgEsc(t('chg_why_ph'))}">${chgEsc(chg.why)}</textarea></label>
             <div class="chg-card-in chg-ifthen"><span>${chgEsc(t('chg_if'))}</span><b>${chgEsc(chg.moment)}${time ? ` · <bdi dir="ltr">${chgEsc(time)}</bdi>` : ''}</b><span>${chgEsc(t('chg_then'))}</span><b>${chgEsc(chg.instead)}</b></div>
-            ${chgSummaryHtml(spec.k, time, chg.weekday, getLocalDateString(end), { rungs: chgRungs(spec), help2: chgHelpText(chg.helpers[1]) })}
+            <div class="chg-label chg-len"><span>${chgEsc(t('chg_len_q'))}</span>${chgLenChips('len', chg.len, chg.len === 'own', chg.lenWeeks, t('chg_len_q'))}</div>
+            ${chgSummaryHtml(spec.k, time, chg.weekday, end, { rungs: chgRungs(spec), help2: chgHelpText(chg.helpers[1]) })}
             <label class="chg-label"><span class="chg-label-ic">${chgSvg('umbrella')}<span>${chgEsc(t('chg_planb_label'))}</span></span><textarea class="chg-input chg-grow" id="chg-planb" rows="1" maxlength="120">${chgEsc(chg.planB)}</textarea></label>
             <label class="chg-switch"><input type="checkbox" id="chg-routine" ${chg.routine ? 'checked' : ''}><span>${chgEsc(routineLabel)}</span></label>
             ${gtSwitch}`;
@@ -352,6 +369,8 @@ function chgReadFields() {
         const b = v('chg-planb'); if (b !== null) chg.planB = b;
         const sw = document.getElementById('chg-routine'); if (sw) chg.routine = sw.checked;
         const gt = document.getElementById('chg-gt'); if (gt) chg.gt = gt.checked;
+        const lw = document.querySelector('#chg-layer [data-len-weeks]');
+        if (lw && chg.len === 'own') { const n = chgLenWeeksOk(lw.value); if (n) chg.lenWeeks = n; }
     }
 }
 function chgWire(layer) {
@@ -387,6 +406,15 @@ function chgWire(layer) {
     on('[data-moment]', b => { const k = b.dataset.moment; chg.momentKey = k; chg.moment = t('chg_m_' + k); chg.momentOther = false; chg.time = chgTimeFor(chgSpec(), k); });
     on('[data-moment-other]', () => { if (chg.momentKey !== 'own') chg.moment = ''; chg.momentKey = 'own'; chg.momentOther = true; });
     on('[data-weekday]', b => { chg.weekday = Number(b.dataset.weekday); chg.momentKey = 'day'; chg.moment = t('chg_weekday_once').replace('{day}', chgWeekdayName(chg.weekday)); });
+    // ⏳ כמה זמן לנסות; "אחר" - מספר שבועות, והתאריך של "עד…" מתעדכן תוך כדי הקלדה
+    on('[data-len]', b => { chg.len = b.dataset.len; });
+    on('[data-len-other]', () => { chg.len = 'own'; if (!chgLenWeeksOk(chg.lenWeeks)) chg.lenWeeks = 5; });
+    layer.querySelectorAll('[data-len-other]').forEach(b => b.addEventListener('click', () => setTimeout(() => layer.querySelector('[data-len-weeks]')?.select(), 0)));
+    const lenIn = layer.querySelector('[data-len-weeks]');
+    if (lenIn) {
+        lenIn.addEventListener('input', () => { const n = chgLenWeeksOk(lenIn.value); if (n && chg) { chg.lenWeeks = n; chgShowEnd(layer); } });
+        lenIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lenIn.blur(); } });
+    }
     layer.querySelectorAll('[data-help-other]').forEach(b => b.addEventListener('click', () => setTimeout(() => document.getElementById('chg-help-own')?.focus(), 0)));
     layer.querySelectorAll('[data-moment-other]').forEach(b => b.addEventListener('click', () => setTimeout(() => document.getElementById('chg-moment-own')?.focus(), 0)));
     layer.querySelectorAll('.chg-grow').forEach(el => {
@@ -429,17 +457,44 @@ function chgNext(btn) {
 }
 function chgResetWhen() { chg.moment = ''; chg.momentKey = null; chg.momentOther = false; chg.planB = ''; }
 // 🗓️ כמה פעמים, עד מתי והבדיקה השבועית - כתוב בתוכנית ובכרטיס של היעד (לפי בקשה מפורשת, 2026-12-05: "מתי זה נגמר? פעם בשבוע?
-// לא היה רשום סיום, אני רוצה שהכל יהיה"). התוכנית = 3 שבועות, שלב אחד מהסולם בכל שבוע
-const CHG_PLAN_DAYS = 21;
+// לא היה רשום סיום, אני רוצה שהכל יהיה"). שלב אחד מהסולם בכל שבוע
+// ⏳ כמה זמן לנסות - בוחרים (בקשתה 2026-12-07: "אולי עדיף שהמשתמש יחליט לכל מה שמפריע לו לנסות ולראות לדוגמא שבוע שבועיים
+// וכך הלאה"): שבוע, שבועיים, 3 שבועות (כמו עד עכשיו, ברירת המחדל), חודש, או "אחר" עם מספר שבועות (1–52)
+const CHG_LENS = ['1w', '2w', '3w', '1m'];
+const CHG_LEN_WEEKS = { '1w': 1, '2w': 2, '3w': 3 };
+function chgLenWeeksOk(n) { const x = Math.round(Number(n)); return x >= 1 && x <= 52 ? x : null; }
+// היום האחרון של התקופה: X שבועות מהיום, וחודש - אותו תאריך בחודש הבא (31 בינואר → הסוף של פברואר)
+function chgLenEnd(len, weeks, from) {
+    const d = new Date(`${from || getLocalDateString()}T00:00:00`);
+    if (len === '1m') {
+        const day = d.getDate();
+        d.setDate(1);
+        d.setMonth(d.getMonth() + 1);
+        d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    } else d.setDate(d.getDate() + 7 * (len === 'own' ? (chgLenWeeksOk(weeks) || 3) : (CHG_LEN_WEEKS[len] || 3)));
+    return getLocalDateString(d);
+}
+function chgDateText(dateStr) { return new Date(`${String(dateStr).slice(0, 10)}T00:00:00`).toLocaleDateString(currentLang, { day: 'numeric', month: 'long' }); }
+// הצ'יפים של "כמה זמן": בבנייה ("כמה זמן לנסות?", מסומן), ובכרטיס של התוכנית - "להמשיך עוד?" כשהתקופה נגמרה ו"להתחיל שוב?"
+// אחרי "זה כבר לא מפריע לי". "אחר" פותח מספר שבועות (בכרטיס - עם "שמירה")
+function chgLenChips(name, cur, otherOn, weeks, aria, withSave) {
+    const unit = t('chg_len_unit');
+    return `${chgChips(name, CHG_LENS.map(k => [k, t('chg_len_' + k)]), cur, otherOn, false, aria)}<div class="chg-len-own${otherOn ? '' : ' hidden'}" data-${name}-own><input type="number" class="chg-input" inputmode="numeric" min="1" max="52" step="1" data-${name}-weeks value="${chgLenWeeksOk(weeks) || 5}" aria-label="${chgEsc(`${aria} (${unit})`)}"><span>${chgEsc(unit)}</span>${withSave ? `<button type="button" class="chg-chip on" data-${name}-save>${chgEsc(t('vision_goal_save_btn'))}</button>` : ''}</div>`;
+}
+// "עד…" בתוכנית מתעדכן כשמקלידים מספר שבועות (בלי לצייר הכל מחדש)
+function chgShowEnd(layer) {
+    const el = layer && layer.querySelector('.chg-sum-end .chg-sum-t');
+    if (el && chg) el.textContent = t('chg_sum_end').replace('{date}', chgDateText(chgLenEnd(chg.len, chg.lenWeeks)));
+}
 // extra: rungs (הסולם), planB (בכרטיס של היעד), help2 (הדבר השני שעוזר)
 function chgSummaryHtml(kind, time, weekday, endDate, extra) {
     const x = extra || {};
     const how = chgHowText(kind, weekday);
-    const until = endDate ? new Date(`${endDate}T00:00:00`).toLocaleDateString(currentLang, { day: 'numeric', month: 'long' }) : '';
-    const row = (g, html) => `<li><span class="chg-sum-ic" aria-hidden="true">${chgSvg(g)}</span><span class="chg-sum-t">${html}</span></li>`;
+    const until = endDate ? chgDateText(endDate) : '';
+    const row = (g, html, cls) => `<li${cls ? ` class="${cls}"` : ''}><span class="chg-sum-ic" aria-hidden="true">${chgSvg(g)}</span><span class="chg-sum-t">${html}</span></li>`;
     return `<ul class="chg-card-in chg-sum">
         ${row('repeat', `${chgEsc(how)}${kind !== 'm' && time ? ` · <bdi dir="ltr">${chgEsc(time)}</bdi>` : ''}`)}
-        ${until ? row('flag', chgEsc(t('chg_sum_end').replace('{date}', until))) : ''}
+        ${until ? row('flag', chgEsc(t('chg_sum_end').replace('{date}', until)), 'chg-sum-end') : ''}
         ${row('checkBubble', chgEsc(t('chg_sum_check')))}
         ${x.rungs ? row('stairs', `<b>${chgEsc(t('chg_ladder_title'))}</b><ol class="chg-ladder">${x.rungs.map((r, i) => `<li class="${i === 0 ? 'now' : ''}">${chgEsc(r)}</li>`).join('')}</ol>`) : ''}
         ${x.planB ? row('umbrella', `<b>${chgEsc(t('chg_planb_label'))}</b> ${chgEsc(x.planB)}`) : ''}
@@ -457,15 +512,15 @@ async function chgCreate(btn) {
     const time = chgPlanTime(spec);
     const gtOn = !!(chgIsGratitude(chg.insteadId) && time && chg.gt && typeof isPremiumUser !== 'undefined' && isPremiumUser);
     const today = getLocalDateString();
-    const end = new Date(); end.setDate(end.getDate() + CHG_PLAN_DAYS);
+    const end = chgLenEnd(chg.len, chg.lenWeeks, today);
     const helpers = chg.helpers.slice(0, 2).map(h => ({ id: h.id || null, text: chgHelpText(h) }));
-    // ic: 1 - הסמל כבר של מה שעוזר (chgFixIcons לא נוגע)
-    const plan = { v: 3, topic: tp ? tp.id : 'own', instead_id: chg.insteadId || null, kind: spec.k, bother: chg.bother, moment: chg.moment, time, weekday: spec.k === 'w' ? chg.weekday : null, instead: chg.instead, helpers, plan_b: chg.planB, level: 1, week_start: today, checkins: [], button: true, uses: [], ic: 1, ...(gtOn ? { gt: true } : {}) };
-    // פעם בשבוע - הצעד הקטן ביום שנבחר (או היום), וה-✓ בשגרה רק ביום הזה
+    // ic: 1 - הסמל כבר של מה שעוזר, nm: 1 - השם כבר של מה שמפריע (chgFixIcons לא נוגע); mk - הרגע; len / weeks - כמה זמן
+    const plan = { v: 3, topic: tp ? tp.id : 'own', instead_id: chg.insteadId || null, kind: spec.k, bother: chg.bother, moment: chg.moment, mk: chg.momentKey || null, time, weekday: spec.k === 'w' ? chg.weekday : null, instead: chg.instead, helpers, plan_b: chg.planB, level: 1, week_start: today, checkins: [], button: true, uses: [], ic: 1, nm: 1, len: chg.len, ...(chg.len === 'own' ? { weeks: chg.lenWeeks } : {}), ...(gtOn ? { gt: true } : {}) };
+    // פעם בשבוע - הצעד הקטן ביום שנבחר (או היום), וה-✓ בשגרה רק ביום הזה. השם - מה שמפריע; מה שעוזר - בתזכורת וב-✓
     const payload = {
-        user_id: currentUserId, title: chg.instead, icon: chgGoalIcon(chg.insteadId), category: tp ? tp.category : 'personal', track_type: 'steps',
+        user_id: currentUserId, title: chgPlanName(chg.momentKey, chg.moment, chg.bother, chg.instead), icon: chgGoalIcon(chg.insteadId), category: tp ? tp.category : 'personal', track_type: 'steps',
         reminder_freq: spec.k === 'w' ? 'weekly' : 'daily', reminder_weekday: spec.k === 'w' ? chg.weekday : null, reminder_text: chg.instead,
-        template_key: `change:${plan.topic}`, target_date: getLocalDateString(end), why: chg.why || null, change_plan: plan,
+        template_key: `change:${plan.topic}`, target_date: end, why: chg.why || null, change_plan: plan,
     };
     const { data: goal, error } = await supabaseClient.from('vision_goals').insert(payload).select().single();
     if (error || !goal) { if (btn) btn.disabled = false; showAppToast(t('error_adding_item') + (error ? error.message : ''), 'error'); return; }
@@ -532,8 +587,14 @@ function chgPlanCard(goal, milestones) {
     card.className = 'chg-card';
     const due = !goal.is_achieved && chgDaysSince(p.week_start) >= 7;
     const helps = chgPlanHelpers(goal);
+    // ⏳ התקופה נגמרה - שום דבר לא נסגר (בקשתה 2026-12-07: "מה קורה ששבוע נגמר וזה נגמר? תהיה אפשרות להמשיך? ... אני לא רוצה
+    // שתיסגר"): "להמשיך עוד?" עם כמה זמן, או "זה כבר לא מפריע לי". ותוכנית שסומן שהיא כבר לא מפריעה - "להתחיל שוב?"
+    const ended = !goal.is_achieved && !!goal.target_date && getLocalDateString() > String(goal.target_date).slice(0, 10);
+    const lenBox = (name, q) => `<div class="chg-check chg-end" data-chg-len-box="${name}"><b>${chgEsc(q)}</b>${chgLenChips(name, null, false, 5, q, true)}${name === 'more' ? `<button type="button" class="chg-try chg-end-done" data-chg-done>${chgSvg('check')}<span>${chgEsc(t('chg_end_done'))}</span></button>` : ''}</div>`;
     card.innerHTML = `<h4>${chgSvg('swap')}<span>${chgEsc(t('chg_plan_title'))}</span></h4>
-        <div class="chg-ifthen"><span>${chgEsc(t('chg_if'))}</span><b>${chgEsc(p.moment)}${p.time ? ` · <bdi dir="ltr">${chgEsc(p.time)}</bdi>` : ''}</b><span>${chgEsc(t('chg_then'))}</span><b>${chgEsc(helps[0] ? helps[0].text : goal.title)}</b></div>
+        ${ended ? lenBox('more', t('chg_end_q')) : ''}
+        ${goal.is_achieved ? lenBox('restart', t('chg_restart_q')) : ''}
+        <div class="chg-ifthen"><span>${chgEsc(t('chg_if'))}</span><b>${chgEsc(p.moment)}${p.time ? ` · <bdi dir="ltr">${chgEsc(p.time)}</bdi>` : ''}</b><span>${chgEsc(t('chg_then'))}</span><b>${chgEsc((helps[0] && helps[0].text) || p.instead || goal.title)}</b></div>
         ${chgSummaryHtml(p.kind || 'd', p.time, Number.isInteger(p.weekday) ? p.weekday : new Date().getDay(), goal.target_date || null, { planB: p.plan_b || '', help2: helps[1] ? helps[1].text : '' })}
         ${!goal.is_achieved && chgIsGratitude(p.instead_id) && p.time ? `<label class="chg-switch"><input type="checkbox" data-chg-gt${p.gt ? ' checked' : ''}><span>${chgEsc(t('chg_gt_link_at').replace('{time}', p.time))}</span></label>` : ''}
         ${goal.is_achieved ? '' : `<label class="chg-switch"><input type="checkbox" data-chg-btn${p.button === true ? ' checked' : ''}><span>${chgEsc(t('chg_home_switch'))}</span></label>
@@ -547,7 +608,52 @@ function chgPlanCard(goal, milestones) {
     if (tryBtn) tryBtn.onclick = () => chgOpenPause(goal.id);
     const gtSw = card.querySelector('[data-chg-gt]');
     if (gtSw) gtSw.onchange = () => chgSetGt(goal, gtSw.checked, gtSw);
+    // "להמשיך עוד?" / "להתחיל שוב?": נגיעה בזמן - ממשיכים מהיום; "אחר" פותח מספר שבועות עם "שמירה"
+    ['more', 'restart'].forEach(name => {
+        const box = card.querySelector(`[data-chg-len-box="${name}"]`);
+        if (!box) return;
+        box.querySelectorAll(`[data-${name}]`).forEach(b => b.onclick = () => chgExtend(goal, b.dataset[name], null, b));
+        const own = box.querySelector(`[data-${name}-own]`);
+        const other = box.querySelector(`[data-${name}-other]`);
+        const inp = box.querySelector(`[data-${name}-weeks]`);
+        const save = box.querySelector(`[data-${name}-save]`);
+        if (other && own) other.onclick = () => {
+            const on = !own.classList.toggle('hidden');
+            other.classList.toggle('on', on);
+            other.setAttribute('aria-checked', String(on));
+            if (on && inp) inp.select();
+        };
+        const go = () => { const n = chgLenWeeksOk(inp && inp.value); if (!n) { if (inp) inp.focus(); return; } chgExtend(goal, 'own', n, save); };
+        if (save) save.onclick = go;
+        if (inp) inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    });
+    const doneBtn = card.querySelector('[data-chg-done]');
+    if (doneBtn) doneBtn.onclick = async () => {
+        doneBtn.disabled = true;
+        if (typeof setVisionGoalAchieved === 'function') await setVisionGoalAchieved(goal.id);
+        chgRenderHomeBtn();
+    };
     return card;
+}
+// ⏳ "להמשיך עוד" / "להתחיל שוב": תאריך סיום חדש מהיום, והכל נשאר - הסולם, הרגעים הקשים, השם. תוכנית שנסגרה נפתחת שוב
+// עם הכפתור לרגע הקשה במסך הבית, ו"איך הלך השבוע?" בעוד שבוע
+async function chgExtend(goal, len, weeks, btn) {
+    if (!supabaseClient || !currentUserId || !goal || !goal.change_plan) return;
+    const box = btn && btn.closest('.chg-end');
+    const ctrls = box ? [...box.querySelectorAll('button, input')] : [];
+    ctrls.forEach(x => { x.disabled = true; });
+    const today = getLocalDateString();
+    const end = chgLenEnd(len, weeks, today);
+    const p = { ...goal.change_plan, len, ...(len === 'own' ? { weeks } : {}) };
+    const upd = { target_date: end, change_plan: p };
+    if (goal.is_achieved) { upd.is_achieved = false; upd.achieved_at = null; p.button = true; p.week_start = today; }
+    const { error } = await supabaseClient.from('vision_goals').update(upd).eq('id', goal.id).eq('user_id', currentUserId);
+    if (error) { ctrls.forEach(x => { x.disabled = false; }); showAppToast(t('error_not_connected'), 'error'); return; }
+    Object.assign(goal, upd);
+    const cached = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).find(g => g.id === goal.id);
+    if (cached && cached !== goal) Object.assign(cached, upd);
+    showAppToast(t('chg_more_toast').replace('{date}', chgDateText(end)));
+    await loadVisionGoals();
 }
 // 🕰️ הרגעים הקשים (בקשתה 2026-12-06: "זה נספר בהיסטוריה? ואיפה? וזה רושם מתי ובאיזה שעות?"): כל "עשיתי את זה" / "לא הפעם"
 // נשמר עם היום והשעה (change_plan.uses). בכרטיס של היעד - רשימה סגורה שנפתחת בנגיעה, החדש למעלה, ומעליה השעה שבה זה
@@ -727,7 +833,8 @@ function chgPauseLayer(html) {
 function chgOpenPicker(list) {
     const layer = chgPauseLayer(`<div class="chg-pick">${list.map(g => {
         const tp = CHG_TOPICS.find(x => x.id === g.change_plan.topic) || null;
-        return `<button type="button" class="chg-pick-btn" data-goal="${chgEsc(g.id)}"><span class="chg-pause-card-ic">${chgSvg(tp ? chgTopicGlyph(tp.id) : 'wind')}</span><span class="chg-pick-t">${chgEsc(tp ? t('chg_t_' + tp.id) : (g.change_plan.bother || g.title))}</span></button>`;
+        // אותו שם כמו בלשוניות - מה שמפריע (chgPlanName)
+        return `<button type="button" class="chg-pick-btn" data-goal="${chgEsc(g.id)}"><span class="chg-pause-card-ic">${chgSvg(tp ? chgTopicGlyph(tp.id) : 'wind')}</span><span class="chg-pick-t">${chgEsc(g.title || (tp ? t('chg_t_' + tp.id) : g.change_plan.bother))}</span></button>`;
     }).join('')}</div>`);
     layer.addEventListener('click', e => {
         if (e.target.closest('[data-act="close"]')) { chgClosePause(); return; }
@@ -852,24 +959,37 @@ async function chgPauseDone(goalId, a, btn) {
 }
 // 🍎 פעם אחת לכל תוכנית: יעד שנוצר לפני התיקון עם הסמל של הנושא (🍪 ליד "פרי או ירק במקום") מקבל את הסמל של מה שעוזר.
 // רק כשהסמל עוד של הנושא (מי שבחר סמל אחר - נשאר), ו-ic: 1 שלא יחזור
+// 🏷️ וגם פעם אחת: תוכנית שהשם שלה עוד מה שעוזר ("משהו עם חלבון") מקבלת את השם של מה שמפריע ("ברגע שמתחשק מתוק",
+// chgPlanName). רק כשהשם עוד בדיוק מה שעוזר (מי ששינה את השם בעצמו - נשאר), ו-nm: 1 שלא יחזור
 let chgIconFixing = false;
 async function chgFixIcons() {
     if (chgIconFixing || !supabaseClient || !currentUserId) return;
-    const list = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).filter(g => g && g.change_plan && typeof g.change_plan === 'object' && !g.change_plan.ic);
+    const list = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).filter(g => g && g.change_plan && typeof g.change_plan === 'object' && (!g.change_plan.ic || !g.change_plan.nm));
     if (!list.length) return;
     chgIconFixing = true;
     let changed = false;
     try {
         for (const g of list) {
             const p = g.change_plan;
-            const tp = CHG_TOPICS.find(x => x.id === p.topic) || null;
-            const main = p.instead_id || (Array.isArray(p.helpers) && p.helpers[0] && p.helpers[0].id) || null;
-            const icon = g.icon === (tp ? tp.icon : '🔄') ? chgGoalIcon(main) : g.icon;
-            const np = { ...p, ic: 1 };
-            const { error } = await supabaseClient.from('vision_goals').update(icon !== g.icon ? { icon, change_plan: np } : { change_plan: np }).eq('id', g.id).eq('user_id', currentUserId);
+            const upd = {};
+            const np = { ...p, ic: 1, nm: 1 };
+            if (!p.ic) {
+                const tp = CHG_TOPICS.find(x => x.id === p.topic) || null;
+                const main = p.instead_id || (Array.isArray(p.helpers) && p.helpers[0] && p.helpers[0].id) || null;
+                const icon = g.icon === (tp ? tp.icon : '🔄') ? chgGoalIcon(main) : g.icon;
+                if (icon !== g.icon) upd.icon = icon;
+            }
+            if (!p.nm) {
+                const mk = chgMomentKeyOf(p);
+                if (mk && !p.mk) np.mk = mk;
+                const instead = String(p.instead || '').trim();
+                const name = chgPlanName(mk, p.moment, p.bother, p.instead);
+                if (name && instead && String(g.title || '').trim() === instead && name !== g.title) upd.title = name;
+            }
+            const { error } = await supabaseClient.from('vision_goals').update({ ...upd, change_plan: np }).eq('id', g.id).eq('user_id', currentUserId);
             if (error) continue;
-            if (icon !== g.icon) changed = true;
-            g.icon = icon;
+            if (Object.keys(upd).length) changed = true;
+            Object.assign(g, upd);
             g.change_plan = np;
         }
     } catch { /* בפעם הבאה */ } finally { chgIconFixing = false; }
