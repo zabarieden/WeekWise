@@ -1565,13 +1565,22 @@ async function homeWeatherSyncFromAccount() {
         return;
     }
     if (homeWxManualPlace()) { try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); } catch {} return; }
-    let asked = false;
-    try { asked = localStorage.getItem(`weekwise_weather_asked_${currentUserId}`) === '1'; } catch {}
-    if (asked) return;
-    try { localStorage.setItem(`weekwise_weather_asked_${currentUserId}`, '1'); } catch {}
+    // 🧭 בקשת המיקום מחכה לסוף הסיור של הכניסה (בקשתה 2026-12-07: "לדחות את בקשת המיקום בחשבון חדש עד אחרי הסיור") -
+    // ואז מזג האוויר מתעדכן לבד. בלי סיור - שואלים מיד, כמו קודם
+    if (typeof appTourAfter === 'function' && appTourAfter(async () => { if (await homeWeatherAskOnce()) refreshHomeWeather(true); })) return;
+    await homeWeatherAskOnce();
+}
+// 📍 בקשת אישור המיקום - פעם אחת לכל משתמש במכשיר. מחזיר true כשאושר (ומזג האוויר נדלק במכשיר)
+async function homeWeatherAskOnce() {
+    if (!currentUserId) return false;
+    try {
+        if (localStorage.getItem(`weekwise_weather_asked_${currentUserId}`) === '1') return false;
+        localStorage.setItem(`weekwise_weather_asked_${currentUserId}`, '1');
+    } catch {}
     const coords = await homeWeatherLocate();
-    if (!coords) return;
+    if (!coords) return false;
     try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); } catch {}
+    return true;
 }
 async function toggleHomeWeather() {
     const toggle = document.getElementById('home-weather-toggle');

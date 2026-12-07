@@ -58,6 +58,7 @@ function openAiChat(tool) {
                 <button type="button" class="ai-chat-x" aria-label="${aiChatEsc(t('close_btn'))}">${AI_CHAT_SVG.x}</button>
             </div>
             <div class="ai-chat-body" aria-live="polite"></div>
+            <div class="ai-chat-suggest" role="group" aria-label="${aiChatEsc(aiChatPlainLabel(t('menu_saved_meals')))}" hidden></div>
             <form class="ai-chat-input" autocomplete="off">
                 <input type="text" id="ai-chat-field" maxlength="600" enterkeyhint="send" autocomplete="off" placeholder="${aiChatEsc(t('ai_chat_placeholder'))}" aria-label="${aiChatEsc(t('ai_chat_placeholder'))}">
                 <button type="button" class="ai-chat-mic dictate-btn${typeof homeSpeechSupported === 'function' && homeSpeechSupported() ? '' : ' hidden'}" aria-pressed="false" aria-label="${aiChatEsc(t('dictation_btn_aria'))}" title="${aiChatEsc(t('dictation_btn_aria'))}">${AI_CHAT_SVG.mic}</button>
@@ -73,7 +74,9 @@ function openAiChat(tool) {
     wrap.querySelector('.ai-chat-input').addEventListener('submit', e => { e.preventDefault(); if (aiChatBusy) return; if (typeof stopDictation === 'function') stopDictation(); aiChatSend(); });
     // 🎙️ לדבר במקום להקליד (לפי בקשה מפורשת, 2026-10-21) - אותה הכתבה כמו בפתקים, בכל הכלים של העוזר
     wrap.querySelector('.ai-chat-mic').addEventListener('click', e => { if (typeof toggleDictation === 'function') toggleDictation('ai-chat-field', e.currentTarget); });
+    wrap.querySelector('#ai-chat-field').addEventListener('input', aiFoodSuggest);
     aiChatHookToasts();
+    aiFoodCardEl = null;
     aiChatTool = null;
     aiChatMode = 'auto';
     aiChatWhat = null;
@@ -445,6 +448,8 @@ function aiChatModeChips() {
 function aiChatHighlightTool(tool) {
     const el = aiChatEl();
     if (el) el.querySelectorAll('.ai-chat-tool').forEach(x => x.classList.toggle('is-on', x.dataset.tool === tool));
+    // כלי אחר - כרטיס האוכל ושורת ההצעות יורדים
+    if (tool !== 'food') { aiFoodCardDrop(); aiFoodSuggestHide(); }
 }
 // "AI עלול לטעות" לא מופיע בכלי "משהו ליומן" (לפי בקשה מפורשת: "אפשר למחוק רק ביומן בכל השאר להשאיר")
 function aiChatSyncNote() { const el = aiChatEl(); if (el) el.classList.toggle('is-schedule', aiChatTool === 'schedule'); }
@@ -456,12 +461,15 @@ function aiChatPickTool(tool) {
     aiChatSyncNote();
     aiChatHighlightTool(tool);
     if (aiChatAsk) aiChatAsk.forEach(el => el.remove());
-    const ask = aiChatBubble(t('ai_chat_ask_' + tool), 'bot');
-    const modes = tool === 'schedule' ? aiChatChips(aiChatModeChips()) : null;
-    // ⭐🛒 "מה אכלתי": הארוחות הקבועות של השעה בנגיעה אחת, ו"לרשימת הקניות"
-    const saved = tool === 'food' ? aiFoodSavedRow() : null;
-    const shop = tool === 'food' ? aiChatChips([aiShopChip()]) : null;
-    aiChatAsk = [ask, modes, saved, shop].filter(Boolean);
+    // 🍎 "מה אכלתי": הכרטיס עם הלשוניות (מה אכלתי | קבועות | רשימה) - השאלה בתוך הלשונית הראשונה
+    if (tool === 'food') {
+        const card = aiFoodCard();
+        aiChatAsk = card ? [card] : null;
+    } else {
+        const ask = aiChatBubble(t('ai_chat_ask_' + tool), 'bot');
+        const modes = tool === 'schedule' ? aiChatChips(aiChatModeChips()) : null;
+        aiChatAsk = [ask, modes].filter(Boolean);
+    }
     const i = aiChatEl().querySelector('.ai-chat-input input');
     if (i) i.focus();
 }
@@ -648,65 +656,315 @@ function aiChatOpenPresetSave(entry) {
     aiChatScroll();
 }
 
-// ---------- ⭐ ארוחות קבועות ו🛒 רשימת הקניות בתוך "מה אכלתי" (בחירתה 2026-12-07: אפשרות 1, עם הזיהוי מאפשרות 2) ----------
-// בקשתה: "תוסיף לעוזר אישי ארוחה קבועה ורשימה בתוך האוכל בצורה חכמה". ב"מה אכלתי": עד 3 ארוחות קבועות שמתאימות לשעה (בכל
-// קבוצה - מה שנבחר לאחרונה). נגיעה רושמת עם המספרים השמורים, בלי AI, בדיוק כמו "+ להיום" בדף שלהן; "כל הקבועות" פותח את
-// הדף. "לרשימת הקניות": מה שנכתב אחר כך נכנס לרשימה (shopAddMany - בלי כפילויות). וגם בכתיבה חופשית: שם של ארוחה קבועה
-// ("אכלתי טוסט גבינה") נרשם מהקבועות, וכשיש במשפט עוד משהו - שואלים קודם; "נגמר החלב והביצים" / "אין לנו לחם" מציע להוסיף
-// לרשימת הקניות, וכל פריט עם ✓ שאפשר להוריד
-let aiShop = null;   // { step: 'ask' } - נבחר "לרשימת הקניות": ההודעה הבאה נכנסת לרשימה
+// ---------- 🍎 כרטיס האוכל: מה אכלתי | קבועות | רשימה (בחירתה 2026-12-07: "כרטיס אוכל עם לשוניות - מספר 4") ----------
+// קודם (בקשתה: "תוסיף לעוזר אישי ארוחה קבועה ורשימה בתוך האוכל בצורה חכמה") היו כאן כרטיסים של השעה וכפתור לרשימה.
+// עכשיו ב"מה אכלתי" יש כרטיס אחד עם שלוש לשוניות:
+// "מה אכלתי" - כותבים חופשי בשורה למטה. "קבועות" - חיפוש, ו-＋ רושם בנגיעה אחת עם המספרים השמורים, בלי AI, בדיוק כמו
+// "+ להיום" בדף שלהן (קודם אלה שמתאימות לשעה, ובכל קבוצה - מה שנבחר לאחרונה); האישור ✓ בתוך הכרטיס. "רשימה" - רשימת
+// הקניות: ✓ מסמן שנקנה (הקו נשאר, כמו ברשימה עצמה), ושורה להוספה; כשהלשונית הזו פתוחה גם מה שנכתב בשורה למטה נכנס
+// לרשימה (shopAddMany - בלי כפילויות). וגם בכתיבה חופשית: שם של ארוחה קבועה ("אכלתי טוסט גבינה") נרשם מהקבועות, וכשיש
+// במשפט עוד משהו - שואלים קודם; "נגמר החלב והביצים" / "אין לנו לחם" מציע להוסיף לרשימת הקניות, וכל פריט עם ✓ שאפשר להוריד
+let aiShop = null;          // { step: 'list' } - הלשונית "רשימה" פתוחה: מה שנכתב בשורה למטה נכנס לרשימה
+let aiFoodCardEl = null;    // הכרטיס שבשיחה (יש רק אחד - בחירה חדשה ב"מה אכלתי" מחליפה אותו)
+const AI_FOOD_SVG = {
+    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>',
+    star: '<svg class="ai-food-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>',
+    cart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+};
 function aiFoodPresets() { return typeof cachedPresets !== 'undefined' && Array.isArray(cachedPresets) ? cachedPresets : []; }
 function aiFoodHourCats() {
     const h = new Date().getHours();
     return h >= 5 && h < 11 ? ['morning'] : h >= 11 && h < 16 ? ['noon', 'soup'] : h >= 16 && h < 22 ? ['evening', 'soup'] : ['snack', 'sweet', 'dessert', 'drinks'];
 }
-function aiFoodPicks() {
+// הקבועות לפי הסדר: קודם אלה שמתאימות לשעה, ובכל קבוצה - מה שנבחר לאחרונה
+function aiFoodOrdered() {
     const cats = aiFoodHourCats();
     const recent = (a, b) => String(b.last_used_at || '').localeCompare(String(a.last_used_at || ''));
     const all = aiFoodPresets();
-    return all.filter(p => cats.includes(p.meal_category)).sort(recent)
-        .concat(all.filter(p => !cats.includes(p.meal_category)).sort(recent)).slice(0, 3);
+    return all.filter(p => cats.includes(p.meal_category)).sort(recent).concat(all.filter(p => !cats.includes(p.meal_category)).sort(recent));
 }
-function aiFoodSavedRow() {
+function aiFoodKcal(p) { return `${p.calories} ${t('calories_unit')}`; }
+function aiFoodCardOn() { return !!(aiFoodCardEl && aiFoodCardEl.isConnected); }
+function aiFoodCardDrop() {
+    if (aiFoodCardEl) aiFoodCardEl.remove();
+    aiFoodCardEl = null;
+    aiShop = null;
+}
+function aiFoodCard() {
     const b = aiChatBody();
-    const all = aiFoodPresets();
-    if (!b || !all.length) return null;
-    const picks = aiFoodPicks();
-    const row = document.createElement('div');
-    row.className = 'ai-chat-saved';
-    row.setAttribute('role', 'group');
-    row.setAttribute('aria-label', t('menu_saved_meals'));
-    row.innerHTML = `<span class="ai-chat-saved-h" aria-hidden="true">⭐ ${aiChatEsc(t('menu_saved_meals'))}</span>`;
-    picks.forEach(p => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'ai-chat-saved-card';
-        btn.innerHTML = `<b>${aiChatEsc(p.food_name)}</b><small>${aiChatEsc(`${p.calories} ${t('calories_unit')}`)}</small>`;
-        btn.addEventListener('click', () => aiFoodLogPreset(p, false));
-        row.appendChild(btn);
+    if (!b) return null;
+    aiFoodCardDrop();
+    const tabs = [['write', AI_FOOD_SVG.pen, aiChatPlainLabel(t('ai_chat_tool_food'))], ['saved', AI_FOOD_SVG.star, t('ai_food_tab_saved')], ['list', AI_FOOD_SVG.cart, t('ai_food_tab_list')]];
+    const card = document.createElement('div');
+    card.className = 'ai-food-card';
+    card.innerHTML = `<div class="ai-food-tabs" role="tablist" aria-label="${aiChatEsc(aiChatPlainLabel(t('ai_chat_tool_food')))}">${tabs.map(([k, ic, label]) =>
+        `<button type="button" role="tab" class="ai-food-tab" data-tab="${k}" id="ai-food-tab-${k}" aria-controls="ai-food-pane" aria-selected="false" tabindex="-1">${ic}<span>${aiChatEsc(label)}</span></button>`).join('')}</div>
+        <div class="ai-food-pane" id="ai-food-pane" role="tabpanel"></div>`;
+    card.querySelectorAll('.ai-food-tab').forEach(btn => btn.addEventListener('click', () => aiFoodShowTab(btn.dataset.tab, true)));
+    // ←/→ בין הלשוניות (מימין לשמאל - הפוך), Home / End
+    card.querySelector('.ai-food-tabs').addEventListener('keydown', e => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        const order = tabs.map(x => x[0]);
+        const rtl = getComputedStyle(card).direction === 'rtl';
+        const cur = order.indexOf(card.dataset.tab);
+        let i = e.key === 'Home' ? 0 : e.key === 'End' ? order.length - 1 : cur + ((e.key === 'ArrowRight') !== rtl ? 1 : -1);
+        i = (i + order.length) % order.length;
+        aiFoodShowTab(order[i], true);
+        const btn = card.querySelector(`.ai-food-tab[data-tab="${order[i]}"]`);
+        if (btn) btn.focus();
     });
-    if (all.length > picks.length) {
-        const more = document.createElement('button');
-        more.type = 'button';
-        more.className = 'ai-chat-saved-card is-all';
-        more.innerHTML = `<b>${aiChatEsc(t('ai_food_all_saved'))}</b><small>⭐ ${aiChatEsc(all.length.toLocaleString(currentLang))}</small>`;
-        more.addEventListener('click', () => { closeAiChat(); if (typeof openSavedMealsPage === 'function') openSavedMealsPage(); });
-        row.appendChild(more);
+    b.appendChild(card);
+    aiFoodCardEl = card;
+    aiFoodShowTab(aiFoodPresets().length ? 'saved' : 'write', false);
+    aiFoodCardIntoView(card);
+    return card;
+}
+// הלשוניות תמיד נראות כשהכרטיס נפתח: כרטיס שנכנס כולו - גוללים לסוף כרגיל; כרטיס גבוה מהחלון - הראש שלו למעלה
+function aiFoodCardIntoView(card) {
+    const b = aiChatBody();
+    if (!b || !card || !card.isConnected) return;
+    if (card.offsetHeight <= b.clientHeight - 16) { aiChatScroll(); return; }
+    b.scrollTop += card.getBoundingClientRect().top - b.getBoundingClientRect().top - 8;
+}
+function aiFoodShowTab(tab, byUser) {
+    const card = aiFoodCardEl;
+    if (!card || !card.isConnected) return;
+    if (byUser) { aiChatTool = 'food'; aiChatSyncNote(); aiChatHighlightTool('food'); }
+    card.dataset.tab = tab;
+    card.querySelectorAll('.ai-food-tab').forEach(btn => {
+        const on = btn.dataset.tab === tab;
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-selected', String(on));
+        btn.tabIndex = on ? 0 : -1;
+    });
+    const pane = card.querySelector('.ai-food-pane');
+    pane.setAttribute('aria-labelledby', `ai-food-tab-${tab}`);
+    aiShop = tab === 'list' ? { step: 'list' } : null;
+    aiFoodSuggestHide();
+    pane.innerHTML = '';
+    if (tab === 'write') pane.innerHTML = `<p class="ai-food-write">${aiChatEsc(t('ai_chat_ask_food'))}</p>`;
+    else if (tab === 'saved') aiFoodSavedPane(pane);
+    else aiFoodListPane(pane);
+}
+// ✓ בתוך הכרטיס: מה נרשם / מה נוסף לרשימה (או שגיאה)
+function aiFoodDoneEl() {
+    const done = document.createElement('div');
+    done.className = 'ai-food-done';
+    done.setAttribute('role', 'status');
+    done.hidden = true;
+    return done;
+}
+function aiFoodDone(done, text, isError) {
+    if (!done || !done.isConnected) { aiChatSay(text, null, isError ? 'is-error' : 'is-ok'); return; }
+    done.classList.toggle('is-error', !!isError);
+    done.innerHTML = isError ? '' : AI_FOOD_SVG.check;
+    const sp = document.createElement('span');
+    sp.textContent = text;
+    done.appendChild(sp);
+    done.hidden = false;
+}
+// ⭐ "קבועות": חיפוש, 4 הראשונות לפי השעה, ו"כל הקבועות (12)" פותח את כולן כאן
+function aiFoodSavedPane(pane) {
+    const all = aiFoodOrdered();
+    const done = aiFoodDoneEl();
+    pane.appendChild(done);
+    if (!all.length) {
+        pane.insertAdjacentHTML('beforeend', `<p class="ai-food-empty">${aiChatEsc(t('preset_manage_empty'))}</p>`);
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'ai-food-more';
+        open.textContent = aiChatPlainLabel(t('menu_saved_meals'));
+        open.addEventListener('click', () => { closeAiChat(); if (typeof openSavedMealsPage === 'function') openSavedMealsPage(); });
+        pane.appendChild(open);
+        return;
     }
-    b.appendChild(row);
-    aiChatScroll();
+    const search = document.createElement('label');
+    search.className = 'ai-food-search';
+    search.innerHTML = `${AI_FOOD_SVG.search}<input type="search" enterkeyhint="search" autocomplete="off" placeholder="${aiChatEsc(t('preset_quick_add_search_placeholder'))}" aria-label="${aiChatEsc(t('preset_quick_add_search_placeholder'))}">`;
+    const rows = document.createElement('div');
+    rows.className = 'ai-food-rows';
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'ai-food-more';
+    pane.append(search, rows, more);
+    const input = search.querySelector('input');
+    let open = false;
+    const draw = () => {
+        const q = aiFoodNorm(input.value);
+        const hits = q ? all.filter(p => aiFoodNorm(p.food_name).includes(q)) : all;
+        const shown = q || open ? hits.slice(0, 80) : hits.slice(0, 4);
+        rows.innerHTML = '';
+        if (!shown.length) rows.innerHTML = `<p class="ai-food-empty">${aiChatEsc(t('calv_search_none'))}</p>`;
+        shown.forEach(p => rows.appendChild(aiFoodSavedRowEl(p, done)));
+        const rest = !q && !open && all.length > shown.length;
+        more.hidden = !rest;
+        if (rest) more.textContent = `${t('ai_food_all_saved')} (${all.length.toLocaleString(currentLang)})`;
+    };
+    more.addEventListener('click', () => { open = true; draw(); });
+    input.addEventListener('input', draw);
+    draw();
+}
+function aiFoodSavedRowEl(p, done) {
+    const row = document.createElement('div');
+    row.className = 'ai-food-row';
+    row.innerHTML = `${AI_FOOD_SVG.star}<span class="ai-food-row-main"><b></b><small></small></span>`;
+    row.querySelector('b').textContent = p.food_name;
+    row.querySelector('small').textContent = aiFoodKcal(p);
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'ai-food-plus';
+    add.setAttribute('aria-label', `${t('presets_add_today_long')}: ${p.food_name}`);
+    add.innerHTML = AI_FOOD_SVG.plus;
+    add.addEventListener('click', async () => {
+        if (add.dataset.busy) return;
+        add.dataset.busy = '1';
+        aiChatTool = 'food';
+        aiChatSyncNote();
+        aiChatHighlightTool('food');
+        const entry = await aiFoodLogCore(p);
+        delete add.dataset.busy;
+        if (!aiChatIsOpen()) return;
+        if (!entry) { aiFoodDone(done, t('nm_save_error'), true); return; }
+        const nums = typeof presetNumsText === 'function' ? presetNumsText(p) : aiFoodKcal(p);
+        aiFoodDone(done, `${t('quick_add_logged_toast')} ${p.food_name} · ${nums}`);
+    });
+    row.appendChild(add);
     return row;
 }
-// רישום של ארוחה קבועה מהשיחה: אותה דרך כמו "+ להיום" (המשבצת הפנויה הבאה, "לאחרונה"), והתשובה עם המספרים השמורים.
-// fromText - נכתבה בשיחה (ולא נבחרה בכרטיס): "נוסף מהארוחות הקבועות"
-async function aiFoodLogPreset(p, fromText) {
-    if (!p || aiChatBusy || !aiChatIsOpen()) return;
+// 🛒 "רשימה": מה שעוד לא נקנה (בלי מה שבדרך), ומה שכבר בעגלה ✓ בסוף. 12 ראשונים, והשאר ב"לפתוח את רשימת הקניות"
+function aiFoodListPane(pane) {
+    const done = aiFoodDoneEl();
+    const form = document.createElement('form');
+    form.className = 'ai-food-add';
+    form.setAttribute('autocomplete', 'off');
+    const ph = `${t('ai_shop_add_btn')}…`;
+    form.innerHTML = `<input type="text" maxlength="200" enterkeyhint="done" autocomplete="off" placeholder="${aiChatEsc(ph)}" aria-label="${aiChatEsc(t('ai_shop_add_btn'))}"><button type="submit" class="ai-food-plus" aria-label="${aiChatEsc(t('ai_shop_add_btn'))}">${AI_FOOD_SVG.plus}</button>`;
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const i = form.querySelector('input');
+        const v = i.value.trim();
+        if (!v) return;
+        i.value = '';
+        await aiFoodListAdd(v);
+        if (i.isConnected) i.focus();
+    });
+    const list = document.createElement('div');
+    list.className = 'ai-food-items';
+    list.setAttribute('role', 'list');
+    list.setAttribute('aria-label', t('ai_dest_shopping'));
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'ai-food-more';
+    open.textContent = t('ai_dest_open_shopping');
+    open.addEventListener('click', () => { closeAiChat(); if (typeof navigateFromMenu === 'function') navigateFromMenu('my-center-section', 'shopping'); });
+    pane.append(done, form, list, open);
+    aiFoodListLoad();
+}
+async function aiFoodListFetch() {
+    if (typeof supabaseClient === 'undefined' || typeof currentUserId === 'undefined' || !currentUserId) return [];
+    const { data, error } = await supabaseClient.from('my_center_tasks').select('id, content, shop_state, created_at').eq('user_id', currentUserId)
+        .eq('task_type', 'general').eq('is_deleted', false).eq('is_completed', false).order('created_at', { ascending: false });
+    if (error) return null;
+    return (data || []).filter(r => r.shop_state !== 'transit');
+}
+async function aiFoodListLoad() {
+    const card = aiFoodCardEl;
+    let rows = null;
+    try { rows = await aiFoodListFetch(); } catch { rows = null; }
+    if (!card || card !== aiFoodCardEl || !card.isConnected || card.dataset.tab !== 'list') return;
+    const list = card.querySelector('.ai-food-items');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!rows || !rows.length) {
+        list.innerHTML = `<p class="ai-food-empty">${aiChatEsc(t(rows ? 'shop_order_empty' : 'ai_chat_error'))}</p>`;
+        return;
+    }
+    rows.filter(r => r.shop_state !== 'cart').concat(rows.filter(r => r.shop_state === 'cart')).slice(0, 12).forEach(r => {
+        const li = document.createElement('div');
+        li.setAttribute('role', 'listitem');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-food-item';
+        btn.innerHTML = `<span class="ai-food-box">${AI_FOOD_SVG.check}</span><span class="ai-food-item-name"></span>`;
+        btn.querySelector('.ai-food-item-name').textContent = r.content;
+        btn.setAttribute('aria-label', `${t('shop_cart_mark')}: ${r.content}`);
+        const paint = () => { const on = r.shop_state === 'cart'; btn.classList.toggle('is-done', on); btn.setAttribute('aria-pressed', String(on)); };
+        paint();
+        btn.addEventListener('click', async () => {
+            if (btn.dataset.busy) return;
+            btn.dataset.busy = '1';
+            const was = r.shop_state || null;
+            r.shop_state = was === 'cart' ? null : 'cart';
+            paint();
+            const ok = typeof shopUpdate === 'function' && await shopUpdate(r.id, { shop_state: r.shop_state });
+            delete btn.dataset.busy;
+            if (!ok) { r.shop_state = was; paint(); return; }
+            if (typeof loadCenterItems === 'function') loadCenterItems('general');
+        });
+        li.appendChild(btn);
+        list.appendChild(li);
+    });
+}
+// מה שנכתב (בכרטיס או בשורה למטה כשהלשונית "רשימה" פתוחה) - לרשימה: "חלב, ביצים ולחם" = שלושה פריטים
+async function aiFoodListAdd(text) {
+    const items = aiShopItems(text);
+    if (!items.length || typeof shopAddMany !== 'function' || aiChatBusy) return;
     aiChatBusy = true;
-    aiShop = null;
-    aiChatTool = 'food';
-    aiChatSyncNote();
-    aiChatHighlightTool('food');
-    if (!fromText) aiChatBubble(p.food_name, 'me');
+    let res = null;
+    try { res = await shopAddMany(items); } catch { res = null; } finally { aiChatBusy = false; }
+    if (!aiChatIsOpen()) return;
+    const card = aiFoodCardEl;
+    const done = card && card.isConnected ? card.querySelector('.ai-food-done') : null;
+    if (!res || res.error) { aiFoodDone(done, t('nm_save_error'), true); return; }
+    if (typeof loadCenterItems === 'function') loadCenterItems('general');
+    aiFoodDone(done, res.added ? t('ai_shop_added').replace('{items}', aiShopListText(items)) : t('tbl_shop_already'));
+    await aiFoodListLoad();
+    if (card && card.isConnected) card.scrollIntoView({ block: 'nearest' });
+}
+// ⭐ בזמן הכתיבה ב"מה אכלתי" (בחירתה 2026-12-07: "רק בטאב של האוכל"): עד 3 ארוחות קבועות שמתאימות למה שנכתב, מעל
+// שורת הכתיבה. כל מילה שנכתבה (חוץ מ"אכלתי", "היום"...) צריכה להופיע בשם. נגיעה רושמת אותה, כמו ＋ בכרטיס
+function aiFoodSuggestBox() { const el = aiChatEl(); return el ? el.querySelector('.ai-chat-suggest') : null; }
+function aiFoodSuggestHide() { const box = aiFoodSuggestBox(); if (box) { box.hidden = true; box.innerHTML = ''; } }
+function aiFoodSuggest() {
+    const box = aiFoodSuggestBox();
+    const input = document.getElementById('ai-chat-field');
+    if (!box || !input) return;
+    const q = aiFoodNorm(input.value);
+    const words = q.split(' ').filter(w => w && !AI_FOOD_FILLER.has(w));
+    if (aiChatTool !== 'food' || aiShop || aiChatBusy || q.length < 2 || !words.length || words.join('').length < 2) { aiFoodSuggestHide(); return; }
+    const joined = words.join(' ');
+    const hits = aiFoodOrdered().map(p => ({ p, n: aiFoodNorm(p.food_name) }))
+        .filter(x => x.n && words.every(w => x.n.includes(w)))
+        .sort((a, b) => Number(b.n.startsWith(joined)) - Number(a.n.startsWith(joined)))
+        .slice(0, 3);
+    box.innerHTML = '';
+    hits.forEach(({ p }) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-chat-suggest-chip';
+        btn.innerHTML = `${AI_FOOD_SVG.star}<b></b><small></small>`;
+        btn.querySelector('b').textContent = p.food_name;
+        btn.querySelector('small').textContent = aiFoodKcal(p);
+        // המקלדת נשארת פתוחה
+        btn.addEventListener('pointerdown', e => e.preventDefault());
+        btn.addEventListener('click', () => {
+            if (aiChatBusy) return;
+            input.value = '';
+            aiFoodSuggestHide();
+            aiFoodLogPreset(p, false);
+        });
+        box.appendChild(btn);
+    });
+    box.hidden = !hits.length;
+}
+// רישום של ארוחה קבועה: אותה דרך כמו "+ להיום" (המשבצת הפנויה הבאה, "לאחרונה"). מחזיר את מה שנרשם (או null)
+async function aiFoodLogCore(p) {
+    if (!p || aiChatBusy || !aiChatIsOpen()) return null;
+    aiChatBusy = true;
     let entry = null;
     try {
         lastFoodQuickEntry = null;
@@ -725,9 +983,20 @@ async function aiFoodLogPreset(p, fromText) {
     } finally {
         aiChatBusy = false;
     }
+    return entry;
+}
+// מהשיחה (שורת ההצעות או שם שנכתב): הבועה של מה שנבחר, והתשובה עם המספרים השמורים.
+// fromText - נכתבה בשיחה (ולא נבחרה): "נוסף מהארוחות הקבועות"
+async function aiFoodLogPreset(p, fromText) {
+    if (!p || aiChatBusy || !aiChatIsOpen()) return;
+    aiChatTool = 'food';
+    aiChatSyncNote();
+    aiChatHighlightTool('food');
+    if (!fromText) aiChatBubble(p.food_name, 'me');
+    const entry = await aiFoodLogCore(p);
     if (!aiChatIsOpen()) return;
     if (!entry) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
-    const nums = typeof presetNumsText === 'function' ? presetNumsText(p) : `${p.calories} ${t('calories_unit')}`;
+    const nums = typeof presetNumsText === 'function' ? presetNumsText(p) : aiFoodKcal(p);
     aiChatSay(`${t(fromText ? 'ai_food_from_saved' : 'quick_add_logged_toast')} ${p.food_name} · ${nums}`, aiChatAfterChips('food'), 'is-ok');
 }
 // שם של ארוחה קבועה בתוך מה שנכתב. "מדויק" = חוץ מהשם יש במשפט רק מילים כמו "אכלתי" / "היום" / "לארוחת בוקר"
@@ -776,56 +1045,479 @@ async function aiFoodSavedTry(text, isFood) {
     ]);
     return true;
 }
-function aiShopChip() {
-    return { label: t('ai_dest_shopping'), icon: AI_DEST_ICONS.shopping, cls: 'ai-chat-dest', onClick: aiShopAskStart };
-}
-function aiShopAskStart() {
-    if (!aiChatIsOpen()) return;
-    aiShop = { step: 'ask' };
-    aiChatSay(t('ai_shop_ask'), null, 'is-ask');
-    const i = aiChatEl().querySelector('.ai-chat-input input');
-    if (i) i.focus();
-}
-// "נגמר החלב והביצים" / "אין לנו לחם בבית" / "we're out of milk" → ['חלב', 'ביצים']. רק משפט קצר בלי מספרים (לא בקשה ליומן)
-const AI_SHOP_OUT_RE = [
-    /(?:^|\s)(?:נגמר|נגמרה|נגמרו|נגמרים|נגמרות|אזל|אזלה|אזלו)\s+(?:לנו\s+|לי\s+)?(.+)$/,
-    /(?:^|\s)אין\s+(?:לנו\s+(?:בבית\s+)?|בבית\s+)(.+)$/,
-    /\b(?:we(?:'re|’re| are)\s+out\s+of|i(?:'m|’m| am)\s+out\s+of|(?:we|i)(?:'ve|’ve| have)?\s+(?:ran|run)\s+out\s+of)\s+(.+)$/i,
-];
-// כמה פריטים בהודעה אחת: פסיק, או "ו"/"and" בשפת האפליקציה ("חלב וביצים", "lait et œufs", "leche y huevos").
-// ביפנית, בסינית ובתאית גם רווח מפריד. ו' שהיא תחילת המילה (וניל, וודקה, ופל) - לא "ו" החיבור
-const AI_SHOP_AND = { en: 'and', es: 'y|e', fr: 'et', ru: 'и', de: 'und', pt: 'e', hi: 'और', ko: '그리고', tr: 've', id: 'dan', it: 'e|ed', vi: 'và',
-    pl: 'i|oraz', ur: 'اور', bn: 'এবং|ও', sw: 'na', uk: 'і|й|та', el: 'και|κι', nl: 'en', ca: 'i', ro: 'și|şi', yo: 'àti|ati', sv: 'och', nb: 'og',
-    da: 'og', cs: 'a|i', hu: 'és', fi: 'ja' };
-function aiShopSplitRe() {
-    const and = [...new Set(['and', ...String(AI_SHOP_AND[currentLang] || '').split('|')])].filter(Boolean).join('|');
-    const space = ['ja', 'zh', 'th'].includes(currentLang) ? '|\\s+' : '';
+// 🛒 "נגמר החלב והביצים" / "אין לנו לחם בבית" / "we're out of milk" → ['חלב', 'ביצים']. רק משפט קצר בלי מספרים (לא בקשה ליומן).
+// 🌍 בכל 33 השפות (בקשתה 2026-12-07: "אפשר להוסיף את זה בכל השפות כמובן וצריך"). לכל שפה: re - המשפטים של "נגמר" / "אין
+// לנו עוד" / "לא נשאר" (הפריטים בקבוצה הראשונה - לפני הפועל או אחריו), lead / tail - מה שיורד מתחילת פריט ומסופו (ה'
+// הידיעה, "el", "בבית"), base - הצורה הרגילה של מצרכים נפוצים ("нет молока" ← "молоко"), fix - תיקון קטן לפריט (מילית
+// בקוריאנית, "-nya" באינדונזית), stop - מילים שאומרות שזה לא קניות (זמן, כסף, סבלנות, היום / מחר, פגישה, סוללה...).
+// נבדקות שפת האפליקציה, עברית ואנגלית. ביפנית, בסינית ובתאית אין רווחים - מילת stop נבדקת בתוך הפריט
+const AI_SHOP_OUT = {
+    he: {
+        re: [
+            /(?:^|\s)(?:נגמר|נגמרה|נגמרו|נגמרים|נגמרות|אזל|אזלה|אזלו)\s+(?:(?:לנו|לי|כבר)\s+)*(.+)$/,
+            // "חסר לי אבא" הוא געגוע - "חסר" רק עם "לנו" או "בבית"
+            /(?:^|\s)(?:חסר|חסרה|חסרים|חסרות)\s+לנו\s+(?:(?:כבר|בבית)\s+)*(.+)$/,
+            /(?:^|\s)(?:חסר|חסרה|חסרים|חסרות)\s+(.+?)\s+בבית$/,
+            /(?:^|\s)אין\s+(?:(?:לנו|לי|יותר|כבר|בבית)\s+)+(.+?)(?:\s+(?:בבית|יותר))?$/,
+            /(?:^|\s)אין\s+(.+?)\s+(?:בבית|יותר)$/,
+            /(?:^|\s)לא\s+(?:נשאר|נשארה|נשארו)\s+(?:(?:לנו|לי|יותר)\s+)*(.+)$/,
+            /^(.+?)\s+(?:נגמר|נגמרה|נגמרו|נגמרים|נגמרות|אזל|אזלה|אזלו)(?:\s+(?:לנו|לי|בבית|כבר))*$/,
+        ],
+        tail: /\s+(?:בבית|לנו|לי|כבר)$/,
+        stop: 'מחר|היום|הערב|הלילה|אתמול|שבוע|סופ"ש|סופש|שבת|יום|פגישה|פגישות|שיעור|שיעורים|לימודים|סרט|חופש|חופשה|עבודה|משמרת|הרצאה|אימון|חג|חגים|תוכניות|תכניות|תוכנית|כסף|כוח|כח|סבלנות|זמן|אנרגיה|מוטיבציה|אוויר|בעיה|בעיות|מושג|ברירה|כלום|מישהו|סוללה|בטריה|חשמל|אינטרנט|קליטה|שעה|דקה|דקות|רעיונות|רעיון|חשק|כיף|תקווה|מקום|מקומות|תור|מבחן|משחק|מסיבה|מה|מי|איך|איפה|למה|לאן|עם|זה|ככה|הכל|הכול|משהו|דבר|אף|סיבה|צורך|טעם|דרך|מצב|סיכוי|ספק|חברים|חבר|חברה|אותך|אותו|אותה|אותם|אותי|עונה|סדרה|פרק|טיול|קורס|סמסטר|שנה|חודש|תקופה|קיץ|חורף|חיים|מנוי|תוקף|מבצע|הנחה|נפח|דאטה|גלישה|שירות|קשר|אהבה',
+    },
+    en: {
+        re: [
+            /(?:^|\s)(?:(?:we|i)(?:'re|’re|'m|’m|\s+are|\s+am)\s+(?:all\s+)?|(?:we|i)(?:'ve|’ve|\s+have)?\s+(?:just\s+)?(?:ran|run)\s+)out\s+of\s+(.+)$/i,
+            /^(?:all\s+)?out\s+of\s+(.+)$/i,
+            /^no\s+more\s+(.+?)(?:\s+(?:left|at\s+home))?$/i,
+            /(?:^|\s)there(?:'s|’s|\s+is|\s+are)\s+no\s+(?:more\s+)?(.+?)\s+(?:left|at\s+home|in\s+the\s+house)$/i,
+            /(?:^|\s)(?:we|i)\s+(?:have|got)\s+no\s+(?:more\s+)?(.+?)(?:\s+(?:left|at\s+home))?$/i,
+            /(?:^|\s)(?:we|i)\s+(?:don't|don’t|do\s+not)\s+have\s+any\s+(?:more\s+)?(.+?)(?:\s+(?:left|at\s+home))?$/i,
+            /^(?:the\s+|our\s+|my\s+)?(.+?)\s+(?:ran\s+out|(?:is|are|'s|’s)\s+(?:all\s+)?(?:gone|finished|used\s+up))$/i,
+        ],
+        lead: /^(?:the|some|any|our|my)\s+/i,
+        tail: /\s+(?:at\s+home|left|please)$/i,
+        stop: 'time|patience|energy|steam|ideas|idea|money|cash|plans|plan|meeting|meetings|class|classes|school|work|job|shift|movie|game|match|show|episode|party|semester|term|holiday|vacation|trip|today|tomorrow|tonight|yesterday|week|weekend|problem|problems|issue|issues|worries|clue|choice|choices|options|luck|breath|office|town|battery|power|signal|wifi|internet|data|excuses|way|nothing|anything|someone|anyone|one|friends|friend|reason|need|doubt|chance|sense|words|space|room|seats|tickets|motivation|strength|here|there|it|this|that|he|she|they|everyone|everything|order|control|mind|shape|curiosity|question|reach|sight|touch|nowhere|practice|character|place|house|bed|season|sync|range|service|stock|pain|headache|rain|snow|storm|flu|sadness|fear|anger|stress|anxiety|mood|feeling|love|magic|crying|drama|fighting|lies|waiting|talking',
+    },
+    es: {
+        re: [
+            /(?:^|\s)(?:ya\s+)?se\s+(?:nos\s+|me\s+|le\s+)?(?:acab[óo]|acabaron|termin[óo]|terminaron|agot[óo]|agotaron)\s+(.+)$/i,
+            /(?:^|\s)(?:nos\s+quedamos|me\s+qued[ée]|estamos|estoy)\s+sin\s+(.+)$/i,
+            /(?:^|\s)(?:ya\s+)?no\s+(?:hay|queda|quedan|tenemos|tengo)\s+m[áa]s\s+(.+)$/i,
+            /(?:^|\s)ya\s+no\s+(?:hay|queda|quedan|tenemos|tengo)\s+(.+)$/i,
+            /(?:^|\s)no\s+(?:hay|queda|quedan|tenemos|tengo)\s+(.+?)\s+en\s+(?:la\s+)?casa$/i,
+            /(?:^|\s)no\s+(?:queda|quedan|tenemos)\s+(.+)$/i,
+            /^(?:el\s+|la\s+|los\s+|las\s+)?(.+?)\s+se\s+(?:nos\s+|me\s+)?(?:acab[óo]|acabaron|termin[óo]|terminaron|agot[óo]|agotaron)$/i,
+        ],
+        lead: /^(?:el|la|los|las|un|una|unos|unas|de|del|más|mas)\s+/i,
+        tail: /\s+(?:en\s+(?:la\s+)?casa|ya|más|mas)$/i,
+        stop: 'tiempo|paciencia|energía|energia|ganas|dinero|plata|ideas|idea|problema|problemas|reunión|reunion|clase|clases|escuela|colegio|trabajo|turno|planes|plan|película|pelicula|partido|fiesta|hoy|mañana|manana|semana|fin de semana|nada|nadie|batería|bateria|luz|internet|señal|senal|opción|opcion|salida|tarea|tareas|vacaciones|curso|examen|sitio|lugar|motivo|remedio',
+    },
+    fr: {
+        re: [
+            /(?:^|\s)(?:il\s+)?n['’]?\s*y\s+a\s+plus\s+(?:de\s+|d['’]\s*|du\s+|des\s+)(.+)$/i,
+            /(?:^|\s)y\s+a\s+plus\s+(?:de\s+|d['’]\s*|du\s+|des\s+)(.+)$/i,
+            /(?:^|\s)(?:on|nous|je|j['’])\s*(?:n['’]\s*)?(?:a|avons|ai)\s+plus\s+(?:de\s+|d['’]\s*|du\s+|des\s+)(.+)$/i,
+            /(?:^|\s)(?:il\s+)?ne\s+reste\s+plus\s+(?:de\s+|d['’]\s*|du\s+|des\s+)(.+)$/i,
+            /(?:^|\s)(?:on\s+est|nous\s+sommes|je\s+suis)\s+(?:à|a)\s+court\s+(?:de\s+|d['’]\s*)(.+)$/i,
+            /^plus\s+(?:de\s+|d['’]\s*)(.+)$/i,
+            /^(?:le\s+|la\s+|les\s+|l['’]\s*)?(.+?)\s+(?:est|sont)\s+(?:fini|finie|finis|finies|épuisé|épuisée|épuisés|épuisées|epuise|epuisee)$/i,
+        ],
+        lead: /^(?:(?:le|la|les|du|des|de|un|une)\s+|(?:l|d)['’]\s*)/i,
+        tail: /\s+(?:à\s+la\s+maison|a\s+la\s+maison|chez\s+nous|du\s+tout)$/i,
+        stop: 'temps|patience|énergie|energie|argent|sous|idées|idees|idée|idee|envie|problème|probleme|réunion|reunion|cours|école|ecole|travail|boulot|aujourd\'hui|demain|semaine|week-end|weekend|rien|personne|batterie|réseau|reseau|internet|place|places|film|match|vacances|soirée|soiree|choix|raison|courage|force',
+    },
+    pt: {
+        re: [
+            /(?:^|\s)(?:já\s+|ja\s+)?acab(?:ou|aram)\s+(.+)$/i,
+            /(?:^|\s)(?:não|nao)\s+(?:tem|temos|há|ha|tenho)\s+mais\s+(.+)$/i,
+            /(?:^|\s)(?:ficamos|fiquei|estamos|estou)\s+sem\s+(.+)$/i,
+            /(?:^|\s)(?:não|nao)\s+(?:tem|temos|há|ha|tenho)\s+(.+?)\s+em\s+casa$/i,
+            /(?:^|\s)(?:não|nao)\s+temos\s+(.+)$/i,
+            /(?:^|\s)falt(?:ou|aram)\s+(.+)$/i,
+            /^(?:o\s+|a\s+|os\s+|as\s+)?(.+?)\s+(?:já\s+|ja\s+)?acab(?:ou|aram)$/i,
+        ],
+        lead: /^(?:o|a|os|as|um|uma|de|do|da|dos|das|mais)\s+/i,
+        tail: /\s+(?:em\s+casa|mais)$/i,
+        stop: 'tempo|paciência|paciencia|energia|dinheiro|grana|ideias|ideia|vontade|problema|problemas|reunião|reuniao|aula|aulas|escola|trabalho|turno|planos|plano|filme|jogo|festa|hoje|amanhã|amanha|semana|fim de semana|nada|ninguém|ninguem|bateria|luz|internet|sinal|férias|ferias|prova|lugar|escolha|motivo|força|forca',
+    },
+    it: {
+        re: [
+            /(?:^|\s)(?:è|é|e['’])\s+finit[oaie]\s+(.+)$/i,
+            /(?:^|\s)sono\s+finit[ie]\s+(.+)$/i,
+            /(?:^|\s)(?:abbiamo|ho)\s+finito\s+(.+)$/i,
+            /(?:^|\s)non\s+(?:c['’]\s*è|c['’]\s*e|ce|ci\s+sono|abbiamo|ho)\s+pi[uù]\s+(.+)$/i,
+            /(?:^|\s)(?:siamo|sono)\s+senza\s+(.+)$/i,
+            /(?:^|\s)manca(?:no)?\s+(.+)$/i,
+            /^(?:il\s+|lo\s+|la\s+|i\s+|gli\s+|le\s+|l['’]\s*)?(.+?)\s+(?:è|é|e['’])\s+(?:finit|terminat)[oaie]$/i,
+            /^(?:i\s+|gli\s+|le\s+)?(.+?)\s+sono\s+(?:finit|terminat)[ie]$/i,
+        ],
+        lead: /^(?:(?:il|lo|la|i|gli|le|del|dello|della|dei|degli|delle|un|uno|una)\s+|(?:l|dell|un)['’]\s*)/i,
+        tail: /\s+(?:a\s+casa|in\s+casa)$/i,
+        stop: 'tempo|pazienza|energia|soldi|idee|idea|voglia|problema|problemi|riunione|lezione|lezioni|scuola|lavoro|turno|piani|film|partita|festa|oggi|domani|settimana|weekend|fine settimana|niente|nulla|nessuno|batteria|luce|internet|campo|libro|compiti|esame|serie|corso|progetto|poco|vacanze|posto|scelta|motivo|forza|forze',
+    },
+    ca: {
+        re: [
+            /(?:^|\s)(?:ja\s+)?s['’]\s*ha(?:n)?\s+acabat\s+(.+)$/i,
+            /(?:^|\s)(?:ja\s+)?no\s+(?:queda|queden)\s+(?:més\s+|mes\s+)?(.+)$/i,
+            /(?:^|\s)no\s+hi\s+ha\s+m[ée]s\s+(.+)$/i,
+            /(?:^|\s)(?:ens\s+hem|m['’]\s*he)\s+quedat\s+sense\s+(.+)$/i,
+            /(?:^|\s)no\s+tenim\s+(?:més\s+|mes\s+)?(.+)$/i,
+            /^(?:el\s+|la\s+|els\s+|les\s+|l['’]\s*)?(.+?)\s+s['’]\s*ha(?:n)?\s+acabat$/i,
+        ],
+        lead: /^(?:(?:el|la|els|les|un|una|de|del|dels)\s+|(?:l|d)['’]\s*)/i,
+        tail: /\s+(?:a\s+casa|ja)$/i,
+        stop: 'temps|paciència|paciencia|energia|diners|idees|ganes|problema|problemes|reunió|reunio|classe|classes|escola|feina|torn|plans|pel·lícula|pellicula|partit|festa|avui|demà|dema|setmana|cap de setmana|res|ningú|ningu|bateria|llum|internet|vacances|lloc|força|forca',
+    },
+    ro: {
+        re: [
+            /(?:^|\s)s-a(?:u)?\s+terminat\s+(.+)$/i,
+            /(?:^|\s)nu\s+mai\s+(?:avem|am|e|este|sunt|avem\s+deloc)\s+(.+)$/i,
+            /(?:^|\s)(?:am|ai)\s+r[ăa]mas\s+f[ăa]r[ăa]\s+(.+)$/i,
+            /^(.+?)\s+s-a(?:u)?\s+terminat$/i,
+        ],
+        tail: /\s+(?:acasă|acasa|deloc)$/i,
+        // "laptele" ← lapte (ה' הידיעה ברומנית בסוף המילה)
+        base: 'laptele:lapte|pâinea:pâine|ouăle:ouă|cafeaua:cafea|zahărul:zahăr|untul:unt|brânza:brânză|uleiul:ulei|făina:făină|orezul:orez|sarea:sare|ceaiul:ceai|apa:apă|carnea:carne|puiul:pui|iaurtul:iaurt|smântâna:smântână|cartofii:cartofi|ceapa:ceapă|roșiile:roșii|merele:mere|bananele:banane|legumele:legume|fructele:fructe|sucul:suc|berea:bere|vinul:vin|hârtia igienică:hârtie igienică|săpunul:săpun|șamponul:șampon|scutecele:scutece|pastele:paste|biscuiții:biscuiți|ciocolata:ciocolată',
+        stop: 'timp|timpul|rabdare|răbdare|răbdarea|energie|energia|bani|banii|idei|ideile|chef|cheful|problema|problemă|sedinta|ședința|ședință|curs|cursul|scoala|școala|școală|serviciu|serviciul|munca|muncă|tura|planuri|planurile|filmul|film|meciul|petrecerea|azi|astazi|astăzi|maine|mâine|saptamana|săptămâna|weekend|nimic|nimeni|bateria|curent|curentul|internet|internetul|semnal|semnalul|vacanta|vacanța|ora|lectia|lecția|loc|locul|putere|puterea|ziua|seara|distracția|jocul|meciul',
+    },
+    ru: {
+        re: [
+            /(?:^|\s)(?:у\s+нас\s+|у\s+меня\s+)?(?:уже\s+)?(?:за)?кончи(?:лся|лась|лось|лись)\s+(.+)$/i,
+            /(?:^|\s)(?:у\s+нас\s+|у\s+меня\s+|дома\s+)?(?:(?:уже|больше|совсем)\s+)*нет\s+(?:больше\s+)?(.+?)(?:\s+(?:дома|уже|больше))?$/i,
+            /(?:^|\s)не\s+осталось\s+(.+)$/i,
+            /^(.+?)\s+(?:уже\s+)?(?:за)?кончи(?:лся|лась|лось|лись)$/i,
+        ],
+        tail: /\s+(?:дома|уже|больше)$/i,
+        base: 'молока:молоко|хлеба:хлеб|яиц:яйца|сыра:сыр|масла:масло|сахара:сахар|чая:чай|воды:вода|соли:соль|муки:мука|риса:рис|гречки:гречка|макарон:макароны|мяса:мясо|курицы:курица|фарша:фарш|колбасы:колбаса|йогурта:йогурт|творога:творог|сметаны:сметана|кефира:кефир|картошки:картошка|картофеля:картофель|лука:лук|моркови:морковь|помидоров:помидоры|огурцов:огурцы|яблок:яблоки|бананов:бананы|овощей:овощи|фруктов:фрукты|сока:сок|пива:пиво|вина:вино|туалетной бумаги:туалетная бумага|бумаги:бумага|мыла:мыло|шампуня:шампунь|подгузников:подгузники|корма:корм|хлопьев:хлопья|печенья:печенье|шоколада:шоколад',
+        stop: 'времени|время|денег|деньги|терпения|сил|силы|энергии|настроения|смысла|выбора|идей|идеи|проблем|проблемы|работы|работа|школы|урока|уроков|урок|пары|пар|занятий|встречи|встреча|сегодня|завтра|недели|выходных|ничего|никого|света|интернета|связи|сети|зарядки|батареи|спасибо|я|ты|мы|вы|он|она|они|это|не|так|ну|конечно|да|за что|фильм|фильма|игра|игры|отпуск|отпуска|праздник|экзамен|сериал|сериала|слов|ответа|вопросов|мест|места|шансов|лекция|совещание|разговор|вечеринка|смена|четверть|сезон|лето|зима|время|терпение|игра',
+    },
+    uk: {
+        re: [
+            /(?:^|\s)(?:у\s+нас\s+|в\s+нас\s+|у\s+мене\s+)?(?:вже\s+)?(?:за|с)?кінчи(?:вся|лася|лось|лося|лись|лися)\s+(.+)$/i,
+            /(?:^|\s)(?:у\s+нас\s+|в\s+нас\s+|у\s+мене\s+|вдома\s+)?(?:(?:вже|більше)\s+)*(?:немає|нема)\s+(?:більше\s+)?(.+?)(?:\s+(?:вдома|вже|більше))?$/i,
+            /(?:^|\s)не\s+залиши(?:лось|лося|вся|лася|лись)\s+(.+)$/i,
+            /^(.+?)\s+(?:вже\s+)?(?:за|с)?кінчи(?:вся|лася|лось|лося|лись|лися)$/i,
+        ],
+        tail: /\s+(?:вдома|вже|більше)$/i,
+        base: 'молока:молоко|хліба:хліб|яєць:яйця|сиру:сир|масла:масло|цукру:цукор|чаю:чай|кави:кава|води:вода|солі:сіль|борошна:борошно|рису:рис|гречки:гречка|макаронів:макарони|м\'яса:м\'ясо|м’яса:м’ясо|курки:курка|ковбаси:ковбаса|йогурту:йогурт|сметани:сметана|кефіру:кефір|картоплі:картопля|цибулі:цибуля|моркви:морква|помідорів:помідори|огірків:огірки|яблук:яблука|бананів:банани|овочів:овочі|фруктів:фрукти|соку:сік|пива:пиво|вина:вино|туалетного паперу:туалетний папір|паперу:папір|мила:мило|шампуню:шампунь|підгузків:підгузки|корму:корм|печива:печиво|шоколаду:шоколад',
+        stop: 'часу|час|грошей|гроші|терпіння|сил|сили|енергії|настрою|сенсу|вибору|ідей|проблем|проблеми|роботи|робота|школи|уроку|уроків|урок|пар|занять|зустрічі|сьогодні|завтра|тижня|вихідних|нічого|нікого|світла|інтернету|зв\'язку|зв’язку|мережі|заряду|батареї|дякую|я|ти|ми|ви|він|вона|вони|це|не|так|ну|звісно|за що|фільм|гра|відпустка|свято|іспит|серіал|місця|шансів|зустріч|нарада|лекція|пара|розмова|вечірка|зміна|сезон|літо|зима|терпіння|урок',
+    },
+    pl: {
+        re: [
+            /(?:^|\s)(?:już\s+|juz\s+)?sko[nń]czy(?:[łl]o|[łl]a|[łl]|[łl]y|li)\s+si[eę]\s+(.+)$/i,
+            /(?:^|\s)(?:już\s+|juz\s+)?(?:nie\s+ma(?:m|my)?|zabrak[łl]o|brak|brakuje)\s+(?:już\s+|juz\s+)?(.+?)(?:\s+(?:w\s+domu|już|juz))?$/i,
+            /^(.+?)\s+(?:już\s+|juz\s+)?si[eę]\s+sko[nń]czy(?:[łl]o|[łl]a|[łl]|[łl]y|li)$/i,
+        ],
+        tail: /\s+(?:w\s+domu|już|juz)$/i,
+        base: 'mleka:mleko|chleba:chleb|jajek:jajka|jaj:jajka|masła:masło|masla:maslo|sera:ser|cukru:cukier|kawy:kawa|herbaty:herbata|wody:woda|soli:sól|mąki:mąka|ryżu:ryż|makaronu:makaron|mięsa:mięso|kurczaka:kurczak|kiełbasy:kiełbasa|jogurtu:jogurt|twarogu:twaróg|śmietany:śmietana|ziemniaków:ziemniaki|cebuli:cebula|marchewki:marchewka|pomidorów:pomidory|ogórków:ogórki|jabłek:jabłka|bananów:banany|warzyw:warzywa|owoców:owoce|soku:sok|piwa:piwo|wina:wino|papieru toaletowego:papier toaletowy|papieru:papier|mydła:mydło|szamponu:szampon|pieluch:pieluchy|pieluszek:pieluszki|karmy:karma|płatków:płatki|ciastek:ciastka|czekolady:czekolada|oleju:olej',
+        stop: 'czasu|czas|pieniędzy|pieniedzy|kasy|cierpliwości|cierpliwosci|siły|sily|sił|sil|energii|nastroju|sensu|wyboru|pomysłów|pomyslow|problemu|problem|problemów|problemow|sprawy|pracy|szkoły|szkoly|szkoła|szkola|lekcji|lekcja|zajęć|zajec|spotkania|dzisiaj|dziś|dzis|jutro|tygodnia|weekendu|nic|nikogo|prądu|pradu|internetu|zasięgu|zasiegu|baterii|za co|dzięki|dzieki|ja|ty|my|wy|on|ona|oni|to|nie|tak|no|film|filmu|mecz|meczu|urlop|urlopu|egzamin|serial|miejsca|szans',
+    },
+    cs: {
+        re: [
+            /(?:^|\s)(?:už\s+|uz\s+)?(?:nám\s+|nam\s+|mi\s+)?do[šs](?:lo|el|la|ly|li)\s+(.+)$/i,
+            /(?:^|\s)(?:už\s+|uz\s+)?(?:nemáme|nemame|nemám|nemam)\s+(?:už\s+|uz\s+)?(?:žádn[éáýí]\s+|zadn[eayi]\s+)?(.+?)(?:\s+(?:doma|už|uz))?$/i,
+            /(?:^|\s)(?:už\s+|uz\s+)(?:není|neni|nejsou)\s+(.+)$/i,
+            /(?:^|\s)(?:není|neni|nejsou)\s+(.+?)\s+doma$/i,
+            /^(.+?)\s+(?:už\s+|uz\s+)?(?:nám\s+|nam\s+|mi\s+)?do[šs](?:lo|el|la|ly|li)$/i,
+        ],
+        tail: /\s+(?:doma|už|uz)$/i,
+        base: 'mléka:mléko|másla:máslo|sýra:sýr|cukru:cukr|kávy:káva|čaje:čaj|vody:voda|soli:sůl|mouky:mouka|těstovin:těstoviny|masa:maso|kuřete:kuře|salámu:salám|jogurtu:jogurt|tvarohu:tvaroh|smetany:smetana|brambor:brambory|mrkve:mrkev|rajčat:rajčata|okurek:okurky|jablek:jablka|banánů:banány|zeleniny:zelenina|džusu:džus|piva:pivo|vína:víno|toaletního papíru:toaletní papír|papíru:papír|mýdla:mýdlo|šamponu:šampon|plen:pleny|vajec:vejce|vajíček:vajíčka',
+        stop: 'čas|času|cas|casu|peníze|peněz|penize|penez|trpělivost|trpelivost|síla|sila|sil|energie|nálada|nalada|smysl|výběr|vyber|nápady|napady|problém|problem|problémy|problemy|práce|prace|škola|skola|školy|skoly|hodina|hodiny|schůzka|schuzka|dnes|zítra|zitra|týden|tyden|víkend|vikend|nic|nikdo|proud|internet|signál|signal|baterie|zač|zac|to|ten|ta|jsem|jsi|je|jsme|domů|domu|tam|sem|film|zápas|zapas|dovolená|dovolena|zkouška|zkouska|seriál|serial|místo|misto',
+    },
+    el: {
+        re: [
+            /(?:^|\s)(?:μας\s+|μου\s+)?(?:τελε[ιί]ωσ[εα]ν?|σ[ωώ]θηκ[εα]ν?|[έε]χει\s+τελει[ωώ]σει|[έε]χουν\s+τελει[ωώ]σει)\s+(.+)$/i,
+            /(?:^|\s)δεν\s+(?:[έε]χουμε|[έε]χει|υπ[άα]ρχει|υπ[άα]ρχουν|[έε]χω)\s+(?:(?:[άα]λλο|[άα]λλα|[άα]λλη|[άα]λλες|πια)\s+)?(.+?)(?:\s+(?:πια|στο\s+σπ[ίι]τι))?$/i,
+            /^(.+?)\s+(?:μας\s+|μου\s+)?(?:τελε[ιί]ωσ[εα]ν?|σ[ωώ]θηκ[εα]ν?)$/i,
+        ],
+        lead: /^(?:το|τα|η|ο|οι|τον|την|τους|τις|του|της|των)\s+/i,
+        tail: /\s+(?:πια|στο\s+σπ[ίι]τι)$/i,
+        stop: 'χρονο|χρονος|καιρο|λεφτα|χρηματα|υπομονη|ενεργεια|δυναμη|κουραγιο|ορεξη|ιδεα|ιδεες|προβλημα|προβληματα|σημασια|δουλεια|σχολειο|μαθημα|μαθηματα|ταξη|συναντηση|ραντεβου|σημερα|αυριο|εβδομαδα|σαββατοκυριακο|τιποτα|κανεις|κανενα|ρευμα|ιντερνετ|σημα|μπαταρια|ταινια|αγωνας|παιχνιδι|διακοπες|εξεταση|εξετασεις|σειρα|θεση|θεσεις|λογο|λογια|νοημα|επιλογη',
+    },
+    de: {
+        re: [
+            /(?:^|\s)(?:wir\s+haben|ich\s+habe|ich\s+hab|haben\s+wir|hab\s+ich)\s+(?:keine|keinen|kein)\s+(.+?)\s+mehr(?:\s+(?:zu\s+hause|zuhause|daheim|da))?$/i,
+            /^(?:es\s+gibt\s+)?(?:keine|keinen|kein)\s+(.+?)\s+mehr(?:\s+(?:da|im\s+haus|zu\s+hause|zuhause|daheim))?$/i,
+            /(?:^|\s)(?:uns|mir)\s+(?:ist|sind)\s+(?:(?:der|die|das)\s+)?(.+?)\s+ausgegangen$/i,
+            /^(?:der\s+|die\s+|das\s+|unsere?\s+|meine?\s+)?(.+?)\s+(?:ist|sind)\s+(?:uns\s+)?(?:alle|aus|leer|aufgebraucht|ausgegangen)$/i,
+        ],
+        lead: /^(?:der|die|das|den|dem|ein|eine|einen|unsere|unser|meine|mein|kein|keine|keinen)\s+/i,
+        tail: /\s+(?:zu\s+hause|zuhause|daheim|mehr)$/i,
+        stop: 'zeit|geduld|lust|energie|kraft|geld|ideen|idee|termin|termine|problem|probleme|arbeit|schule|unterricht|kurs|besprechung|meeting|heute|morgen|woche|wochenende|nichts|niemand|strom|internet|empfang|akku|batterie|licht|spiel|film|party|feier|urlaub|ferien|prüfung|pruefung|serie|kopf|konto|sinn|ahnung|wahl|chance|ausrede|ausreden|plan|pläne|plaene|kino|platz',
+    },
+    nl: {
+        re: [
+            /(?:^|\s)(?:we|wij|ik|jij|je)\s+(?:hebben|heb)\s+geen\s+(.+?)\s+meer(?:\s+(?:in\s+huis|thuis))?$/i,
+            /^(?:er\s+is\s+)?geen\s+(.+?)\s+meer(?:\s+(?:in\s+huis|thuis))?$/i,
+            /(?:^|\s)(?:we|wij|ik)\s+(?:zitten|zit)\s+zonder\s+(.+)$/i,
+            /^(?:de\s+|het\s+|onze\s+|ons\s+|mijn\s+)?(.+?)\s+(?:is|zijn)\s+(?:helemaal\s+)?op$/i,
+        ],
+        lead: /^(?:de|het|een|onze|ons|mijn)\s+/i,
+        tail: /\s+(?:in\s+huis|thuis|meer)$/i,
+        stop: 'tijd|geduld|energie|kracht|geld|zin|ideeën|ideeen|idee|probleem|problemen|werk|school|les|lessen|vergadering|afspraak|vandaag|morgen|week|weekend|niks|niets|niemand|stroom|internet|bereik|batterij|accu|film|wedstrijd|feest|vakantie|examen|serie|keus|keuze|kans|plek|plaats',
+    },
+    sv: {
+        re: [
+            /(?:^|\s)(?:det\s+är\s+|det\s+e\s+|vi\s+har\s+|jag\s+har\s+)?slut\s+p[åa]\s+(.+)$/i,
+            /(?:^|\s)(?:vi|jag)\s+har\s+(?:ingen|inget|inga)\s+(?:mer\s+)?(.+?)(?:\s+(?:kvar|hemma))?$/i,
+            /^(?:ingen|inget|inga)\s+(?:mer\s+)?(.+?)\s+kvar$/i,
+            /^(.+?)\s+(?:är|e|har\s+tagit|tog)\s+slut$/i,
+        ],
+        tail: /\s+(?:kvar|hemma)$/i,
+        // "mjölken" ← mjölk (ה' הידיעה בשוודית, בנורווגית ובדנית בסוף המילה)
+        base: 'mjölken:mjölk|brödet:bröd|smöret:smör|osten:ost|kaffet:kaffe|teet:te|sockret:socker|mjölet:mjöl|riset:ris|saltet:salt|oljan:olja|äggen:ägg|ägget:ägg|yoghurten:yoghurt|filen:fil|grädden:grädde|potatisen:potatis|löken:lök|tomaterna:tomater|äpplena:äpplen|bananerna:bananer|juicen:juice|ölen:öl|vinet:vin|toapappret:toapapper|tvålen:tvål|schampot:schampo|blöjorna:blöjor|pastan:pasta|köttet:kött|kycklingen:kyckling|korven:korv|flingorna:flingor',
+        stop: 'tid|tiden|tålamod|talamod|energi|ork|pengar|lust|idéer|ideer|idé|ide|problem|jobb|jobbet|arbete|skola|skolan|lektion|lektionen|möte|mote|mötet|motet|idag|i dag|imorgon|i morgon|vecka|helg|helgen|inget|ingenting|ingen|ström|strom|internet|täckning|tackning|batteri|batteriet|film|filmen|match|matchen|fest|festen|semester|semestern|prov|provet|serie|plats|platser|val|chans|ursäkt|ursakt',
+    },
+    nb: {
+        re: [
+            /(?:^|\s)(?:vi\s+er\s+|jeg\s+er\s+|det\s+er\s+)?tom(?:me|t)?\s+for\s+(.+)$/i,
+            /(?:^|\s)(?:vi|jeg)\s+har\s+(?:ikke\s+mer|ingen|ikke\s+noe|ikke\s+noen|ikke\s+flere)\s+(.+?)(?:\s+(?:igjen|hjemme))?$/i,
+            /^(?:ikke\s+mer|ingen)\s+(.+?)\s+igjen$/i,
+            /^(.+?)\s+er\s+(?:tom|tomt|tomme|slutt|oppbrukt|brukt\s+opp)$/i,
+            /^(.+?)\s+(?:tok|har\s+tatt)\s+slutt$/i,
+        ],
+        tail: /\s+(?:igjen|hjemme)$/i,
+        base: 'melken:melk|brødet:brød|smøret:smør|osten:ost|kaffen:kaffe|teen:te|sukkeret:sukker|melet:mel|risen:ris|saltet:salt|oljen:olje|eggene:egg|egget:egg|yoghurten:yoghurt|fløten:fløte|potetene:poteter|løken:løk|tomatene:tomater|eplene:epler|bananene:bananer|juicen:juice|ølet:øl|vinen:vin|dopapiret:dopapir|toalettpapiret:toalettpapir|såpen:såpe|sjampoen:sjampo|bleiene:bleier|pastaen:pasta|kjøttet:kjøtt|kyllingen:kylling|pølsene:pølser',
+        stop: 'tid|tida|tiden|tålmodighet|talmodighet|energi|krefter|penger|lyst|ideer|idé|ide|problem|jobb|jobben|arbeid|skole|skolen|time|timen|møte|mote|møtet|motet|i dag|idag|i morgen|imorgen|uke|helg|helgen|ingenting|ingen|strøm|strom|nett|internett|dekning|batteri|batteriet|film|filmen|kamp|kampen|fest|festen|ferie|ferien|eksamen|serie|plass|valg|sjanse|unnskyldning',
+    },
+    da: {
+        re: [
+            /(?:^|\s)(?:vi\s+er\s+|jeg\s+er\s+)?l[øo]bet\s+t[øo]r\s+for\s+(.+)$/i,
+            /(?:^|\s)(?:der\s+er|vi\s+har|jeg\s+har)\s+(?:ikke\s+mere|ingen|ikke\s+flere|ikke\s+noget|ikke\s+nogen)\s+(.+?)(?:\s+(?:tilbage|hjemme|mere))?$/i,
+            /^(?:ikke\s+mere|ingen)\s+(.+?)\s+tilbage$/i,
+            /^(.+?)\s+er\s+(?:sluppet\s+op|slut|opbrugt|brugt\s+op|tom)$/i,
+            /^(.+?)\s+slap\s+op$/i,
+        ],
+        tail: /\s+(?:tilbage|hjemme|mere)$/i,
+        base: 'mælken:mælk|brødet:brød|smørret:smør|osten:ost|kaffen:kaffe|teen:te|sukkeret:sukker|melet:mel|risen:ris|saltet:salt|olien:olie|æggene:æg|ægget:æg|yoghurten:yoghurt|fløden:fløde|kartoflerne:kartofler|løget:løg|tomaterne:tomater|æblerne:æbler|bananerne:bananer|juicen:juice|øllet:øl|vinen:vin|toiletpapiret:toiletpapir|sæben:sæbe|shampooen:shampoo|bleerne:bleer|pastaen:pasta|kødet:kød|kyllingen:kylling|pølserne:pølser',
+        stop: 'tid|tiden|tålmodighed|talmodighed|energi|kræfter|krafter|penge|lyst|ideer|idé|ide|problem|problemer|arbejde|job|skole|skolen|time|timen|møde|mode|mødet|modet|i dag|idag|i morgen|imorgen|uge|weekend|ingenting|ingen|strøm|strom|net|internet|dækning|daekning|batteri|batteriet|film|filmen|kamp|kampen|fest|festen|ferie|ferien|eksamen|serie|plads|valg|chance|undskyldning',
+    },
+    fi: {
+        re: [
+            /(?:^|\s)(?:meiltä\s+|meilta\s+|multa\s+|minulta\s+|kotoa\s+)?(?:on\s+)?loppu(?:i|ivat|nut|neet)\s+(.+)$/i,
+            /(?:^|\s)(?:meillä\s+|meilla\s+|kotona\s+)?ei\s+ole\s+(?:enää\s+|enaa\s+)?(.+?)(?:\s+(?:enää|enaa|kotona))?$/i,
+            /^(?:meiltä\s+|meilta\s+)?(.+?)\s+(?:on\s+)?(?:loppu|lopussa|loppui|loppuivat|loppunut|loppuneet)$/i,
+        ],
+        tail: /\s+(?:enää|enaa|kotona)$/i,
+        base: 'maitoa:maito|leipää:leipä|kahvia:kahvi|voita:voi|juustoa:juusto|munia:munat|kananmunia:kananmunat|sokeria:sokeri|teetä:tee|vettä:vesi|suolaa:suola|jauhoja:jauhot|riisiä:riisi|pastaa:pasta|makaronia:makaroni|lihaa:liha|kanaa:kana|makkaraa:makkara|jogurttia:jogurtti|rahkaa:rahka|kermaa:kerma|perunoita:perunat|sipulia:sipuli|porkkanoita:porkkanat|tomaatteja:tomaatit|kurkkuja:kurkut|omenoita:omenat|banaaneja:banaanit|vihanneksia:vihannekset|hedelmiä:hedelmät|mehua:mehu|olutta:olut|viiniä:viini|vessapaperia:vessapaperi|paperia:paperi|saippuaa:saippua|shampoota:shampoo|vaippoja:vaipat|ruokaa:ruoka|muroja:murot|keksejä:keksit|suklaata:suklaa',
+        stop: 'aikaa|aika|rahaa|raha|rahat|kärsivällisyyttä|karsivallisyytta|energiaa|voimia|voimat|intoa|ideoita|ongelmaa|ongelma|väliä|valia|töitä|toita|työ|tyo|koulua|koulu|tuntia|tunti|kokousta|kokous|tänään|tanaan|huomenna|viikko|viikonloppu|mitään|mitaan|ketään|ketaan|sähköä|sahkoa|nettiä|nettia|kenttää|kenttaa|akku|akkua|elokuva|peli|juhlat|loma|tentti|sarja|paikkaa|valinnanvaraa|mahdollisuutta',
+    },
+    hu: {
+        re: [
+            /(?:^|\s)(?:már\s+|mar\s+)?elfogy(?:ott|tak)\s+(?:a\s+|az\s+)?(.+)$/i,
+            /(?:^|\s)(?:már\s+|mar\s+)?nincs(?:enek)?\s+(?:(?:több|tobb|már|mar|itthon|otthon)\s+)*(.+?)(?:\s+(?:itthon|otthon|már|mar))?$/i,
+            /(?:^|\s)kifogyt(?:unk|am|ak|[áa]l)\s+(?:a\s+|az\s+)?(.+)$/i,
+            /^(?:a\s+|az\s+)?(.+?)\s+(?:már\s+|mar\s+)?elfogy(?:ott|tak)$/i,
+        ],
+        lead: /^(?:a|az|egy)\s+/i,
+        tail: /\s+(?:itthon|otthon|már|mar)$/i,
+        stop: 'idő|ido|időm|idom|időnk|idonk|pénz|penz|pénzem|penzem|türelem|turelem|türelmem|turelmem|energia|erő|ero|erőm|erom|kedv|kedvem|ötlet|otlet|ötletem|otletem|gond|probléma|problema|munka|iskola|óra|ora|értekezlet|ertekezlet|megbeszélés|megbeszeles|ma|holnap|hét|het|hétvége|hetvege|semmi|senki|mit|áram|aram|net|internet|térerő|terero|akku|film|meccs|buli|szabadság|szabadsag|vizsga|sorozat|hely|választás|valasztas|esély|esely|baj|benne|semmi|senki|helyem',
+        fix: x => (/^.{2,}(?:ból|ből)$/i.test(x) ? x.slice(0, -3) : x),
+    },
+    tr: {
+        re: [
+            /^(?:evde\s+)?(?:hiç\s+|hic\s+)?(.+?)\s+(?:de\s+|da\s+)?(?:bitti|bitmiş|bitmis|tükendi|tukendi|kalmadı|kalmadi|kalmamış|kalmamis)(?:\s+(?:ya|yaa|be|artık|artik))?$/i,
+            /^(?:evde\s+)?(?:hiç\s+|hic\s+)?(.+?)\s+yok(?:\s+(?:evde|artık|artik))?$/i,
+        ],
+        tail: /\s+(?:evde|artık|artik|de|da)$/i,
+        stop: 'zaman|zamanım|zamanim|vakit|vaktim|para|param|sabır|sabir|sabrım|sabrim|enerji|enerjim|gücüm|gucum|halim|sorun|problem|gerek|ders|okul|iş|is|işim|isim|toplantı|toplanti|bugün|bugun|yarın|yarin|hafta|plan|planım|planim|şarj|sarj|internet|kimse|şey|sey|haberim|fikrim|film|maç|mac|parti|tatil|sınav|sinav|dizi|yer|seçenek|secenek|şans|sans|bahane|ışık|isik|elektrik',
+        // "sütümüz" ← süt, "ekmeğimiz" ← ekmek
+        fix: x => {
+            if (x.includes(' ')) return x;
+            const m = x.match(/^(.{2,}?)(?:ımız|imiz|umuz|ümüz|mız|miz|muz|müz)$/i);
+            return m ? m[1].replace(/ğ$/i, 'k') : x;
+        },
+    },
+    id: {
+        re: [
+            /(?:^|\s)kehabisan\s+(.+)$/i,
+            /^(?:stok\s+)?(.+?)\s+(?:sudah\s+|udah\s+|sdh\s+|dah\s+)?habis(?:\s+(?:nih|deh|ya|lagi|semua|total))*$/i,
+            /(?:^|\s)(?:tidak|nggak|ngga|gak|ga|enggak|engga|ndak)\s+ada\s+(.+?)(?:\s+lagi)?(?:\s+di\s+rumah)?$/i,
+            /(?:^|\s)(?:sudah\s+|udah\s+)?(?:tidak|nggak|ngga|gak|ga|enggak)\s+punya\s+(.+?)(?:\s+lagi)?$/i,
+        ],
+        tail: /\s+(?:lagi|di\s+rumah)$/i,
+        stop: 'waktu|waktunya|uang|duit|duitnya|tenaga|energi|ide|masalah|rapat|kelas|sekolah|kerja|kerjaan|pekerjaan|hari ini|besok|minggu|apa-apa|apa apa|siapa-siapa|siapa|yang|pulsa|kuota|baterai|batre|sinyal|listrik|internet|sabar|kesabaran|kesabaranku|film|pertandingan|pesta|libur|liburan|ujian|tempat|pilihan|kesempatan|alasan|apa',
+        // "susunya" ← susu
+        fix: x => x.replace(/^(\S{3,})nya$/i, '$1'),
+    },
+    vi: {
+        re: [
+            /^(.+?)\s+(?:đã\s+)?hết\s+(?:rồi|sạch|sạch\s+rồi|mất\s+rồi)$/i,
+            /(?:^|\s)(?:nhà\s+)?(?:(?:mình|tôi|em|anh|chị|chúng\s+ta|chúng\s+tôi)\s+)?(?:đã\s+)?hết\s+(?:sạch\s+)?(?!(?:rồi|luôn|sạch|mất)(?:\s|$))(.+?)(?:\s+(?:rồi|luôn|mất\s+rồi))*$/i,
+            /(?:^|\s)(?:không|ko|chẳng|hông)\s+còn\s+(.+?)(?:\s+(?:nữa|rồi))*$/i,
+        ],
+        tail: /\s+(?:rồi|nữa|luôn)$/i,
+        stop: 'thời gian|tiền|giờ|kiên nhẫn|năng lượng|sức|việc|cách|hạn|lòng|ý|chỗ|hôm nay|ngày mai|tuần|cuộc họp|lớp|học|pin|điện|mạng|sóng|gì|ai|phim|trận|tiệc|kỳ nghỉ|thi|cơ hội|lý do|ý tưởng',
+    },
+    ja: {
+        re: [
+            /^(?:もう)?(.+?)(?:が|も|は|を)(?:もう)?(?:ない|無い|ありません|ないです|なくなった|無くなった|なくなっちゃった|なくなりました|切れた|きれた|切れちゃった|切れました|切らした|切らしてる|切らしている|切れてる|切れている)(?:よ|ね|わ|な|ー|～)*$/,
+            /^(?:もう)?(.*?[ァ-ヿ一-鿿々ー])(?:もう)?(?:ない|無い|なくなった|無くなった|切れた|きれた|切らした|切れてる)(?:よ|ね|わ|な|ー|～)*$/,
+        ],
+        lead: /^(?:家に|うちに|家には|うちには|冷蔵庫に|冷蔵庫の|もう)/,
+        stop: '時間|お金|暇|余裕|やる気|元気|気力|体力|問題|仕方|意味|興味|自信|関係|予定|用事|仕事|学校|授業|会議|今日|明日|週末|何も|なにも|誰も|電池|充電|電波|ネット|勿体|半端|食欲|場所|選択肢|チャンス|言い訳|映画|試合|休み',
+        // רק כשזה כל הפריט ("用がない", "しょうがない") - "しょうゆ" ו"しょうが" הם מצרכים
+        only: '用|金|気|手|術|策|訳|道|元|力|しょう|しかた|何|なに|誰|だれ|どこ',
+        glue: s => s.replace(/([ァ-ヿ一-鿿々ー])[とや]([぀-ヿ一-鿿])/g, '$1、$2'),
+    },
+    zh: {
+        re: [
+            /^(?:家里|家裡|冰箱里|冰箱裡|我们家|我們家)?(?:的)?(.+?)(?:都|也)?(?:没了|沒了|没有了|沒有了|用完了|吃完了|喝完了|用光了|吃光了|喝光了|卖完了|賣完了)(?:啊|呀|吧|呢|哦|喔|啦)*$/,
+            /^(?:家里|家裡|冰箱里|冰箱裡|我们家|我們家)?(?:已经|已經)?(?:没有|沒有|没|沒)(.+?)了(?:啊|呀|吧|呢|哦|喔|啦)*$/,
+        ],
+        stop: '时间|時間|钱|錢|办法|辦法|问题|問題|关系|關係|意思|事|课|課|会|會|工作|计划|計劃|电|電|网|網|信号|信號|救|戏|戲|劲|勁|力气|力氣|心情|兴趣|興趣|今天|明天|周末|週末|什么|什麼|机会|機會|座位|位置|电影|電影|比赛|比賽|假期',
+        only: '空|人|事|招|辙|轍|路|法|用',
+        glue: s => s.replace(/([一-鿿])(?:和|跟|与|與|及|还有|還有|以及)([一-鿿])/g, '$1、$2'),
+    },
+    th: {
+        re: [
+            /^(?:ที่บ้าน\s*)?(.+?)\s*(?:ก็\s*)?หมด\s*(?:แล้ว\s*)?(?:(?:ค่ะ|คะ|ครับ|นะ|จ้า|เลย|อะ)\s*)*$/,
+            /^(?:ที่บ้าน\s*)?(?:ไม่มี|ไม่เหลือ)\s*(.+?)\s*(?:(?:แล้ว|เหลือ|อีก|เลย)\s*)*(?:(?:ค่ะ|คะ|ครับ|นะ|จ้า)\s*)*$/,
+        ],
+        stop: 'เวลา|เงิน|ตังค์|ปัญหา|อะไร|ใคร|แบต|เน็ต|อินเทอร์เน็ต|งาน|เรียน|ประชุม|วันนี้|พรุ่งนี้|แรง|ไฟ|สัญญาณ|ความอดทน|กำลังใจ|ความหมาย|โอกาส|หนัง|อารมณ์',
+        glue: s => s.replace(/(\S)กับ(?=\S)/g, '$1,'),
+    },
+    ko: {
+        re: [
+            /^(?:집에\s*|냉장고에\s*)?(.+?)\s*(?:다\s*)?(?:떨어졌(?:어|어요|다|네|네요|음|습니다)|떨어짐|없(?:어|어요|다|네|네요|음|습니다)|다\s*썼(?:어|어요|다)|바닥났(?:어|어요|다)|동났(?:어|어요|다))[.!~ㅠㅜ]*$/,
+        ],
+        stop: '시간|돈|힘|기운|의욕|맛|재미|상관|필요|수|문제|걱정|관심|의미|생각|기억|이유|방법|답|말|자신|아무|아무것|아무도|아무것도|수업|약속|회의|학교|일|오늘|내일|주말|배터리|와이파이|인터넷|신호|전기|자리|기회|선택|핑계|영화|경기|파티|휴가|시험|정신|할|알|어쩔',
+        glue: s => s.replace(/(\S)(?:이랑|랑|하고)\s+/g, '$1, '),
+        // "우유가" ← 우유, "계란이" ← 계란 (이/은 רק אחרי הברה עם עיצור סוגר, 가/는 רק בלי) - "오이" נשאר 오이
+        fix: x => {
+            const m = x.match(/^(.*?)(\S)(이|가|은|는)$/);
+            if (!m) return x;
+            const c = m[2].charCodeAt(0) - 0xAC00;
+            if (c < 0 || c > 11171) return x;
+            const closed = c % 28 !== 0;
+            return (closed ? m[3] === '이' || m[3] === '은' : m[3] === '가' || m[3] === '는') ? m[1] + m[2] : x;
+        },
+    },
+    hi: {
+        re: [
+            /^(?:घर\s+में\s+|हमारे\s+पास\s+|मेरे\s+पास\s+)?(.+?)\s+ख\u093C?(?:त्म|तम)(?:\s+हो\s+(?:गया|गयी|गई|गए|गये|चुका|चुकी|चुके))?(?:\s+(?:है|हैं))?$/,
+            /^(?:घर\s+में|हमारे\s+पास|मेरे\s+पास)\s+(.+?)\s+(?:अब\s+)?नहीं\s+(?:है|हैं|बचा|बची|बचे)(?:\s+(?:है|हैं))?$/,
+            /^(.+?)\s+(?:अब\s+)?नहीं\s+(?:बचा|बची|बचे)(?:\s+(?:है|हैं))?$/,
+        ],
+        tail: /\s+भी$/,
+        stop: 'समय|वक्त|वक़्त|पैसे|पैसा|धैर्य|ताकत|ताक़त|हिम्मत|काम|स्कूल|क्लास|मीटिंग|आज|कल|हफ्ता|हफ़्ता|बात|पता|कुछ|कोई|बैटरी|बिजली|नेटवर्क|इंटरनेट|फिल्म|फ़िल्म|मैच|पार्टी|छुट्टी|परीक्षा|मौका|मौक़ा|जगह|बहाना|मतलब|दिक्कत|परेशानी|समस्या|टेंशन',
+    },
+    ur: {
+        re: [
+            /^(?:گھر\s+میں\s+|ہمارے\s+پاس\s+|میرے\s+پاس\s+)?(.+?)\s+ختم(?:\s+ہو\s+(?:گیا|گئی|گئے|چکا|چکی|چکے))?(?:\s+(?:ہے|ہیں))?$/,
+            /^(?:گھر\s+میں|ہمارے\s+پاس|میرے\s+پاس)\s+(.+?)\s+(?:اب\s+)?نہیں\s+(?:ہے|ہیں|بچا|بچی|بچے)(?:\s+(?:ہے|ہیں))?$/,
+            /^(.+?)\s+(?:اب\s+)?نہیں\s+(?:بچا|بچی|بچے)(?:\s+(?:ہے|ہیں))?$/,
+        ],
+        tail: /\s+بھی$/,
+        stop: 'وقت|پیسے|پیسہ|صبر|طاقت|ہمت|کام|اسکول|سکول|کلاس|میٹنگ|آج|کل|ہفتہ|بات|پتہ|کچھ|کوئی|بیٹری|بجلی|نیٹ|انٹرنیٹ|فلم|میچ|پارٹی|چھٹی|امتحان|موقع|جگہ|بہانہ|مطلب|مسئلہ|پریشانی|ٹینشن',
+        // מקלדת ערבית: ي / ى / ك / ه ← האותיות של אורדו
+        prep: s => s.replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/ه(?=\s|$)/g, 'ہ').replace(/هو/g, 'ہو'),
+    },
+    bn: {
+        re: [
+            /^(?:বাড়িতে\s+|ঘরে\s+|আমাদের\s+|আমার\s+)?(.+?)\s+(?:শেষ|ফুরিয়ে)(?:\s+(?:হয়ে\s+)?(?:গেছে|গেল|গিয়েছে))?$/,
+            /^(?:বাড়িতে|ঘরে|আমাদের|আমার)\s+(.+?)\s+(?:আর\s+)?নেই$/,
+            /^(.+?)\s+আর\s+নেই(?:\s+(?:বাড়িতে|ঘরে))?$/,
+            /^(.+?)\s+নেই\s+(?:বাড়িতে|ঘরে)$/,
+        ],
+        stop: 'সময়|টাকা|ধৈর্য|শক্তি|কাজ|স্কুল|ক্লাস|মিটিং|আজ|কাল|সপ্তাহ|সমস্যা|কিছু|কেউ|ব্যাটারি|বিদ্যুৎ|নেট|ইন্টারনেট|সিনেমা|খেলা|পার্টি|ছুটি|পরীক্ষা|সুযোগ|জায়গা|অজুহাত|মানে|কথা',
+    },
+    sw: {
+        re: [
+            /^(.+?)\s+(?:ya|u|i|zi|ki|vi|li|wa|a|ku|pa)me(?:isha|kwisha)(?:\s+(?:kabisa|nyumbani|tena))*$/i,
+            /(?:^|\s)(?:tumeishiwa|nimeishiwa)\s+(?:na\s+)?(.+)$/i,
+            /(?:^|\s)(?:hatuna|sina)\s+(?:tena\s+)?(.+?)(?:\s+(?:tena|nyumbani))*$/i,
+            /^(.+?)\s+(?:haya|hau|hai|hazi|haki|havi|hali|hawa)po(?:\s+(?:tena|nyumbani))*$/i,
+        ],
+        tail: /\s+(?:tena|nyumbani|kabisa)$/i,
+        stop: 'muda|wakati|pesa|hela|shida|tatizo|matatizo|nguvu|subira|darasa|shule|kazi|mkutano|leo|kesho|wiki|mpango|mipango|chochote|kitu|yeyote|mtu|umeme|mtandao|intaneti|betri|chaji|filamu|mechi|sherehe|likizo|mtihani|nafasi|sababu|jibu',
+    },
+    yo: {
+        re: [
+            /^(.+?)\s+ti\s+t[aàá]n(?:\s+(?:p[aàá]t[aàá]|n[iìí]\s+il[eèéẹ][̀́]?))?$/i,
+            /(?:^|\s)k[oòó]\s+s[iìí]\s+(.+?)(?:\s+m[oòóọ][̀́]?)?(?:\s+n[iìí]\s+il[eèéẹ][̀́]?)?$/i,
+            /(?:^|\s)a\s+k[oòó]\s+n[iìí]\s+(.+?)(?:\s+m[oòóọ][̀́]?)?(?:\s+n[iìí]\s+il[eèéẹ][̀́]?)?$/i,
+            /^(.+?)\s+k[oòó]\s+s[iìí]\s+m[oòóọ][̀́]?$/i,
+        ],
+        stop: 'akoko|asiko|owo|isoro|ise|ile-iwe|ile iwe|ipade|loni|ola|ose|nnkan|ohunkohun|enikeni|ina|batiri|ere|isinmi|idanwo|aaye|anfani|awawi|suuru|agbara',
+    },
+    ar: {
+        re: [
+            /(?:^|\s)(?:خلص|خلصت|خلصوا|نفد|نفدت|نفذ|نفذت|انتهى|انتهت|انتهي)\s+(.+)$/,
+            /(?:^|\s)(?:ما\s+(?:عندنا|عندي|في|فيه|فيش|عاد\s+في|عاد\s+فيه|عاد\s+عندنا|بقى|بقي|ضل|ظل)|مافي|مافيه|مافيش|ماعندنا|ماعندي|مفيش|لا\s+يوجد|ليس\s+لدينا|ليس\s+عندنا|مش\s+عندنا|معندناش|ماعادش)\s+(.+?)(?:\s+(?:بالبيت|في\s+البيت|بالمنزل|في\s+المنزل))?$/,
+            /^(.+?)\s+(?:خلص|خلصت|خلصوا|نفد|نفدت|نفذ|نفذت|انتهى|انتهت)$/,
+        ],
+        tail: /\s+(?:بالبيت|في\s+البيت|بالمنزل|في\s+المنزل)$/,
+        stop: 'وقت|فلوس|مال|مصاري|صبر|طاقة|حيل|مشكلة|مشاكل|شغل|عمل|دوام|مدرسة|درس|دروس|اجتماع|يوم|بكرا|بكرة|غدا|أسبوع|اسبوع|شي|شيء|شئ|حد|أحد|احد|نت|انترنت|إنترنت|شحن|بطارية|كهرباء|ضو|فيلم|مباراة|حفلة|إجازة|اجازة|امتحان|مكان|فرصة|عذر|داعي|كلام|حاجة',
+    },
+};
+// "חלב, ביצים ולחם": פסיק, או "ו" / "and" בשפה ("leche y huevos", "lait et œufs"). ביפנית, בסינית ובתאית גם רווח מפריד.
+// ו' שהיא תחילת המילה (וניל, וודקה, ופל) - לא "ו" החיבור
+const AI_SHOP_AND = { en: 'and', es: 'y|e|ni', fr: 'et|ni', ru: 'и', de: 'und', pt: 'e|nem', hi: 'और', ko: '그리고', tr: 've', id: 'dan|sama|serta', it: 'e|ed|né',
+    vi: 'và|với', pl: 'i|oraz|ani', ur: 'اور', bn: 'এবং|ও|আর', sw: 'na', uk: 'і|й|та', el: 'και|κι', nl: 'en', ca: 'i|ni', ro: 'și|şi|nici', yo: 'àti|ati',
+    sv: 'och', nb: 'og', da: 'og', cs: 'a|i|ani', hu: 'és|meg', fi: 'ja' };
+function aiShopSplitRe(lang = currentLang) {
+    const and = [...new Set(['and', ...String(AI_SHOP_AND[lang] || '').split('|')])].filter(Boolean).join('|');
+    const space = ['ja', 'zh', 'th'].includes(lang) ? '|\\s+' : '';
     return new RegExp(`\\s*(?:[,，،、;；؛]|\\s+(?:${and})\\s+|\\s+&\\s+|\\s+וגם\\s+|\\s+ו(?!ניל|ודקה|יסקי|יטמינ|ופל)(?=\\S)|\\s+و\\s*(?!رق|رد|افل)(?=\\S)|\\s*และ\\s*${space})\\s*`, 'i');
 }
 // "תוסיף חלב" / "add milk" / "צריך לקנות לחם" - רק מה שקונים נכנס לרשימה
 const AI_SHOP_LEAD = /^(?:(?:please\s+)?(?:add|buy|get)\s+|(?:צריך\s+|צריכים\s+)?(?:לקנות|להוסיף|תוסיף|תוסיפי|תוסיפו|תקנה|תקני|תקנו)\s+)/i;
-function aiShopItems(raw) {
-    let parts = String(raw || '').trim().replace(AI_SHOP_LEAD, '').replace(/[.!?…。！？]+$/, '')
-        .split(aiShopSplitRe())
-        .map(x => x.trim().replace(/\s+(?:בבית|לנו|לי|at home|please)$/i, '').replace(/^(?:the|some)\s+/i, '').trim())
-        .filter(Boolean);
-    // "החלב והביצים": ה' הידיעה יורדת רק כשכל הפריטים מתחילים בה
+function aiShopItems(raw, lang = currentLang) {
+    const L = AI_SHOP_OUT[lang] || {};
+    let s = String(raw || '').normalize('NFC').trim().replace(AI_SHOP_LEAD, '').replace(/[.!?…。！？]+$/, '');
+    if (L.glue) s = L.glue(s);
+    let parts = s.split(aiShopSplitRe(lang)).map(x => {
+        let y = String(x || '').trim();
+        for (let i = 0; i < 2; i++) {
+            if (L.tail) y = y.replace(L.tail, '').trim();
+            if (L.lead) y = y.replace(L.lead, '').trim();
+        }
+        y = y.replace(/\s+(?:בבית|לנו|לי|at home|please)$/i, '').replace(/^(?:the|some)\s+/i, '').trim();
+        if (L.fix) y = L.fix(y).trim();
+        if (L.base) { const b = aiShopBase(lang)[aiShopFold(y, lang)]; if (b) y = b; }
+        return y;
+    }).filter(Boolean);
+    // "החלב והביצים" / "الحليب والبيض": ה' / ال הידיעה יורדת רק כשכל הפריטים מתחילים בה
     if (parts.length && parts.every(x => /^ה\S{2,}/.test(x))) parts = parts.map(x => x.slice(1));
+    if (parts.length && parts.every(x => /^ال\S{2,}/.test(x))) parts = parts.map(x => x.slice(2));
     return [...new Set(parts)].slice(0, 12);
 }
-// "נגמר לי הכוח" / "נגמרה לי הסבלנות" - לא משהו לקנות
-const AI_SHOP_NOT_ITEMS = new Set(['כוח', 'סבלנות', 'זמן', 'אנרגיה', 'מוטיבציה', 'אוויר', 'time', 'patience', 'energy', 'steam', 'ideas']);
-// "אין לנו לימודים מחר" / "נגמרה הפגישה" / "we're out of time this week" - משפט של זמן או של לו"ז, לא של קניות
-const AI_SHOP_NOT_SHOP = /(?:^|\s)[הבמלו]?(?:מחר|היום|הערב|הלילה|אתמול|שבוע|השבוע|סופ"ש|שבת|יום|פגישה|פגישות|שיעור|שיעורים|לימודים|סרט|חופש|חופשה|עבודה|משמרת|הרצאה|אימון|חג|חגים|תוכניות|תכניות|כסף)(?=\s|$)|\b(?:today|tomorrow|tonight|yesterday|week|weekend|meeting|class|school|work|shift|money|plans|movie)\b/i;
+// להשוואה בלבד: אותיות קטנות, בלי ניקוד וסימנים מעל האותיות (בווייטנאמית הסימנים הם חלק מהמילה - נשארים)
+function aiShopFold(s, lang) {
+    let x = String(s || '').normalize('NFC').toLowerCase().replace(/[’`]/g, "'").trim();
+    if (lang !== 'vi') x = x.normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05c7\u064b-\u065f\u0670\u0323]/g, '').normalize('NFC');
+    return x;
+}
+const aiShopCache = {};
+function aiShopPrep(lang) {
+    if (aiShopCache[lang]) return aiShopCache[lang];
+    const L = AI_SHOP_OUT[lang];
+    if (!L) return null;
+    const base = {};
+    String(L.base || '').split('|').filter(Boolean).forEach(pair => { const [k, v] = pair.split(':'); base[aiShopFold(k, lang)] = v; });
+    // הסימנים שבתוך התבניות - באותה צורה כמו מה שנכתב (NFC: בבנגלית ובהינדי ড় / য় / ख़ נשארות מפורקות)
+    aiShopCache[lang] = {
+        re: L.re.map(r => new RegExp(r.source.normalize('NFC'), r.flags)),
+        stop: String(L.stop || '').split('|').map(w => aiShopFold(w, lang)).filter(Boolean),
+        only: String(L.only || '').split('|').map(w => aiShopFold(w, lang)).filter(Boolean),
+        base,
+    };
+    return aiShopCache[lang];
+}
+function aiShopBase(lang) { const P = aiShopPrep(lang); return P ? P.base : {}; }
+const AI_SHOP_GLUED = ['ja', 'zh', 'th'];
+// מילה שאומרת שזה לא קניות ("נגמר לי הזמן", "no hay clase mañana"). בעברית גם עם אות בהתחלה (הזמן, למחר), בערבית בלי ال
+function aiShopStopped(item, lang) {
+    const P = aiShopPrep(lang);
+    if (!P) return false;
+    const f = aiShopFold(item, lang);
+    if (P.only.includes(f)) return true;
+    if (AI_SHOP_GLUED.includes(lang)) return P.stop.some(w => f.includes(w));
+    const words = f.split(/\s+/).map(w => (lang === 'ko' ? AI_SHOP_OUT.ko.fix(w) : w));
+    const padded = ` ${words.join(' ')} `;
+    return P.stop.some(w => (w.includes(' ') ? padded.includes(` ${w} `) : words.some(x => x === w
+        || (lang === 'he' && /^[הבמלוש]/.test(x) && x.slice(1) === w)
+        || (lang === 'ar' && x.replace(/^(?:و|ف|ب|ك|ل)?(?:ال)?/, '') === w))));
+}
+function aiShopLangs() { return [...new Set([currentLang, 'he', 'en'])].filter(l => AI_SHOP_OUT[l]); }
 function aiShopOutOf(text) {
-    const s = String(text || '').trim();
-    if (!s || /\d/.test(s) || s.split(/\s+/).length > 10) return null;
-    for (const re of AI_SHOP_OUT_RE) {
-        const m = s.match(re);
-        if (!m) continue;
-        if (AI_SHOP_NOT_SHOP.test(m[1])) return null;
-        const items = aiShopItems(m[1]).filter(x => !AI_SHOP_NOT_ITEMS.has(x.toLocaleLowerCase()) && !AI_SHOP_NOT_ITEMS.has(x.replace(/^ה/, '')));
-        if (items.length) return items;
+    let s = String(text || '').normalize('NFC').trim().replace(/[.!?…。！？]+$/, '').trim();
+    if (!s || s.length > 90 || /[\d٠-٩۰-۹०-९০-৯๐-๙]/.test(s) || s.split(/\s+/).length > 10) return null;
+    for (const lang of aiShopLangs()) {
+        const P = aiShopPrep(lang);
+        const L = AI_SHOP_OUT[lang];
+        const src = L.prep ? L.prep(s) : s;
+        for (const re of P.re) {
+            const m = src.match(re);
+            if (!m || !m[1] || !m[1].trim()) continue;
+            if (aiShopStopped(m[1], lang)) return null;
+            const items = aiShopItems(m[1], lang).filter(x => x.length > (AI_SHOP_GLUED.includes(lang) || lang === 'ko' ? 0 : 1));
+            if (items.some(x => aiShopStopped(x, lang))) return null;
+            if (items.length) return items;
+        }
     }
     return null;
 }
@@ -863,6 +1555,7 @@ async function aiShopAdd(items) {
     if (!aiChatIsOpen()) return;
     if (!res || res.error) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
     if (typeof loadCenterItems === 'function') loadCenterItems('general');
+    if (aiFoodCardOn() && aiFoodCardEl.dataset.tab === 'list') aiFoodListLoad();
     aiChatSay(res.added ? t('ai_shop_added').replace('{items}', aiShopListText(list)) : t('tbl_shop_already'), [
         { label: t('ai_dest_open_shopping'), onClick: () => { closeAiChat(); navigateFromMenu('my-center-section', 'shopping'); } },
         { label: t('ai_chat_more'), onClick: () => { aiChatTool = null; aiChatSyncNote(); aiChatSay(t('ai_chat_hi_again'), aiChatToolChips()); } },
@@ -1083,6 +1776,9 @@ async function aiChatSend() {
     const text = input.value.trim();
     if (!text) return;
     input.value = '';
+    aiFoodSuggestHide();
+    // 🛒 בכרטיס האוכל פתוחה הלשונית "רשימה" - מה שנכתב נכנס לרשימה, והאישור בתוך הכרטיס
+    if (aiShop && aiShop.step === 'list' && aiFoodCardOn() && !aiChatChoice && !aiMoney && !aiChatWhat && !aiRecipe) { await aiFoodListAdd(text); return; }
     aiChatBubble(text, 'me');
     aiChatAsk = null;
     // ❓ שאלה עם כפתורים שלא נענתה: מה שכבר ברור נשמר, והשאלה נעזבת. "מתי?" - מה שנכתב הוא התשובה ("מחר ב-10")
@@ -1109,8 +1805,6 @@ async function aiChatSend() {
     if (aiMoney) { aiMoneyAnswer(text); return; }
     // ❓ שאלנו "מה להוסיף?" על יום / שעה - התשובה + הבקשה הקודמת = בקשה אחת שלמה ("מבחן" + "יום שבת")
     if (aiChatWhat) { const base = aiChatWhat; aiChatWhat = null; await aiChatRun('schedule', `${text} ${base}`); return; }
-    // 🛒 נבחר "לרשימת הקניות" - מה שנכתב נכנס לרשימה ("חלב, ביצים ולחם" = שלושה פריטים)
-    if (aiShop) { aiShop = null; await aiShopAdd(aiShopItems(text)); return; }
     // 🛒 "נגמר החלב והביצים" / "אין לנו לחם" - מציעים להוסיף לרשימת הקניות (לא כשנבחר כלי אחר, כמו היומן)
     const outOf = !aiChatTool || aiChatTool === 'food' ? aiShopOutOf(text) : null;
     if (outOf) { aiShopOffer(outOf); return; }

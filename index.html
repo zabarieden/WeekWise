@@ -177,7 +177,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=751" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=756" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -905,7 +905,7 @@
                     <div class="recipes-gallery">
                         <div class="recipes-top">
                             <h2 class="recipes-top-title" data-i18n="recipes_title">My Recipes</h2>
-                            <button type="button" class="recipes-top-btn" onclick="openRecipeScan()" data-i18n-title="recipes_scan_title" data-i18n-aria-label="recipes_scan_title" title="Scan a recipe" aria-label="Scan a recipe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.4" r="3.4"/></svg></button>
+                            <!-- 📷 הסריקה נמצאת בתוך "מתכון חדש" (📷 סריקה) - כפתור ＋ אחד בצבעי האפליקציה (בחירתה 2026-12-07: "פשוט 6 כרגע בצבע של האפליקציה") -->
                             <button type="button" class="recipes-top-btn is-add" onclick="openAddRecipeForm()" data-i18n-title="recipes_add_title" data-i18n-aria-label="recipes_add_title" title="Add recipe" aria-label="Add recipe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
                         </div>
                         <label class="recipes-search">
@@ -944,9 +944,10 @@
                         <div id="saved-meals-list" class="saved-meals-list"></div>
                         <!-- 🔁 אותו מתג כמו בהגדרות, גם כאן בתוך הקטגוריה (לפי בקשה מפורשת, 2026-12-05) - catMirrorToggle -->
                         <div class="cat-switch-row">
-                            <span class="cat-switch-label" data-i18n="settings_quick_note_apple_label"></span>
+                            <span class="settings-label-i"><span class="cat-switch-label" data-i18n="settings_quick_note_apple_label"></span><button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="saved-meals-apple-info" data-i18n-aria-label="settings_info_aria" aria-label="What does this switch do?" onclick="toggleSettingsInfo(this)">i</button></span>
                             <label class="switch"><input type="checkbox" data-mirror="quick-note-apple-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>
                         </div>
+                        <p class="settings-info-text cat-info-text hidden" id="saved-meals-apple-info" data-i18n="settings_quick_note_apple_info"></p>
                     </div>
                     </div>
                 </section>
@@ -3332,14 +3333,16 @@
                         <span class="settings-label" data-i18n="weather_place_label">Location</span>
                         <button type="button" class="wx-place-btn" id="home-wx-place-btn" onclick="openWxPlacePicker()"></button>
                     </div>
-                    <!-- 🍎 בחלון הפתקים (קיצור לארוחות שמורות) - דלוק כברירת מחדל, אפשר להסתיר -->
+                    <!-- 🍎 בחלון הפתקים (קיצור לארוחות שמורות). בחשבון חדש כבוי (בקשתה 2026-12-07: "מי שרוצה שישים אותו דרך
+                         ההגדרות בהתאמה האישית ושיהיה עליו הסבר איפה זה יהיה"); ⓘ = איפה הוא מופיע, ונפתח לבד כשמדליקים -->
                     <div class="settings-toggle-row">
-                        <label class="settings-label" data-i18n="settings_quick_note_apple_label" for="quick-note-apple-toggle">Show the 🍎 saved-meal shortcut in the notes window</label>
+                        <span class="settings-label-i"><label class="settings-label" data-i18n="settings_quick_note_apple_label" for="quick-note-apple-toggle">Show the 🍎 saved-meal shortcut in the notes window</label><button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="quick-note-apple-info" data-i18n-aria-label="settings_info_aria" aria-label="What does this switch do?" onclick="toggleSettingsInfo(this)">i</button></span>
                         <label class="switch">
                             <input type="checkbox" id="quick-note-apple-toggle" onchange="toggleQuickNoteApple()">
                             <span class="switch-slider"></span>
                         </label>
                     </div>
+                    <p class="settings-info-text hidden" id="quick-note-apple-info" data-i18n="settings_quick_note_apple_info">When it's on, 🍎 appears next to 📝 and 🛒 in the home note line and in the notes window.</p>
 
 
                     <!-- שאלת "מה הכי חשוב לך לעשות היום" (התג "1" על אייקון המוח) - דלוק
@@ -5083,17 +5086,17 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=689"></script>
+    <script src="i18n/core.js?v=690"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=768"></script>
+    <script src="app.js?v=769"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=2"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
     <script src="calendar-extras.js?v=3"></script>
-    <script src="ai-chat.js?v=20"></script>
+    <script src="ai-chat.js?v=22"></script>
     <script src="goals-library.js?v=12"></script>
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=4"></script>
@@ -5105,10 +5108,10 @@
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=5"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
-    <script src="books.js?v=14"></script>
+    <script src="books.js?v=16"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=66"></script>
+    <script src="home.js?v=67"></script>
     <script src="water.js?v=13"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=4"></script>

@@ -7,11 +7,26 @@
 // Books כשלא נמצא מספיק; ספר שלא נמצא בכלל מקבל כריכה צבעונית מהשם.
 // ============================================================================
 const BOOK_STATUSES = [
-    { key: 'to_buy', icon: '🛒', label: 'books_tab_to_buy' },
-    { key: 'to_read', icon: '📚', label: 'books_tab_to_read' },
-    { key: 'reading', icon: '📖', label: 'books_tab_reading' },
-    { key: 'read', icon: '🌟', label: 'books_tab_read' },
+    { key: 'to_buy', svg: 'bag', label: 'books_tab_to_buy' },
+    { key: 'to_read', svg: 'hourglass', label: 'books_tab_to_read' },
+    { key: 'reading', svg: 'open', label: 'books_tab_reading' },
+    { key: 'read', svg: 'done', label: 'books_tab_read' },
 ];
+// 🎨 סמלים מצוירים במקום אימוג'י (הבחירה שלה 2026-12-07, אפשרות 10): צבעי ערכת הנושא של היום, ו"קראתי" = סימנייה עם ✓
+const BOOK_SVG_PATHS = {
+    bag: '<path d="M5 8h14l-1.2 11.2a1.6 1.6 0 0 1-1.6 1.3H7.8a1.6 1.6 0 0 1-1.6-1.3z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+    hourglass: '<path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5c0 4.2 8 4.8 8 8.5s-8 4.3-8 8.5M16 3.5c0 4.2-8 4.8-8 8.5s8 4.3 8 8.5"/>',
+    open: '<path d="M12 6.5c-2-1.6-4.8-2-8-1.6v13c3.2-.4 6 0 8 1.6 2-1.6 4.8-2 8-1.6v-13c-3.2-.4-6 0-8 1.6z"/><path d="M12 6.5v13"/>',
+    done: '<path d="M7 3.5h10a1 1 0 0 1 1 1v16l-6-4-6 4v-16a1 1 0 0 1 1-1z"/><path d="M9.3 9.6l1.9 1.9 3.6-3.6"/>',
+    quote: '<path d="M10 7c-3 .8-4.8 3-4.8 6.3V17h4.6v-4.4H7.4c.1-1.9 1.1-3.1 3-3.7zM18.8 7c-3 .8-4.8 3-4.8 6.3V17h4.6v-4.4h-2.4c.1-1.9 1.1-3.1 3-3.7z"/>',
+    flame: '<path d="M12 2.8c.4 3.4 6 5.6 6 11.4a6 6 0 0 1-12 0c0-2.9 1.4-4.7 2.9-6.1.2 1.7 1 2.9 2.1 3.4-.2-3.2.1-6 1-8.7z"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2"/>',
+    calendar: '<rect x="4" y="5" width="16" height="15.5" rx="2.2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/>',
+    pin: '<path d="M9 3.5h6l-1 5 3 3.5H7l3-3.5z"/><path d="M12 12v8.5"/>',
+    shelf: '<path d="M3.5 20.5h17"/><rect x="5" y="6" width="3.6" height="14.5" rx=".9"/><rect x="9.8" y="3.5" width="3.6" height="17" rx=".9"/><path d="M14.8 7.3l3.4-.9 3.1 12.3-3.4.9z"/>',
+    closed: '<path d="M5 18.5V5a1.5 1.5 0 0 1 1.5-1.5H19v15H6.5A1.5 1.5 0 0 0 5 20a1.5 1.5 0 0 0 1.5 1.5H19"/>',
+};
+function bookIcon(name, cls = '') { return `<svg class="book-ic${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${BOOK_SVG_PATHS[name] || ''}</svg>`; }
 let booksCache = [];
 let bookLogCache = [];      // עמודים שנקראו ביום (60 הימים האחרונים) - לרצף ולקצב היומי
 let booksGoalId = null;     // יעד ספירה מ"היעדים שלי" שמקבל +1 על כל ספר שנגמר
@@ -45,7 +60,7 @@ function openBookPageQuick(id) {
     if (typeof nmOpenSheet !== 'function') { if (typeof ensureNourish === 'function') ensureNourish().then(ok => { if (ok) openBookPageQuick(id); }); return; }
     const total = Number(b.total_pages) || 0;
     const ov = nmOpenSheet(`
-        <h4>📖 ${bookEsc(b.title)}</h4>
+        <h4 class="book-ic-title">${bookIcon('open')}<span>${bookEsc(b.title)}</span></h4>
         <label class="nm-sheet-label" for="book-quick-page">${bookEsc(t('books_home_q'))}</label>
         <div class="book-quick-row">
             <input type="number" id="book-quick-page" class="book-page-input book-quick-input" inputmode="numeric" min="0" ${total ? `max="${total}"` : ''} value="${Number(b.current_page) || 0}">
@@ -162,9 +177,44 @@ function bookHue(title) {
     return h;
 }
 
+// 📕 השם על כריכה בלי תמונה: הגודל הכי גדול (עד הגודל הרגיל) שבו כל מילה נכנסת בשורה וכל השורות נכנסות בכריכה - שום מילה
+// לא נשברת באמצע ושום שורה לא נחתכת, בכל שפה. סינית / יפנית / תאית נשברות בין אותיות כרגיל
+const BOOK_COVER_BOX = { 'book-cover-sm': [40, 58, .58], 'book-cover-md': [64, 94, .7] };
+const BOOK_COVER_ANYWHERE = /[฀-๿぀-ヿ㐀-鿿豈-﫿]/;
+let bookCoverCtx = null;
+function bookCoverFontPx(title, cls) {
+    const [boxW, boxH, rem] = BOOK_COVER_BOX[cls] || BOOK_COVER_BOX['book-cover-sm'];
+    const w = boxW - 8, h = boxH - 8;
+    let root = 16, family = 'sans-serif';
+    try { root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; family = getComputedStyle(document.body).fontFamily || family; } catch {}
+    const base = rem * root;
+    const words = String(title || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return base;
+    try { bookCoverCtx = bookCoverCtx || document.createElement('canvas').getContext('2d'); } catch { return base; }
+    if (!bookCoverCtx) return base;
+    for (let s = base; s >= 5; s -= .25) {
+        bookCoverCtx.font = `800 ${s}px ${family}`;
+        const space = bookCoverCtx.measureText(' ').width;
+        let lines = 1, cur = 0, fits = true;
+        for (const word of words) {
+            const pieces = BOOK_COVER_ANYWHERE.test(word) ? Array.from(word) : [word];
+            pieces.forEach((p, i) => {
+                const pw = bookCoverCtx.measureText(p).width;
+                if (pw > w) fits = false;
+                const gap = cur && i === 0 ? space : 0;
+                if (cur && cur + gap + pw > w) { lines++; cur = pw; } else cur += gap + pw;
+            });
+            if (!fits) break;
+        }
+        // 4px למטה ולמעלה כבר בחוץ (w, h); 1.15 = line-height
+        if (fits && lines * s * 1.15 <= h) return s;
+    }
+    return 5;
+}
 function bookCoverHtml(book, cls) {
-    if (book.cover_url) return `<span class="book-cover ${cls}"><img src="${bookEsc(book.cover_url)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('book-cover-fallback');this.remove();"><span class="book-cover-title">${bookEsc(book.title)}</span></span>`;
-    return `<span class="book-cover book-cover-fallback ${cls}" style="--book-hue:${bookHue(book.title)}"><span class="book-cover-title">${bookEsc(book.title)}</span></span>`;
+    const title = `<span class="book-cover-title" style="font-size:${bookCoverFontPx(book.title, cls).toFixed(2)}px">${bookEsc(book.title)}</span>`;
+    if (book.cover_url) return `<span class="book-cover ${cls}"><img src="${bookEsc(book.cover_url)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('book-cover-fallback');this.remove();">${title}</span>`;
+    return `<span class="book-cover book-cover-fallback ${cls}" style="--book-hue:${bookHue(book.title)}">${title}</span>`;
 }
 
 // --- מסך הספרים ---
@@ -183,7 +233,7 @@ function renderBooks() {
     if (!books.length) {
         const empty = document.createElement('p');
         empty.className = 'books-empty';
-        empty.textContent = `${bookStatusMeta(booksActiveTab).icon} ${t('books_empty_' + booksActiveTab)}`;
+        empty.innerHTML = `${bookIcon(bookStatusMeta(booksActiveTab).svg, 'books-empty-ic')}<span>${bookEsc(t('books_empty_' + booksActiveTab))}</span>`;
         list.appendChild(empty);
         return;
     }
@@ -197,12 +247,12 @@ function renderBooksStats() {
     const year = booksReadThisYear().length;
     const streak = bookReadingStreak();
     const chips = [];
-    if (reading) chips.push(`📖 ${t('books_stat_reading').replace('{n}', bookFmt(reading))}`);
-    chips.push(`🌟 ${t('books_stat_year').replace('{n}', bookFmt(year))}`);
-    if (streak) chips.push(`🔥 ${t('books_stat_streak').replace('{n}', bookFmt(streak))}`);
-    el.innerHTML = chips.map(c => `<span class="books-stat-chip">${bookEsc(c)}</span>`).join('')
-        // 💬 ציטוטים מספרים שאהבתי - "בקטן בפינת הקריאה" (אותם ציטוטים כמו בארון בחדר הסודי)
-        + (typeof roomOpenQuotes === 'function' ? `<button type="button" class="books-stat-chip books-quotes-chip" onclick="roomOpenQuotes()">💬 ${bookEsc(t('books_quotes_chip'))}${booksQuotesCount ? ` · ${bookFmt(booksQuotesCount)}` : ''}</button>` : '');
+    if (reading) chips.push(['open', t('books_stat_reading').replace('{n}', bookFmt(reading))]);
+    chips.push(['done', t('books_stat_year').replace('{n}', bookFmt(year))]);
+    if (streak) chips.push(['flame', t('books_stat_streak').replace('{n}', bookFmt(streak))]);
+    el.innerHTML = chips.map(([ic, c]) => `<span class="books-stat-chip">${bookIcon(ic)}<span>${bookEsc(c)}</span></span>`).join('')
+        // ציטוטים מספרים שאהבתי - "בקטן בפינת הקריאה" (אותם ציטוטים כמו בארון בחדר הסודי)
+        + (typeof roomOpenQuotes === 'function' ? `<button type="button" class="books-stat-chip books-quotes-chip" onclick="roomOpenQuotes()">${bookIcon('quote')}<span>${bookEsc(t('books_quotes_chip'))}${booksQuotesCount ? ` · ${bookFmt(booksQuotesCount)}` : ''}</span></button>` : '');
 }
 
 function renderBooksGoalChip() {
@@ -211,9 +261,9 @@ function renderBooksGoalChip() {
     const goal = booksGoalId ? visionGoalsCache.find(g => g.id === booksGoalId) : null;
     const anyCountGoal = visionGoalsCache.some(g => g.track_type === 'number' && !g.is_achieved);
     chip.classList.toggle('hidden', !goal && !anyCountGoal);
-    chip.textContent = goal
-        ? `🎯 ${goal.title} · ${visionFmt(goal.current_value || 0)}/${visionFmt(goal.target_value || 0)}`
-        : `🎯 ${t('books_goal_link_btn')}`;
+    chip.innerHTML = bookIcon('target') + `<span>${bookEsc(goal
+        ? `${goal.title} · ${visionFmt(goal.current_value || 0)}/${visionFmt(goal.target_value || 0)}`
+        : t('books_goal_link_btn'))}</span>`;
     chip.classList.toggle('is-linked', !!goal);
 }
 
@@ -228,7 +278,7 @@ function renderBooksTabs() {
         btn.className = 'books-tab' + (booksActiveTab === st.key ? ' active' : '');
         btn.setAttribute('role', 'tab');
         btn.setAttribute('aria-selected', booksActiveTab === st.key ? 'true' : 'false');
-        btn.innerHTML = `<span class="books-tab-icon">${st.icon}</span><span class="books-tab-label">${bookEsc(t(st.label))}</span>${count ? `<span class="books-tab-count">${bookFmt(count)}</span>` : ''}`;
+        btn.innerHTML = `${bookIcon(st.svg, 'books-tab-icon')}<span class="books-tab-label">${bookEsc(t(st.label))}</span>${count ? `<span class="books-tab-count">${bookFmt(count)}</span>` : ''}`;
         btn.onclick = () => { booksActiveTab = st.key; renderBooks(); };
         wrap.appendChild(btn);
     });
@@ -283,9 +333,9 @@ function buildReadingBookCard(book) {
         const pace = bookDailyPace(book);
         const parts = [visionDaysLeftText(days)];
         if (pace) parts.push(t('books_pace').replace('{n}', bookFmt(pace)));
-        deadlineHtml = `<button type="button" class="book-deadline-chip${days < 0 ? ' is-late' : ''}" data-act="deadline">📅 ${bookEsc(parts.join(' · '))}</button>`;
+        deadlineHtml = `<button type="button" class="book-deadline-chip${days < 0 ? ' is-late' : ''}" data-act="deadline">${bookIcon('calendar')}<span>${bookEsc(parts.join(' · '))}</span></button>`;
     } else {
-        deadlineHtml = `<button type="button" class="book-deadline-chip is-empty" data-act="deadline">📅 ${bookEsc(t('books_add_deadline'))}</button>`;
+        deadlineHtml = `<button type="button" class="book-deadline-chip is-empty" data-act="deadline">${bookIcon('calendar')}<span>${bookEsc(t('books_add_deadline'))}</span></button>`;
     }
     card.innerHTML = `
         <div class="book-card-top">
@@ -317,7 +367,7 @@ function buildReadingBookCard(book) {
     pin.type = 'button';
     pin.className = 'book-home-pin' + (booksHomeIds.includes(book.id) ? ' on' : '');
     pin.setAttribute('aria-pressed', booksHomeIds.includes(book.id) ? 'true' : 'false');
-    pin.textContent = `📌 ${t('books_home_pin')}`;
+    pin.innerHTML = `${bookIcon('pin')}<span>${bookEsc(t('books_home_pin'))}</span>`;
     pin.onclick = () => toggleBookOnHome(book.id);
     card.querySelector('.book-card-actions').appendChild(pin);
     card.querySelector('.book-card-actions').appendChild(buildBookEditButton(book));
@@ -332,7 +382,7 @@ function buildBookShelf(books) {
     const pages = year.reduce((sum, b) => sum + (Number(b.total_pages) || 0), 0);
     const line = document.createElement('p');
     line.className = 'books-year-line';
-    line.textContent = `📚 ${t('books_year_line').replace('{year}', new Date().getFullYear()).replace('{books}', bookFmt(year.length)).replace('{pages}', bookFmt(pages))}`;
+    line.innerHTML = `${bookIcon('shelf')}<span>${bookEsc(t('books_year_line').replace('{year}', new Date().getFullYear()).replace('{books}', bookFmt(year.length)).replace('{pages}', bookFmt(pages)))}</span>`;
     // 🖼️ המדף כתמונה לשיתוף (share-cards.js, לפי בקשה מפורשת 2026-11-25)
     if (typeof scShareShelf === 'function') {
         const head = document.createElement('div');
@@ -396,7 +446,7 @@ async function moveBook(bookId, status) {
         return;
     }
     const meta = bookStatusMeta(status);
-    showAppToast(t('books_moved_toast').replace('{tab}', `${meta.icon} ${t(meta.label)}`));
+    showAppToast(t('books_moved_toast').replace('{tab}', t(meta.label)));
     renderBooks();
     loadTodayTasks();
     if (atLastPage) openBookPageAsk(bookId);
@@ -455,7 +505,10 @@ function openBookFinish(bookId, pageBefore) {
     // pageBefore: העמוד שבו הספר היה לפני "סיימתי" - נשמר כדי שחזרה ל"בקריאה" תחזיר אליו
     if (pageBefore == null && book.status === 'reading') pageBefore = Number(book.current_page) || 0;
     bookFinishState = { bookId, rating: book.rating || 0, alreadyRead, pageBefore: pageBefore == null ? null : pageBefore };
-    document.getElementById('book-finish-title').textContent = alreadyRead ? `📖 ${book.title}` : t('books_finish_title');
+    const finishTitle = document.getElementById('book-finish-title');
+    finishTitle.classList.toggle('book-ic-title', alreadyRead);
+    if (alreadyRead) finishTitle.innerHTML = `${bookIcon('open')}<span>${bookEsc(book.title)}</span>`;
+    else finishTitle.textContent = t('books_finish_title');
     const sub = document.getElementById('book-finish-subtitle');
     if (alreadyRead) {
         const parts = [];
@@ -609,7 +662,9 @@ function renderBookStatusChips() {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'vision-goal-category-chip' + (bookModalStatus === st.key ? ' selected' : '');
-        chip.textContent = `${st.icon} ${t(st.label)}`;
+        chip.classList.add('book-status-chip');
+        chip.setAttribute('aria-pressed', bookModalStatus === st.key ? 'true' : 'false');
+        chip.innerHTML = `${bookIcon(st.svg)}<span>${bookEsc(t(st.label))}</span>`;
         chip.onclick = () => { bookModalStatus = st.key; renderBookStatusChips(); };
         wrap.appendChild(chip);
     });
@@ -796,7 +851,7 @@ function renderBookLookup(docs, mode) {
         btn.type = 'button';
         btn.className = 'book-lookup-item';
         const meta = [doc.author, doc.pages ? t('books_pages_count').replace('{n}', bookFmt(doc.pages)) : ''].filter(Boolean).join(' · ');
-        btn.innerHTML = `${doc.thumb ? `<img src="${bookEsc(doc.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="book-lookup-noimg">📕</span>'}
+        btn.innerHTML = `${doc.thumb ? `<img src="${bookEsc(doc.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="book-lookup-noimg">${bookIcon('closed')}</span>`}
             <span class="book-lookup-text"><span class="book-lookup-title">${bookEsc(doc.title)}</span><span class="book-lookup-meta">${bookEsc(meta)}</span></span>`;
         btn.onclick = () => applyBookLookup(doc, mode);
         row.appendChild(btn);
@@ -840,7 +895,8 @@ function openBooksGoalPicker() {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'vision-goal-category-chip' + (goal.id === booksGoalId ? ' selected' : '');
-        chip.textContent = `🎯 ${goal.title} · ${visionFmt(goal.current_value || 0)}/${visionFmt(goal.target_value || 0)}`;
+        chip.classList.add('book-status-chip');
+        chip.innerHTML = `${bookIcon('target')}<span>${bookEsc(`${goal.title} · ${visionFmt(goal.current_value || 0)}/${visionFmt(goal.target_value || 0)}`)}</span>`;
         chip.onclick = () => selectBooksGoal(goal.id);
         wrap.appendChild(chip);
     });

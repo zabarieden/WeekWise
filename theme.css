@@ -6773,20 +6773,20 @@ html[dir="rtl"] .app-tour-chev { transform: scaleX(-1); }
 .books-header-main { min-width: 0; }
 .books-header-main h2 { margin: 0 0 6px; font-size: 1.35rem; }
 .books-stats { display: flex; flex-wrap: wrap; gap: 6px; }
-.books-stat-chip { font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); }
+.books-stat-chip { display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); }
 .books-add-btn { flex-shrink: 0; border: none; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 800; font-size: .88rem; color: #fff; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-purple) 30%, transparent); cursor: pointer; }
 .books-add-btn:active { transform: scale(.96); }
-.books-goal-chip { align-self: flex-start; border: 1px dashed color-mix(in srgb, var(--accent-purple) 45%, transparent); background: transparent; color: var(--accent-purple-light-text); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.books-goal-chip { align-self: flex-start; border: 1px dashed color-mix(in srgb, var(--accent-purple) 45%, transparent); background: transparent; color: var(--accent-purple-light-text); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; max-width: 100%; display: inline-flex; align-items: center; gap: 6px; text-align: start; line-height: 1.35; }
 .books-goal-chip.is-linked { border-style: solid; background: color-mix(in srgb, var(--accent-purple) 10%, transparent); }
 .books-goal-chip.hidden { display: none; }
 .books-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: var(--bg-glass); border: 1px solid var(--border-color); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.books-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; border: none; background: transparent; border-radius: 12px; padding: 7px 2px; font: inherit; color: var(--text-secondary); cursor: pointer; }
-.books-tab-icon { font-size: 1.15rem; line-height: 1; }
-.books-tab-label { font-size: .72rem; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.books-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; min-height: 54px; border: none; background: transparent; border-radius: 12px; padding: 7px 2px; font: inherit; color: var(--text-secondary); cursor: pointer; }
+.books-tab-icon { display: block; }
+.books-tab-label { font-size: .72rem; font-weight: 700; max-width: 100%; line-height: 1.2; text-align: center; overflow-wrap: break-word; }
 .books-tab-count { position: absolute; top: 3px; inset-inline-end: 6px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; font-size: .62rem; font-weight: 800; line-height: 16px; background: var(--accent-pink); color: #fff; }
 .books-tab.active { color: var(--text-primary); background: linear-gradient(135deg, color-mix(in srgb, var(--accent-purple) 18%, transparent), color-mix(in srgb, var(--accent-pink) 14%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-purple) 30%, transparent); }
 .books-list { display: flex; flex-direction: column; gap: 10px; }
-.books-empty { text-align: center; color: var(--text-secondary); font-size: .9rem; line-height: 1.5; padding: 26px 16px; }
+.books-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--text-secondary); font-size: .9rem; line-height: 1.5; padding: 26px 16px; }
 .book-cover { position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 3px 7px 7px 3px; background: hsl(var(--book-hue, 260) 45% 62%); box-shadow: 2px 3px 8px rgba(0, 0, 0, .18), inset 3px 0 0 rgba(0, 0, 0, .12); }
 .book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .book-cover-title { display: none; }
@@ -6800,7 +6800,7 @@ html[dir="rtl"] .app-tour-chev { transform: scaleX(-1); }
 .book-row-main, .book-card-main { flex: 1 1 auto; min-width: 0; }
 .book-title { font-weight: 800; font-size: .95rem; color: var(--text-primary); overflow-wrap: anywhere; }
 .book-meta { margin-top: 2px; font-size: .76rem; color: var(--text-secondary); }
-.book-action-btn { flex-shrink: 0; border: 1px solid color-mix(in srgb, var(--accent-purple) 40%, transparent); background: color-mix(in srgb, var(--accent-purple) 10%, transparent); color: var(--accent-purple-light-text); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: .76rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.book-action-btn { flex: 0 3 auto; border: 1px solid color-mix(in srgb, var(--accent-purple) 40%, transparent); background: color-mix(in srgb, var(--accent-purple) 10%, transparent); color: var(--accent-purple-light-text); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: .76rem; font-weight: 800; white-space: normal; text-align: center; line-height: 1.25; cursor: pointer; }
 .book-action-btn:active { transform: scale(.95); }
 .book-edit-btn { flex-shrink: 0; display: inline-flex; border: none; background: transparent; color: var(--text-secondary); padding: 4px; cursor: pointer; }
 .book-edit-btn svg { width: 16px; height: 16px; }
@@ -6815,14 +6815,14 @@ html[dir="rtl"] .app-tour-chev { transform: scaleX(-1); }
 .book-page-input:focus { border-color: color-mix(in srgb, var(--accent-purple) 55%, transparent); }
 .book-plus-btn { border: none; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: .78rem; font-weight: 800; color: var(--accent-purple-light-text); background: color-mix(in srgb, var(--accent-purple) 12%, transparent); cursor: pointer; }
 .book-plus-btn:active { transform: scale(.94); }
-.book-deadline-chip { display: inline-block; margin-top: 8px; border: none; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: .74rem; font-weight: 700; color: var(--text-primary); background: color-mix(in srgb, var(--accent-gold) 20%, transparent); text-align: start; cursor: pointer; }
+.book-deadline-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; border: none; border-radius: 999px; padding: 4px 10px; font: inherit; font-size: .74rem; font-weight: 700; color: var(--text-primary); background: color-mix(in srgb, var(--accent-gold) 20%, transparent); text-align: start; cursor: pointer; }
 .book-deadline-chip.is-late { background: color-mix(in srgb, var(--accent-red) 16%, transparent); }
 .book-deadline-chip.is-empty { background: transparent; color: var(--accent-purple-light-text); border: 1px dashed color-mix(in srgb, var(--accent-purple) 40%, transparent); }
 .book-card-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .book-finish-btn { border: none; border-radius: 999px; padding: 7px 14px; font: inherit; font-size: .82rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); cursor: pointer; }
 .book-finish-btn:active { transform: scale(.96); }
 .book-shelf-wrap { display: flex; flex-direction: column; gap: 4px; }
-.books-year-line { margin: 2px 0 10px; text-align: center; font-weight: 700; font-size: .86rem; color: var(--text-primary); }
+.books-year-line { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0 10px; text-align: center; font-weight: 700; font-size: .86rem; color: var(--text-primary); }
 .book-shelf-row { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3px; min-height: 120px; padding: 0 10px; margin-bottom: 20px; }
 .book-shelf-row::after { content: ''; position: absolute; left: 0; right: 0; bottom: -11px; height: 11px; border-radius: 3px; background: linear-gradient(180deg, #d1a274, #9c6b43); box-shadow: 0 5px 10px rgba(0, 0, 0, .16); }
 .book-spine { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; overflow: hidden; border: none; padding: 7px 0 4px; border-radius: 3px 3px 2px 2px; background: linear-gradient(90deg, hsl(var(--book-hue) 45% 50%), hsl(var(--book-hue) 52% 64%) 40%, hsl(var(--book-hue) 45% 55%)); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .08), 1px 0 2px rgba(0, 0, 0, .15); cursor: pointer; transition: transform .2s ease; }
@@ -8842,7 +8842,9 @@ html.light-mode .wx-stars { display: none; }
 .recipes-top { display: flex; align-items: center; gap: 8px; }
 .recipes-top-title { flex: 1; min-width: 0; margin: 0; font-size: 1.25rem; font-weight: 800; color: var(--text-primary); text-align: start; }
 .recipes-top-btn { flex-shrink: 0; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent); background: color-mix(in srgb, var(--text-primary) 6%, transparent); color: var(--text-primary); }
-.recipes-top-btn.is-add { border: none; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-pink) 35%, transparent); }
+/* ＋ מתכון חדש: עיגול בצבעי האפליקציה (בחירתה 2026-12-07, אפשרות 6) - הסריקה בתוך החלון (📷 סריקה), אז אין מצלמה ליד */
+.recipes-top-btn.is-add { width: 46px; height: 46px; border: none; border-radius: 50%; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-pink) 35%, transparent); }
+.recipes-top-btn.is-add svg { width: 22px; height: 22px; }
 .recipes-top-btn:active { transform: scale(0.94); }
 .recipes-top-btn:focus-visible, .recipes-chip:focus-visible, .recipe-tile:focus-visible, .recipe-hero-btn:focus-visible, .recipe-seg-btn:focus-visible, .recipe-have-row:focus-visible, .recipe-servings-btn:focus-visible { outline: 2px solid var(--accent-pink-text); outline-offset: 2px; }
 .recipes-search { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 16px; background: color-mix(in srgb, var(--text-primary) 7%, transparent); color: var(--text-secondary); cursor: text; }
@@ -9915,7 +9917,7 @@ html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"], [lang="th"], [lang="
 .recipes-gallery { padding: 18px 14px 22px; border-radius: 26px; background: radial-gradient(ellipse at 28% 0%, rgba(255, 255, 255, 0.08), transparent 62%), radial-gradient(ellipse at 85% 100%, rgba(255, 255, 255, 0.04), transparent 55%), var(--chalk-bg); color: var(--chalk); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 16px 32px -20px rgba(0, 0, 0, 0.6); }
 .recipes-gallery .recipes-top-title { font-family: var(--chalk-font); font-size: calc(2.4rem * var(--chalk-scale)); font-weight: var(--chalk-weight); line-height: var(--chalk-lh); color: var(--chalk); }
 .recipes-gallery .recipes-top-btn { border: 1.5px dashed var(--chalk-line); background: transparent; color: var(--chalk); }
-.recipes-gallery .recipes-top-btn.is-add { border: none; background: var(--chalk-yellow); color: var(--chalk-ink); box-shadow: none; }
+.recipes-gallery .recipes-top-btn.is-add { border: none; border-radius: 50%; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-pink) 35%, transparent); }
 .recipes-gallery .recipes-search { background: var(--chalk-soft); color: var(--chalk-muted); }
 .recipes-gallery .recipes-search input { color: var(--chalk); }
 .recipes-gallery .recipes-search input::placeholder { color: var(--chalk-muted); }
@@ -10219,7 +10221,7 @@ html[data-note-look="washi"] .sortable-fallback.note-triage-drag-clone.note-pape
 .sr-quote-books { display: flex; flex-wrap: wrap; gap: 6px; }
 .sr-qbook { max-width: 100%; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: 0.8rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .sr-qbook.on { border-color: transparent; background: var(--nm-grad, linear-gradient(135deg, var(--accent-purple), var(--accent-pink))); color: #fff; }
-.books-quotes-chip { border: none; font: inherit; cursor: pointer; }
+.books-quotes-chip { font-family: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
     .srj-twinkle, .srj-flame, .sr-wish-paper { animation: none; }
 }
@@ -10489,7 +10491,7 @@ html[data-color-theme^="magic_"] .nm-btn-primary {
 .home-chip-book span { max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* הספרים במסך הבית - אחד מתחת לשני, עד 3 (2026-11-08) */
 .home-books { flex-basis: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.book-home-pin { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--border-color); background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.book-home-pin { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--border-color); background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .book-home-pin.on { border-color: var(--accent-purple); color: var(--text-primary); background: color-mix(in srgb, var(--accent-purple) 14%, transparent); }
 .book-quick-row { display: flex; align-items: center; gap: 10px; }
 .book-quick-input { flex: 1; min-height: 52px; font-size: 1.4rem; font-weight: 800; text-align: center; }
@@ -14628,17 +14630,62 @@ body.home-focus-on .home-shop-star { display: none; }
 .ai-chat-preset-cats .ai-chat-chip.is-on { border-color: var(--accent-purple, #a78bfa); background: color-mix(in srgb, var(--accent-purple, #a78bfa) 22%, transparent); }
 .ai-chat-preset input.ai-chat-preset-other { flex: 1 1 100%; width: 100%; font-variant-numeric: normal; }
 .ai-chat-preset .ai-chat-preset-save { flex: 1 1 100%; }
-/* ⭐ "מה אכלתי" בעוזר (בחירתה 2026-12-07): הארוחות הקבועות של השעה - כרטיסים בנגיעה אחת (aiFoodSavedRow ב-ai-chat.js),
-   ו"כל הקבועות" במסגרת מקווקוות. הפריטים לרשימת הקניות: ✓ מסומן, + מה שהורד */
-.ai-chat-saved { align-self: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 360px; margin-inline: auto; }
-.ai-chat-saved-h { grid-column: 1 / -1; padding-inline: 4px; font-size: .74rem; font-weight: 700; color: var(--text-secondary); }
-.ai-chat-saved-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; min-width: 0; min-height: 58px; box-sizing: border-box; padding: 9px 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, #fff 30%, transparent); background: color-mix(in srgb, var(--bg-sheet) 48%, transparent); color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
-.ai-chat-saved-card b { max-width: 100%; font-size: .88rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.ai-chat-saved-card small { font-size: .74rem; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.ai-chat-saved-card:hover, .ai-chat-saved-card:focus-visible { border-color: var(--accent-purple-text); outline: none; }
-.ai-chat-saved-card:active { transform: scale(.98); }
-.ai-chat-saved-card.is-all { border-style: dashed; }
+/* 🍎 כרטיס האוכל בעוזר (בחירתה 2026-12-07: "כרטיס אוכל עם לשוניות - מספר 4", aiFoodCard ב-ai-chat.js): שלוש לשוניות
+   מה אכלתי | קבועות | רשימה בצבעי האפליקציה; בקבועות - חיפוש ושורות עם ＋ עגול; ברשימה - שורה להוספה ועיגול ✓ ירוק.
+   כל הכיתובים יורדים שורה כשצריך (שום דבר לא נחתך). הפריטים מ"נגמר…": ✓ מסומן, + מה שהורד */
 .ai-chat-chip.ai-chat-shop-item:not(.is-on) { opacity: .72; }
+.ai-food-card { align-self: stretch; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 420px; margin-inline: auto; box-sizing: border-box; padding: 12px; border-radius: 22px; border: 1px solid color-mix(in srgb, #fff 24%, transparent); background: color-mix(in srgb, var(--bg-sheet) 55%, transparent); color: var(--text-primary); }
+.ai-food-tabs { display: grid; grid-template-columns: repeat(3, minmax(min-content, 1fr)); gap: 4px; padding: 4px; border-radius: 15px; background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
+.ai-food-tab { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 5px; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 5px 6px; border: 0; border-radius: 11px; background: transparent; color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 700; line-height: 1.2; text-align: center; cursor: pointer; }
+.ai-food-tab span { min-width: 0; overflow-wrap: break-word; }
+.ai-food-tab svg { flex: none; width: 15px; height: 15px; }
+.ai-food-tab .ai-food-star { color: #fcd34d; }
+.ai-food-tab.is-on { background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-pink) 30%, transparent); }
+.ai-food-tab:focus-visible, .ai-food-plus:focus-visible, .ai-food-more:focus-visible, .ai-food-item:focus-visible, .ai-chat-suggest-chip:focus-visible { outline: 2px solid var(--accent-purple-text); outline-offset: 2px; }
+.ai-food-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ai-food-write { margin: 0; padding: 2px 4px 4px; font-size: .92rem; line-height: 1.55; overflow-wrap: anywhere; }
+.ai-food-done { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 14px; background: color-mix(in srgb, #34d399 14%, transparent); font-size: .88rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.ai-food-done svg { flex: none; width: 17px; height: 17px; color: #34d399; }
+.ai-food-done.is-error { background: color-mix(in srgb, var(--accent-purple) 16%, transparent); }
+.ai-food-done[hidden] { display: none; }
+.ai-food-search { position: relative; display: block; }
+.ai-food-search svg { position: absolute; top: 50%; inset-inline-start: 14px; width: 17px; height: 17px; margin-top: -8.5px; color: var(--accent-purple-text); pointer-events: none; }
+.ai-food-search input, .ai-food-add input { width: 100%; height: 44px; box-sizing: border-box; padding-block: 0; padding-inline: 40px 14px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--accent-purple-text) 28%, transparent); background: color-mix(in srgb, var(--bg-sheet) 70%, transparent); color: var(--text-primary); font: inherit; font-size: 16px; outline: none; }
+.ai-food-add input { flex: 1; min-width: 0; width: auto; padding-inline: 14px; }
+.ai-food-search input:focus, .ai-food-add input:focus { border-color: var(--accent-purple-text); }
+.ai-food-search input::placeholder, .ai-food-add input::placeholder { color: var(--text-secondary); opacity: .9; }
+.ai-food-rows { display: flex; flex-direction: column; gap: 6px; }
+.ai-food-row { display: flex; align-items: center; gap: 10px; min-height: 54px; box-sizing: border-box; padding-block: 4px; padding-inline: 12px 5px; border-radius: 15px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); }
+.ai-food-row .ai-food-star { flex: none; width: 17px; height: 17px; color: #fcd34d; }
+.ai-food-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.3; }
+.ai-food-row-main b { font-size: .92rem; font-weight: 700; overflow-wrap: anywhere; }
+.ai-food-row-main small { font-size: .78rem; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.ai-food-plus { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-pink) 30%, transparent); cursor: pointer; }
+.ai-food-plus svg { width: 18px; height: 18px; }
+.ai-food-plus:active, .ai-food-item:active, .ai-chat-suggest-chip:active { transform: scale(.96); }
+.ai-food-more { align-self: center; max-width: 100%; min-height: 42px; box-sizing: border-box; padding: 6px 16px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--accent-purple-text) 32%, transparent); background: transparent; color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 700; line-height: 1.3; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.ai-food-more[hidden] { display: none; }
+.ai-food-empty { margin: 0; padding: 6px 4px; font-size: .86rem; line-height: 1.5; text-align: center; color: var(--text-secondary); overflow-wrap: anywhere; }
+.ai-food-add { display: flex; align-items: center; gap: 8px; }
+.ai-food-items { display: flex; flex-direction: column; }
+.ai-food-items > div { border-bottom: 1px solid color-mix(in srgb, var(--accent-purple-text) 14%, transparent); }
+.ai-food-items > div:last-child { border-bottom: 0; }
+.ai-food-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; box-sizing: border-box; padding: 4px; border: 0; border-radius: 10px; background: transparent; color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
+.ai-food-box { flex: none; display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text-primary) 55%, transparent); color: #14241d; }
+.ai-food-box svg { width: 14px; height: 14px; opacity: 0; }
+.ai-food-item.is-done .ai-food-box { border-color: #34d399; background: #34d399; }
+.ai-food-item.is-done .ai-food-box svg { opacity: 1; }
+.ai-food-item-name { flex: 1; min-width: 0; font-size: .95rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.ai-food-item.is-done .ai-food-item-name { text-decoration: line-through; opacity: .6; }
+/* ⭐ שורת ההצעות מעל שורת הכתיבה - רק ב"מה אכלתי" (בחירתה 2026-12-07): עד 3 ארוחות קבועות שמתאימות למה שנכתב */
+.ai-chat-suggest { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 12px 0; }
+.ai-chat-suggest[hidden] { display: none; }
+.ai-chat-suggest-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 40px; box-sizing: border-box; padding: 6px 13px; border-radius: 18px; border: 1px solid color-mix(in srgb, #fff 30%, transparent); background: color-mix(in srgb, var(--bg-sheet) 52%, transparent); color: var(--text-primary); font: inherit; font-size: .84rem; line-height: 1.3; text-align: start; cursor: pointer; }
+.ai-chat-suggest-chip .ai-food-star { flex: none; width: 15px; height: 15px; color: #fcd34d; }
+.ai-chat-suggest-chip b { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.ai-chat-suggest-chip small { flex: none; font-size: .74rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.light-mode .ai-food-row .ai-food-star, html.light-mode .ai-chat-suggest-chip .ai-food-star, html.light-mode .ai-food-tab:not(.is-on) .ai-food-star { color: #d97706; }
+html.light-mode .ai-food-card, html.light-mode .ai-chat-suggest-chip { border-color: color-mix(in srgb, var(--text-primary) 14%, transparent); }
 
 /* 🛠 הגדרות מנהל (רק בחשבון שלה, 2026-12-07): שורה בסוף הרשימה, ובפנים - פתוח / נעול, שימור, תצוגות, וכל יום במסע */
 .settings-admin-row .settings-category-icon { filter: saturate(.8); }
@@ -14663,6 +14710,17 @@ body.home-focus-on .home-shop-star { display: none; }
 .settings-toggle-row.ui-scale-row { flex-wrap: wrap; row-gap: 8px; column-gap: 10px; }
 .ui-scale-row > .settings-label { flex: 1 1 90px; }
 .ui-scale-row > .ui-scale-btn-group { margin-inline-start: auto; max-width: 100%; }
+
+/* 🎨 הספרים שלי - סמלים מצוירים במקום אימוג'י (הבחירה שלה 2026-12-07, אפשרות 10): בצבעי ערכת הנושא של היום */
+.book-ic { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--accent-pink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html.light-mode .book-ic { stroke: var(--accent-purple); }
+.books-tab .book-ic { width: 22px; height: 22px; }
+.books-empty .books-empty-ic { width: 30px; height: 30px; opacity: .9; }
+.books-goal-chip .book-ic, .book-status-chip .book-ic { width: 16px; height: 16px; }
+.books-goal-chip > span, .book-deadline-chip > span, .books-year-line > span { min-width: 0; overflow-wrap: break-word; }
+.book-ic-title .book-ic { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.17em; margin-inline-end: .35em; }
+.book-lookup-noimg { background: color-mix(in srgb, var(--accent-pink) 14%, transparent); }
+.book-lookup-noimg .book-ic { width: 18px; height: 18px; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

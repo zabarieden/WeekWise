@@ -2097,23 +2097,26 @@ function renderAuthConsent() {
 // הראשונה), היעדים במבט מהיר, היעדים למעלה בפוקוס, 3 משימות העבודה החשובות בשגרה, "מה מחר" ב-21:00, 2 ארוחות ו-2 נשנושים.
 // רק לחשבון שעוד אין לו רשומת הגדרות (ignoreDuplicates) - חשבון קיים לא משתנה בכלום. נשמר בהרשמה, וגם בכניסה הראשונה:
 // כשההרשמה מחכה לאישור במייל, ברגע ההרשמה עוד אין חיבור ואי אפשר לשמור. ה-ls: ערכים של sync-prefs.js בזמן 1 - כל שינוי מנצח
-function accountDefaultsRow(uid, email) {
+// 🍎 (בקשתה 2026-12-07: "בדיפולט מי שנכנס לאפליקציה לא יהיה את התפוח"): בחשבון חדש באמת (fresh - בהרשמה, או בכניסה
+// הראשונה עד 3 ימים אחריה) הקיצור לארוחות שמורות כבוי; מדליקים בהגדרות. חשבון קיים נשאר כמו שהוא
+function accountDefaultsRow(uid, email, fresh) {
     return {
         user_id: uid, username: email, light_mode: false, theme: 'cherry_blossom', ai_fab_compact: true,
         home_calorie_badge_enabled: true, routine_goals_enabled: true, language: currentLang || 'en',
         reminder_chime_id: 'alarm_clock', reminder_ring_mode: 'once', good_things_enabled: false, quotes_look: 'wall',
+        ...(fresh ? { quick_note_apple_enabled: false } : {}),
         calendar_prefs: {
             homeWx: true, hfGoalsPos: 'top', evening: '21:00', goalsPeek: { on: true, ids: [] }, workLink: 'top',
             ls: { weekwise_meal_count: ['2', 1], weekwise_snack_count: ['2', 1] },
         },
     };
 }
-async function ensureAccountDefaults(uid, email) {
+async function ensureAccountDefaults(uid, email, fresh) {
     if (!supabaseClient || !uid) return;
     const flag = `weekwise_acct_defaults_${uid}`;
     try { if (localStorage.getItem(flag) === '1') return; } catch {}
     try {
-        const { error } = await supabaseClient.from('user_premium').upsert(accountDefaultsRow(uid, email), { onConflict: 'user_id', ignoreDuplicates: true });
+        const { error } = await supabaseClient.from('user_premium').upsert(accountDefaultsRow(uid, email, fresh), { onConflict: 'user_id', ignoreDuplicates: true });
         if (!error) { try { localStorage.setItem(flag, '1'); } catch {} }
     } catch {}
 }
@@ -2163,7 +2166,7 @@ async function submitAuthForm() {
             // שמוריד זה מה שהוא רואה"): מאז 2026-11-17 במצב כהה, מאז 2026-12-03 הוורוד (פריחת הדובדבן), ומאז 2026-12-07 גם
             // המתגים שלה - ר' accountDefaultsRow. השפה = מה שנבחר במסך ההרשמה (ברירת מחדל: אנגלית), לא העברית של המפתחת.
             // עד 2026-12-07 נשלח כאן גם onboarding_completed - עמודה שלא קיימת, ולכן השמירה כולה נכשלה בשקט
-            await ensureAccountDefaults(data.user.id, email);
+            await ensureAccountDefaults(data.user.id, email, true);
         }
         if (data.session) {
             openOnboarding(data.user);
@@ -2371,6 +2374,10 @@ const APP_TOUR_STEPS = [
     { id: 'welcome', ch: 'home', ctx: 'home', titleKey: 'apptour_welcome_title', text: 'apptour_welcome_text', agenda: true },
     // מסך הבית - הכול (לפי בקשה מפורשת, 2026-10-13: "את הסיור יותר טוב לעשות שיראה הכל"): התאריך, מצב פוקוס, הפתק המהיר והיום שלי
     { id: 'date', ch: 'home', ctx: 'home', icon: '📅', target: '#home-greeting-date', titleKey: 'apptour_date_title', text: 'apptour_date_text', optional: true },
+    // ⛅ מזג האוויר - פעם אחת בסיור (בקשתה 2026-12-07: "שמראים בסיור את המזג האוויר כמובן פעם אחת"): בזמן השלב השמיים מראים
+    // דוגמה (appTourWxPreview). בחשבון חדש בקשת המיקום מופיעה רק אחרי הסיור (appTourAfter ב-home.js)
+    { id: 'wx', ch: 'home', ctx: 'home', icon: '⛅', target: '#home-greeting-date', titleKey: 'apptour_wx_title', text: 'apptour_wx_text', optional: true, wxPreview: true,
+        dyn: () => (typeof isHomeWeatherOn === 'function' && isHomeWeatherOn() ? null : { titleKey: 'apptour_wx_title', text: 'apptour_wx_ask_text' }) },
     // opens = 👆 לומדים תוך כדי עשייה (בחירתה 2026-12-05): כשהשלב הבא בתוך מה שהכפתור פותח - נוגעים בכפתור האמיתי כדי להיכנס
     { id: 'focus', ch: 'home', ctx: 'home', icon: '◎', target: '#btn-home-focus', titleKey: 'home_focus_label', text: 'apptour_focus_text', optional: true, opens: 'focus' },
     // בתוך מצב הפוקוס עצמו (לפי בקשה מפורשת, 2026-11-08: "שהסיור יסביר על הפוקוס"): הכרטיס, פתק באמצע, יציאה
@@ -2382,7 +2389,9 @@ const APP_TOUR_STEPS = [
     { id: 'noteline', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-line', titleKey: 'notes_ai_title', text: 'apptour_noteline_text', optional: true },
     // 📝 → 🛒 → 🍎 (לפי בקשה מפורשת, 2026-12-05: "הדבר הראשון בסיור - הכפתור של הפתקים עם ההחלפה לרשימת קניות והתפוח"):
     // בזמן השלב הכפתור מתחלף לבד כדי שיראו את שלושת המצבים (appTourCycleNoteDest), וחוזר לפתקים בסוף
-    { id: 'notedest', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-dest', titleKey: 'apptour_notedest_title', text: 'apptour_notedest_text', optional: true, cycleNoteDest: true },
+    // 🍎 כבוי (בחשבון חדש - כבוי עד שמדליקים בהגדרות, 2026-12-07): פתק או קניות, ואיפה מדליקים את התפוח
+    { id: 'notedest', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-dest', titleKey: 'apptour_notedest_title', text: 'apptour_notedest_text', optional: true, cycleNoteDest: true,
+        dyn: () => (isQuickNoteAppleOn() ? null : { titleKey: 'apptour_notedest_off_title', text: 'apptour_notedest_off_text' }) },
     // "היום שלי" - המגירה בתחתית מסך הבית (הצצה להיום והשגרה שלי בציר זמן אחד, ר' home.js). מודגשת שורת
     // הכותרת שלה - החלק התחתון של המגירה נמצא מאחורי הפס הקבוע של כפתורי הסיור
     { id: 'peek', ch: 'home', ctx: 'home', icon: '🗓️', target: '#myday-bar .myday-bar-top', titleKey: 'today_tasks_title', text: 'apptour_peek_text', link: 'apptour_peek_link', optional: true },
@@ -2543,7 +2552,7 @@ const APP_TOUR_TOPICS = [
     { id: 'settings', icon: '⚙️', key: 'settings_title', pick: s => s.ch === 'settings' },
 ];
 // פריט בתפריט שהדבר שלו כבר בשימוש = כבר מוכר (אותן בדיקות של מסע הגילויים, DISC_STEPS[].used)
-const APP_TOUR_AREA = { m_vision: 'goals', m_books: 'books', m_sport: 'sport', m_myweek: 'calendar', routine: 'routine', m_study: 'bag', m_notes: 'notes', m_shopping: 'shopping', m_recipes: 'recipes', m_meals: 'meals', m_water: 'water', m_budget: 'budget', m_receipts: 'receipts' };
+const APP_TOUR_AREA = { wx: 'weather', m_vision: 'goals', m_books: 'books', m_sport: 'sport', m_myweek: 'calendar', routine: 'routine', m_study: 'bag', m_notes: 'notes', m_shopping: 'shopping', m_recipes: 'recipes', m_meals: 'meals', m_water: 'water', m_budget: 'budget', m_receipts: 'receipts' };
 
 let appTourActive = false;
 let appTourLayer = null;
@@ -3160,6 +3169,7 @@ function appTourRender(step) {
     if (step.demo === 'block') demoEl.appendChild(buildTourDemoBlock());
     if (step.cycleNoteDest && appTourTarget) appTourCycleNoteDest(1);
     else appTourResetNoteDest();
+    appTourWxPreview(!!step.wxPreview);
     const titleEl = layer.querySelector('.app-tour-title');
     titleEl.innerHTML = (!isCenter && icon ? `<span class="app-tour-title-icon" aria-hidden="true">${appTourIconHtml(icon)}</span>` : '') + `<span>${appTourEsc(title)}</span>`;
     const textKey = dyn ? dyn.text : step.text;
@@ -3260,6 +3270,20 @@ function appTourCycleNoteDest(i) {
         setHomeNoteDest(modes[i % modes.length]);
         appTourCycleNoteDest(i + 1);
     }, 1200);
+}
+// ⛅ השלב של מזג האוויר: השמיים במסך הבית מראים דוגמה (כמו ביום מזג האוויר במסע הגילויים), ובשלב אחר / בסגירה - חוזרים
+// למה שבאמת (כבוי, או מזג האוויר של עכשיו)
+let appTourWxOn = false;
+function appTourWxPreview(on) {
+    if (on) {
+        if (typeof applyHomeWeather !== 'function') return;
+        appTourWxOn = true;
+        applyHomeWeather({ sky: 'partly', day: true, preview: true });
+        return;
+    }
+    if (!appTourWxOn) return;
+    appTourWxOn = false;
+    if (typeof refreshHomeWeather === 'function') refreshHomeWeather(false);
 }
 function appTourResetNoteDest() {
     if (!appTourNoteCycled) return;
@@ -3512,6 +3536,7 @@ function closeAppTour() {
     clearInterval(appTourTrackTimer);
     clearTimeout(appTourDemoTimer);
     appTourResetNoteDest();
+    appTourWxPreview(false);
     appTourRemoveRoom();
     const layer = appTourLayer;
     appTourLayer = null;
@@ -3534,6 +3559,30 @@ function closeAppTour() {
     appTourSteps = APP_TOUR_STEPS;
     appTourKeepScreen = false;
     if (appTourOnFinish) { const fn = appTourOnFinish; appTourOnFinish = null; fn(); }
+    appTourAfterFlush();
+}
+
+// 🧭 מה שמחכה לסוף הסיור של הכניסה (בקשתה 2026-12-07: "לדחות את בקשת המיקום בחשבון חדש עד אחרי הסיור"): עד שיודעים אם
+// הסיור נפתח ('wait'), ובזמן שהוא פתוח - נכנס לתור, ורץ כשהוא נסגר (או כשמתברר שאין סיור). appTourAfter מחזיר true כשחיכה
+let appTourAfterState = 'wait';
+const appTourAfterQ = [];
+let appTourAfterTimer = 0;
+function appTourAfter(fn) {
+    if (appTourAfterState === 'none' && !appTourActive) return false;
+    appTourAfterQ.push(fn);
+    // ליתר ביטחון: אם הבדיקה של הסיור לא הגיעה תוך 2 דקות (בזמן שסיור פתוח - ממשיכים לחכות לסגירה שלו)
+    if (!appTourAfterTimer) appTourAfterTimer = setTimeout(() => { appTourAfterTimer = 0; appTourAfterFlush(); }, 120000);
+    return true;
+}
+function appTourAfterFlush() {
+    setTimeout(() => {
+        // נסגר סיור אחד ונפתח אחר (למשל "לסיור המלא") - מחכים גם לו
+        if (appTourActive) return;
+        appTourAfterState = 'none';
+        clearTimeout(appTourAfterTimer);
+        appTourAfterTimer = 0;
+        appTourAfterQ.splice(0).forEach(fn => { try { fn(); } catch (e) { console.error('after tour', e); } });
+    }, 700);
 }
 
 async function markAppTourSeen() {
@@ -3550,7 +3599,7 @@ async function markAppTourSeen() {
 // 🚀 הסיור הקצר: 5 דברים שהכי חשוב להכיר (ירח הלילה עם הנגיעה האמיתית ביניהם), וכרטיס סיום עם "לסיור המלא"
 // + "השגרה שלי" מבפנים, עם הבלוקים (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים והכל")
 // 📝 כפתור הפתקים ראשון - לפני הכול (לפי בקשה מפורשת, 2026-12-05); 🗣️ שיחת סוף שבוע - רק למי שעוד לא פגש אותה
-const APP_TOUR_QUICK_IDS = ['notedest', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'];
+const APP_TOUR_QUICK_IDS = ['notedest', 'wx', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'];
 // 🧭 לפי התשובות (appTourAns): "לכתוב במילים שלי" / "גם וגם" - גם כלי הלו"ז של העוזר; כל תחום שנבחר - הפריט שלו בתפריט
 // (לפי סדר התפריט: מה שלפני "השגרה שלי" לפניה, והשאר אחרי החלק של השגרה). withAsk - השאלות עצמן בהתחלה.
 // בכרטיס האחרון - המתנה של מסע הגילויים, שמתחיל מחר
@@ -3573,26 +3622,32 @@ function appTourOpenFull() {
     setTimeout(() => openAppTour(true), 350);
 }
 async function maybeAutoStartAppTour() {
+    let opened = false;
+    // 📍 מה שחיכה לסיור (בקשת המיקום בחשבון חדש) - רץ עכשיו כשאין סיור, או כשהסיור ייסגר (closeAppTour)
+    try { opened = await appTourAutoStart(); } finally { if (!opened) appTourAfterFlush(); }
+}
+async function appTourAutoStart() {
     let seen = 0;
     try { seen = parseInt(localStorage.getItem('weekwise_app_tour_version'), 10) || 0; } catch {}
-    if (seen >= APP_TOUR_VERSION || !supabaseClient || !currentUserId) return;
+    if (seen >= APP_TOUR_VERSION || !supabaseClient || !currentUserId) return false;
     const { data, error } = await supabaseClient.from('user_premium').select('app_tour_version').eq('user_id', currentUserId).maybeSingle();
-    if (error) return;
+    if (error) return false;
     if (data && (data.app_tour_version || 0) >= APP_TOUR_VERSION) {
         try { localStorage.setItem('weekwise_app_tour_version', String(data.app_tour_version)); } catch {}
-        return;
+        return false;
     }
     await appTourWait(2500);
     for (let i = 0; i < 50; i++) {
-        if (appTourActive) return;
+        if (appTourActive) return true;
         const loginOverlay = document.getElementById('login-overlay');
         const busy = document.querySelector('.apple-modal.open, .hamburger-drawer-overlay.open, .goals-view.open, #today-peek-content-panel.open')
             || (loginOverlay && loginOverlay.style.display !== 'none');
         const homePanel = document.querySelector('.home-hero-panel');
         const onHome = homePanel && !homePanel.classList.contains('hidden') && !document.querySelector('.tab-content.active-tab');
-        if (!busy && onHome && document.visibilityState === 'visible') { openAppTour(false, null, { quick: true }); return; }
+        if (!busy && onHome && document.visibilityState === 'visible') { openAppTour(false, null, { quick: true }); return true; }
         await appTourWait(600);
     }
+    return false;
 }
 // 🧭 איפוס כל הסיורים לחשבון של המפתחת, כמו משתמש חדש ביום הראשון (בקשתה 2026-12-05: "תאפס לי את כל הסיורים כמו משתמש
 // חדש כאילו זה היום הראשון אני רוצה לראות איך רואים את זה מעכשיו והלאה"). פעם אחת לכל אסימון:
@@ -3654,7 +3709,8 @@ async function initAppAfterAuth(user) {
 
     // 🆕 חשבון חדש שעוד אין לו הגדרות (למשל כשההרשמה חיכתה לאישור במייל) - מקבל את ברירות המחדל לפני שמשהו נטען.
     // רק בחודשיים הראשונים של החשבון, ופעם אחת בכל מכשיר (ר' ensureAccountDefaults) - לחשבון ותיק אין כאן שום בקשה
-    if (!user.created_at || Date.now() - new Date(user.created_at).getTime() < 60 * 86400000) await ensureAccountDefaults(user.id, user.email);
+    const acctAge = user.created_at ? Date.now() - new Date(user.created_at).getTime() : 0;
+    if (acctAge < 60 * 86400000) await ensureAccountDefaults(user.id, user.email, acctAge < 3 * 86400000);
     // 🔄 ההגדרות שנשמרו רק במכשיר מגיעות מהחשבון (sync-prefs.js; בקשתה 2026-12-05: "הכל הכל הכל") - יחד עם מצב
     // הפרימיום, ולפני שמשהו (שעות ברירת המחדל, המדינה, מסך הבית) קורא אותן
     const syncPrefsReady = typeof syncLsInit === 'function' ? syncLsInit() : null;
@@ -20432,8 +20488,9 @@ function applyTodayPeekTabSetting() {
     repositionPeekTabStack();
 }
 
-// --- 🍎 בחלון הפתקים (קיצור להוספת ארוחה שמורה) - דלוק כברירת מחדל, אפשר להסתיר
-// בהגדרות. אותו דפוס בדיוק כמו שאר המתגים: localStorage מיידי + user_premium לסנכרון ---
+// --- 🍎 בחלון הפתקים ובשורת הפתק בבית (קיצור להוספת ארוחה שמורה). בחשבון חדש כבוי (accountDefaultsRow, בקשתה
+// 2026-12-07), בחשבון קיים שלא בחר - דלוק כמו קודם. מדליקים / מכבים בהגדרות > התאמה אישית ויומן (ובדף הארוחות הקבועות),
+// עם ⓘ שמסביר איפה הוא מופיע - ההסבר נפתח לבד כשמדליקים. localStorage מיידי + user_premium לסנכרון ---
 function isQuickNoteAppleOn() { return localStorage.getItem('weekwise_quick_note_apple') !== 'false'; }
 function applyQuickNoteAppleSetting() {
     const on = isQuickNoteAppleOn();
@@ -20454,6 +20511,14 @@ async function toggleQuickNoteApple() {
     const enabled = document.getElementById('quick-note-apple-toggle').checked;
     localStorage.setItem('weekwise_quick_note_apple', String(enabled));
     applyQuickNoteAppleSetting();
+    // ⓘ "איפה זה יופיע" - נפתח לבד כשמדליקים (בהגדרות ובדף הארוחות הקבועות)
+    if (enabled) {
+        document.querySelectorAll('.settings-info-btn[aria-controls="quick-note-apple-info"], .settings-info-btn[aria-controls="saved-meals-apple-info"]').forEach(btn => {
+            const p = document.getElementById(btn.getAttribute('aria-controls'));
+            if (p) p.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+        });
+    }
     if (supabaseClient && currentUserId) {
         await supabaseClient.from('user_premium').upsert(
             { user_id: currentUserId, username: currentUsername, quick_note_apple_enabled: enabled },
