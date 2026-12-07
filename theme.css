@@ -12604,20 +12604,16 @@ html.light-mode { --bin-stroke: #7c3aed; --bin-a: #c4b5fd; --bin-b: #6d28d9; }
 /* ✕ באמצע העיגול (לפי בקשה מפורשת, 2026-11-18: "למרכז את האיקס") - בכרטיס המכתב השבועי ובכרטיס ה"למה" */
 .gv-why-pop-x { padding: 0; display: grid; place-items: center; line-height: 1; font-size: .95rem; }
 
-/* 🔗 בלוקים ב"השגרה שלי": החלון (לפי חלקי היום / לבחור בעצמי / לפרק), ה-"i", ומצב הבחירה עם הפס למטה (2026-11-18) */
-.rdn-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.rdn-info { flex: none; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent); background: transparent; color: var(--text-secondary); font: inherit; font-size: .8rem; font-weight: 800; font-style: italic; cursor: pointer; }
-.rdn-info[aria-expanded="true"] { border-color: var(--accent-purple); color: var(--text-primary); }
-.rdn-info-text { margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent-purple) 10%, transparent); font-size: .86rem; line-height: 1.55; color: var(--text-primary); overflow-wrap: anywhere; }
+/* 🔗 בלוקים ב"השגרה שלי" - קבוצה ב-⚙️ (2026-12-07, במקום החלון ומצב הבחירה): לפי חלקי היום / בלוק אוכל / לפרק */
+#routine-blocks-settings > .daily-board-hours-settings-group-label { display: flex; }
+.routine-blocks-actions { display: flex; flex-direction: column; gap: 8px; }
+.routine-blocks-actions .rdn-option { padding: 10px 12px; border-radius: 12px; }
+.routine-blocks-actions .rdn-option b { font-size: .9rem; }
+.routine-blocks-actions .rdn-option span { font-size: .76rem; }
+.routine-blocks-actions .rdn-option[data-busy] { opacity: .6; }
 .rdn-option { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent); background: color-mix(in srgb, var(--text-primary) 5%, transparent); color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; box-sizing: border-box; overflow-wrap: anywhere; }
 .rdn-option b { font-size: .98rem; }
 .rdn-option span { font-size: .8rem; color: var(--text-secondary); }
-.daily-board-item-row.is-pickable .daily-board-item-title { border-radius: 10px; outline: 1px dashed color-mix(in srgb, var(--accent-purple) 45%, transparent); outline-offset: 2px; }
-.daily-board-item-row.is-picked .daily-board-item-title { outline: 2px solid var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); }
-.routine-pickbar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(var(--bg-sheet), var(--bg-sheet)), var(--bg-main); border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); box-shadow: 0 -6px 18px rgba(0, 0, 0, .25); }
-.routine-pickbar span { flex: 1; min-width: 0; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
-.routine-pickbar button { flex: none; padding: 8px 14px; }
-.routine-pickbar button:disabled { opacity: .5; }
 /* 🏮 מטרה שנכתבה ביד בפוקוס = "פנס" (בחירה 2026-11-18, רעיון 12): הילה רכה בצבע הערכה מאחורי המילים, בלי מסגרת */
 .hf-goal.is-lantern { align-items: center; padding: 16px 14px; border: none; background: radial-gradient(ellipse 70% 85% at center, color-mix(in srgb, var(--focus-neon) 24%, transparent), transparent 72%); -webkit-backdrop-filter: none; backdrop-filter: none; text-align: center; }
 .hf-goal.is-lantern .hf-goal-title { flex: none; font-size: 1rem; font-weight: 700; line-height: 1.5; text-align: center; text-shadow: 0 0 18px color-mix(in srgb, var(--focus-neon) 50%, transparent); }
@@ -14721,6 +14717,50 @@ html.light-mode .book-ic { stroke: var(--accent-purple); }
 .book-ic-title .book-ic { display: inline-block; width: 1.05em; height: 1.05em; vertical-align: -0.17em; margin-inline-end: .35em; }
 .book-lookup-noimg { background: color-mix(in srgb, var(--accent-pink) 14%, transparent); }
 .book-lookup-noimg .book-ic { width: 18px; height: 18px; }
+
+/* 🎬 הסרטון הקטן של 🍎 ב-ⓘ בהגדרות (בקשתה 2026-12-07): שורת הכתיבה של הבית בקטן, ▶ באמצע כמו סרטון - qnaDemoPlay ב-home.js.
+   שום דבר לא נחתך: השם והשורה של "נוסף" נשברים לשורה שנייה, והבמה גדלה איתם */
+#quick-note-apple-info .qna-text { margin: 0 0 10px; }
+.qna-demo { position: relative; }
+.qna-stage { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 10px 14px; border-radius: 16px; background: color-mix(in srgb, var(--text-primary) 5%, var(--bg-sheet)); border: 1px solid var(--border-color); overflow: hidden; }
+.qna-line { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 22px; background: var(--bg-sheet); border: 1px solid var(--border-color); }
+.qna-dest, .qna-send { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.qna-dest { color: var(--accent-purple); }
+.qna-dest svg { width: 19px; height: 19px; }
+.qna-dest .hn-cart, .qna-dest .hn-apple, .qna-demo.is-cart .qna-dest .hn-doc, .qna-demo.is-meal .qna-dest .hn-doc { display: none; }
+.qna-demo.is-cart .qna-dest .hn-cart, .qna-demo.is-meal .qna-dest .hn-apple { display: block; }
+.qna-send { background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); color: #fff; }
+.qna-send svg { width: 16px; height: 16px; }
+html[dir="ltr"] .qna-send svg { transform: scaleX(-1); }
+.qna-input { flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; min-height: 32px; padding: 0 4px; font-size: .86rem; line-height: 1.35; color: var(--text-primary); overflow-wrap: anywhere; }
+.qna-ph { min-width: 0; font-size: .78rem; color: var(--text-secondary); }
+.qna-demo.is-typing .qna-ph { display: none; }
+.qna-caret { display: none; width: 1.5px; height: 1.1em; margin-inline-start: 1px; background: var(--accent-purple); animation: qna-blink .9s steps(2, start) infinite; }
+.qna-demo.is-typing .qna-caret { display: inline-block; }
+@keyframes qna-blink { to { visibility: hidden; } }
+.qna-sugg { display: flex; align-items: center; gap: 10px; min-height: 38px; box-sizing: border-box; padding: 6px 12px; border-radius: 14px; background: var(--bg-sheet); border: 1px solid var(--border-color); font-size: .84rem; line-height: 1.35; color: var(--text-primary); opacity: 0; transform: translateY(-4px); transition: opacity .25s ease, transform .25s ease, background-color .2s ease; }
+.qna-sugg > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.qna-sugg b { flex: none; font-size: .74rem; font-weight: 700; color: var(--text-secondary); }
+.qna-demo.show-sugg .qna-sugg { opacity: 1; transform: none; }
+.qna-demo.is-picked .qna-sugg { background: color-mix(in srgb, var(--accent-purple) 20%, var(--bg-sheet)); }
+.qna-toast { align-self: center; max-width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent-purple) 28%, var(--bg-sheet)), color-mix(in srgb, var(--accent-pink) 18%, var(--bg-sheet))); border: 1px solid color-mix(in srgb, var(--accent-purple) 40%, transparent); font-size: .78rem; font-weight: 600; line-height: 1.4; text-align: center; color: var(--text-primary); overflow-wrap: anywhere; opacity: 0; transform: translateY(4px); transition: opacity .25s ease, transform .25s ease; }
+.qna-demo.show-toast .qna-toast { opacity: 1; transform: none; }
+.qna-tap { position: absolute; left: 0; top: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 30%, transparent); opacity: 0; pointer-events: none; }
+.qna-tap.is-on { animation: qna-tap .55s ease-out; }
+@keyframes qna-tap { 0% { opacity: .95; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.35); } }
+.qna-time { position: absolute; bottom: 6px; inset-inline-end: 8px; padding: 1px 6px; border-radius: 8px; background: color-mix(in srgb, var(--text-primary) 14%, transparent); font-size: .66rem; font-weight: 700; color: var(--text-secondary); }
+.qna-demo.is-playing .qna-time { display: none; }
+.qna-demo:not(.is-playing) .qna-stage::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg-sheet) 30%, transparent); pointer-events: none; }
+.qna-play { position: absolute; inset: 0; z-index: 2; width: 50px; height: 50px; min-height: 0; margin: auto; padding: 0; display: grid; place-items: center; border: none; border-radius: 50%; background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); color: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .28); cursor: pointer; transition: opacity .2s ease, transform .2s ease; }
+.qna-play svg { width: 24px; height: 24px; }
+.qna-play:active { transform: scale(.92); }
+.qna-play:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 3px; }
+.qna-demo.is-playing .qna-play { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+    .qna-sugg, .qna-toast, .qna-play { transition: none; }
+    .qna-caret { animation: none; }
+    .qna-tap.is-on { animation: none; opacity: .85; }
+}
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

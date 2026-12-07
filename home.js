@@ -2080,6 +2080,72 @@ async function saveHomeNoteLine() {
     }
 }
 
+// 🎬 הסרטון הקטן של 🍎 ב-ⓘ בהגדרות (בקשתה 2026-12-07: "שיהיה סרטון קצר שמסביר ממש קטן למי שרוצה או אולי בהגדרות עדיף"):
+// ▶ מראה את השורה של הבית - נגיעה: 📝 ← 🛒 ← 🍎, כותבים את תחילת השם, הארוחה הקבועה עולה, נגיעה בה - ו"נוסף". נעצר וחוזר
+// להתחלה כשה-ⓘ או ההגדרות נסגרים, או כש-▶ נלחץ שוב
+let qnaDemoRun = 0;
+function qnaDemoReset(demo) {
+    demo.classList.remove('is-playing', 'is-cart', 'is-meal', 'is-typing', 'show-sugg', 'show-toast', 'is-picked');
+    const ph = demo.querySelector('.qna-ph');
+    if (ph) ph.textContent = t('notes_ai_placeholder');
+    const typed = demo.querySelector('.qna-typed');
+    if (typed) typed.textContent = '';
+    const tap = demo.querySelector('.qna-tap');
+    if (tap) tap.classList.remove('is-on');
+}
+async function qnaDemoPlay(btn) {
+    const demo = btn && btn.closest('.qna-demo');
+    const stage = demo && demo.querySelector('.qna-stage');
+    if (!stage) return;
+    const run = ++qnaDemoRun;
+    const alive = () => run === qnaDemoRun && demo.isConnected && demo.offsetParent !== null;
+    const step = ms => new Promise((ok, stop) => setTimeout(() => (alive() ? ok() : stop()), ms));
+    const tap = stage.querySelector('.qna-tap');
+    const tapOn = async el => {
+        const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+        tap.style.left = `${r.left - s.left + r.width / 2}px`;
+        tap.style.top = `${r.top - s.top + r.height / 2}px`;
+        tap.classList.remove('is-on');
+        void tap.offsetWidth;
+        tap.classList.add('is-on');
+        setTimeout(() => tap.classList.remove('is-on'), 560);
+        await step(300);
+    };
+    const dest = stage.querySelector('.qna-dest'), ph = stage.querySelector('.qna-ph'), typed = stage.querySelector('.qna-typed');
+    qnaDemoReset(demo);
+    demo.classList.add('is-playing');
+    try {
+        await step(500);
+        await tapOn(dest);
+        demo.classList.add('is-cart');
+        ph.textContent = t('notes_ai_placeholder_shopping');
+        await step(900);
+        await tapOn(dest);
+        demo.classList.replace('is-cart', 'is-meal');
+        ph.textContent = t('home_note_meal_ph');
+        await step(900);
+        // תחילת השם: המילה הראשונה (3-10 אותיות), ובלי רווחים (יפנית, סינית, תאית) - 4 התווים הראשונים
+        const name = Array.from(t('nm_demo_saved_2'));
+        const sp = name.indexOf(' ');
+        const n = sp >= 3 && sp <= 10 ? sp : Math.min(name.length, 4);
+        demo.classList.add('is-typing');
+        for (let i = 1; i <= n; i++) {
+            typed.textContent = name.slice(0, i).join('');
+            await step(160);
+        }
+        demo.classList.add('show-sugg');
+        await step(1100);
+        await tapOn(stage.querySelector('.qna-sugg'));
+        demo.classList.add('is-picked');
+        await step(250);
+        demo.classList.remove('show-sugg', 'is-typing', 'is-picked');
+        typed.textContent = '';
+        demo.classList.add('show-toast');
+        await step(2400);
+    } catch { /* ה-ⓘ נסגר באמצע */ }
+    if (run === qnaDemoRun) qnaDemoReset(demo);
+}
+
 // 📝🛒 הכפתור הקטן ליד הפוקוס: תפריט קטן - פתקים / רשימת קניות (לפי בקשה מפורשת, 2026-10-20)
 function toggleHomeListsMenu(e) {
     if (e) e.stopPropagation();

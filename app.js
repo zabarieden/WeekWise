@@ -2442,7 +2442,8 @@ const APP_TOUR_STEPS = [
     { id: 'r_tabs', ch: 'routine', ctx: 'routine', icon: '🗂️', target: '#daily-board-tabs-list', titleKey: 'apptour_r_tabs_title', text: 'apptour_r_tabs_text' },
     { id: 'r_hours', ch: 'routine', ctx: 'routine', icon: '⏰', target: '#daily-board-body', titleKey: 'apptour_r_hours_title', text: 'apptour_r_hours_text' },
     { id: 'r_notime', ch: 'routine', ctx: 'routine', icon: '⏱️', target: () => appTourVisible('#daily-board-body .daily-board-bucket-anytime'), titleKey: 'routine_notime_label', text: 'apptour_r_notime_text' },
-    { id: 'r_blocks', ch: 'routine', ctx: 'routine', icon: '🔗', target: '#daily-board-blocks-btn', titleKey: 'routine_blocks_title', text: 'apptour_r_blocks_text' },
+    // 🔗 הבלוקים עברו ל-⚙️ (2026-12-07) - הצעד מצביע עליו
+    { id: 'r_blocks', ch: 'routine', ctx: 'routine', icon: '🔗', target: '#daily-board-settings-btn', titleKey: 'routine_blocks_title', text: 'apptour_r_blocks_text' },
     { id: 'r_block_demo', ch: 'routine', ctx: 'routine', icon: '🔗', titleKey: 'apptour_r_block_demo_title', text: 'apptour_r_block_demo_text', demo: 'block' },
     { id: 'r_month', ch: 'routine', ctx: 'routine', icon: '📅', target: '#daily-board-overview-btn', titleKey: 'habits_overview_btn_title', text: 'apptour_r_month_text' },
     { id: 'r_settings', ch: 'routine', ctx: 'routine', icon: '⚙️', target: '#daily-board-settings-btn', titleKey: 'apptour_r_settings_title', text: 'apptour_r_settings_text' },
@@ -21152,7 +21153,6 @@ function renderDailyBoardHourSettings() {
 }
 
 async function openDailyBoardModal() {
-    routineBlockPick = null;
     if (!supabaseClient || !currentUserId) return;
     const hoursPanel = document.getElementById('daily-board-hours-panel');
     if (hoursPanel) hoursPanel.classList.add('hidden');
@@ -27582,7 +27582,7 @@ async function renderDailyBoard() {
         inner.className = 'daily-board-block-body';
         its.forEach(it => rowFor(it, String(it.time || '').slice(0, 5), inner));
         // 💎 בלוק אוכל, כשיש Nourish+: "לחבר ל-Nourish+", ואחרי החיבור - "מחובר" עם הקלוריות של היום (נגיעה - לפתוח / לנתק)
-        if (typeof hasNewMe !== 'undefined' && hasNewMe && !routineBlockPick && (nmBlock === name || routineIsFoodBlockName(name))) {
+        if (typeof hasNewMe !== 'undefined' && hasNewMe && (nmBlock === name || routineIsFoodBlockName(name))) {
             const nmBtn = document.createElement('button');
             nmBtn.type = 'button';
             nmBtn.className = 'daily-board-block-nm' + (nmBlock === name ? ' is-linked' : '');
@@ -27640,10 +27640,7 @@ async function renderDailyBoard() {
             titleBtn.type = 'button';
             titleBtn.className = 'daily-board-item-title';
             titleBtn.textContent = item ? item.title : t('daily_board_item_add_placeholder');
-            // 🔗 "לבחור בעצמי": נגיעה בפריט בוחרת אותו לבלוק (במקום לפתוח אותו)
-            const picking = !!routineBlockPick && !!item && !inNewMe;
-            if (picking) { row.classList.add('is-pickable'); if (routineBlockPick.has(item.id)) row.classList.add('is-picked'); titleBtn.setAttribute('aria-pressed', routineBlockPick.has(item.id) ? 'true' : 'false'); }
-            titleBtn.onclick = () => (routineBlockPick ? (picking ? routineBlockPickToggle(item.id) : null) : item ? openEditRoutineItemModal(item) : openAddRoutineItemModal(timeStr));
+            titleBtn.onclick = () => (item ? openEditRoutineItemModal(item) : openAddRoutineItemModal(timeStr));
             if (checksOn && item && !inNewMe && !offToday) {
                 const done = doneTodayIds.has(item.id);
                 const skipped = !!(dn && dn.skipped && !done);
@@ -27728,7 +27725,7 @@ async function renderDailyBoard() {
             rowFor(item, timeStr, section);
         }));
         // ...וגם כשיש בו כבר פריטים - שורת "+" בסוף, להוספת עוד אחד בלי שעה
-        if (key === 'anytime' && (itemsByTime[''] || []).length && !routineBlockPick) rowFor(null, '', section);
+        if (key === 'anytime' && (itemsByTime[''] || []).length) rowFor(null, '', section);
         body.appendChild(section);
         // 💼 משימות העבודה של היום - רק למי שבחר במתג בתחתית "משימות לעבודה", ורק בטאב של היום (work.js)
         if (key === 'anytime' && typeof workRoutineSection === 'function' && activeTab && (typeof routineTabWeekdays !== 'function' || !routineTabWeekdays(activeTab).length || routineTabWeekdays(activeTab).includes(todayIdx))) {
@@ -27736,27 +27733,15 @@ async function renderDailyBoard() {
             if (ws) body.appendChild(ws);
         }
     });
-    // 🔗 "לבחור בעצמי": פס קבוע למטה - כמה נבחרו, "לחבר" ו"ביטול"
-    if (routineBlockPick) {
-        const bar = document.createElement('div');
-        bar.className = 'routine-pickbar';
-        const n = routineBlockPick.size;
-        bar.innerHTML = `<span>${escapeHtmlForReport(t('routine_blocks_picked').replace('{n}', n))}</span><button type="button" class="btn-primary" ${n < 2 ? 'disabled' : ''}>${escapeHtmlForReport(t('routine_block_join'))}</button><button type="button" class="btn-secondary">${escapeHtmlForReport(t('cancel_btn'))}</button>`;
-        const [join, cancel] = bar.querySelectorAll('button');
-        join.onclick = () => {
-            const ids = [...routineBlockPick];
-            const first = (items || []).filter(it => ids.includes(it.id)).sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')))[0];
-            openRoutineBlockSheet({ suggested: first ? routineDayPartBlock(first.time) : null, onSave: async name => { routineBlockPick = null; await setRoutineItemsBlock(ids, name); } });
-        };
-        cancel.onclick = () => { routineBlockPick = null; renderDailyBoard(); };
-        body.appendChild(bar);
-    }
+    // 🔗 הבלוקים ב-⚙️ מתעדכנים עם הלוח ("לפרק את כל הבלוקים" רק כשיש בלוקים)
+    renderRoutineBlocksSettings();
 }
 
 // --- 🔗 הבלוקים של הטאב (לפי בקשה מפורשת, 2026-11-18: "לא הבנתי איך מחברים בלוקים ואיך בוחרים אותם. ואם אני רוצה בוקר
 // לבוקר וצהריים לצהריים וכו - ואני רוצה גם הסבר"): "לפי חלקי היום" בנגיעה אחת (עד 12:00 בוקר, עד 15:00 צהריים, עד
-// 18:00 אחר הצהריים, ואחר כך ערב), "לבחור בעצמי" (נוגעים בפריטים ואז "לחבר"), ולפרק הכל. ההסבר מאחורי "i" קטן ---
-let routineBlockPick = null;
+// 18:00 אחר הצהריים, ואחר כך ערב), "בלוק אוכל", ולפרק הכל. ההסבר מאחורי "i" קטן.
+// 2026-12-07: הכול עבר ל-⚙️ של "השגרה שלי", בלי הכפתור 🔗 ובלי "לבחור בעצמי" + "לחבר" (בקשתה: "אולי פשוט שהכל יהיה בהגדרות
+// וכרגיל בלי הלחבר והכל", "זה לא מובן"). פריט אחד לבלוק - כמו כל דבר אחר בפריט: בחלון שלו, תחת "🔗 בלוק" ---
 const routineBoardClosedBlocks = new Set();
 const ROUTINE_DAY_PARTS = [[12 * 60, 'morning'], [15 * 60, 'noon'], [18 * 60, 'afternoon'], [24 * 60, 'evening']];
 function routineDayPartBlock(time) {
@@ -27764,38 +27749,36 @@ function routineDayPartBlock(time) {
     const part = ROUTINE_DAY_PARTS.find(([end]) => m < end);
     return t('routine_block_' + (part ? part[1] : 'evening'));
 }
-function routineBlockPickToggle(id) {
-    if (!routineBlockPick) return;
-    if (routineBlockPick.has(id)) routineBlockPick.delete(id); else routineBlockPick.add(id);
-    renderDailyBoard();
-}
-function openRoutineBlocksSheet() {
+// הקבוצה "🔗 בלוקים" ב-⚙️: שלוש פעולות. "לפי חלקי היום" - רק פריטים עם שעה (פריט בלי שעה לא שייך לחלק של היום), ובלוק
+// האוכל נשאר כמו שהוא. נגיעה שנייה בזמן שהראשונה עוד שומרת - לא עושה כלום
+function renderRoutineBlocksSettings() {
+    const wrap = document.getElementById('routine-blocks-actions');
+    if (!wrap) return;
     const items = dailyBoardItemsCache.filter(it => !it.nmMeal);
     const withBlocks = items.filter(it => String(it.block_name || '').trim());
     const esc = escapeHtmlForReport;
-    const layer = routineSheet(`
-        <h3 class="rdn-title rdn-title-row"><span>🔗 ${esc(t('routine_blocks_title'))}</span><button type="button" class="rdn-info" aria-expanded="false" aria-label="${esc(t('routine_blocks_info_aria'))}">i</button></h3>
-        <p class="rdn-info-text hidden">${esc(t('routine_blocks_info'))}</p>
+    wrap.innerHTML = `
         <button type="button" class="rdn-option" data-act="parts"><b>${esc(t('routine_blocks_by_parts'))}</b><span>${esc(['morning', 'noon', 'afternoon', 'evening'].map(k => t('routine_block_' + k)).join(' · '))}</span></button>
-        <button type="button" class="rdn-option" data-act="pick"><b>${esc(t('routine_blocks_pick'))}</b></button>
         <button type="button" class="rdn-option" data-act="food"><b>🍽️ ${esc(t('routine_blocks_food'))}</b>${typeof hasNewMe !== 'undefined' && hasNewMe ? `<span>${esc(t('routine_food_nm_link').replace('{name}', NM_NAME))}</span>` : ''}</button>
-        ${withBlocks.length ? `<button type="button" class="rdn-option" data-act="clear"><b>${esc(t('routine_blocks_clear'))}</b></button>` : ''}
-        <div class="rdn-actions"><button type="button" class="btn-secondary rdn-close">${esc(t('close_btn'))}</button></div>`, t('routine_blocks_title'));
-    const info = layer.querySelector('.rdn-info');
-    info.onclick = () => { const p = layer.querySelector('.rdn-info-text'); const open = p.classList.toggle('hidden') === false; info.setAttribute('aria-expanded', String(open)); };
-    layer.querySelector('.rdn-close').onclick = () => layer.remove();
-    layer.querySelector('[data-act="parts"]').onclick = async () => {
-        if (!items.length) { layer.remove(); return; }
+        ${withBlocks.length ? `<button type="button" class="rdn-option" data-act="clear"><b>${esc(t('routine_blocks_clear'))}</b></button>` : ''}`;
+    const once = (btn, fn) => {
+        btn.onclick = async () => {
+            if (btn.dataset.busy) return;
+            btn.dataset.busy = '1';
+            try { await fn(); } finally { delete btn.dataset.busy; }
+        };
+    };
+    once(wrap.querySelector('[data-act="parts"]'), async () => {
+        const timed = items.filter(it => /^\d{1,2}:\d{2}/.test(String(it.time || '')) && !routineIsFoodBlockName(it.block_name));
+        if (!timed.length) return;
         const byName = new Map();
-        items.forEach(it => { const n = routineDayPartBlock(it.time); if (!byName.has(n)) byName.set(n, []); byName.get(n).push(it.id); });
-        layer.remove();
+        timed.forEach(it => { const n = routineDayPartBlock(it.time); if (!byName.has(n)) byName.set(n, []); byName.get(n).push(it.id); });
         for (const [name, ids] of byName) await setRoutineItemsBlock(ids, name);
         showAppToast(t('routine_blocks_parts_done'));
-    };
-    layer.querySelector('[data-act="pick"]').onclick = () => { layer.remove(); routineBlockPick = new Set(); renderDailyBoard(); };
-    layer.querySelector('[data-act="food"]').onclick = () => { layer.remove(); routineMakeFoodBlock(); };
-    const clear = layer.querySelector('[data-act="clear"]');
-    if (clear) clear.onclick = async () => { layer.remove(); await setRoutineItemsBlock(withBlocks.map(it => it.id), null); };
+    });
+    once(wrap.querySelector('[data-act="food"]'), () => routineMakeFoodBlock());
+    const clear = wrap.querySelector('[data-act="clear"]');
+    if (clear) once(clear, () => setRoutineItemsBlock(withBlocks.map(it => it.id), null));
 }
 
 // 🍽️ ארוחה לפי השם (עבר לכאן מ-new-me.js - גם בלוק האוכל צריך אותו, גם בלי Nourish+): שמות הארוחות בכל השפות,
@@ -27838,7 +27821,7 @@ function nmExactMealName(title) {
 function nmIsMealTitle(title, re) { return (re || nmMealWordsRe()).test(title || '') || nmFoodHit(title) || nmExactMealName(title); }
 
 // --- 🍽️ בלוק אוכל (בקשה מפורשת 2026-12-05: "להוסיף בלוק לאוכל ומשם יהיה אפשר לחבר אותו לנוריש בקלות"): "אוכל" בין
-// השמות המוכנים לבלוק, ו-🔗 ← "בלוק אוכל" אוסף את הארוחות של הטאב לכרטיס אחד (ואם אין - מוסיף בוקר / צהריים / ערב, או
+// השמות המוכנים לבלוק, ו-⚙️ ← "🔗 בלוקים" ← "בלוק אוכל" אוסף את הארוחות של הטאב לכרטיס אחד (ואם אין - מוסיף בוקר / צהריים / ערב, או
 // את הארוחות של Nourish+ כבר מחוברות). בכרטיס, כשיש Nourish+: "לחבר ל-Nourish+" - כל ארוחה בשגרה מקבלת ארוחה לפי השם
 // או השעה (נגיעה משנה) ו"לחבר". מחובר = הארוחות של Nourish+ להיום בתוך הכרטיס (וגם בפוקוס, בתוך הבלוק), ו"לנתק" מחזיר
 // את הארוחות של השגרה. כלום לא נמחק ---
