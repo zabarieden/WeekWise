@@ -2556,6 +2556,7 @@ let appTourAskOn = false;         // השאלות הן חלק מהסיור הז�
 let appTourOnlyNew = null;        // "רק מה שעוד לא ראיתי": null = לבד (דלוק כשחלק מהסיור כבר מוכר)
 let appTourUsed = new Set();      // שלבים שהדבר שלהם כבר בשימוש
 let appTourSeenAdd = new Set();   // מה שהוצג בסיור הזה ועוד לא נשמר בחשבון
+let appTourNoSeen = false;        // 🛠 תצוגה מ"הגדרות מנהל" (discShow preview): לא נשמר שום "כבר נראה"
 
 function appTourPartOf(step) { return APP_TOUR_PART_OF[step.ch] || step.ch; }
 function appTourPartIcon(key) { return key === 'newme' ? NM_ICON_SVG : key === 'disc' && typeof GIFT_SVG !== 'undefined' ? GIFT_SVG : (APP_TOUR_PART_ICONS[key] || ''); }
@@ -2617,7 +2618,7 @@ function appTourSeenSet() {
     return s;
 }
 function appTourNoteSeen(step) {
-    if (!step || !step.id || step.agenda || step.ask || step.ch === 'summary' || step.ch === 'newme') return;
+    if (appTourNoSeen || !step || !step.id || step.agenda || step.ask || step.ch === 'summary' || step.ch === 'newme') return;
     if (appTourSeenSet().has(step.id)) return;
     appTourSeenAdd.add(step.id);
     if (appTourSeenAdd.size >= 6) appTourFlushSeen();
@@ -2810,6 +2811,7 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     appTourStay = !!opts.stay;
     appTourStartId = opts.startId || null;
     appTourQuick = !!opts.quick;
+    appTourNoSeen = !!opts.noSeen;
     appTourTopic = null;
     appTourOnlyNew = null;
     appTourUsed = new Set();
@@ -2818,8 +2820,8 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     const savedAns = appTourSavedAns();
     appTourAns = { int: savedAns && Array.isArray(savedAns.int) ? savedAns.int.filter(x => typeof x === 'string') : [], style: savedAns && typeof savedAns.style === 'string' ? savedAns.style : '' };
     appTourAskOn = !!opts.quick && !savedAns;
-    // 🎁 מסע הגילויים (discover.js) לא מופיע ביום שהיה בו סיור
-    try { localStorage.setItem(`weekwise_tour_day_${currentUserId || 'x'}`, getLocalDateString()); } catch {}
+    // 🎁 מסע הגילויים (discover.js) לא מופיע ביום שהיה בו סיור (תצוגה מ"הגדרות מנהל" לא נחשבת)
+    if (!appTourNoSeen) { try { localStorage.setItem(`weekwise_tour_day_${currentUserId || 'x'}`, getLocalDateString()); } catch {} }
     if (opts.quick) appTourSteps = appTourQuickSteps(appTourAskOn);
     if (!opts.steps) markAppTourSeen();
     // מתחילים ממסך בית נקי - סוגרים כל חלון/מגירה שפתוחים (הסיור של "השגרה שלי" נשאר בתוכה)
@@ -3188,10 +3190,12 @@ function appTourRender(step) {
     const offset = appTourAgendaOffset();
     layer.querySelector('.app-tour-count').innerHTML = step.agenda || step.ask ? '' : `<bdi dir="ltr">${appTourPos + 1 - offset} / ${total - offset}</bdi>`;
     const backBtn = layer.querySelector('.app-tour-back');
-    backBtn.innerHTML = step.agenda ? `<span>${appTourEsc(t('apptour_later'))}</span>` : `${APP_TOUR_CHEVRON_BACK}<span>${appTourEsc(t('apptour_back'))}</span>`;
+    // 🚪 במסך הפתיחה אין "לא עכשיו" - יוצאים ב-✕ למעלה, וחוזרים לסיור מתי שרוצים מההגדרות (בקשתה 2026-12-07: "להשאיר את
+    // הX אבל להוריד את הלא עכשיו... אם רוצים לצאת פשוט עושים X ואז אפשר לחזור לזה אחר כך דרך ההגדרות")
+    backBtn.innerHTML = step.agenda ? '' : `${APP_TOUR_CHEVRON_BACK}<span>${appTourEsc(t('apptour_back'))}</span>`;
     // בשלב הראשון של נושא - "חזרה" מחזיר לנושאים
-    backBtn.classList.toggle('invisible', appTourPos === 0 && !step.agenda && !appTourTopic);
-    backBtn.classList.toggle('is-later', !!step.agenda);
+    backBtn.classList.toggle('invisible', !!step.agenda || (appTourPos === 0 && !appTourTopic));
+    backBtn.classList.remove('is-later');
     const isLast = appTourPos === total - 1;
     const nextBtn = layer.querySelector('.app-tour-next');
     nextBtn.innerHTML = `<span>${appTourEsc(step.agenda ? t('apptour_start') : isLast ? t('apptour_finish') : t('apptour_next'))}</span>${isLast ? '' : APP_TOUR_CHEVRON_NEXT}`;
@@ -3403,9 +3407,9 @@ function appTourDoTap() {
 }
 function appTourBack() {
     if (!appTourActive) return;
-    // במסך הפתיחה הכפתור הזה הוא "לא עכשיו"
+    // במסך הפתיחה אין לאן לחזור (ואין "לא עכשיו" - יוצאים רק ב-✕)
     const step = appTourSteps[appTourPlan[appTourPos]];
-    if (step && step.agenda) { closeAppTour(); return; }
+    if (step && step.agenda) return;
     if (appTourPos === 0) { if (appTourTopic) appTourBackToTopics(); return; }
     appTourDir = -1;
     appTourPos--;
@@ -4201,9 +4205,24 @@ function openModalOverDailyBoard(modalId) {
 // שאר האתר שכבר סומך על getElementById ישיר לכל שדה/כפתור בהגדרות) - אותו
 // modal-settings-drawer בדיוק, רק עם div.settings-subscreen שמוסתרים/נחשפים
 // ב-JS במקום גלילה ארוכה אחת ---
+// 📁 הקבוצות הסגורות בהגדרות (ערכות, צבע טקסט, ארוחות) מתקפלות שוב כשההגדרות נפתחות מחדש וכשחוזרים למסך הראשי
+// (בקשתה 2026-12-07: "וזה משום מה נשאר פתוח אחרי שסוגרים את החלון שיתקפל גם אוטומטית"). גם ההסברים הקטנים (i) נסגרים
+function settingsCollapseFolds() {
+    document.querySelectorAll('#modal-settings-drawer details.settings-fold').forEach(d => { d.open = false; });
+    document.querySelectorAll('#modal-settings-drawer .settings-info-text').forEach(p => p.classList.add('hidden'));
+    document.querySelectorAll('#modal-settings-drawer .settings-info-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+// ⓘ הסבר קטן ליד מתג (בהגדרות ובדף התקציב): נגיעה פותחת / סוגרת את ההסבר שמתחת לשורה (aria-controls)
+function toggleSettingsInfo(btn) {
+    const p = btn && document.getElementById(btn.getAttribute('aria-controls'));
+    if (!p) return;
+    const open = p.classList.toggle('hidden') === false;
+    btn.setAttribute('aria-expanded', String(open));
+}
 function openSettingsDrawer() {
     document.getElementById('settings-main-menu').classList.remove('hidden');
     document.querySelectorAll('.settings-subscreen').forEach(el => el.classList.add('hidden'));
+    settingsCollapseFolds();
     openModal('modal-settings-drawer');
     settingsSyncFolds();
     devRenderSettingsPanel();
@@ -4227,17 +4246,24 @@ function openSettingsDrawer() {
 }
 
 function openSettingsSubscreen(name) {
+    // 🛠 "הגדרות מנהל" - רק לחשבון שלה
+    if (name === 'admin' && !isDevSuperuserAccount) return;
     document.getElementById('settings-main-menu').classList.add('hidden');
     document.querySelectorAll('.settings-subscreen').forEach(el => {
         el.classList.toggle('hidden', el.id !== `settings-subscreen-${name}`);
     });
     const sheet = document.querySelector('#modal-settings-drawer .modal-sheet');
     if (sheet) sheet.scrollTop = 0;
+    if (name === 'admin') {
+        devRenderSettingsPanel();
+        if (typeof discAdminRender === 'function') discAdminRender(document.getElementById('admin-disc-days'));
+    }
 }
 
 function backToSettingsMain() {
     document.querySelectorAll('.settings-subscreen').forEach(el => el.classList.add('hidden'));
     document.getElementById('settings-main-menu').classList.remove('hidden');
+    settingsCollapseFolds();
 }
 
 let pendingCenterItemType = null;
@@ -11131,11 +11157,29 @@ function devRenderPremiumPills() {
 }
 // 🛠 לוח PM בראש ההגדרות (רק לחשבון הפיתוח): מתג לפרימיום ומתג ל-New Me - פתוח / נעול, לבחירתה (לפי בקשה מפורשת:
 // "שתהיה לי אפשרות בכפתורים גם לסגור ולפתוח את הפרימיום ואת הNEW ME לבחירתי לראות הכל - רק לי המפתחת")
+// 🛠 מאז 2026-12-07 הלוח הזה בתוך "הגדרות מנהל" - שורה סגורה בסוף רשימת ההגדרות, רק בחשבון שלה (בקשתה: "תעשה לי קטגוריה של
+// כל המתגים והכל מה שיש לי בהגדרות אבל הכל בתוך כפתור סגור... ובסוף הרשימה של ההגדרות - תקרא לזה הגדרות מנהל... רק לי"):
+// פתוח / נעול, שימור, מזג האוויר והערכות לתצוגה, וכל יום במסע הגילויים (discAdminRender ב-discover.js). בעברית / אנגלית בלבד
+const ADMIN_TEXT = {
+    he: { title: 'הגדרות מנהל', wx: 'מזג אוויר וערכות – תצוגה', disc: 'מסע הגילויים – כל יום' },
+    en: { title: 'Admin settings', wx: 'Weather and themes – preview', disc: 'Discovery journey – every day' },
+};
+function devRenderAdminLabels() {
+    const L = ADMIN_TEXT[currentLang === 'he' ? 'he' : 'en'];
+    const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    set('settings-admin-label', L.title);
+    set('settings-admin-title', `🛠 ${L.title}`);
+    set('admin-wx-label', L.wx);
+    set('admin-disc-label', L.disc);
+}
 function devRenderSettingsPanel() {
+    const adminRow = document.getElementById('settings-admin-row');
+    if (adminRow) adminRow.classList.toggle('hidden', !isDevSuperuserAccount);
     const box = document.getElementById('settings-dev-panel');
     if (!box) return;
     box.classList.toggle('hidden', !isDevSuperuserAccount);
     if (!isDevSuperuserAccount) { box.innerHTML = ''; return; }
+    devRenderAdminLabels();
     const esc = escapeHtmlForReport;
     const row = (kind, label, open) => `
         <div class="settings-toggle-row">
@@ -12322,7 +12366,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
-    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
+    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset','recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_total', 'receipt_view', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'sparkle_themes'] },
@@ -13108,6 +13152,9 @@ function applyGlobalTextColor(color) {
 }
 
 function renderGlobalTextColorSwatches() {
+    // ✏️ ה-A בכותרת של הקבוצה הסגורה "צבע טקסט" - בצבע שנבחר (בלי בחירה - בצבע של הערכה)
+    const mark = document.getElementById('text-color-fold-a');
+    if (mark) mark.style.color = currentGlobalTextColor || '';
     const wrap = document.getElementById('global-text-color-swatches');
     if (!wrap) return;
     wrap.innerHTML = '';

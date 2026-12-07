@@ -80,11 +80,17 @@ function discFold(name, inner) {
     all.forEach(x => { x.open = x === d; });
     return discEl((inner && d.querySelector(inner)) || d) || discEl(d);
 }
-// צבעי הטקסט - נבנים אם עוד לא, ובלי צבעים מודגשת הכותרת שלהם
+// צבעי הטקסט - נבנים אם עוד לא, והקבוצה הסגורה שלהם נפתחת (וקבוצות הערכות נסגרות, כדי שהמסך לא יתארך).
+// בלי צבעים מודגשת הכותרת שלהם
 function discTextColors() {
     const w = document.getElementById('global-text-color-swatches');
     if (w && !w.children.length && typeof renderGlobalTextColorSwatches === 'function') renderGlobalTextColorSwatches();
-    return discEl(w) || discEl(document.querySelector('#settings-subscreen-appearance [data-i18n="settings_text_color_label"]'));
+    const fold = document.getElementById('text-color-fold');
+    if (fold) {
+        document.querySelectorAll('#settings-subscreen-appearance [data-theme-fold]').forEach(x => { x.open = false; });
+        fold.open = true;
+    }
+    return discEl(w) || discEl(fold) || discEl(document.querySelector('#settings-subscreen-appearance [data-i18n="settings_text_color_label"]'));
 }
 const DISC_TOUR = {
     notes: ['noteline', 'm_notes',
@@ -288,24 +294,28 @@ async function discShow(step, opts = {}) {
     discClosePop();
     const today = getLocalDateString();
     const replay = !!opts.replay;
+    // 🛠 preview - "הגדרות מנהל" (בקשתה 2026-12-07: "לראות איך כל יום נראה ומתי ואיך"): בדיוק כמו ביום עצמו (המתנה, "חדש",
+    // "לסיור קצר" עם כל השלבים), אבל שום דבר לא נשמר - לא במסע ולא במה שכבר נראה בסיור
+    const preview = !!opts.preview;
+    const quiet = replay || preview;
     // 🧭 "לסיור קצר" גם בפעם הראשונה (חוץ ממזג האוויר והמים, שיש להם פעולה משלהם בפעם הראשונה)
     let tour = replay || (step.kind !== 'weather' && step.kind !== 'water') ? discTourSteps(step) : null;
-    // 🧭 בפעם הראשונה - רק מה שעוד לא נראה בסיור (בחזרה מהאלבום - הכול)
-    if (tour && !replay && typeof appTourSeenSet === 'function') {
+    // 🧭 בפעם הראשונה - רק מה שעוד לא נראה בסיור (בחזרה מהאלבום ובתצוגה של המנהלת - הכול)
+    if (tour && !quiet && typeof appTourSeenSet === 'function') {
         const seen = appTourSeenSet();
         const fresh = tour.filter(x => !seen.has(x.id));
         if (fresh.length) tour = fresh;
     }
-    // בחזרה מהאלבום - שום דבר לא נשמר במסע
-    const mark = (id, val) => { if (!replay) discMark(id, val); };
-    if (!replay) discSave({ last: today, lastId: step.id });
+    // בחזרה מהאלבום ובתצוגה - שום דבר לא נשמר במסע
+    const mark = (id, val) => { if (!quiet) discMark(id, val); };
+    if (!quiet) discSave({ last: today, lastId: step.id });
     // 💧 המים - ההזמנה הקיימת של היום השלישי (כמה לשתות ואיפה מוסיפים)
     if (step.kind === 'water' && !replay) {
         const tile = step.at();
         if (tile && typeof waterInviteOpen === 'function') { mark(step.id, 'seen'); await discGiftCenter(tile); waterInviteOpen(tile); return; }
     }
     const target = (step.at && step.at()) || discMenuBtn();
-    if (!target) { if (!replay) discSave({ last: '' }); return; }
+    if (!target) { if (!quiet) discSave({ last: '' }); return; }
     if (!replay) await discGiftCenter(target);
     const pop = document.createElement('div');
     pop.className = 'disc-pop' + (replay ? '' : ' is-from-gift');
@@ -359,7 +369,7 @@ async function discShow(step, opts = {}) {
             cleanup();
             const keep = step.id === 'routine';
             if (keep && typeof openDailyBoardModal === 'function') await openDailyBoardModal();
-            if (typeof openAppTour === 'function') openAppTour(true, null, { steps: tour, keepScreen: keep, stay: true });
+            if (typeof openAppTour === 'function') openAppTour(true, null, { steps: tour, keepScreen: keep, stay: true, noSeen: preview });
             return;
         }
         if (step.kind === 'water' && replay) { cleanup(); navigateFromMenu('nutrition-section', 'water'); return; }
@@ -421,6 +431,61 @@ function discOpenBoard() {
         }
     });
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+}
+
+// ---------- 🛠 "הגדרות מנהל": כל יום במסע - מתי, על מה הוא מצביע, ואיך הוא נראה ----------
+// (בקשתה 2026-12-07: "מתג של סיור בכל יום... רק לי למשתמש שלי לראות איך כל יום נראה ומתי ואיך"). רק לחשבון שלה, בעברית /
+// אנגלית כמו מסך השימור. היום של כל תחנה לפי מה שכבר ידוע עכשיו: מה שדולג (כבר בשימוש) לא תופס יום, והבאות עולות במקומו.
+// "לראות" = בדיוק כמו ביום עצמו (המתנה, "חדש", "לסיור קצר" עם כל השלבים), בלי לשמור כלום (discShow preview)
+const DISC_ADMIN_TEXT = {
+    he: { today: 'היום: יום {n} במסע · נפתחו {k} מתוך {all}', notStarted: 'המסע עוד לא התחיל בחשבון הזה', day: 'יום {n}',
+        home: 'מצביע על המקום במסך הבית', menu: 'מצביע על ☰', tour: 'סיור קצר: {n} שלבים', water: 'ההזמנה של המים', weather: '״להשאיר״ מדליק את מזג האוויר',
+        show: 'לראות', seen: '✓ נראה', had: 'דולג – כבר בשימוש', later: '״לא עכשיו״ ({d})', soon: 'עוד לא',
+        rule: 'שבוע ראשון – כל יום, אחר כך כל יומיים (ימים שנכנסו בהם לאפליקציה). לא ביום של סיור. מה שכבר בשימוש מדולג. ״לראות״ לא שומר כלום.' },
+    en: { today: 'Today: day {n} of the journey · {k} of {all} opened', notStarted: "The journey hasn't started on this account yet", day: 'Day {n}',
+        home: 'Points at the spot on the home screen', menu: 'Points at ☰', tour: 'Short tour: {n} steps', water: 'The water invitation', weather: '"Keep" turns the weather on',
+        show: 'Show', seen: '✓ Seen', had: 'Skipped – already in use', later: '"Not now" ({d})', soon: 'Not yet',
+        rule: 'First week – every day, then every other day (days the app was opened). Never on a tour day. What is already in use is skipped. "Show" saves nothing.' },
+};
+function discAdminRender(box) {
+    if (!box || typeof isDevSuperuserAccount === 'undefined' || !isDevSuperuserAccount) return;
+    const L = DISC_ADMIN_TEXT[currentLang === 'he' ? 'he' : 'en'];
+    const st = discState();
+    const shown = st.shown || {};
+    let n = 0;
+    const rows = discOrder().map(s => {
+        const v = shown[s.id];
+        let day = '';
+        let status = L.had;
+        if (v !== 'had') {
+            n++;
+            day = L.day.replace('{n}', n <= 7 ? n : 2 * n - 7);
+            status = discWasShown(v) ? L.seen : String(v || '').startsWith('later:') ? L.later.replace('{d}', v.slice(6)) : L.soon;
+        }
+        const tour = s.kind === 'weather' || s.kind === 'water' ? null : discTourSteps(s);
+        const how = s.kind === 'water' ? L.water : s.kind === 'weather' ? L.weather : tour ? L.tour.replace('{n}', tour.length) : '';
+        const meta = [s.at ? L.home : L.menu, how, status].filter(Boolean).join(' · ');
+        return `<div class="admin-disc-row${v === 'had' ? ' is-had' : ''}"><span class="admin-disc-ic" aria-hidden="true">${s.icon}</span>
+            <span class="admin-disc-main"><b>${discEsc(day ? `${day} · ${t(s.title)}` : t(s.title))}</b><small>${discEsc(meta)}</small></span>
+            <button type="button" class="admin-disc-show" data-disc-preview="${s.id}">${discEsc(L.show)}</button></div>`;
+    }).join('');
+    box.innerHTML = `<p class="admin-disc-today" aria-live="polite">…</p><p class="admin-disc-rule">${discEsc(L.rule)}</p><div class="admin-disc-list">${rows}</div>`;
+    box.querySelectorAll('[data-disc-preview]').forEach(b => b.addEventListener('click', () => {
+        const s = DISC_STEPS.find(x => x.id === b.dataset.discPreview);
+        if (!s) return;
+        if (typeof backToSettingsMain === 'function') backToSettingsMain();
+        closeModal('modal-settings-drawer');
+        if (typeof goHome === 'function') goHome();
+        setTimeout(() => discShow(s, { preview: true }), 420);
+    }));
+    const head = box.querySelector('.admin-disc-today');
+    const opened = DISC_STEPS.filter(s => discWasShown(shown[s.id]) || shown[s.id] === 'had').length;
+    const start = Number(st.start) || 0;
+    if (!start) { head.textContent = L.notStarted; return; }
+    discOpenDays().then(opens => {
+        if (!head.isConnected) return;
+        head.textContent = opens === null ? '' : L.today.replace('{n}', Math.max(1, opens - start + 1)).replace('{k}', opened).replace('{all}', DISC_STEPS.length);
+    });
 }
 
 // מתחיל כמה שניות אחרי שמסך הבית נטען (אחרי שהסיור / הזמנת המים / החגיגות כבר החליטו אם להופיע)

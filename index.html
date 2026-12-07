@@ -177,7 +177,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=749" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=750" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1154,9 +1154,10 @@
                     </div>
                     <!-- 🔁 "💰 התקציב שלי בעוזר ה-AI" - אותו מתג כמו בהגדרות, גם כאן בתוך הקטגוריה (בקשתה 2026-12-05: "מתג בAI דרך התקציבים") - catMirrorToggle -->
                     <div class="cat-switch-row" id="finance-ai-budget-row">
-                        <span class="cat-switch-label" data-i18n="settings_ai_budget_label"></span>
+                        <span class="settings-label-i"><span class="cat-switch-label" data-i18n="settings_ai_budget_label"></span><button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="finance-ai-budget-info" data-i18n-aria-label="settings_info_aria" aria-label="What does this switch do?" onclick="toggleSettingsInfo(this)">i</button></span>
                         <label class="switch"><input type="checkbox" data-mirror="ai-budget-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>
                     </div>
+                    <p class="settings-info-text cat-info-text hidden" id="finance-ai-budget-info" data-i18n="settings_ai_budget_info"></p>
                     <div class="money-cozy-scene" aria-hidden="true"><svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMax meet"><use href="#money-scene"/></svg></div>
                 </section>
 
@@ -2950,8 +2951,6 @@
                      backToSettingsMain ב-app.js -->
                 <div id="settings-main-menu">
                     <h3 data-i18n="settings_title">Settings</h3>
-                    <!-- 🛠 PM - רק לחשבון הפיתוח: מתגים לנעול / לפתוח את פרימיום ואת New Me (ר' devRenderSettingsPanel) -->
-                    <div id="settings-dev-panel" class="settings-dev-panel hidden"></div>
                     <button type="button" data-tour="s-appearance" class="settings-category-row" onclick="openSettingsSubscreen('appearance')">
                         <span class="settings-category-icon">🎨</span>
                         <span class="settings-category-label" data-i18n="settings_cat_appearance">Appearance &amp; Display</span>
@@ -2977,7 +2976,39 @@
                         <span class="settings-category-label" data-i18n="settings_cat_support">Support &amp; Info</span>
                         <span class="settings-category-chevron">‹</span>
                     </button>
+                    <!-- 🛠 הגדרות מנהל - שורה סגורה בסוף הרשימה, רק בחשבון שלה (בקשתה 2026-12-07); כל הכלים שלה בפנים (devRenderSettingsPanel) -->
+                    <button type="button" id="settings-admin-row" class="settings-category-row settings-admin-row hidden" onclick="openSettingsSubscreen('admin')">
+                        <span class="settings-category-icon">🛠</span>
+                        <span class="settings-category-label" id="settings-admin-label">Admin settings</span>
+                        <span class="settings-category-chevron">‹</span>
+                    </button>
                     <button class="btn-clear-specific" style="width: 100%; margin-top: 8px;" onclick="closeModal('modal-settings-drawer')" data-i18n="close_btn">Close</button>
+                </div>
+
+                <!-- 🛠 הגדרות מנהל (רק בחשבון שלה): פתוח / נעול ושימור (settings-dev-panel), מזג האוויר והערכות לתצוגה, וכל יום במסע הגילויים -->
+                <div id="settings-subscreen-admin" class="settings-subscreen settings-admin hidden">
+                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()">🔙 <span data-i18n="settings_back_btn">Back</span></button>
+                    <h3 id="settings-admin-title">🛠</h3>
+                    <div id="settings-dev-panel" class="settings-dev-panel hidden"></div>
+                    <p class="settings-label admin-sec-label" id="admin-wx-label"></p>
+                    <div id="admin-wx-host" class="admin-wx-host"></div>
+                    <!-- 🛠️ תצוגה מקדימה של כל סוגי מזג האוויר בשמיים, בלי מיקום (previewHomeWeather) - עבר לכאן מ"התאמה אישית ויומן" -->
+                    <div class="settings-dev-row hidden" id="weather-dev-preview">
+                        <span class="settings-hint" data-i18n="dev_weather_preview_label">Preview – only on your account:</span>
+                        <div class="dev-weather-btns">
+                            <button type="button" onclick="previewHomeWeather('clear', true)" aria-label="sun">☀️</button>
+                            <button type="button" onclick="previewHomeWeather('clear', false)" aria-label="moon">🌙</button>
+                            <button type="button" onclick="previewHomeWeather('partly')" aria-label="partly cloudy">⛅</button>
+                            <button type="button" onclick="previewHomeWeather('clouds')" aria-label="clouds">☁️</button>
+                            <button type="button" onclick="previewHomeWeather('rain')" aria-label="rain">🌧️</button>
+                            <button type="button" onclick="previewHomeWeather('snow')" aria-label="snow">❄️</button>
+                            <button type="button" onclick="previewHomeWeather('fog')" aria-label="fog">🌫️</button>
+                            <button type="button" onclick="previewHomeWeather('storm')" aria-label="storm">⛈️</button>
+                            <button type="button" onclick="previewHomeWeather(null)" aria-label="stop">✕</button>
+                        </div>
+                    </div>
+                    <p class="settings-label admin-sec-label" id="admin-disc-label"></p>
+                    <div id="admin-disc-days" class="admin-disc"></div>
                 </div>
 
                 <!-- 🎨 מראה ותצוגה -->
@@ -3095,8 +3126,12 @@
                          הסמנטיים (הכנסה/הוצאה/תקציב וכו') - ר' --user-accent ב-
                          theme.css/applyGlobalTextColor ב-app.js. מסונכרן בין מכשירים
                          (user_premium.custom_text_color), לפי בקשה מפורשת -->
-                    <label class="settings-label" data-i18n="settings_text_color_label">Text Color</label>
+                    <!-- ✏️ בקבוצה סגורה שנפתחת עם חץ, כמו הערכות (בקשתה 2026-12-07: "צבע הטקסט שיהיה סגור מקופל גם ויהיה אפשר לפתוח
+                         ולבחור"). ה-A בכותרת בצבע שנבחר (renderGlobalTextColorSwatches) -->
+                    <details class="settings-fold text-color-fold" id="text-color-fold">
+                    <summary class="settings-fold-head"><span class="settings-fold-dots text-color-fold-a" id="text-color-fold-a" aria-hidden="true">A</span><span class="settings-fold-title" data-i18n="settings_text_color_label">Text Color</span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
                     <div id="global-text-color-swatches" class="note-color-swatches"></div>
+                    </details>
 
                     <!-- פונט מותאם אישית (פרימיום): רשימה אוצרת של פונטים שנבדקו שתומכים
                          גם בעברית וגם בלטינית (ר' CURATED_FONTS ב-app.js) - אותו דפוס
@@ -3123,7 +3158,7 @@
                             <span class="switch-slider"></span>
                         </label>
                     </div>
-                    <div class="settings-toggle-row">
+                    <div class="settings-toggle-row ui-scale-row">
                         <label class="settings-label" data-i18n="settings_ui_scale_label">App Size</label>
                         <div class="ui-scale-btn-group" id="ui-scale-btn-group">
                             <button type="button" class="ui-scale-btn" data-scale="small" onclick="setUiScale('small')" data-i18n="settings_ui_scale_small">Small</button>
@@ -3297,21 +3332,6 @@
                         <span class="settings-label" data-i18n="weather_place_label">Location</span>
                         <button type="button" class="wx-place-btn" id="home-wx-place-btn" onclick="openWxPlacePicker()"></button>
                     </div>
-                    <!-- 🛠️ רק לחשבון הפיתוח (מנהלת המוצר): תצוגה מקדימה של כל סוגי מזג האוויר, בלי מיקום (previewHomeWeather) -->
-                    <div class="settings-dev-row hidden" id="weather-dev-preview">
-                        <span class="settings-hint" data-i18n="dev_weather_preview_label">Preview – only on your account:</span>
-                        <div class="dev-weather-btns">
-                            <button type="button" onclick="previewHomeWeather('clear', true)" aria-label="sun">☀️</button>
-                            <button type="button" onclick="previewHomeWeather('clear', false)" aria-label="moon">🌙</button>
-                            <button type="button" onclick="previewHomeWeather('partly')" aria-label="partly cloudy">⛅</button>
-                            <button type="button" onclick="previewHomeWeather('clouds')" aria-label="clouds">☁️</button>
-                            <button type="button" onclick="previewHomeWeather('rain')" aria-label="rain">🌧️</button>
-                            <button type="button" onclick="previewHomeWeather('snow')" aria-label="snow">❄️</button>
-                            <button type="button" onclick="previewHomeWeather('fog')" aria-label="fog">🌫️</button>
-                            <button type="button" onclick="previewHomeWeather('storm')" aria-label="storm">⛈️</button>
-                            <button type="button" onclick="previewHomeWeather(null)" aria-label="stop">✕</button>
-                        </div>
-                    </div>
                     <!-- 🍎 בחלון הפתקים (קיצור לארוחות שמורות) - דלוק כברירת מחדל, אפשר להסתיר -->
                     <div class="settings-toggle-row">
                         <label class="settings-label" data-i18n="settings_quick_note_apple_label" for="quick-note-apple-toggle">Show the 🍎 saved-meal shortcut in the notes window</label>
@@ -3333,13 +3353,15 @@
                         </label>
                     </div>
                     <!-- 💰 "התקציב שלי" בעוזר ה-AI - כבוי כברירת מחדל, רק למי שרוצה (בקשתה 2026-12-05); נשמר בחשבון (toggleAiBudget ב-app.js) -->
+                    <!-- ⓘ הסבר קטן (בקשתה 2026-12-07: "פה תוסיף הסבר") - מה המתג עושה, ושביום התקציב במסע הגילויים הסיור הקצר מראה אותו -->
                     <div class="settings-toggle-row">
-                        <label class="settings-label" data-i18n="settings_ai_budget_label" for="ai-budget-toggle">💰 My budget in the AI assistant</label>
+                        <span class="settings-label-i"><label class="settings-label" data-i18n="settings_ai_budget_label" for="ai-budget-toggle">💰 My budget in the AI assistant</label><button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="ai-budget-info" data-i18n-aria-label="settings_info_aria" aria-label="What does this switch do?" onclick="toggleSettingsInfo(this)">i</button></span>
                         <label class="switch">
                             <input type="checkbox" id="ai-budget-toggle" onchange="toggleAiBudget()">
                             <span class="switch-slider"></span>
                         </label>
                     </div>
+                    <p class="settings-info-text hidden" id="ai-budget-info" data-i18n="settings_ai_budget_info">When it's on, “💰 My budget” appears in the AI assistant.</p>
 
                 </div>
 
@@ -5061,17 +5083,17 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=687"></script>
+    <script src="i18n/core.js?v=688"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=766"></script>
+    <script src="app.js?v=767"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=2"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=3"></script>
     <script src="calendar-extras.js?v=3"></script>
-    <script src="ai-chat.js?v=18"></script>
+    <script src="ai-chat.js?v=19"></script>
     <script src="goals-library.js?v=12"></script>
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=4"></script>
@@ -5086,13 +5108,13 @@
     <script src="books.js?v=14"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=65"></script>
+    <script src="home.js?v=66"></script>
     <script src="water.js?v=13"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=4"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=3"></script>
-    <script src="discover.js?v=16"></script>
+    <script src="discover.js?v=17"></script>
     <script src="goals-peek.js?v=5"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>

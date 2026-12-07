@@ -504,6 +504,8 @@ function aiChatAfterChips(tool) {
     if (tool === 'food') {
         const entry = aiChatFoodEntry();
         if (entry) chips.unshift({ label: t('ai_chat_food_edit'), cls: 'ai-chat-fix-chip', onClick: () => aiChatOpenFoodFix(entry) });
+        // ⭐ כל ארוחה שנרשמה - אפשר לשמור אותה כארוחה קבועה (בקשתה 2026-12-07)
+        if (entry) chips.splice(1, 0, aiChatPresetChip(entry));
         chips.push({ label: t('ai_chat_see_food'), onClick: () => { closeAiChat(); showTabSection('nutrition-section'); } });
     }
     return chips;
@@ -561,6 +563,84 @@ function aiChatOpenFoodFix(entry) {
     if (first) { first.focus(); first.select(); }
 }
 
+// ---------- ⭐ שמירה כארוחה קבועה ----------
+// בקשתה 2026-12-07: "ובAI כל ארוחה שמוסיפים תהיה האפשרות לשמור כארוחה קבועה". אחרי כל ארוחה שנרשמה בעוזר - "⭐ שמירה כארוחה
+// קבועה" פותח כאן בשיחה טופס קטן: השם (אפשר לשנות), סוג הארוחה (מסומן לפי השעה; "✏️ אחר" = כותבים לבד) ושמירה. אותה רשימה
+// כמו ⭐ ארוחות קבועות (meal_presets) ואותה מגבלה בחינם. ארוחה שכבר שמורה באותו שם - לא נשמרת פעמיים
+function aiChatPresetChip(entry) {
+    return { label: `⭐ ${t('meal_save_preset_title')}`, cls: 'ai-chat-fix-chip', onClick: () => aiChatOpenPresetSave(entry) };
+}
+function aiChatPresetGuess() {
+    const h = new Date().getHours();
+    return h < 11 ? 'morning' : h < 16 ? 'noon' : 'evening';
+}
+function aiChatOpenPresetSave(entry) {
+    const b = aiChatBody();
+    if (!b || !entry) return;
+    b.querySelectorAll('.ai-chat-preset').forEach(el => el.remove());
+    const cats = typeof PRESET_CATEGORY_ORDER !== 'undefined' ? PRESET_CATEGORY_ORDER : ['morning', 'noon', 'evening', 'snack'];
+    let cat = aiChatPresetGuess();
+    const form = document.createElement('form');
+    form.className = 'ai-chat-msg is-bot ai-chat-fix ai-chat-preset';
+    const summary = `${entry.calories} ${t('calories_unit')}${entry.protein != null ? ` · ${t('nm_protein_short').replace('{n}', Math.round(entry.protein))}` : ''}`;
+    form.innerHTML = `<label class="ai-chat-preset-name"><span>${aiChatEsc(t('preset_name_placeholder'))}</span><input type="text" name="name" maxlength="120" value="${aiChatEsc(entry.text)}"></label>`
+        + `<span class="ai-chat-preset-sum">${aiChatEsc(summary)}</span>`
+        + `<div class="ai-chat-preset-cats" role="group" aria-label="${aiChatEsc(t('ai_preset_cat_q'))}"><span class="ai-chat-preset-q">${aiChatEsc(t('ai_preset_cat_q'))}</span>`
+        + cats.map(k => `<button type="button" class="ai-chat-chip${k === cat ? ' is-on' : ''}" data-cat="${k}" aria-pressed="${k === cat}">${aiChatEsc(t('preset_cat_' + k))}</button>`).join('')
+        + `<button type="button" class="ai-chat-chip" data-cat="" aria-pressed="false">${aiChatEsc(t('select_other_manual'))}</button></div>`
+        + `<input type="text" name="other" class="ai-chat-preset-other hidden" maxlength="40" placeholder="${aiChatEsc(t('select_other_placeholder'))}" aria-label="${aiChatEsc(t('select_other_manual'))}">`
+        + `<button type="submit" class="ai-chat-chip is-on ai-chat-preset-save">${aiChatEsc(t('save_generic'))}</button>`;
+    const other = form.querySelector('[name="other"]');
+    form.querySelectorAll('[data-cat]').forEach(btn => btn.addEventListener('click', () => {
+        cat = btn.dataset.cat;
+        form.querySelectorAll('[data-cat]').forEach(x => { const on = x === btn; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+        other.classList.toggle('hidden', cat !== '');
+        if (cat === '') other.focus();
+    }));
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const save = form.querySelector('.ai-chat-preset-save');
+        if (save.disabled) return;
+        const name = form.querySelector('[name="name"]').value.trim();
+        const category = cat || other.value.trim();
+        if (!name) { aiChatSay(t('meal_save_preset_missing'), null, 'is-error'); return; }
+        if (!category) { aiChatSay(t('select_other_missing'), null, 'is-error'); other.focus(); return; }
+        save.disabled = true;
+        try {
+            if (typeof loadPresetManageList === 'function') await loadPresetManageList();
+            const list = typeof cachedPresets !== 'undefined' ? cachedPresets : [];
+            if (list.some(p => String(p.food_name || '').trim().toLowerCase() === name.toLowerCase())) {
+                form.remove();
+                aiChatSay(t('ai_preset_exists').replace('{name}', name), aiChatAfterChips('food'));
+                return;
+            }
+            if (!isPremiumUser && list.length >= MEAL_PRESET_FREE_LIMIT) {
+                save.disabled = false;
+                aiChatSay(t('preset_limit_desc'), [{ label: t('premium_upgrade_cta'), onClick: () => { closeAiChat(); openPremiumUpgradeModal(); } }], 'is-error');
+                return;
+            }
+            const { error } = await supabaseClient.from('meal_presets').insert({
+                username: currentUsername, user_id: currentUserId, meal_category: category, food_name: name,
+                calories: Math.round(Number(entry.calories) || 0), protein_grams: entry.protein != null ? entry.protein : null, description: null,
+            });
+            if (!aiChatIsOpen()) return;
+            if (error) { save.disabled = false; aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
+            if (typeof loadMealPresetsToSelects === 'function') loadMealPresetsToSelects();
+            if (typeof loadPresetManageList === 'function') loadPresetManageList();
+            form.remove();
+            aiChatSay(`⭐ ${t('meal_save_preset_success')} ${name}`, [
+                { label: `⭐ ${t('menu_saved_meals')}`, onClick: () => { closeAiChat(); if (typeof openSavedMealsPage === 'function') openSavedMealsPage(); } },
+                { label: t('ai_chat_more'), onClick: () => { aiChatTool = null; aiChatSyncNote(); aiChatSay(t('ai_chat_hi_again'), aiChatToolChips()); } },
+            ], 'is-ok');
+        } catch {
+            save.disabled = false;
+            if (aiChatIsOpen()) aiChatSay(t('nm_save_error'), null, 'is-error');
+        }
+    });
+    b.appendChild(form);
+    aiChatScroll();
+}
+
 // ---------- 💎 NOT10 Nourish+: איזו ארוחה זו? ----------
 // בקשתה 2026-12-02: "בעוזר האישי אפשר לרשום מה אכלת ואם למישהו יש את הנוריש שגם ישאל איזה ארוחה זו? ושיבחר את אחת
 // הארוחות או לחלופין ירשום זו ארוחה אחרת... האם תרצה שזו תהיה חלופה לארוחה זו?... שירשום גם שם האיי אי עלול לטעות".
@@ -601,15 +681,17 @@ async function aiChatNourishLog(slot, food) {
     if (!key) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
     aiChatSay(t('ai_nm_logged').replace('{meal}', name), null, 'is-ok');
     aiChatSay(t('ai_nm_alt_ask').replace('{meal}', name));
+    // ⭐ גם ארוחה של NOT10 Nourish+ שנרשמה מהעוזר - אפשר לשמור כארוחה קבועה
+    const entry = { text: food.text, calories: food.calories, protein: food.protein };
     aiChatOnceChips([
         { label: t('ai_nm_alt_yes'), onClick: async () => {
             const ok = await nmAddAlternative(slot, key);
             if (!aiChatIsOpen()) return;
             if (!ok) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
             const first = nmItemShort(nmItemInfo(nmPermanentKey(slot)));
-            aiChatSay(t('ai_nm_alt_done').replace('{meal}', name).replace('{a}', first).replace('{b}', food.text), aiChatNourishAfter(), 'is-ok');
+            aiChatSay(t('ai_nm_alt_done').replace('{meal}', name).replace('{a}', first).replace('{b}', food.text), aiChatNourishAfter(entry), 'is-ok');
         } },
-        { label: t('ai_nm_alt_no'), onClick: () => aiChatSay(t('ai_chat_hi_again'), aiChatNourishAfter()) },
+        { label: t('ai_nm_alt_no'), onClick: () => aiChatSay(t('ai_chat_hi_again'), aiChatNourishAfter(entry)) },
     ]);
 }
 async function aiChatNourishOther(food) {
@@ -621,8 +703,9 @@ async function aiChatNourishOther(food) {
     if (!aiChatIsOpen()) return;
     aiChatSay(`${t('quick_add_logged_toast')} ${food.text} (${food.calories} ${t('calories_unit')})\n${t('nm_ai_note')}`, aiChatAfterChips('food'), 'is-ok');
 }
-function aiChatNourishAfter() {
+function aiChatNourishAfter(entry) {
     return [
+        ...(entry ? [aiChatPresetChip(entry)] : []),
         { label: t('ai_chat_more'), onClick: () => { aiChatTool = null; aiChatSyncNote(); aiChatSay(t('ai_chat_hi_again'), aiChatToolChips()); } },
         { label: t('ai_nm_open'), onClick: () => { closeAiChat(); if (typeof openNewMeFromHome === 'function') openNewMeFromHome(); } },
     ];
