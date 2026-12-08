@@ -683,6 +683,8 @@ function flagImplausibleCalories(input, calories) {
 }
 
 function updateLiveCaloriesToday() {
+    // 🔁 "חוזר כל יום" דלוק - הטופס הוא התפריט הקבוע, לא מה שנאכל היום: רק הסכום של התפריט מתעדכן (food-day.js)
+    if (typeof fdMenuModeActive === 'function' && fdMenuModeActive()) { fdUpdateMenuTotal(); return; }
     let total = 0;
     document.querySelectorAll('.calories-input').forEach(input => {
         const calories = parseInt(input.value) || 0;
@@ -2546,7 +2548,7 @@ const APP_TOUR_TOPICS = [
     { id: 'ai', icon: '🌟', key: 'ai_brain_fab_title', pick: s => s.ch === 'ai' },
     { id: 'day', icon: '🗓️', key: 'apptour_int_day', ids: ['m_myweek', 'x_cal_views', 'x_cal_add', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
     { id: 'goals', icon: '🎯', key: 'apptour_int_goals', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_me', 'g_change', 'g_lib', 'm_books', 'x_books_add', 'x_books_tabs'] },
-    { id: 'food', icon: '🥗', key: 'apptour_int_food', ids: ['m_recipes', 'x_rec_add', 'x_rec_search', 'm_presets', 'm_meals', 'x_meals_row', 'x_meals_copy', 'm_calories', 'm_water', 'x_water_lake', 'm_newme'] },
+    { id: 'food', icon: '🥗', key: 'apptour_int_food', ids: ['m_recipes', 'x_rec_add', 'x_rec_search', 'm_presets', 'm_meals', 'x_meals_row', 'x_meals_copy', 'x_meals_repeat', 'm_calories', 'm_water', 'x_water_lake', 'm_newme'] },
     { id: 'sport', icon: '🏋️', key: 'apptour_int_sport', ids: ['m_sport', 'x_sport_plan', 'x_sport_log'] },
     { id: 'money', icon: '💰', key: 'apptour_int_money', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_ai', 'm_receipts', 'x_receipts', 'x_receipts_mail'] },
     { id: 'lists', icon: '📝', key: 'apptour_int_lists', ids: ['m_notes', 'x_notes_add', 'x_notes_triage', 'm_shopping', 'x_shop_add', 'x_shop_order', 'm_work', 'm_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
@@ -8168,6 +8170,8 @@ async function loadTodayTasks() {
         getScheduleCompletionsForDate(todayStr),
         supabaseClient.from('calendar_events').select('id').eq('user_id', currentUserId).eq('event_date', todayStr).eq('source', 'today_celebrated').limit(1),
         typeof loadMyDayRoutine === 'function' ? loadMyDayRoutine(todayStr) : Promise.resolve({ items: [], doneIds: new Set(), checksOn: false }),
+        // 🥗 מה נרשם היום במעקב הארוחות ומה נשרף באימונים - לציר של "תזונה" (food-day.js)
+        typeof fdLoadDay === 'function' ? fdLoadDay(todayStr) : Promise.resolve(null),
     ]);
     if (error || !data) return;
     const alreadyCelebratedToday = !!(celebratedRows && celebratedRows.length > 0);
@@ -12436,7 +12440,7 @@ document.addEventListener('pointerdown', e => {
 const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'press_twice', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
-    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'myday_food', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
+    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'myday_food', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home'] },
@@ -20022,6 +20026,8 @@ function updateNutritionGoalProgress() {
 function updateMiniCalorieIndicator() {
     const el = document.getElementById('daily-calorie-mini-indicator');
     if (!el) return;
+    // 🔁 בזמן עריכת התפריט הקבוע - השורה מראה את הסכום של התפריט מול היעד (food-day.js)
+    if (typeof fdMenuModeActive === 'function' && fdMenuModeActive()) { fdUpdateMenuTotal(); updateHomeCalorieBadge(); return; }
     const goal = getCalorieDailyGoal();
     const remaining = goal + trackerBurnedKcal - todayCaloriesTotal;
     const remainingText = remaining >= 0
@@ -20178,7 +20184,9 @@ async function loadDailyNutrition(date) {
     if (calorieGoalInput) calorieGoalInput.value = getCalorieDailyGoal();
     const proteinGoalInput = document.getElementById('protein-daily-goal-input');
     if (proteinGoalInput) proteinGoalInput.value = getProteinDailyGoal();
-    document.querySelectorAll('.meal-row').forEach(row => {
+    // 🔁 "חוזר כל יום" דלוק - השורות הן התפריט הקבוע (food-day.js): לא נוגעים בהן, רק הסכומים של היום מתעדכנים
+    const menuMode = () => typeof fdMenuModeActive === 'function' && fdMenuModeActive();
+    if (!menuMode()) document.querySelectorAll('.meal-row').forEach(row => {
         row.querySelector('.food-input').value = '';
         row.querySelector('.calories-input').value = '';
         row.querySelector('.protein-input').value = '';
@@ -20194,12 +20202,15 @@ async function loadDailyNutrition(date) {
     if (!data) return;
     let total = 0, proteinTotal = 0;
     extraCaloriesToday = 0; extraProteinToday = 0;
+    const fillRows = !menuMode();
     data.forEach(item => {
         const row = document.querySelector(`[data-meal="${item.meal_type}"]`);
         if (row) {
-            row.querySelector('.food-input').value = item.food_description;
-            row.querySelector('.calories-input').value = item.calories;
-            row.querySelector('.protein-input').value = item.protein_grams || '';
+            if (fillRows) {
+                row.querySelector('.food-input').value = item.food_description;
+                row.querySelector('.calories-input').value = item.calories;
+                row.querySelector('.protein-input').value = item.protein_grams || '';
+            }
         } else {
             // רישום בלי שורה במסך (שתייה של New Me, meal_type=nm_drink_N) - לא מוצג
             // בטופס אבל חייב להיספר, כדי שההצצה להיום ו-New Me יראו את אותו סכום
@@ -20224,6 +20235,8 @@ async function loadDailyNutrition(date) {
 // דפוס פרוקסי בצד שרת כמו סריקת מתכונים - מזהה פריטי מזון וקלוריות ומכניס
 // אותם ישירות לשורות הריקות הבאות במעקב הארוחות היומי, בלי הקלדה ידנית ---
 async function saveNutrition() {
+    // 🔁 "חוזר כל יום" דלוק - "שמירת התפריט הקבוע": התפריט נכנס לבלוק האוכל בשגרה (food-day.js), לא נרשם כאכילה של היום
+    if (typeof fdMenuModeActive === 'function' && fdMenuModeActive()) { await fdSaveFixedMenu(); return; }
     const date = document.getElementById('selected-date').value;
     const mealRows = document.querySelectorAll('.meal-row');
     for (let row of mealRows) {
@@ -20261,6 +20274,7 @@ async function saveNutrition() {
 
 async function copyFromYesterday() {
     if (!supabaseClient) return;
+    if (typeof fdMenuModeActive === 'function' && fdMenuModeActive()) return;
     const currentDate = document.getElementById('selected-date').value;
     if (!currentDate) return;
     const prevDateObj = new Date(`${currentDate}T00:00:00`);
@@ -20512,6 +20526,9 @@ async function toggleRoutineItemCheckin(itemId, btn) {
     }
     // פריט שהוא אימון מטבלת האימונים - ✓ גם שם (נרשם בהיסטוריה)
     if (typeof syncWorkoutFromRoutineCheck === 'function') syncWorkoutFromRoutineCheck(itemId, todayStr, checked);
+    // 🥗 ארוחה מבלוק האוכל (התפריט) - ✓ רושם גם את הקלוריות במעקב הארוחות, וביטול מוחק (food-day.js)
+    const fdItem = typeof fdIsMenuItem === 'function' ? dailyBoardItemsCache.find(x => x.id === itemId) : null;
+    if (fdItem && fdIsMenuItem(fdItem)) { await fdLogMeal(fdItem, checked, todayStr); fdAfterLog(); }
     // ✓ כאן = ✓ גם ב"היום שלי" (ציר הזמן במסך הבית) ובפינה שגדלה
     loadTodayTasks();
     // 🎆 הפריט האחרון של היום - זיקוקים

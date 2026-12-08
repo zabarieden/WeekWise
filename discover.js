@@ -129,7 +129,9 @@ const DISC_TOUR = {
         { id: 'x_receipts_mail', section: 'receipts-section', sub: 'list', open: () => { navigateFromMenu('receipts-section'); openReceiptCategory('business'); }, icon: '✉️', target: () => discEl('#receipts-section .rcp-mail-btn'), titleKey: 'rcp_mail_title', text: 'dt_receipts_mail_text' }],
     meals: ['m_meals',
         { id: 'x_meals_row', section: 'nutrition-section', sub: 'meals', icon: '🍽️', target: () => discEl(document.querySelector('#nutrition-section [data-subview="meals"] .food-input')?.parentElement), titleKey: 'dt_meals_row_title', text: 'dt_meals_row_text' },
-        { id: 'x_meals_copy', section: 'nutrition-section', sub: 'meals', icon: '📋', target: () => discEl('#btn-copy-yesterday'), titleKey: 'dt_meals_copy_title', text: 'dt_meals_copy_text' }],
+        { id: 'x_meals_copy', section: 'nutrition-section', sub: 'meals', icon: '📋', target: () => discEl('#btn-copy-yesterday'), titleKey: 'dt_meals_copy_title', text: 'dt_meals_copy_text' },
+        // 🔁 "חוזר כל יום" (2026-12-08): הטופס הופך לתפריט הקבוע - נכנס לבלוק האוכל בשגרה ומופיע כל יום בלשונית "תזונה" (food-day.js)
+        { id: 'x_meals_repeat', section: 'nutrition-section', sub: 'meals', icon: '🔁', target: () => discEl('#nutrition-section .fd-repeat-row'), titleKey: 'fd_repeat_daily', text: 'dt_meals_repeat_text' }],
     // 🌿 "בשבילי": היעדים בתפריט, הלשונית, ואז כל שורה - מה מפריע לי, תפריט הפינוקים ויומן החלומות. משפט אחד בכל שלב
     me: ['m_vision', 'g_me', 'g_change',
         { id: 'x_me_treat', ctx: 'goals', gvTab: 'me', icon: '☕', target: () => discEl('#gv-pane-me [data-me-toggle="treat"]'), titleKey: 'treat_title', text: 'dt_me_treat_text' },

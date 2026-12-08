@@ -58,7 +58,8 @@ async function loadMyDayRoutine(todayStr) {
             .filter(it => { const k = `${String(it.time || '').slice(0, 5)}|${it.title.trim().toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); return true; });
         const checksOn = isRoutineGoalsOn();
         let doneIds = new Set();
-        if (checksOn && items.length) {
+        // 🥗 גם כשהמעקב של השגרה כבוי - ארוחה מהתפריט מסומנת "אכלתי" (food-day.js), אז ה-✓ של היום נטענים תמיד
+        if (items.length) {
             const { data: checks } = await supabaseClient.from('routine_item_checkins').select('item_id').in('item_id', items.map(it => it.id)).eq('checkin_date', todayStr);
             doneIds = new Set((checks || []).map(c => c.item_id));
         }
@@ -112,16 +113,17 @@ async function myDayToggleRoutine(item, checked) {
 // יהיה וי אחד", "הערות בצד של כל וי בפוקוס ובשגרה"; נבחרה אפשרות 2 - בלוק שנפתח). בלוק = פריטים באותו טאב עם אותו
 // routine_items.block_name. ההערה של היום ו"לא היום" - routine_item_day_notes (שורה רק כשיש משהו). "לא היום" לא
 // נספר כנעשה וגם לא כנשאר; ✓ מוריד אותו ---
-const routineDayNotesCache = new Map(); // `${item_id}|${date}` → { skipped, note }
+// 🥗 ובאותה שורה - "במקום…" של היום לארוחה מהתפריט (swap_*, food-day.js)
+const routineDayNotesCache = new Map(); // `${item_id}|${date}` → { skipped, note, swap_title, swap_kcal, swap_protein }
 async function loadRoutineDayNotes(ids, dateStr) {
     const map = new Map();
     if (!ids.length || !supabaseClient) return map;
     try {
-        const { data, error } = await supabaseClient.from('routine_item_day_notes').select('item_id, skipped, note').in('item_id', ids).eq('note_date', dateStr);
+        const { data, error } = await supabaseClient.from('routine_item_day_notes').select('item_id, skipped, note, swap_title, swap_kcal, swap_protein').in('item_id', ids).eq('note_date', dateStr);
         if (error) return map;
         ids.forEach(id => routineDayNotesCache.delete(`${id}|${dateStr}`));
         (data || []).forEach(r => {
-            const v = { skipped: !!r.skipped, note: r.note || '' };
+            const v = { skipped: !!r.skipped, note: r.note || '', swap_title: r.swap_title || null, swap_kcal: r.swap_kcal, swap_protein: r.swap_protein };
             map.set(r.item_id, v);
             routineDayNotesCache.set(`${r.item_id}|${dateStr}`, v);
         });
@@ -132,12 +134,14 @@ async function saveRoutineDayNote(itemId, dateStr, skipped, note) {
     const text = String(note || '').trim().slice(0, 200);
     const key = `${itemId}|${dateStr}`;
     let res;
-    if (!skipped && !text) {
+    // השורה נמחקת רק כשאין בה כלום - גם לא "במקום…" של היום
+    const prev = routineDayNotesCache.get(key) || null;
+    if (!skipped && !text && !(prev && prev.swap_title)) {
         res = await supabaseClient.from('routine_item_day_notes').delete().eq('item_id', itemId).eq('note_date', dateStr).eq('user_id', currentUserId);
         if (!res.error) routineDayNotesCache.delete(key);
     } else {
         res = await supabaseClient.from('routine_item_day_notes').upsert({ item_id: itemId, user_id: currentUserId, note_date: dateStr, skipped: !!skipped, note: text || null, updated_at: new Date().toISOString() }, { onConflict: 'item_id,note_date' });
-        if (!res.error) routineDayNotesCache.set(key, { skipped: !!skipped, note: text });
+        if (!res.error) routineDayNotesCache.set(key, { ...(prev || {}), skipped: !!skipped, note: text });
     }
     return res;
 }
@@ -157,11 +161,15 @@ async function myDayToggleRoutineMany(routineItems) {
         const { error } = await supabaseClient.from('routine_item_checkins').insert(rows);
         if (error) { console.error('routine block checkin failed', error); showAppToast(t('error_not_connected'), 'error'); loadTodayTasks(); return; }
     }
+    let logged = false;
     for (const it of routineItems) {
         if (typeof syncWorkoutFromRoutineCheck === 'function') await syncWorkoutFromRoutineCheck(it.id, todayStr, true);
         if (it.vision_milestone_id) await syncGoalFromRoutineCheck(it.vision_milestone_id, todayStr, true);
         if (it.vision_goal_id) await syncGoalSmallStepFromRoutine(it.vision_goal_id, todayStr, true);
+        // 🥗 ארוחה מהתפריט - נרשמת גם במעקב הארוחות (food-day.js)
+        if (typeof fdIsMenuItem === 'function' && fdIsMenuItem(it)) { await fdLogMeal(it, true, todayStr); logged = true; }
     }
+    if (logged && typeof fdAfterLog === 'function') fdAfterLog();
     if (typeof routineNudge !== 'undefined' && routineNudge && routineItems.some(it => routineNudge.itemIds.includes(it.id))) { routineNudge = null; renderRoutineNudge(); }
     const board = document.getElementById('modal-daily-board');
     if (board && board.classList.contains('open')) renderDailyBoard();
@@ -319,9 +327,11 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
     const mealRe = typeof nmMealWordsRe === 'function' ? nmMealWordsRe() : null;
     schedule.forEach(row => {
         const done = completedScheduleIds.has(row.id);
+        const meal = myDayMealTitle(row.task_title, mealRe);
+        const open = typeof openGlanceTaskEditor === 'function' ? () => openGlanceTaskEditor(row.id, row.task_title, String(row.time_of_day || '').slice(0, 5), row.day_of_week, row.reminder_minutes, row.reminder_text) : null;
         items.push({
             // הלו"ז הקבוע של השבוע נחשב "משימות" (לא "פגישות ואירועים") - כך הוא נקרא ונתפס; ארוחה קבועה - ב"תזונה"
-            kind: 'task', group: myDayMealTitle(row.task_title, mealRe) ? 'food' : 'tasks', minutes: scheduleTimeToMinutes(row.time_of_day), done, checkable: true,
+            kind: 'task', group: meal ? 'food' : 'tasks', foodRole: meal ? 'meal' : null, open, minutes: scheduleTimeToMinutes(row.time_of_day), done, checkable: true,
             title: row.task_title, toggle: checked => toggleScheduleCompletion(row.id, todayStr, checked),
             build: () => myDayRow({
                 done, time: row.time_of_day || '', text: `${myDayIcon(row.task_title)}${row.task_title}`,
@@ -330,7 +340,7 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
                 onchange: checked => toggleScheduleCompletion(row.id, todayStr, checked),
                 // ✏️ גם פריט קבוע (שנוסף מהעוזר או מהאימונים) נפתח לעריכה מכאן (לפי בקשה מפורשת, 2026-12-05: "שתהיה לי
                 // אפשרות לשנות גם דרך השגרה מאוד חשוב") - שם, שעה, יום ותזכורת
-                onopen: typeof openGlanceTaskEditor === 'function' ? () => openGlanceTaskEditor(row.id, row.task_title, String(row.time_of_day || '').slice(0, 5), row.day_of_week, row.reminder_minutes, row.reminder_text) : null,
+                onopen: open,
             }),
         });
     });
@@ -376,7 +386,7 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
         items.push({
             // גם בסינון "שגרה" - הוא חלק מהשגרה (בלי זה הפריט נעלם שם לגמרי); צעד של אוכל - רק ב"תזונה", לא ב"משימות" וגם לא
             // ב"שגרה" כשהוא בשגרה (בקשתה 2026-12-08: "כל מה שקשור לתזונה יהיה בטאב של התזונה... ולא בכל השגרה")
-            kind: 'task', group: food ? 'food' : 'tasks', alsoGroup: linked && !food ? 'routine' : null, minutes: linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null), done: !!gi.done, checkable: true, title: gi.text, toggle: checked => gi.toggle(checked),
+            kind: 'task', group: food ? 'food' : 'tasks', foodRole: food ? 'step' : null, alsoGroup: linked && !food ? 'routine' : null, minutes: linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null), done: !!gi.done, checkable: true, title: gi.text, toggle: checked => gi.toggle(checked),
             build: () => {
                 // אותה שורה של הצצה להיום (✓ / תגית היעד / ⓘ), מסודרת מחדש לעמודות של הציר:
                 // [שעה] [נקודה] [טקסט + תגית] [ⓘ] [✓]
@@ -403,26 +413,33 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
     });
     (routine.items || []).forEach(it => {
         if (routineLinkedIds.has(it.id)) return;
-        const done = routine.doneIds.has(it.id);
         const time = String(it.time || '').slice(0, 5);
         // 🔗 הבלוק שלו, ו"לא היום" / הערה של היום (2026-11-18)
         const dn = (routine.notes && routine.notes.get(it.id)) || null;
-        const skipped = !!(routine.checksOn && dn && dn.skipped && !done);
         // ארוחה או פריט מבלוק האוכל - רק ב"תזונה", לא ב"שגרה" (בקשתה 2026-12-08)
         const food = myDayRoutineIsFood(it, mealRe);
-        // 🥗 ובתגית שלו - שם הבלוק (למשל "אוכל") ולא "שגרה", כדי שלא ייראה כאילו הוא עדיין בשגרה
+        // 🥗 ארוחה מהתפריט: ✓ = "אכלתי" - נרשם גם במעקב הארוחות, עם הקלוריות ו"במקום…" של היום (food-day.js). תמיד עם ✓,
+        // גם כשהמעקב של השגרה כבוי; ונחשבת שנאכלה גם כשנרשמה רק במעקב הארוחות
+        const fd = food && typeof fdItemState === 'function' ? fdItemState(it, routine) : null;
+        const checksOn = fd ? true : routine.checksOn;
+        const done = fd ? fd.done : routine.doneIds.has(it.id);
+        const skipped = !!(checksOn && dn && dn.skipped && !done);
+        const title = fd ? fd.shown.title : it.title;
+        const toggle = fd ? checked => fdEat(it, checked) : checked => myDayToggleRoutine(it, checked);
+        // 🥗 ובתגית שלו - שם הבלוק (למשל "אוכל") ולא "שגרה", כדי שלא ייראה כאילו הוא עדיין בשגרה; ארוחה - גם הקלוריות
         const tabName = routine.tabOf ? routine.tabOf(it) : null;
         const block = food ? String(it.block_name || '').trim() : '';
-        const baseTag = block ? (tabName ? `${tabName} · ${block}` : block) : tabName ? `${t('myday_filter_routine')} · ${tabName}` : t('myday_filter_routine');
+        const baseTag = [block ? (tabName ? `${tabName} · ${block}` : block) : tabName ? `${t('myday_filter_routine')} · ${tabName}` : t('myday_filter_routine'),
+            fd && fd.shown.kcal != null ? fdKcalText(fd.shown.kcal) : ''].filter(Boolean).join(' · ');
         items.push({
-            kind: 'routine', group: food ? 'food' : 'routine', alsoGroup: null, minutes: scheduleTimeToMinutes(time), done: routine.checksOn ? done : false, checkable: routine.checksOn,
-            title: it.title, toggle: checked => myDayToggleRoutine(it, checked),
+            kind: 'routine', group: food ? 'food' : 'routine', foodRole: food ? 'meal' : null, alsoGroup: null, minutes: scheduleTimeToMinutes(time), done: checksOn ? done : false, checkable: checksOn,
+            title, toggle, fd,
             routineItem: it, tabId: it.tab_id, blockName: String(it.block_name || '').trim() || null, skipped, note: dn ? dn.note : '',
             build: () => {
                 const row = myDayRow({
-                    done: routine.checksOn && done, time, text: `${myDayIcon(it.title)}${it.title}`,
+                    done: checksOn && done, time, text: `${myDayIcon(title)}${title}`,
                     tag: skipped ? `${t('routine_skip_today')}${dn.note ? ` · ${dn.note}` : ''}` : dn && dn.note ? `${baseTag} · ${dn.note}` : baseTag,
-                    kindClass: 'routine', onchange: routine.checksOn ? checked => myDayToggleRoutine(it, checked) : null,
+                    kindClass: 'routine', onchange: checksOn ? toggle : null,
                 });
                 if (skipped) row.classList.add('is-skipped');
                 return row;
@@ -432,7 +449,7 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
     const nmBlock = routine && routine.nmBlock;
     (newMeItems || []).forEach(nm => {
         items.push({
-            kind: 'newme', group: 'food', minutes: scheduleTimeToMinutes(nm.time), done: !!nm.done, checkable: true, title: nm.text, toggle: checked => nm.toggle(checked),
+            kind: 'newme', group: 'food', foodRole: 'meal', nmSlot: nm.slot, kcal: nm.kcal, minutes: scheduleTimeToMinutes(nm.time), done: !!nm.done, checkable: true, title: nm.text, toggle: checked => nm.toggle(checked),
             ...(nmBlock ? { tabId: nmBlock.tabId, blockName: nmBlock.name } : {}),
             build: () => myDayRow({
                 // 💎 עם הקלוריות של הארוחה (בקשה מפורשת 2026-12-01: "הארוחה של Nourish+ עם הקלוריות שלה")
@@ -533,6 +550,11 @@ function renderMyDayTimeline(container, items, focusItems) {
     if (!shown.length) {
         // רק כרטיס "יעד החודש" בלשונית (יעד של אוכל ב"תזונה") - בלי "אין כאן כלום" מתחתיו
         if (!myDayFocusGoalShows(myDayFilter)) container.insertAdjacentHTML('beforeend', `<p class="today-tasks-empty">${myDayEsc(t('myday_filter_empty'))}</p>`);
+        return;
+    }
+    // 🥗 "תזונה" (וגם "הכול" ביום שכולו אוכל) - הציר של היום באוכל: אכלתי מתוך התקציב, הארוחות, האימון (food-day.js)
+    if (typeof fdRender === 'function' && (myDayFilter === 'food' || (myDayFilter === 'all' && shown.every(it => it.group === 'food')))) {
+        fdRender(container, shown);
         return;
     }
     const untimed = shown.filter(it => it.minutes === null);
