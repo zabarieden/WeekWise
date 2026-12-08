@@ -1403,12 +1403,14 @@ translations.id = {
     nm_time_hour: "Jam",
     nm_time_minutes: "Menit",
     routine_time_taken: "Sudah ada sesuatu di jam ini: {title}",
-    faq_a_new_me_times: "Di kuesioner awal, dan kapan saja di pengaturan NOT10 Nourish+ → \"Jam makan\". Jika rutinitas sudah punya jam makan, jamnya diambil dari sana – dan waktu makan di rutinitas bisa disembunyikan, dengan waktu makan NOT10 Nourish+ ditampilkan sebagai gantinya. Jika belum, pilih berapa kali makan sehari (2 kali makan + camilan / 2 kali makan + makan malam ringan / 2 kali makan + camilan + makan malam ringan) dan kapan masing-masing. Dengan \"2 kali makan + camilan\", itu berarti makan siang pukul 11:30, camilan pukul 16:00, dan makan malam pukul 19:00 (semuanya bisa diubah). Jam makan ini dipakai di mana-mana: di lorong, di Hariku, di Rutinitas Saya, dan di pengingat. Apa pun pilihannya, kalori harian tetap sama: kalori waktu makan yang ditiadakan dibagi ke waktu makan lainnya. Kalau rutin punya blok makan, di sini ada pertanyaan apakah daftar makan dan jamnya diambil dari blok itu – dan sesudahnya semuanya tetap bisa diubah.",
+    faq_a_new_me_times: "Di kuesioner awal, dan kapan saja di pengaturan NOT10 Nourish+ → \"Jam makan\". Jika rutinitas sudah punya jam makan, jamnya diambil dari sana – dan waktu makan di rutinitas bisa disembunyikan, dengan waktu makan NOT10 Nourish+ ditampilkan sebagai gantinya. Jika belum, pilih berapa kali makan sehari (2 kali makan + camilan / 2 kali makan + makan malam ringan / 2 kali makan + camilan + makan malam ringan) dan kapan masing-masing. Dengan \"2 kali makan + camilan\", itu berarti makan siang pukul 11:30, camilan pukul 16:00, dan makan malam pukul 19:00 (semuanya bisa diubah). Jam makan ini dipakai di mana-mana: di lorong, di Hariku, di Rutinitas Saya, dan di pengingat. Apa pun pilihannya, kalori harian tetap sama: kalori waktu makan yang ditiadakan dibagi ke waktu makan lainnya. Kalau rutin punya blok makan, di sini ada pertanyaan apakah daftar makan diambil dari blok itu (juga jamnya, kalau blok itu punya jam) – dan sesudahnya semuanya tetap bisa diubah.",
     faq_q_new_me_times: "Bagaimana cara mengatur jam makan di NOT10 Nourish+?",
     nm_times_count: "Berapa kali makan sehari?",
     nm_times_from_routine: "Ya, ambil dari rutinku",
     nm_times_block_q: "Rutinmu punya blok “{block}” – ambil daftar makan dan jamnya dari situ?",
     nm_times_from_block: "Ya, ambil dari blok",
+    nm_times_block_q_nt: "Rutinmu punya blok “{block}” – ambil daftar makan dari situ?",
+    nm_rt_q_block: "Yang mana dari blok untuk tiap waktu makan?",
     nm_times_hide: "Sembunyikan waktu makan di rutinitasku dan tampilkan waktu makan NOT10 Nourish+ sebagai gantinya",
     nm_times_later: "Nanti",
     nm_times_manual: "Tidak, pilih di sini",
@@ -2039,7 +2041,7 @@ translations.id = {
     myday_count: "{done} dari {total}",
     myday_edit_routine: "Ubah rutinitas",
     myday_filter_all: "Semua",
-    myday_filter_calendar: "Rapat & acara", myday_filter_food: "Nutrisi", faq_q_myday_food: "Apa isi tab “Nutrisi” di Hariku?", faq_a_myday_food: "Semua soal makanan hari ini, di satu tempat: langkah dari rencana “Yang mengganggu saya” tentang ngemil dan yang manis, target makan dan minum air dari Perpustakaan target (misalnya lebih banyak sayur, kurangi gula, atau minum air), dan makanan dari rutinitas. Dengan NOT10 Nourish+, makanan dari menu hari ini dan tantangan juga ada di sana, dengan ✓. Tugas, rutinitas, dan rapat tetap di tab masing-masing, dan tab yang hari ini kosong tidak ditampilkan. Jika target bulan ini soal makanan, kartunya hanya muncul di tab ini. Langkah target makanan, waktu makan dari rutinitas, dan semua yang ada di blok makan ada di sini, bukan di “Rutinitas”.",
+    myday_filter_calendar: "Rapat & acara", myday_filter_food: "Nutrisi", faq_q_myday_food: "Apa isi tab “Nutrisi” di Hariku?", faq_a_myday_food: "Semua soal makanan hari ini, di satu tempat: langkah dari rencana “Yang mengganggu saya” tentang ngemil dan yang manis, target makan dan minum air dari Perpustakaan target (misalnya lebih banyak sayur, kurangi gula, atau minum air), dan makanan dari rutinitas. Dengan NOT10 Nourish+, makanan dari menu hari ini dan tantangan juga ada di sana, dengan ✓. Tugas, rutinitas, dan rapat tetap di tab masing-masing, dan tab yang hari ini kosong tidak ditampilkan. Jika target bulan ini soal makanan, kartunya hanya muncul di tab ini. Langkah target makanan, waktu makan dari rutinitas, dan semua yang ada di blok makan ada di sini, bukan di “Rutinitas”. “Rutinitas” muncul setiap hari yang punya rutinitas – meski hari ini isinya semua makanan dan ada di sini.",
     myday_filter_empty: "Belum ada apa-apa di sini",
     myday_filter_routine: "Rutinitas",
     myday_filter_tasks: "Tugas",
@@ -4372,4 +4374,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '705';

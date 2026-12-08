@@ -866,14 +866,24 @@ async function nmRoutineMealTimes() {
 // כשבשגרה יש בלוק אוכל עם שעות, בשעות האוכל השאלה היא אם לקחת ממנו. "כן" ממלא את מספר הארוחות ואת השעות מהבלוק, ואחר כך
 // אפשר לשנות הכול כרגיל. בלי בלוק - השאלה הרגילה על השגרה. → { name, items (בבלוק, עם שעה), timed (כל השעות בטאב) } או null
 let nmFoodBlockP = null;
+function nmHasTime(it) { return /^\d{2}:\d{2}/.test(String((it && it.time) || '')); }
+// בבלוק: מה שיש לו שעה - לפי השעה, ואחריו מה שבלי שעה - לפי הסדר שבו נוסף
+function nmBlockOrder(a, b) {
+    const ta = nmHasTime(a), tb = nmHasTime(b);
+    if (ta !== tb) return ta ? -1 : 1;
+    if (ta) return String(a.time).localeCompare(String(b.time));
+    return String(a.created_at || '').localeCompare(String(b.created_at || '')) || String(a.id).localeCompare(String(b.id));
+}
 async function nmRoutineFoodBlock() {
     if (!supabaseClient || !currentUserId || typeof routineIsFoodBlockName !== 'function') return null;
     const [{ data: tabs }, { data: items }] = await Promise.all([
         supabaseClient.from('routine_tabs').select('id, weekdays, sort_order').eq('user_id', currentUserId),
-        supabaseClient.from('routine_items').select('id, tab_id, title, time, block_name, hidden_by_new_me').eq('user_id', currentUserId).eq('kind', 'scheduled'),
+        supabaseClient.from('routine_items').select('id, tab_id, title, time, block_name, hidden_by_new_me, created_at').eq('user_id', currentUserId).eq('kind', 'scheduled'),
     ]);
-    const timedAll = (items || []).filter(it => /^\d{2}:\d{2}/.test(String(it.time || '')) && String(it.title || '').trim());
-    const inBlock = timedAll.filter(it => String(it.block_name || '').trim() && routineIsFoodBlockName(it.block_name));
+    const named = (items || []).filter(it => String(it.title || '').trim());
+    const timedAll = named.filter(nmHasTime);
+    // גם בלוק בלי שעות (2026-12-08 - בלוק האוכל שלה כתוב בלי שעות): ממנו לוקחים את הארוחות, והשעות נשארות לבחירה
+    const inBlock = named.filter(it => String(it.block_name || '').trim() && routineIsFoodBlockName(it.block_name));
     if (!inBlock.length) return null;
     // הטאב של היום (ואם אין בו בלוק אוכל - הטאב בלי ימים, ואז הראשון שיש בו)
     const today = new Date().getDay();
@@ -885,25 +895,28 @@ async function nmRoutineFoodBlock() {
     // שני בלוקים של אוכל באותו טאב - זה שיש בו הכי הרבה
     const groups = new Map();
     here.forEach(it => { const k = String(it.block_name).trim(); groups.set(k, (groups.get(k) || []).concat(it)); });
-    const [name, list] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+    const [name, all] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+    // אותו דבר פעמיים (אותה שעה ואותו שם) - פעם אחת, כמו ב"היום שלי"
+    const seen = new Set();
+    const list = all.filter(it => { const k = `${String(it.time || '').slice(0, 5)}|${String(it.title).trim().toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); return true; });
     // בלוק עם דבר אחד שלא נראה כמו ארוחה (למשל רק ויטמינים) - אין מה לקחת ממנו
     const re = nmMealWordsRe();
     if (list.length < 2 && !list.some(it => nmIsMealTitle(it.title, re))) return null;
-    return { name, items: list.sort(byTime), timed: timedAll.filter(it => !tab || it.tab_id === tab.id).sort(byTime) };
+    return { name, items: list.sort(nmBlockOrder), timed: timedAll.filter(it => !tab || it.tab_id === tab.id).sort(byTime), untimed: !list.some(nmHasTime) };
 }
 // מה לוקחים מהבלוק: מה שנראה כמו ארוחה (ואם אין כזה - כל מה שבבלוק), עד 4. מספר הארוחות = כמה שיש (2-4), כל פריט
 // לארוחה מהסוג שלו (בוקר / צהריים / ערב / נשנוש), ומה שנשאר - לפי השעה, לארוחות שנשארו פנויות
 function nmBlockPlan(block) {
     const re = nmMealWordsRe();
-    const byTime = (a, b) => String(a.time).localeCompare(String(b.time));
     const meals = block.items.filter(it => nmIsMealTitle(it.title, re));
     const types = NM_TIME_TYPES.map(([slot, keys, extra]) => [slot, nmWordsRe(keys, extra)]);
     const typeOf = it => { const ty = types.find(([, r]) => r.test(it.title || '')); return ty ? ty[0] : null; };
-    let list = (meals.length ? meals : block.items).slice().sort(byTime);
-    if (list.length > 4) list = list.filter(typeOf).concat(list.filter(it => !typeOf(it))).slice(0, 4).sort(byTime);
+    let list = (meals.length ? meals : block.items).slice().sort(nmBlockOrder);
+    if (list.length > 4) list = list.filter(typeOf).concat(list.filter(it => !typeOf(it))).slice(0, 4).sort(nmBlockOrder);
     const n = Math.max(2, Math.min(4, list.length));
     const typed = new Set(list.map(typeOf).filter(Boolean));
-    const last = list.length ? String(list[list.length - 1].time).slice(0, 5) : '';
+    const timedList = list.filter(nmHasTime);
+    const last = timedList.length ? String(timedList[timedList.length - 1].time).slice(0, 5) : '';
     // 3 ארוחות: עם ארוחת ערב, או עם נשנוש כשאין ערב (כשיש נשנוש, או כשהאחרונה לפני 17:00)
     const struct = n === 4 ? 'both' : n === 2 ? 'two' : (!typed.has('snack2') && (typed.has('snack1') || (last && last < '17:00'))) ? 'snack' : 'dinner';
     const hidden = NM_STRUCTURES.find(s => s.id === struct).hidden;
@@ -912,14 +925,15 @@ function nmBlockPlan(block) {
     const pick = {};
     // ב-2 ארוחות (צהריים וערב) - לפי הסדר ביום; אחרת קודם לפי הסוג
     if (struct !== 'two') list.forEach(it => { const slot = typeOf(it); if (slot && active.includes(slot) && !pick[slot]) pick[slot] = it; });
-    const rest = list.filter(it => !Object.values(pick).includes(it));
+    // מה שבלי שעה ובלי סוג (למשל "3 בורקסים") - אין לפי מה לדעת איזו ארוחה זו: לא נבחר מראש, בוחרים בנגיעה
+    const rest = list.filter(it => !Object.values(pick).includes(it) && nmHasTime(it));
     const free = active.filter(s => !pick[s]);
     const mins = s => scheduleTimeToMinutes(String(s || '').slice(0, 5));
     if (rest.length === 1 && free.length > 1) {
         const near = free.slice().sort((a, b) => Math.abs(mins(defTime(a)) - mins(rest[0].time)) - Math.abs(mins(defTime(b)) - mins(rest[0].time)))[0];
         pick[near] = rest[0];
     } else rest.forEach((it, i) => { if (free[i]) pick[free[i]] = it; });
-    const times = Object.fromEntries(Object.entries(pick).map(([slot, it]) => [slot, String(it.time).slice(0, 5)]));
+    const times = Object.fromEntries(Object.entries(pick).filter(([, it]) => nmHasTime(it)).map(([slot, it]) => [slot, String(it.time).slice(0, 5)]));
     return { struct, pick, times, defTime };
 }
 // "כן, לקחת מהבלוק": המבנה, השעות והבחירות מהבלוק - ואז החלון כרגיל (אותו מצב כמו "מהשגרה", עם הבלוק בבחירות של כל ארוחה)
@@ -987,7 +1001,7 @@ function nmTimesBodyHtml() {
     // 🍽️ יש בשגרה בלוק אוכל: "לקחת ממנו?" במקום השאלה על השגרה (nmTimesFromBlock)
     if (!s.noTimes && s.block) {
         const on = s.mode === 'routine' && !!s.fromBlock;
-        html += `<p class="nm-times-q nm-block-q">${nmEsc(t('nm_times_block_q').replace('{block}', s.block.name))}</p><div class="nm-times-picks"><button type="button" class="nm-times-pick${on ? ' selected' : ''}" aria-pressed="${on}" onclick="nmTimesPick('block')">${nmEsc(t('nm_times_from_block'))}</button>${pick('manual', 'nm_times_manual')}</div>`;
+        html += `<p class="nm-times-q nm-block-q">${nmEsc(t(s.block.untimed ? 'nm_times_block_q_nt' : 'nm_times_block_q').replace('{block}', s.block.name))}</p><div class="nm-times-picks"><button type="button" class="nm-times-pick${on ? ' selected' : ''}" aria-pressed="${on}" onclick="nmTimesPick('block')">${nmEsc(t('nm_times_from_block'))}</button>${pick('manual', 'nm_times_manual')}</div>`;
     } else if (!s.noTimes) html += `<p class="nm-times-q">${nmEsc(t('nm_times_q'))}</p><div class="nm-times-picks">${pick('routine', 'nm_times_from_routine')}${pick('manual', 'nm_times_manual')}</div>`;
     if (!s.mode) return html;
     if (!s.noTimes && s.mode === 'routine' && !(s.routineAll || []).length) html += `<p class="nm-soft-warn">${nmEsc(t('nm_times_none_found'))}</p>`;
@@ -999,7 +1013,7 @@ function nmTimesBodyHtml() {
         <div class="nm-count-picks" role="radiogroup" aria-label="${nmEsc(t('nm_times_count'))}">${[2, 3, 4, 5].map(n => `<button type="button" role="radio" class="nm-count-pick${count === n ? ' selected' : ''}" aria-checked="${count === n}" data-count="${n}" onclick="nmTimesCount(${n})">${n}</button>`).join('')}</div>
         ${subs.length ? `<div class="nm-struct-picks" role="radiogroup" aria-label="${nmEsc(t('nm_struct_q'))}">${subs.map(id => `<button type="button" role="radio" class="nm-struct-pick${struct === id ? ' selected' : ''}" aria-checked="${struct === id}" data-struct="${id}" onclick="nmTimesStructure('${id}')">${nmEsc(t('nm_struct_' + id))}</button>`).join('')}</div>` : ''}
         <p class="nm-times-tip nm-times-same">${nmEsc(t('nm_times_same_kcal'))}</p>
-        ${!s.noTimes && s.mode === 'routine' && (s.routineAll || []).length ? `<p class="nm-times-q nm-rt-q">${nmEsc(t(s.found.length ? 'nm_rt_q' : 'nm_rt_q_all'))}</p>` : ''}
+        ${!s.noTimes && s.mode === 'routine' && (s.routineAll || []).length ? `<p class="nm-times-q nm-rt-q">${nmEsc(t(s.fromBlock && s.block && s.block.untimed ? 'nm_rt_q_block' : s.found.length ? 'nm_rt_q' : 'nm_rt_q_all'))}</p>` : ''}
         <div class="nm-card nm-times-list">${nmTimesActive().map(slot => `
             <div class="nm-rem-row">
                 <span class="nm-rem-text"><b>${nmEsc(nmSlotName(slot))}</b></span>
@@ -1164,6 +1178,17 @@ function nmTimesPickRoutine(slot, id) {
     if (!nmTimes || !nmTimes.routineAll) return;
     const it = [...nmTimes.routineAll, ...(nmTimes.routineTimed || [])].find(x => String(x.id) === String(id));
     if (!it) return;
+    const prev = nmTimes.pick && nmTimes.pick[slot];
+    // מה שנבחר קודם לארוחה הזו מהבלוק כבר לא מתחלף בה
+    if (prev && nmTimes.fromBlock && nmTimes.found) nmTimes.found = nmTimes.found.filter(x => String(x.id) !== String(prev));
+    // 🍽️ פריט בלי שעה (בלוק בלי שעות): נגיעה בוחרת אותו לארוחה, ונגיעה שנייה מבטלת. השעה של הארוחה נשארת
+    if (!nmHasTime(it)) {
+        const pick = { ...(nmTimes.pick || {}) };
+        if (prev && String(prev) === String(it.id)) delete pick[slot]; else pick[slot] = it.id;
+        nmTimes.pick = pick;
+        nmTimesRerender();
+        return;
+    }
     nmTimes.times[slot] = String(it.time).slice(0, 5);
     nmTimes.edited = { ...(nmTimes.edited || {}), [slot]: true };
     nmTimes.pick = { ...(nmTimes.pick || {}), [slot]: it.id };
@@ -1179,9 +1204,11 @@ function nmTimesRoutinePicksHtml(slot) {
     const list = more ? timed : s.routineAll;
     const moreBtn = !more && timed.length > s.routineAll.length ? `<button type="button" class="nm-rt-pick nm-rt-more" onclick="nmTimesRoutineMore('${nmEsc(slot)}')">＋ ${nmEsc(t('nm_rt_more'))}</button>` : '';
     return `<div class="nm-rt-picks" role="group" aria-label="${nmEsc(label)}">${list.map(it => {
-        const tm = String(it.time).slice(0, 5);
-        const on = s.pick && s.pick[slot] ? String(s.pick[slot]) === String(it.id) : s.times[slot] === tm;
-        return `<button type="button" class="nm-rt-pick${on ? ' selected' : ''}" aria-pressed="${on}" onclick="nmTimesPickRoutine('${nmEsc(slot)}','${nmEsc(String(it.id))}')"><bdi dir="ltr">${nmEsc(tm)}</bdi> ${nmEsc(String(it.title || '').slice(0, 40))}</button>`;
+        // בלי שעה (בלוק בלי שעות) - רק השם
+        const tm = nmHasTime(it) ? String(it.time).slice(0, 5) : '';
+        const on = s.pick && s.pick[slot] ? String(s.pick[slot]) === String(it.id) : !!tm && s.times[slot] === tm;
+        // כל השם, בלי לחתוך באמצע מילה - הכפתור יורד שורה כשצריך
+        return `<button type="button" class="nm-rt-pick${on ? ' selected' : ''}" aria-pressed="${on}" onclick="nmTimesPickRoutine('${nmEsc(slot)}','${nmEsc(String(it.id))}')">${tm ? `<bdi dir="ltr">${nmEsc(tm)}</bdi> ` : ''}${nmEsc(String(it.title || '').trim())}</button>`;
     }).join('')}${moreBtn}</div>`;
 }
 function nmTimesRoutineMore(slot) {

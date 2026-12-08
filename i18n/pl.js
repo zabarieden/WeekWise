@@ -1403,12 +1403,14 @@ translations.pl = {
     nm_time_hour: "Godzina",
     nm_time_minutes: "Minuty",
     routine_time_taken: "O tej godzinie coś już jest: {title}",
-    faq_a_new_me_times: "W ankiecie na początku i w każdej chwili w ustawieniach NOT10 Nourish+ → „Pory posiłków”. Jeśli w rutynie są już pory posiłków, zostaną stamtąd wzięte – a posiłki z rutyny można ukryć i pokazać w ich miejscu posiłki NOT10 Nourish+. Jeśli nie, wybierasz, ile posiłków dziennie (2 posiłki + przekąska / 2 posiłki + lekka kolacja / 2 posiłki + przekąska + lekka kolacja) i kiedy każdy. Przy „2 posiłki + przekąska” to obiad o 11:30, przekąska o 16:00 i kolacja o 19:00 (każdą porę można zmienić). To są pory posiłków wszędzie: w korytarzu, w Moim Dniu, w Mojej Rutynie i w przypomnieniach. Bez względu na wybór kalorie dnia zostają te same: to, co odpada, dzieli się między pozostałe posiłki. Jeśli w rutynie jest blok jedzenia, tutaj pojawia się pytanie, czy wziąć z niego posiłki i ich godziny – a potem nadal można wszystko zmienić.",
+    faq_a_new_me_times: "W ankiecie na początku i w każdej chwili w ustawieniach NOT10 Nourish+ → „Pory posiłków”. Jeśli w rutynie są już pory posiłków, zostaną stamtąd wzięte – a posiłki z rutyny można ukryć i pokazać w ich miejscu posiłki NOT10 Nourish+. Jeśli nie, wybierasz, ile posiłków dziennie (2 posiłki + przekąska / 2 posiłki + lekka kolacja / 2 posiłki + przekąska + lekka kolacja) i kiedy każdy. Przy „2 posiłki + przekąska” to obiad o 11:30, przekąska o 16:00 i kolacja o 19:00 (każdą porę można zmienić). To są pory posiłków wszędzie: w korytarzu, w Moim Dniu, w Mojej Rutynie i w przypomnieniach. Bez względu na wybór kalorie dnia zostają te same: to, co odpada, dzieli się między pozostałe posiłki. Jeśli w rutynie jest blok jedzenia, tutaj pojawia się pytanie, czy wziąć z niego posiłki (i ich godziny, jeśli blok je ma) – a potem nadal można wszystko zmienić.",
     faq_q_new_me_times: "Jak ustawić pory posiłków w NOT10 Nourish+?",
     nm_times_count: "Ile posiłków dziennie?",
     nm_times_from_routine: "Tak, weź je z mojej rutyny",
     nm_times_block_q: "W twojej rutynie jest blok „{block}” – wziąć z niego posiłki i ich godziny?",
     nm_times_from_block: "Tak, weź je z bloku",
+    nm_times_block_q_nt: "W twojej rutynie jest blok „{block}” – wziąć z niego posiłki?",
+    nm_rt_q_block: "Co z bloku to który posiłek?",
     nm_times_hide: "Ukryj posiłki z mojej rutyny i pokaż w ich miejscu posiłki NOT10 Nourish+",
     nm_times_later: "Później",
     nm_times_manual: "Nie, wybierz tutaj",
@@ -2041,7 +2043,7 @@ translations.pl = {
     myday_count: "{done} z {total}",
     myday_edit_routine: "Edytuj rutynę",
     myday_filter_all: "Wszystko",
-    myday_filter_calendar: "Spotkania i wydarzenia", myday_filter_food: "Odżywianie", faq_q_myday_food: "Co jest w karcie „Odżywianie” w Moim Dniu?", faq_a_myday_food: "Wszystko o jedzeniu na dziś w jednym miejscu: kroki z planów „Co mi przeszkadza” o podjadaniu i słodyczach, cele dotyczące jedzenia i wody z Biblioteki celów (np. więcej warzyw, mniej cukru albo picie wody) i posiłki z rutyny. Z NOT10 Nourish+ są tam też posiłki z dzisiejszego menu i wyzwania, z ✓. Zadania, rutyna i spotkania zostają w swoich kartach, a karta, w której dziś nic nie ma, się nie wyświetla. Gdy cel miesiąca dotyczy jedzenia, jego kafelek pokazuje się tylko w tej karcie. Kroki celów związanych z jedzeniem, posiłki z rutyny i wszystko z bloku jedzenia są tutaj, a nie w karcie „Rutyna”.",
+    myday_filter_calendar: "Spotkania i wydarzenia", myday_filter_food: "Odżywianie", faq_q_myday_food: "Co jest w karcie „Odżywianie” w Moim Dniu?", faq_a_myday_food: "Wszystko o jedzeniu na dziś w jednym miejscu: kroki z planów „Co mi przeszkadza” o podjadaniu i słodyczach, cele dotyczące jedzenia i wody z Biblioteki celów (np. więcej warzyw, mniej cukru albo picie wody) i posiłki z rutyny. Z NOT10 Nourish+ są tam też posiłki z dzisiejszego menu i wyzwania, z ✓. Zadania, rutyna i spotkania zostają w swoich kartach, a karta, w której dziś nic nie ma, się nie wyświetla. Gdy cel miesiąca dotyczy jedzenia, jego kafelek pokazuje się tylko w tej karcie. Kroki celów związanych z jedzeniem, posiłki z rutyny i wszystko z bloku jedzenia są tutaj, a nie w karcie „Rutyna”. Karta „Rutyna” pokazuje się w każdy dzień, w którym jest rutyna – nawet gdy dziś wszystko w niej to jedzenie i jest tutaj.",
     myday_filter_empty: "Na razie nic tu nie ma",
     myday_filter_routine: "Rutyna",
     myday_filter_tasks: "Zadania",
@@ -4379,4 +4381,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '705';

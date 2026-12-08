@@ -1403,12 +1403,14 @@ translations.hu = {
     nm_time_hour: "Óra",
     nm_time_minutes: "Perc",
     routine_time_taken: "Erre az időpontra már van valami: {title}",
-    faq_a_new_me_times: "A kezdő kérdőívben, és bármikor a NOT10 Nourish+ beállításaiban → „Étkezési időpontok”. Ha a rutinodban már vannak étkezési időpontok, onnan kerülnek át – és a rutin étkezései elrejthetők, a helyükön pedig a NOT10 Nourish+ étkezései jelennek meg. Ha nincsenek, kiválasztod, hány étkezés legyen naponta (2 étkezés + egy nasi / 2 étkezés + egy könnyű vacsora / 2 étkezés + egy nasi + egy könnyű vacsora), és mikor legyen mindegyik. A „2 étkezés + egy nasi” esetén ez ebéd 11:30-kor, nasi 16:00-kor és vacsora 19:00-kor (bármelyik módosítható). Ezek az étkezési időpontjaid mindenhol: a folyosón, A Napomban, a Rutinomban és az emlékeztetőkben. Bármit választasz, a nap kalóriája ugyanannyi marad – ami kimarad, az a többi étkezés között oszlik el. Ha a rutinban van étkezés blokk, itt megjelenik a kérdés, hogy onnan legyenek-e átvéve az étkezések és az időpontjaik – és utána még minden módosítható.",
+    faq_a_new_me_times: "A kezdő kérdőívben, és bármikor a NOT10 Nourish+ beállításaiban → „Étkezési időpontok”. Ha a rutinodban már vannak étkezési időpontok, onnan kerülnek át – és a rutin étkezései elrejthetők, a helyükön pedig a NOT10 Nourish+ étkezései jelennek meg. Ha nincsenek, kiválasztod, hány étkezés legyen naponta (2 étkezés + egy nasi / 2 étkezés + egy könnyű vacsora / 2 étkezés + egy nasi + egy könnyű vacsora), és mikor legyen mindegyik. A „2 étkezés + egy nasi” esetén ez ebéd 11:30-kor, nasi 16:00-kor és vacsora 19:00-kor (bármelyik módosítható). Ezek az étkezési időpontjaid mindenhol: a folyosón, A Napomban, a Rutinomban és az emlékeztetőkben. Bármit választasz, a nap kalóriája ugyanannyi marad – ami kimarad, az a többi étkezés között oszlik el. Ha a rutinban van étkezés blokk, itt megjelenik a kérdés, hogy onnan legyenek-e átvéve az étkezések (és az időpontjaik, ha a blokkban vannak időpontok) – és utána még minden módosítható.",
     faq_q_new_me_times: "Hogyan állítom be az étkezési időpontjaimat a NOT10 Nourish+-ban?",
     nm_times_count: "Hány étkezés naponta?",
     nm_times_from_routine: "Igen, vedd át a rutinomból",
     nm_times_block_q: "A rutinodban van egy „{block}” blokk – átvegyük onnan az étkezéseket és az időpontokat?",
     nm_times_from_block: "Igen, vedd át a blokkból",
+    nm_times_block_q_nt: "A rutinodban van egy „{block}” blokk – átvegyük onnan az étkezéseket?",
+    nm_rt_q_block: "A blokkból mi melyik étkezés?",
     nm_times_hide: "A rutinom étkezései helyett a NOT10 Nourish+ étkezései jelenjenek meg",
     nm_times_later: "Később",
     nm_times_manual: "Nem, itt választok",
@@ -2039,7 +2041,7 @@ translations.hu = {
     myday_count: "{done} / {total}",
     myday_edit_routine: "Rutin szerkesztése",
     myday_filter_all: "Mind",
-    myday_filter_calendar: "Találkozók és események", myday_filter_food: "Táplálkozás", faq_q_myday_food: "Mi van az „A Napom” „Táplálkozás” lapján?", faq_a_myday_food: "Minden, ami a mai étkezéssel kapcsolatos, egy helyen: lépések az „Ami zavar” nassolásról és édességről szóló terveiből, étel- és vízcélok a Célkönyvtárból (például több zöldség, kevesebb cukor vagy vízivás), és a rutin étkezései. A NOT10 Nourish+-szal ott vannak a mai menü étkezései és a kihívások is, ✓-val. A feladatok, a rutin és a találkozók a saját lapjukon maradnak, és az a lap, amelyen ma nincs semmi, nem jelenik meg. Ha a hónap célja az étkezéssel kapcsolatos, a kártyája csak ezen a lapon jelenik meg. Az étkezési célok lépései, a rutin étkezései és minden, ami az étkezés blokkban van, itt vannak, nem a „Rutin” lapon.",
+    myday_filter_calendar: "Találkozók és események", myday_filter_food: "Táplálkozás", faq_q_myday_food: "Mi van az „A Napom” „Táplálkozás” lapján?", faq_a_myday_food: "Minden, ami a mai étkezéssel kapcsolatos, egy helyen: lépések az „Ami zavar” nassolásról és édességről szóló terveiből, étel- és vízcélok a Célkönyvtárból (például több zöldség, kevesebb cukor vagy vízivás), és a rutin étkezései. A NOT10 Nourish+-szal ott vannak a mai menü étkezései és a kihívások is, ✓-val. A feladatok, a rutin és a találkozók a saját lapjukon maradnak, és az a lap, amelyen ma nincs semmi, nem jelenik meg. Ha a hónap célja az étkezéssel kapcsolatos, a kártyája csak ezen a lapon jelenik meg. Az étkezési célok lépései, a rutin étkezései és minden, ami az étkezés blokkban van, itt vannak, nem a „Rutin” lapon. A „Rutin” lap minden napon megjelenik, amikor van rutin – akkor is, ha ma minden benne étkezés, és itt van.",
     myday_filter_empty: "Itt most még nincs semmi",
     myday_filter_routine: "Rutin",
     myday_filter_tasks: "Feladatok",
@@ -4374,4 +4376,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '705';

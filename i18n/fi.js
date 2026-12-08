@@ -1403,12 +1403,14 @@ translations.fi = {
     nm_time_hour: "Tunti",
     nm_time_minutes: "Minuutit",
     routine_time_taken: "Tähän aikaan on jo jotain: {title}",
-    faq_a_new_me_times: "Alun kyselyssä ja milloin tahansa NOT10 Nourish+ -ohjelman asetuksissa → ”Ruoka-ajat”. Jos rutiinissasi on jo ruoka-ajat, ne otetaan sieltä – ja rutiinin ateriat voi piilottaa, jolloin niiden tilalla näkyvät NOT10 Nourish+ -ateriat. Jos ei, valitset montako ateriaa päivässä (2 ateriaa + välipala / 2 ateriaa + kevyt illallinen / 2 ateriaa + välipala + kevyt illallinen) ja milloin kukin on. Vaihtoehdossa ”2 ateriaa + välipala” ne ovat lounas klo 11:30, välipala klo 16:00 ja illallinen klo 19:00 (minkä tahansa voi muuttaa). Nämä ovat ruoka-aikasi kaikkialla: käytävällä, Päiväni-näkymässä, Rutiinini-näkymässä ja muistutuksissa. Valitsitpa mitä tahansa, päivän kalorit pysyvät samoina – pois jäävä jaetaan muille aterioille. Jos rutiinissa on ruokaryhmä, tässä kysytään, otetaanko ateriat ja niiden ajat sieltä – ja sen jälkeen kaiken voi yhä muuttaa.",
+    faq_a_new_me_times: "Alun kyselyssä ja milloin tahansa NOT10 Nourish+ -ohjelman asetuksissa → ”Ruoka-ajat”. Jos rutiinissasi on jo ruoka-ajat, ne otetaan sieltä – ja rutiinin ateriat voi piilottaa, jolloin niiden tilalla näkyvät NOT10 Nourish+ -ateriat. Jos ei, valitset montako ateriaa päivässä (2 ateriaa + välipala / 2 ateriaa + kevyt illallinen / 2 ateriaa + välipala + kevyt illallinen) ja milloin kukin on. Vaihtoehdossa ”2 ateriaa + välipala” ne ovat lounas klo 11:30, välipala klo 16:00 ja illallinen klo 19:00 (minkä tahansa voi muuttaa). Nämä ovat ruoka-aikasi kaikkialla: käytävällä, Päiväni-näkymässä, Rutiinini-näkymässä ja muistutuksissa. Valitsitpa mitä tahansa, päivän kalorit pysyvät samoina – pois jäävä jaetaan muille aterioille. Jos rutiinissa on ruokaryhmä, tässä kysytään, otetaanko ateriat sieltä (ja niiden ajat, jos ryhmässä on aikoja) – ja sen jälkeen kaiken voi yhä muuttaa.",
     faq_q_new_me_times: "Miten asetan ruoka-aikani NOT10 Nourish+:ssa?",
     nm_times_count: "Montako ateriaa päivässä?",
     nm_times_from_routine: "Kyllä, ota ne rutiinistani",
     nm_times_block_q: "Rutiinissasi on ryhmä ”{block}” – otetaanko ateriat ja ajat sieltä?",
     nm_times_from_block: "Kyllä, ota ne ryhmästä",
+    nm_times_block_q_nt: "Rutiinissasi on ryhmä ”{block}” – otetaanko ateriat sieltä?",
+    nm_rt_q_block: "Mikä ryhmän kohta on mikin ateria?",
     nm_times_hide: "Piilota rutiinini ateriat ja näytä niiden tilalla NOT10 Nourish+ -ateriat",
     nm_times_later: "Myöhemmin",
     nm_times_manual: "Ei, valitse tässä",
@@ -2039,7 +2041,7 @@ translations.fi = {
     myday_count: "{done}/{total}",
     myday_edit_routine: "Muokkaa rutiinia",
     myday_filter_all: "Kaikki",
-    myday_filter_calendar: "Tapaamiset ja tapahtumat", myday_filter_food: "Ravitsemus", faq_q_myday_food: "Mitä Päiväni-näkymän ”Ravitsemus”-välilehdellä on?", faq_a_myday_food: "Kaikki tämän päivän syömiseen liittyvä yhdessä paikassa: vaiheet ”Mikä minua häiritsee” -suunnitelmista, jotka koskevat napostelua ja makeaa, ruoka- ja vesitavoitteet Tavoitekirjastosta (esimerkiksi enemmän kasviksia, vähemmän sokeria tai veden juominen) ja rutiinin ateriat. NOT10 Nourish+ -ohjelman kanssa siellä ovat myös tämän päivän ruokalistan ateriat ja haasteet, ✓-merkin kanssa. Tehtävät, rutiini ja tapaamiset pysyvät omilla välilehdillään, eikä tänään tyhjää välilehteä näytetä. Kun kuukauden tavoite liittyy syömiseen, sen kortti näkyy vain tällä välilehdellä. Ruokatavoitteiden vaiheet, rutiinin ateriat ja kaikki ruokaryhmän kohdat ovat täällä eivätkä ”Rutiini”-välilehdellä.",
+    myday_filter_calendar: "Tapaamiset ja tapahtumat", myday_filter_food: "Ravitsemus", faq_q_myday_food: "Mitä Päiväni-näkymän ”Ravitsemus”-välilehdellä on?", faq_a_myday_food: "Kaikki tämän päivän syömiseen liittyvä yhdessä paikassa: vaiheet ”Mikä minua häiritsee” -suunnitelmista, jotka koskevat napostelua ja makeaa, ruoka- ja vesitavoitteet Tavoitekirjastosta (esimerkiksi enemmän kasviksia, vähemmän sokeria tai veden juominen) ja rutiinin ateriat. NOT10 Nourish+ -ohjelman kanssa siellä ovat myös tämän päivän ruokalistan ateriat ja haasteet, ✓-merkin kanssa. Tehtävät, rutiini ja tapaamiset pysyvät omilla välilehdillään, eikä tänään tyhjää välilehteä näytetä. Kun kuukauden tavoite liittyy syömiseen, sen kortti näkyy vain tällä välilehdellä. Ruokatavoitteiden vaiheet, rutiinin ateriat ja kaikki ruokaryhmän kohdat ovat täällä eivätkä ”Rutiini”-välilehdellä. ”Rutiini” näkyy jokaisena päivänä, jolloin on rutiini – silloinkin, kun tänään kaikki siinä on ruokaa ja on täällä.",
     myday_filter_empty: "Täällä ei ole vielä mitään",
     myday_filter_routine: "Rutiini",
     myday_filter_tasks: "Tehtävät",
@@ -4374,4 +4376,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '705';

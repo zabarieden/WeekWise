@@ -1403,12 +1403,14 @@ translations.de = {
     nm_time_hour: "Stunde",
     nm_time_minutes: "Minuten",
     routine_time_taken: "Zu dieser Uhrzeit steht schon etwas: {title}",
-    faq_a_new_me_times: "Im Fragebogen am Anfang und jederzeit in den Einstellungen von NOT10 Nourish+ → „Essenszeiten“. Wenn deine Routine schon Essenszeiten hat, werden sie von dort übernommen – und die Mahlzeiten der Routine lassen sich ausblenden, mit den Mahlzeiten aus NOT10 Nourish+ an ihrer Stelle. Wenn nicht, wählst du, wie viele Mahlzeiten am Tag (2 Mahlzeiten + ein Snack / 2 Mahlzeiten + ein leichtes Abendessen / 2 Mahlzeiten + ein Snack + ein leichtes Abendessen) und wann jede ist. Bei „2 Mahlzeiten + ein Snack“ sind das Mittagessen um 11:30, ein Snack um 16:00 und Abendessen um 19:00 (jede Zeit lässt sich ändern). Das sind deine Essenszeiten überall: im Flur, in „Mein Tag“, in „Meine Routine“ und in den Erinnerungen. Egal, was du wählst – die Kalorien des Tages bleiben gleich: Was wegfällt, wird auf die anderen Mahlzeiten verteilt. Wenn die Routine einen Essensblock hat, wird hier gefragt, ob die Mahlzeiten und ihre Uhrzeiten von dort übernommen werden sollen – danach lässt sich weiterhin alles ändern.",
+    faq_a_new_me_times: "Im Fragebogen am Anfang und jederzeit in den Einstellungen von NOT10 Nourish+ → „Essenszeiten“. Wenn deine Routine schon Essenszeiten hat, werden sie von dort übernommen – und die Mahlzeiten der Routine lassen sich ausblenden, mit den Mahlzeiten aus NOT10 Nourish+ an ihrer Stelle. Wenn nicht, wählst du, wie viele Mahlzeiten am Tag (2 Mahlzeiten + ein Snack / 2 Mahlzeiten + ein leichtes Abendessen / 2 Mahlzeiten + ein Snack + ein leichtes Abendessen) und wann jede ist. Bei „2 Mahlzeiten + ein Snack“ sind das Mittagessen um 11:30, ein Snack um 16:00 und Abendessen um 19:00 (jede Zeit lässt sich ändern). Das sind deine Essenszeiten überall: im Flur, in „Mein Tag“, in „Meine Routine“ und in den Erinnerungen. Egal, was du wählst – die Kalorien des Tages bleiben gleich: Was wegfällt, wird auf die anderen Mahlzeiten verteilt. Wenn die Routine einen Essensblock hat, wird hier gefragt, ob die Mahlzeiten von dort übernommen werden sollen (und ihre Uhrzeiten, wenn der Block welche hat) – danach lässt sich weiterhin alles ändern.",
     faq_q_new_me_times: "Wie lege ich meine Essenszeiten in NOT10 Nourish+ fest?",
     nm_times_count: "Wie viele Mahlzeiten am Tag?",
     nm_times_from_routine: "Ja, aus meiner Routine übernehmen",
     nm_times_block_q: "Deine Routine hat einen Block „{block}“ – Mahlzeiten und Uhrzeiten von dort übernehmen?",
     nm_times_from_block: "Ja, aus dem Block übernehmen",
+    nm_times_block_q_nt: "Deine Routine hat einen Block „{block}“ – Mahlzeiten von dort übernehmen?",
+    nm_rt_q_block: "Was aus dem Block ist welche Mahlzeit?",
     nm_times_hide: "Die Mahlzeiten meiner Routine ausblenden und an ihrer Stelle die Mahlzeiten aus NOT10 Nourish+ zeigen",
     nm_times_later: "Später",
     nm_times_manual: "Nein, hier auswählen",
@@ -2039,7 +2041,7 @@ translations.de = {
     myday_count: "{done} von {total}",
     myday_edit_routine: "Routine bearbeiten",
     myday_filter_all: "Alles",
-    myday_filter_calendar: "Termine & Treffen", myday_filter_food: "Ernährung", faq_q_myday_food: "Was ist im Tab „Ernährung“ in „Mein Tag“?", faq_a_myday_food: "Alles rund ums Essen heute an einem Ort: Schritte aus Plänen in „Was mich stört“ zu Snacks und Süßem, Ess- und Trinkziele aus der Ziele-Bibliothek (zum Beispiel mehr Gemüse, weniger Zucker oder Wasser trinken) und die Mahlzeiten aus der Routine. Mit NOT10 Nourish+ sind dort auch die Mahlzeiten aus dem heutigen Menü und die Challenges, mit ✓. Aufgaben, Routine und Termine bleiben in ihren Tabs, und ein Tab, in dem heute nichts ist, wird nicht angezeigt. Wenn das Ziel des Monats ums Essen geht, erscheint seine Karte nur in diesem Tab. Schritte von Essenszielen, Mahlzeiten aus der Routine und alles im Essensblock sind hier, nicht in „Routine“.",
+    myday_filter_calendar: "Termine & Treffen", myday_filter_food: "Ernährung", faq_q_myday_food: "Was ist im Tab „Ernährung“ in „Mein Tag“?", faq_a_myday_food: "Alles rund ums Essen heute an einem Ort: Schritte aus Plänen in „Was mich stört“ zu Snacks und Süßem, Ess- und Trinkziele aus der Ziele-Bibliothek (zum Beispiel mehr Gemüse, weniger Zucker oder Wasser trinken) und die Mahlzeiten aus der Routine. Mit NOT10 Nourish+ sind dort auch die Mahlzeiten aus dem heutigen Menü und die Challenges, mit ✓. Aufgaben, Routine und Termine bleiben in ihren Tabs, und ein Tab, in dem heute nichts ist, wird nicht angezeigt. Wenn das Ziel des Monats ums Essen geht, erscheint seine Karte nur in diesem Tab. Schritte von Essenszielen, Mahlzeiten aus der Routine und alles im Essensblock sind hier, nicht in „Routine“. „Routine“ erscheint an jedem Tag mit einer Routine – auch wenn heute alles darin Essen ist und hier steht.",
     myday_filter_empty: "Hier ist gerade nichts",
     myday_filter_routine: "Routine",
     myday_filter_tasks: "Aufgaben",
@@ -4372,4 +4374,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '705';

@@ -1403,12 +1403,14 @@ translations.it = {
     nm_time_hour: "Ora",
     nm_time_minutes: "Minuti",
     routine_time_taken: "A quest'ora c'è già qualcosa: {title}",
-    faq_a_new_me_times: "Nel questionario iniziale e, in qualsiasi momento, nelle impostazioni di NOT10 Nourish+ → “Orari dei pasti”. Se la tua routine ha già orari per i pasti, vengono presi da lì – e i pasti della routine si possono nascondere, mostrando al loro posto i pasti di NOT10 Nourish+. Se no, scegli quanti pasti al giorno (2 pasti + uno spuntino / 2 pasti + una cena leggera / 2 pasti + uno spuntino + una cena leggera) e l'orario di ciascuno. Con “2 pasti + uno spuntino” sono pranzo alle 11:30, spuntino alle 16:00 e cena alle 19:00 (ognuno si può cambiare). Questi sono gli orari dei tuoi pasti ovunque: nel corridoio, in La Mia Giornata, in La Mia Routine e nei promemoria. Qualunque sia la scelta, le calorie della giornata restano le stesse: quello che si toglie viene diviso tra gli altri pasti. Se la routine ha un blocco pasti, qui viene chiesto se prendere da lì i pasti e i loro orari – e dopo si può ancora cambiare tutto.",
+    faq_a_new_me_times: "Nel questionario iniziale e, in qualsiasi momento, nelle impostazioni di NOT10 Nourish+ → “Orari dei pasti”. Se la tua routine ha già orari per i pasti, vengono presi da lì – e i pasti della routine si possono nascondere, mostrando al loro posto i pasti di NOT10 Nourish+. Se no, scegli quanti pasti al giorno (2 pasti + uno spuntino / 2 pasti + una cena leggera / 2 pasti + uno spuntino + una cena leggera) e l'orario di ciascuno. Con “2 pasti + uno spuntino” sono pranzo alle 11:30, spuntino alle 16:00 e cena alle 19:00 (ognuno si può cambiare). Questi sono gli orari dei tuoi pasti ovunque: nel corridoio, in La Mia Giornata, in La Mia Routine e nei promemoria. Qualunque sia la scelta, le calorie della giornata restano le stesse: quello che si toglie viene diviso tra gli altri pasti. Se la routine ha un blocco pasti, qui viene chiesto se prendere da lì i pasti (e i loro orari, se il blocco li ha) – e dopo si può ancora cambiare tutto.",
     faq_q_new_me_times: "Come imposto gli orari dei pasti in NOT10 Nourish+?",
     nm_times_count: "Quanti pasti al giorno?",
     nm_times_from_routine: "Sì, prendili dalla mia routine",
     nm_times_block_q: "La tua routine ha un blocco “{block}”: prendere da lì i pasti e i loro orari?",
     nm_times_from_block: "Sì, prendili dal blocco",
+    nm_times_block_q_nt: "La tua routine ha un blocco “{block}”: prendere da lì i pasti?",
+    nm_rt_q_block: "Quale voce del blocco è ogni pasto?",
     nm_times_hide: "Nascondi i pasti della mia routine e mostra al loro posto i pasti di NOT10 Nourish+",
     nm_times_later: "Più tardi",
     nm_times_manual: "No, scegli qui",
@@ -2039,7 +2041,7 @@ translations.it = {
     myday_count: "{done} su {total}",
     myday_edit_routine: "Modifica la routine",
     myday_filter_all: "Tutto",
-    myday_filter_calendar: "Riunioni ed eventi", myday_filter_food: "Nutrizione", faq_q_myday_food: "Cosa c'è nella scheda «Nutrizione» de La Mia Giornata?", faq_a_myday_food: "Tutto ciò che riguarda il cibo di oggi, in un unico posto: i passi dei piani di «Cosa mi pesa» su spuntini e dolci, gli obiettivi di cibo e acqua dalla Libreria degli obiettivi (per esempio più verdure, meno zucchero o bere acqua) e i pasti della routine. Con NOT10 Nourish+ ci sono anche i pasti del menu di oggi e le sfide, con ✓. Attività, routine e riunioni restano nelle loro schede, e una scheda vuota oggi non viene mostrata. Quando l'obiettivo del mese riguarda il cibo, il suo riquadro compare solo in questa scheda. I passi degli obiettivi di cibo, i pasti della routine e tutto ciò che c'è nel blocco pasti sono qui, non in «Routine».",
+    myday_filter_calendar: "Riunioni ed eventi", myday_filter_food: "Nutrizione", faq_q_myday_food: "Cosa c'è nella scheda «Nutrizione» de La Mia Giornata?", faq_a_myday_food: "Tutto ciò che riguarda il cibo di oggi, in un unico posto: i passi dei piani di «Cosa mi pesa» su spuntini e dolci, gli obiettivi di cibo e acqua dalla Libreria degli obiettivi (per esempio più verdure, meno zucchero o bere acqua) e i pasti della routine. Con NOT10 Nourish+ ci sono anche i pasti del menu di oggi e le sfide, con ✓. Attività, routine e riunioni restano nelle loro schede, e una scheda vuota oggi non viene mostrata. Quando l'obiettivo del mese riguarda il cibo, il suo riquadro compare solo in questa scheda. I passi degli obiettivi di cibo, i pasti della routine e tutto ciò che c'è nel blocco pasti sono qui, non in «Routine». «Routine» compare ogni giorno in cui c'è una routine, anche quando oggi è tutta cibo e si trova qui.",
     myday_filter_empty: "Per ora qui non c'è niente",
     myday_filter_routine: "Routine",
     myday_filter_tasks: "Attività",
@@ -4372,4 +4374,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '705';

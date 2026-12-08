@@ -1403,12 +1403,14 @@ translations.vi = {
     nm_time_hour: "Giờ",
     nm_time_minutes: "Phút",
     routine_time_taken: "Giờ này đã có việc rồi: {title}",
-    faq_a_new_me_times: "Trong bảng câu hỏi lúc đầu, và bất cứ lúc nào trong phần cài đặt NOT10 Nourish+ → “Giờ ăn”. Nếu thói quen của bạn đã có giờ ăn, giờ sẽ được lấy từ đó – và có thể ẩn các bữa trong thói quen, hiện các bữa NOT10 Nourish+ thay vào chỗ đó. Nếu chưa có, bạn chọn một ngày ăn mấy bữa (2 bữa chính + 1 bữa phụ / 2 bữa chính + bữa tối nhẹ / 2 bữa chính + 1 bữa phụ + bữa tối nhẹ) và mỗi bữa lúc nào. Với “2 bữa chính + 1 bữa phụ”, đó là bữa trưa lúc 11:30, bữa phụ lúc 16:00 và bữa tối lúc 19:00 (bữa nào cũng đổi được). Đây là giờ ăn của bạn ở mọi nơi: trong hành lang, trong Ngày Của Tôi, trong Thói Quen Của Tôi và trong lời nhắc. Chọn thế nào thì lượng calo trong ngày vẫn giữ nguyên: phần bị bỏ được chia cho các bữa còn lại. Nếu thói quen có khối ăn uống, ở đây sẽ hỏi có lấy các bữa ăn và giờ ăn từ khối đó không – và sau đó vẫn có thể thay đổi mọi thứ.",
+    faq_a_new_me_times: "Trong bảng câu hỏi lúc đầu, và bất cứ lúc nào trong phần cài đặt NOT10 Nourish+ → “Giờ ăn”. Nếu thói quen của bạn đã có giờ ăn, giờ sẽ được lấy từ đó – và có thể ẩn các bữa trong thói quen, hiện các bữa NOT10 Nourish+ thay vào chỗ đó. Nếu chưa có, bạn chọn một ngày ăn mấy bữa (2 bữa chính + 1 bữa phụ / 2 bữa chính + bữa tối nhẹ / 2 bữa chính + 1 bữa phụ + bữa tối nhẹ) và mỗi bữa lúc nào. Với “2 bữa chính + 1 bữa phụ”, đó là bữa trưa lúc 11:30, bữa phụ lúc 16:00 và bữa tối lúc 19:00 (bữa nào cũng đổi được). Đây là giờ ăn của bạn ở mọi nơi: trong hành lang, trong Ngày Của Tôi, trong Thói Quen Của Tôi và trong lời nhắc. Chọn thế nào thì lượng calo trong ngày vẫn giữ nguyên: phần bị bỏ được chia cho các bữa còn lại. Nếu thói quen có khối ăn uống, ở đây sẽ hỏi có lấy các bữa ăn từ khối đó không (cả giờ ăn, nếu khối có giờ) – và sau đó vẫn có thể thay đổi mọi thứ.",
     faq_q_new_me_times: "Làm sao đặt giờ ăn trong NOT10 Nourish+?",
     nm_times_count: "Một ngày ăn mấy bữa?",
     nm_times_from_routine: "Có, lấy từ thói quen",
     nm_times_block_q: "Thói quen của bạn có khối “{block}” – lấy các bữa ăn và giờ ăn từ đó?",
     nm_times_from_block: "Có, lấy từ khối",
+    nm_times_block_q_nt: "Thói quen của bạn có khối “{block}” – lấy các bữa ăn từ đó?",
+    nm_rt_q_block: "Món nào trong khối là bữa nào?",
     nm_times_hide: "Ẩn các bữa trong thói quen của tôi và hiện các bữa NOT10 Nourish+ thay vào đó",
     nm_times_later: "Để sau",
     nm_times_manual: "Không, chọn ở đây",
@@ -2039,7 +2041,7 @@ translations.vi = {
     myday_count: "{done}/{total}",
     myday_edit_routine: "Sửa thói quen",
     myday_filter_all: "Tất cả",
-    myday_filter_calendar: "Cuộc họp & sự kiện", myday_filter_food: "Dinh dưỡng", faq_q_myday_food: "Thẻ “Dinh dưỡng” trong Ngày Của Tôi có gì?", faq_a_myday_food: "Mọi thứ về ăn uống hôm nay, ở một chỗ: các bước từ kế hoạch “Điều làm tôi phiền lòng” về ăn vặt và đồ ngọt, mục tiêu ăn uống và uống nước từ Thư viện mục tiêu (như thêm rau, bớt đường hoặc uống nước), và các bữa ăn trong thói quen. Với NOT10 Nourish+, các bữa trong thực đơn hôm nay và thử thách cũng có ở đó, kèm ✓. Việc cần làm, thói quen và cuộc họp vẫn ở thẻ riêng, và thẻ nào hôm nay không có gì sẽ không hiện. Khi mục tiêu của tháng là về ăn uống, khung mục tiêu chỉ hiện trong thẻ này. Các bước của mục tiêu ăn uống, các bữa ăn trong thói quen và mọi thứ trong khối ăn uống nằm ở đây, không ở “Thói quen”.",
+    myday_filter_calendar: "Cuộc họp & sự kiện", myday_filter_food: "Dinh dưỡng", faq_q_myday_food: "Thẻ “Dinh dưỡng” trong Ngày Của Tôi có gì?", faq_a_myday_food: "Mọi thứ về ăn uống hôm nay, ở một chỗ: các bước từ kế hoạch “Điều làm tôi phiền lòng” về ăn vặt và đồ ngọt, mục tiêu ăn uống và uống nước từ Thư viện mục tiêu (như thêm rau, bớt đường hoặc uống nước), và các bữa ăn trong thói quen. Với NOT10 Nourish+, các bữa trong thực đơn hôm nay và thử thách cũng có ở đó, kèm ✓. Việc cần làm, thói quen và cuộc họp vẫn ở thẻ riêng, và thẻ nào hôm nay không có gì sẽ không hiện. Khi mục tiêu của tháng là về ăn uống, khung mục tiêu chỉ hiện trong thẻ này. Các bước của mục tiêu ăn uống, các bữa ăn trong thói quen và mọi thứ trong khối ăn uống nằm ở đây, không ở “Thói quen”. “Thói quen” hiện vào mỗi ngày có thói quen – kể cả khi hôm nay mọi thứ trong đó đều là ăn uống và nằm ở đây.",
     myday_filter_empty: "Hiện chưa có gì ở đây",
     myday_filter_routine: "Thói quen",
     myday_filter_tasks: "Việc cần làm",
@@ -4372,4 +4374,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '705';

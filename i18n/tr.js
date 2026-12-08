@@ -1403,12 +1403,14 @@ translations.tr = {
     nm_time_hour: "Saat",
     nm_time_minutes: "Dakika",
     routine_time_taken: "Bu saatte zaten bir şey var: {title}",
-    faq_a_new_me_times: "Baştaki ankette ve istediğin zaman NOT10 Nourish+ ayarları → \"Öğün saatleri\" bölümünde. Rutininde zaten öğün saatleri varsa oradan alınır – ve rutindeki öğünler gizlenip yerlerinde NOT10 Nourish+ öğünleri gösterilebilir. Yoksa günde kaç öğün (2 öğün + bir ara öğün / 2 öğün + hafif bir akşam yemeği / 2 öğün + bir ara öğün + hafif bir akşam yemeği) ve her birinin ne zaman olacağını seçersin. \"2 öğün + bir ara öğün\" ile bunlar 11:30'da öğle yemeği, 16:00'da ara öğün ve 19:00'da akşam yemeğidir (her biri değiştirilebilir). Bunlar her yerdeki öğün saatlerindir: koridorda, Günüm'de, Rutinim'de ve hatırlatmalarda. Ne seçilirse seçilsin günün kalorisi aynı kalır: çıkarılan kısım diğer öğünlere paylaştırılır. Rutinde bir yemek bloğu varsa, burada öğünlerin ve saatlerinin oradan alınıp alınmayacağı sorulur – sonrasında da her şey değiştirilebilir.",
+    faq_a_new_me_times: "Baştaki ankette ve istediğin zaman NOT10 Nourish+ ayarları → \"Öğün saatleri\" bölümünde. Rutininde zaten öğün saatleri varsa oradan alınır – ve rutindeki öğünler gizlenip yerlerinde NOT10 Nourish+ öğünleri gösterilebilir. Yoksa günde kaç öğün (2 öğün + bir ara öğün / 2 öğün + hafif bir akşam yemeği / 2 öğün + bir ara öğün + hafif bir akşam yemeği) ve her birinin ne zaman olacağını seçersin. \"2 öğün + bir ara öğün\" ile bunlar 11:30'da öğle yemeği, 16:00'da ara öğün ve 19:00'da akşam yemeğidir (her biri değiştirilebilir). Bunlar her yerdeki öğün saatlerindir: koridorda, Günüm'de, Rutinim'de ve hatırlatmalarda. Ne seçilirse seçilsin günün kalorisi aynı kalır: çıkarılan kısım diğer öğünlere paylaştırılır. Rutinde bir yemek bloğu varsa, burada öğünlerin (blokta saat varsa saatleriyle birlikte) oradan alınıp alınmayacağı sorulur – sonrasında da her şey değiştirilebilir.",
     faq_q_new_me_times: "NOT10 Nourish+'ta öğün saatlerimi nasıl belirlerim?",
     nm_times_count: "Günde kaç öğün?",
     nm_times_from_routine: "Evet, rutinimden al",
     nm_times_block_q: "Rutininde “{block}” bloğu var – öğünler ve saatleri oradan alınsın mı?",
     nm_times_from_block: "Evet, bloktan al",
+    nm_times_block_q_nt: "Rutininde “{block}” bloğu var – öğünler oradan alınsın mı?",
+    nm_rt_q_block: "Bloktaki hangisi hangi öğün?",
     nm_times_hide: "Rutinimdeki öğünleri gizle ve yerlerinde NOT10 Nourish+ öğünlerini göster",
     nm_times_later: "Sonra",
     nm_times_manual: "Hayır, burada seç",
@@ -2039,7 +2041,7 @@ translations.tr = {
     myday_count: "{total} işten {done}",
     myday_edit_routine: "Rutini düzenle",
     myday_filter_all: "Hepsi",
-    myday_filter_calendar: "Toplantılar ve etkinlikler", myday_filter_food: "Beslenme", faq_q_myday_food: "Günüm'deki “Beslenme” sekmesinde neler var?", faq_a_myday_food: "Bugün yemekle ilgili her şey tek yerde: “Beni rahatsız eden şey” içindeki atıştırma ve tatlı planlarının adımları, Hedef kütüphanesinden yemek ve su hedefleri (daha çok sebze, daha az şeker ya da su içmek gibi) ve rutindeki öğünler. NOT10 Nourish+ ile bugünkü menünün öğünleri ve görevler de ✓ ile orada. Görevler, rutin ve toplantılar kendi sekmelerinde kalır; bugün içinde hiçbir şey olmayan sekme gösterilmez. Ayın hedefi yemekle ilgiliyse kartı yalnızca bu sekmede görünür. Yemek hedeflerinin adımları, rutindeki öğünler ve yemek bloğundaki her şey de burada olur, “Rutin” sekmesinde değil.",
+    myday_filter_calendar: "Toplantılar ve etkinlikler", myday_filter_food: "Beslenme", faq_q_myday_food: "Günüm'deki “Beslenme” sekmesinde neler var?", faq_a_myday_food: "Bugün yemekle ilgili her şey tek yerde: “Beni rahatsız eden şey” içindeki atıştırma ve tatlı planlarının adımları, Hedef kütüphanesinden yemek ve su hedefleri (daha çok sebze, daha az şeker ya da su içmek gibi) ve rutindeki öğünler. NOT10 Nourish+ ile bugünkü menünün öğünleri ve görevler de ✓ ile orada. Görevler, rutin ve toplantılar kendi sekmelerinde kalır; bugün içinde hiçbir şey olmayan sekme gösterilmez. Ayın hedefi yemekle ilgiliyse kartı yalnızca bu sekmede görünür. Yemek hedeflerinin adımları, rutindeki öğünler ve yemek bloğundaki her şey de burada olur, “Rutin” sekmesinde değil. Rutini olan her gün “Rutin” sekmesi görünür – bugün içindekilerin hepsi yemek olsa ve burada dursa bile.",
     myday_filter_empty: "Şimdilik burada bir şey yok",
     myday_filter_routine: "Rutin",
     myday_filter_tasks: "Görevler",
@@ -4373,4 +4375,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '705';

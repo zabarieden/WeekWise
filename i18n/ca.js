@@ -1403,12 +1403,14 @@ translations.ca = {
     nm_time_hour: "Hora",
     nm_time_minutes: "Minuts",
     routine_time_taken: "Ja hi ha alguna cosa a aquesta hora: {title}",
-    faq_a_new_me_times: "Al qüestionari de l'inici i, en qualsevol moment, a la configuració de NOT10 Nourish+ → «Hores dels àpats». Si la teva rutina ja té hores d'àpats, s'agafen d'allà – i els àpats de la rutina es poden amagar, amb els àpats de NOT10 Nourish+ al seu lloc. Si no, tries quants àpats al dia (2 àpats + un berenar / 2 àpats + un sopar lleuger / 2 àpats + un berenar + un sopar lleuger) i quan és cadascun. Amb «2 àpats + un berenar» són el dinar a les 11:30, el berenar a les 16:00 i el sopar a les 19:00 (es poden canviar tots). Aquestes són les hores dels teus àpats a tot arreu: al passadís, a El Meu Dia, a La Meva Rutina i als recordatoris. Triïs el que triïs, les calories del dia no canvien: el que es treu es reparteix entre els altres àpats. Si la rutina té un bloc de menjar, aquí es pregunta si se n'agafen els àpats i les hores – i després encara es pot canviar tot.",
+    faq_a_new_me_times: "Al qüestionari de l'inici i, en qualsevol moment, a la configuració de NOT10 Nourish+ → «Hores dels àpats». Si la teva rutina ja té hores d'àpats, s'agafen d'allà – i els àpats de la rutina es poden amagar, amb els àpats de NOT10 Nourish+ al seu lloc. Si no, tries quants àpats al dia (2 àpats + un berenar / 2 àpats + un sopar lleuger / 2 àpats + un berenar + un sopar lleuger) i quan és cadascun. Amb «2 àpats + un berenar» són el dinar a les 11:30, el berenar a les 16:00 i el sopar a les 19:00 (es poden canviar tots). Aquestes són les hores dels teus àpats a tot arreu: al passadís, a El Meu Dia, a La Meva Rutina i als recordatoris. Triïs el que triïs, les calories del dia no canvien: el que es treu es reparteix entre els altres àpats. Si la rutina té un bloc de menjar, aquí es pregunta si se n'agafen els àpats (i les hores, si el bloc en té) – i després encara es pot canviar tot.",
     faq_q_new_me_times: "Com fixo les hores dels àpats a NOT10 Nourish+?",
     nm_times_count: "Quants àpats al dia?",
     nm_times_from_routine: "Sí, agafa-les de la meva rutina",
     nm_times_block_q: "La teva rutina té un bloc «{block}»: agafar-ne els àpats i les hores?",
     nm_times_from_block: "Sí, agafa-les del bloc",
+    nm_times_block_q_nt: "La teva rutina té un bloc «{block}»: agafar-ne els àpats?",
+    nm_rt_q_block: "Quin element del bloc és cada àpat?",
     nm_times_hide: "Amaga els àpats de la meva rutina i mostra al seu lloc els àpats de NOT10 Nourish+",
     nm_times_later: "Més tard",
     nm_times_manual: "No, tria-les aquí",
@@ -2039,7 +2041,7 @@ translations.ca = {
     myday_count: "{done} de {total}",
     myday_edit_routine: "Edita la rutina",
     myday_filter_all: "Tot",
-    myday_filter_calendar: "Reunions i esdeveniments", myday_filter_food: "Nutrició", faq_q_myday_food: "Què hi ha a la pestanya «Nutrició» d'El Meu Dia?", faq_a_myday_food: "Tot el que té a veure amb el menjar d'avui, en un sol lloc: passos dels plans d'«El que em molesta» sobre picar i dolços, objectius de menjar i aigua de la Biblioteca d'objectius (com més verdura, menys sucre o beure aigua) i els àpats de la rutina. Amb NOT10 Nourish+ també hi ha els àpats del menú d'avui i els reptes, amb ✓. Les tasques, la rutina i les reunions es queden a les seves pestanyes, i una pestanya sense res avui no es mostra. Quan l'objectiu del mes és sobre el menjar, la seva targeta només surt en aquesta pestanya. Els passos dels objectius de menjar, els àpats de la rutina i tot el que hi ha al bloc de menjar són aquí, no a «Rutina».",
+    myday_filter_calendar: "Reunions i esdeveniments", myday_filter_food: "Nutrició", faq_q_myday_food: "Què hi ha a la pestanya «Nutrició» d'El Meu Dia?", faq_a_myday_food: "Tot el que té a veure amb el menjar d'avui, en un sol lloc: passos dels plans d'«El que em molesta» sobre picar i dolços, objectius de menjar i aigua de la Biblioteca d'objectius (com més verdura, menys sucre o beure aigua) i els àpats de la rutina. Amb NOT10 Nourish+ també hi ha els àpats del menú d'avui i els reptes, amb ✓. Les tasques, la rutina i les reunions es queden a les seves pestanyes, i una pestanya sense res avui no es mostra. Quan l'objectiu del mes és sobre el menjar, la seva targeta només surt en aquesta pestanya. Els passos dels objectius de menjar, els àpats de la rutina i tot el que hi ha al bloc de menjar són aquí, no a «Rutina». «Rutina» surt cada dia que hi ha rutina, encara que avui tot el que hi ha sigui menjar i estigui aquí.",
     myday_filter_empty: "De moment aquí no hi ha res",
     myday_filter_routine: "Rutina",
     myday_filter_tasks: "Tasques",
@@ -4374,4 +4376,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '705';

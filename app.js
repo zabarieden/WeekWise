@@ -27563,7 +27563,10 @@ async function openRoutineFoodNourish(name) {
         return;
     }
     const slots = nm.filter(m => m.slot !== 'side');
-    const cands = inBlock.filter(it => /^\d{2}:\d{2}/.test(String(it.time || ''))).sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    // גם מה שבלי שעה (2026-12-08 - בלוק אוכל שכתוב בלי שעות): קודם מה שיש לו שעה, לפי השעה, ואחריו השאר לפי הסדר בבלוק.
+    // פריט בלי שעה נבחר לארוחה רק לפי השם או בנגיעה, והשעה של הארוחה נשארת (nmLinkRoutineItem)
+    const hasTime = it => /^\d{2}:\d{2}/.test(String(it.time || ''));
+    const cands = inBlock.filter(it => String(it.title || '').trim()).sort((a, b) => (hasTime(b) - hasTime(a)) || (hasTime(a) ? String(a.time).localeCompare(String(b.time)) : 0));
     if (!cands.length || !slots.length) { showAppToast(t('nm_routine_none')); return; }
     // ההתאמה הראשונה: קודם לפי השם (ארוחת בוקר ↔ ארוחת בוקר), ואז לפי השעה הכי קרובה. מה שלא נראה כמו ארוחה - "בלי"
     const re = nmMealWordsRe();
@@ -27577,7 +27580,7 @@ async function openRoutineFoodNourish(name) {
     });
     // ...ואז לפי השעה: קודם מה שנראה כמו ארוחה, ואחר כך שאר הדברים בבלוק (הם בבלוק האוכל) - רק עד שעתיים מהארוחה
     const byTime = (list, maxGap) => list.forEach(it => {
-        if (pick.has(it.id)) return;
+        if (pick.has(it.id) || !hasTime(it)) return;
         const near = slots.filter(m => !taken.has(m.slot)).sort((a, b) => Math.abs(mins(a.time) - mins(it.time)) - Math.abs(mins(b.time) - mins(it.time)))[0];
         if (near && Math.abs(mins(near.time) - mins(it.time)) <= maxGap) { pick.set(it.id, near.slot); taken.add(near.slot); }
     });
@@ -27595,7 +27598,7 @@ async function openRoutineFoodNourish(name) {
             const s = pick.get(it.id);
             const open = openRow === it.id;
             const chips = open ? `<div class="rfn-chips">${slots.map(m => `<button type="button" class="rdn-chip${s === m.slot ? ' on' : ''}" aria-pressed="${s === m.slot}" data-set="${esc(m.slot)}" data-for="${esc(it.id)}">${esc(nmSlotName(m.slot))} · <bdi dir="ltr">${esc(String(m.time || '').slice(0, 5))}</bdi></button>`).join('')}<button type="button" class="rdn-chip${s ? '' : ' on'}" aria-pressed="${!s}" data-set="" data-for="${esc(it.id)}">${esc(t('routine_block_none'))}</button></div>` : '';
-            return `<li class="rfn-row${open ? ' is-open' : ''}"><bdi dir="ltr" class="rfn-time">${esc(String(it.time).slice(0, 5))}</bdi><span class="rfn-name">${esc(it.title)}</span><button type="button" class="rfn-slot${s ? '' : ' is-none'}" data-row="${esc(it.id)}" aria-expanded="${open}">${esc(s ? nmSlotName(s) : t('routine_block_none'))}</button>${chips}</li>`;
+            return `<li class="rfn-row${open ? ' is-open' : ''}"><bdi dir="ltr" class="rfn-time">${esc(hasTime(it) ? String(it.time).slice(0, 5) : '')}</bdi><span class="rfn-name">${esc(it.title)}</span><button type="button" class="rfn-slot${s ? '' : ' is-none'}" data-row="${esc(it.id)}" aria-expanded="${open}">${esc(s ? nmSlotName(s) : t('routine_block_none'))}</button>${chips}</li>`;
         }).join('');
         const n = [...pick.values()].filter(Boolean).length;
         go.disabled = !n;

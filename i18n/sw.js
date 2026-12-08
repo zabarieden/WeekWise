@@ -1403,12 +1403,14 @@ translations.sw = {
     nm_time_hour: "Saa",
     nm_time_minutes: "Dakika",
     routine_time_taken: "Tayari kuna kitu saa hii: {title}",
-    faq_a_new_me_times: "Kwenye dodoso la mwanzo, na wakati wowote kwenye mipangilio ya NOT10 Nourish+ → \"Saa za milo\". Ikiwa ratiba yako tayari ina saa za milo, zinachukuliwa kutoka hapo – na milo ya ratiba inaweza kufichwa, na milo ya NOT10 Nourish+ ikaonyeshwa mahali pake. Ikiwa haina, chagua milo mingapi kwa siku (Milo 2 + kitafunio / Milo 2 + chakula chepesi cha jioni / Milo 2 + kitafunio + chakula chepesi cha jioni) na kila mmoja ni saa ngapi. Kwa \"Milo 2 + kitafunio\" ni chakula cha mchana saa 11:30, kitafunio saa 16:00 na chakula cha jioni saa 19:00 (kila kimoja kinaweza kubadilishwa). Hizi ndizo saa zako za milo kila mahali: kwenye ukumbi, kwenye Siku Yangu, kwenye Ratiba Yangu na kwenye vikumbusho. Chochote kitakachochaguliwa, kalori za siku hubaki zile zile: kilichoondolewa hugawanywa kwa milo mingine. Ikiwa ratiba ina kundi la chakula, hapa kuna swali kama milo na saa zake zichukuliwe kutoka hapo – na baada ya hapo bado kila kitu kinaweza kubadilishwa.",
+    faq_a_new_me_times: "Kwenye dodoso la mwanzo, na wakati wowote kwenye mipangilio ya NOT10 Nourish+ → \"Saa za milo\". Ikiwa ratiba yako tayari ina saa za milo, zinachukuliwa kutoka hapo – na milo ya ratiba inaweza kufichwa, na milo ya NOT10 Nourish+ ikaonyeshwa mahali pake. Ikiwa haina, chagua milo mingapi kwa siku (Milo 2 + kitafunio / Milo 2 + chakula chepesi cha jioni / Milo 2 + kitafunio + chakula chepesi cha jioni) na kila mmoja ni saa ngapi. Kwa \"Milo 2 + kitafunio\" ni chakula cha mchana saa 11:30, kitafunio saa 16:00 na chakula cha jioni saa 19:00 (kila kimoja kinaweza kubadilishwa). Hizi ndizo saa zako za milo kila mahali: kwenye ukumbi, kwenye Siku Yangu, kwenye Ratiba Yangu na kwenye vikumbusho. Chochote kitakachochaguliwa, kalori za siku hubaki zile zile: kilichoondolewa hugawanywa kwa milo mingine. Ikiwa ratiba ina kundi la chakula, hapa kuna swali kama milo ichukuliwe kutoka hapo (pamoja na saa zake, kama kundi lina saa) – na baada ya hapo bado kila kitu kinaweza kubadilishwa.",
     faq_q_new_me_times: "Ninawekaje saa zangu za milo kwenye NOT10 Nourish+?",
     nm_times_count: "Milo mingapi kwa siku?",
     nm_times_from_routine: "Ndiyo, chukua kutoka kwenye ratiba yangu",
     nm_times_block_q: "Ratiba yako ina kundi la “{block}” – kuchukua milo na saa zake kutoka hapo?",
     nm_times_from_block: "Ndiyo, chukua kutoka kwenye kundi",
+    nm_times_block_q_nt: "Ratiba yako ina kundi la “{block}” – kuchukua milo kutoka hapo?",
+    nm_rt_q_block: "Kipi kwenye kundi ni mlo upi?",
     nm_times_hide: "Ficha milo ya ratiba yangu na uweke milo ya NOT10 Nourish+ mahali pake",
     nm_times_later: "Baadaye",
     nm_times_manual: "Hapana, chagua hapa",
@@ -2039,7 +2041,7 @@ translations.sw = {
     myday_count: "{done} kati ya {total}",
     myday_edit_routine: "Hariri ratiba",
     myday_filter_all: "Vyote",
-    myday_filter_calendar: "Mikutano na matukio", myday_filter_food: "Lishe", faq_q_myday_food: "Kuna nini kwenye kichupo cha “Lishe” katika Siku Yangu?", faq_a_myday_food: "Kila kitu kuhusu chakula cha leo, mahali pamoja: hatua za mipango ya “Kinachonisumbua” kuhusu vitafunio na vitu vitamu, malengo ya chakula na maji kutoka Maktaba ya malengo (kama mboga zaidi, sukari kidogo au kunywa maji), na milo ya ratiba. Ukiwa na NOT10 Nourish+, milo ya menyu ya leo na changamoto pia ziko hapo, pamoja na ✓. Kazi, ratiba na mikutano zinabaki kwenye vichupo vyake, na kichupo kisicho na kitu leo hakionyeshwi. Lengo la mwezi likiwa kuhusu chakula, kadi yake inaonekana kwenye kichupo hiki tu. Hatua za malengo ya chakula, milo ya ratiba na kila kitu kwenye kundi la chakula viko hapa, si kwenye “Ratiba”.",
+    myday_filter_calendar: "Mikutano na matukio", myday_filter_food: "Lishe", faq_q_myday_food: "Kuna nini kwenye kichupo cha “Lishe” katika Siku Yangu?", faq_a_myday_food: "Kila kitu kuhusu chakula cha leo, mahali pamoja: hatua za mipango ya “Kinachonisumbua” kuhusu vitafunio na vitu vitamu, malengo ya chakula na maji kutoka Maktaba ya malengo (kama mboga zaidi, sukari kidogo au kunywa maji), na milo ya ratiba. Ukiwa na NOT10 Nourish+, milo ya menyu ya leo na changamoto pia ziko hapo, pamoja na ✓. Kazi, ratiba na mikutano zinabaki kwenye vichupo vyake, na kichupo kisicho na kitu leo hakionyeshwi. Lengo la mwezi likiwa kuhusu chakula, kadi yake inaonekana kwenye kichupo hiki tu. Hatua za malengo ya chakula, milo ya ratiba na kila kitu kwenye kundi la chakula viko hapa, si kwenye “Ratiba”. “Ratiba” inaonekana kila siku yenye ratiba – hata kama leo kila kitu ndani yake ni chakula na kiko hapa.",
     myday_filter_empty: "Hakuna kitu hapa kwa sasa",
     myday_filter_routine: "Ratiba",
     myday_filter_tasks: "Kazi",
@@ -4374,4 +4376,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '705';

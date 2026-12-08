@@ -1403,12 +1403,14 @@ translations.nl = {
     nm_time_hour: "Uur",
     nm_time_minutes: "Minuten",
     routine_time_taken: "Op dit tijdstip staat al iets: {title}",
-    faq_a_new_me_times: "In de vragenlijst aan het begin, en altijd in de instellingen van NOT10 Nourish+ → “Etenstijden”. Als je routine al etenstijden heeft, worden ze daaruit overgenomen – en de maaltijden van de routine kunnen worden verborgen, met de NOT10 Nourish+-maaltijden op hun plek. Zo niet, dan kies je hoeveel maaltijden per dag (2 maaltijden + een tussendoortje / 2 maaltijden + een licht avondeten / 2 maaltijden + een tussendoortje + een licht avondeten) en wanneer elke maaltijd is. Bij “2 maaltijden + een tussendoortje” zijn dat lunch om 11:30, een tussendoortje om 16:00 en avondeten om 19:00 (elk ervan kan worden gewijzigd). Dit zijn je etenstijden overal: in de gang, in Mijn Dag, in Mijn Routine en in de herinneringen. Wat je ook kiest, de calorieën van de dag blijven hetzelfde: wat wegvalt, wordt over de andere maaltijden verdeeld. Als de routine een blok voor eten heeft, wordt hier gevraagd of de maaltijden en hun tijden daaruit worden overgenomen – daarna kan alles nog worden veranderd.",
+    faq_a_new_me_times: "In de vragenlijst aan het begin, en altijd in de instellingen van NOT10 Nourish+ → “Etenstijden”. Als je routine al etenstijden heeft, worden ze daaruit overgenomen – en de maaltijden van de routine kunnen worden verborgen, met de NOT10 Nourish+-maaltijden op hun plek. Zo niet, dan kies je hoeveel maaltijden per dag (2 maaltijden + een tussendoortje / 2 maaltijden + een licht avondeten / 2 maaltijden + een tussendoortje + een licht avondeten) en wanneer elke maaltijd is. Bij “2 maaltijden + een tussendoortje” zijn dat lunch om 11:30, een tussendoortje om 16:00 en avondeten om 19:00 (elk ervan kan worden gewijzigd). Dit zijn je etenstijden overal: in de gang, in Mijn Dag, in Mijn Routine en in de herinneringen. Wat je ook kiest, de calorieën van de dag blijven hetzelfde: wat wegvalt, wordt over de andere maaltijden verdeeld. Als de routine een blok voor eten heeft, wordt hier gevraagd of de maaltijden daaruit worden overgenomen (en hun tijden, als het blok tijden heeft) – daarna kan alles nog worden veranderd.",
     faq_q_new_me_times: "Hoe stel ik mijn etenstijden in NOT10 Nourish+ in?",
     nm_times_count: "Hoeveel maaltijden per dag?",
     nm_times_from_routine: "Ja, neem ze uit mijn routine",
     nm_times_block_q: "Je routine heeft een blok „{block}” – de maaltijden en tijden daaruit overnemen?",
     nm_times_from_block: "Ja, neem ze uit het blok",
+    nm_times_block_q_nt: "Je routine heeft een blok „{block}” – de maaltijden daaruit overnemen?",
+    nm_rt_q_block: "Wat uit het blok is welke maaltijd?",
     nm_times_hide: "De maaltijden van mijn routine verbergen en de NOT10 Nourish+-maaltijden op hun plek tonen",
     nm_times_later: "Later",
     nm_times_manual: "Nee, hier kiezen",
@@ -2039,7 +2041,7 @@ translations.nl = {
     myday_count: "{done} van {total}",
     myday_edit_routine: "Routine bewerken",
     myday_filter_all: "Alles",
-    myday_filter_calendar: "Afspraken", myday_filter_food: "Voeding", faq_q_myday_food: "Wat staat er in het tabblad ‘Voeding’ in Mijn Dag?", faq_a_myday_food: "Alles over eten vandaag op één plek: stappen uit plannen in ‘Wat me dwarszit’ over snaaien en zoetigheid, eet- en waterdoelen uit de Doelenbibliotheek (zoals meer groente, minder suiker of water drinken) en de maaltijden uit je routine. Met NOT10 Nourish+ staan daar ook de maaltijden van het menu van vandaag en de uitdagingen, met ✓. Taken, routine en afspraken blijven in hun eigen tabblad, en een tabblad waar vandaag niets in staat, wordt niet getoond. Als het doel van de maand over eten gaat, staat de kaart ervan alleen in dit tabblad. Stappen van eetdoelen, maaltijden uit de routine en alles in het eetblok staan hier, niet in ‘Routine’.",
+    myday_filter_calendar: "Afspraken", myday_filter_food: "Voeding", faq_q_myday_food: "Wat staat er in het tabblad ‘Voeding’ in Mijn Dag?", faq_a_myday_food: "Alles over eten vandaag op één plek: stappen uit plannen in ‘Wat me dwarszit’ over snaaien en zoetigheid, eet- en waterdoelen uit de Doelenbibliotheek (zoals meer groente, minder suiker of water drinken) en de maaltijden uit je routine. Met NOT10 Nourish+ staan daar ook de maaltijden van het menu van vandaag en de uitdagingen, met ✓. Taken, routine en afspraken blijven in hun eigen tabblad, en een tabblad waar vandaag niets in staat, wordt niet getoond. Als het doel van de maand over eten gaat, staat de kaart ervan alleen in dit tabblad. Stappen van eetdoelen, maaltijden uit de routine en alles in het eetblok staan hier, niet in ‘Routine’. ‘Routine’ staat er elke dag dat er een routine is – ook als alles erin vandaag eten is en hier staat.",
     myday_filter_empty: "Hier is nu nog niets",
     myday_filter_routine: "Routine",
     myday_filter_tasks: "Taken",
@@ -4374,4 +4376,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '705';

@@ -408,9 +408,12 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
         // 🔗 הבלוק שלו, ו"לא היום" / הערה של היום (2026-11-18)
         const dn = (routine.notes && routine.notes.get(it.id)) || null;
         const skipped = !!(routine.checksOn && dn && dn.skipped && !done);
-        const baseTag = routine.tabOf && routine.tabOf(it) ? `${t('myday_filter_routine')} · ${routine.tabOf(it)}` : t('myday_filter_routine');
         // ארוחה או פריט מבלוק האוכל - רק ב"תזונה", לא ב"שגרה" (בקשתה 2026-12-08)
         const food = myDayRoutineIsFood(it, mealRe);
+        // 🥗 ובתגית שלו - שם הבלוק (למשל "אוכל") ולא "שגרה", כדי שלא ייראה כאילו הוא עדיין בשגרה
+        const tabName = routine.tabOf ? routine.tabOf(it) : null;
+        const block = food ? String(it.block_name || '').trim() : '';
+        const baseTag = block ? (tabName ? `${tabName} · ${block}` : block) : tabName ? `${t('myday_filter_routine')} · ${tabName}` : t('myday_filter_routine');
         items.push({
             kind: 'routine', group: food ? 'food' : 'routine', alsoGroup: null, minutes: scheduleTimeToMinutes(time), done: routine.checksOn ? done : false, checkable: routine.checksOn,
             title: it.title, toggle: checked => myDayToggleRoutine(it, checked),
@@ -576,6 +579,9 @@ function syncMyDayFilterChips(items) {
     const groups = new Set(items.flatMap(it => [it.group, it.alsoGroup]).filter(Boolean));
     // יעד החודש של אוכל נמצא ב"תזונה" - אז הלשונית מוצגת גם ביום בלי צעדים של אוכל
     if (myDayFocusGoalIsFood(myDayFocusGoal())) groups.add('food');
+    // 🔁 "שגרה" מוצגת בכל יום שיש בו שגרה - גם כשכל מה שבה הוא אוכל (שנמצא ב"תזונה"). בלי זה, ביום שכולו אוכל לא היו
+    // לשוניות בכלל (בקשתה 2026-12-08: "אין פה שגרה ותזונה במובייל לשנות")
+    if (items.some(it => it.kind === 'routine')) groups.add('routine');
     let current = myDayFilter;
     document.querySelectorAll('#myday-filters .myday-filter').forEach(btn => {
         const f = btn.dataset.filter;

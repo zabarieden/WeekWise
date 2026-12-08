@@ -1404,12 +1404,14 @@ translations.en = {
     nm_time_hour: "Hour",
     nm_time_minutes: "Minutes",
     routine_time_taken: "There's already something at this time: {title}",
-    faq_a_new_me_times: "In the questionnaire at the start, and any time in NOT10 Nourish+ settings → \"Meal times\". If your routine already has meal times, they're taken from there – and the routine's meals can be hidden, with the NOT10 Nourish+ meals shown in their place. If not, choose how many meals a day (2 meals + a snack / 2 meals + a light dinner / 2 meals + a snack + a light dinner) and when each one is. With \"2 meals + a snack\" they are lunch at 11:30, a snack at 16:00 and dinner at 19:00 (any of them can be changed). These are your meal times everywhere: in the hallway, in My Day, in My Routine and in the reminders. Whatever you pick, the day's calories stay the same – what's left out is shared by the other meals. If the routine has a food block, the question here is whether to take the meals and their times from it – and afterwards everything can still be changed.",
+    faq_a_new_me_times: "In the questionnaire at the start, and any time in NOT10 Nourish+ settings → \"Meal times\". If your routine already has meal times, they're taken from there – and the routine's meals can be hidden, with the NOT10 Nourish+ meals shown in their place. If not, choose how many meals a day (2 meals + a snack / 2 meals + a light dinner / 2 meals + a snack + a light dinner) and when each one is. With \"2 meals + a snack\" they are lunch at 11:30, a snack at 16:00 and dinner at 19:00 (any of them can be changed). These are your meal times everywhere: in the hallway, in My Day, in My Routine and in the reminders. Whatever you pick, the day's calories stay the same – what's left out is shared by the other meals. If the routine has a food block, the question here is whether to take the meals from it (and their times, if the block has times) – and afterwards everything can still be changed.",
     faq_q_new_me_times: "How do I set my meal times in NOT10 Nourish+?",
     nm_times_count: "How many meals a day?",
     nm_times_from_routine: "Yes, take them from my routine",
     nm_times_block_q: "Your routine has a “{block}” block – take the meals and their times from it?",
     nm_times_from_block: "Yes, take them from the block",
+    nm_times_block_q_nt: "Your routine has a “{block}” block – take the meals from it?",
+    nm_rt_q_block: "Which item from the block is each meal?",
     nm_times_hide: "Hide my routine's meals and show the NOT10 Nourish+ meals in their place",
     nm_times_later: "Later",
     nm_times_manual: "No, choose here",
@@ -2040,7 +2042,7 @@ translations.en = {
     myday_count: "{done} of {total}",
     myday_edit_routine: "Edit my routine",
     myday_filter_all: "All",
-    myday_filter_calendar: "Meetings & events", myday_filter_food: "Nutrition", faq_q_myday_food: "What's in the “Nutrition” tab in My Day?", faq_a_myday_food: "Everything about food today, in one place: steps from “What bothers me” plans about snacking and sweets, food and water goals from the Goal library (like more veggies, less sugar or drinking water), and meals from the routine. With NOT10 Nourish+, today's menu meals and challenges are there too, with ✓. Tasks, routine and meetings stay in their own tabs, and a tab with nothing in it today isn't shown. When the goal of the month is about food, its card shows only in this tab. Steps of food goals, meals from the routine and everything in its food block are here, not in “Routine”.",
+    myday_filter_calendar: "Meetings & events", myday_filter_food: "Nutrition", faq_q_myday_food: "What's in the “Nutrition” tab in My Day?", faq_a_myday_food: "Everything about food today, in one place: steps from “What bothers me” plans about snacking and sweets, food and water goals from the Goal library (like more veggies, less sugar or drinking water), and meals from the routine. With NOT10 Nourish+, today's menu meals and challenges are there too, with ✓. Tasks, routine and meetings stay in their own tabs, and a tab with nothing in it today isn't shown. When the goal of the month is about food, its card shows only in this tab. Steps of food goals, meals from the routine and everything in its food block are here, not in “Routine”. “Routine” shows on every day that has a routine – even when everything in it today is food and is here.",
     myday_filter_empty: "Nothing here for now",
     myday_filter_routine: "Routine",
     myday_filter_tasks: "Tasks",
@@ -4366,4 +4368,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '705';

@@ -1403,12 +1403,14 @@ translations.pt = {
     nm_time_hour: "Hora",
     nm_time_minutes: "Minutos",
     routine_time_taken: "Já existe algo nesse horário: {title}",
-    faq_a_new_me_times: "No questionário do começo e, a qualquer momento, nos ajustes do NOT10 Nourish+ → “Horários das refeições”. Se a sua rotina já tem horários de refeições, eles são pegos de lá – e dá para ocultar as refeições da rotina e mostrar no lugar delas as refeições do NOT10 Nourish+. Se não tem, você escolhe quantas refeições por dia (2 refeições + um lanche / 2 refeições + um jantar leve / 2 refeições + um lanche + um jantar leve) e quando é cada uma. Com “2 refeições + um lanche”, são o almoço às 11:30, um lanche às 16:00 e o jantar às 19:00 (dá para mudar qualquer um). Esses são os horários das suas refeições em todo lugar: no corredor, no Meu Dia, na Minha Rotina e nos lembretes. Seja qual for a escolha, as calorias do dia continuam as mesmas: o que sai é dividido entre as outras refeições. Se a rotina tiver um bloco de comida, a pergunta aqui é se as refeições e os horários devem vir dele – e depois tudo ainda pode ser mudado.",
+    faq_a_new_me_times: "No questionário do começo e, a qualquer momento, nos ajustes do NOT10 Nourish+ → “Horários das refeições”. Se a sua rotina já tem horários de refeições, eles são pegos de lá – e dá para ocultar as refeições da rotina e mostrar no lugar delas as refeições do NOT10 Nourish+. Se não tem, você escolhe quantas refeições por dia (2 refeições + um lanche / 2 refeições + um jantar leve / 2 refeições + um lanche + um jantar leve) e quando é cada uma. Com “2 refeições + um lanche”, são o almoço às 11:30, um lanche às 16:00 e o jantar às 19:00 (dá para mudar qualquer um). Esses são os horários das suas refeições em todo lugar: no corredor, no Meu Dia, na Minha Rotina e nos lembretes. Seja qual for a escolha, as calorias do dia continuam as mesmas: o que sai é dividido entre as outras refeições. Se a rotina tiver um bloco de comida, a pergunta aqui é se as refeições devem vir dele (e os horários, se o bloco tiver) – e depois tudo ainda pode ser mudado.",
     faq_q_new_me_times: "Como defino os horários das minhas refeições no NOT10 Nourish+?",
     nm_times_count: "Quantas refeições por dia?",
     nm_times_from_routine: "Sim, pegar da minha rotina",
     nm_times_block_q: "Sua rotina tem um bloco “{block}” – pegar dele as refeições e os horários?",
     nm_times_from_block: "Sim, pegar do bloco",
+    nm_times_block_q_nt: "Sua rotina tem um bloco “{block}” – pegar dele as refeições?",
+    nm_rt_q_block: "Qual item do bloco é cada refeição?",
     nm_times_hide: "Ocultar as refeições da minha rotina e mostrar no lugar delas as refeições do NOT10 Nourish+",
     nm_times_later: "Depois",
     nm_times_manual: "Não, escolher aqui",
@@ -2039,7 +2041,7 @@ translations.pt = {
     myday_count: "{done} de {total}",
     myday_edit_routine: "Editar minha rotina",
     myday_filter_all: "Tudo",
-    myday_filter_calendar: "Reuniões e eventos", myday_filter_food: "Nutrição", faq_q_myday_food: "O que tem na aba “Nutrição” do Meu Dia?", faq_a_myday_food: "Tudo sobre comida de hoje, num só lugar: passos dos planos de “O que me incomoda” sobre beliscar e doces, metas de comida e água da Biblioteca de metas (como mais verduras, menos açúcar ou beber água) e as refeições da rotina. Com o NOT10 Nourish+, também aparecem as refeições do cardápio de hoje e os desafios, com ✓. Tarefas, rotina e reuniões ficam nas suas abas, e uma aba sem nada hoje não aparece. Quando a meta do mês é sobre comida, o cartão dela aparece só nesta aba. Os passos das metas de comida, as refeições da rotina e tudo o que está no bloco de comida ficam aqui, e não em “Rotina”.",
+    myday_filter_calendar: "Reuniões e eventos", myday_filter_food: "Nutrição", faq_q_myday_food: "O que tem na aba “Nutrição” do Meu Dia?", faq_a_myday_food: "Tudo sobre comida de hoje, num só lugar: passos dos planos de “O que me incomoda” sobre beliscar e doces, metas de comida e água da Biblioteca de metas (como mais verduras, menos açúcar ou beber água) e as refeições da rotina. Com o NOT10 Nourish+, também aparecem as refeições do cardápio de hoje e os desafios, com ✓. Tarefas, rotina e reuniões ficam nas suas abas, e uma aba sem nada hoje não aparece. Quando a meta do mês é sobre comida, o cartão dela aparece só nesta aba. Os passos das metas de comida, as refeições da rotina e tudo o que está no bloco de comida ficam aqui, e não em “Rotina”. “Rotina” aparece todo dia que tem rotina – mesmo quando tudo nela hoje é comida e está aqui.",
     myday_filter_empty: "Nada aqui por enquanto",
     myday_filter_routine: "Rotina",
     myday_filter_tasks: "Tarefas",
@@ -4372,4 +4374,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '705';

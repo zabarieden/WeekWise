@@ -1403,12 +1403,14 @@ translations.ro = {
     nm_time_hour: "Ora",
     nm_time_minutes: "Minute",
     routine_time_taken: "La ora aceasta există deja ceva: {title}",
-    faq_a_new_me_times: "În chestionarul de la început și oricând în setările NOT10 Nourish+ → „Orele meselor”. Dacă rutina ta are deja ore pentru mese, ele sunt preluate de acolo – iar mesele din rutină pot fi ascunse, cu mesele NOT10 Nourish+ în locul lor. Dacă nu, alegi câte mese pe zi (2 mese + o gustare / 2 mese + o cină ușoară / 2 mese + o gustare + o cină ușoară) și când e fiecare. La „2 mese + o gustare” sunt prânzul la 11:30, gustarea la 16:00 și cina la 19:00 (oricare se poate schimba). Acestea sunt orele meselor tale peste tot: pe hol, în Ziua Mea, în Rutina Mea și în mementouri. Orice ai alege, caloriile zilei rămân aceleași: ce se scoate se împarte între celelalte mese. Dacă rutina are un bloc pentru mâncare, aici se întreabă dacă mesele și orele lor se iau de acolo – iar după aceea totul se poate schimba în continuare.",
+    faq_a_new_me_times: "În chestionarul de la început și oricând în setările NOT10 Nourish+ → „Orele meselor”. Dacă rutina ta are deja ore pentru mese, ele sunt preluate de acolo – iar mesele din rutină pot fi ascunse, cu mesele NOT10 Nourish+ în locul lor. Dacă nu, alegi câte mese pe zi (2 mese + o gustare / 2 mese + o cină ușoară / 2 mese + o gustare + o cină ușoară) și când e fiecare. La „2 mese + o gustare” sunt prânzul la 11:30, gustarea la 16:00 și cina la 19:00 (oricare se poate schimba). Acestea sunt orele meselor tale peste tot: pe hol, în Ziua Mea, în Rutina Mea și în mementouri. Orice ai alege, caloriile zilei rămân aceleași: ce se scoate se împarte între celelalte mese. Dacă rutina are un bloc pentru mâncare, aici se întreabă dacă mesele se iau de acolo (și orele lor, dacă blocul are ore) – iar după aceea totul se poate schimba în continuare.",
     faq_q_new_me_times: "Cum îmi stabilesc orele meselor în NOT10 Nourish+?",
     nm_times_count: "Câte mese pe zi?",
     nm_times_from_routine: "Da, ia-le din rutina mea",
     nm_times_block_q: "Rutina ta are un bloc „{block}” – iei de acolo mesele și orele lor?",
     nm_times_from_block: "Da, ia-le din bloc",
+    nm_times_block_q_nt: "Rutina ta are un bloc „{block}” – iei de acolo mesele?",
+    nm_rt_q_block: "Ce din bloc e fiecare masă?",
     nm_times_hide: "Ascunde mesele din rutina mea și arată în locul lor mesele NOT10 Nourish+",
     nm_times_later: "Mai târziu",
     nm_times_manual: "Nu, aleg aici",
@@ -2040,7 +2042,7 @@ translations.ro = {
     myday_count: "{done} din {total}",
     myday_edit_routine: "Editează rutina",
     myday_filter_all: "Toate",
-    myday_filter_calendar: "Întâlniri și evenimente", myday_filter_food: "Nutriție", faq_q_myday_food: "Ce e în fila „Nutriție” din Ziua Mea?", faq_a_myday_food: "Tot ce ține de mâncare azi, într-un singur loc: pași din planurile din „Ce mă deranjează” despre ronțăit și dulciuri, obiective de mâncare și apă din Biblioteca de obiective (de exemplu, mai multe legume, mai puțin zahăr sau să bei apă) și mesele din rutină. Cu NOT10 Nourish+ sunt acolo și mesele din meniul de azi și provocările, cu ✓. Sarcinile, rutina și întâlnirile rămân în filele lor, iar o filă fără nimic azi nu se afișează. Când obiectivul lunii ține de mâncare, cardul lui apare doar în această filă. Pașii obiectivelor de mâncare, mesele din rutină și tot ce e în blocul de mâncare sunt aici, nu în „Rutină”.",
+    myday_filter_calendar: "Întâlniri și evenimente", myday_filter_food: "Nutriție", faq_q_myday_food: "Ce e în fila „Nutriție” din Ziua Mea?", faq_a_myday_food: "Tot ce ține de mâncare azi, într-un singur loc: pași din planurile din „Ce mă deranjează” despre ronțăit și dulciuri, obiective de mâncare și apă din Biblioteca de obiective (de exemplu, mai multe legume, mai puțin zahăr sau să bei apă) și mesele din rutină. Cu NOT10 Nourish+ sunt acolo și mesele din meniul de azi și provocările, cu ✓. Sarcinile, rutina și întâlnirile rămân în filele lor, iar o filă fără nimic azi nu se afișează. Când obiectivul lunii ține de mâncare, cardul lui apare doar în această filă. Pașii obiectivelor de mâncare, mesele din rutină și tot ce e în blocul de mâncare sunt aici, nu în „Rutină”. „Rutină” apare în fiecare zi cu rutină – chiar și când azi tot ce e în ea e mâncare și se află aici.",
     myday_filter_empty: "Deocamdată nu e nimic aici",
     myday_filter_routine: "Rutină",
     myday_filter_tasks: "Sarcini",
@@ -4377,4 +4379,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '705';

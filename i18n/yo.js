@@ -1403,12 +1403,14 @@ translations.yo = {
     nm_time_hour: "Wákàtí",
     nm_time_minutes: "Ìṣẹ́jú",
     routine_time_taken: "Ohun kan ti wà ní àkókò yìí tẹ́lẹ̀: {title}",
-    faq_a_new_me_times: "Nínú ìwé-ìbéèrè ní ìbẹ̀rẹ̀, àti nígbàkígbà nínú ètò NOT10 Nourish+ → \"Àkókò oúnjẹ\". Bí ìlànà rẹ bá ti ní àkókò oúnjẹ, a máa mú wọn láti ibẹ̀ – a sì lè fi oúnjẹ ìlànà pamọ́, kí oúnjẹ NOT10 Nourish+ hàn ní ipò wọn. Bí kò bá sí, o máa yan oúnjẹ mélòó lójúmọ́ (Oúnjẹ 2 + ìpanu / Oúnjẹ 2 + oúnjẹ alẹ́ fẹ́ẹ́rẹ́ / Oúnjẹ 2 + ìpanu + oúnjẹ alẹ́ fẹ́ẹ́rẹ́) àti ìgbà tí ọ̀kọ̀ọ̀kan jẹ́. Pẹ̀lú \"Oúnjẹ 2 + ìpanu\", wọ́n jẹ́ oúnjẹ ọ̀sán ní 11:30, ìpanu ní 16:00 àti oúnjẹ alẹ́ ní 19:00 (a lè yí èyíkéyìí padà). Ìwọ̀nyí ni àkókò oúnjẹ rẹ níbi gbogbo: nínú ọ̀dẹ̀dẹ̀, nínú Ọjọ́ Mi, nínú Ìlànà Mi àti nínú àwọn ìránnilétí. Ohunkóhun tí o bá yàn, kálórì ọjọ́ náà kò yí padà – ohun tí a yọ kúrò ni a pín fún àwọn oúnjẹ yòókù. Tí àkójọpọ̀ oúnjẹ bá wà nínú ìlànà, ibí yìí máa béèrè bóyá kí a mú àwọn oúnjẹ àti àkókò wọn láti ibẹ̀ – lẹ́yìn náà, a ṣì lè yí ohun gbogbo padà.",
+    faq_a_new_me_times: "Nínú ìwé-ìbéèrè ní ìbẹ̀rẹ̀, àti nígbàkígbà nínú ètò NOT10 Nourish+ → \"Àkókò oúnjẹ\". Bí ìlànà rẹ bá ti ní àkókò oúnjẹ, a máa mú wọn láti ibẹ̀ – a sì lè fi oúnjẹ ìlànà pamọ́, kí oúnjẹ NOT10 Nourish+ hàn ní ipò wọn. Bí kò bá sí, o máa yan oúnjẹ mélòó lójúmọ́ (Oúnjẹ 2 + ìpanu / Oúnjẹ 2 + oúnjẹ alẹ́ fẹ́ẹ́rẹ́ / Oúnjẹ 2 + ìpanu + oúnjẹ alẹ́ fẹ́ẹ́rẹ́) àti ìgbà tí ọ̀kọ̀ọ̀kan jẹ́. Pẹ̀lú \"Oúnjẹ 2 + ìpanu\", wọ́n jẹ́ oúnjẹ ọ̀sán ní 11:30, ìpanu ní 16:00 àti oúnjẹ alẹ́ ní 19:00 (a lè yí èyíkéyìí padà). Ìwọ̀nyí ni àkókò oúnjẹ rẹ níbi gbogbo: nínú ọ̀dẹ̀dẹ̀, nínú Ọjọ́ Mi, nínú Ìlànà Mi àti nínú àwọn ìránnilétí. Ohunkóhun tí o bá yàn, kálórì ọjọ́ náà kò yí padà – ohun tí a yọ kúrò ni a pín fún àwọn oúnjẹ yòókù. Tí àkójọpọ̀ oúnjẹ bá wà nínú ìlànà, ibí yìí máa béèrè bóyá kí a mú àwọn oúnjẹ láti ibẹ̀ (àti àkókò wọn, tí àkókò bá wà nínú àkójọpọ̀ náà) – lẹ́yìn náà, a ṣì lè yí ohun gbogbo padà.",
     faq_q_new_me_times: "Báwo ni mo ṣe lè ṣètò àkókò oúnjẹ mi nínú NOT10 Nourish+?",
     nm_times_count: "Oúnjẹ mélòó lójúmọ́?",
     nm_times_from_routine: "Bẹ́ẹ̀ ni, mú wọn láti inú ìlànà mi",
     nm_times_block_q: "Ìlànà rẹ ní àkójọpọ̀ “{block}” – ṣé kí a mú àwọn oúnjẹ àti àkókò wọn láti ibẹ̀?",
     nm_times_from_block: "Bẹ́ẹ̀ ni, mú wọn láti inú àkójọpọ̀ náà",
+    nm_times_block_q_nt: "Ìlànà rẹ ní àkójọpọ̀ “{block}” – ṣé kí a mú àwọn oúnjẹ láti ibẹ̀?",
+    nm_rt_q_block: "Èwo nínú àkójọpọ̀ ni oúnjẹ kọ̀ọ̀kan?",
     nm_times_hide: "Fi àwọn oúnjẹ ìlànà mi pamọ́, kí oúnjẹ NOT10 Nourish+ hàn ní ipò wọn",
     nm_times_later: "Nígbà míì",
     nm_times_manual: "Rárá, yan níbí",
@@ -2039,7 +2041,7 @@ translations.yo = {
     myday_count: "{done} nínú {total}",
     myday_edit_routine: "Ṣàtúnṣe ìlànà",
     myday_filter_all: "Gbogbo",
-    myday_filter_calendar: "Ìpàdé àti ìṣẹ̀lẹ̀", myday_filter_food: "Ìjẹunjẹ", faq_q_myday_food: "Kí ló wà nínú táàbù “Ìjẹunjẹ” ní Ọjọ́ Mi?", faq_a_myday_food: "Gbogbo ohun tó jẹ mọ́ oúnjẹ lónìí, ní ibì kan: àwọn ìgbésẹ̀ láti inú ètò “Ohun tó ń dà mí láàmú” nípa ìpanu àti nǹkan dídùn, àwọn góńgó oúnjẹ àti omi láti Ilé-ìkàwé àwọn góńgó (bíi ẹ̀fọ́ púpọ̀ sí i, ṣúgà díẹ̀ tàbí mímu omi), àti àwọn oúnjẹ inú Ìlànà rẹ. Pẹ̀lú NOT10 Nourish+, àwọn oúnjẹ inú àkójọ oúnjẹ ti òní àti àwọn ìpèníjà náà wà níbẹ̀, pẹ̀lú ✓. Iṣẹ́, Ìlànà àti ìpàdé máa wà nínú táàbù tiwọn, táàbù tí kò ní nǹkan kankan lónìí kì í hàn. Tí góńgó oṣù yìí bá jẹ mọ́ oúnjẹ, káàdì rẹ̀ máa hàn nínú táàbù yìí nìkan. Àwọn ìgbésẹ̀ góńgó oúnjẹ, oúnjẹ inú ìlànà àti gbogbo ohun tó wà nínú àkójọpọ̀ oúnjẹ wà níbí, kì í ṣe nínú “Ìlànà”.",
+    myday_filter_calendar: "Ìpàdé àti ìṣẹ̀lẹ̀", myday_filter_food: "Ìjẹunjẹ", faq_q_myday_food: "Kí ló wà nínú táàbù “Ìjẹunjẹ” ní Ọjọ́ Mi?", faq_a_myday_food: "Gbogbo ohun tó jẹ mọ́ oúnjẹ lónìí, ní ibì kan: àwọn ìgbésẹ̀ láti inú ètò “Ohun tó ń dà mí láàmú” nípa ìpanu àti nǹkan dídùn, àwọn góńgó oúnjẹ àti omi láti Ilé-ìkàwé àwọn góńgó (bíi ẹ̀fọ́ púpọ̀ sí i, ṣúgà díẹ̀ tàbí mímu omi), àti àwọn oúnjẹ inú Ìlànà rẹ. Pẹ̀lú NOT10 Nourish+, àwọn oúnjẹ inú àkójọ oúnjẹ ti òní àti àwọn ìpèníjà náà wà níbẹ̀, pẹ̀lú ✓. Iṣẹ́, Ìlànà àti ìpàdé máa wà nínú táàbù tiwọn, táàbù tí kò ní nǹkan kankan lónìí kì í hàn. Tí góńgó oṣù yìí bá jẹ mọ́ oúnjẹ, káàdì rẹ̀ máa hàn nínú táàbù yìí nìkan. Àwọn ìgbésẹ̀ góńgó oúnjẹ, oúnjẹ inú ìlànà àti gbogbo ohun tó wà nínú àkójọpọ̀ oúnjẹ wà níbí, kì í ṣe nínú “Ìlànà”. “Ìlànà” máa hàn ní gbogbo ọjọ́ tí ìlànà bá wà – kódà tí gbogbo ohun tó wà nínú rẹ̀ lónìí bá jẹ́ oúnjẹ tó wà níbí.",
     myday_filter_empty: "Kò sí nǹkan kan níbí báyìí",
     myday_filter_routine: "Ìlànà",
     myday_filter_tasks: "Iṣẹ́",
@@ -4374,4 +4376,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '705';

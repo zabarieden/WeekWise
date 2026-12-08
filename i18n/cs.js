@@ -1403,12 +1403,14 @@ translations.cs = {
     nm_time_hour: "Hodina",
     nm_time_minutes: "Minuty",
     routine_time_taken: "V tento čas už něco je: {title}",
-    faq_a_new_me_times: "V dotazníku na začátku a kdykoli v nastavení NOT10 Nourish+ → „Časy jídel“. Pokud vaše rutina už časy jídel má, vezmou se odtamtud – a jídla rutiny lze skrýt a místo nich zobrazit jídla NOT10 Nourish+. Pokud ne, vyberete, kolik jídel denně (2 jídla + svačina / 2 jídla + lehká večeře / 2 jídla + svačina + lehká večeře) a kdy které. Při volbě „2 jídla + svačina“ je to oběd v 11:30, svačina v 16:00 a večeře v 19:00 (každý čas lze změnit). To jsou vaše časy jídel všude: v chodbě, v Mém Dni, v Mé Rutině i v připomínkách. Ať zvolíte cokoli, kalorie dne zůstanou stejné – co se vynechá, rozdělí se mezi ostatní jídla. Pokud má rutina blok jídla, zde se objeví otázka, zda z něj vzít jídla a jejich časy – a potom lze stále vše změnit.",
+    faq_a_new_me_times: "V dotazníku na začátku a kdykoli v nastavení NOT10 Nourish+ → „Časy jídel“. Pokud vaše rutina už časy jídel má, vezmou se odtamtud – a jídla rutiny lze skrýt a místo nich zobrazit jídla NOT10 Nourish+. Pokud ne, vyberete, kolik jídel denně (2 jídla + svačina / 2 jídla + lehká večeře / 2 jídla + svačina + lehká večeře) a kdy které. Při volbě „2 jídla + svačina“ je to oběd v 11:30, svačina v 16:00 a večeře v 19:00 (každý čas lze změnit). To jsou vaše časy jídel všude: v chodbě, v Mém Dni, v Mé Rutině i v připomínkách. Ať zvolíte cokoli, kalorie dne zůstanou stejné – co se vynechá, rozdělí se mezi ostatní jídla. Pokud má rutina blok jídla, zde se objeví otázka, zda z něj vzít jídla (a jejich časy, pokud je blok má) – a potom lze stále vše změnit.",
     faq_q_new_me_times: "Jak nastavím časy jídel v NOT10 Nourish+?",
     nm_times_count: "Kolik jídel denně?",
     nm_times_from_routine: "Ano, vzít je z mé rutiny",
     nm_times_block_q: "Vaše rutina má blok „{block}“ – vzít z něj jídla a jejich časy?",
     nm_times_from_block: "Ano, vzít je z bloku",
+    nm_times_block_q_nt: "Vaše rutina má blok „{block}“ – vzít z něj jídla?",
+    nm_rt_q_block: "Co z bloku je které jídlo?",
     nm_times_hide: "Skrýt jídla z mé rutiny a místo nich zobrazit jídla NOT10 Nourish+",
     nm_times_later: "Později",
     nm_times_manual: "Ne, vybrat tady",
@@ -2041,7 +2043,7 @@ translations.cs = {
     myday_count: "{done} z {total}",
     myday_edit_routine: "Upravit rutinu",
     myday_filter_all: "Vše",
-    myday_filter_calendar: "Schůzky a události", myday_filter_food: "Výživa", faq_q_myday_food: "Co je na kartě „Výživa“ v Mém Dni?", faq_a_myday_food: "Všechno o dnešním jídle na jednom místě: kroky z plánů v „Co mě trápí“ o mlsání a sladkém, cíle pro jídlo a vodu z Knihovny cílů (třeba víc zeleniny, míň cukru nebo pití vody) a jídla z rutiny. S NOT10 Nourish+ tam najdete i jídla z dnešního menu a výzvy, s ✓. Úkoly, rutina a schůzky zůstávají na svých kartách a karta, na které dnes nic není, se nezobrazuje. Když se cíl měsíce týká jídla, jeho dlaždice se zobrazuje jen na této kartě. Kroky cílů o jídle, jídla z rutiny a všechno z bloku jídla jsou tady, a ne na kartě „Rutina“.",
+    myday_filter_calendar: "Schůzky a události", myday_filter_food: "Výživa", faq_q_myday_food: "Co je na kartě „Výživa“ v Mém Dni?", faq_a_myday_food: "Všechno o dnešním jídle na jednom místě: kroky z plánů v „Co mě trápí“ o mlsání a sladkém, cíle pro jídlo a vodu z Knihovny cílů (třeba víc zeleniny, míň cukru nebo pití vody) a jídla z rutiny. S NOT10 Nourish+ tam najdete i jídla z dnešního menu a výzvy, s ✓. Úkoly, rutina a schůzky zůstávají na svých kartách a karta, na které dnes nic není, se nezobrazuje. Když se cíl měsíce týká jídla, jeho dlaždice se zobrazuje jen na této kartě. Kroky cílů o jídle, jídla z rutiny a všechno z bloku jídla jsou tady, a ne na kartě „Rutina“. Karta „Rutina“ se zobrazuje každý den, kdy je rutina – i když je v ní dnes jen jídlo a je tady.",
     myday_filter_empty: "Zatím tu nic není",
     myday_filter_routine: "Rutina",
     myday_filter_tasks: "Úkoly",
@@ -4378,4 +4380,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '705';

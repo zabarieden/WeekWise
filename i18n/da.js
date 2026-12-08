@@ -1403,12 +1403,14 @@ translations.da = {
     nm_time_hour: "Time",
     nm_time_minutes: "Minutter",
     routine_time_taken: "Der står allerede noget på dette tidspunkt: {title}",
-    faq_a_new_me_times: "I spørgeskemaet i starten, og når som helst i indstillingerne for NOT10 Nourish+ → »Måltidstider«. Hvis din rutine allerede har måltidstider, hentes de derfra – og rutinens måltider kan skjules, med NOT10 Nourish+-måltiderne i stedet. Hvis ikke, vælger du, hvor mange måltider om dagen (2 måltider + et mellemmåltid / 2 måltider + en let aftensmad / 2 måltider + et mellemmåltid + en let aftensmad), og hvornår hvert måltid er. Med »2 måltider + et mellemmåltid« er det frokost kl. 11:30, mellemmåltid kl. 16:00 og aftensmad kl. 19:00 (alle kan ændres). Det er dine måltidstider overalt: i gangen, i Min Dag, i Min Rutine og i påmindelserne. Uanset hvad du vælger, bliver dagens kalorier de samme – det, der tages fra, fordeles på de andre måltider. Hvis rutinen har en madblok, kommer spørgsmålet her om måltiderne og tiderne skal hentes derfra – og bagefter kan alt stadig ændres.",
+    faq_a_new_me_times: "I spørgeskemaet i starten, og når som helst i indstillingerne for NOT10 Nourish+ → »Måltidstider«. Hvis din rutine allerede har måltidstider, hentes de derfra – og rutinens måltider kan skjules, med NOT10 Nourish+-måltiderne i stedet. Hvis ikke, vælger du, hvor mange måltider om dagen (2 måltider + et mellemmåltid / 2 måltider + en let aftensmad / 2 måltider + et mellemmåltid + en let aftensmad), og hvornår hvert måltid er. Med »2 måltider + et mellemmåltid« er det frokost kl. 11:30, mellemmåltid kl. 16:00 og aftensmad kl. 19:00 (alle kan ændres). Det er dine måltidstider overalt: i gangen, i Min Dag, i Min Rutine og i påmindelserne. Uanset hvad du vælger, bliver dagens kalorier de samme – det, der tages fra, fordeles på de andre måltider. Hvis rutinen har en madblok, kommer spørgsmålet her om måltiderne skal hentes derfra (og tiderne, hvis blokken har tider) – og bagefter kan alt stadig ændres.",
     faq_q_new_me_times: "Hvordan indstiller jeg mine måltidstider i NOT10 Nourish+?",
     nm_times_count: "Hvor mange måltider om dagen?",
     nm_times_from_routine: "Ja, hent dem fra min rutine",
     nm_times_block_q: "Din rutine har en blok “{block}” – hente måltiderne og tiderne derfra?",
     nm_times_from_block: "Ja, hent dem fra blokken",
+    nm_times_block_q_nt: "Din rutine har en blok “{block}” – hente måltiderne derfra?",
+    nm_rt_q_block: "Hvad i blokken er hvilket måltid?",
     nm_times_hide: "Skjul måltiderne i min rutine, og vis NOT10 Nourish+-måltiderne i stedet",
     nm_times_later: "Senere",
     nm_times_manual: "Nej, vælg her",
@@ -2039,7 +2041,7 @@ translations.da = {
     myday_count: "{done} af {total}",
     myday_edit_routine: "Rediger rutinen",
     myday_filter_all: "Alt",
-    myday_filter_calendar: "Møder og begivenheder", myday_filter_food: "Ernæring", faq_q_myday_food: "Hvad er der i fanen »Ernæring« i Min Dag?", faq_a_myday_food: "Alt om mad i dag ét sted: trin fra planer i »Det, der plager mig« om småspisning og søde sager, mål for mad og vand fra Målbiblioteket (som flere grøntsager, mindre sukker eller at drikke vand) og måltiderne fra rutinen. Med NOT10 Nourish+ ligger måltiderne fra dagens menu og udfordringerne der også, med ✓. Opgaver, rutine og møder bliver i deres egne faner, og en fane uden noget i dag vises ikke. Når månedens mål handler om mad, vises kortet kun i denne fane. Trin fra madmål, måltider fra rutinen og alt i madblokken ligger her, ikke i »Rutine«.",
+    myday_filter_calendar: "Møder og begivenheder", myday_filter_food: "Ernæring", faq_q_myday_food: "Hvad er der i fanen »Ernæring« i Min Dag?", faq_a_myday_food: "Alt om mad i dag ét sted: trin fra planer i »Det, der plager mig« om småspisning og søde sager, mål for mad og vand fra Målbiblioteket (som flere grøntsager, mindre sukker eller at drikke vand) og måltiderne fra rutinen. Med NOT10 Nourish+ ligger måltiderne fra dagens menu og udfordringerne der også, med ✓. Opgaver, rutine og møder bliver i deres egne faner, og en fane uden noget i dag vises ikke. Når månedens mål handler om mad, vises kortet kun i denne fane. Trin fra madmål, måltider fra rutinen og alt i madblokken ligger her, ikke i »Rutine«. »Rutine« vises hver dag, der har en rutine – også når alt i den i dag er mad og ligger her.",
     myday_filter_empty: "Intet her lige nu",
     myday_filter_routine: "Rutine",
     myday_filter_tasks: "Opgaver",
@@ -4374,4 +4376,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '704';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '705';
