@@ -747,7 +747,7 @@ function aiFoodShowTab(tab, byUser) {
     aiShop = tab === 'list' ? { step: 'list' } : null;
     aiFoodSuggestHide();
     pane.innerHTML = '';
-    if (tab === 'write') pane.innerHTML = `<p class="ai-food-write">${aiChatEsc(t('ai_chat_ask_food'))}</p>`;
+    if (tab === 'write') { pane.innerHTML = `<p class="ai-food-write">${aiChatEsc(t('ai_chat_ask_food'))}</p>`; aiFoodSweetBtn(pane); }
     else if (tab === 'saved') aiFoodSavedPane(pane);
     else aiFoodListPane(pane);
 }
@@ -832,6 +832,89 @@ function aiFoodSavedRowEl(p, done) {
         if (!entry) { aiFoodDone(done, t('nm_save_error'), true); return; }
         const nums = typeof presetNumsText === 'function' ? presetNumsText(p) : aiFoodKcal(p);
         aiFoodDone(done, `${t('quick_add_logged_toast')} ${p.food_name} · ${nums}`);
+    });
+    row.appendChild(add);
+    return row;
+}
+// 🍫 "בא לי מתוק" (בקשתה 2026-12-07: "לבדוק מה אפשר לאכול שיש חשק למתוק או מה לעשות"; הבחירה שלה 2026-12-08: כפתור
+// בכרטיס האוכל שמראה מיד רעיונות עם קלוריות בערך): נגיעה פותחת מתחתיו מה אפשר לאכול (＋ רושם להיום כנשנוש מתוק, בלי
+// השאלה על שמירה כארוחה קבועה), מה אפשר לעשות, ותוכנית לרגעים האלה ב"מה מפריע לי" (הנושא "מתוקים"). הציורים - של change.js
+const AI_SWEET_EAT = [
+    { k: 'fruit', g: 'apple', kcal: 80, prot: 1 },
+    { k: 'dates', g: 'dates', kcal: 130, prot: 1 },
+    { k: 'yogurt', g: 'yogurt', kcal: 120, prot: 6 },
+    { k: 'choc', g: 'choco', kcal: 30, prot: 0 },
+    { k: 'grapes', g: 'grapes', kcal: 50, prot: 0 },
+    { k: 'tea', g: 'cup', kcal: 5, prot: 0 },
+];
+const AI_SWEET_DO = [['water', 'glass'], ['brush', 'brush'], ['walk', 'walk'], ['check', 'bubble']];
+function aiSweetSvg(g) { return typeof chgSvg === 'function' ? chgSvg(g, 'ai-sweet-ic') : ''; }
+function aiFoodSweetBtn(pane) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ai-food-more ai-sweet-btn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = `${aiSweetSvg('t_sweets')}<span>${aiChatEsc(t('ai_sweet_btn'))}</span>`;
+    const box = document.createElement('div');
+    box.className = 'ai-sweet';
+    box.hidden = true;
+    btn.addEventListener('click', () => {
+        const open = box.hidden;
+        if (open && !box.childElementCount) aiFoodSweetFill(box);
+        box.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        btn.classList.toggle('is-on', open);
+        if (!open) return;
+        // הכפתור עולה לראש השיחה, והרעיונות נראים מתחתיו
+        const b = aiChatBody();
+        if (b) b.scrollTop += btn.getBoundingClientRect().top - b.getBoundingClientRect().top - 8;
+    });
+    pane.append(btn, box);
+}
+function aiFoodSweetFill(box) {
+    const done = aiFoodDoneEl();
+    const head = key => { const h = document.createElement('h4'); h.className = 'ai-sweet-h'; h.textContent = t(key); return h; };
+    const rows = document.createElement('div');
+    rows.className = 'ai-food-rows';
+    AI_SWEET_EAT.forEach(it => rows.appendChild(aiFoodSweetRowEl(it, done)));
+    const list = document.createElement('ul');
+    list.className = 'ai-sweet-do';
+    list.innerHTML = AI_SWEET_DO.map(([k, g]) => `<li>${aiSweetSvg(g)}<span>${aiChatEsc(t('ai_sweet_d_' + k))}</span></li>`).join('');
+    const plan = document.createElement('button');
+    plan.type = 'button';
+    plan.className = 'ai-food-more';
+    plan.textContent = t('ai_sweet_plan');
+    plan.addEventListener('click', () => {
+        closeAiChat();
+        if (typeof openGoalsVisionDrawer === 'function') { openGoalsVisionDrawer(); if (typeof gvShowTab === 'function') gvShowTab('me'); }
+        setTimeout(() => { if (typeof openChangeFlow === 'function') openChangeFlow('sweets'); }, 450);
+    });
+    box.append(done, head('ai_sweet_eat'), rows, head('ai_sweet_do'), list, plan);
+}
+function aiFoodSweetRowEl(it, done) {
+    const name = t('ai_sweet_f_' + it.k);
+    const kcal = `≈ ${it.kcal} ${t('calories_unit')}`;
+    const row = document.createElement('div');
+    row.className = 'ai-food-row';
+    row.innerHTML = `${aiSweetSvg(it.g)}<span class="ai-food-row-main"><b></b><small></small></span>`;
+    row.querySelector('b').textContent = name;
+    row.querySelector('small').textContent = kcal;
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'ai-food-plus';
+    add.setAttribute('aria-label', `${t('presets_add_today_long')}: ${name}`);
+    add.innerHTML = AI_FOOD_SVG.plus;
+    add.addEventListener('click', async () => {
+        if (add.dataset.busy) return;
+        add.dataset.busy = '1';
+        aiChatTool = 'food';
+        aiChatSyncNote();
+        aiChatHighlightTool('food');
+        const entry = await aiFoodLogCore({ food_name: name, calories: it.kcal, meal_category: 'sweet', protein_grams: it.prot });
+        delete add.dataset.busy;
+        if (!aiChatIsOpen()) return;
+        if (!entry) { aiFoodDone(done, t('nm_save_error'), true); return; }
+        aiFoodDone(done, `${t('quick_add_logged_toast')} ${name} · ${kcal}`);
     });
     row.appendChild(add);
     return row;
@@ -974,7 +1057,7 @@ async function aiFoodLogCore(p) {
         if (entry) {
             // ⭐ כבר ארוחה קבועה - בלי "שמירה כארוחה קבועה" אחרי הרישום
             entry.fromPreset = true;
-            if (typeof markPresetUsed === 'function') markPresetUsed(p.id);
+            if (p.id && typeof markPresetUsed === 'function') markPresetUsed(p.id);
             if (typeof refreshTodayNutritionViewIfOpen === 'function') refreshTodayNutritionViewIfOpen();
             if (typeof updateHomeCalorieBadge === 'function') updateHomeCalorieBadge();
             if (typeof nmAfterTrackerChange === 'function') nmAfterTrackerChange();

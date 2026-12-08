@@ -90,6 +90,7 @@ function rpRender() {
 }
 
 // --- 1. איך רוצים שהשבוע ייראה? ---
+// ✏️ "או לכתוב בעצמי" - כפתור גדול וברור, לא קישור קטן (בקשתה 2026-12-08: "לעשות את זה ככפתור גדול ומובן שרואים הוא חשוב")
 function rpFeelHtml() {
     const other = rp.feelOther !== null && rp.feel.has('other');
     return `<p class="routine-ai-bubble">${rpEsc(t('rp_q_feel'))}</p>
@@ -99,7 +100,7 @@ function rpFeelHtml() {
             <button type="button" class="btn-primary" data-rp-go="goals">${rpEsc(t('apptour_next'))}</button>
             <button type="button" class="btn-clear-specific" data-rp-back="name">${rpEsc(t('apptour_back'))}</button>
         </div>
-        <button type="button" class="btn-link-action rp-myself" data-rp-myself>${rpEsc(t('rp_write_myself'))}</button>`;
+        <button type="button" class="rp-myself" data-rp-myself>${typeof chgSvg === 'function' ? chgSvg('pencil') : '✏️'}<span>${rpEsc(t('rp_write_myself'))}</span></button>`;
 }
 // --- 2. מה המטרות? (מ"היעדים שלי" + חדשות) ---
 function rpGoalsHtml() {

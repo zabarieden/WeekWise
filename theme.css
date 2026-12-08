@@ -13348,7 +13348,11 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 .rp-other { margin-top: 2px; }
 .rp-other.hidden { display: none; }
 .rp-actions { margin-top: 12px; }
-.rp-myself { display: block; margin: 10px auto 0; }
+.rp-myself { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; margin: 16px 0 0; box-sizing: border-box; padding: 12px 16px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--accent-purple-text) 55%, transparent); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 800; line-height: 1.35; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.rp-myself .chg-ic { width: 22px; height: 22px; color: var(--accent-pink-text); }
+.rp-myself > span { min-width: 0; }
+.rp-myself:active { transform: scale(.98); }
+.rp-myself:focus-visible { outline: 2px solid var(--accent-purple-text); outline-offset: 2px; }
 .rp-add-goal { display: flex; gap: 6px; margin: 6px 0; }
 .rp-add-goal input { flex: 1; min-width: 0; }
 .rp-add-goal button { flex: none; width: 46px; padding: 0; font-size: 1.2rem; }
@@ -14914,6 +14918,18 @@ html[dir="ltr"] .qna-send svg { transform: scaleX(-1); }
 .rcp-exp-btn { width: 100%; margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; line-height: 1.3; }
 .rcp-exp-btn[disabled] { opacity: .5; cursor: not-allowed; }
 .rcp-exp-btn .rcp-ic { width: 20px; height: 20px; }
+
+/* 🍫 "בא לי מתוק" בכרטיס האוכל של העוזר: כפתור, ומתחתיו מה אפשר לאכול (שורות עם ＋) ומה אפשר לעשות */
+.ai-sweet-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ai-sweet-btn .chg-ic { width: 20px; height: 20px; color: var(--accent-pink-text); }
+.ai-sweet-btn.is-on { background: color-mix(in srgb, var(--accent-purple) 14%, transparent); border-color: color-mix(in srgb, var(--accent-purple-text) 50%, transparent); }
+.ai-sweet { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ai-sweet[hidden] { display: none; }
+.ai-sweet-h { margin: 6px 4px 0; font-size: .84rem; font-weight: 800; line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
+.ai-food-row > .ai-sweet-ic, .ai-sweet-do .ai-sweet-ic { width: 22px; height: 22px; color: var(--accent-purple-light-text); }
+.ai-sweet-do { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ai-sweet-do li { display: flex; align-items: center; gap: 10px; min-height: 46px; box-sizing: border-box; padding: 6px 12px; border-radius: 15px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); font-size: .9rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.ai-sweet-do li > span { min-width: 0; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
