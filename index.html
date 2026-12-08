@@ -177,7 +177,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=774" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=775" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -4741,6 +4741,9 @@
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
                 <h3 data-i18n="calendar_event_modal_title">Add Event</h3>
                 <div class="preset-manager-grid">
+                    <!-- 📷 מילוי מתמונה: צילום של תור / הזמנה / מכתב ממלא את הטופס, ושום דבר לא נשמר בלי "הוספה" (calendar-details.js) -->
+                    <button type="button" id="calx-photo-btn" class="calx-photo-btn" onclick="calxPhotoStart()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-i18n="calx_photo_btn">Fill from a photo</span></button>
+                    <input type="file" id="calx-photo-input" accept="image/*" class="hidden" onchange="calxPhotoPicked(this)">
                     <!-- סוג: משימה / אירוע / פגישה - פגישה מוסיפה שעת סיום, עם מי, מקום/קישור והערות,
                          ומופיעה גם בכרטיס "פגישות" (יומן הנייר) במבט ליומן -->
                     <div class="calendar-kind-row" id="calendar-kind-row" role="radiogroup">
@@ -5225,17 +5228,17 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=713"></script>
+    <script src="i18n/core.js?v=714"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=29"></script>
-    <script src="app.js?v=784"></script>
+    <script src="app.js?v=785"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=4"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
-    <script src="calendar-details.js?v=3"></script>
+    <script src="calendar-details.js?v=5"></script>
     <script src="calendar-extras.js?v=3"></script>
-    <script src="ai-chat.js?v=24"></script>
+    <script src="ai-chat.js?v=25"></script>
     <script src="goals-library.js?v=12"></script>
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=5"></script>

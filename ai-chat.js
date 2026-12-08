@@ -468,7 +468,9 @@ function aiChatPickTool(tool) {
     } else {
         const ask = aiChatBubble(t('ai_chat_ask_' + tool), 'bot');
         const modes = tool === 'schedule' ? aiChatChips(aiChatModeChips()) : null;
-        aiChatAsk = [ask, modes].filter(Boolean);
+        // 📷 תור / הזמנה מתמונה (בחירתה 2026-12-08): נפתח הטופס של אירוע חדש ובחירת התמונה, והפרטים נשארים שם לבדיקה (calendar-details.js)
+        const photo = tool === 'schedule' && typeof calxPhotoFromAssistant === 'function' ? aiChatChips([{ label: t('calx_photo_btn'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest ai-chat-photo-event', onClick: () => calxPhotoFromAssistant() }]) : null;
+        aiChatAsk = [ask, modes, photo].filter(Boolean);
     }
     const i = aiChatEl().querySelector('.ai-chat-input input');
     if (i) i.focus();

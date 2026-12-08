@@ -15122,6 +15122,24 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
 .fd-repeat-row { margin-top: 12px; }
 .fd-menu-mode .meals-container { outline: 2px dashed color-mix(in srgb, var(--accent-pink) 45%, transparent); outline-offset: 6px; border-radius: 12px; }
 
+/* 📷 מילוי מתמונה בטופס של אירוע חדש (calendar-details.js) */
+.calx-photo-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 14px; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--tile-accent, var(--accent-pink)) 60%, transparent); background: color-mix(in srgb, var(--tile-accent, var(--accent-pink)) 10%, var(--bg-row)); color: var(--text-primary); font: inherit; font-size: .9rem; font-weight: 800; line-height: 1.3; cursor: pointer; text-align: center; }
+.calx-photo-btn svg { flex: 0 0 auto; color: var(--tile-accent, var(--accent-pink)); }
+.calx-photo-btn span { min-width: 0; overflow-wrap: anywhere; }
+.calx-photo-btn.is-busy { opacity: .8; cursor: progress; }
+.calx-photo-btn.is-busy svg { animation: calxPhotoPulse 1.1s ease-in-out infinite; }
+@keyframes calxPhotoPulse { 50% { transform: scale(.86); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .calx-photo-btn.is-busy svg { animation: none; } }
+.calx-photo-btn:focus-visible { outline: 2px solid var(--tile-accent, var(--accent-pink)); outline-offset: 2px; }
+/* שדה שה-AI לא בטוח בו: מסגרת מקווקוות בצבע הערכה (לא אדום) כמו הכפתור "מילוי מתמונה" + גוון עדין, עד שנוגעים בו */
+#modal-add-calendar-event .calx-check {
+    border-color: var(--tile-accent, var(--accent-pink)) !important;
+    border-style: dashed !important;
+    border-width: 2px !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tile-accent, var(--accent-pink)) 34%, transparent) !important;
+    background-image: linear-gradient(color-mix(in srgb, var(--tile-accent, var(--accent-pink)) 14%, transparent), color-mix(in srgb, var(--tile-accent, var(--accent-pink)) 14%, transparent)) !important;
+}
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

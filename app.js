@@ -643,7 +643,8 @@ function onLanguageChanged() {
 
 // --- הודעת מערכת כללית ויפה, במקום alert() הדפדפן ---
 let appToastTimeout = null;
-function showAppToast(message, type = 'success') {
+// ms - כמה זמן ההודעה נשארת (הודעה ארוכה, כמו "מה שזוהה בתמונה כבר מולא...", צריכה יותר זמן לקריאה)
+function showAppToast(message, type = 'success', ms = 3000) {
     const toast = document.getElementById('app-toast');
     if (!toast) return;
     const icon = document.getElementById('app-toast-icon');
@@ -653,7 +654,7 @@ function showAppToast(message, type = 'success') {
     document.getElementById('app-toast-text').textContent = message;
     toast.classList.add('show');
     clearTimeout(appToastTimeout);
-    appToastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+    appToastTimeout = setTimeout(() => toast.classList.remove('show'), ms);
 }
 
 // מאגר המשפטים המתחלפים מ-7 פתיחות ואילך (ר' loadTodayTasks) - כל הכתיבה
@@ -9792,6 +9793,9 @@ function openEditCalendarEventSeries(groupId, currentTitle) {
     document.getElementById('calendar-kind-row').classList.add('hidden');
     document.getElementById('btn-delete-calendar-event').classList.add('hidden');
     document.getElementById('btn-duplicate-calendar-event').classList.add('hidden');
+    // 📷 מילוי מתמונה - רק באירוע חדש (calendar-details.js)
+    const photoBtn = document.getElementById('calx-photo-btn');
+    if (photoBtn) photoBtn.classList.add('hidden');
     openModal('modal-add-calendar-event');
 }
 
@@ -12446,7 +12450,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes'] },
-    { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
+    { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_sets', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },

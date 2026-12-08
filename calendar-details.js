@@ -183,6 +183,7 @@ let calxM = { allDay: false, endDate: '', calendarId: null, icon: null, iconManu
 function calxResetModal() {
     calxM = { allDay: false, endDate: '', calendarId: null, icon: null, iconManual: false, isFree: false, files: [], pending: [], removed: [], rems: [], travel: 0 };
     calxRecReset();
+    if (typeof calxPhotoClearMarks === 'function') calxPhotoClearMarks();
     calxRenderModal();
 }
 function calxFillModal(row) {
@@ -218,6 +219,8 @@ function calxReadModal(dateStr) {
     };
 }
 function calxRenderModal() {
+    // 📷 מילוי מתמונה - רק באירוע חדש
+    if (typeof calxPhotoSync === 'function') calxPhotoSync();
     // כל היום: בלי שעות
     const allBtn = document.getElementById('calx-allday');
     if (allBtn) { allBtn.setAttribute('aria-pressed', calxM.allDay ? 'true' : 'false'); allBtn.classList.toggle('on', calxM.allDay); }
@@ -690,3 +693,113 @@ function calxRenderFilter() {
     }));
     row.querySelector('[data-calx-filter-edit]')?.addEventListener('click', () => calxOpenCalendars(false));
 }
+
+// ---------- 📷 מילוי מתמונה (בחירתה 2026-12-08: "צילום במקום להקליד - כמו תור לרופא") ----------
+// צילום או צילום מסך של תור / הזמנה / מכתב / כרטיס → ה-AI (scan-event-photo) ממלא את הטופס של אירוע חדש: סוג, כותרת,
+// תאריך, שעות, מקום, עם מי והערות. שום דבר לא נשמר בלי "הוספה" - הטופס הוא האישור. מה שה-AI לא בטוח בו מסומן (calx-check)
+// עד שנוגעים בו. גם מהעוזר: "מתמונה" בכלי "משהו ליומן" פותח את אותו טופס ואת בחירת התמונה (calxPhotoFromAssistant)
+const CALX_PHOTO_FIELDS = { title: 'calendar-event-title-input', time: 'calendar-event-time-input', end_time: 'calendar-event-end-time-input', with: 'calendar-event-with-input', location: 'calendar-event-location-input', notes: 'calendar-event-notes-input', date: 'calendar-event-date-trigger' };
+let calxPhotoBusy = false;
+function calxPhotoSync() {
+    const btn = document.getElementById('calx-photo-btn');
+    if (btn) btn.classList.toggle('hidden', !!((typeof editingCalendarEventId !== 'undefined' && editingCalendarEventId) || (typeof editingCalendarEventGroupId !== 'undefined' && editingCalendarEventGroupId)));
+}
+function calxPhotoClearMarks() {
+    document.querySelectorAll('#modal-add-calendar-event .calx-check').forEach(el => el.classList.remove('calx-check'));
+}
+function calxPhotoStart() {
+    if (calxPhotoBusy) return;
+    const inp = document.getElementById('calx-photo-input');
+    if (inp) inp.click();
+}
+// מהעוזר: חלון של אירוע חדש (היום, עד שהתמונה תגיד אחרת) ובחירת התמונה - באותה נגיעה, אחרת הטלפון לא פותח את הבחירה
+function calxPhotoFromAssistant() {
+    if (typeof closeAiChat === 'function') closeAiChat();
+    if (typeof openAddEventForDate === 'function') openAddEventForDate(getLocalDateString());
+    setCalendarEventKind('event');
+    calxPhotoStart();
+}
+async function calxPhotoPicked(input) {
+    const file = input.files && input.files[0];
+    input.value = '';
+    if (!file || calxPhotoBusy) return;
+    if (!/^image\//.test(file.type || '')) { showAppToast(t('calx_photo_not_image'), 'error'); return; }
+    if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
+    const btn = document.getElementById('calx-photo-btn');
+    const label = btn && btn.querySelector('span');
+    calxPhotoBusy = true;
+    if (btn) { btn.disabled = true; btn.classList.add('is-busy'); }
+    if (label) label.textContent = t('calx_photo_reading');
+    try {
+        const payload = typeof recipeScanFilePayload === 'function' ? await recipeScanFilePayload(file) : await fileToBase64(file);
+        if (!payload || !payload.base64) { showAppToast(t('calx_photo_failed'), 'error'); return; }
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+        if (!token) { showAppToast(t('error_not_connected'), 'error'); return; }
+        const send = () => fetch(`${SUPABASE_URL}/functions/v1/scan-event-photo`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ image: payload.base64, media_type: payload.mediaType || file.type, today: getLocalDateString(), lang: currentLang }),
+        });
+        let res = await send().catch(() => null);
+        // תקלה רגעית ברשת או אצל ה-AI - עוד ניסיון אחד
+        if (!res || res.status >= 500) res = await send().catch(() => null);
+        const result = res ? await res.json().catch(() => ({})) : {};
+        if (res && (res.status === 402 || result.error === 'limit_reached')) {
+            if (result.scope === 'free_lifetime') {
+                showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_schedule_ai')), 'error');
+                if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal();
+            } else showAppToast(t('ai_monthly_limit_reached'), 'error');
+            return;
+        }
+        if (result.error === 'no_event') { showAppToast(t('calx_photo_none'), 'error', 5000); return; }
+        if (!res || !res.ok || !result.ok || !result.fields) { showAppToast(t('calx_photo_failed'), 'error', 5000); return; }
+        // החלון נסגר בזמן הקריאה - לא ממלאים טופס סגור
+        const modal = document.getElementById('modal-add-calendar-event');
+        if (!modal || !modal.classList.contains('open')) return;
+        const unsure = calxPhotoApply(result.fields);
+        showAppToast(t(unsure ? 'calx_photo_check' : 'calx_photo_done'), 'success', unsure ? 6000 : 4000);
+        if (typeof loadAiUsage === 'function') loadAiUsage();
+    } catch (e) {
+        showAppToast(t('calx_photo_failed'), 'error', 5000);
+    } finally {
+        calxPhotoBusy = false;
+        if (btn) { btn.disabled = false; btn.classList.remove('is-busy'); }
+        if (label) label.textContent = t('calx_photo_btn');
+    }
+}
+// ממלא את הטופס מהתשובה; מחזיר כמה שדות סומנו לבדיקה
+function calxPhotoApply(f) {
+    const val = k => (f && f[k] && f[k].value != null && f[k].value !== '' ? f[k].value : null);
+    const unsure = k => !!(f && f[k] && f[k].value != null && f[k].sure === false);
+    calxPhotoClearMarks();
+    let marks = 0;
+    const mark = k => { const el = document.getElementById(CALX_PHOTO_FIELDS[k]); if (el && unsure(k)) { el.classList.add('calx-check'); marks++; } };
+    setCalendarEventKind(val('kind') || 'event');
+    const set = (k, v) => { const el = document.getElementById(CALX_PHOTO_FIELDS[k]); if (el && v != null) { el.value = String(v); mark(k); } };
+    set('title', val('title'));
+    if (val('date')) {
+        document.getElementById('calendar-event-date-input').value = val('date');
+        updateDateFieldDisplay('calendar-event-date-input');
+        mark('date');
+    } else {
+        // בתמונה הייתה רק שעה - התאריך נשאר מה שהיה בטופס, ולכן מסומן לבדיקה
+        const dateEl = document.getElementById(CALX_PHOTO_FIELDS.date);
+        if (dateEl) { dateEl.classList.add('calx-check'); marks++; }
+    }
+    calxM.allDay = val('all_day') === true;
+    if (!calxM.allDay) { set('time', val('time')); set('end_time', val('end_time')); }
+    set('location', val('location'));
+    if (calendarEventKind === 'meeting') { set('with', val('with')); set('notes', val('notes')); }
+    else if (val('notes')) {
+        // באירוע ובמשימה אין הערות בטופס - השורה הראשונה (למשל "להגיע חצי שעה לפני") נכנסת לטקסט של התזכורת
+        const reminderText = document.getElementById('calendar-event-reminder-text');
+        if (reminderText && !reminderText.value) reminderText.value = String(val('notes')).split('\n')[0].slice(0, 200);
+    }
+    calxRenderModal();
+    if (typeof calUpdateEventTz2Hint === 'function') calUpdateEventTz2Hint();
+    return marks;
+}
+// נגיעה בשדה שסומן - הסימון יורד
+document.addEventListener('input', e => { if (e.target && e.target.classList && e.target.classList.contains('calx-check')) e.target.classList.remove('calx-check'); }, true);
+document.addEventListener('click', e => { const el = e.target && e.target.closest && e.target.closest('#calendar-event-date-trigger.calx-check'); if (el) el.classList.remove('calx-check'); }, true);
