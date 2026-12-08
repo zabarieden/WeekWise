@@ -2042,7 +2042,7 @@ translations.en = {
     myday_count: "{done} of {total}",
     myday_edit_routine: "Edit my routine",
     myday_filter_all: "All",
-    myday_filter_calendar: "Meetings & events", myday_filter_food: "Nutrition", faq_q_myday_food: "What's in the “Nutrition” tab in My Day?", faq_a_myday_food: "Everything about food today, in one place: steps from “What bothers me” plans about snacking and sweets, food and water goals from the Goal library (like more veggies, less sugar or drinking water), and meals from the routine. With NOT10 Nourish+, today's menu meals and challenges are there too, with ✓. Tasks, routine and meetings stay in their own tabs, and a tab with nothing in it today isn't shown. When the goal of the month is about food, its card shows only in this tab. Steps of food goals, meals from the routine and everything in its food block are here, not in “Routine”. “Routine” shows on every day that has a routine – even when everything in it today is food and is here.",
+    myday_filter_calendar: "Meetings & events", myday_filter_food: "Nutrition", faq_q_myday_food: "What's in the “Nutrition” tab in My Day?", faq_a_myday_food: "Everything about food today, in one place: steps from “What bothers me” plans about snacking and sweets, food and water goals from the Goal library (like more veggies, less sugar or drinking water), and meals from the routine. With NOT10 Nourish+, today's menu meals and challenges are there too, with ✓. Tasks, routine and meetings stay in their own tabs, and a tab with nothing in it today isn't shown. When the goal of the month is about food, its card shows only in this tab. Steps of food goals, meals from the routine and everything in its food block are here, not in “Routine”. “Routine” shows on every day that has a routine – even when everything in it today is food and is here.", faq_q_myday_tabs_order: "How do I change the order of the tabs in My Day?", faq_a_myday_tabs_order: "Press and hold a tab until it lifts, then drag it to a new spot – with your finger on a phone or with the mouse on a computer. The new order is saved and is the same on all your devices.",
     myday_filter_empty: "Nothing here for now",
     myday_filter_routine: "Routine",
     myday_filter_tasks: "Tasks",
@@ -4368,4 +4368,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '710';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '711';

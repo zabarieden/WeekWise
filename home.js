@@ -576,6 +576,7 @@ function myDayNowMarker(now) {
 // סינון שאין בו כלום היום לא מוצג (במקום מסך "אין כאן כלום"); אם הוא היה הבחירה - חוזרים ל"הכול".
 // כשיש רק סוג אחד של דברים היום, כל שורת הסינון מוסתרת
 function syncMyDayFilterChips(items) {
+    myDayTabsReady();
     const groups = new Set(items.flatMap(it => [it.group, it.alsoGroup]).filter(Boolean));
     // יעד החודש של אוכל נמצא ב"תזונה" - אז הלשונית מוצגת גם ביום בלי צעדים של אוכל
     if (myDayFocusGoalIsFood(myDayFocusGoal())) groups.add('food');
@@ -595,6 +596,129 @@ function syncMyDayFilterChips(items) {
     }
     const row = document.getElementById('myday-filters');
     if (row) row.classList.toggle('hidden', groups.size < 2);
+}
+
+// ↔️ סדר הלשוניות של "היום שלי": לחיצה ארוכה על לשונית וגרירה - בטלפון ובמחשב (בקשתה 2026-12-08: "בלחיצה ארוכה...
+// להחליף לו מקום... גם במחשב וגם במובייל"). הסדר נשמר לכל משתמש וזהה בכל המכשירים (SYNC_LS_KEYS ב-sync-prefs.js)
+const MY_DAY_TAB_HOLD_MS = 450;
+function myDayTabOrderKey() {
+    return typeof currentUserId !== 'undefined' && currentUserId ? `weekwise_myday_tab_order_${currentUserId}` : null;
+}
+function myDayTabOrderRead() {
+    const k = myDayTabOrderKey();
+    if (!k) return null;
+    try {
+        const v = JSON.parse(localStorage.getItem(k) || 'null');
+        return Array.isArray(v) ? v.filter(x => typeof x === 'string') : null;
+    } catch { return null; }
+}
+function applyMyDayTabOrder() {
+    const row = document.getElementById('myday-filters');
+    const order = myDayTabOrderRead();
+    if (!row || !order) return;
+    const btns = [...row.querySelectorAll('.myday-filter')];
+    const keys = btns.map(b => b.dataset.filter);
+    // לשונית שלא הייתה בסדר השמור (חדשה) - בסוף
+    const want = order.filter(k => keys.includes(k));
+    keys.forEach(k => { if (!want.includes(k)) want.push(k); });
+    if (want.join() === keys.join()) return;
+    want.forEach(k => row.appendChild(btns[keys.indexOf(k)]));
+}
+function saveMyDayTabOrder(row) {
+    const k = myDayTabOrderKey();
+    if (!k) return;
+    try { localStorage.setItem(k, JSON.stringify([...row.querySelectorAll('.myday-filter')].map(b => b.dataset.filter))); } catch {}
+}
+// מזיזים את הלשוניות האחרות סביב הלשונית שנגררת - היא עצמה לא יוצאת מהדף (אחרת האצבע/העכבר "משחררים" אותה באמצע
+// הגרירה). ומעבר רך של הלשוניות שזזו (FLIP)
+function myDayTabsMove(row, moved, ref) {
+    const all = [...row.querySelectorAll('.myday-filter')];
+    const rest = all.filter(b => b !== moved);
+    const idx = ref ? rest.indexOf(ref) : rest.length;
+    const want = [...rest.slice(0, idx), moved, ...rest.slice(idx)];
+    const others = rest.filter(b => !b.classList.contains('hidden'));
+    const before = new Map(others.map(b => [b, b.getBoundingClientRect()]));
+    const at = want.indexOf(moved);
+    want.slice(0, at).forEach(b => row.insertBefore(b, moved));
+    let anchor = moved;
+    want.slice(at + 1).forEach(b => { row.insertBefore(b, anchor.nextSibling); anchor = b; });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    others.forEach(b => {
+        const a = before.get(b), n = b.getBoundingClientRect();
+        const dx = a.left - n.left, dy = a.top - n.top;
+        if (!dx && !dy) return;
+        b.style.transition = 'none';
+        b.style.transform = `translate(${dx}px, ${dy}px)`;
+        requestAnimationFrame(() => { b.style.transition = 'transform 0.18s ease'; b.style.transform = ''; });
+    });
+}
+function initMyDayTabReorder(row) {
+    let hold = null, drag = null, sx = 0, sy = 0, swallowClick = false;
+    const cancelHold = () => { if (hold) { clearTimeout(hold); hold = null; } };
+    row.addEventListener('pointerdown', e => {
+        const btn = e.target.closest('.myday-filter');
+        if (!btn || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        sx = e.clientX; sy = e.clientY;
+        cancelHold();
+        const pointerId = e.pointerId;
+        hold = setTimeout(() => {
+            hold = null;
+            drag = { btn, pointerId };
+            try { btn.setPointerCapture(pointerId); } catch {}
+            btn.classList.add('is-lifted');
+            row.classList.add('is-reordering');
+            try { if (navigator.vibrate) navigator.vibrate(12); } catch {}
+        }, MY_DAY_TAB_HOLD_MS);
+    });
+    row.addEventListener('pointermove', e => {
+        // תזוזה לפני שהלחיצה הארוכה הבשילה = גלילה רגילה, לא גרירה
+        if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancelHold();
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        e.preventDefault();
+        const over = document.elementsFromPoint(e.clientX, e.clientY)
+            .find(el => el !== drag.btn && el.parentNode === row && el.classList.contains('myday-filter') && !el.classList.contains('hidden'));
+        if (!over) return;
+        const r = over.getBoundingClientRect();
+        const rtl = getComputedStyle(row).direction === 'rtl';
+        const after = rtl ? e.clientX < r.left + r.width / 2 : e.clientX > r.left + r.width / 2;
+        const ref = after ? over.nextElementSibling : over;
+        if (ref === drag.btn || ref === drag.btn.nextElementSibling) return;
+        myDayTabsMove(row, drag.btn, ref);
+    });
+    const end = e => {
+        cancelHold();
+        if (!drag || (e && e.pointerId !== drag.pointerId)) return;
+        const d = drag;
+        drag = null;
+        d.btn.classList.remove('is-lifted');
+        row.classList.remove('is-reordering');
+        try { d.btn.releasePointerCapture(d.pointerId); } catch {}
+        // השחרור אחרי לחיצה ארוכה לא בוחר לשונית
+        swallowClick = true;
+        setTimeout(() => { swallowClick = false; }, 450);
+        saveMyDayTabOrder(row);
+    };
+    row.addEventListener('pointerup', end);
+    row.addEventListener('pointercancel', end);
+    row.addEventListener('lostpointercapture', end);
+    row.addEventListener('click', e => {
+        if (!swallowClick) return;
+        swallowClick = false;
+        e.stopPropagation();
+        e.preventDefault();
+    }, true);
+    row.addEventListener('contextmenu', e => { if (drag || hold) e.preventDefault(); });
+    // בזמן גרירה המגירה לא נגללת
+    row.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+}
+function myDayTabsReady() {
+    const row = document.getElementById('myday-filters');
+    if (!row) return;
+    if (!row.dataset.reorderReady) {
+        row.dataset.reorderReady = '1';
+        initMyDayTabReorder(row);
+    }
+    applyMyDayTabOrder();
 }
 
 function setMyDayFilter(filter) {

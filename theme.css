@@ -15046,6 +15046,11 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .rcp-step .rcp-chev { transition: none; } }
 /* אימון שנרשם בנפרד (לא מהטבלה) מופיע בשבוע ובלוח: בלי עריכה ובלי גרירה, רק ה-✓ */
 .wk-row.is-extra .wk-row-main, .wk-card.is-extra { cursor: default; }
+/* ↔️ לשוניות "היום שלי": לחיצה ארוכה וגרירה משנות את הסדר (initMyDayTabReorder ב-home.js) */
+.myday-filter { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.myday-filters.is-reordering { touch-action: none; }
+.myday-filter.is-lifted { position: relative; z-index: 2; transform: scale(1.08); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); cursor: grabbing; transition: transform 0.15s, box-shadow 0.15s; }
+@media (prefers-reduced-motion: reduce) { .myday-filter.is-lifted { transform: none; transition: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

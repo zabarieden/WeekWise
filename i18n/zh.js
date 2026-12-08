@@ -2041,7 +2041,7 @@ translations.zh = {
     myday_count: "{done}/{total}",
     myday_edit_routine: "编辑日常",
     myday_filter_all: "全部",
-    myday_filter_calendar: "会议与活动", myday_filter_food: "营养", faq_q_myday_food: "“我的一天”里的“营养”标签有什么？", faq_a_myday_food: "今天和吃有关的一切都在一个地方：“困扰我的事”里关于零食和甜食的计划步骤、目标库里的饮食和喝水目标（比如多吃蔬菜、少吃糖或多喝水），以及日常里的餐食。有 NOT10 Nourish+ 的话，今天菜单里的餐食和挑战也在这里，可以打 ✓。任务、日常和会议仍在各自的标签里，今天没有内容的标签不会显示。 如果本月目标和吃有关，它的卡片只显示在这个标签里。饮食目标的步骤、日常里的餐食和饮食分组里的内容都在这里，不在“日常”里。有日常的每一天都会显示“日常”标签——即使今天里面全是饮食内容、都在这里。",
+    myday_filter_calendar: "会议与活动", myday_filter_food: "营养", faq_q_myday_food: "“我的一天”里的“营养”标签有什么？", faq_a_myday_food: "今天和吃有关的一切都在一个地方：“困扰我的事”里关于零食和甜食的计划步骤、目标库里的饮食和喝水目标（比如多吃蔬菜、少吃糖或多喝水），以及日常里的餐食。有 NOT10 Nourish+ 的话，今天菜单里的餐食和挑战也在这里，可以打 ✓。任务、日常和会议仍在各自的标签里，今天没有内容的标签不会显示。 如果本月目标和吃有关，它的卡片只显示在这个标签里。饮食目标的步骤、日常里的餐食和饮食分组里的内容都在这里，不在“日常”里。有日常的每一天都会显示“日常”标签——即使今天里面全是饮食内容、都在这里。", faq_q_myday_tabs_order: "怎么调整“我的一天”里标签的顺序？", faq_a_myday_tabs_order: "长按一个标签，直到它浮起来，然后把它拖到新的位置——手机上用手指，电脑上用鼠标。新的顺序会被保存，在你所有的设备上都一样。",
     myday_filter_empty: "这里暂时没有内容",
     myday_filter_routine: "日常",
     myday_filter_tasks: "任务",
@@ -4374,4 +4374,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '710';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '711';
