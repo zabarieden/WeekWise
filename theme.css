@@ -14937,6 +14937,10 @@ html[dir="ltr"] .qna-send svg { transform: scaleX(-1); }
 .myday-filters { flex-wrap: wrap; overflow-x: visible; }
 /* שם היעד מתחת לצעד ב"היום שלי" - שלם, בכמה שורות אם צריך (לא נחתך ב-…) */
 .myday-row .today-goal-task-tag { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+/* 🎯 יעד החודש מתחת ללשוניות: אותו רווח מעליו ומתחתיו (הרווח של המגירה), ולא מתכווץ כשהרשימה ארוכה */
+.myday-sheet .peek-focus-goal { flex: none; margin: 0; }
+/* "עכשיו" במגירה הסגורה - שלם, בשתי שורות אם צריך (צעד של תוכנית: "ברגע שמתחשק מתוק: משהו עם חלבון") */
+.myday-bar-what { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.3; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

@@ -25074,7 +25074,9 @@ function renderPeekFocusGoal() {
         ${stepsHtml}`;
     // נפתח ישר על השביל של יעד החודש
     el.onclick = () => { closeTodayPeekPanel(); openGoalsVisionDrawer(goal.id); };
-    el.classList.remove('hidden');
+    // 🥗 יעד של אוכל - רק בלשונית "תזונה" של "היום שלי", ויעד אחר - בשאר הלשוניות (syncMyDayFocusGoal ב-home.js)
+    if (typeof syncMyDayFocusGoal === 'function') syncMyDayFocusGoal();
+    else el.classList.remove('hidden');
 }
 
 // שורת תחנת-ביניים בודדת (גב הכרטיס) - פונקציה משותפת לבנייה הראשונית ולהוספה
@@ -26245,8 +26247,12 @@ function getPeekGoalTaskItems() {
             // 👣 הצעד הקטן של כל יעד אחר (תחנות / ספירה / משקל) - כל יום, או בשבוע ביום שנבחר
             if (goal.reminder_freq === 'weekly' && Number(goal.reminder_weekday) !== weekday) return;
             if (goal.reminder_freq === 'xweek' && visionXweekMet(goal) && !visionCheckedToday(goal.id, null)) return;
-            const text = visionSmallStepText(goal) || goal.title;
-            items.push({ goalId: goal.id, icon, text, tag: text === goal.title ? null : goal.title, time: goal.reminder_time ? String(goal.reminder_time).slice(0, 5) : null, done: visionCheckedToday(goal.id, null), toggle: checked => toggleGoalReminderCheck(goal.id, checked) });
+            const step = visionSmallStepText(goal) || goal.title;
+            // 💬 תוכנית של "מה מפריע לי": מתי ומה ביחד, בשורה אחת (בקשתה 2026-12-08: "תרשום שקשה אז.. לא רק משהו עם חלבון זה
+            // לא מובן - שיהיה מובן") - "ברגע שמתחשק מתוק: משהו עם חלבון", גם בפוקוס ובפס "עכשיו"
+            const plan = visionIsPlan(goal) && step !== goal.title;
+            const text = plan ? t('chg_step_line').replace(/\{(when|what)\}/g, (_, k) => (k === 'when' ? goal.title : step)) : step;
+            items.push({ goalId: goal.id, icon, text, tag: plan || text === goal.title ? null : goal.title, time: goal.reminder_time ? String(goal.reminder_time).slice(0, 5) : null, done: visionCheckedToday(goal.id, null), toggle: checked => toggleGoalReminderCheck(goal.id, checked) });
         }
     });
     return items;

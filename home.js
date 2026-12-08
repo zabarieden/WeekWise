@@ -293,6 +293,27 @@ function myDayGoalIsFood(gi, re) {
 function myDayRoutineIsFood(it, re) {
     return (typeof routineIsFoodBlockName === 'function' && routineIsFoodBlockName(it.block_name)) || myDayMealTitle(it.title, re);
 }
+// 🎯 "יעד החודש" מעל הציר. יעד של אוכל - רק בלשונית "תזונה", ככרטיס יעד (בקשתה 2026-12-08: "כל מה שקשור לתזונה יהיה בטאב
+// של התזונה כיעד ולא בכל השגרה"); יעד אחר - בכל הלשוניות חוץ מ"תזונה". כששורת הלשוניות מוסתרת (סוג אחד של דברים היום) - תמיד
+function myDayFocusGoal() {
+    return typeof visionGoalsCache !== 'undefined' && typeof visionIsFocus === 'function' ? visionGoalsCache.find(visionIsFocus) || null : null;
+}
+function myDayFocusGoalIsFood(goal) {
+    return !!goal && myDayGoalIsFood({ goalId: goal.id, text: String(goal.reminder_text || '').trim() || goal.title }, typeof nmMealWordsRe === 'function' ? nmMealWordsRe() : null);
+}
+function myDayFocusGoalShows(filter) {
+    const goal = myDayFocusGoal();
+    if (!goal) return false;
+    const row = document.getElementById('myday-filters');
+    if (!row || row.classList.contains('hidden')) return true;
+    return myDayFocusGoalIsFood(goal) ? filter === 'food' : filter !== 'food';
+}
+function syncMyDayFocusGoal() {
+    const el = document.getElementById('peek-focus-goal');
+    // עוד לא צויר (renderPeekFocusGoal ב-app.js) - נשאר מוסתר
+    if (!el || !el.innerHTML.trim()) return;
+    el.classList.toggle('hidden', !myDayFocusGoalShows(myDayFilter));
+}
 function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goalItems, routine, newMeItems }) {
     const items = [];
     const mealRe = typeof nmMealWordsRe === 'function' ? nmMealWordsRe() : null;
@@ -351,9 +372,11 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
     goalItems.forEach(gi => {
         const linked = gi.goalId ? routineLinked.get(goalLinkKey(gi.goalId, gi.milestoneId)) : null;
         const linkedTime = linked ? String(linked.time || '').slice(0, 5) : '';
+        const food = myDayGoalIsFood(gi, mealRe);
         items.push({
-            // גם בסינון "שגרה" - הוא חלק מהשגרה (בלי זה הפריט נעלם שם לגמרי); צעד של אוכל - ב"תזונה" ולא ב"משימות"
-            kind: 'task', group: myDayGoalIsFood(gi, mealRe) ? 'food' : 'tasks', alsoGroup: linked ? 'routine' : null, minutes: linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null), done: !!gi.done, checkable: true, title: gi.text, toggle: checked => gi.toggle(checked),
+            // גם בסינון "שגרה" - הוא חלק מהשגרה (בלי זה הפריט נעלם שם לגמרי); צעד של אוכל - רק ב"תזונה", לא ב"משימות" וגם לא
+            // ב"שגרה" כשהוא בשגרה (בקשתה 2026-12-08: "כל מה שקשור לתזונה יהיה בטאב של התזונה... ולא בכל השגרה")
+            kind: 'task', group: food ? 'food' : 'tasks', alsoGroup: linked && !food ? 'routine' : null, minutes: linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null), done: !!gi.done, checkable: true, title: gi.text, toggle: checked => gi.toggle(checked),
             build: () => {
                 // אותה שורה של הצצה להיום (✓ / תגית היעד / ⓘ), מסודרת מחדש לעמודות של הציר:
                 // [שעה] [נקודה] [טקסט + תגית] [ⓘ] [✓]
@@ -503,7 +526,8 @@ function renderMyDayTimeline(container, items, focusItems) {
     }
     const shown = items.filter(it => myDayFilter === 'all' || it.group === myDayFilter || it.alsoGroup === myDayFilter);
     if (!shown.length) {
-        container.insertAdjacentHTML('beforeend', `<p class="today-tasks-empty">${myDayEsc(t('myday_filter_empty'))}</p>`);
+        // רק כרטיס "יעד החודש" בלשונית (יעד של אוכל ב"תזונה") - בלי "אין כאן כלום" מתחתיו
+        if (!myDayFocusGoalShows(myDayFilter)) container.insertAdjacentHTML('beforeend', `<p class="today-tasks-empty">${myDayEsc(t('myday_filter_empty'))}</p>`);
         return;
     }
     const untimed = shown.filter(it => it.minutes === null);
@@ -548,6 +572,8 @@ function myDayNowMarker(now) {
 // כשיש רק סוג אחד של דברים היום, כל שורת הסינון מוסתרת
 function syncMyDayFilterChips(items) {
     const groups = new Set(items.flatMap(it => [it.group, it.alsoGroup]).filter(Boolean));
+    // יעד החודש של אוכל נמצא ב"תזונה" - אז הלשונית מוצגת גם ביום בלי צעדים של אוכל
+    if (myDayFocusGoalIsFood(myDayFocusGoal())) groups.add('food');
     let current = myDayFilter;
     document.querySelectorAll('#myday-filters .myday-filter').forEach(btn => {
         const f = btn.dataset.filter;
@@ -568,6 +594,7 @@ function setMyDayFilter(filter) {
     document.querySelectorAll('#myday-filters .myday-filter').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === myDayFilter ? 'true' : 'false'));
     const container = document.getElementById('today-tasks-list');
     if (container) renderMyDayTimeline(container, myDayItems, myDayFocusItems);
+    syncMyDayFocusGoal();
 }
 
 // --- המגירה הסגורה בתחתית הבית: כמה בוצע ומה עכשיו (עם ✓); המים - צ'יפ קטן ליד הכותרת ---
@@ -606,6 +633,7 @@ function renderMyDay(container, items, focusItems) {
     myDayItems = items;
     myDayFocusItems = focusItems;
     syncMyDayFilterChips(items);
+    syncMyDayFocusGoal();
     renderMyDayTimeline(container, items, focusItems);
     renderMyDayBar(items);
     if (document.body.classList.contains('home-focus-on')) renderHomeFocus();
