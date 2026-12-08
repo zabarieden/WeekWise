@@ -14930,6 +14930,13 @@ html[dir="ltr"] .qna-send svg { transform: scaleX(-1); }
 .ai-sweet-do { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .ai-sweet-do li { display: flex; align-items: center; gap: 10px; min-height: 46px; box-sizing: border-box; padding: 6px 12px; border-radius: 15px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); font-size: .9rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 .ai-sweet-do li > span { min-width: 0; }
+/* 🥗 "תזונה" ב"היום שלי": לשונית עם מסגרת ירקרקה, כמו "שגרה" (ורוד) ו"פגישות" (סגול) */
+.myday-filter.is-food { border-color: color-mix(in srgb, var(--accent-green) 50%, transparent); }
+.myday-filter.is-food[aria-pressed="true"] { border-color: transparent; }
+/* 5 לשוניות: כשהן לא נכנסות בשורה אחת (גרמנית, ויאטנמית, פולנית...) - עוברות לשורה שנייה, ואף אחת לא מוסתרת מחוץ למסך */
+.myday-filters { flex-wrap: wrap; overflow-x: visible; }
+/* שם היעד מתחת לצעד ב"היום שלי" - שלם, בכמה שורות אם צריך (לא נחתך ב-…) */
+.myday-row .today-goal-task-tag { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

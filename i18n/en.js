@@ -2038,7 +2038,7 @@ translations.en = {
     myday_count: "{done} of {total}",
     myday_edit_routine: "Edit my routine",
     myday_filter_all: "All",
-    myday_filter_calendar: "Meetings & events",
+    myday_filter_calendar: "Meetings & events", myday_filter_food: "Nutrition", faq_q_myday_food: "What's in the “Nutrition” tab in My Day?", faq_a_myday_food: "Everything about food today, in one place: steps from “What bothers me” plans about snacking and sweets, food and water goals from the Goal library (like more veggies, less sugar or drinking water), and meals from the routine. With NOT10 Nourish+, today's menu meals and challenges are there too, with ✓. Tasks, routine and meetings stay in their own tabs, and a tab with nothing in it today isn't shown.",
     myday_filter_empty: "Nothing here for now",
     myday_filter_routine: "Routine",
     myday_filter_tasks: "Tasks",
@@ -4364,4 +4364,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '698';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '699';

@@ -2037,7 +2037,7 @@ translations.ko = {
     myday_count: "{total}개 중 {done}개",
     myday_edit_routine: "루틴 편집",
     myday_filter_all: "전체",
-    myday_filter_calendar: "회의와 일정",
+    myday_filter_calendar: "회의와 일정", myday_filter_food: "영양", faq_q_myday_food: "‘나의 하루’의 ‘영양’ 탭에는 무엇이 있나요?", faq_a_myday_food: "오늘 먹는 것과 관련된 모든 것이 한곳에 있어요. ‘신경 쓰이는 것’의 간식과 단 음식에 관한 플랜 단계, 목표 라이브러리의 식사와 물 목표(채소 더 먹기, 설탕 줄이기, 물 마시기 등), 그리고 루틴의 식사예요. NOT10 Nourish+가 있으면 오늘 식단의 식사와 챌린지도 ✓와 함께 나와요. 할 일, 루틴, 회의는 각자의 탭에 그대로 있고, 오늘 아무것도 없는 탭은 보이지 않아요.",
     myday_filter_empty: "지금은 여기에 아무것도 없어요",
     myday_filter_routine: "루틴",
     myday_filter_tasks: "할 일",
@@ -4370,4 +4370,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '698';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '699';

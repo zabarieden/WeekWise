@@ -2037,7 +2037,7 @@ translations.hu = {
     myday_count: "{done} / {total}",
     myday_edit_routine: "Rutin szerkesztése",
     myday_filter_all: "Mind",
-    myday_filter_calendar: "Találkozók és események",
+    myday_filter_calendar: "Találkozók és események", myday_filter_food: "Táplálkozás", faq_q_myday_food: "Mi van az „A Napom” „Táplálkozás” lapján?", faq_a_myday_food: "Minden, ami a mai étkezéssel kapcsolatos, egy helyen: lépések az „Ami zavar” nassolásról és édességről szóló terveiből, étel- és vízcélok a Célkönyvtárból (például több zöldség, kevesebb cukor vagy vízivás), és a rutin étkezései. A NOT10 Nourish+-szal ott vannak a mai menü étkezései és a kihívások is, ✓-val. A feladatok, a rutin és a találkozók a saját lapjukon maradnak, és az a lap, amelyen ma nincs semmi, nem jelenik meg.",
     myday_filter_empty: "Itt most még nincs semmi",
     myday_filter_routine: "Rutin",
     myday_filter_tasks: "Feladatok",
@@ -4372,4 +4372,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '698';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '699';

@@ -2037,7 +2037,7 @@ translations.id = {
     myday_count: "{done} dari {total}",
     myday_edit_routine: "Ubah rutinitas",
     myday_filter_all: "Semua",
-    myday_filter_calendar: "Rapat & acara",
+    myday_filter_calendar: "Rapat & acara", myday_filter_food: "Nutrisi", faq_q_myday_food: "Apa isi tab “Nutrisi” di Hariku?", faq_a_myday_food: "Semua soal makanan hari ini, di satu tempat: langkah dari rencana “Yang mengganggu saya” tentang ngemil dan yang manis, target makan dan minum air dari Perpustakaan target (misalnya lebih banyak sayur, kurangi gula, atau minum air), dan makanan dari rutinitas. Dengan NOT10 Nourish+, makanan dari menu hari ini dan tantangan juga ada di sana, dengan ✓. Tugas, rutinitas, dan rapat tetap di tab masing-masing, dan tab yang hari ini kosong tidak ditampilkan.",
     myday_filter_empty: "Belum ada apa-apa di sini",
     myday_filter_routine: "Rutinitas",
     myday_filter_tasks: "Tugas",
@@ -4370,4 +4370,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '698';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '699';

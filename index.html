@@ -177,7 +177,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=762" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=765" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1623,6 +1623,7 @@
                     <button type="button" class="myday-filter" data-filter="all" aria-pressed="true" onclick="setMyDayFilter('all')" data-i18n="myday_filter_all">All</button>
                     <button type="button" class="myday-filter" data-filter="tasks" aria-pressed="false" onclick="setMyDayFilter('tasks')" data-i18n="myday_filter_tasks">Tasks</button>
                     <button type="button" class="myday-filter is-routine" data-filter="routine" aria-pressed="false" onclick="setMyDayFilter('routine')" data-i18n="myday_filter_routine">Routine</button>
+                    <button type="button" class="myday-filter is-food" data-filter="food" aria-pressed="false" onclick="setMyDayFilter('food')" data-i18n="myday_filter_food">Nutrition</button>
                     <button type="button" class="myday-filter is-calendar" data-filter="calendar" aria-pressed="false" onclick="setMyDayFilter('calendar')" data-i18n="myday_filter_calendar">Calendar</button>
                 </div>
                 <div id="today-tasks-list" class="today-tasks-list"></div>
@@ -5204,10 +5205,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=698"></script>
+    <script src="i18n/core.js?v=699"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=776"></script>
+    <script src="app.js?v=777"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=2"></script>
@@ -5229,7 +5230,7 @@
     <script src="books.js?v=17"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=68"></script>
+    <script src="home.js?v=69"></script>
     <script src="water.js?v=13"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=4"></script>

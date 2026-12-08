@@ -2037,7 +2037,7 @@ translations.fi = {
     myday_count: "{done}/{total}",
     myday_edit_routine: "Muokkaa rutiinia",
     myday_filter_all: "Kaikki",
-    myday_filter_calendar: "Tapaamiset ja tapahtumat",
+    myday_filter_calendar: "Tapaamiset ja tapahtumat", myday_filter_food: "Ravitsemus", faq_q_myday_food: "Mitä Päiväni-näkymän ”Ravitsemus”-välilehdellä on?", faq_a_myday_food: "Kaikki tämän päivän syömiseen liittyvä yhdessä paikassa: vaiheet ”Mikä minua häiritsee” -suunnitelmista, jotka koskevat napostelua ja makeaa, ruoka- ja vesitavoitteet Tavoitekirjastosta (esimerkiksi enemmän kasviksia, vähemmän sokeria tai veden juominen) ja rutiinin ateriat. NOT10 Nourish+ -ohjelman kanssa siellä ovat myös tämän päivän ruokalistan ateriat ja haasteet, ✓-merkin kanssa. Tehtävät, rutiini ja tapaamiset pysyvät omilla välilehdillään, eikä tänään tyhjää välilehteä näytetä.",
     myday_filter_empty: "Täällä ei ole vielä mitään",
     myday_filter_routine: "Rutiini",
     myday_filter_tasks: "Tehtävät",
@@ -4372,4 +4372,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '698';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '699';

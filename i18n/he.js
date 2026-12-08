@@ -2038,7 +2038,7 @@ translations.he = {
     myday_count: "{done} מתוך {total}",
     myday_edit_routine: "לערוך את השגרה",
     myday_filter_all: "הכול",
-    myday_filter_calendar: "פגישות ואירועים",
+    myday_filter_calendar: "פגישות ואירועים", myday_filter_food: "תזונה", faq_q_myday_food: "מה יש בלשונית ״תזונה״ ב״היום שלי״?", faq_a_myday_food: "כל מה שקשור לאוכל היום, במקום אחד: צעדים מתוכניות של ״מה מפריע לי״ על נשנושים ומתוקים, יעדי אוכל ומים מ״ספריית יעדים״ (למשל יותר ירקות, פחות סוכר או לשתות מים), והארוחות מהשגרה. עם NOT10 Nourish+‎ יש שם גם הארוחות של היום מהתפריט והאתגרים, עם ✓. המשימות, השגרה והפגישות נשארים בלשוניות שלהם, ולשונית שאין בה כלום היום לא מוצגת.",
     myday_filter_empty: "אין כאן כלום בינתיים",
     myday_filter_routine: "שגרה",
     myday_filter_tasks: "משימות",
@@ -4364,4 +4364,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '698';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '699';
