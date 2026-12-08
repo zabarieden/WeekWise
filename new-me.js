@@ -862,6 +862,92 @@ async function nmRoutineMealTimes() {
     // all: כל האוכל שבשגרה (בטאב הזה) - לבחירה "איזו שעה היא ארוחה 1 / 2..." (סעיף 19, 2026-12-01)
     return { times, items: used, all: list, timed };
 }
+// 🍽️ בלוק האוכל בשגרה (בקשתה 2026-12-08: "שהנוריש ישאל אם לקחת משהו מהבלוק אוכל אם כבר יש... ואז עריכה גם אבל רק אם יש"):
+// כשבשגרה יש בלוק אוכל עם שעות, בשעות האוכל השאלה היא אם לקחת ממנו. "כן" ממלא את מספר הארוחות ואת השעות מהבלוק, ואחר כך
+// אפשר לשנות הכול כרגיל. בלי בלוק - השאלה הרגילה על השגרה. → { name, items (בבלוק, עם שעה), timed (כל השעות בטאב) } או null
+let nmFoodBlockP = null;
+async function nmRoutineFoodBlock() {
+    if (!supabaseClient || !currentUserId || typeof routineIsFoodBlockName !== 'function') return null;
+    const [{ data: tabs }, { data: items }] = await Promise.all([
+        supabaseClient.from('routine_tabs').select('id, weekdays, sort_order').eq('user_id', currentUserId),
+        supabaseClient.from('routine_items').select('id, tab_id, title, time, block_name, hidden_by_new_me').eq('user_id', currentUserId).eq('kind', 'scheduled'),
+    ]);
+    const timedAll = (items || []).filter(it => /^\d{2}:\d{2}/.test(String(it.time || '')) && String(it.title || '').trim());
+    const inBlock = timedAll.filter(it => String(it.block_name || '').trim() && routineIsFoodBlockName(it.block_name));
+    if (!inBlock.length) return null;
+    // הטאב של היום (ואם אין בו בלוק אוכל - הטאב בלי ימים, ואז הראשון שיש בו)
+    const today = new Date().getDay();
+    const days = tb => (Array.isArray(tb.weekdays) ? tb.weekdays.map(Number) : []);
+    const sorted = (tabs || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+    const tab = [sorted.find(tb => days(tb).includes(today)), sorted.find(tb => !days(tb).length), ...sorted].filter(Boolean).find(tb => inBlock.some(it => it.tab_id === tb.id));
+    const byTime = (a, b) => String(a.time).localeCompare(String(b.time));
+    const here = inBlock.filter(it => !tab || it.tab_id === tab.id);
+    // שני בלוקים של אוכל באותו טאב - זה שיש בו הכי הרבה
+    const groups = new Map();
+    here.forEach(it => { const k = String(it.block_name).trim(); groups.set(k, (groups.get(k) || []).concat(it)); });
+    const [name, list] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0];
+    // בלוק עם דבר אחד שלא נראה כמו ארוחה (למשל רק ויטמינים) - אין מה לקחת ממנו
+    const re = nmMealWordsRe();
+    if (list.length < 2 && !list.some(it => nmIsMealTitle(it.title, re))) return null;
+    return { name, items: list.sort(byTime), timed: timedAll.filter(it => !tab || it.tab_id === tab.id).sort(byTime) };
+}
+// מה לוקחים מהבלוק: מה שנראה כמו ארוחה (ואם אין כזה - כל מה שבבלוק), עד 4. מספר הארוחות = כמה שיש (2-4), כל פריט
+// לארוחה מהסוג שלו (בוקר / צהריים / ערב / נשנוש), ומה שנשאר - לפי השעה, לארוחות שנשארו פנויות
+function nmBlockPlan(block) {
+    const re = nmMealWordsRe();
+    const byTime = (a, b) => String(a.time).localeCompare(String(b.time));
+    const meals = block.items.filter(it => nmIsMealTitle(it.title, re));
+    const types = NM_TIME_TYPES.map(([slot, keys, extra]) => [slot, nmWordsRe(keys, extra)]);
+    const typeOf = it => { const ty = types.find(([, r]) => r.test(it.title || '')); return ty ? ty[0] : null; };
+    let list = (meals.length ? meals : block.items).slice().sort(byTime);
+    if (list.length > 4) list = list.filter(typeOf).concat(list.filter(it => !typeOf(it))).slice(0, 4).sort(byTime);
+    const n = Math.max(2, Math.min(4, list.length));
+    const typed = new Set(list.map(typeOf).filter(Boolean));
+    const last = list.length ? String(list[list.length - 1].time).slice(0, 5) : '';
+    // 3 ארוחות: עם ארוחת ערב, או עם נשנוש כשאין ערב (כשיש נשנוש, או כשהאחרונה לפני 17:00)
+    const struct = n === 4 ? 'both' : n === 2 ? 'two' : (!typed.has('snack2') && (typed.has('snack1') || (last && last < '17:00'))) ? 'snack' : 'dinner';
+    const hidden = NM_STRUCTURES.find(s => s.id === struct).hidden;
+    const defTime = slot => (struct === 'two' ? NEW_ME_TWO_MEAL_TIMES[slot] : NEW_ME_REMINDER_DEFAULTS[NEW_ME_DEFAULT_ORDER.indexOf(slot)]);
+    const active = NEW_ME_DEFAULT_ORDER.filter(s => !hidden.includes(s)).sort((a, b) => defTime(a).localeCompare(defTime(b)));
+    const pick = {};
+    // ב-2 ארוחות (צהריים וערב) - לפי הסדר ביום; אחרת קודם לפי הסוג
+    if (struct !== 'two') list.forEach(it => { const slot = typeOf(it); if (slot && active.includes(slot) && !pick[slot]) pick[slot] = it; });
+    const rest = list.filter(it => !Object.values(pick).includes(it));
+    const free = active.filter(s => !pick[s]);
+    const mins = s => scheduleTimeToMinutes(String(s || '').slice(0, 5));
+    if (rest.length === 1 && free.length > 1) {
+        const near = free.slice().sort((a, b) => Math.abs(mins(defTime(a)) - mins(rest[0].time)) - Math.abs(mins(defTime(b)) - mins(rest[0].time)))[0];
+        pick[near] = rest[0];
+    } else rest.forEach((it, i) => { if (free[i]) pick[free[i]] = it; });
+    const times = Object.fromEntries(Object.entries(pick).map(([slot, it]) => [slot, String(it.time).slice(0, 5)]));
+    return { struct, pick, times, defTime };
+}
+// "כן, לקחת מהבלוק": המבנה, השעות והבחירות מהבלוק - ואז החלון כרגיל (אותו מצב כמו "מהשגרה", עם הבלוק בבחירות של כל ארוחה)
+function nmTimesFromBlock() {
+    const s = nmTimes, b = s && s.block;
+    if (!b) return;
+    const plan = nmBlockPlan(b);
+    const st = NM_STRUCTURES.find(x => x.id === plan.struct);
+    s.hidden = st.hidden.slice();
+    s.dessert = false;
+    // 4 ארוחות מהבלוק = 4 (בלי משהו קטן בערב, כמו בבחירה "4")
+    if (plan.struct === 'both' && nmTimesLate() === 'eat') { if (nmQuiz) nmQuiz.late = 'none'; else s.late = 'none'; }
+    s.edited = {};
+    NEW_ME_DEFAULT_ORDER.filter(slot => !s.hidden.includes(slot)).forEach(slot => {
+        if (plan.times[slot]) { s.times[slot] = plan.times[slot]; s.edited[slot] = true; }
+        else if (plan.struct === 'two') s.times[slot] = plan.defTime(slot);
+    });
+    s.found = Object.values(plan.pick);
+    s.routineAll = b.items;
+    s.routineTimed = b.timed;
+    s.rtMore = {};
+    s.pick = Object.fromEntries(Object.entries(plan.pick).map(([slot, it]) => [slot, it.id]));
+    s.routineTimes = plan.times;
+    s.mode = 'routine';
+    s.fromBlock = true;
+    if (nmQuiz) nmQuizFixChoices(nmQuiz);
+    nmTimesRerender();
+}
 function nmTimesStart(opts = {}) {
     // fresh: כמו בפעם הראשונה (תצוגת השאלון של מנהלת המוצר) - בלי מה שכבר נשמר
     nmTimes = {
@@ -875,6 +961,17 @@ function nmTimesStart(opts = {}) {
     };
     // בלי שעות - אין שאלה על השגרה, ישר לבחירת הארוחות
     if (nmTimes.noTimes) nmTimes.mode = 'manual';
+    // 🍽️ בלוק אוכל בשגרה - השאלה היא אם לקחת ממנו (רק כשיש בלוק כזה). מגיע מהשרת רגע אחרי שהחלון נפתח
+    if (!opts.noBlock) {
+        const mine = nmTimes;
+        const p = nmFoodBlockP || nmRoutineFoodBlock();
+        nmFoodBlockP = null;
+        Promise.resolve(p).then(b => {
+            if (!b || nmTimes !== mine || (mine.mode === 'routine' && !mine.fromBlock)) return;
+            mine.block = b;
+            nmTimesRerender();
+        }).catch(() => {});
+    }
 }
 function nmTimesActive() { return NEW_ME_DEFAULT_ORDER.filter(s => !nmTimes.hidden.includes(s)); }
 function nmTimesBodyHtml() {
@@ -887,7 +984,11 @@ function nmTimesBodyHtml() {
             <button type="button" role="radio" class="nm-times-pick nm-flow-pick${!s.noTimes ? ' selected' : ''}" aria-checked="${!s.noTimes}" onclick="nmTimesNoTimes(false)"><span class="nm-flow-icon" aria-hidden="true">🕐</span>${nmEsc(t('nm_flow_fixed'))}</button>
             <button type="button" role="radio" class="nm-times-pick nm-flow-pick${s.noTimes ? ' selected' : ''}" aria-checked="${!!s.noTimes}" onclick="nmTimesNoTimes(true)"><span class="nm-flow-icon" aria-hidden="true">🌊</span>${nmEsc(t('nm_flow_free'))}</button>
         </div>`;
-    if (!s.noTimes) html += `<p class="nm-times-q">${nmEsc(t('nm_times_q'))}</p><div class="nm-times-picks">${pick('routine', 'nm_times_from_routine')}${pick('manual', 'nm_times_manual')}</div>`;
+    // 🍽️ יש בשגרה בלוק אוכל: "לקחת ממנו?" במקום השאלה על השגרה (nmTimesFromBlock)
+    if (!s.noTimes && s.block) {
+        const on = s.mode === 'routine' && !!s.fromBlock;
+        html += `<p class="nm-times-q nm-block-q">${nmEsc(t('nm_times_block_q').replace('{block}', s.block.name))}</p><div class="nm-times-picks"><button type="button" class="nm-times-pick${on ? ' selected' : ''}" aria-pressed="${on}" onclick="nmTimesPick('block')">${nmEsc(t('nm_times_from_block'))}</button>${pick('manual', 'nm_times_manual')}</div>`;
+    } else if (!s.noTimes) html += `<p class="nm-times-q">${nmEsc(t('nm_times_q'))}</p><div class="nm-times-picks">${pick('routine', 'nm_times_from_routine')}${pick('manual', 'nm_times_manual')}</div>`;
     if (!s.mode) return html;
     if (!s.noTimes && s.mode === 'routine' && !(s.routineAll || []).length) html += `<p class="nm-soft-warn">${nmEsc(t('nm_times_none_found'))}</p>`;
     const struct = nmStructureId(s.hidden, s.dessert);
@@ -966,7 +1067,7 @@ function nmNamesCount(n) {
 // מההגדרות של התוכנית: אותו חלון, נשמר כמו "שעות האוכל" (גם מספר הארוחות, והתזכורות מקבלות את השמות החדשים)
 function nmOpenMealNames() {
     if (!nmProfile) return;
-    nmTimesStart();
+    nmTimesStart({ noBlock: true });
     nmTimes.mode = nmTimes.mode || 'manual';
     const ov = nmOpenSheet(`
         <h4>🏷️ ${nmEsc(t('nm_names_title'))}</h4>
@@ -1005,6 +1106,8 @@ function nmTimesRerender() {
 }
 async function nmTimesPick(mode) {
     if (!nmTimes) return;
+    if (mode === 'block') { nmTimesFromBlock(); return; }
+    nmTimes.fromBlock = false;
     if (mode === 'routine') {
         const { times, items, all, timed } = await nmRoutineMealTimes();
         nmTimes.found = items;
@@ -1180,7 +1283,9 @@ function nmOpenMealTimes(opts = {}) {
 // כמו שהן (בשאלון זה שלב קבוע, ותמיד אפשר מההגדרות של New Me)
 async function nmMaybeAskMealTimes() {
     const { items } = await nmRoutineMealTimes();
-    if (!items.length || document.querySelector('.nm-sheet-overlay, .sr-reveal')) { if (!items.length && !nmProfile.routine_meals_checked) nmCheckRoutineMeals(); return; }
+    // גם בלוק אוכל בשגרה (בלי מילים של ארוחה) הוא סיבה לשאול
+    const has = items.length > 0 || !!(await nmRoutineFoodBlock().catch(() => null));
+    if (!has || document.querySelector('.nm-sheet-overlay, .sr-reveal')) { if (!has && !nmProfile.routine_meals_checked) nmCheckRoutineMeals(); return; }
     nmOpenMealTimes({ firstTime: true });
 }
 // ✨ העולם הקסום (לפי בקשה מפורשת, 2026-10-13: "בתוך המשחק שיהיה פחות מעצבן ואז יצבע את הכל כמו שצובעים עם מברשת"): 5 ערכות
@@ -1783,6 +1888,8 @@ function nmStartQuiz(fromSettings, fresh) {
         side: p ? p.side_choice : null,
         sideTime: p ? p.side_time : null,
     };
+    // 🍽️ בלוק האוכל בשגרה - נבדק כבר עכשיו, כדי שבשלב של שעות האוכל השאלה עליו תהיה שם מיד
+    nmFoodBlockP = nmRoutineFoodBlock().catch(() => null);
     // שם מלא: אם עוד לא נשמר - ממלאים מראש מחשבון Google (אפשר לשנות)
     if (!nmQuiz.name && typeof nmCertDefaultName === 'function') nmCertDefaultName().then(def => {
         if (!nmQuiz || nmQuiz.name || !def) return;
@@ -1898,7 +2005,7 @@ function nmRenderQuiz(root) {
         canContinue = !!nmTimes.mode;
     } else if (id === 'names') {
         // 🏷️ איך לקרוא לארוחות (אחרי השעות - כך התצוגה מראה את מספר הארוחות והסדר שנבחרו)
-        if (!nmTimes) { nmTimesStart({ fresh: q.fresh, inQuiz: true }); nmTimes.mode = 'manual'; }
+        if (!nmTimes) { nmTimesStart({ fresh: q.fresh, inQuiz: true, noBlock: true }); nmTimes.mode = 'manual'; }
         body = `
             <h3 class="nm-step-title">🏷️ ${nmEsc(t('nm_names_title'))}</h3>
             <div id="nm-names-box">${nmNamesBodyHtml()}</div>`;

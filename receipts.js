@@ -141,6 +141,7 @@ async function loadReceipts(category) {
     await rcpSign(cachedReceiptsRows.map(r => r.file_path).filter(Boolean));
     renderReceiptsList();
     if (rcpDetailsId && document.getElementById('modal-receipt-details')?.classList.contains('open')) rcpRenderDetails();
+    rcpMailLoad();
 }
 
 function rcpYears(rows) {
@@ -770,6 +771,7 @@ async function submitReceiptEntry() {
         if (legacy) supabaseClient.storage.from(RCP_LEGACY_BUCKET).remove([legacy]).catch(() => {});
     }
     if (d.file) d.file.isNew = false;
+    if (d.fromInbox && !editingReceiptId) rcpMailDone(d.fromInbox, payload.file_path);
     rcpDraft = null;
     const savedCat = payload.category;
     closeModal('modal-add-receipt');
@@ -846,6 +848,193 @@ function rcpAiBanner(text) {
     if (!b) return;
     b.innerHTML = `${typeof SPARK_SVG !== 'undefined' ? SPARK_SVG : ''}<span>${rcpEsc(text)}</span>`;
     b.classList.remove('hidden');
+}
+
+// =================== ✉️ חשבוניות מהמייל ===================
+// כתובת אישית <token>@inbox.not10.ai (נוצרת רק בשרת, inbound_address). מייל שנשלח או מועבר אליה - הקבצים המצורפים
+// מגיעים לרשימה "הגיעו במייל" (הפונקציה inbound-email). "הוספה" פותחת את הטופס עם הקובץ, ושום דבר לא נשמר בלי "שמירה".
+// העברה אוטומטית מ-Gmail: Gmail שולח קוד אישור לכתובת שלנו, והקוד מוצג כאן (בדיקה כל 5 שניות כשההוראות פתוחות)
+const RCP_MAIL_DOMAIN = 'inbox.not10.ai';
+const RCP_MAIL_GMAIL_URL = 'https://mail.google.com/mail/u/0/#settings/fwdandpop';
+const RCP_MAIL_OUTLOOK_URL = 'https://outlook.live.com/mail/0/options/mail/rules';
+const RCP_MAIL_SVG = '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/></svg>';
+let rcpMail = { token: null, code: null, items: [], poll: null, autoOpen: false };
+
+async function rcpMailLoad() {
+    if (!supabaseClient || !currentUserId) return;
+    const { data, error } = await supabaseClient.from('receipt_inbox').select('*')
+        .eq('user_id', currentUserId).order('received_at', { ascending: false }).limit(100);
+    rcpMail.items = error ? [] : (data || []);
+    await rcpSign(rcpMail.items.map(x => x.file_path).filter(Boolean));
+    rcpMailRender();
+}
+// "Fwd: חשבונית 12" → "חשבונית 12"
+function rcpMailSubject(s) { return String(s || '').replace(/^\s*((fwd?|fw|re|tr|wg|aw|rv|enc|res|sv|vs|vb|doorst|השב|הועבר)\s*:\s*)+/i, '').trim(); }
+function rcpMailDay(it) { const d = new Date(it.received_at || Date.now()); return rcpDateLabel(getLocalDateString(isNaN(d) ? new Date() : d)); }
+function rcpMailRender() {
+    const n = rcpMail.items.length;
+    const badge = document.getElementById('rcp-mail-count');
+    if (badge) { badge.textContent = n > 99 ? '99+' : String(n); badge.classList.toggle('hidden', !n); }
+    const box = document.getElementById('rcp-mail-box');
+    if (!box) return;
+    box.classList.toggle('hidden', !n);
+    if (!n) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="rcp-mail-head">${RCP_MAIL_SVG}<span>${rcpEsc(t('rcp_mail_box'))}</span><span class="rcp-mail-n"><bdi>${n}</bdi></span></div>
+        <ul class="rcp-mail-list">${rcpMail.items.map(it => {
+            const isImg = /^image\//.test(it.file_type || '');
+            const url = it.file_path ? (rcpSigned.get(it.file_path) || {}).url : '';
+            const thumb = it.file_path
+                ? `<button type="button" class="rcp-thumb rcp-mail-thumb${isImg && url ? '' : ' is-icon'}" onclick="rcpMailView('${it.id}')" aria-label="${rcpEsc(t('rcp_open'))}">${isImg && url ? `<img src="${rcpEsc(url)}" alt="" loading="lazy">` : RCP_SVG.doc}</button>`
+                : `<span class="rcp-thumb rcp-mail-thumb is-icon">${RCP_MAIL_SVG}</span>`;
+            const title = rcpMailSubject(it.subject) || it.file_name || it.from_addr || t('rcp_file');
+            const meta = [
+                it.file_path && it.file_name && it.file_name !== title ? `<bdi>${rcpEsc(it.file_name)}</bdi>` : '',
+                it.file_path ? '' : rcpEsc(t('rcp_mail_nofile')),
+                rcpEsc(rcpMailDay(it)),
+            ].filter(Boolean).join(' · ');
+            // "הוספה" מתחת לנושא (ולא לידו) - כך לנושא יש את כל הרוחב גם בשפות עם מילה ארוכה על הכפתור
+            return `<li class="rcp-mail-row">${thumb}
+                <div class="rcp-mail-text"><span class="rcp-mail-name"><bdi>${rcpEsc(title)}</bdi></span><span class="rcp-mail-meta">${meta}</span>
+                    <button type="button" class="rcp-small-btn is-main rcp-mail-add" onclick="rcpMailAdd('${it.id}')">${rcpEsc(t('add_btn'))}</button></div>
+                <button type="button" class="btn-delete-slot" onclick="rcpMailDel('${it.id}')" aria-label="${rcpEsc(t('calsh_remove'))}">✕</button>
+            </li>`;
+        }).join('')}</ul>`;
+}
+async function rcpMailView(id) {
+    const it = rcpMail.items.find(x => x.id === id);
+    if (!it || !it.file_path) return;
+    await rcpSign([it.file_path]);
+    const url = (rcpSigned.get(it.file_path) || {}).url;
+    if (!url) { showAppToast(t('receipt_photo_failed'), 'error'); return; }
+    if (/^image\//.test(it.file_type || '')) openReceiptViewer('draft', [{ id: 'draft', localUrl: url }]);
+    else window.open(url, '_blank', 'noopener');
+}
+// "הוספה": הטופס הרגיל עם הקובץ מהמייל (אפשר גם "מילוי אוטומטי מהמסמך"). הקובץ לא נמחק אם סוגרים בלי לשמור
+function rcpMailAdd(id) {
+    const it = rcpMail.items.find(x => x.id === id);
+    if (!it) return;
+    openAddReceiptModal();
+    if (!rcpDraft) return;
+    rcpDraft.fromInbox = { id: it.id, path: it.file_path || null };
+    if (it.file_path) rcpDraft.file = { path: it.file_path, name: it.file_name || '', type: it.file_type || '', isNew: false };
+    const subj = rcpMailSubject(it.subject);
+    if (subj && !it.file_path) rcpEl('rcp-note').value = subj.slice(0, 500);
+    rcpRenderForm();
+}
+// נשמר מ"הגיעו במייל": השורה יוצאת מהרשימה. הקובץ נשאר רק אם הוא הקובץ של המסמך שנשמר
+function rcpMailDone(src, keptPath) {
+    if (!src || !supabaseClient) return;
+    supabaseClient.from('receipt_inbox').delete().eq('id', src.id).then(() => {}, () => {});
+    if (src.path && src.path !== keptPath) supabaseClient.storage.from(RCP_BUCKET).remove([src.path]).catch(() => {});
+    rcpMail.items = rcpMail.items.filter(x => x.id !== src.id);
+    rcpMailRender();
+}
+async function rcpMailDel(id) {
+    const it = rcpMail.items.find(x => x.id === id);
+    if (!it || !supabaseClient) return;
+    if (it.file_path) {
+        const ok = await rcpConfirm({ icon: RCP_SVG.x, title: t('rcp_mail_del_q'), text: t('rcp_mail_del_msg'), yes: t('calsh_remove'), tone: 'soft' });
+        if (!ok) return;
+    }
+    const { error } = await supabaseClient.from('receipt_inbox').delete().eq('id', id);
+    if (error) { showAppToast(t('rcp_mail_err'), 'error'); return; }
+    if (it.file_path) supabaseClient.storage.from(RCP_BUCKET).remove([it.file_path]).catch(() => {});
+    rcpMail.items = rcpMail.items.filter(x => x.id !== id);
+    rcpMailRender();
+}
+
+// --- החלון: הכתובת, העתקה, העברה אוטומטית (Gmail + Outlook) ו"כתובת חדשה" ---
+function rcpMailAddr() { return rcpMail.token ? `${rcpMail.token}@${RCP_MAIL_DOMAIN}` : ''; }
+async function rcpOpenMail() {
+    if (!supabaseClient || !currentUserId) return;
+    rcpMailSheet('loading');
+    openModal('modal-rcp-mail');
+    const { data, error } = await supabaseClient.rpc('inbound_address', { p_reset: false });
+    if (error || !data || !/^[a-z2-9]{12}$/.test(String(data))) { rcpMailSheet('error'); return; }
+    rcpMail.token = String(data);
+    await rcpMailCode();
+    rcpMailSheet();
+}
+function rcpCloseMail() {
+    clearInterval(rcpMail.poll);
+    rcpMail.poll = null;
+    closeModal('modal-rcp-mail');
+}
+// הקוד של Gmail (עד שבוע אחורה). מחזיר true אם השתנה
+async function rcpMailCode() {
+    const { data } = await supabaseClient.from('inbound_addresses').select('gmail_code, gmail_code_at').eq('user_id', currentUserId).maybeSingle();
+    const fresh = data && data.gmail_code && data.gmail_code_at && Date.now() - Date.parse(data.gmail_code_at) < 7 * 86400000 ? String(data.gmail_code) : null;
+    const changed = fresh !== rcpMail.code;
+    rcpMail.code = fresh;
+    return changed;
+}
+function rcpMailSheet(state) {
+    const body = document.getElementById('rcp-mail-body');
+    if (!body) return;
+    const head = `<div class="rcp-det-head rcp-mail-top">
+            <h3 id="rcp-mail-title">${rcpEsc(t('rcp_mail_title'))}</h3>
+            <button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="rcp-mail-info" aria-label="${rcpEsc(t('rcp_info_aria'))}" onclick="toggleSettingsInfo(this)">i</button>
+            <button type="button" class="rcp-icon-btn" onclick="rcpCloseMail()" aria-label="${rcpEsc(t('close_btn'))}">${RCP_SVG.x}</button>
+        </div>
+        <p class="settings-info-text rcp-mail-info hidden" id="rcp-mail-info">${rcpEsc(t('rcp_mail_info'))}</p>`;
+    if (state === 'loading') { body.innerHTML = head + '<p class="rcp-mail-wait" role="status">…</p>'; return; }
+    if (state === 'error') { body.innerHTML = head + `<p class="rcp-mail-wait" role="alert">${rcpEsc(t('rcp_mail_err'))}</p>`; return; }
+    const open = url => `<a class="rcp-small-btn" href="${url}" target="_blank" rel="noopener">${rcpEsc(t('rcp_open'))}</a>`;
+    const copy = what => `<button type="button" class="rcp-small-btn" onclick="rcpMailCopy('${what}')">${rcpEsc(t('calxt_copy'))}</button>`;
+    const code = rcpMail.code
+        ? `<span class="rcp-mail-code"><bdi>${rcpEsc(rcpMail.code)}</bdi></span>${copy('code')}`
+        : `<span class="rcp-mail-wait" role="status">${rcpEsc(t('rcp_mail_wait'))}</span>`;
+    body.innerHTML = head + `
+        <div class="rcp-mail-addr"><span class="rcp-mail-email" dir="ltr">${rcpEsc(rcpMailAddr())}</span>${copy('addr')}</div>
+        <details class="rcp-mail-auto"${rcpMail.autoOpen ? ' open' : ''} ontoggle="rcpMailAutoToggle(this)">
+            <summary>${RCP_MAIL_SVG}<span>${rcpEsc(t('rcp_mail_auto'))}</span></summary>
+            <ol class="rcp-mail-steps">
+                <li><span>${rcpEsc(t('rcp_mail_g1'))}</span> ${open(RCP_MAIL_GMAIL_URL)}</li>
+                <li><span>${rcpEsc(t('rcp_mail_g2'))}</span></li>
+                <li><span>${rcpEsc(t('rcp_mail_g3'))}</span><span class="rcp-mail-line" id="rcp-mail-code-row">${code}</span></li>
+                <li><span>${rcpEsc(t('rcp_mail_g4'))}</span></li>
+                <li><span>${rcpEsc(t('rcp_mail_g5'))}</span><span class="rcp-mail-line"><code class="rcp-mail-words" dir="auto">${rcpEsc(t('rcp_mail_words'))}</code>${copy('words')}</span></li>
+            </ol>
+            <p class="rcp-mail-outlook"><span>${rcpEsc(t('rcp_mail_outlook'))}</span> ${open(RCP_MAIL_OUTLOOK_URL)}</p>
+        </details>
+        <button type="button" class="rcp-mail-new" onclick="rcpMailNew()">${rcpEsc(t('rcp_mail_new'))}</button>`;
+}
+function rcpMailAutoToggle(el) {
+    rcpMail.autoOpen = el.open;
+    clearInterval(rcpMail.poll);
+    rcpMail.poll = null;
+    if (!el.open || rcpMail.code) return;
+    let ticks = 0;
+    rcpMail.poll = setInterval(async () => {
+        const modal = document.getElementById('modal-rcp-mail');
+        if (++ticks > 120 || !modal || !modal.classList.contains('open')) { clearInterval(rcpMail.poll); rcpMail.poll = null; return; }
+        if (await rcpMailCode() && rcpMail.code) {
+            clearInterval(rcpMail.poll);
+            rcpMail.poll = null;
+            const row = document.getElementById('rcp-mail-code-row');
+            if (row) row.innerHTML = `<span class="rcp-mail-code"><bdi>${rcpEsc(rcpMail.code)}</bdi></span><button type="button" class="rcp-small-btn" onclick="rcpMailCopy('code')">${rcpEsc(t('calxt_copy'))}</button>`;
+        }
+    }, 5000);
+}
+async function rcpMailCopy(what) {
+    const text = what === 'code' ? rcpMail.code : what === 'words' ? t('rcp_mail_words') : rcpMailAddr();
+    if (!text) return;
+    try { await navigator.clipboard.writeText(text); showAppToast(t('calxt_copied')); }
+    catch (e) {
+        // בלי הרשאה ללוח: הטקסט מסומן, אפשר להעתיק ידנית
+        const el = document.querySelector(what === 'code' ? '.rcp-mail-code' : what === 'words' ? '.rcp-mail-words' : '.rcp-mail-email');
+        if (el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+    }
+}
+async function rcpMailNew() {
+    const ok = await rcpConfirm({ icon: RCP_MAIL_SVG, title: t('rcp_mail_new_q'), text: t('rcp_mail_new_msg'), yes: t('rcp_mail_new'), tone: 'main' });
+    if (!ok) return;
+    const { data, error } = await supabaseClient.rpc('inbound_address', { p_reset: true });
+    if (error || !data || !/^[a-z2-9]{12}$/.test(String(data))) { showAppToast(t('rcp_mail_err'), 'error'); return; }
+    rcpMail.token = String(data);
+    rcpMail.code = null;
+    rcpMailSheet();
+    showAppToast(t('rcp_mail_new_done'));
 }
 
 // =================== סיכום וייצוא ===================

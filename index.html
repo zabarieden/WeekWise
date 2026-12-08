@@ -177,7 +177,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=767" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=768" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1195,12 +1195,15 @@
                             <div class="card-title-row">
                                 <h2 id="receipts-list-title"></h2>
                                 <div class="card-header-actions">
+                                    <!-- ✉️ חשבוניות מהמייל: הכתובת האישית, והמספר הקטן = כמה מחכים ב"הגיעו במייל" (receipts.js) -->
+                                    <button type="button" class="receipt-export-btn rcp-head-btn rcp-mail-btn" onclick="rcpOpenMail()" data-i18n-title="rcp_mail_title" data-i18n-aria-label="rcp_mail_title" title="Invoices by email" aria-label="Invoices by email"><svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/></svg><span class="rcp-mail-count hidden" id="rcp-mail-count" aria-hidden="true"></span></button>
                                     <button type="button" class="receipt-export-btn" onclick="shareAllReceiptPhotos()" data-i18n-title="receipt_photos_all" data-i18n-aria-label="receipt_photos_all" title="All the photos" aria-label="All the photos">🖼️</button>
                                     <button type="button" class="receipt-export-btn rcp-head-btn" onclick="exportReceiptsCategoryPdf(currentReceiptCategory)" data-i18n-title="receipts_total_tile" data-i18n-aria-label="receipts_total_tile" title="Summary &amp; export" aria-label="Summary &amp; export"><svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.6" rx="1.2"/><path d="M5 8.6v9.9A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V8.6"/><path d="M12 11.5v5M9.8 14.4 12 16.6l2.2-2.2"/></svg></button>
                                     <button type="button" class="btn-floating-add" onclick="openAddReceiptModal()" data-i18n-aria-label="receipts_add_btn" aria-label="Add a document">➕</button>
                                 </div>
                             </div>
                             <div class="card-body">
+                                <div id="rcp-mail-box" class="rcp-mail-box hidden"></div>
                                 <div id="receipts-filters" class="rcp-filters hidden"></div>
                                 <ul id="receipts-list" class="center-list rcp-list"></ul>
                             </div>
@@ -2946,6 +2949,13 @@
             <div class="modal-sheet rcp-sheet" role="dialog" aria-modal="true" aria-labelledby="rcp-det-title">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
                 <div id="receipt-details-body"></div>
+            </div>
+        </div>
+        <!-- ✉️ חשבוניות מהמייל: הכתובת, העברה אוטומטית ו"כתובת חדשה" (receipts.js) -->
+        <div id="modal-rcp-mail" class="apple-modal">
+            <div class="modal-sheet rcp-sheet" role="dialog" aria-modal="true" aria-labelledby="rcp-mail-title">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <div id="rcp-mail-body"></div>
             </div>
         </div>
 
@@ -5206,10 +5216,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=702"></script>
+    <script src="i18n/core.js?v=704"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=24"></script>
-    <script src="app.js?v=779"></script>
+    <script src="nourish-loader.js?v=25"></script>
+    <script src="app.js?v=780"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=2"></script>
@@ -5245,7 +5255,7 @@
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
     <script src="work.js?v=10"></script>
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
-    <script src="receipts.js?v=2"></script>
+    <script src="receipts.js?v=3"></script>
     <script>
         // 🌍 אם הקוד הראשי לא הגיע (רשת חלשה) - טעינה מחדש פעם אחת, במקום מסך תקוע
         (function () {
