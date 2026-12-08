@@ -838,7 +838,7 @@ translations.hu = {
     workout_ai_when_noon: "Délben",
     workout_ai_when_ph: "pl. munka után, vagy 17:30",
     workout_ai_working: "Készül a terv…",
-    faq_a_sport_workout_jar: "Minden edzéstípusnak saját színes csillaga van – a futásé rózsaszín, a sétáé zöld, az úszásé kék és így tovább. Minden ezen a héten rögzített edzés, a táblázatból vagy külön, beejti a csillagát az „Edzéseim” tetején lévő üvegbe, és az üveg a heti célig telik (koppints rá a cél módosításához). Ha eléred a célt, az üveg felragyog. A mellette lévő kis üveg azt számolja, hány egymást követő héten telt meg.\n• Ugyanaz az edzésfajta kétszer ugyanazon a napon dupla csillag lesz – két csillag majdnem egymáson, az elülső ugyanannak a színnek egy sötétebb árnyalatában (háromszor – három csillag). Látszik a üvegben, a heti táblázatban és a megosztható képen.",
+    faq_a_sport_workout_jar: "Minden edzéstípusnak saját színes csillaga van – a futásé rózsaszín, a sétáé zöld, az úszásé kék és így tovább. Minden ezen a héten rögzített edzés, a táblázatból vagy külön, beejti a csillagát az „Edzéseim” tetején lévő üvegbe, és az üveg a heti célig telik (koppints rá a cél módosításához). Ha eléred a célt, az üveg felragyog. A mellette lévő kis üveg azt számolja, hány egymást követő héten telt meg.\n• Ugyanaz az edzésfajta kétszer ugyanazon a napon dupla csillag lesz – két csillag majdnem egymáson, az elülső ugyanannak a színnek egy sötétebb árnyalatában (háromszor – három csillag). Látszik a üvegben, a heti táblázatban és a megosztható képen.\n• A külön rögzített edzés is megjelenik a héten ✓ jellel, így a szám mindig egyezik azzal, amit látsz. Ha a ✓-re koppintasz, megerősítés után törlődik.",
     faq_q_sport_workout_jar: "Mik a színes csillagok és az üveg az „Edzéseim” részben?",
     faq_a_sport_workout_gcal: "Igen – a ⋯ → Google Naptár alatt (miután a Google Naptárt összekapcsoltad a Beállításokban). Minden időponttal rendelkező edzés a saját napjain hetente ismétlődő eseménnyé válik, és az alkalmazásbeli változások azt is frissítik. Emlékeztetőt csak az alkalmazás küld, így a Google nem tesz hozzá sajátot, és az edzések soha nem jelennek meg kétszer az alkalmazásban. Újabb koppintás csak az edzéseket veszi ki a Google Naptárból.",
     faq_q_sport_workout_gcal: "Megjelenhetnek az edzéseim a Google Naptárban?",
@@ -883,7 +883,7 @@ translations.hu = {
     workout_delete_btn: "Törlés",
     workout_scope_aria: "Mely napok változzanak", workout_scope_all: "Minden nap", workout_scope_day: "Csak ez a nap", workout_delete_day_btn: "Levétel erről a napról", workout_delete_day_confirm: "Csak erről a napról ({day}) veszed le az edzést? A többi nap marad, ahogy van.", workout_day_saved: "Csak erre a napra mentve", workout_day_removed: "Csak erről a napról levéve",
     workout_delete_confirm: "Kikerül a tervből. Az előzményekben már rögzített edzések megmaradnak.",
-    workout_delete_title: "Törlöd ezt az edzést?",
+    workout_delete_title: "Törlöd ezt az edzést?", workout_extra_del_q: "Ez az edzés ({what}) törlődik az előzményeid közül, és ezen a héten nem számít.",
     workout_done_btn: "Kész",
     workout_done_state: "Rögzítve",
     workout_duration_label: "Időtartam (perc)",
@@ -4376,4 +4376,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '708';

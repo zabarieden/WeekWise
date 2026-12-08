@@ -15042,6 +15042,8 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
 /* שם אנגלי של כפתור ב-Gmail בתוך טקסט מימין לשמאל: יחידה אחת, כך שהמירכאות לא מתהפכות כשהשורה נשברת (rcpLtrNames) */
 .rcp-q { display: inline-block; max-width: 100%; unicode-bidi: isolate; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .rcp-step .rcp-chev { transition: none; } }
+/* אימון שנרשם בנפרד (לא מהטבלה) מופיע בשבוע ובלוח: בלי עריכה ובלי גרירה, רק ה-✓ */
+.wk-row.is-extra .wk-row-main, .wk-card.is-extra { cursor: default; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

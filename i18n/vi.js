@@ -838,7 +838,7 @@ translations.vi = {
     workout_ai_when_noon: "Trưa",
     workout_ai_when_ph: "vd. sau giờ làm, hoặc 17:30",
     workout_ai_working: "Đang tạo kế hoạch…",
-    faq_a_sport_workout_jar: "Mỗi loại buổi tập có một ngôi sao màu riêng – chạy màu hồng, đi bộ màu xanh lá, bơi màu xanh dương, v.v. Mỗi buổi tập được ghi trong tuần này, từ bảng hay ghi riêng, đều thả ngôi sao của nó vào chiếc lọ ở đầu mục Buổi tập của tôi, và lọ đầy dần đến mục tiêu tuần (chạm vào để đổi mục tiêu). Khi đạt mục tiêu, chiếc lọ phát sáng. Chiếc lọ nhỏ bên cạnh đếm số tuần liên tiếp bạn làm đầy nó.\n• Cùng một loại bài tập hai lần trong cùng một ngày sẽ thành ngôi sao đôi – hai ngôi sao gần như chồng lên nhau, ngôi phía trước có sắc đậm hơn của cùng màu (ba lần – ba ngôi sao). Bạn sẽ thấy nó trong lọ, trong bảng tuần và trong hình chia sẻ.",
+    faq_a_sport_workout_jar: "Mỗi loại buổi tập có một ngôi sao màu riêng – chạy màu hồng, đi bộ màu xanh lá, bơi màu xanh dương, v.v. Mỗi buổi tập được ghi trong tuần này, từ bảng hay ghi riêng, đều thả ngôi sao của nó vào chiếc lọ ở đầu mục Buổi tập của tôi, và lọ đầy dần đến mục tiêu tuần (chạm vào để đổi mục tiêu). Khi đạt mục tiêu, chiếc lọ phát sáng. Chiếc lọ nhỏ bên cạnh đếm số tuần liên tiếp bạn làm đầy nó.\n• Cùng một loại bài tập hai lần trong cùng một ngày sẽ thành ngôi sao đôi – hai ngôi sao gần như chồng lên nhau, ngôi phía trước có sắc đậm hơn của cùng màu (ba lần – ba ngôi sao). Bạn sẽ thấy nó trong lọ, trong bảng tuần và trong hình chia sẻ.\n• Buổi tập được ghi riêng cũng hiện trong tuần với dấu ✓, nên số đếm luôn khớp với những gì bạn thấy. Chạm vào dấu ✓ của nó sẽ xóa nó, sau khi xác nhận.",
     faq_q_sport_workout_jar: "Những ngôi sao màu và chiếc lọ trong Buổi tập của tôi là gì?",
     faq_a_sport_workout_gcal: "Có – trong ⋯ → Google Lịch (sau khi kết nối Google Lịch trong Cài đặt). Mỗi buổi tập có giờ sẽ thành một sự kiện lặp lại hằng tuần vào các ngày của nó, và thay đổi trong ứng dụng sẽ cập nhật theo. Nhắc nhở chỉ đến từ ứng dụng, nên Google không thêm nhắc nhở riêng, và buổi tập không bao giờ hiện hai lần trong ứng dụng. Chạm lần nữa chỉ gỡ các buổi tập khỏi Google Lịch.",
     faq_q_sport_workout_gcal: "Buổi tập có thể hiện trong Google Lịch không?",
@@ -883,7 +883,7 @@ translations.vi = {
     workout_delete_btn: "Xóa",
     workout_scope_aria: "Đổi những ngày nào", workout_scope_all: "Tất cả các ngày", workout_scope_day: "Chỉ ngày này", workout_delete_day_btn: "Bỏ khỏi ngày này", workout_delete_day_confirm: "Bỏ buổi tập chỉ khỏi ngày này ({day})? Các ngày khác vẫn giữ nguyên.", workout_day_saved: "Đã lưu chỉ cho ngày này", workout_day_removed: "Đã bỏ chỉ khỏi ngày này",
     workout_delete_confirm: "Buổi tập sẽ bị xóa khỏi kế hoạch. Những buổi đã ghi trong lịch sử vẫn còn.",
-    workout_delete_title: "Xóa buổi tập này?",
+    workout_delete_title: "Xóa buổi tập này?", workout_extra_del_q: "Buổi tập này ({what}) sẽ bị xóa khỏi lịch sử và không được tính trong tuần này.",
     workout_done_btn: "Xong",
     workout_done_state: "Đã ghi",
     workout_duration_label: "Thời lượng (phút)",
@@ -4374,4 +4374,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '708';

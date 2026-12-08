@@ -838,7 +838,7 @@ translations.en = {
     workout_ai_when_noon: "Midday",
     workout_ai_when_ph: "e.g. after work, or 17:30",
     workout_ai_working: "Building your plan…",
-    faq_a_sport_workout_jar: "Every type of workout has its own colored star – running pink, walking green, swimming blue and so on. Each workout you log this week, from the table or on its own, drops its star into the jar at the top of My workouts, and the jar fills up toward your weekly goal (tap it to change the goal). Reach the goal and the jar glows. The small jar next to it counts how many weeks in a row you filled it.\n• The same type of workout twice on the same day becomes a double star – two stars almost on top of each other, the front one in a darker shade of the same color (three times – three stars). You'll see it in the jar, in the weekly table and in the share image.",
+    faq_a_sport_workout_jar: "Every type of workout has its own colored star – running pink, walking green, swimming blue and so on. Each workout you log this week, from the table or on its own, drops its star into the jar at the top of My workouts, and the jar fills up toward your weekly goal (tap it to change the goal). Reach the goal and the jar glows. The small jar next to it counts how many weeks in a row you filled it.\n• The same type of workout twice on the same day becomes a double star – two stars almost on top of each other, the front one in a darker shade of the same color (three times – three stars). You'll see it in the jar, in the weekly table and in the share image.\n• A workout logged separately also shows in the week, marked with ✓, so the count always matches what you see. Tapping its ✓ deletes it, after you confirm.",
     faq_q_sport_workout_jar: "What are the colored stars and the jar in My workouts?",
     faq_a_sport_workout_gcal: "Yes – in ⋯ → Google Calendar (once Google Calendar is connected in Settings). Every workout with a time becomes a weekly repeating event on its days, and changes in the app update it. Reminders come only from the app, so Google adds none of its own, and the workouts never show up twice in the app. Tapping it again removes only the workouts from Google Calendar.",
     faq_q_sport_workout_gcal: "Can my workouts appear in Google Calendar?",
@@ -883,7 +883,7 @@ translations.en = {
     workout_delete_btn: "Delete",
     workout_scope_aria: "Which days to change", workout_scope_all: "All days", workout_scope_day: "Only this day", workout_delete_day_btn: "Remove from this day", workout_delete_day_confirm: "Remove the workout only from this day ({day})? The other days stay as they are.", workout_day_saved: "Saved for this day only", workout_day_removed: "Removed from this day only",
     workout_delete_confirm: "It will be removed from the plan. Workouts already logged in your history stay.",
-    workout_delete_title: "Delete this workout?",
+    workout_delete_title: "Delete this workout?", workout_extra_del_q: "This workout ({what}) will be deleted from your workout history and won't count this week.",
     workout_done_btn: "Done",
     workout_done_state: "Logged",
     workout_duration_label: "Duration (minutes)",
@@ -4368,4 +4368,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '708';

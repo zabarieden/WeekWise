@@ -838,7 +838,7 @@ translations.fi = {
     workout_ai_when_noon: "Keskipäivä",
     workout_ai_when_ph: "esim. töiden jälkeen, tai 17:30",
     workout_ai_working: "Ohjelma tehdään…",
-    faq_a_sport_workout_jar: "Jokaisella treenilajilla on oma värillinen tähtensä – juoksulla pinkki, kävelyllä vihreä, uinnilla sininen ja niin edelleen. Jokainen tällä viikolla kirjattu treeni, ohjelmasta tai erikseen, pudottaa tähtensä Omat treenit -kohdan ylälaidan purkkiin, ja purkki täyttyy kohti viikkotavoitettasi (napauta sitä vaihtaaksesi tavoitteen). Kun tavoite täyttyy, purkki hehkuu. Vieressä oleva pieni purkki laskee, monenako viikkona peräkkäin täytit sen.\n• Sama treenilaji kahdesti samana päivänä muuttuu tuplatähdeksi – kaksi tähteä melkein päällekkäin, etummainen saman värin tummempana sävynä (kolmesti – kolme tähteä). Sen näkee purkissa, viikko-ohjelmassa ja jaettavassa kuvassa.",
+    faq_a_sport_workout_jar: "Jokaisella treenilajilla on oma värillinen tähtensä – juoksulla pinkki, kävelyllä vihreä, uinnilla sininen ja niin edelleen. Jokainen tällä viikolla kirjattu treeni, ohjelmasta tai erikseen, pudottaa tähtensä Omat treenit -kohdan ylälaidan purkkiin, ja purkki täyttyy kohti viikkotavoitettasi (napauta sitä vaihtaaksesi tavoitteen). Kun tavoite täyttyy, purkki hehkuu. Vieressä oleva pieni purkki laskee, monenako viikkona peräkkäin täytit sen.\n• Sama treenilaji kahdesti samana päivänä muuttuu tuplatähdeksi – kaksi tähteä melkein päällekkäin, etummainen saman värin tummempana sävynä (kolmesti – kolme tähteä). Sen näkee purkissa, viikko-ohjelmassa ja jaettavassa kuvassa.\n• Erikseen kirjattu treeni näkyy myös viikossa ✓-merkillä, joten määrä vastaa aina sitä, mitä näet. Kun napautat sen ✓:tä, se poistetaan vahvistuksen jälkeen.",
     faq_q_sport_workout_jar: "Mitä ovat Omat treenit -kohdan värilliset tähdet ja purkki?",
     faq_a_sport_workout_gcal: "Kyllä – kohdassa ⋯ → Google-kalenteri (kun Google-kalenteri on yhdistetty Asetuksissa). Jokaisesta treenistä, jolla on aika, tulee tapahtuma, joka toistuu viikoittain sen päivinä, ja sovelluksen muutokset päivittävät sen. Muistutukset tulevat vain sovelluksesta, joten Google ei lisää omiaan, eivätkä treenit koskaan näy sovelluksessa kahdesti. Uusi napautus poistaa Google-kalenterista vain treenit.",
     faq_q_sport_workout_gcal: "Voivatko treenini näkyä Google-kalenterissa?",
@@ -883,7 +883,7 @@ translations.fi = {
     workout_delete_btn: "Poista",
     workout_scope_aria: "Mitä päiviä muutetaan", workout_scope_all: "Kaikki päivät", workout_scope_day: "Vain tämä päivä", workout_delete_day_btn: "Poista tältä päivältä", workout_delete_day_confirm: "Poistetaanko treeni vain tältä päivältä ({day})? Muut päivät pysyvät ennallaan.", workout_day_saved: "Tallennettu vain tälle päivälle", workout_day_removed: "Poistettu vain tältä päivältä",
     workout_delete_confirm: "Se poistuu ohjelmasta. Historiaan jo kirjatut treenit säilyvät.",
-    workout_delete_title: "Poistetaanko tämä treeni?",
+    workout_delete_title: "Poistetaanko tämä treeni?", workout_extra_del_q: "Tämä treeni ({what}) poistetaan historiastasi, eikä sitä lasketa tälle viikolle.",
     workout_done_btn: "Valmis",
     workout_done_state: "Kirjattu",
     workout_duration_label: "Kesto (minuuttia)",
@@ -4376,4 +4376,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '708';

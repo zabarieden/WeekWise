@@ -838,7 +838,7 @@ translations.da = {
     workout_ai_when_noon: "Middag",
     workout_ai_when_ph: "f.eks. efter arbejde, eller 17:30",
     workout_ai_working: "Planen laves…",
-    faq_a_sport_workout_jar: "Hver type træning har sin egen farvede stjerne – løb lyserød, gang grøn, svømning blå og så videre. Hver træning, du registrerer i denne uge, fra planen eller for sig, taber sin stjerne ned i glasset øverst i Mine træninger, og glasset fyldes op mod dit ugemål (tryk på det for at ændre målet). Når du når målet, gløder glasset. Det lille glas ved siden af tæller, hvor mange uger i træk du har fyldt det.\n• Samme type træning to gange samme dag bliver til en dobbeltstjerne – to stjerner næsten oven på hinanden, den forreste i en mørkere nuance af samme farve (tre gange – tre stjerner). Den ses i glasset, i ugeplanen og i billedet til deling.",
+    faq_a_sport_workout_jar: "Hver type træning har sin egen farvede stjerne – løb lyserød, gang grøn, svømning blå og så videre. Hver træning, du registrerer i denne uge, fra planen eller for sig, taber sin stjerne ned i glasset øverst i Mine træninger, og glasset fyldes op mod dit ugemål (tryk på det for at ændre målet). Når du når målet, gløder glasset. Det lille glas ved siden af tæller, hvor mange uger i træk du har fyldt det.\n• Samme type træning to gange samme dag bliver til en dobbeltstjerne – to stjerner næsten oven på hinanden, den forreste i en mørkere nuance af samme farve (tre gange – tre stjerner). Den ses i glasset, i ugeplanen og i billedet til deling.\n• En træning, der er registreret for sig, vises også i ugen med ✓, så antallet altid passer med det, du ser. Trykker du på dens ✓, slettes den, når du har bekræftet.",
     faq_q_sport_workout_jar: "Hvad er de farvede stjerner og glasset i Mine træninger?",
     faq_a_sport_workout_gcal: "Ja – under ⋯ → Google Kalender (når Google Kalender er forbundet i Indstillinger). Hver træning med et tidspunkt bliver en begivenhed, der gentages hver uge på dens dage, og ændringer i appen opdaterer den. Påmindelser kommer kun fra appen, så Google tilføjer ikke sine egne, og træningerne vises aldrig dobbelt i appen. Et nyt tryk fjerner kun træningerne fra Google Kalender.",
     faq_q_sport_workout_gcal: "Kan mine træninger vises i Google Kalender?",
@@ -883,7 +883,7 @@ translations.da = {
     workout_delete_btn: "Slet",
     workout_scope_aria: "Hvilke dage skal ændres", workout_scope_all: "Alle dage", workout_scope_day: "Kun denne dag", workout_delete_day_btn: "Fjern fra denne dag", workout_delete_day_confirm: "Fjern træningen kun fra denne dag ({day})? De andre dage forbliver, som de er.", workout_day_saved: "Gemt kun for denne dag", workout_day_removed: "Fjernet kun fra denne dag",
     workout_delete_confirm: "Den fjernes fra planen. Træninger, der allerede er registreret i historikken, bliver.",
-    workout_delete_title: "Slet denne træning?",
+    workout_delete_title: "Slet denne træning?", workout_extra_del_q: "Denne træning ({what}) slettes fra din historik og tæller ikke med i denne uge.",
     workout_done_btn: "Færdig",
     workout_done_state: "Registreret",
     workout_duration_label: "Varighed (minutter)",
@@ -4376,4 +4376,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '708';

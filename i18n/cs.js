@@ -838,7 +838,7 @@ translations.cs = {
     workout_ai_when_noon: "V poledne",
     workout_ai_when_ph: "např. po práci, nebo 17:30",
     workout_ai_working: "Plán se vytváří…",
-    faq_a_sport_workout_jar: "Každý druh tréninku má vlastní barevnou hvězdičku – běh růžovou, chůze zelenou, plavání modrou a tak dál. Každý trénink zapsaný tento týden, z tabulky nebo zvlášť, hodí svou hvězdičku do sklenice nahoře v „Mých trénincích“ a sklenice se plní až k týdennímu cíli (klepnutím na ni cíl změníte). Po dosažení cíle sklenice zazáří. Malá sklenice vedle počítá, kolik týdnů v řadě byla plná.\n• Stejný druh tréninku dvakrát v jeden den se změní ve dvojitou hvězdu – dvě hvězdy téměř přes sebe, přední v tmavším odstínu téže barvy (třikrát – tři hvězdy). Uvidíte ji ve sklenici, v týdenní tabulce i na obrázku ke sdílení.",
+    faq_a_sport_workout_jar: "Každý druh tréninku má vlastní barevnou hvězdičku – běh růžovou, chůze zelenou, plavání modrou a tak dál. Každý trénink zapsaný tento týden, z tabulky nebo zvlášť, hodí svou hvězdičku do sklenice nahoře v „Mých trénincích“ a sklenice se plní až k týdennímu cíli (klepnutím na ni cíl změníte). Po dosažení cíle sklenice zazáří. Malá sklenice vedle počítá, kolik týdnů v řadě byla plná.\n• Stejný druh tréninku dvakrát v jeden den se změní ve dvojitou hvězdu – dvě hvězdy téměř přes sebe, přední v tmavším odstínu téže barvy (třikrát – tři hvězdy). Uvidíte ji ve sklenici, v týdenní tabulce i na obrázku ke sdílení.\n• Trénink zapsaný zvlášť se také zobrazí v týdnu s ✓, takže počet vždy odpovídá tomu, co vidíte. Klepnutím na jeho ✓ ho po potvrzení smažete.",
     faq_q_sport_workout_jar: "Co jsou barevné hvězdičky a sklenice v „Mých trénincích“?",
     faq_a_sport_workout_gcal: "Ano – v ⋯ → Kalendář Google (po připojení Kalendáře Google v Nastavení). Každý trénink s časem se stane událostí, která se opakuje každý týden v jeho dny, a změny v aplikaci ji aktualizují. Připomenutí chodí jen z aplikace, takže Google nepřidává vlastní, a tréninky se v aplikaci nikdy neobjeví dvakrát. Dalším klepnutím se z Kalendáře Google odeberou jen tréninky.",
     faq_q_sport_workout_gcal: "Můžou se moje tréninky zobrazovat v Kalendáři Google?",
@@ -883,7 +883,7 @@ translations.cs = {
     workout_delete_btn: "Smazat",
     workout_scope_aria: "Které dny změnit", workout_scope_all: "Všechny dny", workout_scope_day: "Jen tento den", workout_delete_day_btn: "Odebrat z tohoto dne", workout_delete_day_confirm: "Odebrat trénink jen z tohoto dne ({day})? Ostatní dny zůstanou, jak jsou.", workout_day_saved: "Uloženo jen pro tento den", workout_day_removed: "Odebráno jen z tohoto dne",
     workout_delete_confirm: "Zmizí z plánu. Tréninky už zapsané v historii zůstanou.",
-    workout_delete_title: "Smazat tento trénink?",
+    workout_delete_title: "Smazat tento trénink?", workout_extra_del_q: "Tento trénink ({what}) bude smazán z vaší historie a tento týden se nezapočítá.",
     workout_done_btn: "Hotovo",
     workout_done_state: "Zapsáno",
     workout_duration_label: "Délka (minuty)",
@@ -4380,4 +4380,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '708';

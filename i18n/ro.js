@@ -838,7 +838,7 @@ translations.ro = {
     workout_ai_when_noon: "La prânz",
     workout_ai_when_ph: "de ex. după serviciu, sau 17:30",
     workout_ai_working: "Planul se pregătește…",
-    faq_a_sport_workout_jar: "Fiecare tip de antrenament are steaua lui colorată – alergarea roz, mersul verde, înotul albastru și așa mai departe. Fiecare antrenament înregistrat săptămâna aceasta, din tabel sau separat, își lasă steaua în borcanul din partea de sus a „Antrenamentelor mele”, iar borcanul se umple până la obiectivul săptămânal (atinge-l ca să schimbi obiectivul). Când atingi obiectivul, borcanul strălucește. Borcanul mic de alături numără câte săptămâni la rând l-ai umplut.\n• Același tip de antrenament de două ori în aceeași zi devine o stea dublă – două stele aproape una peste alta, cea din față într-o nuanță mai închisă a aceleiași culori (de trei ori – trei stele). O vezi în borcan, în tabelul săptămânal și în imaginea de distribuit.",
+    faq_a_sport_workout_jar: "Fiecare tip de antrenament are steaua lui colorată – alergarea roz, mersul verde, înotul albastru și așa mai departe. Fiecare antrenament înregistrat săptămâna aceasta, din tabel sau separat, își lasă steaua în borcanul din partea de sus a „Antrenamentelor mele”, iar borcanul se umple până la obiectivul săptămânal (atinge-l ca să schimbi obiectivul). Când atingi obiectivul, borcanul strălucește. Borcanul mic de alături numără câte săptămâni la rând l-ai umplut.\n• Același tip de antrenament de două ori în aceeași zi devine o stea dublă – două stele aproape una peste alta, cea din față într-o nuanță mai închisă a aceleiași culori (de trei ori – trei stele). O vezi în borcan, în tabelul săptămânal și în imaginea de distribuit.\n• Un antrenament înregistrat separat apare și el în săptămână, bifat cu ✓, așa că numărul se potrivește mereu cu ce vezi. Dacă atingi ✓-ul lui, se șterge după confirmare.",
     faq_q_sport_workout_jar: "Ce sunt stelele colorate și borcanul din „Antrenamentele mele”?",
     faq_a_sport_workout_gcal: "Da – în ⋯ → Google Calendar (după ce conectezi Google Calendar din Setări). Fiecare antrenament cu oră devine un eveniment care se repetă în fiecare săptămână în zilele lui, iar schimbările din aplicație îl actualizează. Mementourile vin doar din aplicație, așa că Google nu adaugă altele, iar antrenamentele nu apar niciodată de două ori în aplicație. O nouă atingere scoate din Google Calendar doar antrenamentele.",
     faq_q_sport_workout_gcal: "Pot apărea antrenamentele mele în Google Calendar?",
@@ -883,7 +883,7 @@ translations.ro = {
     workout_delete_btn: "Șterge",
     workout_scope_aria: "Ce zile se schimbă", workout_scope_all: "Toate zilele", workout_scope_day: "Doar ziua aceasta", workout_delete_day_btn: "Scoate din ziua aceasta", workout_delete_day_confirm: "Scoți antrenamentul doar din ziua aceasta ({day})? Celelalte zile rămân la fel.", workout_day_saved: "Salvat doar pentru ziua aceasta", workout_day_removed: "Scos doar din ziua aceasta",
     workout_delete_confirm: "Va fi scos din plan. Antrenamentele deja înregistrate în istoric rămân.",
-    workout_delete_title: "Ștergi acest antrenament?",
+    workout_delete_title: "Ștergi acest antrenament?", workout_extra_del_q: "Acest antrenament ({what}) va fi șters din istoricul tău și nu va conta săptămâna aceasta.",
     workout_done_btn: "Gata",
     workout_done_state: "Înregistrat",
     workout_duration_label: "Durată (minute)",
@@ -4379,4 +4379,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '708';

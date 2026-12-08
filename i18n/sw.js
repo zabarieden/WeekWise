@@ -838,7 +838,7 @@ translations.sw = {
     workout_ai_when_noon: "Mchana",
     workout_ai_when_ph: "k.m. baada ya kazi, au 17:30",
     workout_ai_working: "Mpango unaandaliwa…",
-    faq_a_sport_workout_jar: "Kila aina ya zoezi ina nyota yake ya rangi – kukimbia waridi, kutembea kijani, kuogelea buluu na kadhalika. Kila zoezi linalorekodiwa wiki hii, kutoka kwenye jedwali au peke yake, hudondosha nyota yake ndani ya mtungi ulio juu ya \"Mazoezi yangu\", na mtungi hujaa kuelekea lengo lako la wiki (gusa ili kubadilisha lengo). Lengo likifikiwa, mtungi hung'aa. Mtungi mdogo kando yake huhesabu ni wiki ngapi mfululizo ulijaa.\n• Aina ileile ya mazoezi mara mbili siku moja inakuwa nyota pacha – nyota mbili karibu juu ya nyingine, ya mbele ikiwa na rangi ileile iliyokolea zaidi (mara tatu – nyota tatu). Inaonekana kwenye mtungi, kwenye jedwali la wiki na kwenye picha ya kushiriki.",
+    faq_a_sport_workout_jar: "Kila aina ya zoezi ina nyota yake ya rangi – kukimbia waridi, kutembea kijani, kuogelea buluu na kadhalika. Kila zoezi linalorekodiwa wiki hii, kutoka kwenye jedwali au peke yake, hudondosha nyota yake ndani ya mtungi ulio juu ya \"Mazoezi yangu\", na mtungi hujaa kuelekea lengo lako la wiki (gusa ili kubadilisha lengo). Lengo likifikiwa, mtungi hung'aa. Mtungi mdogo kando yake huhesabu ni wiki ngapi mfululizo ulijaa.\n• Aina ileile ya mazoezi mara mbili siku moja inakuwa nyota pacha – nyota mbili karibu juu ya nyingine, ya mbele ikiwa na rangi ileile iliyokolea zaidi (mara tatu – nyota tatu). Inaonekana kwenye mtungi, kwenye jedwali la wiki na kwenye picha ya kushiriki.\n• Zoezi lililorekodiwa kando pia linaonekana kwenye wiki likiwa na ✓, kwa hiyo hesabu inalingana kila wakati na unachokiona. Kugusa ✓ yake kunalifuta, baada ya kuthibitisha.",
     faq_q_sport_workout_jar: "Nyota za rangi na mtungi katika \"Mazoezi yangu\" ni nini?",
     faq_a_sport_workout_gcal: "Ndiyo – katika ⋯ → Kalenda ya Google (baada ya kuunganisha Kalenda ya Google katika Mipangilio). Kila zoezi lenye saa linakuwa tukio linalojirudia kila wiki kwenye siku zake, na mabadiliko kwenye programu hulisasisha. Vikumbusho huja kutoka kwenye programu pekee, kwa hiyo Google haiongezi vyake, na mazoezi hayaonekani mara mbili kwenye programu. Kugusa tena huondoa kwenye Kalenda ya Google mazoezi pekee.",
     faq_q_sport_workout_gcal: "Je, mazoezi yangu yanaweza kuonekana kwenye Kalenda ya Google?",
@@ -883,7 +883,7 @@ translations.sw = {
     workout_delete_btn: "Futa",
     workout_scope_aria: "Siku zipi zibadilike", workout_scope_all: "Siku zote", workout_scope_day: "Siku hii tu", workout_delete_day_btn: "Ondoa kwenye siku hii", workout_delete_day_confirm: "Uondoe zoezi kwenye siku hii tu ({day})? Siku nyingine zinabaki kama zilivyo.", workout_day_saved: "Imehifadhiwa kwa siku hii tu", workout_day_removed: "Limeondolewa kwenye siku hii tu",
     workout_delete_confirm: "Litaondolewa kwenye mpango. Mazoezi yaliyorekodiwa kwenye historia yanabaki.",
-    workout_delete_title: "Futa zoezi hili?",
+    workout_delete_title: "Futa zoezi hili?", workout_extra_del_q: "Zoezi hili ({what}) litafutwa kwenye historia yako na halitahesabiwa wiki hii.",
     workout_done_btn: "Nimemaliza",
     workout_done_state: "Imerekodiwa",
     workout_duration_label: "Muda (dakika)",
@@ -4376,4 +4376,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '708';

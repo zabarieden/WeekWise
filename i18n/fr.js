@@ -838,7 +838,7 @@ translations.fr = {
     workout_ai_when_noon: "Midi",
     workout_ai_when_ph: "ex. après le travail, ou 17:30",
     workout_ai_working: "Votre programme arrive…",
-    faq_a_sport_workout_jar: "Chaque type d'entraînement a sa propre étoile de couleur : course rose, marche verte, natation bleue, etc. Chaque entraînement enregistré cette semaine, depuis le tableau ou à part, fait tomber son étoile dans le bocal en haut de Mes entraînements, et le bocal se remplit jusqu'à votre objectif hebdomadaire (touchez-le pour changer l'objectif). Une fois l'objectif atteint, le bocal brille. Le petit bocal à côté compte combien de semaines d'affilée vous l'avez rempli.\n• Le même type de séance deux fois le même jour devient une étoile double – deux étoiles presque l’une sur l’autre, celle de devant dans une teinte plus foncée de la même couleur (trois fois – trois étoiles). Elle apparaît dans le bocal, dans le tableau de la semaine et dans l’image à partager.",
+    faq_a_sport_workout_jar: "Chaque type d'entraînement a sa propre étoile de couleur : course rose, marche verte, natation bleue, etc. Chaque entraînement enregistré cette semaine, depuis le tableau ou à part, fait tomber son étoile dans le bocal en haut de Mes entraînements, et le bocal se remplit jusqu'à votre objectif hebdomadaire (touchez-le pour changer l'objectif). Une fois l'objectif atteint, le bocal brille. Le petit bocal à côté compte combien de semaines d'affilée vous l'avez rempli.\n• Le même type de séance deux fois le même jour devient une étoile double – deux étoiles presque l’une sur l’autre, celle de devant dans une teinte plus foncée de la même couleur (trois fois – trois étoiles). Elle apparaît dans le bocal, dans le tableau de la semaine et dans l’image à partager.\n• Un entraînement enregistré à part apparaît aussi dans la semaine, coché ✓ : le décompte correspond donc toujours à ce que vous voyez. Toucher son ✓ le supprime, après confirmation.",
     faq_q_sport_workout_jar: "Que sont les étoiles de couleur et le bocal dans Mes entraînements ?",
     faq_a_sport_workout_gcal: "Oui – dans ⋯ → Google Agenda (une fois Google Agenda connecté dans les Réglages). Chaque entraînement avec une heure devient un événement qui se répète chaque semaine à ses jours, et les changements dans l'app le mettent à jour. Les rappels viennent uniquement de l'app, donc Google n'en ajoute pas, et les entraînements n'apparaissent jamais en double dans l'app. Un nouvel appui retire de Google Agenda uniquement les entraînements.",
     faq_q_sport_workout_gcal: "Mes entraînements peuvent-ils apparaître dans Google Agenda ?",
@@ -883,7 +883,7 @@ translations.fr = {
     workout_delete_btn: "Supprimer",
     workout_scope_aria: "Quels jours modifier", workout_scope_all: "Tous les jours", workout_scope_day: "Ce jour seulement", workout_delete_day_btn: "Retirer de ce jour", workout_delete_day_confirm: "Retirer l'entraînement de ce jour seulement ({day}) ? Les autres jours restent tels quels.", workout_day_saved: "Enregistré pour ce jour seulement", workout_day_removed: "Retiré de ce jour seulement",
     workout_delete_confirm: "Il sera retiré du programme. Les entraînements déjà enregistrés dans l'historique restent.",
-    workout_delete_title: "Supprimer cet entraînement ?",
+    workout_delete_title: "Supprimer cet entraînement ?", workout_extra_del_q: "Cet entraînement ({what}) sera supprimé de votre historique et ne comptera pas cette semaine.",
     workout_done_btn: "Fait",
     workout_done_state: "Enregistré",
     workout_duration_label: "Durée (minutes)",
@@ -4374,4 +4374,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '708';

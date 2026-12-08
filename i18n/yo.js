@@ -838,7 +838,7 @@ translations.yo = {
     workout_ai_when_noon: "Ọ̀sán",
     workout_ai_when_ph: "àpẹẹrẹ lẹ́yìn iṣẹ́, tàbí 17:30",
     workout_ai_working: "A ń ṣe ètò náà…",
-    faq_a_sport_workout_jar: "Irú eré-ìmárale kọ̀ọ̀kan ní ìràwọ̀ aláwọ̀ tirẹ̀ – sísáré píńkì, rírìn ewé, lúwẹ̀ẹ́ búlúù, bẹ́ẹ̀ bẹ́ẹ̀ lọ. Gbogbo eré-ìmárale tí a kọ sílẹ̀ ní ọ̀sẹ̀ yìí, láti inú tábìlì tàbí lọ́tọ̀, ń ju ìràwọ̀ rẹ̀ sínú ìgò tó wà lókè \"Àwọn eré-ìmárale mi\", ìgò náà sì ń kún títí dé góńgó ọ̀sẹ̀ rẹ (fọwọ́ kàn án láti yí góńgó padà). Nígbà tí a bá dé góńgó, ìgò náà ń tàn. Ìgò kékeré tó wà lẹ́gbẹ̀ẹ́ rẹ̀ ń ka iye ọ̀sẹ̀ tó tẹ̀lé ara wọn tí ó kún.\n• Irú eré-ìmárale kan náà lẹ́ẹ̀mejì ní ọjọ́ kan náà máa di ìràwọ̀ méjì – ìràwọ̀ méjì tó fẹ́rẹ̀ẹ́ wà lórí ara wọn, èyí tó wà níwájú ní àwọ̀ kan náà tó ṣókùnkùn díẹ̀ (ẹ̀ẹ̀mẹta – ìràwọ̀ mẹ́ta). Ó máa hàn nínú ìgò, nínú tábìlì ọ̀sẹ̀ àti nínú àwòrán ìpín.",
+    faq_a_sport_workout_jar: "Irú eré-ìmárale kọ̀ọ̀kan ní ìràwọ̀ aláwọ̀ tirẹ̀ – sísáré píńkì, rírìn ewé, lúwẹ̀ẹ́ búlúù, bẹ́ẹ̀ bẹ́ẹ̀ lọ. Gbogbo eré-ìmárale tí a kọ sílẹ̀ ní ọ̀sẹ̀ yìí, láti inú tábìlì tàbí lọ́tọ̀, ń ju ìràwọ̀ rẹ̀ sínú ìgò tó wà lókè \"Àwọn eré-ìmárale mi\", ìgò náà sì ń kún títí dé góńgó ọ̀sẹ̀ rẹ (fọwọ́ kàn án láti yí góńgó padà). Nígbà tí a bá dé góńgó, ìgò náà ń tàn. Ìgò kékeré tó wà lẹ́gbẹ̀ẹ́ rẹ̀ ń ka iye ọ̀sẹ̀ tó tẹ̀lé ara wọn tí ó kún.\n• Irú eré-ìmárale kan náà lẹ́ẹ̀mejì ní ọjọ́ kan náà máa di ìràwọ̀ méjì – ìràwọ̀ méjì tó fẹ́rẹ̀ẹ́ wà lórí ara wọn, èyí tó wà níwájú ní àwọ̀ kan náà tó ṣókùnkùn díẹ̀ (ẹ̀ẹ̀mẹta – ìràwọ̀ mẹ́ta). Ó máa hàn nínú ìgò, nínú tábìlì ọ̀sẹ̀ àti nínú àwòrán ìpín.\n• Eré-ìmárale tí o kọ sílẹ̀ lọ́tọ̀ náà máa hàn nínú ọ̀sẹ̀ pẹ̀lú àmì ✓, kí iye rẹ̀ lè máa bá ohun tí o rí mu nígbà gbogbo. Tí o bá tẹ ✓ rẹ̀, yóò parẹ́ lẹ́yìn tí o bá fi ìdí rẹ̀ múlẹ̀.",
     faq_q_sport_workout_jar: "Kí ni àwọn ìràwọ̀ aláwọ̀ àti ìgò nínú \"Àwọn eré-ìmárale mi\"?",
     faq_a_sport_workout_gcal: "Bẹ́ẹ̀ni – nínú ⋯ → Kàlẹ́ńdà Google (lẹ́yìn tí o bá so Kàlẹ́ńdà Google pọ̀ nínú Ètò). Eré-ìmárale kọ̀ọ̀kan tó ní àkókò di ìṣẹ̀lẹ̀ tó ń tún ṣẹlẹ̀ ní ọ̀sẹ̀ kọ̀ọ̀kan ní àwọn ọjọ́ rẹ̀, àwọn àyípadà nínú áàpù sì ń ṣe àtúnṣe rẹ̀. Ìránnilétí ń wá láti inú áàpù nìkan, nítorí náà Google kò ní fi tirẹ̀ kún un, àwọn eré-ìmárale kò sì ní hàn lẹ́ẹ̀mejì nínú áàpù. Fífọwọ́ kàn án lẹ́ẹ̀kan sí i ń yọ àwọn eré-ìmárale nìkan kúrò nínú Kàlẹ́ńdà Google.",
     faq_q_sport_workout_gcal: "Ṣé àwọn eré-ìmárale mi lè hàn nínú Kàlẹ́ńdà Google?",
@@ -883,7 +883,7 @@ translations.yo = {
     workout_delete_btn: "Paarẹ́",
     workout_scope_aria: "Àwọn ọjọ́ wo ni kí a yí", workout_scope_all: "Gbogbo ọjọ́", workout_scope_day: "Ọjọ́ yìí nìkan", workout_delete_day_btn: "Yọ kúrò ní ọjọ́ yìí", workout_delete_day_confirm: "Ṣé kí a yọ eré-ìmárale náà kúrò ní ọjọ́ yìí nìkan ({day})? Àwọn ọjọ́ yòókù yóò wà bí wọ́n ṣe wà.", workout_day_saved: "A ti fi pamọ́ fún ọjọ́ yìí nìkan", workout_day_removed: "A ti yọ ọ́ kúrò ní ọjọ́ yìí nìkan",
     workout_delete_confirm: "Yóò kúrò nínú ètò. Àwọn eré-ìmárale tí a ti kọ sínú ìtàn yóò dúró.",
-    workout_delete_title: "Pa eré-ìmárale yìí rẹ́?",
+    workout_delete_title: "Pa eré-ìmárale yìí rẹ́?", workout_extra_del_q: "Eré-ìmárale yìí ({what}) yóò parẹ́ kúrò nínú ìtàn rẹ, kò sì ní kà á ní ọ̀sẹ̀ yìí.",
     workout_done_btn: "Ó ti parí",
     workout_done_state: "A ti kọ ọ́ sílẹ̀",
     workout_duration_label: "Ìgbà tó gbà (ìṣẹ́jú)",
@@ -4376,4 +4376,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '708';

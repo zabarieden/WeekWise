@@ -838,7 +838,7 @@ translations.pl = {
     workout_ai_when_noon: "W południe",
     workout_ai_when_ph: "np. po pracy albo 17:30",
     workout_ai_working: "Plan się tworzy…",
-    faq_a_sport_workout_jar: "Każdy rodzaj treningu ma własną kolorową gwiazdkę – bieganie różową, chodzenie zieloną, pływanie niebieską i tak dalej. Każdy trening zapisany w tym tygodniu, z tabeli lub osobno, wrzuca swoją gwiazdkę do słoika na górze „Moich treningów”, a słoik napełnia się aż do celu tygodniowego (dotknij go, aby zmienić cel). Po osiągnięciu celu słoik świeci. Mały słoik obok liczy, ile tygodni z rzędu był pełny.\n• Ten sam rodzaj treningu dwa razy tego samego dnia zmienia się w podwójną gwiazdkę – dwie gwiazdki prawie jedna na drugiej, przednia w ciemniejszym odcieniu tego samego koloru (trzy razy – trzy gwiazdki). Widać ją w słoiku, w tygodniowej tabeli i na obrazku do udostępnienia.",
+    faq_a_sport_workout_jar: "Każdy rodzaj treningu ma własną kolorową gwiazdkę – bieganie różową, chodzenie zieloną, pływanie niebieską i tak dalej. Każdy trening zapisany w tym tygodniu, z tabeli lub osobno, wrzuca swoją gwiazdkę do słoika na górze „Moich treningów”, a słoik napełnia się aż do celu tygodniowego (dotknij go, aby zmienić cel). Po osiągnięciu celu słoik świeci. Mały słoik obok liczy, ile tygodni z rzędu był pełny.\n• Ten sam rodzaj treningu dwa razy tego samego dnia zmienia się w podwójną gwiazdkę – dwie gwiazdki prawie jedna na drugiej, przednia w ciemniejszym odcieniu tego samego koloru (trzy razy – trzy gwiazdki). Widać ją w słoiku, w tygodniowej tabeli i na obrazku do udostępnienia.\n• Trening zapisany osobno też pojawia się w tygodniu, zaznaczony ✓, więc licznik zawsze zgadza się z tym, co widzisz. Dotknięcie jego ✓ usuwa go – po potwierdzeniu.",
     faq_q_sport_workout_jar: "Czym są kolorowe gwiazdki i słoik w „Moich treningach”?",
     faq_a_sport_workout_gcal: "Tak – w ⋯ → Kalendarz Google (po połączeniu Kalendarza Google w Ustawieniach). Każdy trening z godziną staje się wydarzeniem powtarzanym co tydzień w jego dni, a zmiany w aplikacji go aktualizują. Przypomnienia przychodzą tylko z aplikacji, więc Google nie dodaje własnych, a treningi nigdy nie pojawiają się w aplikacji podwójnie. Ponowne dotknięcie usuwa z Kalendarza Google tylko treningi.",
     faq_q_sport_workout_gcal: "Czy moje treningi mogą pojawiać się w Kalendarzu Google?",
@@ -883,7 +883,7 @@ translations.pl = {
     workout_delete_btn: "Usuń",
     workout_scope_aria: "Które dni zmienić", workout_scope_all: "Wszystkie dni", workout_scope_day: "Tylko ten dzień", workout_delete_day_btn: "Usuń z tego dnia", workout_delete_day_confirm: "Usunąć trening tylko z tego dnia ({day})? Pozostałe dni zostają bez zmian.", workout_day_saved: "Zapisano tylko dla tego dnia", workout_day_removed: "Usunięto tylko z tego dnia",
     workout_delete_confirm: "Zniknie z planu. Treningi zapisane już w historii zostają.",
-    workout_delete_title: "Usunąć ten trening?",
+    workout_delete_title: "Usunąć ten trening?", workout_extra_del_q: "Ten trening ({what}) zostanie usunięty z historii i nie będzie liczony w tym tygodniu.",
     workout_done_btn: "Zrobione",
     workout_done_state: "Zapisano",
     workout_duration_label: "Czas trwania (minuty)",
@@ -4381,4 +4381,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '708';

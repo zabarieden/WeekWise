@@ -838,7 +838,7 @@ translations.de = {
     workout_ai_when_noon: "Mittags",
     workout_ai_when_ph: "z. B. nach der Arbeit oder 17:30",
     workout_ai_working: "Dein Plan entsteht…",
-    faq_a_sport_workout_jar: "Jede Trainingsart hat ihren eigenen farbigen Stern – Laufen rosa, Gehen grün, Schwimmen blau und so weiter. Jedes Training, das du diese Woche einträgst, aus der Tabelle oder einzeln, lässt seinen Stern ins Glas oben in „Meine Trainings“ fallen, und das Glas füllt sich bis zu deinem Wochenziel (tippe darauf, um das Ziel zu ändern). Ist das Ziel erreicht, leuchtet das Glas. Das kleine Glas daneben zählt, wie viele Wochen in Folge du es gefüllt hast.\n• Dieselbe Trainingsart zweimal am selben Tag wird zu einem Doppelstern – zwei Sterne fast übereinander, der vordere in einem dunkleren Ton derselben Farbe (dreimal – drei Sterne). Er erscheint im Glas, in der Wochentabelle und im Bild zum Teilen.",
+    faq_a_sport_workout_jar: "Jede Trainingsart hat ihren eigenen farbigen Stern – Laufen rosa, Gehen grün, Schwimmen blau und so weiter. Jedes Training, das du diese Woche einträgst, aus der Tabelle oder einzeln, lässt seinen Stern ins Glas oben in „Meine Trainings“ fallen, und das Glas füllt sich bis zu deinem Wochenziel (tippe darauf, um das Ziel zu ändern). Ist das Ziel erreicht, leuchtet das Glas. Das kleine Glas daneben zählt, wie viele Wochen in Folge du es gefüllt hast.\n• Dieselbe Trainingsart zweimal am selben Tag wird zu einem Doppelstern – zwei Sterne fast übereinander, der vordere in einem dunkleren Ton derselben Farbe (dreimal – drei Sterne). Er erscheint im Glas, in der Wochentabelle und im Bild zum Teilen.\n• Ein separat eingetragenes Training erscheint auch in der Woche, mit ✓ markiert – so stimmt die Zählung immer mit dem überein, was du siehst. Tippst du auf sein ✓, wird es nach einer Bestätigung gelöscht.",
     faq_q_sport_workout_jar: "Was sind die bunten Sterne und das Glas in „Meine Trainings“?",
     faq_a_sport_workout_gcal: "Ja – unter ⋯ → Google Kalender (sobald der Google Kalender in den Einstellungen verbunden ist). Jedes Training mit Uhrzeit wird zu einem Termin, der sich jede Woche an seinen Tagen wiederholt, und Änderungen in der App aktualisieren ihn. Erinnerungen kommen nur aus der App, daher fügt Google keine eigenen hinzu, und die Trainings erscheinen nie doppelt in der App. Ein erneuter Tipp entfernt nur die Trainings aus dem Google Kalender.",
     faq_q_sport_workout_gcal: "Können meine Trainings im Google Kalender erscheinen?",
@@ -883,7 +883,7 @@ translations.de = {
     workout_delete_btn: "Löschen",
     workout_scope_aria: "Welche Tage ändern", workout_scope_all: "Alle Tage", workout_scope_day: "Nur dieser Tag", workout_delete_day_btn: "Von diesem Tag entfernen", workout_delete_day_confirm: "Das Training nur von diesem Tag ({day}) entfernen? Die anderen Tage bleiben, wie sie sind.", workout_day_saved: "Nur für diesen Tag gespeichert", workout_day_removed: "Nur von diesem Tag entfernt",
     workout_delete_confirm: "Es wird aus dem Plan entfernt. Bereits im Verlauf eingetragene Trainings bleiben.",
-    workout_delete_title: "Dieses Training löschen?",
+    workout_delete_title: "Dieses Training löschen?", workout_extra_del_q: "Dieses Training ({what}) wird aus deinem Verlauf gelöscht und zählt diese Woche nicht.",
     workout_done_btn: "Erledigt",
     workout_done_state: "Eingetragen",
     workout_duration_label: "Dauer (Minuten)",
@@ -4374,4 +4374,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '708';

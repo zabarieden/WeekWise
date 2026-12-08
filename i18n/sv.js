@@ -838,7 +838,7 @@ translations.sv = {
     workout_ai_when_noon: "Mitt på dagen",
     workout_ai_when_ph: "t.ex. efter jobbet, eller 17:30",
     workout_ai_working: "Programmet skapas…",
-    faq_a_sport_workout_jar: "Varje typ av pass har sin egen färgade stjärna – löpning rosa, promenad grön, simning blå och så vidare. Varje pass du loggar den här veckan, från schemat eller separat, släpper sin stjärna i burken överst i Mina träningspass, och burken fylls mot ditt veckomål (tryck på den för att ändra målet). När du når målet lyser burken. Den lilla burken bredvid räknar hur många veckor i rad du fyllt den.\n• Samma typ av träning två gånger samma dag blir en dubbelstjärna – två stjärnor nästan ovanpå varandra, den främre i en mörkare nyans av samma färg (tre gånger – tre stjärnor). Den syns i burken, i veckoschemat och i bilden att dela.",
+    faq_a_sport_workout_jar: "Varje typ av pass har sin egen färgade stjärna – löpning rosa, promenad grön, simning blå och så vidare. Varje pass du loggar den här veckan, från schemat eller separat, släpper sin stjärna i burken överst i Mina träningspass, och burken fylls mot ditt veckomål (tryck på den för att ändra målet). När du når målet lyser burken. Den lilla burken bredvid räknar hur många veckor i rad du fyllt den.\n• Samma typ av träning två gånger samma dag blir en dubbelstjärna – två stjärnor nästan ovanpå varandra, den främre i en mörkare nyans av samma färg (tre gånger – tre stjärnor). Den syns i burken, i veckoschemat och i bilden att dela.\n• Ett pass som du loggat separat visas också i veckan, markerat med ✓, så att antalet alltid stämmer med det du ser. Trycker du på dess ✓ tas det bort efter en bekräftelse.",
     faq_q_sport_workout_jar: "Vad är de färgade stjärnorna och burken i Mina träningspass?",
     faq_a_sport_workout_gcal: "Ja – under ⋯ → Google Kalender (när Google Kalender är anslutet i Inställningar). Varje pass med en tid blir en händelse som upprepas varje vecka på sina dagar, och ändringar i appen uppdaterar den. Påminnelser kommer bara från appen, så Google lägger inte till egna, och passen syns aldrig dubbelt i appen. Ett nytt tryck tar bort bara träningspassen från Google Kalender.",
     faq_q_sport_workout_gcal: "Kan mina träningspass synas i Google Kalender?",
@@ -883,7 +883,7 @@ translations.sv = {
     workout_delete_btn: "Ta bort",
     workout_scope_aria: "Vilka dagar ändras", workout_scope_all: "Alla dagar", workout_scope_day: "Bara den här dagen", workout_delete_day_btn: "Ta bort från den här dagen", workout_delete_day_confirm: "Ta bort passet bara från den här dagen ({day})? De andra dagarna blir kvar som de är.", workout_day_saved: "Sparat bara för den här dagen", workout_day_removed: "Borttaget bara från den här dagen",
     workout_delete_confirm: "Det tas bort från programmet. Pass som redan finns i historiken stannar kvar.",
-    workout_delete_title: "Ta bort det här passet?",
+    workout_delete_title: "Ta bort det här passet?", workout_extra_del_q: "Det här passet ({what}) tas bort från din historik och räknas inte den här veckan.",
     workout_done_btn: "Klart",
     workout_done_state: "Loggat",
     workout_duration_label: "Längd (minuter)",
@@ -4376,4 +4376,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '708';

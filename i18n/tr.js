@@ -838,7 +838,7 @@ translations.tr = {
     workout_ai_when_noon: "Öğle",
     workout_ai_when_ph: "ör. işten sonra, ya da 17:30",
     workout_ai_working: "Plan hazırlanıyor…",
-    faq_a_sport_workout_jar: "Her antrenman türünün kendi renkli yıldızı var – koşu pembe, yürüyüş yeşil, yüzme mavi ve böyle devam. Bu hafta kaydedilen her antrenman, tablodan ya da ayrıca, yıldızını \"Antrenmanlarım\"ın üstündeki kavanoza bırakır ve kavanoz haftalık hedefe doğru dolar (hedefi değiştirmek için ona dokun). Hedefe ulaşınca kavanoz parlar. Yanındaki küçük kavanoz, kaç hafta üst üste dolduğunu sayar.\n• Aynı antrenman türü aynı gün iki kez yapılınca çift yıldız olur – neredeyse üst üste iki yıldız, öndeki aynı rengin daha koyu bir tonunda (üç kez – üç yıldız). Kavanozda, haftalık tabloda ve paylaşım görselinde görünür.",
+    faq_a_sport_workout_jar: "Her antrenman türünün kendi renkli yıldızı var – koşu pembe, yürüyüş yeşil, yüzme mavi ve böyle devam. Bu hafta kaydedilen her antrenman, tablodan ya da ayrıca, yıldızını \"Antrenmanlarım\"ın üstündeki kavanoza bırakır ve kavanoz haftalık hedefe doğru dolar (hedefi değiştirmek için ona dokun). Hedefe ulaşınca kavanoz parlar. Yanındaki küçük kavanoz, kaç hafta üst üste dolduğunu sayar.\n• Aynı antrenman türü aynı gün iki kez yapılınca çift yıldız olur – neredeyse üst üste iki yıldız, öndeki aynı rengin daha koyu bir tonunda (üç kez – üç yıldız). Kavanozda, haftalık tabloda ve paylaşım görselinde görünür.\n• Ayrıca kaydedilen bir antrenman da haftada ✓ ile görünür, böylece sayı her zaman gördüğünle aynı olur. ✓ işaretine dokunursan onaydan sonra silinir.",
     faq_q_sport_workout_jar: "\"Antrenmanlarım\"daki renkli yıldızlar ve kavanoz nedir?",
     faq_a_sport_workout_gcal: "Evet – ⋯ → Google Takvim'den (Ayarlar'da Google Takvim bağlandıktan sonra). Saati olan her antrenman, kendi günlerinde her hafta tekrarlanan bir etkinliğe dönüşür ve uygulamadaki değişiklikler onu günceller. Hatırlatıcılar yalnızca uygulamadan gelir, bu yüzden Google kendi hatırlatıcısını eklemez ve antrenmanlar uygulamada asla iki kez görünmez. Tekrar dokunmak Google Takvim'den yalnızca antrenmanları kaldırır.",
     faq_q_sport_workout_gcal: "Antrenmanlarım Google Takvim'de görünebilir mi?",
@@ -883,7 +883,7 @@ translations.tr = {
     workout_delete_btn: "Sil",
     workout_scope_aria: "Hangi günler değişsin", workout_scope_all: "Tüm günler", workout_scope_day: "Yalnızca o gün", workout_delete_day_btn: "O günden kaldır", workout_delete_day_confirm: "Antrenman yalnızca o günden ({day}) kaldırılsın mı? Diğer günler olduğu gibi kalır.", workout_day_saved: "Yalnızca o gün için kaydedildi", workout_day_removed: "Yalnızca o günden kaldırıldı",
     workout_delete_confirm: "Plandan kaldırılacak. Geçmişe kaydedilmiş antrenmanlar kalır.",
-    workout_delete_title: "Bu antrenman silinsin mi?",
+    workout_delete_title: "Bu antrenman silinsin mi?", workout_extra_del_q: "Bu antrenman ({what}) geçmişinden silinecek ve bu hafta sayılmayacak.",
     workout_done_btn: "Bitti",
     workout_done_state: "Kaydedildi",
     workout_duration_label: "Süre (dakika)",
@@ -4375,4 +4375,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '708';

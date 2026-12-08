@@ -838,7 +838,7 @@ translations.id = {
     workout_ai_when_noon: "Siang",
     workout_ai_when_ph: "mis. sepulang kerja, atau 17:30",
     workout_ai_working: "Membuat rencanamu…",
-    faq_a_sport_workout_jar: "Setiap jenis latihan punya bintang dengan warnanya sendiri – lari merah muda, jalan kaki hijau, renang biru, dan seterusnya. Setiap latihan yang dicatat minggu ini, dari tabel atau terpisah, menjatuhkan bintangnya ke toples di bagian atas Latihanku, dan toples terisi menuju target mingguanmu (ketuk untuk mengubah target). Saat target tercapai, toplesnya bersinar. Toples kecil di sebelahnya menghitung berapa minggu berturut-turut toples itu penuh.\n• Jenis latihan yang sama dua kali di hari yang sama menjadi bintang ganda – dua bintang hampir bertumpuk, yang depan dengan warna sama yang lebih gelap (tiga kali – tiga bintang). Terlihat di toples, di tabel mingguan, dan di gambar yang dibagikan.",
+    faq_a_sport_workout_jar: "Setiap jenis latihan punya bintang dengan warnanya sendiri – lari merah muda, jalan kaki hijau, renang biru, dan seterusnya. Setiap latihan yang dicatat minggu ini, dari tabel atau terpisah, menjatuhkan bintangnya ke toples di bagian atas Latihanku, dan toples terisi menuju target mingguanmu (ketuk untuk mengubah target). Saat target tercapai, toplesnya bersinar. Toples kecil di sebelahnya menghitung berapa minggu berturut-turut toples itu penuh.\n• Jenis latihan yang sama dua kali di hari yang sama menjadi bintang ganda – dua bintang hampir bertumpuk, yang depan dengan warna sama yang lebih gelap (tiga kali – tiga bintang). Terlihat di toples, di tabel mingguan, dan di gambar yang dibagikan.\n• Latihan yang dicatat terpisah juga muncul di minggu ini dengan tanda ✓, jadi hitungannya selalu sama dengan yang kamu lihat. Mengetuk ✓-nya akan menghapusnya, setelah kamu konfirmasi.",
     faq_q_sport_workout_jar: "Apa itu bintang berwarna dan toples di Latihanku?",
     faq_a_sport_workout_gcal: "Bisa – di ⋯ → Google Kalender (setelah Google Kalender terhubung di Pengaturan). Setiap latihan yang punya jam menjadi acara yang berulang tiap minggu di harinya, dan perubahan di aplikasi ikut memperbaruinya. Pengingat hanya datang dari aplikasi, jadi Google tidak menambahkan pengingatnya sendiri, dan latihan tidak pernah muncul dua kali di aplikasi. Mengetuk lagi hanya menghapus latihan dari Google Kalender.",
     faq_q_sport_workout_gcal: "Bisakah latihanku muncul di Google Kalender?",
@@ -883,7 +883,7 @@ translations.id = {
     workout_delete_btn: "Hapus",
     workout_scope_aria: "Hari mana yang diubah", workout_scope_all: "Semua hari", workout_scope_day: "Hanya hari itu", workout_delete_day_btn: "Hapus dari hari itu", workout_delete_day_confirm: "Hapus latihan hanya dari hari itu ({day})? Hari lainnya tetap seperti semula.", workout_day_saved: "Disimpan hanya untuk hari itu", workout_day_removed: "Dihapus hanya dari hari itu",
     workout_delete_confirm: "Latihan ini akan dihapus dari rencana. Latihan yang sudah tercatat di riwayat tetap ada.",
-    workout_delete_title: "Hapus latihan ini?",
+    workout_delete_title: "Hapus latihan ini?", workout_extra_del_q: "Latihan ini ({what}) akan dihapus dari riwayatmu dan tidak dihitung minggu ini.",
     workout_done_btn: "Selesai",
     workout_done_state: "Tercatat",
     workout_duration_label: "Durasi (menit)",
@@ -4374,4 +4374,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '708';

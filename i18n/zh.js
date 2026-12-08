@@ -838,7 +838,7 @@ translations.zh = {
     workout_ai_when_noon: "中午",
     workout_ai_when_ph: "例如下班后，或 17:30",
     workout_ai_working: "正在生成计划…",
-    faq_a_sport_workout_jar: "每种锻炼都有自己颜色的星星——跑步是粉色，步行是绿色，游泳是蓝色，等等。本周记录的每一次锻炼，无论来自表格还是单独记录，都会把它的星星落进\"我的锻炼\"顶部的罐子里，罐子会一点点装满，直到达成每周目标（点一下就能修改目标）。达成目标时罐子会发光。旁边的小罐子记录你连续装满了几周。\n• 同一天做两次同类型的锻炼会变成双星——两颗星几乎叠在一起，前面那颗是同一颜色的深色调（三次就是三颗星）。它会出现在罐子里、每周表格里和分享图片里。",
+    faq_a_sport_workout_jar: "每种锻炼都有自己颜色的星星——跑步是粉色，步行是绿色，游泳是蓝色，等等。本周记录的每一次锻炼，无论来自表格还是单独记录，都会把它的星星落进\"我的锻炼\"顶部的罐子里，罐子会一点点装满，直到达成每周目标（点一下就能修改目标）。达成目标时罐子会发光。旁边的小罐子记录你连续装满了几周。\n• 同一天做两次同类型的锻炼会变成双星——两颗星几乎叠在一起，前面那颗是同一颜色的深色调（三次就是三颗星）。它会出现在罐子里、每周表格里和分享图片里。\n• 单独记录的锻炼也会带着 ✓ 显示在本周里，所以次数总是和你看到的一致。点它的 ✓ 并确认后即可删除。",
     faq_q_sport_workout_jar: "\"我的锻炼\"里的彩色星星和罐子是什么？",
     faq_a_sport_workout_gcal: "可以——在 ⋯ → Google 日历（先在设置里连接 Google 日历）。每个设了时间的锻炼都会变成在对应日子每周重复的日程，应用里的修改也会同步过去。提醒只来自应用，所以 Google 不会另加提醒，锻炼也不会在应用里出现两次。再点一次，只会从 Google 日历移除锻炼。",
     faq_q_sport_workout_gcal: "我的锻炼能显示在 Google 日历里吗？",
@@ -883,7 +883,7 @@ translations.zh = {
     workout_delete_btn: "删除",
     workout_scope_aria: "要更改哪些天", workout_scope_all: "所有天", workout_scope_day: "仅这一天", workout_delete_day_btn: "从这一天移除", workout_delete_day_confirm: "只从这一天({day})移除这项训练吗?其他天保持不变。", workout_day_saved: "已仅为这一天保存", workout_day_removed: "已仅从这一天移除",
     workout_delete_confirm: "它会从计划中移除。已记录在历史里的锻炼会保留。",
-    workout_delete_title: "删除这个锻炼？",
+    workout_delete_title: "删除这个锻炼？", workout_extra_del_q: "这个锻炼（{what}）将从历史记录中删除，并且不计入本周。",
     workout_done_btn: "完成",
     workout_done_state: "已记录",
     workout_duration_label: "时长（分钟）",
@@ -4374,4 +4374,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '708';

@@ -838,7 +838,7 @@ translations.ca = {
     workout_ai_when_noon: "Migdia",
     workout_ai_when_ph: "p. ex. després de la feina, o 17:30",
     workout_ai_working: "Creant el pla…",
-    faq_a_sport_workout_jar: "Cada tipus d'entrenament té la seva estrella de color: córrer rosa, caminar verd, natació blau, etc. Cada entrenament que registres aquesta setmana, des de la taula o a part, deixa caure la seva estrella al pot de dalt d'Els meus entrenaments, i el pot es va omplint fins al teu objectiu setmanal (toca'l per canviar l'objectiu). Quan arribes a l'objectiu, el pot brilla. El pot petit del costat compta quantes setmanes seguides l'has omplert.\n• El mateix tipus d’entrenament dues vegades el mateix dia es converteix en una estrella doble – dues estrelles gairebé una sobre l’altra, la de davant en un to més fosc del mateix color (tres vegades – tres estrelles). Es veu al pot, a la taula setmanal i a la imatge per compartir.",
+    faq_a_sport_workout_jar: "Cada tipus d'entrenament té la seva estrella de color: córrer rosa, caminar verd, natació blau, etc. Cada entrenament que registres aquesta setmana, des de la taula o a part, deixa caure la seva estrella al pot de dalt d'Els meus entrenaments, i el pot es va omplint fins al teu objectiu setmanal (toca'l per canviar l'objectiu). Quan arribes a l'objectiu, el pot brilla. El pot petit del costat compta quantes setmanes seguides l'has omplert.\n• El mateix tipus d’entrenament dues vegades el mateix dia es converteix en una estrella doble – dues estrelles gairebé una sobre l’altra, la de davant en un to més fosc del mateix color (tres vegades – tres estrelles). Es veu al pot, a la taula setmanal i a la imatge per compartir.\n• Un entrenament registrat a part també apareix a la setmana, marcat amb ✓, així el recompte sempre coincideix amb el que veus. Si toques el seu ✓, s'esborra després de confirmar.",
     faq_q_sport_workout_jar: "Què són les estrelles de colors i el pot a Els meus entrenaments?",
     faq_a_sport_workout_gcal: "Sí: a ⋯ → Google Calendar (un cop connectat Google Calendar a Configuració). Cada entrenament amb hora es converteix en un esdeveniment que es repeteix cada setmana els seus dies, i els canvis a l'aplicació l'actualitzen. Els recordatoris arriben només des de l'aplicació, així que Google no n'afegeix de propis, i els entrenaments no apareixen mai dues vegades a l'aplicació. Tocant-lo de nou es treuen de Google Calendar només els entrenaments.",
     faq_q_sport_workout_gcal: "Els meus entrenaments poden aparèixer a Google Calendar?",
@@ -883,7 +883,7 @@ translations.ca = {
     workout_delete_btn: "Elimina",
     workout_scope_aria: "Quins dies canviar", workout_scope_all: "Tots els dies", workout_scope_day: "Només aquest dia", workout_delete_day_btn: "Treure d'aquest dia", workout_delete_day_confirm: "Treure l'entrenament només d'aquest dia ({day})? Els altres dies es queden igual.", workout_day_saved: "Desat només per a aquest dia", workout_day_removed: "Tret només d'aquest dia",
     workout_delete_confirm: "Es traurà del pla. Els entrenaments ja registrats a l'historial es queden.",
-    workout_delete_title: "Vols eliminar aquest entrenament?",
+    workout_delete_title: "Vols eliminar aquest entrenament?", workout_extra_del_q: "Aquest entrenament ({what}) s'esborrarà del teu historial i no comptarà aquesta setmana.",
     workout_done_btn: "Fet",
     workout_done_state: "Registrat",
     workout_duration_label: "Durada (minuts)",
@@ -4376,4 +4376,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '708';

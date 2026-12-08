@@ -838,7 +838,7 @@ translations.pt = {
     workout_ai_when_noon: "Meio-dia",
     workout_ai_when_ph: "ex.: depois do trabalho, ou 17:30",
     workout_ai_working: "Criando seu plano…",
-    faq_a_sport_workout_jar: "Cada tipo de treino tem sua própria estrela colorida – corrida rosa, caminhada verde, natação azul e assim por diante. Cada treino registrado nesta semana, pela tabela ou separado, deixa cair sua estrela no pote no topo de Meus treinos, e o pote vai enchendo até a sua meta semanal (toque nele para mudar a meta). Ao bater a meta, o pote brilha. O potinho ao lado conta quantas semanas seguidas você o encheu.\n• O mesmo tipo de treino duas vezes no mesmo dia vira uma estrela dupla – duas estrelas quase uma sobre a outra, a da frente num tom mais escuro da mesma cor (três vezes – três estrelas). Ela aparece no pote, na tabela semanal e na imagem para compartilhar.",
+    faq_a_sport_workout_jar: "Cada tipo de treino tem sua própria estrela colorida – corrida rosa, caminhada verde, natação azul e assim por diante. Cada treino registrado nesta semana, pela tabela ou separado, deixa cair sua estrela no pote no topo de Meus treinos, e o pote vai enchendo até a sua meta semanal (toque nele para mudar a meta). Ao bater a meta, o pote brilha. O potinho ao lado conta quantas semanas seguidas você o encheu.\n• O mesmo tipo de treino duas vezes no mesmo dia vira uma estrela dupla – duas estrelas quase uma sobre a outra, a da frente num tom mais escuro da mesma cor (três vezes – três estrelas). Ela aparece no pote, na tabela semanal e na imagem para compartilhar.\n• Um treino registrado à parte também aparece na semana, marcado com ✓, então a contagem sempre bate com o que você vê. Tocar no ✓ dele o exclui, depois de confirmar.",
     faq_q_sport_workout_jar: "O que são as estrelas coloridas e o pote em Meus treinos?",
     faq_a_sport_workout_gcal: "Sim – em ⋯ → Google Agenda (depois de conectar o Google Agenda em Configurações). Cada treino com horário vira um evento que se repete toda semana nos seus dias, e as mudanças no app o atualizam. Os lembretes vêm só do app, então o Google não adiciona os seus, e os treinos nunca aparecem duas vezes no app. Tocar de novo remove do Google Agenda só os treinos.",
     faq_q_sport_workout_gcal: "Meus treinos podem aparecer no Google Agenda?",
@@ -883,7 +883,7 @@ translations.pt = {
     workout_delete_btn: "Excluir",
     workout_scope_aria: "Quais dias mudar", workout_scope_all: "Todos os dias", workout_scope_day: "Só este dia", workout_delete_day_btn: "Tirar deste dia", workout_delete_day_confirm: "Tirar o treino só deste dia ({day})? Os outros dias continuam como estão.", workout_day_saved: "Salvo só para este dia", workout_day_removed: "Tirado só deste dia",
     workout_delete_confirm: "Ele sai do plano. Os treinos já registrados no histórico ficam.",
-    workout_delete_title: "Excluir este treino?",
+    workout_delete_title: "Excluir este treino?", workout_extra_del_q: "Este treino ({what}) será excluído do seu histórico e não vai contar nesta semana.",
     workout_done_btn: "Feito",
     workout_done_state: "Registrado",
     workout_duration_label: "Duração (minutos)",
@@ -4374,4 +4374,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '708';

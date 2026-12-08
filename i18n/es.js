@@ -838,7 +838,7 @@ translations.es = {
     workout_ai_when_noon: "Mediodía",
     workout_ai_when_ph: "p. ej. después del trabajo, o 17:30",
     workout_ai_working: "Creando tu plan…",
-    faq_a_sport_workout_jar: "Cada tipo de entrenamiento tiene su propia estrella de color: correr rosa, caminar verde, natación azul, etc. Cada entrenamiento que registras esta semana, desde la tabla o por separado, deja caer su estrella en el frasco de arriba en Mis entrenamientos, y el frasco se va llenando hasta tu meta semanal (tócalo para cambiar la meta). Al llegar a la meta, el frasco brilla. El frasco pequeño de al lado cuenta cuántas semanas seguidas lo llenaste.\n• El mismo tipo de entrenamiento dos veces el mismo día se convierte en una estrella doble – dos estrellas casi una sobre otra, la de delante en un tono más oscuro del mismo color (tres veces – tres estrellas). Se ve en el frasco, en la tabla semanal y en la imagen para compartir.",
+    faq_a_sport_workout_jar: "Cada tipo de entrenamiento tiene su propia estrella de color: correr rosa, caminar verde, natación azul, etc. Cada entrenamiento que registras esta semana, desde la tabla o por separado, deja caer su estrella en el frasco de arriba en Mis entrenamientos, y el frasco se va llenando hasta tu meta semanal (tócalo para cambiar la meta). Al llegar a la meta, el frasco brilla. El frasco pequeño de al lado cuenta cuántas semanas seguidas lo llenaste.\n• El mismo tipo de entrenamiento dos veces el mismo día se convierte en una estrella doble – dos estrellas casi una sobre otra, la de delante en un tono más oscuro del mismo color (tres veces – tres estrellas). Se ve en el frasco, en la tabla semanal y en la imagen para compartir.\n• Un entrenamiento registrado aparte también aparece en la semana, marcado con ✓, así que el recuento siempre coincide con lo que ves. Al tocar su ✓ se borra, después de confirmar.",
     faq_q_sport_workout_jar: "¿Qué son las estrellas de colores y el frasco en Mis entrenamientos?",
     faq_a_sport_workout_gcal: "Sí: en ⋯ → Google Calendar (una vez conectado Google Calendar en Ajustes). Cada entrenamiento con hora se convierte en un evento que se repite cada semana en sus días, y los cambios en la app lo actualizan. Los recordatorios llegan solo desde la app, así que Google no añade los suyos, y los entrenamientos nunca aparecen dos veces en la app. Al tocarlo otra vez se quitan de Google Calendar solo los entrenamientos.",
     faq_q_sport_workout_gcal: "¿Pueden aparecer mis entrenamientos en Google Calendar?",
@@ -883,7 +883,7 @@ translations.es = {
     workout_delete_btn: "Eliminar",
     workout_scope_aria: "Qué días cambiar", workout_scope_all: "Todos los días", workout_scope_day: "Solo este día", workout_delete_day_btn: "Quitar de este día", workout_delete_day_confirm: "¿Quitar el entrenamiento solo de este día ({day})? Los demás días se quedan igual.", workout_day_saved: "Guardado solo para este día", workout_day_removed: "Quitado solo de este día",
     workout_delete_confirm: "Se quitará del plan. Los entrenamientos ya registrados en el historial se quedan.",
-    workout_delete_title: "¿Eliminar este entrenamiento?",
+    workout_delete_title: "¿Eliminar este entrenamiento?", workout_extra_del_q: "Este entrenamiento ({what}) se borrará de tu historial y no contará esta semana.",
     workout_done_btn: "Hecho",
     workout_done_state: "Registrado",
     workout_duration_label: "Duración (minutos)",
@@ -4374,4 +4374,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '708';

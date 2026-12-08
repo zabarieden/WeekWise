@@ -838,7 +838,7 @@ translations.nl = {
     workout_ai_when_noon: "Middag",
     workout_ai_when_ph: "bv. na het werk, of 17:30",
     workout_ai_working: "Je schema wordt gemaakt…",
-    faq_a_sport_workout_jar: "Elke soort training heeft een eigen gekleurde ster – hardlopen roze, wandelen groen, zwemmen blauw, enzovoort. Elke training die je deze week registreert, uit het schema of los, laat zijn ster in de pot bovenaan Mijn trainingen vallen, en de pot vult zich tot je weekdoel (tik erop om het doel te wijzigen). Haal je het doel, dan gaat de pot stralen. Het kleine potje ernaast telt hoeveel weken op rij je hem vulde.\n• Hetzelfde soort training twee keer op dezelfde dag wordt een dubbele ster – twee sterren bijna op elkaar, de voorste in een donkerdere tint van dezelfde kleur (drie keer – drie sterren). Je ziet hem in de pot, in de weekschema en in de afbeelding om te delen.",
+    faq_a_sport_workout_jar: "Elke soort training heeft een eigen gekleurde ster – hardlopen roze, wandelen groen, zwemmen blauw, enzovoort. Elke training die je deze week registreert, uit het schema of los, laat zijn ster in de pot bovenaan Mijn trainingen vallen, en de pot vult zich tot je weekdoel (tik erop om het doel te wijzigen). Haal je het doel, dan gaat de pot stralen. Het kleine potje ernaast telt hoeveel weken op rij je hem vulde.\n• Hetzelfde soort training twee keer op dezelfde dag wordt een dubbele ster – twee sterren bijna op elkaar, de voorste in een donkerdere tint van dezelfde kleur (drie keer – drie sterren). Je ziet hem in de pot, in de weekschema en in de afbeelding om te delen.\n• Een training die je apart hebt vastgelegd, staat ook in de week, met ✓, zodat de telling altijd klopt met wat je ziet. Tik op de ✓ ervan om hem te verwijderen, na bevestiging.",
     faq_q_sport_workout_jar: "Wat zijn de gekleurde sterren en de pot in Mijn trainingen?",
     faq_a_sport_workout_gcal: "Ja – onder ⋯ → Google Agenda (zodra Google Agenda in Instellingen gekoppeld is). Elke training met een tijd wordt een afspraak die elke week op zijn dagen terugkomt, en wijzigingen in de app werken hem bij. Herinneringen komen alleen uit de app, dus Google voegt er zelf geen toe, en de trainingen verschijnen nooit dubbel in de app. Nog een keer tikken haalt alleen de trainingen uit Google Agenda.",
     faq_q_sport_workout_gcal: "Kunnen mijn trainingen in Google Agenda verschijnen?",
@@ -883,7 +883,7 @@ translations.nl = {
     workout_delete_btn: "Verwijderen",
     workout_scope_aria: "Welke dagen wijzigen", workout_scope_all: "Alle dagen", workout_scope_day: "Alleen deze dag", workout_delete_day_btn: "Van deze dag halen", workout_delete_day_confirm: "De training alleen van deze dag ({day}) halen? De andere dagen blijven zoals ze zijn.", workout_day_saved: "Alleen voor deze dag opgeslagen", workout_day_removed: "Alleen van deze dag gehaald",
     workout_delete_confirm: "Hij verdwijnt uit het schema. Trainingen die al in de geschiedenis staan, blijven.",
-    workout_delete_title: "Deze training verwijderen?",
+    workout_delete_title: "Deze training verwijderen?", workout_extra_del_q: "Deze training ({what}) wordt uit je geschiedenis verwijderd en telt deze week niet mee.",
     workout_done_btn: "Gedaan",
     workout_done_state: "Geregistreerd",
     workout_duration_label: "Duur (minuten)",
@@ -4376,4 +4376,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '708';

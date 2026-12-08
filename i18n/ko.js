@@ -838,7 +838,7 @@ translations.ko = {
     workout_ai_when_noon: "점심",
     workout_ai_when_ph: "예: 퇴근 후, 또는 17:30",
     workout_ai_working: "플랜을 만드는 중…",
-    faq_a_sport_workout_jar: "운동 종류마다 색깔이 다른 별이 있어요. 달리기는 분홍, 걷기는 초록, 수영은 파랑 같은 식이에요. 이번 주에 기록한 운동은 표에서든 따로든 그 별이 \"나의 운동\" 위쪽의 유리병에 들어가고, 유리병은 주간 목표까지 차올라요(눌러서 목표를 바꿀 수 있어요). 목표에 닿으면 유리병이 반짝여요. 옆의 작은 유리병은 몇 주 연속으로 가득 채웠는지 세어 줘요.\n• 같은 날 같은 종류의 운동을 두 번 하면 겹별이 돼요. 두 별이 거의 겹쳐 있고, 앞의 별은 같은 색의 더 진한 톤이에요(세 번이면 별 세 개). 유리병, 주간 표, 공유 이미지에서 볼 수 있어요.",
+    faq_a_sport_workout_jar: "운동 종류마다 색깔이 다른 별이 있어요. 달리기는 분홍, 걷기는 초록, 수영은 파랑 같은 식이에요. 이번 주에 기록한 운동은 표에서든 따로든 그 별이 \"나의 운동\" 위쪽의 유리병에 들어가고, 유리병은 주간 목표까지 차올라요(눌러서 목표를 바꿀 수 있어요). 목표에 닿으면 유리병이 반짝여요. 옆의 작은 유리병은 몇 주 연속으로 가득 채웠는지 세어 줘요.\n• 같은 날 같은 종류의 운동을 두 번 하면 겹별이 돼요. 두 별이 거의 겹쳐 있고, 앞의 별은 같은 색의 더 진한 톤이에요(세 번이면 별 세 개). 유리병, 주간 표, 공유 이미지에서 볼 수 있어요.\n• 따로 기록한 운동도 ✓ 표시와 함께 이번 주에 나타나서, 횟수가 항상 보이는 것과 같아요. 그 ✓를 누르면 확인 후 삭제돼요.",
     faq_q_sport_workout_jar: "\"나의 운동\"의 알록달록한 별과 유리병은 뭐예요?",
     faq_a_sport_workout_gcal: "네. ⋯ → Google 캘린더에서요(설정에서 Google 캘린더를 연결한 뒤). 시간이 있는 운동은 그 요일마다 매주 반복되는 일정이 되고, 앱에서 바꾸면 함께 바뀌어요. 알림은 앱에서만 오기 때문에 Google은 따로 알림을 넣지 않고, 운동이 앱에 두 번 보이지도 않아요. 다시 누르면 Google 캘린더에서 운동만 지워져요.",
     faq_q_sport_workout_gcal: "운동이 Google 캘린더에 보이게 할 수 있나요?",
@@ -883,7 +883,7 @@ translations.ko = {
     workout_delete_btn: "삭제",
     workout_scope_aria: "변경할 요일", workout_scope_all: "모든 요일", workout_scope_day: "이날만", workout_delete_day_btn: "이날에서 빼기", workout_delete_day_confirm: "이날({day})에서만 운동을 뺄까요? 다른 날은 그대로예요.", workout_day_saved: "이날만 저장했어요", workout_day_removed: "이날에서만 뺐어요",
     workout_delete_confirm: "플랜에서 사라져요. 기록에 이미 남은 운동은 그대로 있어요.",
-    workout_delete_title: "이 운동을 삭제할까요?",
+    workout_delete_title: "이 운동을 삭제할까요?", workout_extra_del_q: "이 운동({what})은 기록에서 삭제되고 이번 주에 포함되지 않아요.",
     workout_done_btn: "완료",
     workout_done_state: "기록됨",
     workout_duration_label: "운동 시간(분)",
@@ -4374,4 +4374,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '707';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '708';

@@ -238,6 +238,45 @@ function wkOnDay(dayIdx) { return workoutPlan.filter(w => wkDays(w).includes(day
 function wkWeekDates() { const start = currentWeekStart(); return Array.from({ length: 7 }, (_, i) => addDaysToDateStr(start, i)); }
 function wkDayIdxOf(dateStr) { const [y, m, d] = dateStr.split('-').map(Number); return new Date(y, m - 1, d).getDay(); }
 function wkIsDone(planId, dateStr) { return workoutWeekDone.has(`${planId}|${dateStr}`); }
+// אימונים שנרשמו בתאריך הזה בלי שורה מסומנת בטבלה באותו יום (רישום רגיל, אימון עם תרגילים, או ✓ על אימון שהועבר אחר כך
+// ליום אחר). הם נספרים בצנצנת, אז הם מופיעים גם בשבוע - שהמספר יתאים תמיד למה שרואים (בקשתה 2026-12-08: "למה רשום 4
+// אימונים שרואים שעשיתי רק 3")
+function wkExtraSessions(date, items) {
+    const shown = new Set((items || []).filter(w => !wkIsRest(w)).map(w => (workoutWeekDone.get(`${w.id}|${date}`) || {}).id).filter(Boolean));
+    return workoutWeekSessions.filter(s => s.session_date === date && !shown.has(s.id));
+}
+function wkSessionName(s) {
+    const row = s.source_workout_id ? workoutPlan.find(w => w.id === s.source_workout_id) : null;
+    if (row && !wkIsRest(row)) return wkName(row);
+    if (!s.sport_type || s.sport_type === 'custom') return s.custom_type_name || t('workout_kind_custom');
+    return WORKOUT_KINDS.some(k => k.k === s.sport_type) ? t('workout_kind_' + s.sport_type) : s.sport_type;
+}
+// הצבע שלו ביום: כמו wkDayColor - סוג שכבר מופיע באותו יום יוצא כהה יותר, ופעם שלישית בהיר יותר
+function wkExtraColor(s, items, extras) {
+    const c = wkSessionColor(s);
+    const before = (items || []).filter(w => wkColor(w) === c).length + extras.slice(0, extras.indexOf(s)).filter(x => wkSessionColor(x) === c).length;
+    return before <= 0 ? c : before === 1 ? wkDarker(c, 0.25) : wkDarker(c, -0.16);
+}
+function wkExtraCheckHtml(s, cls) {
+    return `<button type="button" class="${cls}" data-wk-extra-del="${wkEsc(s.id)}" aria-pressed="true" aria-label="${wkEsc(t('workout_check_aria'))} – ${wkEsc(wkSessionName(s))}, ${wkEsc(t(dayNameKeys[wkDayIdxOf(s.session_date)]))}">${WK_ICONS.check}</button>`;
+}
+// ✓ של אימון כזה: אין לו שורה בטבלה שאפשר לסמן מחדש, אז נגיעה מוחקת אותו מהיסטוריית האימונים - אחרי אישור
+function wkAskDeleteExtra(id) {
+    const s = workoutWeekSessions.find(x => x.id === id);
+    if (!s || !supabaseClient || !currentUserId) return;
+    const [y, mo, d] = s.session_date.split('-').map(Number);
+    const dayName = new Date(y, mo - 1, d).toLocaleDateString(currentLang, { weekday: 'long' });
+    const what = [wkSessionName(s), s.duration_minutes ? `${s.duration_minutes}′` : '', dayName].filter(Boolean).join(' · ');
+    showDangerConfirm(t('workout_delete_title'), t('workout_extra_del_q').replace('{what}', `⁨${what}⁩`), async () => {
+        const { error } = await supabaseClient.from('sport_sessions').delete().eq('id', id).eq('user_id', currentUserId);
+        if (error) { showAppToast(t('sport_add_failed'), 'error'); return; }
+        workoutWeekSessions = workoutWeekSessions.filter(x => x.id !== id);
+        renderWorkoutPlan();
+        if (typeof afterSportChanged === 'function') afterSportChanged();
+        if (typeof renderSportHistory === 'function') renderSportHistory();
+        if (typeof renderSportSummary === 'function') renderSportSummary();
+    });
+}
 
 // הערכת שריפה לאימון מהטבלה: MET לפי סוג האימון (ריצה / אופניים / "אחר" - כמו ברישום הרגיל) × עצימות
 function workoutKcal(row, minutes, intensity) {
@@ -566,9 +605,25 @@ function wkTimelineHtml() {
     const rows = wkWeekDates().map(date => {
         const dayIdx = wkDayIdxOf(date);
         const items = wkOnDay(dayIdx);
+        const extras = wkExtraSessions(date, items);
         const isToday = date === today;
         const isPast = date < today;
         const dayLabel = wkEsc(t(weekdayShortKeys[dayIdx]));
+        const extraRows = extras.map((s, j) => {
+            const c = wkExtraColor(s, items, extras);
+            return `
+                <li class="wk-row is-done is-extra${isToday ? ' is-today' : ''}${isPast ? ' is-past' : ''}" data-day="${dayIdx}" style="--wk-c:${c}">
+                    <b class="wk-day">${!items.length && j === 0 ? dayLabel : ''}</b>
+                    <span class="wk-node" aria-hidden="true">${wkStarSvg(c)}</span>
+                    <span class="wk-time"></span>
+                    <span class="wk-row-main">
+                        <span class="wk-row-name">${wkEsc(wkSessionName(s))}${s.duration_minutes ? ` · <bdi dir="ltr">${s.duration_minutes}′</bdi>` : ''}</span>
+                        ${WORKOUT_INTENSITIES.includes(s.intensity) ? `<span class="wk-int-dot wk-int-${s.intensity}" title="${wkEsc(t('workout_int_' + s.intensity))}"></span>` : ''}
+                    </span>
+                    ${wkExtraCheckHtml(s, 'wk-row-check')}
+                </li>`;
+        }).join('');
+        if (!items.length && extras.length) return extraRows;
         if (!items.length) {
             return `<li class="wk-row is-empty${isToday ? ' is-today' : ''}" data-day="${dayIdx}"><b class="wk-day">${dayLabel}</b><span class="wk-dot" aria-hidden="true"></span><span class="wk-time"></span><button type="button" class="wk-row-main wk-row-add" data-wk-add-day="${dayIdx}" aria-label="${wkEsc(t('workout_day_add_aria'))} – ${wkEsc(t(dayNameKeys[dayIdx]))}">+</button><span></span></li>`;
         }
@@ -592,7 +647,7 @@ function wkTimelineHtml() {
                     </button>
                     ${check}
                 </li>`;
-        }).join('');
+        }).join('') + extraRows;
     }).join('');
     return `<ol class="wk-line" aria-label="${wkEsc(t('workout_plan_title'))}">${rows}</ol>`;
 }
@@ -604,6 +659,7 @@ function wkBindCard(body) {
     body.querySelectorAll('[data-wk-edit]').forEach(b => b.addEventListener('click', () => openWorkoutEditor(b.dataset.wkEdit, wkCtx(b))));
     body.querySelectorAll('[data-wk-edit-time]').forEach(b => b.addEventListener('click', () => openWorkoutEditor(b.dataset.wkEditTime, wkCtx(b), true)));
     body.querySelectorAll('[data-wk-check]').forEach(b => b.addEventListener('click', () => { b.disabled = true; toggleWorkoutDone(b.dataset.wkCheck, b.dataset.wkDate); }));
+    body.querySelectorAll('[data-wk-extra-del]').forEach(b => b.addEventListener('click', () => wkAskDeleteExtra(b.dataset.wkExtraDel)));
     body.querySelectorAll('[data-wk-start]').forEach(b => b.addEventListener('click', () => startWorkoutTimer(b.dataset.wkStart)));
     body.querySelectorAll('[data-wk-timer-toggle]').forEach(b => b.addEventListener('click', toggleWorkoutTimerPause));
     body.querySelectorAll('[data-wk-timer-finish]').forEach(b => b.addEventListener('click', finishWorkoutTimer));
@@ -661,10 +717,21 @@ function wkBoardHtml() {
                     ${w.routine_item_id ? `<span class="wk-card-routine" aria-hidden="true">${WK_ICONS.routine}</span>` : ''}
                 </div>`;
         }).join('');
+        // אימון שנרשם בנפרד - גם בלוח (בלי גרירה ובלי עריכה; ה-✓ מוחק אחרי אישור)
+        const extras = wkExtraSessions(date, dayItems);
+        const extraCards = extras.map(s => {
+            const c = wkExtraColor(s, dayItems, extras);
+            return `
+                <div class="wk-card is-done is-extra" style="--wk-c:${c}" data-day="${dayIdx}">
+                    <span class="wk-card-name">${wkStarSvg(c, 'wk-star-inline')}${wkEsc(wkSessionName(s))}</span>
+                    <span class="wk-card-meta">${s.duration_minutes ? `<bdi dir="ltr">${s.duration_minutes}′</bdi>` : ''}</span>
+                    ${wkExtraCheckHtml(s, 'wk-card-check')}
+                </div>`;
+        }).join('');
         return `
             <div class="wk-col${date === today ? ' is-today' : ''}" data-day="${dayIdx}">
                 <b class="wk-col-day">${wkEsc(t(weekdayShortKeys[dayIdx]))}</b>
-                <div class="wk-col-cards">${cards}</div>
+                <div class="wk-col-cards">${cards}${extraCards}</div>
                 <button type="button" class="wk-col-add" data-wk-add-day="${dayIdx}" aria-label="${wkEsc(t('workout_day_add_aria'))} – ${wkEsc(t(dayNameKeys[dayIdx]))}">+</button>
             </div>`;
     }).join('');
@@ -673,9 +740,9 @@ function wkBoardHtml() {
 let wkDrag = null;
 function wkBindBoard(board) {
     if (!board) return;
-    board.querySelectorAll('.wk-card').forEach(card => card.addEventListener('pointerdown', e => wkDragArm(e, card)));
+    board.querySelectorAll('.wk-card:not(.is-extra)').forEach(card => card.addEventListener('pointerdown', e => wkDragArm(e, card)));
     // ✓ / עריכה מהמקלדת: Enter על כרטיס פותח אותו (הגרירה היא רק לעכבר ולמגע)
-    board.querySelectorAll('.wk-card').forEach(card => card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); openWorkoutEditor(card.dataset.wkCard, Number(card.dataset.day)); } }));
+    board.querySelectorAll('.wk-card:not(.is-extra)').forEach(card => card.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); openWorkoutEditor(card.dataset.wkCard, Number(card.dataset.day)); } }));
     const todayCol = board.querySelector('.wk-col.is-today');
     if (todayCol) board.scrollLeft = todayCol.offsetLeft - (board.clientWidth - todayCol.offsetWidth) / 2;
 }
