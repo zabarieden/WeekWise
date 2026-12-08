@@ -2037,7 +2037,7 @@ translations.nb = {
     myday_count: "{done} av {total}",
     myday_edit_routine: "Rediger rutinen",
     myday_filter_all: "Alt",
-    myday_filter_calendar: "Møter og hendelser", myday_filter_food: "Ernæring", faq_q_myday_food: "Hva er i fanen «Ernæring» i Min Dag?", faq_a_myday_food: "Alt om mat i dag på ett sted: steg fra planer i «Det som plager meg» om småspising og søtt, mål for mat og vann fra Målbiblioteket (som mer grønnsaker, mindre sukker eller å drikke vann) og måltidene fra rutinen. Med NOT10 Nourish+ ligger også måltidene fra dagens meny og utfordringene der, med ✓. Oppgaver, rutine og møter blir i sine egne faner, og en fane som er tom i dag, vises ikke. Når månedens mål handler om mat, vises kortet bare i denne fanen. Steg fra matmål ligger her, ikke i «Rutine».",
+    myday_filter_calendar: "Møter og hendelser", myday_filter_food: "Ernæring", faq_q_myday_food: "Hva er i fanen «Ernæring» i Min Dag?", faq_a_myday_food: "Alt om mat i dag på ett sted: steg fra planer i «Det som plager meg» om småspising og søtt, mål for mat og vann fra Målbiblioteket (som mer grønnsaker, mindre sukker eller å drikke vann) og måltidene fra rutinen. Med NOT10 Nourish+ ligger også måltidene fra dagens meny og utfordringene der, med ✓. Oppgaver, rutine og møter blir i sine egne faner, og en fane som er tom i dag, vises ikke. Når månedens mål handler om mat, vises kortet bare i denne fanen. Steg fra matmål, måltider fra rutinen og alt i matblokken ligger her, ikke i «Rutine».",
     myday_filter_empty: "Ingenting her akkurat nå",
     myday_filter_routine: "Rutine",
     myday_filter_tasks: "Oppgaver",
@@ -4372,4 +4372,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '701';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '702';

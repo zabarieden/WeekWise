@@ -2039,7 +2039,7 @@ translations.pl = {
     myday_count: "{done} z {total}",
     myday_edit_routine: "Edytuj rutynę",
     myday_filter_all: "Wszystko",
-    myday_filter_calendar: "Spotkania i wydarzenia", myday_filter_food: "Odżywianie", faq_q_myday_food: "Co jest w karcie „Odżywianie” w Moim Dniu?", faq_a_myday_food: "Wszystko o jedzeniu na dziś w jednym miejscu: kroki z planów „Co mi przeszkadza” o podjadaniu i słodyczach, cele dotyczące jedzenia i wody z Biblioteki celów (np. więcej warzyw, mniej cukru albo picie wody) i posiłki z rutyny. Z NOT10 Nourish+ są tam też posiłki z dzisiejszego menu i wyzwania, z ✓. Zadania, rutyna i spotkania zostają w swoich kartach, a karta, w której dziś nic nie ma, się nie wyświetla. Gdy cel miesiąca dotyczy jedzenia, jego kafelek pokazuje się tylko w tej karcie. Kroki celów związanych z jedzeniem są tutaj, a nie w karcie „Rutyna”.",
+    myday_filter_calendar: "Spotkania i wydarzenia", myday_filter_food: "Odżywianie", faq_q_myday_food: "Co jest w karcie „Odżywianie” w Moim Dniu?", faq_a_myday_food: "Wszystko o jedzeniu na dziś w jednym miejscu: kroki z planów „Co mi przeszkadza” o podjadaniu i słodyczach, cele dotyczące jedzenia i wody z Biblioteki celów (np. więcej warzyw, mniej cukru albo picie wody) i posiłki z rutyny. Z NOT10 Nourish+ są tam też posiłki z dzisiejszego menu i wyzwania, z ✓. Zadania, rutyna i spotkania zostają w swoich kartach, a karta, w której dziś nic nie ma, się nie wyświetla. Gdy cel miesiąca dotyczy jedzenia, jego kafelek pokazuje się tylko w tej karcie. Kroki celów związanych z jedzeniem, posiłki z rutyny i wszystko z bloku jedzenia są tutaj, a nie w karcie „Rutyna”.",
     myday_filter_empty: "Na razie nic tu nie ma",
     myday_filter_routine: "Rutyna",
     myday_filter_tasks: "Zadania",
@@ -4377,4 +4377,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '701';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '702';

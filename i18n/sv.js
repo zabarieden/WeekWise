@@ -2037,7 +2037,7 @@ translations.sv = {
     myday_count: "{done} av {total}",
     myday_edit_routine: "Redigera rutinen",
     myday_filter_all: "Allt",
-    myday_filter_calendar: "Möten & händelser", myday_filter_food: "Kost", faq_q_myday_food: "Vad finns i fliken ”Kost” i Min Dag?", faq_a_myday_food: "Allt om mat i dag på ett ställe: steg från planer i ”Det som stör mig” om småätande och sött, mål för mat och vatten från Målbiblioteket (som mer grönsaker, mindre socker eller att dricka vatten) och måltiderna från rutinen. Med NOT10 Nourish+ finns även måltiderna från dagens meny och utmaningarna där, med ✓. Uppgifter, rutin och möten stannar i sina egna flikar, och en flik som är tom i dag visas inte. När månadens mål handlar om mat visas dess kort bara i den här fliken. Steg från matmål finns här, inte i ”Rutin”.",
+    myday_filter_calendar: "Möten & händelser", myday_filter_food: "Kost", faq_q_myday_food: "Vad finns i fliken ”Kost” i Min Dag?", faq_a_myday_food: "Allt om mat i dag på ett ställe: steg från planer i ”Det som stör mig” om småätande och sött, mål för mat och vatten från Målbiblioteket (som mer grönsaker, mindre socker eller att dricka vatten) och måltiderna från rutinen. Med NOT10 Nourish+ finns även måltiderna från dagens meny och utmaningarna där, med ✓. Uppgifter, rutin och möten stannar i sina egna flikar, och en flik som är tom i dag visas inte. När månadens mål handlar om mat visas dess kort bara i den här fliken. Steg från matmål, måltider från rutinen och allt i matblocket finns här, inte i ”Rutin”.",
     myday_filter_empty: "Inget här just nu",
     myday_filter_routine: "Rutin",
     myday_filter_tasks: "Uppgifter",
@@ -4372,4 +4372,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '701';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '702';

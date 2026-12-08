@@ -277,7 +277,7 @@ function myDayIcon(title) {
 // 🥗 "תזונה" ב"היום שלי" (בקשתה 2026-12-08: "זה לא במשימות משימות זה יותר עבודה או משימות או דברים לעשות מהיומן - תוסיף
 // טאב של תזונה"; ול-Nourish+: הארוחות והאתגרים של היום). מה נכנס: תוכניות של "מה מפריע לי" על נשנושים ומתוקים, יעדי אוכל
 // ומים מספריית היעדים, יעד שהשם שלו ארוחה או אוכל, הארוחות והאתגרים של Nourish+, ארוחות מהקבועים - ומהשגרה ארוחות ובלוק
-// האוכל (שם הן גם ב"שגרה")
+// האוכל (רק כאן, ולא ב"שגרה": "אם זה בבלוק של האוכל שלא יהיה בבלוק של השגרה", 2026-12-08)
 const MY_DAY_FOOD_TOPICS = ['snacking', 'sweets'];
 const MY_DAY_FOOD_HELPS = ['water_morning'];
 const MY_DAY_FOOD_GOALS = ['water', 'less_sugar', 'more_veggies', 'regular_meals', 'cook_home', 'mindful_eating', 'less_coffee', 'wk_water', 'wk_no_sweet', 'wk_veggies', 'wk_slow_eat', 'wk_cook_self'];
@@ -409,8 +409,10 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
         const dn = (routine.notes && routine.notes.get(it.id)) || null;
         const skipped = !!(routine.checksOn && dn && dn.skipped && !done);
         const baseTag = routine.tabOf && routine.tabOf(it) ? `${t('myday_filter_routine')} · ${routine.tabOf(it)}` : t('myday_filter_routine');
+        // ארוחה או פריט מבלוק האוכל - רק ב"תזונה", לא ב"שגרה" (בקשתה 2026-12-08)
+        const food = myDayRoutineIsFood(it, mealRe);
         items.push({
-            kind: 'routine', group: 'routine', alsoGroup: myDayRoutineIsFood(it, mealRe) ? 'food' : null, minutes: scheduleTimeToMinutes(time), done: routine.checksOn ? done : false, checkable: routine.checksOn,
+            kind: 'routine', group: food ? 'food' : 'routine', alsoGroup: null, minutes: scheduleTimeToMinutes(time), done: routine.checksOn ? done : false, checkable: routine.checksOn,
             title: it.title, toggle: checked => myDayToggleRoutine(it, checked),
             routineItem: it, tabId: it.tab_id, blockName: String(it.block_name || '').trim() || null, skipped, note: dn ? dn.note : '',
             build: () => {

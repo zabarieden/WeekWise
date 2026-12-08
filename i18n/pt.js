@@ -2037,7 +2037,7 @@ translations.pt = {
     myday_count: "{done} de {total}",
     myday_edit_routine: "Editar minha rotina",
     myday_filter_all: "Tudo",
-    myday_filter_calendar: "Reuniões e eventos", myday_filter_food: "Nutrição", faq_q_myday_food: "O que tem na aba “Nutrição” do Meu Dia?", faq_a_myday_food: "Tudo sobre comida de hoje, num só lugar: passos dos planos de “O que me incomoda” sobre beliscar e doces, metas de comida e água da Biblioteca de metas (como mais verduras, menos açúcar ou beber água) e as refeições da rotina. Com o NOT10 Nourish+, também aparecem as refeições do cardápio de hoje e os desafios, com ✓. Tarefas, rotina e reuniões ficam nas suas abas, e uma aba sem nada hoje não aparece. Quando a meta do mês é sobre comida, o cartão dela aparece só nesta aba. Os passos das metas de comida ficam aqui, e não em “Rotina”.",
+    myday_filter_calendar: "Reuniões e eventos", myday_filter_food: "Nutrição", faq_q_myday_food: "O que tem na aba “Nutrição” do Meu Dia?", faq_a_myday_food: "Tudo sobre comida de hoje, num só lugar: passos dos planos de “O que me incomoda” sobre beliscar e doces, metas de comida e água da Biblioteca de metas (como mais verduras, menos açúcar ou beber água) e as refeições da rotina. Com o NOT10 Nourish+, também aparecem as refeições do cardápio de hoje e os desafios, com ✓. Tarefas, rotina e reuniões ficam nas suas abas, e uma aba sem nada hoje não aparece. Quando a meta do mês é sobre comida, o cartão dela aparece só nesta aba. Os passos das metas de comida, as refeições da rotina e tudo o que está no bloco de comida ficam aqui, e não em “Rotina”.",
     myday_filter_empty: "Nada aqui por enquanto",
     myday_filter_routine: "Rotina",
     myday_filter_tasks: "Tarefas",
@@ -4370,4 +4370,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '701';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '702';

@@ -2037,7 +2037,7 @@ translations.ca = {
     myday_count: "{done} de {total}",
     myday_edit_routine: "Edita la rutina",
     myday_filter_all: "Tot",
-    myday_filter_calendar: "Reunions i esdeveniments", myday_filter_food: "Nutrició", faq_q_myday_food: "Què hi ha a la pestanya «Nutrició» d'El Meu Dia?", faq_a_myday_food: "Tot el que té a veure amb el menjar d'avui, en un sol lloc: passos dels plans d'«El que em molesta» sobre picar i dolços, objectius de menjar i aigua de la Biblioteca d'objectius (com més verdura, menys sucre o beure aigua) i els àpats de la rutina. Amb NOT10 Nourish+ també hi ha els àpats del menú d'avui i els reptes, amb ✓. Les tasques, la rutina i les reunions es queden a les seves pestanyes, i una pestanya sense res avui no es mostra. Quan l'objectiu del mes és sobre el menjar, la seva targeta només surt en aquesta pestanya. Els passos dels objectius de menjar són aquí, no a «Rutina».",
+    myday_filter_calendar: "Reunions i esdeveniments", myday_filter_food: "Nutrició", faq_q_myday_food: "Què hi ha a la pestanya «Nutrició» d'El Meu Dia?", faq_a_myday_food: "Tot el que té a veure amb el menjar d'avui, en un sol lloc: passos dels plans d'«El que em molesta» sobre picar i dolços, objectius de menjar i aigua de la Biblioteca d'objectius (com més verdura, menys sucre o beure aigua) i els àpats de la rutina. Amb NOT10 Nourish+ també hi ha els àpats del menú d'avui i els reptes, amb ✓. Les tasques, la rutina i les reunions es queden a les seves pestanyes, i una pestanya sense res avui no es mostra. Quan l'objectiu del mes és sobre el menjar, la seva targeta només surt en aquesta pestanya. Els passos dels objectius de menjar, els àpats de la rutina i tot el que hi ha al bloc de menjar són aquí, no a «Rutina».",
     myday_filter_empty: "De moment aquí no hi ha res",
     myday_filter_routine: "Rutina",
     myday_filter_tasks: "Tasques",
@@ -4372,4 +4372,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '701';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '702';
