@@ -28,7 +28,7 @@ const FREE_LIFETIME_LIMIT = 5;
 const PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT = 50;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the AI's own limit for one image (the app shrinks big photos before upload)
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // same as the app's upload limit
-const MAX_PDF_PAGES = 10; // a receipt is a page or two; a long PDF isn't a receipt and would cost a lot
+const MAX_PDF_PAGES = 5; // a receipt is a page or two; a long PDF isn't a receipt and would cost a lot
 
 // עוקף בדיקת פרימיום למפתחת בלבד - חייב להיות זהה לרשימה בצד הלקוח (app.js) וגם
 // בכל שאר ה-Edge Functions, כי בדיקת לקוח בלבד ניתנת לעקיפה

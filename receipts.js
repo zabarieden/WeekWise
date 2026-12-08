@@ -807,6 +807,8 @@ async function rcpAiFill() {
         else showAppToast(t('routine_ai_limit'), 'error');
         return;
     }
+    // PDF ארוך מ-5 עמודים לא נשלח לקריאה (השרת עוצר אותו) - אומרים את זה במפורש, לא "לא נקרא"
+    if (out && out.error === 'too_many_pages') { rcpAiBanner(t('rcp_ai_long')); return; }
     const f = out && out.fields;
     if (!f || out.error) { rcpAiBanner(t('rcp_ai_none')); return; }
     rcpApplyAi(f);
