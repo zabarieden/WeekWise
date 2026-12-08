@@ -250,7 +250,9 @@ Deno.serve(async (req) => {
                 max_tokens: 1000,
                 messages: [{ role: "user", content: [fileBlock, { type: "text", text: promptText(direction) }] }],
                 tools: [FILL_TOOL],
-                tool_choice: { type: "tool", name: "fill_receipt" },
+                // Sonnet 5.5 answers 400 to a forced tool ("tool"/"any") - "auto" + the prompt's "Fill the fill_receipt
+                // tool" (tested 2026-12-08: 30 of 30 answers came through the tool, every field right)
+                tool_choice: { type: "auto" },
             }),
         });
 
