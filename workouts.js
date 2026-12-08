@@ -173,7 +173,10 @@ function wkDayColor(w, dayItems) {
 function wkCVarDay(w, dayItems) { const c = wkDayColor(w, dayItems); return c ? ` style="--wk-c:${c}"` : ''; }
 // אייקונים קטנים (SVG, בצבע הטקסט) במקום תווים - כך הם תמיד במרכז הכפתור ונראים אותו דבר בכל טלפון
 const WK_ICONS = {
-    play: '<svg class="wk-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.6 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.12 4.75A1 1 0 0 0 7.6 5.6z"/></svg>',
+    // ＋ / − מצוירים ולא אות: האות של הגופן יושבת נמוך בעיגול (בקשתה 2026-12-08: "לתקן את ה+ ו מ - שיהיה ממרוכז")
+    plus: '<svg class="wk-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M12 5.5v13M5.5 12h13"/></svg>',
+    minus: '<svg class="wk-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M5.5 12h13"/></svg>',
+    play:'<svg class="wk-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.6 5.6v12.8a1 1 0 0 0 1.52.85l10.2-6.4a1 1 0 0 0 0-1.7L9.12 4.75A1 1 0 0 0 7.6 5.6z"/></svg>',
     pause: '<svg class="wk-ico" viewBox="0 0 24 24" aria-hidden="true"><rect fill="currentColor" x="6.5" y="5" width="4" height="14" rx="1.4"/><rect fill="currentColor" x="13.5" y="5" width="4" height="14" rx="1.4"/></svg>',
     check: '<svg class="wk-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.6l4.4 4.4L19 7.4"/></svg>',
     x: '<svg class="wk-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M7 7l10 10M17 7L7 17"/></svg>',
@@ -461,9 +464,9 @@ function wkPanelHtml() {
                     <button type="button" class="wk-seg-btn${kind === 'minutes' ? ' on' : ''}" role="radio" aria-checked="${kind === 'minutes'}" data-wk-goal-kind="minutes">${wkEsc(t('workout_goal_kind_minutes'))}</button>
                 </div>
                 <div class="wk-stepper">
-                    <button type="button" class="wk-step" data-wk-goal-step="-1" aria-label="−">−</button>
+                    <button type="button" class="wk-step" data-wk-goal-step="-1" aria-label="−">${WK_ICONS.minus}</button>
                     <b class="wk-step-value"><bdi dir="ltr">${value}</bdi></b>
-                    <button type="button" class="wk-step" data-wk-goal-step="1" aria-label="+">+</button>
+                    <button type="button" class="wk-step" data-wk-goal-step="1" aria-label="+">${WK_ICONS.plus}</button>
                 </div>
             </div>`;
     }
@@ -1540,9 +1543,9 @@ function renderWorkoutEditor() {
             </div>
             <div class="wk-field"><span class="wk-label" id="wk-duration-label">${wkEsc(t('workout_duration_label'))}</span>
                 <div class="wk-dur" role="group" aria-labelledby="wk-duration-label">
-                    <button type="button" class="wk-dur-step" data-wk-dur-step="-5" aria-label="−5 ${wkEsc(t('sport_minutes_unit'))}">−</button>
+                    <button type="button" class="wk-dur-step" data-wk-dur-step="-5" aria-label="−5 ${wkEsc(t('sport_minutes_unit'))}">${WK_ICONS.minus}</button>
                     <input type="number" inputmode="numeric" min="1" max="600" id="wk-duration" aria-labelledby="wk-duration-label" value="${wkEsc(d.duration)}">
-                    <button type="button" class="wk-dur-step" data-wk-dur-step="5" aria-label="+5 ${wkEsc(t('sport_minutes_unit'))}">+</button>
+                    <button type="button" class="wk-dur-step" data-wk-dur-step="5" aria-label="+5 ${wkEsc(t('sport_minutes_unit'))}">${WK_ICONS.plus}</button>
                 </div>
             </div>
         </div>

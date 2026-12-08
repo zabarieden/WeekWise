@@ -73,7 +73,6 @@ function wlUnitLabel(u) {
     return unit === 'pound' ? 'lb' : 'kg';
 }
 // התג הקצר של סוג הסט (חימום / עד כשל / דרופ) = האות הראשונה של השם המלא
-function wlTypeTag(type) { const ch = [...String(t('wl_type_' + type) || type)][0] || type; try { return ch.toLocaleUpperCase(currentLang); } catch { return ch.toUpperCase(); } }
 function wlFmtNum(n) { try { return Number(n).toLocaleString(currentLang, { maximumFractionDigits: 1 }); } catch { return String(n); } }
 
 // ---------- המצב: האימון הפתוח (נשמר במכשיר כטיוטה - סגירה לא מאבדת כלום) ----------
@@ -168,6 +167,7 @@ function wlLastMachine(ex) {
     return { machine: null, spot: null };
 }
 function wlFillMachine(ex) { if (!ex.machine && !ex.spot) Object.assign(ex, wlLastMachine(ex)); return ex; }
+const WL_PENCIL = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const WL_PIN = '<svg class="wl-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
 // נשמר רק כשיש (שלא יגדיל את השורה)
 function wlMachineSave(ex) { const o = {}; if (ex.machine) o.machine = String(ex.machine).slice(0, 12); if (ex.spot) o.spot = String(ex.spot).slice(0, 40); return o; }
@@ -312,13 +312,15 @@ function wlRender() {
         const rows = ex.sets.map((st, j) => {
             const p = prev[j];
             const num = ex.sets.slice(0, j + 1).filter(x => x.t !== 'w').length;
-            const tag = st.t === 'n' ? String(num) : wlTypeTag(st.t);
+            // סט חימום לא נספר - בלי מספר; השם של הסוג מתחת לסט (לא אות)
+            const tag = st.t === 'w' ? '–' : String(num);
             return `<div class="wl-row${st.done ? ' is-done' : ''}${st.pr ? ' is-pr' : ''}" data-j="${j}">
-                <button type="button" class="wl-tag wl-tag-${st.t}" data-wl="tag" data-i="${i}" data-j="${j}" aria-label="${wlEsc(t('wl_type_' + st.t))}">${wlEsc(tag)}</button>
+                <button type="button" class="wl-tag wl-tag-${st.t}" data-wl="tag" data-i="${i}" data-j="${j}" aria-label="${wlEsc(t('wl_set_type_title') + ': ' + t('wl_type_' + st.t))}">${wlEsc(tag)}</button>
                 <button type="button" class="wl-prev" data-wl="prev" data-i="${i}" data-j="${j}"${p ? '' : ' disabled'}><bdi>${wlEsc(p ? wlSetLabel(p, info) : '–')}</bdi></button>
                 ${timed ? '<span class="wl-cell-empty"></span>' : `<input type="text" inputmode="decimal" class="wl-in" data-f="w" data-i="${i}" data-j="${j}" value="${wlEsc(wlToShow(st.w))}" placeholder="${info && info.bw ? '–' : '0'}" aria-label="${wlEsc(unit)}">`}
                 <input type="text" inputmode="numeric" class="wl-in" data-f="${timed ? 's' : 'r'}" data-i="${i}" data-j="${j}" value="${wlEsc(timed ? (st.s ?? '') : (st.r ?? ''))}" placeholder="0" aria-label="${wlEsc(t(timed ? 'wl_col_sec' : 'workout_ex_reps_ph'))}">
                 <button type="button" class="wl-ok" data-wl="ok" data-i="${i}" data-j="${j}" aria-pressed="${!!st.done}" aria-label="✓">✓</button>
+                ${st.t !== 'n' ? `<button type="button" class="wl-row-type wl-type-${st.t}" data-wl="tag" data-i="${i}" data-j="${j}">${wlEsc(t('wl_type_' + st.t))}</button>` : ''}
             </div>`;
         }).join('');
         return `<section class="wl-ex${ex.ss ? ' is-ss' : ''}${ssWithPrev ? ' is-ss-next' : ''}" data-i="${i}">
@@ -377,7 +379,7 @@ function wlOnClick(e) {
         ex.sets.push({ t: 'n', w: last ? last.w : null, r: last ? last.r : null, s: last ? last.s : null, done: false });
         wlSaveDraft(); wlRender(); return;
     }
-    if (a === 'tag' && ex) { const st = ex.sets[j]; st.t = WL_TYPES[(WL_TYPES.indexOf(st.t) + 1) % WL_TYPES.length]; wlSaveDraft(); wlRender(); return; }
+    if (a === 'tag' && ex) { wlOpenSetType(i, j); return; }
     if (a === 'prev' && ex) {
         const p = wlPrevSets(ex)[j];
         if (!p) return;
@@ -564,7 +566,25 @@ function wlPop(html, cls) {
     (document.querySelector('.phone-wrapper') || document.body).appendChild(pop);
     return pop;
 }
-// ➕ ספריית התרגילים: חיפוש, קבוצות שרירים, ו"אחר" עם השם שנכתב
+// 🏷️ סוג הסט: שמות מלאים ומה כל אחד אומר, במקום אות שמתחלפת בלחיצה (בקשתה 2026-12-08: "מזה האותיות האלה בהוספת סטים?...
+// תשנה את זה פשוט לשמות שלוחצים")
+function wlOpenSetType(i, j) {
+    const st = wl && wl.exercises[i] && wl.exercises[i].sets[j];
+    if (!st) return;
+    const pop = wlPop(`<h3>${wlEsc(t('wl_set_type_title'))}</h3>
+        <div class="wl-menu">${WL_TYPES.map(k => `<button type="button" class="wl-type-opt wl-type-${k}${st.t === k ? ' is-on' : ''}" data-type="${k}" aria-pressed="${st.t === k}"><b>${wlEsc(t('wl_type_' + k))}</b><small>${wlEsc(t('wl_type_' + k + '_d'))}</small></button>`).join('')}</div>
+        <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>`);
+    pop.addEventListener('click', e => {
+        const b = e.target.closest('[data-type]');
+        if (!b) return;
+        st.t = WL_TYPES.includes(b.dataset.type) ? b.dataset.type : 'n';
+        pop.remove();
+        wlSaveDraft();
+        wlRender();
+    });
+}
+// ➕ ספריית התרגילים: חיפוש, קבוצות שרירים, ו"תרגיל אחר" בסוף כל רשימה - גם בלי חיפוש (בקשתה 2026-12-08: "שיהיה מקום לאחר
+// בכל מקום במידה ואין את התרגיל הזה"); עם חיפוש - "להוסיף את ״…״" עם מה שנכתב
 function wlOpenPicker() {
     let group = '';
     const pop = wlPop(`<h3>${wlEsc(t('wl_pick_title'))}</h3>
@@ -578,15 +598,37 @@ function wlOpenPicker() {
         const q = wlNorm(search.value);
         const hits = WL_EX.filter(e => (!group || e.g === group) && (!q || wlNorm(t('workout_ex_' + e.k)).includes(q)))
             .sort((a, b) => t('workout_ex_' + a.k).localeCompare(t('workout_ex_' + b.k), currentLang));
+        const typed = search.value.trim();
         list.innerHTML = hits.map(e => `<button type="button" class="wl-pick-item" data-k="${e.k}">${wlIcon(e.g)}<span>${wlEsc(t('workout_ex_' + e.k))}</span></button>`).join('')
-            + (search.value.trim() ? `<button type="button" class="wl-pick-item is-other" data-other="1">${wlIcon('full')}<span>${wlEsc(t('wl_pick_other').replace('{name}', search.value.trim()))}</span></button>` : '');
+            + (typed ? `<button type="button" class="wl-pick-item is-other" data-other="1">${wlIcon('full')}<span>${wlEsc(t('wl_pick_other').replace('{name}', typed))}</span></button>`
+                : `<button type="button" class="wl-pick-item is-other" data-own="1">${WL_PENCIL}<span>${wlEsc(t('wl_pick_other_btn'))}</span></button>`);
+    };
+    // "תרגיל אחר" בלי חיפוש: שדה לשם התרגיל במקום השורה, עם "הוספה"
+    const ownAdd = () => {
+        const inp = list.querySelector('#wl-pick-own');
+        const name = inp ? inp.value.trim().slice(0, 40) : '';
+        if (!name) { if (inp) inp.focus(); return; }
+        addEx({ key: null, name });
     };
     pop.addEventListener('click', e => {
         const g = e.target.closest('[data-g]');
         if (g) { group = g.dataset.g; pop.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('is-on', x === g)); draw(); return; }
+        if (e.target.closest('[data-own-add]')) { ownAdd(); return; }
         const it = e.target.closest('.wl-pick-item');
         if (!it) return;
-        const ex = it.dataset.other ? { key: null, name: search.value.trim().slice(0, 40) } : { key: it.dataset.k, name: '' };
+        if (it.dataset.own) {
+            const row = document.createElement('div');
+            row.className = 'wl-quick wl-pick-own';
+            row.innerHTML = `<input type="text" class="wl-quick-in" id="wl-pick-own" maxlength="40" placeholder="${wlEsc(t('wl_pick_own_ph'))}" aria-label="${wlEsc(t('wl_pick_own_ph'))}"><button type="button" class="wl-quick-btn" data-own-add="1">${wlEsc(t('sport_new_type_save_btn'))}</button>`;
+            it.replaceWith(row);
+            const inp = row.querySelector('input');
+            inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); ownAdd(); } });
+            inp.focus();
+            return;
+        }
+        addEx(it.dataset.other ? { key: null, name: search.value.trim().slice(0, 40) } : { key: it.dataset.k, name: '' });
+    });
+    function addEx(ex) {
         const info = wlExInfo(ex.key);
         // "בפעם הקודמת" - מתחילים מאותם מספרים, אחרת 3 סטים ריקים
         const prev = wlPrevSets(ex);
@@ -598,7 +640,7 @@ function wlOpenPicker() {
         pop.remove();
         wlRender();
         setTimeout(() => document.querySelector(`#wl-body .wl-ex[data-i="${wl.exercises.length - 1}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
-    });
+    }
     search.addEventListener('input', draw);
     draw();
     setTimeout(() => search.focus(), 80);
