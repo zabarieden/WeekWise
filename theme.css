@@ -14998,8 +14998,6 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
 .rcp-mail-auto > summary > span { min-width: 0; overflow-wrap: anywhere; }
 .rcp-mail-auto > summary::after { content: '▾'; margin-inline-start: auto; color: var(--text-secondary); transition: transform .2s; }
 .rcp-mail-auto[open] > summary::after { transform: rotate(180deg); }
-.rcp-mail-steps { margin: 0 0 10px; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 10px; font-size: .84rem; line-height: 1.5; color: var(--text-primary); }
-.rcp-mail-steps li { overflow-wrap: anywhere; }
 .rcp-mail-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .rcp-mail-code { font-size: 1.3rem; font-weight: 800; letter-spacing: .08em; color: var(--accent-purple-light-text); direction: ltr; user-select: all; -webkit-user-select: all; }
 .rcp-mail-words { min-width: 0; padding: 6px 8px; border-radius: 10px; background: color-mix(in srgb, var(--accent-purple) 12%, transparent); font-family: inherit; font-size: .8rem; color: var(--text-primary); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
@@ -15011,10 +15009,39 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
 .rcp-mail-f-head .rcp-small-btn { flex: none; }
 .rcp-mail-filter .rcp-mail-words { display: block; font-size: .72rem; line-height: 1.45; text-align: start; }
 .rcp-mail-words .rcp-nw { white-space: nowrap; }
-.rcp-mail-f-do { font-size: .78rem; line-height: 1.4; color: var(--text-secondary); overflow-wrap: anywhere; }
 .rcp-mail-wait { margin: 0; color: var(--text-secondary); font-size: .82rem; }
 .rcp-mail-outlook { margin: 0 0 12px; font-size: .84rem; line-height: 1.5; color: var(--text-primary); overflow-wrap: anywhere; }
 .rcp-mail-new { display: block; margin: 2px auto 0; padding: 8px; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; }
+/* ✉️ ההסבר של הפעם הראשונה (בקשתה 12-08): אייקון בעיגול, משפט אחד וכפתור שפותח את שלב 1 */
+.rcp-mail-intro { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 6px 0 12px; padding: 14px 14px 16px; border-radius: 16px; text-align: center; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, var(--border-color)); background: linear-gradient(160deg, color-mix(in srgb, var(--accent-purple) 20%, var(--bg-glass)), var(--bg-glass)); }
+.rcp-mail-intro-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--accent-purple) 26%, transparent); color: var(--accent-purple-light-text); }
+.rcp-mail-intro-ic .rcp-ic { width: 24px; height: 24px; }
+.rcp-mail-intro-t { margin: 0; max-width: 100%; font-weight: 800; font-size: .98rem; line-height: 1.45; color: var(--text-primary); overflow-wrap: anywhere; text-wrap: balance; }
+/* 🪜 השלבים של Gmail: רק אחד פתוח בכל פעם. מספר בעיגול, ו-✓ מלא אחרי "לשלב הבא" */
+.rcp-steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.rcp-step { border-radius: 12px; border: 1px solid var(--border-color); background: color-mix(in srgb, var(--accent-purple) 4%, transparent); }
+.rcp-step[open] { border-color: color-mix(in srgb, var(--accent-purple) 60%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 9%, transparent); }
+.rcp-step > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; list-style: none; cursor: pointer; }
+.rcp-step > summary::-webkit-details-marker { display: none; }
+.rcp-step-n { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--accent-purple); color: var(--accent-purple-light-text); font-weight: 800; font-size: .82rem; }
+.rcp-step.is-done .rcp-step-n { background: var(--accent-purple); color: #fff; }
+.rcp-step-n svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.rcp-step-t { flex: 1; min-width: 0; font-weight: 800; font-size: .88rem; line-height: 1.35; color: var(--text-primary); overflow-wrap: anywhere; }
+.rcp-step .rcp-chev { transition: transform .2s; color: var(--text-secondary); }
+.rcp-step[open] > summary .rcp-chev { transform: rotate(180deg); }
+.rcp-step-body { display: flex; flex-direction: column; gap: 10px; padding: 0 12px 12px; }
+.rcp-step-list { margin: 0; padding-inline-start: 18px; display: flex; flex-direction: column; gap: 8px; font-size: .84rem; line-height: 1.5; color: var(--text-primary); }
+.rcp-step-list li { overflow-wrap: anywhere; }
+.rcp-step-list li::marker { color: var(--accent-purple-light-text); }
+.rcp-step-next { align-self: flex-end; }
+.rcp-step-note { margin: 0; font-size: .78rem; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; }
+.rcp-mail-ticks { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.rcp-mail-ticks li { display: flex; align-items: flex-start; gap: 8px; font-size: .8rem; line-height: 1.45; color: var(--text-primary); overflow-wrap: anywhere; }
+.rcp-mail-ticks li > span { min-width: 0; }
+.rcp-tick-ic { flex: none; width: 17px; height: 17px; margin-top: 1px; fill: none; stroke: var(--accent-purple-light-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* שם אנגלי של כפתור ב-Gmail בתוך טקסט מימין לשמאל: יחידה אחת, כך שהמירכאות לא מתהפכות כשהשורה נשברת (rcpLtrNames) */
+.rcp-q { display: inline-block; max-width: 100%; unicode-bidi: isolate; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .rcp-step .rcp-chev { transition: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

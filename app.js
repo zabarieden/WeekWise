@@ -2548,7 +2548,7 @@ const APP_TOUR_TOPICS = [
     { id: 'goals', icon: '🎯', key: 'apptour_int_goals', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_me', 'g_change', 'g_lib', 'm_books', 'x_books_add', 'x_books_tabs'] },
     { id: 'food', icon: '🥗', key: 'apptour_int_food', ids: ['m_recipes', 'x_rec_add', 'x_rec_search', 'm_presets', 'm_meals', 'x_meals_row', 'x_meals_copy', 'm_calories', 'm_water', 'x_water_lake', 'm_newme'] },
     { id: 'sport', icon: '🏋️', key: 'apptour_int_sport', ids: ['m_sport', 'x_sport_plan', 'x_sport_log'] },
-    { id: 'money', icon: '💰', key: 'apptour_int_money', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_ai', 'm_receipts', 'x_receipts'] },
+    { id: 'money', icon: '💰', key: 'apptour_int_money', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_ai', 'm_receipts', 'x_receipts', 'x_receipts_mail'] },
     { id: 'lists', icon: '📝', key: 'apptour_int_lists', ids: ['m_notes', 'x_notes_add', 'x_notes_triage', 'm_shopping', 'x_shop_add', 'x_shop_order', 'm_work', 'm_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
     { id: 'settings', icon: '⚙️', key: 'settings_title', pick: s => s.ch === 'settings' },
 ];
@@ -3046,7 +3046,9 @@ async function appTourEnsureContext(step) {
     const activeSec = document.querySelector('.tab-content.active-tab');
     if (ctx === 'section') {
         const sec = document.getElementById(step.section);
-        const inSub = !step.sub || !!(sec && sec.querySelector(`.subview-panel.open[data-subview="${step.sub}"]`));
+        // step.top = המסך הראשי של התחום (האריחים), בלי תצוגה פנימית פתוחה - למשל כשחוזרים אחורה מהשלב שבתוך הרשימה
+        const inSub = step.sub ? !!(sec && sec.querySelector(`.subview-panel.open[data-subview="${step.sub}"]`))
+            : !(step.top && sec && sec.querySelector('.subview-panel.open'));
         if (!sec || !sec.classList.contains('active-tab') || !inSub) {
             try { if (step.open) await step.open(); else navigateFromMenu(step.section, step.sub); } catch {}
             changed = true;

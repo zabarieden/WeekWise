@@ -858,7 +858,10 @@ const RCP_MAIL_DOMAIN = 'inbox.not10.ai';
 const RCP_MAIL_GMAIL_URL = 'https://mail.google.com/mail/u/0/#settings/fwdandpop';
 const RCP_MAIL_OUTLOOK_URL = 'https://outlook.live.com/mail/0/options/mail/rules';
 const RCP_MAIL_SVG = '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/></svg>';
-let rcpMail = { token: null, code: null, items: [], poll: null, autoOpen: false };
+// step = השלב הפתוח בהוראות (0 = אף אחד, אחרי "סיום"); done = שלבים שעברו עם "לשלב הבא"
+let rcpMail = { token: null, code: null, items: [], poll: null, autoOpen: false, step: 1, done: new Set() };
+const RCP_STEP_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>';
+const RCP_TICK_SVG = '<svg class="rcp-tick-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m7.6 12.2 3 3 5.8-6"/></svg>';
 
 // 🔎 3 מסננים מוכנים ל-Gmail (בקשתה 12-08), במילים של שפת האפליקציה + אנגלית (ועברית למי שבישראל):
 //   1 = PDF + מילת חשבונית → העברה + תווית;  2 = שירותים ששולחים חשבונית כקישור, בלי PDF → תווית + חשוב (אין קובץ להעביר);
@@ -911,11 +914,11 @@ function rcpMailFilters() {
     const pick = i => [...new Set(langs.flatMap(l => RCP_MAIL_WORDS[l][i] || []))];
     const or = list => '(' + list.map(w => /\s/.test(w) ? `"${w}"` : w).join(' OR ') + ')';
     const docs = pick(0), money = pick(1);
-    const fwd = t('rcp_mail_do_fwd').replace('{label}', t('rcp_mail_lbl'));
+    // fwd = לסמן "Forward it" + תווית "חשבוניות"; בלי fwd (מסנן 2) = תווית "חשבוניות בקישור" + "תמיד חשוב"
     return [
-        { id: 'f1', title: t('rcp_mail_f1'), q: `${or([...docs, ...money, ...pick(2)])} filename:pdf`, act: fwd },
-        { id: 'f2', title: t('rcp_mail_f2'), q: `${or(docs)} ${or(il ? RCP_MAIL_LINK_IL : RCP_MAIL_LINK)} -filename:pdf`, act: t('rcp_mail_do_mark').replace('{label}', t('rcp_mail_lbl_link')) },
-        { id: 'f3', title: t('rcp_mail_f3'), q: `from:${or(il ? [...RCP_MAIL_FROM_IL, ...RCP_MAIL_FROM] : RCP_MAIL_FROM)} ${or([...docs, ...money])} -filename:pdf`, act: fwd },
+        { id: 'f1', title: t('rcp_mail_f1'), q: `${or([...docs, ...money, ...pick(2)])} filename:pdf`, fwd: true },
+        { id: 'f2', title: t('rcp_mail_f2'), q: `${or(docs)} ${or(il ? RCP_MAIL_LINK_IL : RCP_MAIL_LINK)} -filename:pdf`, fwd: false },
+        { id: 'f3', title: t('rcp_mail_f3'), q: `from:${or(il ? [...RCP_MAIL_FROM_IL, ...RCP_MAIL_FROM] : RCP_MAIL_FROM)} ${or([...docs, ...money])} -filename:pdf`, fwd: true },
     ];
 }
 
@@ -1043,30 +1046,121 @@ function rcpMailSheet(state) {
     const code = rcpMail.code
         ? `<span class="rcp-mail-code"><bdi>${rcpEsc(rcpMail.code)}</bdi></span>${copy('code')}`
         : `<span class="rcp-mail-wait" role="status">${rcpEsc(t('rcp_mail_wait'))}</span>`;
-    body.innerHTML = head + `
+    // 🪜 ההוראות של Gmail (בקשתה 12-08: "תסביר ממש שלב שלב"): 5 שלבים, ורק אחד פתוח בכל פעם. השמות של Gmail באנגלית
+    // במירכאות, ואחריהם הפירוש בשפת האפליקציה. בכל מסנן - מה מסמנים, אחד-אחד
+    const line = (key, extra) => `<li><span>${rcpLtrNames(rcpEsc(t(key)))}</span>${extra || ''}</li>`;
+    const tick = text => `<li>${RCP_TICK_SVG}<span>${rcpLtrNames(rcpEsc(text))}</span></li>`;
+    const label = k => t('rcp_mail_t_label').replace('{label}', t(k));
+    const filters = `<div class="rcp-mail-filters">${rcpMailFilters().map(f => `<div class="rcp-mail-filter">
+            <div class="rcp-mail-f-head"><span class="rcp-mail-f-title">${rcpEsc(f.title)}</span>${copy(f.id)}</div>
+            <code class="rcp-mail-words" dir="ltr" data-q="${f.id}">${rcpEsc(f.q).replace(/(\S*[-:]\S*)/g, '<span class="rcp-nw">$1</span>')}</code>
+            <ul class="rcp-mail-ticks">${f.fwd ? tick(t('rcp_mail_t_fwd')) + tick(label('rcp_mail_lbl')) : tick(label('rcp_mail_lbl_link')) + tick(t('rcp_mail_t_imp'))}</ul>
+        </div>`).join('')}</div>`;
+    const steps = [
+        ['rcp_mail_s1', line('rcp_mail_s1a') + line('rcp_mail_s1b', ` ${open(RCP_MAIL_GMAIL_URL)}`) + line('rcp_mail_s1c')],
+        ['rcp_mail_s2', line('rcp_mail_s2a') + line('rcp_mail_s2b') + line('rcp_mail_s2c', ` ${copy('addr')}`) + line('rcp_mail_s2d')],
+        ['rcp_mail_s3', line('rcp_mail_g3', `<span class="rcp-mail-line" id="rcp-mail-code-row">${code}</span>`) + line('rcp_mail_s3b')],
+        ['rcp_mail_s4', line('rcp_mail_s4a') + line('rcp_mail_s4b')],
+        ['rcp_mail_s5', line('rcp_mail_s5a') + line('rcp_mail_s5b') + line('rcp_mail_s5c'), filters + `<p class="rcp-step-note">${rcpEsc(t('rcp_mail_s5d'))}</p>`],
+    ];
+    const stepsHtml = steps.map(([title, lines, more], i) => {
+        const n = i + 1, done = rcpMail.done.has(n);
+        return `<details class="rcp-step${done ? ' is-done' : ''}" data-step="${n}" name="rcp-mail-step"${n === rcpMail.step ? ' open' : ''} ontoggle="rcpStepToggle(this)">
+            <summary><span class="rcp-step-n">${done ? RCP_STEP_CHECK : n}</span><span class="rcp-step-t">${rcpEsc(t(title))}</span><svg class="rcp-ic rcp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="rcp-step-body"><ul class="rcp-step-list">${lines}</ul>${more || ''}
+                <button type="button" class="rcp-small-btn is-main rcp-step-next" onclick="rcpStepNext(${n})">${rcpEsc(t(n === steps.length ? 'rcp_mail_finish' : 'rcp_mail_next'))}</button></div>
+        </details>`;
+    }).join('');
+    // ✉️ בפעם הראשונה: משפט אחד שמסביר למה זה שווה, וכפתור שפותח את שלב 1
+    const intro = rcpMailIntroSeen() ? '' : `<div class="rcp-mail-intro">
+            <span class="rcp-mail-intro-ic">${RCP_MAIL_SVG}</span>
+            <p class="rcp-mail-intro-t">${rcpEsc(t('rcp_mail_intro'))}</p>
+            <button type="button" class="rcp-small-btn is-main" onclick="rcpMailIntroGo()">${rcpEsc(t('rcp_mail_intro_go'))}</button>
+        </div>`;
+    body.innerHTML = head + intro + `
         <div class="rcp-mail-addr"><span class="rcp-mail-email" dir="ltr">${rcpEsc(rcpMailAddr()).replace('@', '@<wbr>')}</span>${copy('addr', true)}</div>
         <details class="rcp-mail-auto"${rcpMail.autoOpen ? ' open' : ''} ontoggle="rcpMailAutoToggle(this)">
             <summary>${RCP_MAIL_SVG}<span>${rcpEsc(t('rcp_mail_auto'))}</span></summary>
-            <ol class="rcp-mail-steps">
-                <li><span>${rcpEsc(t('rcp_mail_g1'))}</span> ${open(RCP_MAIL_GMAIL_URL)}</li>
-                <li><span>${rcpEsc(t('rcp_mail_g2'))}</span></li>
-                <li><span>${rcpEsc(t('rcp_mail_g3'))}</span><span class="rcp-mail-line" id="rcp-mail-code-row">${code}</span></li>
-                <li><span>${rcpEsc(t('rcp_mail_g4'))}</span></li>
-                <li><span>${rcpEsc(t('rcp_mail_g5'))}</span>
-                    <div class="rcp-mail-filters">${rcpMailFilters().map(f => `<div class="rcp-mail-filter">
-                        <div class="rcp-mail-f-head"><span class="rcp-mail-f-title">${rcpEsc(f.title)}</span>${copy(f.id)}</div>
-                        <code class="rcp-mail-words" dir="ltr" data-q="${f.id}">${rcpEsc(f.q).replace(/(\S*[-:]\S*)/g, '<span class="rcp-nw">$1</span>')}</code>
-                        <span class="rcp-mail-f-do">${rcpEsc(f.act)}</span>
-                    </div>`).join('')}</div></li>
-            </ol>
+            <div class="rcp-steps">${stepsHtml}</div>
             <p class="rcp-mail-outlook"><span>${rcpEsc(t('rcp_mail_outlook'))}</span> ${open(RCP_MAIL_OUTLOOK_URL)}</p>
         </details>
         <button type="button" class="rcp-mail-new" onclick="rcpMailNew()">${rcpEsc(t('rcp_mail_new'))}</button>`;
+}
+// ↔️ בעברית, בערבית ובאורדו: שם אנגלי של כפתור ב-Gmail, עם המירכאות שלו, הוא יחידה אחת משמאל לימין. אחרת, כשהשורה
+// נשברת באמצע השם, המירכאות נראות הפוכות. הזוגות נקראים לפי הסדר (בעברית אותו סימן פותח וסוגר)
+const RCP_QUOTE_PAIRS = { '״': '״', '«': '»', '“': '”' };
+function rcpLtrNames(html) {
+    if (!/^(he|ar|ur)$/.test(currentLang)) return html;
+    let out = '', i = 0;
+    while (i < html.length) {
+        const c = html[i], close = RCP_QUOTE_PAIRS[c];
+        const j = close ? html.indexOf(close, i + 1) : -1;
+        if (j < 0) { out += c; i++; continue; }
+        const inner = html.slice(i + 1, j);
+        out += /[A-Za-z]/.test(inner) && !/[֐-ۿ]/.test(inner) ? `<span class="rcp-q" dir="ltr">${c}${inner}${close}</span>` : c + inner + close;
+        i = j + 1;
+    }
+    return out;
+}
+// --- 🪜 שלב אחד פתוח בכל פעם: פותחים ביד (הכותרת או "לשלב הבא"), והשלב שהיה פתוח נסגר לבד ---
+function rcpStepToggle(el) {
+    if (!el.open) { if (Number(el.dataset.step) === rcpMail.step && !el.parentElement.querySelector('.rcp-step[open]')) rcpMail.step = 0; return; }
+    rcpMail.step = Number(el.dataset.step) || 1;
+    el.parentElement.querySelectorAll('.rcp-step[open]').forEach(d => { if (d !== el) d.open = false; });
+}
+function rcpStepNext(n) {
+    const wrap = document.querySelector('#rcp-mail-body .rcp-steps');
+    if (!wrap) return;
+    rcpMail.done.add(n);
+    const cur = wrap.querySelector(`.rcp-step[data-step="${n}"]`);
+    if (cur) { cur.classList.add('is-done'); cur.querySelector('.rcp-step-n').innerHTML = RCP_STEP_CHECK; }
+    const next = wrap.querySelector(`.rcp-step[data-step="${n + 1}"]`);
+    if (next) {
+        next.open = true;
+        if (cur) cur.open = false;
+        rcpMail.step = n + 1;
+        rcpMailScrollTo(next);
+        return;
+    }
+    // "סיום": הכול נסגר, ומילה טובה
+    if (cur) cur.open = false;
+    rcpMail.step = 0;
+    showAppToast(t('rcp_mail_done_toast'));
+    const auto = wrap.closest('.rcp-mail-auto');
+    if (auto) rcpMailScrollTo(auto);
+}
+// גלילה בתוך החלון בלבד (לא של כל מסגרת האפליקציה), כך שהשלב יתחיל בראש החלון
+function rcpMailScrollTo(el) {
+    const box = el && el.closest('.modal-sheet');
+    if (!box) return;
+    setTimeout(() => {
+        const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 10;
+        box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }, 30);
+}
+// ✉️ ההסבר של הפעם הראשונה - לכל משתמש פעם אחת (ומסונכרן בין המכשירים, sync-prefs.js)
+function rcpMailIntroKey() { return `weekwise_rcp_mail_intro_${currentUserId}`; }
+function rcpMailIntroSeen() { try { return localStorage.getItem(rcpMailIntroKey()) === '1'; } catch { return false; } }
+function rcpMailIntroDone() {
+    try { localStorage.setItem(rcpMailIntroKey(), '1'); } catch { /* בלי אחסון - יופיע שוב בפעם הבאה */ }
+    const card = document.querySelector('#rcp-mail-body .rcp-mail-intro');
+    if (card) card.remove();
+}
+function rcpMailIntroGo() {
+    rcpMailIntroDone();
+    const auto = document.querySelector('#rcp-mail-body .rcp-mail-auto');
+    if (!auto) return;
+    if (!rcpMail.step) rcpMail.step = 1;
+    const s = auto.querySelector(`.rcp-step[data-step="${rcpMail.step}"]`);
+    if (s) s.open = true;
+    auto.open = true;
+    rcpMailScrollTo(auto);
 }
 function rcpMailAutoToggle(el) {
     rcpMail.autoOpen = el.open;
     clearInterval(rcpMail.poll);
     rcpMail.poll = null;
+    if (el.open && !rcpMailIntroSeen()) rcpMailIntroDone();
     if (!el.open || rcpMail.code) return;
     let ticks = 0;
     rcpMail.poll = setInterval(async () => {

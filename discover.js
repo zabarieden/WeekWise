@@ -123,7 +123,10 @@ const DISC_TOUR = {
     shopping: ['m_shopping',
         { id: 'x_shop_add', section: 'my-center-section', sub: 'shopping', icon: '➕', target: () => discEl('#my-center-section [data-subview="shopping"] .btn-floating-add'), titleKey: 'dt_shop_add_title', text: 'dt_shop_add_text' },
         { id: 'x_shop_order', section: 'my-center-section', sub: 'shopping', icon: '🚚', target: () => discEl('#shop-btn-order'), titleKey: 'shop_order_btn', text: 'dt_shop_order_text' }],
-    receipts: ['m_receipts', { id: 'x_receipts', section: 'receipts-section', icon: '🧾', target: () => discEl('#receipts-section .sub-tile-grid'), titleKey: 'dt_receipts_title', text: 'dt_receipts_text' }],
+    receipts: ['m_receipts',
+        { id: 'x_receipts', section: 'receipts-section', top: true, open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, icon: '🧾', target: () => discEl('#receipts-section .sub-tile-grid'), titleKey: 'dt_receipts_title', text: 'dt_receipts_text' },
+        // ✉️ חשבוניות מהמייל (בקשתה 2026-12-08: "גם תסביר בסיור סופר חשוב"): הכפתור בראש הרשימה של "מסמכי העסק"
+        { id: 'x_receipts_mail', section: 'receipts-section', sub: 'list', open: () => { navigateFromMenu('receipts-section'); openReceiptCategory('business'); }, icon: '✉️', target: () => discEl('#receipts-section .rcp-mail-btn'), titleKey: 'rcp_mail_title', text: 'dt_receipts_mail_text' }],
     meals: ['m_meals',
         { id: 'x_meals_row', section: 'nutrition-section', sub: 'meals', icon: '🍽️', target: () => discEl(document.querySelector('#nutrition-section [data-subview="meals"] .food-input')?.parentElement), titleKey: 'dt_meals_row_title', text: 'dt_meals_row_text' },
         { id: 'x_meals_copy', section: 'nutrition-section', sub: 'meals', icon: '📋', target: () => discEl('#btn-copy-yesterday'), titleKey: 'dt_meals_copy_title', text: 'dt_meals_copy_text' }],
