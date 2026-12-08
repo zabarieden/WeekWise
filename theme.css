@@ -9798,7 +9798,9 @@ circle.nmt-fresh { transform-box: fill-box; transform-origin: center; animation:
 .nmt-bag-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nmt-bag-check { color: #ffd27a; font-weight: 800; }
 .nmt-bag-extra { display: flex; gap: 6px; }
-.nmt-bag-extra span { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font-size: 0.74rem; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nmt-bag-extra span { flex: 1; min-width: 0; padding: 6px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); font-size: 0.74rem; text-align: center; line-height: 1.25; overflow-wrap: anywhere; align-content: center; }
+/* מים קצר בכל השפות - שורה אחת; רשימת הקניות לוקחת את שאר השורה ולא נחתכת אף פעם */
+.nmt-bag-extra span:first-child { flex: none; white-space: nowrap; }
 .nmt-challenge { top: 13%; left: 16%; right: 16%; display: flex; flex-direction: column; align-items: center; gap: 9px; }
 .nmt-ch-title { font-size: 0.86rem; font-weight: 800; }
 .nmt-ch-dots { display: flex; gap: 6px; }

@@ -1467,7 +1467,9 @@ async function renderNewMe() {
 // מחירים מ-2026-11-07 (לפי החלטה מפורשת): $7.99 לחודש, $69.99 לכל החיים.
 // מסלול שנתי ירד ב-2026-11-08 לפי בקשה מפורשת ("מסלול שנתי לא צריך כרגע תמחוק")
 // לכל החיים: $299 מ-2026-12-08 (החלטה מפורשת, "לכל החיים תעשה 299 דולר") - הוא כולל את ה-AI של הפרימיום לתמיד
-const NEW_ME_PRICES = { life: '$299', monthly: '$7.99' };
+// מאותו ערב (החלטה מפורשת): "תשלום אחד" ב-$149.99 - פתוח לתמיד, ו-AI בנפרד: 2,000 פעולות שלא פגות, ואחריהן תוספות.
+// ב-Lemon Squeezy: אותו מוצר ואותו מזהה, בשם "NOT10 Nourish+ One-Time". המפתח 'life' נשאר כדי לא לשבור קישורים ונתונים.
+const NEW_ME_PRICES = { life: '$149.99', monthly: '$7.99' };
 let nmSalesPlan = 'life';
 function nmBuyLabel(plan) {
     if (plan === 'monthly') return t('nm_buy_btn_monthly').replace('{price}', NEW_ME_PRICES.monthly);
