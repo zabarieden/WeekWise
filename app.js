@@ -1787,7 +1787,8 @@ async function logFoodQuickAddViaAI(text) {
                 showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_food_text')), 'error');
                 openPremiumUpgradeModal();
             } else {
-                showAppToast(t('quick_add_ai_limit_toast'), 'error');
+                // 🤖 נגמרו פעולות ה-AI (2026-12-08): החלון עם שתי החבילות (ai-topup.js); האוכל עדיין נרשם בחישוב הבסיסי
+                openAiTopupSheet();
             }
             const localLimit = estimateFreeTextMacros(text);
             await finishFoodQuickAdd(text, localLimit.calories, localLimit.protein, null, true);
@@ -1996,7 +1997,8 @@ async function confirmFoodClarify() {
         // כלום (למשל תיקון-טקסט חופשי שהמנוע המקומי לא יודע לפרש כהוראה) -
         // זה נראה כאילו "לא קרה כלום" בלי שום הסבר - לפי דיווח מפורש
         if (attempt.status === 'limit') {
-            showAppToast(t('quick_add_ai_limit_toast'), 'error');
+            if (attempt.scope === 'premium_monthly') openAiTopupSheet();
+            else showAppToast(t('quick_add_ai_limit_toast'), 'error');
             const localLimit2 = estimateFreeTextMacros(text);
             await finishFoodQuickAdd(text, localLimit2.calories, localLimit2.protein, null, true);
             return;
@@ -2082,7 +2084,7 @@ function updateAuthUI() {
 
 // הסכמה אקטיבית להרשמה (clickwrap): תיבה ריקה (אף פעם לא מסומנת מראש) + קישורים
 // חיים לתנאי השימוש ולמדיניות הפרטיות בשפה הנוכחית. מוצגת רק במצב הרשמה
-const TERMS_VERSION = '2026-12-07';
+const TERMS_VERSION = '2026-12-08';
 function renderAuthConsent() {
     const line = document.getElementById('auth-consent-line');
     const text = document.getElementById('auth-consent-text');
@@ -4338,6 +4340,8 @@ function openSettingsSubscreen(name) {
         devRenderSettingsPanel();
         if (typeof discAdminRender === 'function') discAdminRender(document.getElementById('admin-disc-days'));
     }
+    // 🤖 "פעולות AI": כמה נשארו החודש, אוכל ושתייה, חבילות (ai-topup.js)
+    if (name === 'account' && typeof renderAiActionsCard === 'function') renderAiActionsCard();
 }
 
 function backToSettingsMain() {
@@ -6902,7 +6906,7 @@ async function parseScheduleWithAI() {
                     showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_schedule_ai')), 'error');
                     openPremiumUpgradeModal();
                 } else {
-                    showAppToast(t('ai_monthly_limit_reached'), 'error');
+                    openAiTopupSheet();
                 }
             }
             else if (attempt.status === 'ok') events = attempt.events;
@@ -7391,7 +7395,7 @@ async function submitSmartSplitClarify() {
                 closeModal('modal-smart-split-clarify');
                 openPremiumUpgradeModal();
             } else {
-                showAppToast(t('smart_split_limit_reached'), 'error');
+                openAiTopupSheet();
             }
             return;
         }
@@ -11421,7 +11425,8 @@ async function loadPremiumStatus() {
     isPremiumUser = isRealPremiumUser || isInFreeTrial();
     isDevSuperuserAccount = false;
     premiumTierFromDb = (data && data.tier) || null;
-    newMeBilling = data ? { plan: data.new_me_plan || (data.new_me_purchased ? 'lifetime' : null), status: data.new_me_subscription_status || null, renewsAt: data.new_me_renews_at || null, endsAt: data.new_me_ends_at || null } : null;
+    // planRaw = בדיוק מה שבשרת (ai-topup.js: רק 'lifetime' = 2,000 פעולות במקום 100 בחודש, כמו aiPlanFor)
+    newMeBilling = data ? { plan: data.new_me_plan || (data.new_me_purchased ? 'lifetime' : null), planRaw: data.new_me_plan || null, status: data.new_me_subscription_status || null, renewsAt: data.new_me_renews_at || null, endsAt: data.new_me_ends_at || null } : null;
     if (typeof updateNewMeShortcut === 'function') updateNewMeShortcut();
     nourishAfterStatus();
     updateHomePremiumBadgeVisibility();
@@ -12161,12 +12166,14 @@ async function submitPremiumUpgrade(btn) {
 function handleCheckoutReturn() {
     const params = new URLSearchParams(window.location.search);
     const checkout = params.get('checkout');
-    if (checkout !== 'success' && checkout !== 'newme_success') return;
+    if (checkout !== 'success' && checkout !== 'newme_success' && checkout !== 'ai_success') return;
     params.delete('checkout');
     const newUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '') + window.location.hash;
     window.history.replaceState({}, '', newUrl);
     // רכישת New Me (חד-פעמית, נפרדת מפרימיום) - יש לה חזרה משלה, ר' new-me.js
     if (checkout === 'newme_success') { handleNewMeCheckoutReturn(); return; }
+    // 🤖 חבילת פעולות AI (+100 / +1,000) - ר' ai-topup.js
+    if (checkout === 'ai_success') { if (typeof handleAiCheckoutReturn === 'function') handleAiCheckoutReturn(); return; }
     celebratePremiumUnlock();
 }
 
@@ -15683,7 +15690,8 @@ function renderFreeLifetimeHint(elId, used, limit, premiumHintKey) {
 }
 
 function renderRecipeScanUsageHint() {
-    renderFreeLifetimeHint('recipe-scan-free-hint', cachedImageScansUsed, IMAGE_SCAN_FREE_LIMIT, 'recipe_scan_file_hint_premium');
+    // בפרימיום אין כאן שורה (2026-12-08): כמה פעולות AI נשארו - בהגדרות > חשבון > "פעולות AI" (ai-topup.js)
+    renderFreeLifetimeHint('recipe-scan-free-hint', cachedImageScansUsed, IMAGE_SCAN_FREE_LIMIT);
 }
 
 async function incrementAiUsage() {
@@ -16105,7 +16113,7 @@ async function runRecipeLinkImport(url) {
     try { r = await fetchRecipeFromLink(url); } finally { clearTimeout(loadingTimer); hideRecipeScanLoading(); }
     if (r.status === 'ok') { applyRecipeScanResult(r.recipe, true); return; }
     if (r.status === 'limit') { showAppToast(t('recipe_scan_limit_desc'), 'error'); openPremiumUpgradeModal(); return; }
-    if (r.status === 'premium_limit') { showAppToast(t('ai_monthly_limit_reached'), 'error'); return; }
+    if (r.status === 'premium_limit') { openAiTopupSheet(); return; }
     if (r.status === 'offline') { showAppToast(t('error_not_connected'), 'error'); return; }
     showAppToast(t('recipe_link_failed'), 'error');
 }
@@ -16175,7 +16183,7 @@ async function runRecipeImageScan(fileOrItems) {
             if (attempt.status === 'retry') attempt = await attemptRecipeCloudScan(token, images);
 
             if (attempt.status === 'premium_limit') {
-                showAppToast(t('ai_monthly_limit_reached'), 'error');
+                openAiTopupSheet();
             } else if (attempt.status === 'limit') {
                 showAppToast(t('recipe_scan_limit_desc'), 'error');
                 openPremiumUpgradeModal();
@@ -21467,7 +21475,7 @@ async function requestRoutineFromAI(text, days, btn, opts = {}) {
             if (result.scope === 'free_lifetime') {
                 cachedRoutineAiLifetimeUsed = Math.max(cachedRoutineAiLifetimeUsed, ROUTINE_AI_FREE_LIFETIME_LIMIT);
                 showAiFreeLimitReached('feature_name_routine_ai', ROUTINE_AI_FREE_LIFETIME_LIMIT);
-            } else showAppToast(t('routine_ai_limit'), 'error');
+            } else openAiTopupSheet();
             return null;
         }
         // ה-AI לא מצא פריטים (למשל מילה אחת) - מי שקרא/ה יכול/ה להוסיף את הטקסט עצמו בלי שעה
@@ -22735,7 +22743,7 @@ async function buildTableWithAI() {
                 showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_table_ai')), 'error');
                 openPremiumUpgradeModal();
             } else {
-                showAppToast(t('ai_monthly_limit_reached'), 'error');
+                openAiTopupSheet();
             }
             return;
         }

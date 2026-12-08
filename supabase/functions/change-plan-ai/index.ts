@@ -9,11 +9,12 @@
 // talking to someone qualified.
 //
 // 5 free for life (user_ai_usage.change_ai_lifetime_used, its own since 2026-12-05: "לכל דבר יהיה 5 ניסיונות"), and for
-// Premium 60 a month shared with the other planning AIs (premium_schedule_ai_month_*).
+// Premium one action of the monthly AI allowance shared by every AI tool (since 2026-12-08, _shared/ai-allowance.ts).
 // Deploy: supabase functions deploy change-plan-ai
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -21,7 +22,6 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANTHROPIC_API_KEY = anthropicKey();
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
 
-const PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT = 60;
 const SCHEDULE_AI_FREE_LIFETIME_LIMIT = 5;
 // the topics of the flow (change.js CHG_TOPICS) - the model maps the text to one of them, or "other"
 const TOPICS = ["phone_bed", "procrastination", "snacking", "late_sleep", "looks", "lonely", "overthinking", "comparison", "self_critic", "anger", "spending", "not_moving", "sweets", "low_energy", "messy_home", "no_me_time", "late", "smoking", "other"];
@@ -39,10 +39,6 @@ const CORS_HEADERS = {
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 const DEV_SUPERUSER_EMAILS = ["zabarieden111@gmail.com"];
 
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...CORS_HEADERS } });
 }
@@ -66,14 +62,12 @@ Deno.serve(async (req) => {
         const userId = userData.user.id;
         if (!(await aiRateOk(supabase, userId, "change-plan-ai", 5))) return jsonResponse({ error: "rate_limited" }, 429);
         const userEmail = (userData.user.email || "").toLowerCase();
-        const { data: premiumRow } = await supabase.from("user_premium").select("is_premium, new_me_purchased").eq("user_id", userId).maybeSingle();
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
-        const { data: usageRow } = await supabase.from("user_ai_usage").select("*").eq("user_id", userId).maybeSingle();
+        // 🤖 המכסה החודשית המשותפת (2026-12-08, ר' _shared/ai-allowance.ts)
+        const aiPlan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
+        const { data: usageRow } = await supabase.from("user_ai_usage").select("change_ai_lifetime_used").eq("user_id", userId).maybeSingle();
         const lifetimeUsed = usageRow?.change_ai_lifetime_used || 0;
-        if (!isPremium && lifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: lifetimeUsed, limit: SCHEDULE_AI_FREE_LIFETIME_LIMIT }, 402);
-        const monthKey = currentMonthKey();
-        const monthUsed = usageRow?.premium_schedule_ai_month_key === monthKey ? (usageRow?.premium_schedule_ai_month_used || 0) : 0;
-        if (isPremium && monthUsed >= PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT) return jsonResponse({ error: "limit_reached", scope: "premium_monthly" }, 402);
+        const gate = await aiGate(supabase, userId, aiPlan, "ai", lifetimeUsed, SCHEDULE_AI_FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
         const body = await req.json().catch(() => ({}));
         const text = clean(body?.text, 600);
@@ -146,12 +140,14 @@ Deno.serve(async (req) => {
         if (isEmpty(plan.note)) plan.note = "";
         if (!plan.instead || !plan.moment) return jsonResponse({ error: "no_plan" }, 422);
 
-        await supabase.from("user_ai_usage").upsert(
-            isPremium
-                ? { user_id: userId, username: userData.user.email, premium_schedule_ai_month_key: monthKey, premium_schedule_ai_month_used: monthUsed + 1 }
-                : { user_id: userId, username: userData.user.email, change_ai_lifetime_used: lifetimeUsed + 1 },
-            { onConflict: "user_id" },
-        );
+        if (gate.freeTry) {
+            await supabase.from("user_ai_usage").upsert(
+                { user_id: userId, username: userData.user.email, change_ai_lifetime_used: lifetimeUsed + 1 },
+                { onConflict: "user_id" },
+            );
+        } else {
+            await aiSpend(supabase, userId, aiPlan, "ai");
+        }
         return jsonResponse({ ok: true, plan });
     } catch (err) {
         await noteAiCrash(supabase, "change-plan-ai", err);

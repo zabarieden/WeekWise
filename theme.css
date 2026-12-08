@@ -15140,6 +15140,39 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
     background-image: linear-gradient(color-mix(in srgb, var(--tile-accent, var(--accent-pink)) 14%, transparent), color-mix(in srgb, var(--tile-accent, var(--accent-pink)) 14%, transparent)) !important;
 }
 
+/* 🤖 פעולות AI (2026-12-08, ai-topup.js): "נגמרו פעולות ה-AI" - גיליון תחתון עם שתי חבילות, העיצוב שנבחר (אפשרות 1).
+   מעל כל חלון אחר (נפתח בלי לסגור את מה שמתחת), בצבעי ערכת הנושא. הכרטיסים זה לצד זה, ורק אם בשפה מסוימת משהו
+   לא נכנס - אחד מתחת לשני (.aiq-stack, ר' aiqFit) */
+#modal-ai-topup.apple-modal { z-index: 2700; justify-content: center; align-items: flex-end; padding: 0; }
+.modal-sheet.aiq-sheet { width: 100%; max-width: 520px; margin: 0 auto; max-height: 92vh; border-radius: 28px 28px 0 0; border-bottom: 0; border-color: color-mix(in srgb, var(--accent-pink) 30%, transparent); padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 12px; transform: translateY(100%); opacity: 1; transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1); }
+#modal-ai-topup.open .aiq-sheet { transform: translateY(0); }
+.aiq-sheet .modal-header-bar { align-self: stretch; margin-bottom: 0; }
+.aiq-close { position: absolute; top: 10px; inset-inline-end: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: var(--text-secondary); font-size: 1.05rem; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.aiq-icon { width: 56px; height: 56px; border-radius: 50%; flex: 0 0 auto; background: color-mix(in srgb, var(--accent-pink) 22%, transparent); color: var(--accent-pink-text); display: flex; align-items: center; justify-content: center; margin-top: 16px; }
+.aiq-icon svg { width: 28px; height: 28px; display: block; }
+.modal-sheet h3.aiq-title { margin: 0; font-size: 1.35rem; line-height: 1.3; font-weight: 800; color: var(--text-primary); -webkit-text-fill-color: currentColor; background: none; text-align: center; white-space: normal; overflow-wrap: break-word; text-wrap: balance; max-width: 100%; }
+.aiq-renews { margin: -6px 0 0; font-size: 0.88rem; color: var(--text-secondary); text-align: center; overflow-wrap: break-word; max-width: 100%; }
+.aiq-cards { align-self: stretch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.aiq-cards.aiq-stack { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.aiq-card { position: relative; min-width: 0; box-sizing: border-box; border-radius: 20px; background: color-mix(in srgb, var(--accent-pink) 9%, var(--bg-sheet)); border: 1px solid color-mix(in srgb, var(--accent-pink) 28%, transparent); padding: 28px 10px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.aiq-card-best { background: color-mix(in srgb, var(--accent-pink) 17%, var(--bg-sheet)); border: 2px solid var(--accent-pink-text); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-pink) 14%, transparent), 0 0 24px color-mix(in srgb, var(--accent-pink) 25%, transparent); }
+.aiq-badge { position: absolute; top: -13px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 6px); box-sizing: border-box; background: color-mix(in srgb, var(--accent-pink-text) 62%, #fff); color: color-mix(in srgb, var(--accent-pink-text) 22%, #000); font-size: 0.78rem; font-weight: 800; line-height: 1.25; padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
+.aiq-num { font-size: 2rem; font-weight: 800; line-height: 1.1; color: var(--text-primary); max-width: 100%; }
+.aiq-unit { font-size: 0.88rem; color: var(--text-secondary); max-width: 100%; overflow-wrap: break-word; }
+.aiq-price { font-size: 1.3rem; font-weight: 700; margin-top: 8px; color: var(--text-primary); max-width: 100%; }
+.aiq-valid { font-size: 0.78rem; color: var(--text-secondary); max-width: 100%; overflow-wrap: break-word; }
+.aiq-buy { margin-top: 12px; align-self: stretch; min-height: 44px; padding: 6px 10px; border-radius: 999px; border: 1.5px solid var(--accent-pink-text); background: transparent; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: normal; overflow-wrap: break-word; }
+.aiq-buy-main { border-color: transparent; background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); color: #fff; }
+.aiq-buy:disabled { opacity: 0.6; cursor: default; }
+.aiq-later { min-height: 44px; padding: 0 18px; border: 0; background: transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.95rem; font-weight: 500; text-decoration: none; cursor: pointer; }
+/* הגדרות > חשבון: "פעולות AI" - כמה נשארו, מתי מתחדשות, חבילות */
+.settings-ai-actions { margin-top: 16px; margin-bottom: 18px; }
+.aiq-rows { display: flex; flex-direction: column; gap: 8px; }
+.aiq-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border-color); background: color-mix(in srgb, var(--accent-pink) 5%, transparent); }
+.aiq-row-name { min-width: 0; font-size: 0.9rem; font-weight: 600; color: var(--text-primary); overflow-wrap: break-word; }
+.aiq-row-val { min-width: 0; font-size: 0.85rem; color: var(--text-secondary); overflow-wrap: break-word; }
+.aiq-row-sub { flex-basis: 100%; min-width: 0; font-size: 0.78rem; color: var(--text-secondary); overflow-wrap: break-word; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

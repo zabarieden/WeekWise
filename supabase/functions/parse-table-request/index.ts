@@ -13,15 +13,16 @@
 // so a wrong AI guess is exactly as cheap to fix as a manual mistake.
 //
 // Gated like every other AI feature here: 5 free lifetime uses for non-
-// premium (table_ai_lifetime_used), a monthly quota for premium
-// (premium_table_ai_month_key/_used) - see DEPLOY.md. No local fallback on
-// failure/limit (there's no sensible non-AI substitute for table design) -
-// the client just toasts and leaves the typed text in place to retry.
+// premium (table_ai_lifetime_used), and for premium one action of the monthly
+// AI allowance shared by every AI tool (since 2026-12-08, _shared/ai-allowance.ts).
+// No local fallback on failure/limit (there's no sensible non-AI substitute for
+// table design) - the client leaves the typed text in place to retry.
 //
 // Deploy + configure this via the Supabase CLI - see DEPLOY.md in this folder.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -32,7 +33,6 @@ const ANTHROPIC_API_KEY = anthropicKey();
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
 
 const TABLE_AI_FREE_LIFETIME_LIMIT = 5;
-const PREMIUM_TABLE_AI_MONTHLY_LIMIT = 40;
 
 const CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
@@ -45,11 +45,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 // עוקף בדיקת פרימיום למפתחת בלבד - חייב להיות זהה לרשימה בצד הלקוח (app.js) וגם
 // בכל שאר ה-Edge Functions, כי בדיקת לקוח בלבד ניתנת לעקיפה
 const DEV_SUPERUSER_EMAILS = ["zabarieden111@gmail.com"];
-
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
@@ -72,30 +67,16 @@ Deno.serve(async (req) => {
         if (!(await aiRateOk(supabase, userId, "parse-table-request"))) return jsonResponse({ error: "rate_limited" }, 429);
         const userEmail = (userData.user.email || "").toLowerCase();
 
-        const { data: premiumRow } = await supabase
-            .from("user_premium")
-            .select("is_premium, new_me_purchased")
-            .eq("user_id", userId)
-            .maybeSingle();
-        // New Me includes Premium (her decision 2026-10-13: "buying New Me unlocks Premium")
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
-
+        // 🤖 המכסה החודשית המשותפת (2026-12-08, ר' _shared/ai-allowance.ts). New Me / Nourish+ כולל פרימיום
+        const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
         const { data: usageRow } = await supabase
             .from("user_ai_usage")
-            .select("*")
+            .select("table_ai_lifetime_used")
             .eq("user_id", userId)
             .maybeSingle();
         const tableAiLifetimeUsed = usageRow?.table_ai_lifetime_used || 0;
-        if (!isPremium && tableAiLifetimeUsed >= TABLE_AI_FREE_LIFETIME_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: tableAiLifetimeUsed, limit: TABLE_AI_FREE_LIFETIME_LIMIT }, 402);
-        }
-        const monthKey = currentMonthKey();
-        const tableAiMonthUsed = usageRow?.premium_table_ai_month_key === monthKey
-            ? (usageRow?.premium_table_ai_month_used || 0)
-            : 0;
-        if (isPremium && tableAiMonthUsed >= PREMIUM_TABLE_AI_MONTHLY_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "premium_monthly", used: tableAiMonthUsed, limit: PREMIUM_TABLE_AI_MONTHLY_LIMIT }, 402);
-        }
+        const gate = await aiGate(supabase, userId, plan, "ai", tableAiLifetimeUsed, TABLE_AI_FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
         const body = await req.json();
         const description: string = body?.description;
@@ -190,16 +171,13 @@ Deno.serve(async (req) => {
         const toolUseBlock = (anthropicJson.content || []).find((b: any) => b.type === "tool_use");
         if (!toolUseBlock) return jsonResponse({ error: "no_extraction" }, 502);
 
-        if (isPremium) {
-            await supabase.from("user_ai_usage").upsert(
-                { user_id: userId, username: userData.user.email, premium_table_ai_month_key: monthKey, premium_table_ai_month_used: tableAiMonthUsed + 1 },
-                { onConflict: "user_id" },
-            );
-        } else {
+        if (gate.freeTry) {
             await supabase.from("user_ai_usage").upsert(
                 { user_id: userId, username: userData.user.email, table_ai_lifetime_used: tableAiLifetimeUsed + 1 },
                 { onConflict: "user_id" },
             );
+        } else {
+            await aiSpend(supabase, userId, plan, "ai");
         }
 
         return jsonResponse({ ok: true, table: toolUseBlock.input });

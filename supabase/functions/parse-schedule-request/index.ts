@@ -9,15 +9,14 @@
 // Unlike the recipe scanner/text parser, this is gated on Premium alone (user_premium.is_premium, or new_me_purchased since New Me includes Premium) -
 // there's no free-tier fallback count, since the whole feature is a premium perk.
 //
-// Usage limit: a monthly quota of PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT requests
-// (premium_schedule_ai_month_used/_key in user_ai_usage), separate from the image-scan
-// pool since a text-only request costs roughly 10x less than a vision request. Same
-// reasoning as the other AI Edge Functions - see DEPLOY.md.
+// Usage limit: one action of the monthly AI allowance shared by every AI tool (since 2026-12-08 -
+// see _shared/ai-allowance.ts); free accounts have 5 free tries (schedule_ai_lifetime_used).
 //
 // Deploy + configure this via the Supabase CLI - see DEPLOY.md in this folder.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -26,8 +25,6 @@ const ANTHROPIC_API_KEY = anthropicKey();
 // כדאי לבדוק שהמודל הזה עדיין נתמך/מומלץ לפני הפריסה:
 // https://docs.anthropic.com/en/docs/about-claude/models
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
-
-const PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT = 60;
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -42,11 +39,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 // עוקף בדיקת פרימיום למפתחת בלבד - חייב להיות זהה לרשימה בצד הלקוח (app.js) וגם
 // בכל שאר ה-Edge Functions, כי בדיקת לקוח בלבד ניתנת לעקיפה
 const DEV_SUPERUSER_EMAILS = ["zabarieden111@gmail.com"];
-
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
@@ -69,33 +61,18 @@ Deno.serve(async (req) => {
         if (!(await aiRateOk(supabase, userId, "parse-schedule-request"))) return jsonResponse({ error: "rate_limited" }, 429);
         const userEmail = (userData.user.email || "").toLowerCase();
 
-        const { data: premiumRow } = await supabase
-            .from("user_premium")
-            .select("is_premium, new_me_purchased")
-            .eq("user_id", userId)
-            .maybeSingle();
-        // New Me includes Premium (her decision 2026-10-13: "buying New Me unlocks Premium")
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
-
+        // 🤖 פעולה אחת מהמכסה החודשית המשותפת לכל כלי ה-AI (החלטתה 2026-12-08, ר' _shared/ai-allowance.ts).
+        // New Me / Nourish+ כולל פרימיום. בלי פרימיום: 5 ניסיונות חינם לכל החיים, ואז פעולות שנקנו אם יש
+        const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
         const { data: usageRow } = await supabase
             .from("user_ai_usage")
-            .select("*")
+            .select("schedule_ai_lifetime_used")
             .eq("user_id", userId)
             .maybeSingle();
-        // משתמשת שאינה פרימיום מקבלת 5 שימושים חינמיים לכל החיים לפני שהיא
-        // נחסמת - מחליף את חסימת ה-402 הגורפת שהייתה כאן קודם
         const SCHEDULE_AI_FREE_LIFETIME_LIMIT = 5;
         const scheduleLifetimeUsed = usageRow?.schedule_ai_lifetime_used || 0;
-        if (!isPremium && scheduleLifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: scheduleLifetimeUsed, limit: SCHEDULE_AI_FREE_LIFETIME_LIMIT }, 402);
-        }
-        const monthKey = currentMonthKey();
-        const scheduleMonthUsed = usageRow?.premium_schedule_ai_month_key === monthKey
-            ? (usageRow?.premium_schedule_ai_month_used || 0)
-            : 0;
-        if (isPremium && scheduleMonthUsed >= PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "premium_monthly", used: scheduleMonthUsed, limit: PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT }, 402);
-        }
+        const gate = await aiGate(supabase, userId, plan, "ai", scheduleLifetimeUsed, SCHEDULE_AI_FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
         const body = await req.json();
         const text: string = body?.text;
@@ -380,16 +357,13 @@ Deno.serve(async (req) => {
         const toolUseBlock = (anthropicJson.content || []).find((b: any) => b.type === "tool_use");
         if (!toolUseBlock) return jsonResponse({ error: "no_extraction" }, 502);
 
-        if (isPremium) {
-            await supabase.from("user_ai_usage").upsert(
-                { user_id: userId, username: userData.user.email, premium_schedule_ai_month_key: monthKey, premium_schedule_ai_month_used: scheduleMonthUsed + 1 },
-                { onConflict: "user_id" },
-            );
-        } else {
+        if (gate.freeTry) {
             await supabase.from("user_ai_usage").upsert(
                 { user_id: userId, username: userData.user.email, schedule_ai_lifetime_used: scheduleLifetimeUsed + 1 },
                 { onConflict: "user_id" },
             );
+        } else {
+            await aiSpend(supabase, userId, plan, "ai");
         }
 
         // רשת ביטחון נגד כפילויות: המודל לפעמים מחזיר את אותו אירוע פעמיים

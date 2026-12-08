@@ -3719,6 +3719,8 @@ async function nmEstimateMeal(text, budget, fit) {
             res = await callOnce();
         }
         const result = await res.json().catch(() => ({}));
+        // 🤖 נגמרו פעולות ה-AI (2026-12-08): החלון עם שתי החבילות (ai-topup.js), והארוחה עדיין נכנסת בחישוב הבסיסי
+        if (res.status === 402 && result.error === 'limit_reached' && typeof openAiTopupSheet === 'function') openAiTopupSheet();
         if (!res.ok || !result.ok || !(result.kcal > 0)) return fallback();
         return { name: result.name || text.slice(0, 80), description: result.description || '', kcal: result.kcal, protein: Number(result.protein_g) || 0, rough: false };
     } catch {
@@ -4410,6 +4412,8 @@ async function nmEstimateDrink(row) {
             res = await callOnce();
         }
         const result = await res.json().catch(() => ({}));
+        // 🤖 נגמרו פעולות ה-AI (2026-12-08): החלון עם שתי החבילות (ai-topup.js) - פעם אחת, לא בכל אות שמקלידים
+        if (res.status === 402 && result.error === 'limit_reached' && typeof openAiTopupSheet === 'function') openAiTopupSheet('auto');
         if (!res.ok || !result.ok) { row.dataset.estErr = String(res.status) + (result.error ? ' ' + result.error : ''); throw new Error(result.error || res.status); }
         // תשובה ישנה (המשתמש/ת המשיך/ה להקליד) או מספר שהוקלד ידנית בינתיים - מתעלמים
         if (row.dataset.estimate !== requestId || kcalEl.dataset.manual === '1') return null;

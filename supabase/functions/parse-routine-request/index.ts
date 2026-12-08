@@ -8,10 +8,12 @@
 // משמש גם את "ימי חופש → לספר ל-AI" (שם הימים כבר נבחרו).
 //
 // 5 שימושים חינם לכל החיים - מונה משלה (user_ai_usage.routine_ai_lifetime_used, מאז 2026-12-05: "לכל דבר יהיה 5
-// ניסיונות"), ו-60 בחודש לפרימיום יחד עם שאר ה-AI של התכנון. פריסה: supabase functions deploy parse-routine-request
+// ניסיונות"), ובפרימיום פעולה אחת מהמכסה החודשית המשותפת לכל כלי ה-AI (מאז 2026-12-08, _shared/ai-allowance.ts).
+// פריסה: supabase functions deploy parse-routine-request
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { type AiGate, type AiPlan, aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -20,7 +22,6 @@ const ANTHROPIC_API_KEY = anthropicKey();
 // כמו בשאר ה-Edge Functions של האפליקציה
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
 
-const PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT = 60;
 const SCHEDULE_AI_FREE_LIFETIME_LIMIT = 5;
 const MAX_TEXT = 2000;
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -35,11 +36,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
 // עוקף בדיקת פרימיום למפתחת בלבד - זהה לרשימה בצד הלקוח ובשאר ה-Edge Functions
 const DEV_SUPERUSER_EMAILS = ["zabarieden111@gmail.com"];
-
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
@@ -100,7 +96,19 @@ function cleanTabs(raw: any[], forcedDays: number[] | null) {
 // והצעדים. כאן המודל *מציע* צעדים קטנים וברורים לכל מטרה - מה, כמה, באילו ימים ובאיזו שעה - והאפליקציה מראה אותם
 // לבחירה ובתצוגת שבוע לפני שמירה. goal = מספר המטרה ברשימה (1…), 0 = בשביל איך שהשבוע מרגיש (מנוחה, משפחה...) ---
 type Step = { goal: number; title: string; time: string | null; days: number[] };
-type PlanCtx = { userId: string; email: string; isPremium: boolean; monthKey: string; monthUsed: number; lifetimeUsed: number };
+type PlanCtx = { userId: string; email: string; plan: AiPlan; gate: AiGate; lifetimeUsed: number };
+
+// a successful answer: a free try (counted here, as before) or one action of the monthly allowance
+async function countUse(ctx: PlanCtx) {
+    if (ctx.gate.freeTry) {
+        await supabase.from("user_ai_usage").upsert(
+            { user_id: ctx.userId, username: ctx.email, routine_ai_lifetime_used: ctx.lifetimeUsed + 1 },
+            { onConflict: "user_id" },
+        );
+    } else {
+        await aiSpend(supabase, ctx.userId, ctx.plan, "ai");
+    }
+}
 const cleanList = (v: unknown, max: number, len: number) => (Array.isArray(v) ? v : []).map((s) => String(s ?? "").trim().slice(0, len)).filter(Boolean).slice(0, max);
 
 async function handlePlan(body: any, ctx: PlanCtx) {
@@ -170,12 +178,7 @@ async function handlePlan(body: any, ctx: PlanCtx) {
     const toolUse = (anthropicJson.content || []).find((b: any) => b.type === "tool_use");
     if (!toolUse) return jsonResponse({ error: "no_extraction" }, 502);
 
-    await supabase.from("user_ai_usage").upsert(
-        ctx.isPremium
-            ? { user_id: ctx.userId, username: ctx.email, premium_schedule_ai_month_key: ctx.monthKey, premium_schedule_ai_month_used: ctx.monthUsed + 1 }
-            : { user_id: ctx.userId, username: ctx.email, routine_ai_lifetime_used: ctx.lifetimeUsed + 1 },
-        { onConflict: "user_id" },
-    );
+    await countUse(ctx);
 
     const steps: Step[] = [];
     const slots = new Set<string>();
@@ -209,24 +212,17 @@ Deno.serve(async (req) => {
         if (!(await aiRateOk(supabase, userId, "parse-routine-request"))) return jsonResponse({ error: "rate_limited" }, 429);
         const userEmail = (userData.user.email || "").toLowerCase();
 
-        const { data: premiumRow } = await supabase.from("user_premium").select("is_premium, new_me_purchased").eq("user_id", userId).maybeSingle();
-        // New Me includes Premium (her decision 2026-10-13: "buying New Me unlocks Premium")
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
-
-        const { data: usageRow } = await supabase.from("user_ai_usage").select("*").eq("user_id", userId).maybeSingle();
+        // 🤖 המכסה החודשית המשותפת (2026-12-08, ר' _shared/ai-allowance.ts). New Me / Nourish+ כולל פרימיום
+        const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
+        const { data: usageRow } = await supabase.from("user_ai_usage").select("routine_ai_lifetime_used").eq("user_id", userId).maybeSingle();
         const lifetimeUsed = usageRow?.routine_ai_lifetime_used || 0;
-        if (!isPremium && lifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: lifetimeUsed, limit: SCHEDULE_AI_FREE_LIFETIME_LIMIT }, 402);
-        }
-        const monthKey = currentMonthKey();
-        const monthUsed = usageRow?.premium_schedule_ai_month_key === monthKey ? (usageRow?.premium_schedule_ai_month_used || 0) : 0;
-        if (isPremium && monthUsed >= PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "premium_monthly", used: monthUsed, limit: PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT }, 402);
-        }
+        const gate = await aiGate(supabase, userId, plan, "ai", lifetimeUsed, SCHEDULE_AI_FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
+        const ctx: PlanCtx = { userId, email: userData.user.email || "", plan, gate, lifetimeUsed };
 
         const body = await req.json();
         if (body?.mode === "plan") {
-            return await handlePlan(body, { userId, email: userData.user.email || "", isPremium, monthKey, monthUsed, lifetimeUsed });
+            return await handlePlan(body, ctx);
         }
         const text = String(body?.text || "").trim().slice(0, MAX_TEXT);
         if (!text) return jsonResponse({ error: "missing_text" }, 400);
@@ -316,12 +312,7 @@ Deno.serve(async (req) => {
         const toolUse = (anthropicJson.content || []).find((b: any) => b.type === "tool_use");
         if (!toolUse) return jsonResponse({ error: "no_extraction" }, 502);
 
-        await supabase.from("user_ai_usage").upsert(
-            isPremium
-                ? { user_id: userId, username: userData.user.email, premium_schedule_ai_month_key: monthKey, premium_schedule_ai_month_used: monthUsed + 1 }
-                : { user_id: userId, username: userData.user.email, routine_ai_lifetime_used: lifetimeUsed + 1 },
-            { onConflict: "user_id" },
-        );
+        await countUse(ctx);
 
         const tabs = cleanTabs(toolUse.input?.tabs, forcedDays);
         if (!tabs.length) return jsonResponse({ error: "no_items" }, 422);

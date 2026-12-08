@@ -7,19 +7,22 @@
 //
 // Access: New Me buyers (user_premium.new_me_purchased) or the dev superuser -
 // New Me is sold separately from Premium, so this does NOT require is_premium.
-// Daily cap per user (new_me_drink_day_key/_used in user_ai_usage) against abuse.
+// Usage (since 2026-12-08, _shared/ai-allowance.ts): one unit of the monthly food
+// pool (600 on NOT10 Nourish+), then the regular AI actions, then purchased packs.
 //
 // Deploy: supabase functions deploy new-me-drink-kcal
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANTHROPIC_API_KEY = anthropicKey();
-const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
-const DAILY_LIMIT = 60;
+// מודל קבוע, בכוונה בלי ANTHROPIC_MODEL: Haiku 5.5 עבר ב-2026-12-08 בדיקה על שתייה
+// ב-4 שפות מול המודל הקודם (עם הכלי הכפוי, כמו כאן) - ר' estimate-food-text
+const DRINK_MODEL = "claude-haiku-5-5";
 const DEV_SUPERUSER_EMAILS = ["zabarieden111@gmail.com"];
 
 const CORS_HEADERS = {
@@ -50,15 +53,16 @@ Deno.serve(async (req) => {
         if (!(await aiRateOk(supabase, userId, "new-me-drink-kcal", 20))) return jsonResponse({ error: "rate_limited" }, 429);
         const userEmail = (userData.user.email || "").toLowerCase();
 
+        const isDev = DEV_SUPERUSER_EMAILS.includes(userEmail);
         const { data: premiumRow } = await supabase.from("user_premium").select("new_me_purchased").eq("user_id", userId).maybeSingle();
-        if (!DEV_SUPERUSER_EMAILS.includes(userEmail) && !premiumRow?.new_me_purchased) {
+        if (!isDev && !premiumRow?.new_me_purchased) {
             return jsonResponse({ error: "not_purchased" }, 403);
         }
 
-        const dayKey = new Date().toISOString().slice(0, 10);
-        const { data: usageRow } = await supabase.from("user_ai_usage").select("new_me_drink_day_key, new_me_drink_day_used").eq("user_id", userId).maybeSingle();
-        const usedToday = usageRow?.new_me_drink_day_key === dayKey ? (usageRow?.new_me_drink_day_used || 0) : 0;
-        if (usedToday >= DAILY_LIMIT) return jsonResponse({ error: "limit_reached", limit: DAILY_LIMIT }, 402);
+        // 🤖 מאגר האוכל החודשי (2026-12-08) - בלי ניסיונות חינם כאן, זה חלק מ-Nourish+
+        const plan = await aiPlanFor(supabase, userId, isDev);
+        const gate = await aiGate(supabase, userId, plan, "food", 0, 0);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
         const body = await req.json().catch(() => ({}));
         const drink = String(body?.drink || "").trim().slice(0, 120);
@@ -73,7 +77,7 @@ Deno.serve(async (req) => {
                 "content-type": "application/json",
             },
             body: JSON.stringify({
-                model: ANTHROPIC_MODEL,
+                model: DRINK_MODEL,
                 max_tokens: 300,
                 messages: [{
                     role: "user",
@@ -112,10 +116,7 @@ Deno.serve(async (req) => {
         const protein = Math.max(0, Math.min(100, Math.round((Number(tool.input?.protein_g) || 0) * 10) / 10));
         const name = String(tool.input?.name || drink).trim().slice(0, 60) || drink;
 
-        await supabase.from("user_ai_usage").upsert(
-            { user_id: userId, username: userData.user.email, new_me_drink_day_key: dayKey, new_me_drink_day_used: usedToday + 1 },
-            { onConflict: "user_id" },
-        );
+        await aiSpend(supabase, userId, plan, "food");
         return jsonResponse({ ok: true, kcal, protein_g: protein, name });
     } catch (err) {
         await noteAiCrash(supabase, "new-me-drink-kcal", err);

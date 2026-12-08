@@ -19,17 +19,16 @@
 //   tracked in user_ai_usage.recipe_image_scan_lifetime_used, never resets), matching
 //   the same "5 free lifetime uses" policy shared by every other AI feature. The older
 //   free_image_scans_month_key/_used columns are retired/no longer read.
-// - Premium users (any billing period - monthly/semiannual/lifetime alike): a shared
-//   monthly quota of PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT image scans, shared with
-//   scan-meal-photo (both count against the same premium_image_scans_month_used
-//   counter, since both cost roughly the same per call). This exists specifically so
-//   a one-time lifetime purchase can never generate unbounded ongoing AI cost with no
-//   further revenue - see the DEPLOY.md in this folder for the full reasoning.
+// - Premium users: one action of the monthly AI allowance shared by every AI tool (since
+//   2026-12-08, _shared/ai-allowance.ts) for a scan or a link - however many photos the
+//   recipe has. A one-time purchase has a fixed pool of actions, so it can never generate
+//   unbounded ongoing AI cost with no further revenue.
 //
 // Deploy + configure this via the Supabase CLI - see DEPLOY.md in this folder.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 import { fetchRecipePage, ldRecipeResult, ldRecipeText, pageText, recipeFromJsonLd, recipeUrlFrom } from "../_shared/recipe-page.ts";
 
@@ -40,7 +39,6 @@ const ANTHROPIC_API_KEY = anthropicKey();
 // https://docs.anthropic.com/en/docs/about-claude/models
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
 
-const PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT = 50;
 // כמה קבצים למתכון אחד (המצרכים לחוד, אופן ההכנה לחוד, או כמה דפים) - בקשה אחת, סריקה אחת במונה
 const MAX_SCAN_FILES = 6;
 
@@ -97,11 +95,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 // בכל שאר ה-Edge Functions, כי בדיקת לקוח בלבד ניתנת לעקיפה
 const DEV_SUPERUSER_EMAILS = ["zabarieden111@gmail.com"];
 
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
-
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
         status,
@@ -130,17 +123,13 @@ Deno.serve(async (req) => {
         if (!rateOk) return jsonResponse({ error: "rate_limited" }, 429);
         const userEmail = (userData.user.email || "").toLowerCase();
 
-        const { data: premiumRow } = await supabase
-            .from("user_premium")
-            .select("is_premium, new_me_purchased")
-            .eq("user_id", userId)
-            .maybeSingle();
-        // New Me includes Premium (her decision 2026-10-13: "buying New Me unlocks Premium")
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
+        // 🤖 המכסה החודשית המשותפת (2026-12-08, ר' _shared/ai-allowance.ts). New Me / Nourish+ כולל פרימיום
+        const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
+        const isPremium = plan.premium;
 
         const { data: usageRow } = await supabase
             .from("user_ai_usage")
-            .select("*")
+            .select("recipe_image_scan_lifetime_used, recipe_ai_parses_used")
             .eq("user_id", userId)
             .maybeSingle();
 
@@ -205,42 +194,24 @@ Deno.serve(async (req) => {
             return jsonResponse({ ok: true, calories: kcal });
         }
 
-        const monthKey = currentMonthKey();
-        // אם ה-month_key השמור לא תואם לחודש הנוכחי, הספירה מתאפסת (0) - זה
-        // בפועל *הוא* מנגנון האיפוס החודשי, בלי צורך בשום cron job נפרד -
-        // אותו דפוס בדיוק לשני המונים (פרימיום/חינמי), רק עמודות נפרדות
-        const premiumMonthUsed = usageRow?.premium_image_scans_month_key === monthKey
-            ? (usageRow?.premium_image_scans_month_used || 0)
-            : 0;
-        // הוחלף: היה מונה חודשי-מתאפס (free_image_scans_month_key/_used) -
-        // עכשיו 5 שימושים חינמיים *לכל החיים*, כמו שאר תכונות ה-AI (מדיניות
-        // אחידה). העמודות הישנות נשארות בטבלה (לא נקראות יותר), בדיוק כמו
-        // image_scans_used הישן למעלה
+        // 5 שימושים חינמיים *לכל החיים* (המונה החודשי הישן free_image_scans_month_* כבר לא נקרא), ואז פעולות שנקנו אם יש
         const RECIPE_SCAN_FREE_LIFETIME_LIMIT = 5;
         const recipeScanLifetimeUsed = usageRow?.recipe_image_scan_lifetime_used || 0;
+        const gate = await aiGate(supabase, userId, plan, "ai", recipeScanLifetimeUsed, RECIPE_SCAN_FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
-        if (isPremium && premiumMonthUsed >= PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "premium_monthly", used: premiumMonthUsed, limit: PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT }, 402);
-        }
-        if (!isPremium && recipeScanLifetimeUsed >= RECIPE_SCAN_FREE_LIFETIME_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: recipeScanLifetimeUsed, limit: RECIPE_SCAN_FREE_LIFETIME_LIMIT }, 402);
-        }
-
-        // עדכון המונה המתאים בלבד - שניהם כותבים month_key מעודכן, גם אם
-        // התאפס הרגע (upsert בשני המקרים, כי גם מונה חינמי צריך month_key). מחזיר את המספר החדש
+        // סריקה / קישור שהצליחו: ניסיון חינם (המונה לכל החיים) או פעולה אחת מהמכסה. מחזיר את מספר הניסיונות החינמיים שנוצלו
+        // (הלקוח מציג "נשארו X/5" רק למי שלא בפרימיום)
         const countScan = async () => {
-            if (isPremium) {
+            if (gate.freeTry) {
                 await supabase.from("user_ai_usage").upsert(
-                    { user_id: userId, username: userData.user.email, premium_image_scans_month_key: monthKey, premium_image_scans_month_used: premiumMonthUsed + 1 },
+                    { user_id: userId, username: userData.user.email, recipe_image_scan_lifetime_used: recipeScanLifetimeUsed + 1 },
                     { onConflict: "user_id" },
                 );
-                return premiumMonthUsed + 1;
+                return recipeScanLifetimeUsed + 1;
             }
-            await supabase.from("user_ai_usage").upsert(
-                { user_id: userId, username: userData.user.email, recipe_image_scan_lifetime_used: recipeScanLifetimeUsed + 1 },
-                { onConflict: "user_id" },
-            );
-            return recipeScanLifetimeUsed + 1;
+            await aiSpend(supabase, userId, plan, "ai");
+            return recipeScanLifetimeUsed;
         };
 
         // 🔗 קישור למתכון (בקשתה 2026-12-05): הדף נקרא כאן (ר' _shared/recipe-page.ts). יש בדף נתוני מתכון מסודרים - הם מה

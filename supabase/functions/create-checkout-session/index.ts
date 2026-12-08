@@ -28,6 +28,9 @@ const LEMONSQUEEZY_VARIANT_ID_SEMIANNUAL = (Deno.env.get("LEMONSQUEEZY_VARIANT_I
 const LEMONSQUEEZY_VARIANT_ID_YEARLY = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_YEARLY") ?? "").trim() || LEMONSQUEEZY_VARIANT_ID_SEMIANNUAL;
 const LEMONSQUEEZY_VARIANT_ID_NEW_ME = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_NEW_ME") ?? "").trim();
 const LEMONSQUEEZY_VARIANT_ID_NEW_ME_MONTHLY = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_NEW_ME_MONTHLY") ?? "").trim();
+// 🤖 AI action packs (2026-12-08): "ai_100" = +100 actions ($4.99, 12 months), "ai_1000" = +1,000 ($39.99, 24 months)
+const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP") ?? "").trim();
+const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000 = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000") ?? "").trim();
 const SITE_URL = Deno.env.get("SITE_URL")!;
 
 const CORS_HEADERS = {
@@ -60,18 +63,21 @@ Deno.serve(async (req) => {
         const body = await req.json().catch(() => ({}));
         const tier = body?.tier;
         // "semiannual" is still accepted from app versions cached before 2026-11-07 - it is now the yearly plan
-        const TIERS = ["monthly", "yearly", "semiannual", "new_me", "new_me_monthly"];
+        const TIERS = ["monthly", "yearly", "semiannual", "new_me", "new_me_monthly", "ai_100", "ai_1000"];
         if (!TIERS.includes(tier)) {
             return jsonResponse({ error: "invalid_tier" }, 400);
         }
         // "new_me" = the New Me program for life (one-time order), "new_me_monthly" = New Me
-        // as a monthly subscription. Neither touches is_premium - see lemonsqueezy-webhook
+        // as a monthly subscription. Neither touches is_premium - see lemonsqueezy-webhook.
+        // "ai_100" / "ai_1000" = a one-time pack of AI actions (the webhook adds it to ai_credit_packs)
         const variantId = tier === "monthly" ? LEMONSQUEEZY_VARIANT_ID_MONTHLY
             : tier === "yearly" || tier === "semiannual" ? LEMONSQUEEZY_VARIANT_ID_YEARLY
             : tier === "new_me_monthly" ? LEMONSQUEEZY_VARIANT_ID_NEW_ME_MONTHLY
+            : tier === "ai_100" ? LEMONSQUEEZY_VARIANT_ID_AI_TOPUP
+            : tier === "ai_1000" ? LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000
             : LEMONSQUEEZY_VARIANT_ID_NEW_ME;
         if (!variantId) return jsonResponse({ error: "not_configured" }, 503);
-        const redirectParam = tier.startsWith("new_me") ? "newme_success" : "success";
+        const redirectParam = tier.startsWith("new_me") ? "newme_success" : tier.startsWith("ai_") ? "ai_success" : "success";
 
         // Lemon Squeezy Checkouts API - JSON:API shape. custom_data.supabase_user_id
         // is how the webhook resolves which user_premium row to update later

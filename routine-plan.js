@@ -267,6 +267,7 @@ async function rpSuggest(btn) {
         const result = await res.json().catch(() => ({}));
         if (result.error === 'limit_reached') {
             if (result.scope === 'free_lifetime') { cachedRoutineAiLifetimeUsed = Math.max(cachedRoutineAiLifetimeUsed, ROUTINE_AI_FREE_LIFETIME_LIMIT); showAiFreeLimitReached('feature_name_routine_ai', ROUTINE_AI_FREE_LIFETIME_LIMIT); }
+            else if (typeof openAiTopupSheet === 'function') openAiTopupSheet();   // 🤖 נגמרו פעולות ה-AI (ai-topup.js)
             else showAppToast(t('routine_ai_limit'), 'error');
             return;
         }

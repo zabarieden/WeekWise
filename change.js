@@ -772,6 +772,7 @@ async function chgAiBuild(btn) {
         const r = await res.json().catch(() => ({}));
         if (r.error === 'limit_reached') {
             if (r.scope === 'free_lifetime') { cachedChangeAiLifetimeUsed = Math.max(cachedChangeAiLifetimeUsed, CHANGE_AI_FREE_LIFETIME_LIMIT); showAiFreeLimitReached('feature_name_change_ai', CHANGE_AI_FREE_LIFETIME_LIMIT); }
+            else if (typeof openAiTopupSheet === 'function') openAiTopupSheet();   // 🤖 נגמרו פעולות ה-AI (ai-topup.js)
             else showAppToast(t('routine_ai_limit'), 'error');
             return;
         }

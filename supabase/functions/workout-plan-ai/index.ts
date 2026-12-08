@@ -8,11 +8,13 @@
 // Careful on purpose: a calm start, rest days, no extreme loads. Pain, an injury or a medical condition in the
 // free line → gentle, low-impact choices and one short line suggesting a professional.
 //
-// 5 free for life (user_ai_usage.workout_ai_lifetime_used, its own), and for Premium 60 a month shared with the
-// other planning AIs (premium_schedule_ai_month_*). Deploy: supabase functions deploy workout-plan-ai
+// 5 free for life (user_ai_usage.workout_ai_lifetime_used, its own), and for Premium one action of the monthly AI
+// allowance shared by every AI tool (since 2026-12-08, _shared/ai-allowance.ts).
+// Deploy: supabase functions deploy workout-plan-ai
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -21,7 +23,6 @@ const ANTHROPIC_API_KEY = anthropicKey();
 // כמו בשאר ה-Edge Functions של האפליקציה
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
 
-const PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT = 60;
 const SCHEDULE_AI_FREE_LIFETIME_LIMIT = 5;
 const KINDS = ["running", "walking", "cycling", "swimming", "strength", "functional", "hiit", "yoga", "pilates", "dance", "custom", "rest"];
 const EXERCISE_KINDS = ["strength", "functional", "swimming"];
@@ -56,10 +57,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 // עוקף בדיקת פרימיום למפתחת בלבד - זהה לרשימה בצד הלקוח ובשאר ה-Edge Functions
 const DEV_SUPERUSER_EMAILS = ["zabarieden111@gmail.com"];
 
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
@@ -137,20 +134,12 @@ Deno.serve(async (req) => {
         if (!(await aiRateOk(supabase, userId, "workout-plan-ai", 5))) return jsonResponse({ error: "rate_limited" }, 429);
         const userEmail = (userData.user.email || "").toLowerCase();
 
-        const { data: premiumRow } = await supabase.from("user_premium").select("is_premium, new_me_purchased").eq("user_id", userId).maybeSingle();
-        // New Me includes Premium (her decision 2026-10-13: "buying New Me unlocks Premium")
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
-
-        const { data: usageRow } = await supabase.from("user_ai_usage").select("*").eq("user_id", userId).maybeSingle();
+        // 🤖 המכסה החודשית המשותפת (2026-12-08, ר' _shared/ai-allowance.ts). New Me / Nourish+ כולל פרימיום
+        const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
+        const { data: usageRow } = await supabase.from("user_ai_usage").select("workout_ai_lifetime_used").eq("user_id", userId).maybeSingle();
         const lifetimeUsed = usageRow?.workout_ai_lifetime_used || 0;
-        if (!isPremium && lifetimeUsed >= SCHEDULE_AI_FREE_LIFETIME_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: lifetimeUsed, limit: SCHEDULE_AI_FREE_LIFETIME_LIMIT }, 402);
-        }
-        const monthKey = currentMonthKey();
-        const monthUsed = usageRow?.premium_schedule_ai_month_key === monthKey ? (usageRow?.premium_schedule_ai_month_used || 0) : 0;
-        if (isPremium && monthUsed >= PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "premium_monthly", used: monthUsed, limit: PREMIUM_SCHEDULE_AI_MONTHLY_LIMIT }, 402);
-        }
+        const gate = await aiGate(supabase, userId, plan, "ai", lifetimeUsed, SCHEDULE_AI_FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
         const body = await req.json().catch(() => ({}));
         const a = body?.answers || {};
@@ -260,12 +249,14 @@ Deno.serve(async (req) => {
         const workouts = cleanPlan(input.workouts, perWeek, level, wantTime, placeOther);
         if (!workouts.some((w) => w.kind !== "rest")) return jsonResponse({ error: "no_plan" }, 422);
 
-        await supabase.from("user_ai_usage").upsert(
-            isPremium
-                ? { user_id: userId, username: userData.user.email, premium_schedule_ai_month_key: monthKey, premium_schedule_ai_month_used: monthUsed + 1 }
-                : { user_id: userId, username: userData.user.email, workout_ai_lifetime_used: lifetimeUsed + 1 },
-            { onConflict: "user_id" },
-        );
+        if (gate.freeTry) {
+            await supabase.from("user_ai_usage").upsert(
+                { user_id: userId, username: userData.user.email, workout_ai_lifetime_used: lifetimeUsed + 1 },
+                { onConflict: "user_id" },
+            );
+        } else {
+            await aiSpend(supabase, userId, plan, "ai");
+        }
         // הערה "ריקה" שחזרה כמרכאות / מקף / "none" - בלי הערה
         const noteOut = clean(input.note, 200);
         const emptyNote = /^["'\s.\-–—]*$/.test(noteOut) || /^(none|n\/a|null|empty)$/i.test(noteOut);

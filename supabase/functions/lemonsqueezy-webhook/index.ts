@@ -2,7 +2,9 @@
 //
 // Receives subscription lifecycle events from Lemon Squeezy and updates
 // user_premium accordingly. This is THE function that turns a real payment
-// into is_premium=true - no other part of the app does this. Deployed with
+// into is_premium=true - no other part of the app does this. It also turns a
+// paid order for a pack of AI actions (and the NOT10 Nourish+ one-time
+// purchase) into a row in ai_credit_packs (since 2026-12-08). Deployed with
 // --no-verify-jwt since Lemon Squeezy never sends a Supabase auth JWT (see
 // DEPLOY.md).
 //
@@ -24,7 +26,14 @@ const LEMONSQUEEZY_VARIANT_ID_NEW_ME = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_NE
 // New Me has two plans: lifetime (one-time order, LEMONSQUEEZY_VARIANT_ID_NEW_ME) and
 // monthly (a subscription, this variant). Neither ever touches is_premium/tier.
 const LEMONSQUEEZY_VARIANT_ID_NEW_ME_MONTHLY = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_NEW_ME_MONTHLY") ?? "").trim();
+// 🤖 AI action packs (2026-12-08): one-time orders - +100 actions valid 12 months, +1,000 valid 24 months
+const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP") ?? "").trim();
+const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000 = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000") ?? "").trim();
 const LEMONSQUEEZY_API_KEY = (Deno.env.get("LEMONSQUEEZY_API_KEY") ?? "").trim();
+
+// The NOT10 Nourish+ one-time purchase comes with 2,000 AI actions that never expire
+// (instead of the monthly 100 the subscriptions get - see _shared/ai-allowance.ts)
+const NOURISH_ONETIME_AI_ACTIONS = 2000;
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
@@ -80,6 +89,28 @@ async function verifySignature(rawBody: string, signature: string): Promise<bool
     return diff === 0;
 }
 
+function aiPackForVariant(variantId: string): { kind: string; credits: number; months: number } | null {
+    if (!variantId) return null;
+    if (LEMONSQUEEZY_VARIANT_ID_AI_TOPUP && variantId === LEMONSQUEEZY_VARIANT_ID_AI_TOPUP) return { kind: "topup_100", credits: 100, months: 12 };
+    if (LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000 && variantId === LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000) return { kind: "topup_1000", credits: 1000, months: 24 };
+    return null;
+}
+
+// One row per order (order_id is unique), so a resent webhook never adds the actions twice.
+// expires_at null = never expires. Returns false when the row couldn't be saved
+async function addAiPack(userId: string, orderId: string, kind: string, credits: number, expiresAt: string | null): Promise<boolean> {
+    const { error } = await supabase.from("ai_credit_packs").upsert(
+        { user_id: userId, kind, credits, used: 0, expires_at: expiresAt, order_id: orderId },
+        { onConflict: "order_id", ignoreDuplicates: true },
+    );
+    return !error;
+}
+
+// A full refund takes the pack's remaining actions away (a partial refund keeps it)
+async function refundAiPack(orderId: string) {
+    await supabase.from("ai_credit_packs").update({ refunded: true }).eq("order_id", orderId);
+}
+
 function tierFromVariantId(variantId: string): string | null {
     if (!variantId) return null;
     if (variantId === LEMONSQUEEZY_VARIANT_ID_MONTHLY) return "monthly";
@@ -122,6 +153,27 @@ Deno.serve(async (req) => {
         const orderAttrs = payload?.data?.attributes || {};
         const orderUserId = payload?.meta?.custom_data?.supabase_user_id;
         const variantId = String(orderAttrs?.first_order_item?.variant_id ?? "");
+        const orderId = String(payload?.data?.id ?? "");
+
+        // 🤖 a pack of AI actions (+100 / +1,000)
+        const pack = aiPackForVariant(variantId);
+        if (pack && orderUserId && orderId) {
+            if (eventName === "order_created" && orderAttrs.status === "paid") {
+                const qty = Math.max(1, Math.min(20, Math.round(Number(orderAttrs?.first_order_item?.quantity) || 1)));
+                const from = new Date(orderAttrs.created_at || Date.now());
+                const expires = new Date(isNaN(from.getTime()) ? Date.now() : from.getTime());
+                expires.setUTCMonth(expires.getUTCMonth() + pack.months);
+                if (!(await addAiPack(orderUserId, orderId, pack.kind, pack.credits * qty, expires.toISOString()))) {
+                    // not saved: forget this event so Lemon Squeezy's retry is processed again (a paid pack must never get lost)
+                    await supabase.from("lemonsqueezy_webhook_events").delete().eq("event_id", eventId);
+                    return new Response(JSON.stringify({ error: "pack_not_saved" }), { status: 500 });
+                }
+                return new Response(JSON.stringify({ received: true, ai_pack: pack.kind }), { status: 200 });
+            }
+            if (eventName === "order_refunded" && orderAttrs.status === "refunded") await refundAiPack(orderId);
+            return new Response(JSON.stringify({ received: true, ai_pack_refund: orderAttrs.status === "refunded" }), { status: 200 });
+        }
+
         if (!orderUserId || !LEMONSQUEEZY_VARIANT_ID_NEW_ME || variantId !== LEMONSQUEEZY_VARIANT_ID_NEW_ME) {
             return new Response(JSON.stringify({ received: true, ignored: true }), { status: 200 });
         }
@@ -129,15 +181,22 @@ Deno.serve(async (req) => {
         const monthlyRunning = ACCESS_STATUSES.includes(row.new_me_subscription_status || "");
         if (eventName === "order_created" && orderAttrs.status === "paid") {
             await supabase.from("user_premium").upsert(
-                { user_id: orderUserId, new_me_purchased: true, new_me_order_id: String(payload.data.id), new_me_plan: "lifetime" },
+                { user_id: orderUserId, new_me_purchased: true, new_me_order_id: orderId, new_me_plan: "lifetime" },
                 { onConflict: "user_id" },
             );
+            // 🤖 the one-time purchase includes 2,000 AI actions that never expire
+            if (!(await addAiPack(orderUserId, orderId, "nourish_onetime", NOURISH_ONETIME_AI_ACTIONS, null))) {
+                await supabase.from("lemonsqueezy_webhook_events").delete().eq("event_id", eventId);
+                return new Response(JSON.stringify({ error: "pack_not_saved" }), { status: 500 });
+            }
             if (monthlyRunning && row.new_me_subscription_status !== "cancelled") await cancelNewMeMonthly(row.new_me_subscription_id);
             return new Response(JSON.stringify({ received: true, new_me: true }), { status: 200 });
         }
-        // refund (or an unpaid order): back to the monthly plan if one still runs, otherwise no access
+        // refund (or an unpaid order): back to the monthly plan if one still runs, otherwise no access.
+        // A full refund also takes away the 2,000 actions that came with it
+        if (eventName === "order_refunded" && orderAttrs.status === "refunded") await refundAiPack(orderId);
         await supabase.from("user_premium").upsert(
-            { user_id: orderUserId, new_me_purchased: monthlyRunning, new_me_order_id: String(payload.data.id), new_me_plan: monthlyRunning ? "monthly" : null },
+            { user_id: orderUserId, new_me_purchased: monthlyRunning, new_me_order_id: orderId, new_me_plan: monthlyRunning ? "monthly" : null },
             { onConflict: "user_id" },
         );
         return new Response(JSON.stringify({ received: true, new_me: monthlyRunning }), { status: 200 });

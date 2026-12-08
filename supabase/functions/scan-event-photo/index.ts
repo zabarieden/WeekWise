@@ -8,13 +8,14 @@
 //   { error: "no_event" } when the image has no appointment or event in it (not counted)
 //
 // Limits: free accounts share the calendar assistant's 5 tries for life (user_ai_usage.schedule_ai_lifetime_used).
-// Premium (or Nourish+) uses the monthly image-scan pool with the other photo features (premium_image_scans_month_*,
-// 50 a month) - her decision "counts from the image allowance". A try counts only when an event was read.
+// Premium (or Nourish+) uses one action of the monthly AI allowance shared by every AI tool (since 2026-12-08,
+// _shared/ai-allowance.ts). A try counts only when an event was read.
 //
 // Deploy: ./supabase.exe functions deploy scan-event-photo
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -24,7 +25,6 @@ const ANTHROPIC_API_KEY = anthropicKey();
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5";
 
 const FREE_LIFETIME_LIMIT = 5;
-const PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT = 50;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the AI's own limit for one image (the app shrinks photos before sending)
 
 // עוקף בדיקת פרימיום למפתחת בלבד - חייב להיות זהה לרשימה בצד הלקוח (app.js) וגם
@@ -49,11 +49,6 @@ const LANG_NAMES: Record<string, string> = {
     ro: "Romanian", yo: "Yoruba", sv: "Swedish", nb: "Norwegian Bokmål", da: "Danish", cs: "Czech", hu: "Hungarian", fi: "Finnish",
 };
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
@@ -194,29 +189,16 @@ Deno.serve(async (req) => {
         const today = isRealDate(body.today) ? body.today : new Date().toISOString().slice(0, 10);
         const lang = typeof body.lang === "string" && LANG_NAMES[body.lang] ? body.lang : "en";
 
-        const { data: premiumRow } = await supabase
-            .from("user_premium")
-            .select("is_premium, new_me_purchased")
-            .eq("user_id", userId)
-            .maybeSingle();
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
-
+        // 🤖 המכסה החודשית המשותפת (2026-12-08, ר' _shared/ai-allowance.ts). New Me / Nourish+ כולל פרימיום
+        const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
         const { data: usageRow } = await supabase
             .from("user_ai_usage")
-            .select("*")
+            .select("schedule_ai_lifetime_used")
             .eq("user_id", userId)
             .maybeSingle();
         const lifetimeUsed = usageRow?.schedule_ai_lifetime_used || 0;
-        if (!isPremium && lifetimeUsed >= FREE_LIFETIME_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: lifetimeUsed, limit: FREE_LIFETIME_LIMIT }, 402);
-        }
-        const monthKey = currentMonthKey();
-        const premiumMonthUsed = usageRow?.premium_image_scans_month_key === monthKey
-            ? (usageRow?.premium_image_scans_month_used || 0)
-            : 0;
-        if (isPremium && premiumMonthUsed >= PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "premium_monthly", used: premiumMonthUsed, limit: PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT }, 402);
-        }
+        const gate = await aiGate(supabase, userId, plan, "ai", lifetimeUsed, FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
         const anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
             method: "POST",
@@ -255,16 +237,13 @@ Deno.serve(async (req) => {
         // nothing that can be a calendar entry: no date, no time and no all-day
         if (input.found === false || (!fields.date.value && !fields.time.value && !fields.all_day.value)) return jsonResponse({ error: "no_event" });
 
-        if (isPremium) {
-            await supabase.from("user_ai_usage").upsert(
-                { user_id: userId, username: userData.user.email, premium_image_scans_month_key: monthKey, premium_image_scans_month_used: premiumMonthUsed + 1 },
-                { onConflict: "user_id" },
-            );
-        } else {
+        if (gate.freeTry) {
             await supabase.from("user_ai_usage").upsert(
                 { user_id: userId, username: userData.user.email, schedule_ai_lifetime_used: lifetimeUsed + 1 },
                 { onConflict: "user_id" },
             );
+        } else {
+            await aiSpend(supabase, userId, plan, "ai");
         }
 
         return jsonResponse({ ok: true, fields });

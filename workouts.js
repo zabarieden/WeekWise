@@ -1465,6 +1465,7 @@ async function wkAiRequest(answers, avoid) {
         const out = await res.json().catch(() => ({}));
         if (out.error === 'limit_reached') {
             if (out.scope === 'free_lifetime') wkAiLimitFree();
+            else if (typeof openAiTopupSheet === 'function') openAiTopupSheet();   // 🤖 נגמרו פעולות ה-AI (ai-topup.js)
             else showAppToast(t('routine_ai_limit'), 'error');
             return null;
         }

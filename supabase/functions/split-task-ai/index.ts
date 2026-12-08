@@ -12,16 +12,15 @@
 // client collects the task text AND the free-days answer from the user BEFORE calling
 // this function at all - there's no server-side clarification round-trip).
 //
-// Usage limit: a monthly quota of PREMIUM_SMART_SPLIT_MONTHLY_LIMIT requests
-// (premium_smart_split_month_used/_key in user_ai_usage), kept separate from every
-// other AI quota in this table since this is a distinct, newer feature and we want to
-// be able to tune its limit independently. See DEPLOY.md in this folder for the
-// required migration.
+// Usage limit: one action of the monthly AI allowance shared by every AI tool (since
+// 2026-12-08, _shared/ai-allowance.ts); free accounts have 5 free tries
+// (smart_split_lifetime_used).
 //
 // Deploy + configure this via the Supabase CLI - see DEPLOY.md in this folder.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -30,9 +29,6 @@ const ANTHROPIC_API_KEY = anthropicKey();
 // כדאי לבדוק שהמודל הזה עדיין נתמך/מומלץ לפני הפריסה:
 // https://docs.anthropic.com/en/docs/about-claude/models
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
-
-// 30 בחודש (היה 5 - לפי ההמלצה שאושרה 2026-10-13: "קמצני" מול שאר כלי ה-AI, ועדיין זול)
-const PREMIUM_SMART_SPLIT_MONTHLY_LIMIT = 30;
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -47,11 +43,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 // עוקף בדיקת פרימיום למפתחת בלבד - חייב להיות זהה לרשימה בצד הלקוח (app.js) וגם
 // בכל שאר ה-Edge Functions, כי בדיקת לקוח בלבד ניתנת לעקיפה
 const DEV_SUPERUSER_EMAILS = ["zabarieden111@gmail.com"];
-
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
@@ -106,33 +97,18 @@ Deno.serve(async (req) => {
         if (!(await aiRateOk(supabase, userId, "split-task-ai"))) return jsonResponse({ error: "rate_limited" }, 429);
         const userEmail = (userData.user.email || "").toLowerCase();
 
-        const { data: premiumRow } = await supabase
-            .from("user_premium")
-            .select("is_premium, new_me_purchased")
-            .eq("user_id", userId)
-            .maybeSingle();
-        // New Me includes Premium (her decision 2026-10-13: "buying New Me unlocks Premium")
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
-
+        // 🤖 המכסה החודשית המשותפת (2026-12-08, ר' _shared/ai-allowance.ts). New Me / Nourish+ כולל פרימיום.
+        // בלי פרימיום: 5 שימושים חינמיים לכל החיים, ואז פעולות שנקנו אם יש
+        const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
         const { data: usageRow } = await supabase
             .from("user_ai_usage")
-            .select("*")
+            .select("smart_split_lifetime_used")
             .eq("user_id", userId)
             .maybeSingle();
-        // משתמשת שאינה פרימיום מקבלת 5 שימושים חינמיים לכל החיים לפני שהיא
-        // נחסמת - מחליף את חסימת ה-402 הגורפת שהייתה כאן קודם
         const SMART_SPLIT_FREE_LIFETIME_LIMIT = 5;
         const splitLifetimeUsed = usageRow?.smart_split_lifetime_used || 0;
-        if (!isPremium && splitLifetimeUsed >= SMART_SPLIT_FREE_LIFETIME_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: splitLifetimeUsed, limit: SMART_SPLIT_FREE_LIFETIME_LIMIT }, 402);
-        }
-        const monthKey = currentMonthKey();
-        const splitMonthUsed = usageRow?.premium_smart_split_month_key === monthKey
-            ? (usageRow?.premium_smart_split_month_used || 0)
-            : 0;
-        if (isPremium && splitMonthUsed >= PREMIUM_SMART_SPLIT_MONTHLY_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "premium_monthly", used: splitMonthUsed, limit: PREMIUM_SMART_SPLIT_MONTHLY_LIMIT }, 402);
-        }
+        const gate = await aiGate(supabase, userId, plan, "ai", splitLifetimeUsed, SMART_SPLIT_FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
         const body = await req.json();
         const text: string = body?.text;
@@ -229,16 +205,13 @@ Deno.serve(async (req) => {
         const chunks = rawChunks.filter((c) => candidateSet.has(c.event_date));
         if (!chunks.length) return jsonResponse({ error: "no_extraction" }, 502);
 
-        if (isPremium) {
-            await supabase.from("user_ai_usage").upsert(
-                { user_id: userId, username: userData.user.email, premium_smart_split_month_key: monthKey, premium_smart_split_month_used: splitMonthUsed + 1 },
-                { onConflict: "user_id" },
-            );
-        } else {
+        if (gate.freeTry) {
             await supabase.from("user_ai_usage").upsert(
                 { user_id: userId, username: userData.user.email, smart_split_lifetime_used: splitLifetimeUsed + 1 },
                 { onConflict: "user_id" },
             );
+        } else {
+            await aiSpend(supabase, userId, plan, "ai");
         }
 
         return jsonResponse({ ok: true, chunks });

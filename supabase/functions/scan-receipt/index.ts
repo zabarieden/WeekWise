@@ -8,14 +8,15 @@
 // A field that isn't clearly printed comes back value null / sure false; the app leaves it empty and marks it
 // "לבדיקה". Nothing is saved here - only the user's "שמירה" saves.
 //
-// Limits: free accounts get 5 tries for life (user_ai_usage.receipt_ai_lifetime_used). Premium (or Nourish+) shares
-// the monthly image-scan pool with the other photo features (premium_image_scans_month_*, 50 a month). A try counts
-// only when the document was actually read.
+// Limits: free accounts get 5 tries for life (user_ai_usage.receipt_ai_lifetime_used). Premium (or Nourish+) uses
+// one action of the monthly AI allowance shared by every AI tool (since 2026-12-08, _shared/ai-allowance.ts). A try
+// counts only when the document was actually read. A document that arrives by email or share costs nothing by itself.
 //
 // Deploy + configure via the Supabase CLI - see DEPLOY.md in this folder.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -25,7 +26,6 @@ const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5";
 
 const BUCKET = "receipt-files";
 const FREE_LIFETIME_LIMIT = 5;
-const PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT = 50;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the AI's own limit for one image (the app shrinks big photos before upload)
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // same as the app's upload limit
 const MAX_PDF_PAGES = 5; // a receipt is a page or two; a long PDF isn't a receipt and would cost a lot
@@ -44,11 +44,6 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
 const DOC_TYPES = ["invoice", "receipt", "tax_invoice", "tax_invoice_receipt", "other"];
 const EXT_TYPES: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", pdf: "application/pdf" };
-
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
@@ -200,29 +195,16 @@ Deno.serve(async (req) => {
             return jsonResponse({ error: "bad_path" }, 400);
         }
 
-        const { data: premiumRow } = await supabase
-            .from("user_premium")
-            .select("is_premium, new_me_purchased")
-            .eq("user_id", userId)
-            .maybeSingle();
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
-
+        // 🤖 המכסה החודשית המשותפת (2026-12-08, ר' _shared/ai-allowance.ts). New Me / Nourish+ כולל פרימיום
+        const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
         const { data: usageRow } = await supabase
             .from("user_ai_usage")
-            .select("*")
+            .select("receipt_ai_lifetime_used")
             .eq("user_id", userId)
             .maybeSingle();
         const lifetimeUsed = usageRow?.receipt_ai_lifetime_used || 0;
-        if (!isPremium && lifetimeUsed >= FREE_LIFETIME_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: lifetimeUsed, limit: FREE_LIFETIME_LIMIT }, 402);
-        }
-        const monthKey = currentMonthKey();
-        const premiumMonthUsed = usageRow?.premium_image_scans_month_key === monthKey
-            ? (usageRow?.premium_image_scans_month_used || 0)
-            : 0;
-        if (isPremium && premiumMonthUsed >= PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "premium_monthly", used: premiumMonthUsed, limit: PREMIUM_IMAGE_SCAN_MONTHLY_LIMIT }, 402);
-        }
+        const gate = await aiGate(supabase, userId, plan, "ai", lifetimeUsed, FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
         const { data: blob, error: dlError } = await supabase.storage.from(BUCKET).download(path);
         if (dlError || !blob) return jsonResponse({ error: "not_found" }, 404);
@@ -267,16 +249,13 @@ Deno.serve(async (req) => {
         if (!toolUseBlock) return jsonResponse({ error: "no_extraction" }, 502);
         const fields = cleanFields(toolUseBlock.input);
 
-        if (isPremium) {
-            await supabase.from("user_ai_usage").upsert(
-                { user_id: userId, username: userData.user.email, premium_image_scans_month_key: monthKey, premium_image_scans_month_used: premiumMonthUsed + 1 },
-                { onConflict: "user_id" },
-            );
-        } else {
+        if (gate.freeTry) {
             await supabase.from("user_ai_usage").upsert(
                 { user_id: userId, username: userData.user.email, receipt_ai_lifetime_used: lifetimeUsed + 1 },
                 { onConflict: "user_id" },
             );
+        } else {
+            await aiSpend(supabase, userId, plan, "ai");
         }
 
         return jsonResponse({ ok: true, fields });

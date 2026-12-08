@@ -749,7 +749,8 @@ async function calxPhotoPicked(input) {
             if (result.scope === 'free_lifetime') {
                 showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_schedule_ai')), 'error');
                 if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal();
-            } else showAppToast(t('ai_monthly_limit_reached'), 'error');
+            } else if (typeof openAiTopupSheet === 'function') openAiTopupSheet();   // 🤖 נגמרו פעולות ה-AI (ai-topup.js)
+            else showAppToast(t('ai_monthly_limit_reached'), 'error');
             return;
         }
         if (result.error === 'no_event') { showAppToast(t('calx_photo_none'), 'error', 5000); return; }

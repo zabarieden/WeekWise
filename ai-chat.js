@@ -212,7 +212,8 @@ async function aiRecipeFromLink(url) {
         return;
     }
     if (!aiChatIsOpen()) return;
-    if (r.status === 'premium_limit') { aiChatSay(t('ai_monthly_limit_reached'), null, 'is-error'); return; }
+    // 🤖 נגמרו פעולות ה-AI: החלון עם שתי החבילות (ai-topup.js) מעל השיחה
+    if (r.status === 'premium_limit') { if (typeof openAiTopupSheet === 'function') openAiTopupSheet(); else aiChatSay(t('ai_monthly_limit_reached'), null, 'is-error'); return; }
     if (r.status === 'offline') { aiChatSay(t('error_not_connected'), null, 'is-error'); return; }
     aiChatSay(t('recipe_link_failed'), [
         { label: t('ai_recipe_by_text'), icon: AI_CHAT_SVG.text, cls: 'ai-chat-dest', onClick: () => aiRecipeText() },

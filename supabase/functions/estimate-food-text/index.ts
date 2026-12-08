@@ -13,30 +13,30 @@
 // tool schema that structurally cannot return "clarify" again, so there's no
 // risk of an endless back-and-forth.
 //
-// Usage limit: its own dedicated monthly quota (premium_food_text_month_used/_key
-// in user_ai_usage) - NOT shared with the image-scan quota, mirroring how
-// parse-schedule-request also gets its own pool (text-only calls are much
-// cheaper than vision calls, so they don't need to share a pool with them).
-// Quota is checked/incremented only on the initial call - the forced
-// follow-up resolution call doesn't cost a second unit.
+// Usage limit (since 2026-12-08, _shared/ai-allowance.ts): its own monthly food
+// pool - 300 a month on Premium, 600 on NOT10 Nourish+ - separate from the 100
+// monthly AI actions every other tool shares. When the food pool runs out,
+// logging continues from the regular actions, then from purchased packs.
+// Free accounts keep 5 free tries (food_text_lifetime_used).
+// Counted only on the initial call - the forced follow-up resolution call
+// doesn't cost a second unit.
 //
 // Deploy + configure this via the Supabase CLI - see DEPLOY.md in this folder.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
+import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANTHROPIC_API_KEY = anthropicKey();
+// 🍎 מודל קבוע לרישום אוכל, בכוונה בלי ANTHROPIC_MODEL: Haiku 5.5 עבר ב-2026-12-08 בדיקה
+// מול המודל הקודם על 24 תיאורי אוכל ב-10 שפות (2 סבבים, כללי מעבר שנקבעו מראש) -
+// אותו דיוק בטווח, בערך פי 20 זול יותר. כך הרישום יכול לקבל מכסה נפרדת וגדולה
 // כדאי לבדוק שהמודל הזה עדיין נתמך/מומלץ לפני הפריסה:
 // https://docs.anthropic.com/en/docs/about-claude/models
-const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
-
-// הועלה מ-50 ל-180 (~6 ארוחות ביום) - לפי בקשה מפורשת, אחרי חישוב עלות/רווח
-// מלא (עלות AI+Google worst-case מול מחיר המנוי שהועלה בהתאם - ר' premium
-// pricing ב-index.html/i18n.js)
-const FOOD_TEXT_MONTHLY_LIMIT = 180;
+const FOOD_TEXT_MODEL = "claude-haiku-5-5";
 
 // מטמון גלובלי (משותף לכל המשתמשות) של תוצאות "estimate" בלבד - לא clarify/
 // unknown, ולא קריאות המשך אחרי הבהרה (אלה תלויות-הקשר, לא ניתנות למטמון
@@ -57,8 +57,8 @@ function normalizeCacheText(text: string): string {
 
 // עוקף בדיקת פרימיום למפתחת בלבד - חייב להיות זהה לרשימה בצד הלקוח (app.js) וגם
 // בכל שאר ה-Edge Functions, כי בדיקת לקוח בלבד ניתנת לעקיפה. שימו לב: זה עוקף
-// רק את שער הפרימיום - לא את בדיקת המכסה החודשית עצמה (ר' למטה), אותו דבר
-// בדיוק כמו בשאר הפונקציות
+// רק את שער הפרימיום - לא את המכסה עצמה (לחשבון שלה יש מכסה גדולה יותר, ר'
+// AI_DEV_MONTHLY_ACTIONS ב-_shared/ai-allowance.ts), אותו דבר בדיוק כמו בשאר הפונקציות
 const DEV_SUPERUSER_EMAILS = ["zabarieden111@gmail.com"];
 
 const CORS_HEADERS = {
@@ -68,11 +68,6 @@ const CORS_HEADERS = {
 };
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-
-function currentMonthKey() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
 
 function jsonResponse(body: unknown, status = 200) {
     return new Response(JSON.stringify(body), {
@@ -132,8 +127,9 @@ const ESTIMATE_ONLY_TOOL = {
 // למטה) - כדי שמידע תזונתי על מנות רשת יהיה מבוסס על נתונים אמיתיים ועדכניים
 // במקום על ידע מהאימון של המודל בלבד, שיכול להיות לא מדויק או לא ספציפי
 // למדינה. max_uses מגביל את מספר החיפושים בקריאה אחת כדי לשמור על עלות/זמן
-// תגובה סבירים לפיצ'ר "הוספה מהירה"
-const WEB_SEARCH_TOOL = { type: "web_search_20260209", name: "web_search", max_uses: 3 };
+// תגובה סבירים לפיצ'ר "הוספה מהירה". Haiku 5.5 מקבל רק את גרסת החיפוש הבסיסית
+// (20250305) - הגרסה עם הסינון הדינמי (20260209) קיימת רק במודלים הגדולים
+const WEB_SEARCH_TOOL = { type: "web_search_20250305", name: "web_search", max_uses: 3 };
 
 // Open Food Facts - מאגר נתונים תזונתי חינמי ופתוח (ODbL, בלי API key), כולל
 // כיסוי טוב למוצרים ישראליים ממותגים (נבדק בפועל: "לחמית" החזיר 4 מוצרי
@@ -220,25 +216,20 @@ Deno.serve(async (req) => {
 
         const body = await req.json();
 
-        const { data: premiumRow } = await supabase
-            .from("user_premium")
-            .select("is_premium, new_me_purchased")
-            .eq("user_id", userId)
-            .maybeSingle();
-        // New Me includes Premium (her decision 2026-10-13: "buying New Me unlocks Premium")
-        const isPremium = DEV_SUPERUSER_EMAILS.includes(userEmail) || !!premiumRow?.is_premium || !!premiumRow?.new_me_purchased;
+        // 🤖 המכסה (2026-12-08, ר' _shared/ai-allowance.ts) - New Me / Nourish+ כולל פרימיום,
+        // ובפרימיום יש לרישום האוכל מאגר חודשי משלו (300, וב-Nourish+ 600)
+        const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
 
-        const { text, clarificationQuestion, clarificationAnswer, isLocalClarify, language, country } = body;
+        // (הלקוח עדיין שולח גם isLocalClarify - כבר לא בשימוש כאן מאז 2026-12-08)
+        const { text, clarificationQuestion, clarificationAnswer, language, country } = body;
         if (!text || !String(text).trim()) return jsonResponse({ error: "missing_text" }, 400);
         const hasAnswer = !!(clarificationQuestion && clarificationAnswer);
-        // שני סוגי "יש תשובה לשאלת הבהרה": מה-AI (שכבר שאל וכבר חויב על זה -
-        // הקריאה הזו היא קריאת המשך חינמית), או שהשאלה זוהתה מקומית בקוד
-        // הלקוח בלי לפנות ל-AI כלל (ר' detectAmbiguousPlantMilk באפליקציה) -
-        // במקרה הזה זו עדיין הקריאה הראשונה שמחייבת מכסה, לא קריאת המשך.
-        // בשני המקרים כופים על ה-AI לתת מספר סופי בלבד (בלי עוד שאלה)
-        const hasAiFollowUp = hasAnswer && !isLocalClarify;
+        // שני סוגי "יש תשובה לשאלת הבהרה": מה-AI (שכבר שאל), או שהשאלה זוהתה מקומית
+        // בקוד הלקוח בלי לפנות ל-AI כלל (ר' detectAmbiguousPlantMilk באפליקציה).
+        // בשני המקרים כופים על ה-AI לתת מספר סופי בלבד (בלי עוד שאלה). הספירה זהה
+        // בשניהם מאז 2026-12-08: נספרת כל קריאה שמחזירה הערכה או "לא יודע", ולא
+        // קריאה שמחזירה שאלת הבהרה - ר' בסוף, ליד aiSpend
         const useEstimateOnlyTool = hasAnswer;
-        const shouldIncrementQuota = !hasAiFollowUp;
 
         // בדיקת מטמון - רק על הקריאה הראשונה (לא קריאת-הבהרה, שתלוית-הקשר),
         // ולפני בדיקת המכסה בכוונה: פגיעה במטמון לא אמורה לעלות למשתמשת כלום,
@@ -260,30 +251,17 @@ Deno.serve(async (req) => {
 
         const { data: usageRow } = await supabase
             .from("user_ai_usage")
-            .select("*")
+            .select("food_text_lifetime_used")
             .eq("user_id", userId)
             .maybeSingle();
-        // משתמשת שאינה פרימיום (ולא dev-superuser) מקבלת 5 שימושים חינמיים
-        // *לכל החיים* (לא מתאפס בכל חודש) לפני שהיא נחסמת - מחליף את חסימת
-        // ה-402 הגורפת שהייתה כאן קודם. נבדק תמיד (גם בשיחת המשך), כמו המכסה
-        // החודשית למטה, לפי אותו טעם בדיוק - ר' ההערה שם
+        // בלי פרימיום: 5 שימושים חינמיים *לכל החיים*, ואז פעולות שנקנו אם יש.
+        // השער נבדק תמיד - גם בשיחת ההמשך אחרי שאלת הבהרה - כדי שאי אפשר יהיה לקבל
+        // הערכות בלי שער בכלל. הספירה עצמה קורית רק כשחוזרת הערכה (לא שאלת הבהרה),
+        // כך שהפעולה האחרונה שנשארה לא "נבלעת" בשאלה ושיחת ההמשך עדיין עוברת
         const FOOD_TEXT_FREE_LIFETIME_LIMIT = 5;
         const foodTextLifetimeUsed = usageRow?.food_text_lifetime_used || 0;
-        if (!isPremium && foodTextLifetimeUsed >= FOOD_TEXT_FREE_LIFETIME_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "free_lifetime", used: foodTextLifetimeUsed, limit: FOOD_TEXT_FREE_LIFETIME_LIMIT }, 402);
-        }
-        const monthKey = currentMonthKey();
-        const foodTextMonthUsed = usageRow?.premium_food_text_month_key === monthKey
-            ? (usageRow?.premium_food_text_month_used || 0)
-            : 0;
-        // המכסה נבדקת תמיד (גם בשיחת ההמשך) כדי לא לאפשר קריאה בלי שער בכלל,
-        // אבל רק הקריאה הראשונה (לא שיחת ההמשך) *מגדילה* את המונה - ר' הערה
-        // בראש הקובץ. אם המכסה כבר נגמרה, גם שיחת המשך לא תעבור (לא אמור
-        // לקרות בפועל - הלקוח לא פותח שיחת המשך בלי שהקריאה הראשונה הצליחה).
-        // רלוונטי רק לפרימיום - משתמשת חינמית נשערת ע"י המכסה-לכל-החיים למעלה
-        if (isPremium && foodTextMonthUsed >= FOOD_TEXT_MONTHLY_LIMIT) {
-            return jsonResponse({ error: "limit_reached", scope: "premium_monthly", used: foodTextMonthUsed, limit: FOOD_TEXT_MONTHLY_LIMIT }, 402);
-        }
+        const gate = await aiGate(supabase, userId, plan, "food", foodTextLifetimeUsed, FOOD_TEXT_FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body, 402);
 
         // רק בקריאה הראשונה (לא שיחת-הבהרה) - שם כבר יש תשובה של המשתמשת
         // לשען עליה, לא צריך חיפוש מוצר נוסף. שלוש הקריאות רצות במקביל
@@ -436,7 +414,7 @@ Deno.serve(async (req) => {
                     "content-type": "application/json",
                 },
                 body: JSON.stringify({
-                    model: ANTHROPIC_MODEL,
+                    model: FOOD_TEXT_MODEL,
                     // הועלה מ-1500 ל-3000: מאז breakdownNote (חשיבה-בקול לפני קריאת
                     // הכלי) התגלו בפועל שגיאות 502 "no_extraction" לסירוגין - כנראה
                     // stop_reason:"max_tokens" חתך את התשובה באמצע החשיבה-הכתובה,
@@ -475,21 +453,19 @@ Deno.serve(async (req) => {
             .join("\n\n")
             .trim() || null;
 
-        // המכסה עולה רק בקריאה הראשונה בפועל (כולל שיחת-הבהרה מקומית שלא
-        // עברה דרך ה-AI קודם) - ר' חישוב shouldIncrementQuota למעלה. פרימיום
-        // ממשיך למכסה החודשית הרגילה; משתמשת חינמית (שהגיעה עד לכאן, כלומר
-        // עדיין בתוך 5 השימושים החינמיים) מעלה את המונה-לכל-החיים במקום
-        if (shouldIncrementQuota) {
-            if (isPremium) {
-                await supabase.from("user_ai_usage").upsert(
-                    { user_id: userId, username: userData.user.email, premium_food_text_month_key: monthKey, premium_food_text_month_used: foodTextMonthUsed + 1 },
-                    { onConflict: "user_id" },
-                );
-            } else {
+        // נספרת פעולה אחת לכל אוכל שנרשם: כל קריאה שמחזירה הערכה או "לא יודע" (גם שיחת
+        // ההמשך אחרי שאלת הבהרה), ולא קריאה שמחזירה רק שאלת הבהרה. פרימיום - מהמאגר
+        // החודשי של האוכל, ואז מהפעולות הרגילות ומהחבילות (aiSpend); חינמית שעדיין
+        // בתוך 5 הניסיונות - המונה-לכל-החיים
+        const isClarify = result.status === "clarify" && !!result.question;
+        if (!isClarify) {
+            if (gate.freeTry) {
                 await supabase.from("user_ai_usage").upsert(
                     { user_id: userId, username: userData.user.email, food_text_lifetime_used: foodTextLifetimeUsed + 1 },
                     { onConflict: "user_id" },
                 );
+            } else {
+                await aiSpend(supabase, userId, plan, "food");
             }
         }
 

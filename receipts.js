@@ -806,6 +806,7 @@ async function rcpAiFill() {
     rcpRenderAttach();
     if (out && out.error === 'limit_reached') {
         if (out.scope === 'free_lifetime' && typeof showAiFreeLimitReached === 'function') showAiFreeLimitReached('feature_name_receipt_ai', RCP_AI_FREE_LIMIT);
+        else if (typeof openAiTopupSheet === 'function') openAiTopupSheet();   // 🤖 נגמרו פעולות ה-AI (ai-topup.js)
         else showAppToast(t('routine_ai_limit'), 'error');
         return;
     }
