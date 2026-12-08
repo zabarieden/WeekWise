@@ -860,6 +860,65 @@ const RCP_MAIL_OUTLOOK_URL = 'https://outlook.live.com/mail/0/options/mail/rules
 const RCP_MAIL_SVG = '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/></svg>';
 let rcpMail = { token: null, code: null, items: [], poll: null, autoOpen: false };
 
+// 🔎 3 מסננים מוכנים ל-Gmail (בקשתה 12-08), במילים של שפת האפליקציה + אנגלית (ועברית למי שבישראל):
+//   1 = PDF + מילת חשבונית → העברה + תווית;  2 = שירותים ששולחים חשבונית כקישור, בלי PDF → תווית + חשוב (אין קובץ להעביר);
+//   3 = שולחים מוכרים, בלי PDF → העברה + תווית.  1 ו-3 אף פעם לא תופסים אותו מייל (filename:pdf / -filename:pdf),
+//   כך ששום מייל לא מועבר פעמיים. מסנן פועל רק על מיילים חדשים.
+// לכל שפה: [מילים של חשבונית/קבלה (גם במסנן 2), מילים של תשלום/חיוב/פירוט, מילים רק למסנן 1]
+const RCP_MAIL_WORDS = {
+    he: [['חשבונית', 'חשבוניות', 'קבלה', 'קבלות'], ['חיוב', 'תשלום', 'פירוט'], ['הזמנה']],
+    en: [['invoice', 'invoices', 'receipt', 'receipts'], ['billing', 'payment', 'statement'], ['tax']],
+    es: [['factura', 'facturas', 'recibo', 'recibos', 'comprobante'], ['pago', 'cobro', 'extracto']],
+    fr: [['facture', 'factures', 'reçu', 'reçus'], ['paiement', 'prélèvement', 'relevé']],
+    ar: [['فاتورة', 'الفاتورة', 'فواتير', 'إيصال', 'الإيصال'], ['دفع', 'الدفع', 'سداد', 'كشف حساب']],
+    ru: [['счёт', 'счет', 'чек', 'квитанция'], ['оплата', 'платёж', 'платеж', 'выписка']],
+    de: [['Rechnung', 'Rechnungen', 'Quittung', 'Beleg'], ['Zahlung', 'Abbuchung', 'Kontoauszug']],
+    pt: [['fatura', 'faturas', 'recibo', 'recibos', 'nota fiscal', 'comprovante'], ['pagamento', 'cobrança', 'extrato']],
+    ja: [['請求書', '領収書', 'レシート'], ['支払', '明細']],
+    zh: [['发票', '收据'], ['账单', '付款', '支付']],
+    hi: [['बिल', 'चालान', 'रसीद'], ['भुगतान']],
+    ko: [['청구서', '영수증', '세금계산서'], ['결제', '명세서']],
+    tr: [['fatura', 'faturanız', 'makbuz'], ['ödeme', 'ekstre', 'dekont']],
+    id: [['faktur', 'tagihan', 'kuitansi', 'kwitansi', 'struk'], ['pembayaran']],
+    it: [['fattura', 'fatture', 'ricevuta', 'ricevute', 'scontrino'], ['pagamento', 'addebito', 'estratto conto']],
+    vi: [['hóa đơn', 'hoá đơn', 'biên lai'], ['thanh toán', 'sao kê']],
+    pl: [['faktura', 'faktury', 'fakturę', 'rachunek', 'paragon'], ['płatność', 'wyciąg']],
+    th: [['ใบแจ้งหนี้', 'ใบเสร็จ', 'ใบเสร็จรับเงิน', 'ใบกำกับภาษี'], ['ชำระเงิน']],
+    ur: [['انوائس', 'رسید', 'بل'], ['ادائیگی']],
+    bn: [['চালান', 'রসিদ', 'বিল'], ['পেমেন্ট', 'পরিশোধ']],
+    sw: [['ankara', 'risiti', 'bili'], ['malipo']],
+    uk: [['рахунок', 'квитанція', 'чек'], ['оплата', 'платіж', 'виписка']],
+    el: [['τιμολόγιο', 'τιμολόγια', 'απόδειξη', 'αποδείξεις', 'λογαριασμός'], ['πληρωμή', 'χρέωση']],
+    nl: [['factuur', 'facturen', 'kwitantie', 'ontvangstbewijs'], ['betaling', 'afschrift']],
+    ca: [['factura', 'factures', 'rebut', 'rebuts'], ['pagament', 'extracte']],
+    ro: [['factură', 'factura', 'facturi', 'chitanță', 'chitanta', 'bon fiscal'], ['plată', 'plata', 'extras de cont']],
+    yo: [['risiti'], []],
+    sv: [['faktura', 'fakturor', 'kvitto', 'kvitton'], ['betalning', 'kontoutdrag']],
+    nb: [['faktura', 'fakturaer', 'kvittering'], ['betaling', 'kontoutskrift']],
+    da: [['faktura', 'fakturaer', 'kvittering'], ['betaling', 'kontoudtog']],
+    cs: [['faktura', 'faktury', 'fakturu', 'účtenka', 'daňový doklad'], ['platba', 'výpis']],
+    hu: [['számla', 'számlák', 'számlája', 'nyugta'], ['fizetés', 'befizetés', 'kivonat']],
+    fi: [['lasku', 'laskut', 'laskusi', 'kuitti'], ['maksu', 'tiliote']],
+};
+// שירותים ששולחים את החשבונית כקישור (מסנן 2) ושולחים מוכרים (מסנן 3); בישראל - גם החברות המקומיות
+const RCP_MAIL_LINK_IL = ['greeninvoice', 'morning', 'icount', 'ezcount', 'rivhit', 'meshulam', 'grow', 'cardcom', 'tranzila', 'bit', 'paybox', 'pango', 'cellopark'];
+const RCP_MAIL_LINK = ['paypal', 'stripe', 'quickbooks', 'xero', 'freshbooks', 'zoho', 'sumup'];
+const RCP_MAIL_FROM_IL = ['bezeq', 'partner', 'cellcom', 'hot', 'yes', 'pelephone', 'iec.co.il', 'mekorot', 'gov.il'];
+const RCP_MAIL_FROM = ['apple.com', 'google.com', 'microsoft.com', 'meta.com', 'facebookmail.com', 'amazon', 'aliexpress.com', 'wix.com', 'monday.com'];
+function rcpMailFilters() {
+    const il = currentLang === 'he' || (typeof getUserCountry === 'function' && getUserCountry() === 'il');
+    const langs = [...new Set([currentLang, il ? 'he' : '', 'en'])].filter(l => RCP_MAIL_WORDS[l]);
+    const pick = i => [...new Set(langs.flatMap(l => RCP_MAIL_WORDS[l][i] || []))];
+    const or = list => '(' + list.map(w => /\s/.test(w) ? `"${w}"` : w).join(' OR ') + ')';
+    const docs = pick(0), money = pick(1);
+    const fwd = t('rcp_mail_do_fwd').replace('{label}', t('rcp_mail_lbl'));
+    return [
+        { id: 'f1', title: t('rcp_mail_f1'), q: `${or([...docs, ...money, ...pick(2)])} filename:pdf`, act: fwd },
+        { id: 'f2', title: t('rcp_mail_f2'), q: `${or(docs)} ${or(il ? RCP_MAIL_LINK_IL : RCP_MAIL_LINK)} -filename:pdf`, act: t('rcp_mail_do_mark').replace('{label}', t('rcp_mail_lbl_link')) },
+        { id: 'f3', title: t('rcp_mail_f3'), q: `from:${or(il ? [...RCP_MAIL_FROM_IL, ...RCP_MAIL_FROM] : RCP_MAIL_FROM)} ${or([...docs, ...money])} -filename:pdf`, act: fwd },
+    ];
+}
+
 async function rcpMailLoad() {
     if (!supabaseClient || !currentUserId) return;
     const { data, error } = await supabaseClient.from('receipt_inbox').select('*')
@@ -980,12 +1039,12 @@ function rcpMailSheet(state) {
     if (state === 'loading') { body.innerHTML = head + '<p class="rcp-mail-wait" role="status">…</p>'; return; }
     if (state === 'error') { body.innerHTML = head + `<p class="rcp-mail-wait" role="alert">${rcpEsc(t('rcp_mail_err'))}</p>`; return; }
     const open = url => `<a class="rcp-small-btn" href="${url}" target="_blank" rel="noopener">${rcpEsc(t('rcp_open'))}</a>`;
-    const copy = what => `<button type="button" class="rcp-small-btn" onclick="rcpMailCopy('${what}')">${rcpEsc(t('calxt_copy'))}</button>`;
+    const copy = (what, main) => `<button type="button" class="rcp-small-btn${main ? ' is-main' : ''}" onclick="rcpMailCopy('${what}')">${rcpEsc(t('calxt_copy'))}</button>`;
     const code = rcpMail.code
         ? `<span class="rcp-mail-code"><bdi>${rcpEsc(rcpMail.code)}</bdi></span>${copy('code')}`
         : `<span class="rcp-mail-wait" role="status">${rcpEsc(t('rcp_mail_wait'))}</span>`;
     body.innerHTML = head + `
-        <div class="rcp-mail-addr"><span class="rcp-mail-email" dir="ltr">${rcpEsc(rcpMailAddr())}</span>${copy('addr')}</div>
+        <div class="rcp-mail-addr"><span class="rcp-mail-email" dir="ltr">${rcpEsc(rcpMailAddr()).replace('@', '@<wbr>')}</span>${copy('addr', true)}</div>
         <details class="rcp-mail-auto"${rcpMail.autoOpen ? ' open' : ''} ontoggle="rcpMailAutoToggle(this)">
             <summary>${RCP_MAIL_SVG}<span>${rcpEsc(t('rcp_mail_auto'))}</span></summary>
             <ol class="rcp-mail-steps">
@@ -993,7 +1052,12 @@ function rcpMailSheet(state) {
                 <li><span>${rcpEsc(t('rcp_mail_g2'))}</span></li>
                 <li><span>${rcpEsc(t('rcp_mail_g3'))}</span><span class="rcp-mail-line" id="rcp-mail-code-row">${code}</span></li>
                 <li><span>${rcpEsc(t('rcp_mail_g4'))}</span></li>
-                <li><span>${rcpEsc(t('rcp_mail_g5'))}</span><span class="rcp-mail-line"><code class="rcp-mail-words" dir="auto">${rcpEsc(t('rcp_mail_words'))}</code>${copy('words')}</span></li>
+                <li><span>${rcpEsc(t('rcp_mail_g5'))}</span>
+                    <div class="rcp-mail-filters">${rcpMailFilters().map(f => `<div class="rcp-mail-filter">
+                        <div class="rcp-mail-f-head"><span class="rcp-mail-f-title">${rcpEsc(f.title)}</span>${copy(f.id)}</div>
+                        <code class="rcp-mail-words" dir="ltr" data-q="${f.id}">${rcpEsc(f.q).replace(/(\S*[-:]\S*)/g, '<span class="rcp-nw">$1</span>')}</code>
+                        <span class="rcp-mail-f-do">${rcpEsc(f.act)}</span>
+                    </div>`).join('')}</div></li>
             </ol>
             <p class="rcp-mail-outlook"><span>${rcpEsc(t('rcp_mail_outlook'))}</span> ${open(RCP_MAIL_OUTLOOK_URL)}</p>
         </details>
@@ -1017,12 +1081,13 @@ function rcpMailAutoToggle(el) {
     }, 5000);
 }
 async function rcpMailCopy(what) {
-    const text = what === 'code' ? rcpMail.code : what === 'words' ? t('rcp_mail_words') : rcpMailAddr();
+    const f = /^f[123]$/.test(what) ? rcpMailFilters().find(x => x.id === what) : null;
+    const text = what === 'code' ? rcpMail.code : f ? f.q : rcpMailAddr();
     if (!text) return;
     try { await navigator.clipboard.writeText(text); showAppToast(t('calxt_copied')); }
     catch (e) {
         // בלי הרשאה ללוח: הטקסט מסומן, אפשר להעתיק ידנית
-        const el = document.querySelector(what === 'code' ? '.rcp-mail-code' : what === 'words' ? '.rcp-mail-words' : '.rcp-mail-email');
+        const el = document.querySelector(what === 'code' ? '.rcp-mail-code' : f ? `.rcp-mail-words[data-q="${what}"]` : '.rcp-mail-email');
         if (el) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
     }
 }
