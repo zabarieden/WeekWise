@@ -1466,7 +1466,8 @@ async function renderNewMe() {
 // לפי אישור מפורש: 11.99 לחודש / 99.99 לכל החיים (ב-Lemon Squeezy: אותם מוצרים, אותם מזהים)
 // מחירים מ-2026-11-07 (לפי החלטה מפורשת): $7.99 לחודש, $69.99 לכל החיים.
 // מסלול שנתי ירד ב-2026-11-08 לפי בקשה מפורשת ("מסלול שנתי לא צריך כרגע תמחוק")
-const NEW_ME_PRICES = { life: '$69.99', monthly: '$7.99' };
+// לכל החיים: $299 מ-2026-12-08 (החלטה מפורשת, "לכל החיים תעשה 299 דולר") - הוא כולל את ה-AI של הפרימיום לתמיד
+const NEW_ME_PRICES = { life: '$299', monthly: '$7.99' };
 let nmSalesPlan = 'life';
 function nmBuyLabel(plan) {
     if (plan === 'monthly') return t('nm_buy_btn_monthly').replace('{price}', NEW_ME_PRICES.monthly);
