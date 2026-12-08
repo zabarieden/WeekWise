@@ -764,11 +764,11 @@ translations.zh = {
     faq_q_ai_budget_switch: "如何在AI助手中打开“💰 我的预算”?", faq_a_ai_budget_switch: "它默认是关闭的——只给需要的人用。在设置 → 个性化与日历 → “在AI助手中显示‘💰 我的预算’”中打开,或使用预算页面底部的开关。这个设置保存在账户里,所以在所有设备上都一样。关闭时,助手不会安排预算,也不会记录支出和收入——预算页面本身照常使用。开关旁边的 ⓘ（在设置和预算页面中）会简短说明它的作用。在发现之旅的预算那一天，“简短导览”也会展示这个开关。",
     faq_q_myday_water_toggle: "可以隐藏「我的一天」里的喝水吗？",
     myday_water_toggle_label: "在「我的一天」显示喝水",
-    faq_a_routine_newme_sync: "有 NOT10 Nourish+ 时，「我的日常」的 ⚙️ 里有一个「与 NOT10 Nourish+ 同步」开关。开启时（默认），今天的 NOT10 Nourish+ 餐食会显示在「我的一天」和「我的日常」里——代替被隐藏的日常餐食。关闭后，NOT10 Nourish+ 的餐食会从两处移出，日常完全恢复原样。不会删除任何内容——再次开启会恢复一切，并询问要隐藏日常中的哪些餐食。",
+    faq_a_routine_newme_sync: "有 NOT10 Nourish+ 时，「我的日常」的 ⚙️ 里有一个「与 NOT10 Nourish+ 同步」开关。开启时（默认），今天的 NOT10 Nourish+ 餐食会显示在「我的一天」和「我的日常」里——代替被隐藏的日常餐食。关闭后，NOT10 Nourish+ 的餐食会从两处移出，日常完全恢复原样。不会删除任何内容——再次开启会恢复一切，并询问要隐藏日常中的哪些餐食。 NOT10 Nourish+ 的问卷也会问同样的问题（“把菜单放进一天的时间线？”），已经在计划中的人会被问一次。“好，放进去”会打开同步：在“我的一天”的“营养”标签里，每一餐按时间排在时间线上，点它的圆圈就记录卡路里，“更换”可以为这一餐选另一个选项，当天的目标是计划目标加上当天锻炼消耗的热量。“不用”会关闭同步。",
     faq_q_nm_routine_link: "怎样把我的日常和 NOT10 Nourish+‎ 连接起来?", faq_a_nm_routine_link: "有两种方式。在“我的日常”里打开一个饮食事项,点“连接到 NOT10 Nourish+‎ 的一餐”,再选这是哪一餐(含热量):之后 NOT10 Nourish+‎ 的这一餐会带着热量显示在“我的日常”和“我的一天”里,时间就是日常里的时间。或者在 NOT10 Nourish+‎ →“用餐时间”里选“有，从日常里导入”:在每一餐下面选它对应日常里的哪个时间(第 1、2、3…餐)。最后能看到每一餐的时间和热量,以及全天合计——点“热量没问题”或“在菜单中修改或添加”。只写了“吃饭”的项目也算一餐。如果日常里只写了时间和食物，就会显示日常里的所有时间供选择(还有“日常里的更多项目”)，选中的项目会换成带热量的那一餐。",
     nm_hunger_btn: "两餐之间饿了?", nm_hunger_title: "两餐之间饿了?这些有帮助", nm_hunger_veg: "切些新鲜蔬菜,坐下来慢慢吃——量多、热量低", nm_hunger_water: "喝一大杯水——有时是渴了,不是饿了", nm_hunger_coffee: "用水冲的咖啡(不加奶和糖)——几乎没有热量", faq_q_nm_hunger: "两餐之间饿了怎么办?", faq_a_nm_hunger: "在 NOT10 Nourish+‎ 今天菜单的下方有“两餐之间饿了?”,里面有三个小建议:切些新鲜蔬菜坐下来慢慢吃,喝一大杯水(有时是渴了,不是饿了),或者不加奶和糖、用水冲的咖啡。同样的建议在“营养小知识”里也有。",
     faq_q_routine_newme_sync: "如何开启或关闭 NOT10 Nourish+ 与「我的日常」和「我的一天」的同步？",
-    routine_newme_sync_label: "与 NOT10 Nourish+ 同步",
+    routine_newme_sync_label: "与 NOT10 Nourish+ 同步", nm_tl_q: "把菜单放进一天的时间线？", nm_tl_yes: "好，放进去", nm_tl_no: "不用",
     routine_newme_sync_off_toast: "同步已关闭——NOT10 Nourish+ 的餐食已移出「我的一天」，你的日常恢复原样",
     routine_newme_sync_on_toast: "已与 NOT10 Nourish+ 同步——它的餐食显示在「我的一天」里",
     settings_ai_icon_brain: "漂浮的大脑",
@@ -4374,4 +4374,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '712';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '713';

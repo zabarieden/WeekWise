@@ -1456,6 +1456,8 @@ async function renderNewMe() {
     // שעות האוכל - שואלים פעם אחת (מהשגרה, או כמה ארוחות ומתי); ואחר כך, אם צריך, אם להסתיר ארוחות מהשגרה
     if (!nmProfile.meal_times_set_at) nmMaybeAskMealTimes();
     else if (!nmProfile.routine_meals_checked) nmCheckRoutineMeals();
+    // 📅 פעם אחת: להכניס את התפריט לציר היום? (מי שמילא את השאלון אחרי 2026-12-08 כבר ענה שם)
+    else nmMaybeAskTimeline();
 }
 
 // ---------- מכירה ----------
@@ -1963,7 +1965,7 @@ function nmQuizDraftKey() { return `weekwise_nm_quiz_draft_${currentUserId || 'x
 function nmQuizSaveDraft() {
     const q = nmQuiz;
     if (!q || q.menuOnly || q.fromSettings) return;
-    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'withLetter', 'letter', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip'];
+    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'withLetter', 'letter', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline'];
     const data = { at: Date.now(), q: Object.fromEntries(keep.map(k => [k, q[k]])), times: nmTimes && nmTimes.inQuiz ? nmTimes : null };
     try { localStorage.setItem(nmQuizDraftKey(), JSON.stringify(data)); } catch { /* פרטי */ }
 }
@@ -2135,8 +2137,71 @@ function nmQuizMenuHtml(q) {
             <div class="nm-quiz-slot">${nmBudgetBoxHtml(nmQuizGoal(q), q.late, qMenu)}${nmGoalGapHtml(q, qMenu)}</div>
             <div class="nm-quiz-slot nm-quiz-drinks"><div class="nm-slot-name">☕ ${nmEsc(t('nm_budget_drinks'))}</div>${nmPicksPanelHtml(['drink'], 'quiz', 'drink')}</div>
             ${nmOtherFoodNoteHtml()}
+            ${nmQuizTimelineHtml(q)}
             <p class="nm-ai-note">${nmEsc(t('nm_ai_note'))}</p>`,
     };
+}
+// 📅 "להכניס את התפריט לציר היום?" (בקשתה 2026-12-08): כן = הסנכרון דלוק - הארוחות של התוכנית בלשונית "תזונה" ב"היום שלי",
+// כל אחת בשעה שלה (✓ רושם את הקלוריות, "החלפה" בין האפשרויות, היעד = התוכנית + האימונים של אותו יום - food-day.js); לא = כבוי.
+// בשאלון - בסוף שלב התפריט; למי שכבר באמצע התוכנית - פעם אחת בכניסה (nmMaybeAskTimeline). התשובה = new_me_profile.routine_sync
+// (אותו מתג כמו ב-⚙️ של "השגרה שלי"), ושנשאלו - בחשבון (calendar_prefs.nmTlAsk)
+function nmQuizTimelineOn(q) { return q && typeof q.timeline === 'boolean' ? q.timeline : nmRoutineSyncOn(); }
+function nmQuizTimelineHtml(q) {
+    const on = nmQuizTimelineOn(q);
+    const pick = (v, key) => `<button type="button" role="radio" class="nm-times-pick${on === v ? ' selected' : ''}" aria-checked="${on === v}" data-tl="${v ? 1 : 0}" onclick="nmQuizTimeline(${v}, this)">${nmEsc(t(key))}</button>`;
+    return `<div class="nm-quiz-slot nm-tl-q"><p class="nm-times-q">📅 ${nmEsc(t('nm_tl_q'))}</p><div class="nm-times-picks" role="radiogroup" aria-label="${nmEsc(t('nm_tl_q'))}">${pick(true, 'nm_tl_yes')}${pick(false, 'nm_tl_no')}</div></div>`;
+}
+function nmQuizTimeline(v, btn) {
+    if (!nmQuiz) return;
+    nmQuiz.timeline = !!v;
+    const box = btn && btn.closest('.nm-times-picks');
+    if (box) box.querySelectorAll('.nm-times-pick').forEach(b => { const on = b === btn; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); });
+    nmQuizSaveDraft();
+}
+function nmTlAsked() { return typeof calPrefs !== 'undefined' && !!(calPrefs && calPrefs.nmTlAsk); }
+function nmTlMarkAsked() { if (!nmTlAsked() && typeof calSavePrefs === 'function') calSavePrefs({ nmTlAsk: 1 }); }
+// בשמירת השאלון: התשובה נכנסת לשורה של הפרופיל. "לא" - הארוחות מהשגרה לא מוסתרות (התוכנית לא תופיע במקומן), ואין מה לשאול
+// עליהן; "כן" אחרי שהיה כבוי - בכניסה הבאה שואלים אילו ארוחות בשגרה להסתיר (כמו בהדלקת המתג)
+function nmQuizTimelineRow(q, row, timesState) {
+    const on = nmQuizTimelineOn(q);
+    row.routine_sync = on;
+    if (!on) { if (timesState) timesState.hide = false; row.routine_meals_checked = true; }
+    else if (!nmRoutineSyncOn()) row.routine_meals_checked = false;
+    return on;
+}
+// אחרי השמירה: הסימון שנשאלו, ו"היום שלי" מתעדכן כשהתשובה שינתה משהו
+function nmQuizTimelineAfter(on, was) {
+    nmTlMarkAsked();
+    if (on === was) return;
+    if (typeof loadTodayTasks === 'function') loadTodayTasks();
+    if (typeof renderDailyBoard === 'function') renderDailyBoard();
+}
+// פעם אחת למי שכבר באמצע התוכנית: התפריט של היום (השעה והקלוריות של כל ארוחה) ו"כן" / "לא"
+function nmMaybeAskTimeline() {
+    if (nmTlAsked() || !nmProfile || nmQuiz || document.querySelector('.nm-sheet-overlay, .sr-reveal, .app-tour-layer, .nm1-stage, .magic-paint')) return false;
+    const noTimes = nmNoTimesSaved();
+    const rows = nmActiveOrder().map(slot => `<div class="nm-rem-row nm-kc-row"><span class="nm-rem-text"><b>${nmEsc(nmSlotName(slot))}</b>${noTimes ? '' : ` <bdi dir="ltr" class="nm-kc-time">${nmEsc(nmSlotReminderTime(slot))}</bdi>`}</span><span class="nm-kc-kcal"><bdi dir="ltr">${nmFmt(nmSlotShownKcal(slot))}</bdi> ${nmEsc(t('calories_unit'))}</span></div>`).join('');
+    const ov = nmOpenSheet(`
+        <h4>📅 ${nmEsc(t('nm_tl_q'))}</h4>
+        <div class="nm-card nm-times-list">${rows}</div>
+        <button type="button" class="nm-btn-primary" data-yes>${nmEsc(t('nm_tl_yes'))}</button>
+        <button type="button" class="nm-btn-ghost" data-no>${nmEsc(t('nm_tl_no'))}</button>`, 'nm-tl-sheet', () => nmTlMarkAsked());
+    const answer = async on => {
+        ov.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        if (on === nmRoutineSyncOn()) {
+            nmTlMarkAsked();
+            ov.remove();
+            showAppToast(t(on ? 'routine_newme_sync_on_toast' : 'routine_newme_sync_off_toast'));
+            return;
+        }
+        const ok = await nmSetRoutineSync(on);
+        if (!ok) { ov.querySelectorAll('button').forEach(b => { b.disabled = false; }); return; }
+        nmTlMarkAsked();
+        ov.remove();
+    };
+    ov.querySelector('[data-yes]').addEventListener('click', () => answer(true));
+    ov.querySelector('[data-no]').addEventListener('click', () => answer(false));
+    return true;
 }
 // 🎯 קלוריות אחרות בשאלון (ר' nmGoal)
 function nmQuizGoal(q) { return q && q.custom && nmGoalOk(q.kcal) ? Number(q.kcal) : (q ? q.plan : 1300); }
@@ -2310,12 +2375,15 @@ async function nmQuizFinishMenuOnly(q) {
     // 🎯 מספר משלך - אם בסוף התפריט נבחר "שינוי", נשמר המספר החדש
     const goalBefore = nmGoal();
     if (q.custom) row.kcal_goal = nmQuizKcalRow(q);
+    const tlWas = nmRoutineSyncOn();
+    const tlOn = nmQuizTimelineRow(q, row, timesState);
     if (timesState) Object.assign(row, nmTimesProfileRow());
     const { data, error } = await supabaseClient.from('new_me_profile').update(row).eq('user_id', currentUserId).select().maybeSingle();
     if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
     nmProfile = data || { ...nmProfile, ...row };
     if (timesState) await nmTimesApplyAfterSave(timesState);
     await nmQuizAfterSave(q);
+    nmQuizTimelineAfter(tlOn, tlWas);
     if (nmGoal() !== goalBefore) await nmSyncCalorieGoal();
     nmTimes = null;
     nmQuiz = null;
@@ -2385,6 +2453,9 @@ async function nmQuizNext() {
     if (startWeight == null && nmProfile) delete row.start_weight;
     // שעות האוכל מהשלב שלהן: הארוחות שהוסרו, הסדר לפי השעות, ושנשאל
     const timesState = nmTimes && nmTimes.mode ? nmTimes : null;
+    // 📅 התפריט בציר היום (בסוף שלב התפריט) - לפני השעות, כי "לא" משאיר את הארוחות שבשגרה גלויות
+    const tlWas = nmRoutineSyncOn();
+    const tlOn = nmQuizTimelineRow(q, row, timesState);
     if (timesState) Object.assign(row, nmTimesProfileRow());
     // מסע חדש מתחיל ביום הראשון של התוכנית; מילוי השאלון מחדש לא מאפס את "יום X"
     if (!nmProfile) row.started_on = today;
@@ -2394,6 +2465,7 @@ async function nmQuizNext() {
     nmProfile = data || { ...nmProfile, ...row };
     if (timesState) await nmTimesApplyAfterSave(timesState);
     await nmQuizAfterSave(q);
+    nmQuizTimelineAfter(tlOn, tlWas);
     nmTimes = null;
     // המשקל ההתחלתי נכנס גם למעקב המשקל הקיים (אותה טבלה בדיוק)
     if (startWeight) await insertWeightRecord(startWeight, today, NM_NAME);
