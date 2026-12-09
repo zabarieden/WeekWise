@@ -131,7 +131,10 @@ Deno.serve(async (req) => {
                 messages: [
                     {
                         role: "user",
-                        content:
+                        // 💸 prompt caching (approved 2026-12-08): the rules are the same in every request, so the first block
+                        // (with the tool before it) is kept by Anthropic for a few minutes, and every request in that time
+                        // (from any user) reads it at a tenth of the price. What changes per request is only in the second block
+                        content: [{ type: "text", cache_control: { type: "ephemeral" }, text:
                             "The user described upcoming plans below, in any language. Extract every distinct event " +
                             "(one entry per day+activity combination - if an activity happens on multiple days, " +
                             "create a separate entry for each day). Use 24-hour HH:MM time format. Day names must be " +
@@ -200,7 +203,7 @@ Deno.serve(async (req) => {
                             "event_date=2026-07-27 (Monday of the week AFTER the current week - not this week's " +
                             "Monday, which already passed), task_title=\"Guitar lesson\" (NOT \"next week guitar " +
                             "lesson\").\n\n" +
-                            todayContext + nowContext + " For ONE-TIME events only, compute the exact event_date in YYYY-MM-DD " +
+                            "For ONE-TIME events only, compute the exact event_date in YYYY-MM-DD " +
                             "format. For RECURRING events, event_date must be null. If no time was mentioned for a " +
                             "ONE-TIME event, set time to null - never guess or default to 00:00. RECURRING events " +
                             "almost always have a time mentioned; only set time to null there too if truly none was " +
@@ -286,11 +289,9 @@ Deno.serve(async (req) => {
                             "15. REMINDER AT A CLOCK TIME: \"remind me in the morning of that day\", \"תזכיר לי בבוקר של אותו יום\" = " +
                             "reminder_day_part \"morning\"; \"remind me the evening before\", \"ערב קודם\", \"יום לפני בערב\" = reminder_day_part " +
                             "\"evening\" and reminder_day_before true; with a clock time (\"remind me at 8 that morning\", \"תזכיר לי ב-7 בערב יום " +
-                            "לפני\") = reminder_time HH:MM (24h). In these cases reminder_minutes = null." +
-                            weekendContext +
-                            holidayContext +
-                            existingItemsContext +
-                            "\n\nText: " + text,
+                            "לפני\") = reminder_time HH:MM (24h). In these cases reminder_minutes = null." },
+                            // what changes per request: today and now, the weekend, holidays, the existing items and the text itself
+                            { type: "text", text: (todayContext + nowContext + weekendContext + holidayContext + existingItemsContext + "\n\nText: " + text).trim() }],
                     },
                 ],
                 tools: [
