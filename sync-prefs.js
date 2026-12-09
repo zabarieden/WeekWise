@@ -26,7 +26,7 @@ const SYNC_LS_KEYS = [
     'weekwise_theme_before_magic_{u}',
     // 🧭 מה שכבר ראו פעם אחת - לא חוזר במכשיר אחר
     'weekwise_tour_day_{u}', 'weekwise_routine_tour_v1_{u}', 'weekwise_good_things_intro_{u}', 'weekwise_good_things_skip_{u}',
-    'weekwise_premium_seen_{u}', 'weekwise_prog_init_{u}', 'weekwise_rcp_mail_intro_{u}',
+    'weekwise_premium_seen_{u}', 'weekwise_prog_init_{u}',
     // NOT10 Nourish+
     'weekwise_nm_tour_seen', 'weekwise_nm_tour_at', 'weekwise_nm_me1_intro_seen', 'weekwise_nm_photo_nudge_week', 'weekwise_nm_ch_suggest_hidden',
     'weekwise_nm_ch_seen_ended', 'weekwise_magic_offered_{u}', 'weekwise_nm_kcal_confirm_{u}',

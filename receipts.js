@@ -1039,7 +1039,7 @@ function rcpMailSheet(state) {
             <button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="rcp-mail-info" aria-label="${rcpEsc(t('rcp_info_aria'))}" onclick="toggleSettingsInfo(this)">i</button>
             <button type="button" class="rcp-icon-btn" onclick="rcpCloseMail()" aria-label="${rcpEsc(t('close_btn'))}">${RCP_SVG.x}</button>
         </div>
-        <p class="settings-info-text rcp-mail-info hidden" id="rcp-mail-info">${rcpEsc(t('rcp_mail_info'))}</p>`;
+        <p class="settings-info-text rcp-mail-info hidden" id="rcp-mail-info"><span class="rcp-mail-info-lead">${rcpEsc(t('rcp_mail_intro'))}</span>${rcpEsc(t('rcp_mail_info'))}</p>`;
     if (state === 'loading') { body.innerHTML = head + '<p class="rcp-mail-wait" role="status">…</p>'; return; }
     if (state === 'error') { body.innerHTML = head + `<p class="rcp-mail-wait" role="alert">${rcpEsc(t('rcp_mail_err'))}</p>`; return; }
     const open = url => `<a class="rcp-small-btn" href="${url}" target="_blank" rel="noopener">${rcpEsc(t('rcp_open'))}</a>`;
@@ -1072,13 +1072,8 @@ function rcpMailSheet(state) {
                 <button type="button" class="rcp-small-btn is-main rcp-step-next" onclick="rcpStepNext(${n})">${rcpEsc(t(n === steps.length ? 'rcp_mail_finish' : 'rcp_mail_next'))}</button></div>
         </details>`;
     }).join('');
-    // ✉️ בפעם הראשונה: משפט אחד שמסביר למה זה שווה, וכפתור שפותח את שלב 1
-    const intro = rcpMailIntroSeen() ? '' : `<div class="rcp-mail-intro">
-            <span class="rcp-mail-intro-ic">${RCP_MAIL_SVG}</span>
-            <p class="rcp-mail-intro-t">${rcpEsc(t('rcp_mail_intro'))}</p>
-            <button type="button" class="rcp-small-btn is-main" onclick="rcpMailIntroGo()">${rcpEsc(t('rcp_mail_intro_go'))}</button>
-        </div>`;
-    body.innerHTML = head + intro + `
+    // ✉️ המשפט "מגדירים פעם אחת ב-Gmail..." גר בשורה הראשונה של ה-i שלמעלה (בקשתה 12-09: שיישאר, בקטן), ולא בכרטיס שנעלם
+    body.innerHTML = head + `
         <div class="rcp-mail-addr"><span class="rcp-mail-email" dir="ltr">${rcpEsc(rcpMailAddr()).replace('@', '@<wbr>')}</span>${copy('addr', true)}</div>
         <details class="rcp-mail-auto"${rcpMail.autoOpen ? ' open' : ''} ontoggle="rcpMailAutoToggle(this)">
             <summary>${RCP_MAIL_SVG}<span>${rcpEsc(t('rcp_mail_auto'))}</span></summary>
@@ -1139,29 +1134,10 @@ function rcpMailScrollTo(el) {
         box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }, 30);
 }
-// ✉️ ההסבר של הפעם הראשונה - לכל משתמש פעם אחת (ומסונכרן בין המכשירים, sync-prefs.js)
-function rcpMailIntroKey() { return `weekwise_rcp_mail_intro_${currentUserId}`; }
-function rcpMailIntroSeen() { try { return localStorage.getItem(rcpMailIntroKey()) === '1'; } catch { return false; } }
-function rcpMailIntroDone() {
-    try { localStorage.setItem(rcpMailIntroKey(), '1'); } catch { /* בלי אחסון - יופיע שוב בפעם הבאה */ }
-    const card = document.querySelector('#rcp-mail-body .rcp-mail-intro');
-    if (card) card.remove();
-}
-function rcpMailIntroGo() {
-    rcpMailIntroDone();
-    const auto = document.querySelector('#rcp-mail-body .rcp-mail-auto');
-    if (!auto) return;
-    if (!rcpMail.step) rcpMail.step = 1;
-    const s = auto.querySelector(`.rcp-step[data-step="${rcpMail.step}"]`);
-    if (s) s.open = true;
-    auto.open = true;
-    rcpMailScrollTo(auto);
-}
 function rcpMailAutoToggle(el) {
     rcpMail.autoOpen = el.open;
     clearInterval(rcpMail.poll);
     rcpMail.poll = null;
-    if (el.open && !rcpMailIntroSeen()) rcpMailIntroDone();
     if (!el.open || rcpMail.code) return;
     let ticks = 0;
     rcpMail.poll = setInterval(async () => {

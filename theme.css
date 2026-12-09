@@ -15014,11 +15014,8 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
 .rcp-mail-wait { margin: 0; color: var(--text-secondary); font-size: .82rem; }
 .rcp-mail-outlook { margin: 0 0 12px; font-size: .84rem; line-height: 1.5; color: var(--text-primary); overflow-wrap: anywhere; }
 .rcp-mail-new { display: block; margin: 2px auto 0; padding: 8px; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; }
-/* ✉️ ההסבר של הפעם הראשונה (בקשתה 12-08): אייקון בעיגול, משפט אחד וכפתור שפותח את שלב 1 */
-.rcp-mail-intro { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 6px 0 12px; padding: 14px 14px 16px; border-radius: 16px; text-align: center; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, var(--border-color)); background: linear-gradient(160deg, color-mix(in srgb, var(--accent-purple) 20%, var(--bg-glass)), var(--bg-glass)); }
-.rcp-mail-intro-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, var(--accent-purple) 26%, transparent); color: var(--accent-purple-light-text); }
-.rcp-mail-intro-ic .rcp-ic { width: 24px; height: 24px; }
-.rcp-mail-intro-t { margin: 0; max-width: 100%; font-weight: 800; font-size: .98rem; line-height: 1.45; color: var(--text-primary); overflow-wrap: anywhere; text-wrap: balance; }
+/* ✉️ "מגדירים פעם אחת ב-Gmail..." - השורה הראשונה של ה-i שלמעלה (בקשתה 12-09), בקטן ובולטת מעט */
+.rcp-mail-info-lead { display: block; margin-bottom: 4px; font-weight: 700; }
 /* 🪜 השלבים של Gmail: רק אחד פתוח בכל פעם. מספר בעיגול, ו-✓ מלא אחרי "לשלב הבא" */
 .rcp-steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .rcp-step { border-radius: 12px; border: 1px solid var(--border-color); background: color-mix(in srgb, var(--accent-purple) 4%, transparent); }
