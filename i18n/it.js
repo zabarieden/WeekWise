@@ -3686,7 +3686,7 @@ translations.it = {
     apptour_m_myweek_link: "Si sincronizza con Google Calendar (nelle Impostazioni).",
     apptour_m_myweek_text: "Calendario mensile, compiti settimanali ed eventi – tutto in un unico calendario.",
     apptour_m_newme_link: "Tutto conta nel Diario Alimentare Giornaliero e nella Mia Giornata; il peso è condiviso con Metriche di Calorie e Peso.",
-    apptour_m_newme_text: "Un menù da 1.300 o 1.500 calorie in un magico mondo di gioco – con ✓ per ogni pasto, scambi, spesa e sfide.",
+    apptour_m_newme_text: "Un menù per le calorie che scegli, da 1.200 a 4.000, in un magico mondo di gioco – con ✓ per ogni pasto, scambi, spesa e sfide.",
     apptour_ai_table_text: "Descrivi la tabella che ti serve – l'IA ne progetta le colonne (Premium).",
     apptour_ai_money_text: "Tre domande brevi – e il mese è pianificato nel budget: entrate, previsto, avanzo.",
     apptour_ai_photo_link: "Salvata in “Le Mie Ricette”.",
@@ -3846,7 +3846,7 @@ translations.it = {
     nm_sales_f3: "Una vista mensile con il monitoraggio del peso",
     nm_sales_f2: "Una ✓ giornaliera per ogni pasto, più le calorie rimaste oggi",
     nm_sales_f1: "Due piani pronti (1.300 / 1.500 kcal) con almeno 3 opzioni per ogni pasto",
-    nm_sales_subtitle: "Un menu giornaliero pronto da 1.300 o 1.500 calorie – con monitoraggio, sostituzioni intelligenti, sfide e un percorso di progressi.",
+    nm_sales_subtitle: "Un menu giornaliero pronto per le calorie che scegli, da 1.200 a 4.000 – con monitoraggio, sostituzioni intelligenti, sfide e un percorso di progressi.",
     new_me_coming_soon: "Un nuovo programma personale è in arrivo - presto disponibile.",
     categories_menu_title: "Tutte le categorie",
     hamburger_group_planning: "Pianificazione e Calendario",
@@ -4374,4 +4374,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '720';

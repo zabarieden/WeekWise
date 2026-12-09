@@ -3686,7 +3686,7 @@ translations.ca = {
     apptour_m_myweek_link: "Se sincronitza amb Google Calendar (a Configuració).",
     apptour_m_myweek_text: "Un calendari mensual, tasques setmanals i esdeveniments – tot en un sol calendari.",
     apptour_m_newme_link: "Tot compta al Registre Diari d'Àpats i al Meu Dia; el pes es comparteix amb Mètriques de Calories i Pes.",
-    apptour_m_newme_text: "Un menú de 1.300 o 1.500 calories en un món de joc màgic – amb ✓ per àpat, canvis, compra i reptes.",
+    apptour_m_newme_text: "Un menú per a les calories que triïs, de 1.200 a 4.000, en un món de joc màgic – amb ✓ per àpat, canvis, compra i reptes.",
     apptour_ai_table_text: "Descriu la taula que necessites – la IA en dissenya les columnes (Premium).",
     apptour_ai_money_text: "Tres preguntes curtes i el mes queda planificat al pressupost: entra, previst, queda.",
     apptour_ai_photo_link: "Es desa a Les Meves Receptes.",
@@ -3846,7 +3846,7 @@ translations.ca = {
     nm_sales_f3: "Una vista mensual amb seguiment del pes",
     nm_sales_f2: "Un ✓ diari per a cada àpat, i quantes calories et queden avui",
     nm_sales_f1: "Dos plans preparats (1.300 / 1.500 kcal) amb almenys 3 opcions per a cada àpat",
-    nm_sales_subtitle: "Un menú diari a punt d'1.300 o 1.500 calories – amb seguiment, canvis intel·ligents, reptes i un camí de progrés.",
+    nm_sales_subtitle: "Un menú diari a punt per a les calories que triïs, de 1.200 a 4.000 – amb seguiment, canvis intel·ligents, reptes i un camí de progrés.",
     new_me_coming_soon: "Un nou programa personal és en camí - aviat disponible.",
     categories_menu_title: "Totes les categories",
     hamburger_group_planning: "Planificació i Calendari",
@@ -4376,4 +4376,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '720';

@@ -3690,7 +3690,7 @@ translations.cs = {
     apptour_m_myweek_link: "Synchronizuje se s Google Calendar (v Nastavení).",
     apptour_m_myweek_text: "Měsíční kalendář, týdenní úkoly a události – vše v jednom kalendáři.",
     apptour_m_newme_link: "Vše se započítává v sekcích Denní Sledovač Jídel a Můj Den; hmotnost je sdílená se sekcí Metriky kalorií a hmotnosti.",
-    apptour_m_newme_text: "Jídelníček na 1 300 nebo 1 500 kalorií v kouzelném herním světě – s ✓ u každého jídla, výměnami, nákupy a výzvami.",
+    apptour_m_newme_text: "Jídelníček podle kalorií, které si zvolíte, od 1\u00A0200 do 4\u00A0000, v kouzelném herním světě – s ✓ u každého jídla, výměnami, nákupy a výzvami.",
     apptour_ai_table_text: "Popište, jakou tabulku potřebujete – AI navrhne její sloupce (Premium).",
     apptour_ai_money_text: "Tři krátké otázky – a měsíc je naplánovaný v rozpočtu: příjem, plán, zbývá.",
     apptour_ai_photo_link: "Uloží se do sekce Moje Recepty.",
@@ -3850,7 +3850,7 @@ translations.cs = {
     nm_sales_f3: "Měsíční přehled se sledováním hmotnosti",
     nm_sales_f2: "Denní ✓ u každého jídla a přehled, kolik kalorií dnes zbývá",
     nm_sales_f1: "Dva hotové plány (1 300 / 1 500 kcal) s alespoň 3 možnostmi pro každé jídlo",
-    nm_sales_subtitle: "Hotové denní menu s 1 300 nebo 1 500 kaloriemi – se sledováním, chytrými výměnami, výzvami a cestou pokroku.",
+    nm_sales_subtitle: "Hotové denní menu podle kalorií, které si zvolíte, od 1\u00A0200 do 4\u00A0000 – se sledováním, chytrými výměnami, výzvami a cestou pokroku.",
     new_me_coming_soon: "Nový osobní program je na cestě - již brzy.",
     categories_menu_title: "Všechny kategorie",
     hamburger_group_planning: "Plánování a Kalendář",
@@ -4380,4 +4380,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '720';

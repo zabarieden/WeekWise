@@ -3692,7 +3692,7 @@ translations.pl = {
     apptour_m_myweek_link: "Synchronizuje się z Google Calendar (w Ustawieniach).",
     apptour_m_myweek_text: "Kalendarz miesięczny, zadania tygodniowe i wydarzenia – wszystko w jednym kalendarzu.",
     apptour_m_newme_link: "Wszystko liczy się w sekcjach Dzienny Rejestr Posiłków i Mój Dzień; waga jest wspólna z sekcją Wskaźniki Kalorii i Wagi.",
-    apptour_m_newme_text: "Jadłospis na 1300 lub 1500 kalorii w magicznym świecie gry – z ✓ przy każdym posiłku, zamianami, zakupami i wyzwaniami.",
+    apptour_m_newme_text: "Jadłospis na wybraną przez ciebie liczbę kalorii, od 1200 do 4000, w magicznym świecie gry – z ✓ przy każdym posiłku, zamianami, zakupami i wyzwaniami.",
     apptour_ai_table_text: "Opisz, jakiej tabeli potrzebujesz – AI zaprojektuje jej kolumny (Premium).",
     apptour_ai_money_text: "Trzy krótkie pytania – i miesiąc jest zaplanowany w budżecie: wpływa, zaplanowane, zostaje.",
     apptour_ai_photo_link: "Zapisuje się w sekcji Moje Przepisy.",
@@ -3852,7 +3852,7 @@ translations.pl = {
     nm_sales_f3: "Widok miesięczny ze śledzeniem wagi",
     nm_sales_f2: "Codzienny ✓ przy każdym posiłku oraz liczba kalorii pozostałych na dziś",
     nm_sales_f1: "Dwa gotowe plany (1300 / 1500 kcal) z co najmniej 3 opcjami na każdy posiłek",
-    nm_sales_subtitle: "Gotowe menu dzienne na 1300 lub 1500 kalorii – ze śledzeniem, sprytnymi zamianami, wyzwaniami i drogą postępów.",
+    nm_sales_subtitle: "Gotowe menu dzienne na wybraną przez ciebie liczbę kalorii, od 1200 do 4000 – ze śledzeniem, sprytnymi zamianami, wyzwaniami i drogą postępów.",
     new_me_coming_soon: "Nowy program osobisty jest w drodze - już wkrótce.",
     categories_menu_title: "Wszystkie kategorie",
     hamburger_group_planning: "Planowanie i Kalendarz",
@@ -4381,4 +4381,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '720';

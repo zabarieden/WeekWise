@@ -3686,7 +3686,7 @@ translations.de = {
     apptour_m_myweek_link: "Synchronisiert sich mit Google Calendar (in den Einstellungen).",
     apptour_m_myweek_text: "Ein Monatskalender, wöchentliche Aufgaben und Termine – alles in einem Kalender.",
     apptour_m_newme_link: "Alles zählt in „Täglicher Mahlzeiten-Tracker“ und „Mein Tag“; das Gewicht wird mit „Kalorien- und Gewichtswerte“ geteilt.",
-    apptour_m_newme_text: "Ein Menü mit 1.300 oder 1.500 Kalorien in einer magischen Spielwelt – mit ✓ pro Mahlzeit, Tausch, Einkauf und Herausforderungen.",
+    apptour_m_newme_text: "Ein Menü für die Kalorien, die du wählst, von 1.200 bis 4.000, in einer magischen Spielwelt – mit ✓ pro Mahlzeit, Tausch, Einkauf und Herausforderungen.",
     apptour_ai_table_text: "Beschreibe die Tabelle, die du brauchst – die KI entwirft ihre Spalten (Premium).",
     apptour_ai_money_text: "Drei kurze Fragen – und der Monat steht im Budget: rein, geplant, übrig.",
     apptour_ai_photo_link: "Wird in Meine Rezepte gespeichert.",
@@ -3846,7 +3846,7 @@ translations.de = {
     nm_sales_f3: "Eine Monatsansicht mit Gewichtsverlauf",
     nm_sales_f2: "Ein tägliches ✓ für jede Mahlzeit – plus die heute noch übrigen Kalorien",
     nm_sales_f1: "Zwei fertige Pläne (1.300 / 1.500 kcal) mit mindestens 3 Optionen für jede Mahlzeit",
-    nm_sales_subtitle: "Ein fertiger Tagesplan mit 1.300 oder 1.500 Kalorien – mit Tracking, smartem Tausch, Challenges und einer Fortschrittsreise.",
+    nm_sales_subtitle: "Ein fertiger Tagesplan für die Kalorien, die du wählst, von 1.200 bis 4.000 – mit Tracking, smartem Tausch, Challenges und einer Fortschrittsreise.",
     new_me_coming_soon: "Ein neues persönliches Programm ist unterwegs - demnächst verfügbar.",
     categories_menu_title: "Alle Kategorien",
     hamburger_group_planning: "Planung & Kalender",
@@ -4374,4 +4374,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '720';

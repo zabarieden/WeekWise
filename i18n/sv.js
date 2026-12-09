@@ -3686,7 +3686,7 @@ translations.sv = {
     apptour_m_myweek_link: "Synkas med Google Calendar (i Inställningar).",
     apptour_m_myweek_text: "En månadskalender, veckouppgifter och händelser – allt i en kalender.",
     apptour_m_newme_link: "Allt räknas i Daglig Måltidsspårare och Min Dag; vikten delas med Kalori- och viktstatistik.",
-    apptour_m_newme_text: "En meny på 1 300 eller 1 500 kalorier i en magisk spelvärld – med ✓ för varje måltid, byten, handling och utmaningar.",
+    apptour_m_newme_text: "En meny för de kalorier du väljer, från 1\u00A0200 till 4\u00A0000, i en magisk spelvärld – med ✓ för varje måltid, byten, handling och utmaningar.",
     apptour_ai_table_text: "Beskriv tabellen du behöver – AI:n utformar kolumnerna (Premium).",
     apptour_ai_money_text: "Tre korta frågor – och månaden är planerad i budgeten: kommer in, planerat, kvar.",
     apptour_ai_photo_link: "Sparas i Mina Recept.",
@@ -3846,7 +3846,7 @@ translations.sv = {
     nm_sales_f3: "En månadsvy med viktuppföljning",
     nm_sales_f2: "En daglig ✓ för varje måltid, plus hur många kalorier du har kvar i dag",
     nm_sales_f1: "Två färdiga planer (1 300 / 1 500 kcal) med minst 3 alternativ för varje måltid",
-    nm_sales_subtitle: "En färdig dagsmeny på 1 300 eller 1 500 kalorier – med uppföljning, smarta byten, utmaningar och en resa mot framsteg.",
+    nm_sales_subtitle: "En färdig dagsmeny för de kalorier du väljer, från 1\u00A0200 till 4\u00A0000 – med uppföljning, smarta byten, utmaningar och en resa mot framsteg.",
     new_me_coming_soon: "Ett nytt personligt program är på väg - kommer snart.",
     categories_menu_title: "Alla kategorier",
     hamburger_group_planning: "Planering och Kalender",
@@ -4376,4 +4376,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '720';

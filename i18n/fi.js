@@ -3686,7 +3686,7 @@ translations.fi = {
     apptour_m_myweek_link: "Synkronoituu Google Calendarin kanssa (Asetuksissa).",
     apptour_m_myweek_text: "Kuukausikalenteri, viikoittaiset tehtävät ja tapahtumat – kaikki yhdessä kalenterissa.",
     apptour_m_newme_link: "Kaikki lasketaan osioihin Päivittäinen Ateriaseuranta ja Päiväni; paino on yhteinen osion Kalori- ja painomittarit kanssa.",
-    apptour_m_newme_text: "1 300 tai 1 500 kalorin ruokalista maagisessa pelimaailmassa – ✓ jokaiselle aterialle, vaihdot, ostokset ja haasteet.",
+    apptour_m_newme_text: "Ruokalista valitsemillesi kaloreille (1\u00A0200–4\u00A0000) maagisessa pelimaailmassa – ✓ jokaiselle aterialle, vaihdot, ostokset ja haasteet.",
     apptour_ai_table_text: "Kuvaile, millaisen taulukon tarvitset – AI suunnittelee sen sarakkeet (Premium).",
     apptour_ai_money_text: "Kolme lyhyttä kysymystä – ja kuukausi on suunniteltu budjettiin: tulee, suunniteltu, jää jäljelle.",
     apptour_ai_photo_link: "Tallentuu osioon Omat Reseptit.",
@@ -3846,7 +3846,7 @@ translations.fi = {
     nm_sales_f3: "Kuukausinäkymä ja painonseuranta",
     nm_sales_f2: "Päivittäinen ✓ jokaiselle aterialle sekä tieto siitä, paljonko kaloreita on tänään jäljellä",
     nm_sales_f1: "Kaksi valmista suunnitelmaa (1 300 / 1 500 kcal), joissa vähintään 3 vaihtoehtoa jokaiselle aterialle",
-    nm_sales_subtitle: "Valmis päivän ruokalista, 1 300 tai 1 500 kaloria – seurannan, älykkäiden vaihtojen, haasteiden ja edistymisen matkan kanssa.",
+    nm_sales_subtitle: "Valmis päivän ruokalista valitsemillesi kaloreille, 1\u00A0200–4\u00A0000 – seurannan, älykkäiden vaihtojen, haasteiden ja edistymisen matkan kanssa.",
     new_me_coming_soon: "Uusi henkilökohtainen ohjelma on tulossa – pian saatavilla.",
     categories_menu_title: "Kaikki kategoriat",
     hamburger_group_planning: "Suunnittelu ja Kalenteri",
@@ -4376,4 +4376,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '720';

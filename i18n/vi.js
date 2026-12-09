@@ -3686,7 +3686,7 @@ translations.vi = {
     apptour_m_myweek_link: "Đồng bộ với Google Calendar (trong Cài Đặt).",
     apptour_m_myweek_text: "Lịch tháng, việc hằng tuần và sự kiện – tất cả trong một lịch.",
     apptour_m_newme_link: "Mọi thứ được tính vào Theo Dõi Bữa Ăn Hàng Ngày và Ngày Của Tôi; cân nặng dùng chung với Chỉ Số Calo và Cân Nặng.",
-    apptour_m_newme_text: "Thực đơn 1.300 hoặc 1.500 calo trong một thế giới trò chơi kỳ diệu – có ✓ cho mỗi bữa, đổi món, mua sắm và thử thách.",
+    apptour_m_newme_text: "Thực đơn theo lượng calo bạn chọn, từ 1.200 đến 4.000, trong một thế giới trò chơi kỳ diệu – có ✓ cho mỗi bữa, đổi món, mua sắm và thử thách.",
     apptour_ai_table_text: "Mô tả bảng cần dùng – AI thiết kế các cột (Premium).",
     apptour_ai_money_text: "Ba câu hỏi ngắn – và tháng này đã nằm gọn trong ngân sách: tiền vào, dự kiến, còn lại.",
     apptour_ai_photo_link: "Được lưu trong Công Thức Của Tôi.",
@@ -3846,7 +3846,7 @@ translations.vi = {
     nm_sales_f3: "Chế độ xem theo tháng kèm theo dõi cân nặng",
     nm_sales_f2: "Dấu ✓ hằng ngày cho mỗi bữa, kèm số calo còn lại hôm nay",
     nm_sales_f1: "Hai kế hoạch có sẵn (1.300 / 1.500 kcal) với ít nhất 3 lựa chọn cho mỗi bữa",
-    nm_sales_subtitle: "Thực đơn hằng ngày soạn sẵn 1.300 hoặc 1.500 calo – kèm theo dõi, đổi món thông minh, thử thách và hành trình tiến bộ.",
+    nm_sales_subtitle: "Thực đơn hằng ngày soạn sẵn theo lượng calo bạn chọn, từ 1.200 đến 4.000 – kèm theo dõi, đổi món thông minh, thử thách và hành trình tiến bộ.",
     new_me_coming_soon: "Một chương trình cá nhân mới đang được chuẩn bị - sắp ra mắt.",
     categories_menu_title: "Tất cả danh mục",
     hamburger_group_planning: "Kế Hoạch & Lịch",
@@ -4374,4 +4374,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '720';

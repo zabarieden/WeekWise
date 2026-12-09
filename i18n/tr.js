@@ -3686,7 +3686,7 @@ translations.tr = {
     apptour_m_myweek_link: "Google Calendar ile senkronize olur (Ayarlar'da).",
     apptour_m_myweek_text: "Aylık takvim, haftalık işler ve etkinlikler – hepsi tek takvimde.",
     apptour_m_newme_link: "Her şey Günlük Öğün Takibi'nde ve Günüm'de sayılır; kilo, Kalori ve Kilo Ölçümleri ile ortaktır.",
-    apptour_m_newme_text: "Büyülü bir oyun dünyasında 1.300 ya da 1.500 kalorilik menü – her öğüne ✓, değişim, alışveriş ve görevler.",
+    apptour_m_newme_text: "Büyülü bir oyun dünyasında seçtiğin kaloriye göre menü (1.200'den 4.000'e kadar) – her öğüne ✓, değişim, alışveriş ve görevler.",
     apptour_ai_table_text: "İhtiyacın olan tabloyu anlat – AI sütunlarını tasarlar (Premium).",
     apptour_ai_money_text: "Üç kısa soru – ve ay bütçende planlanır: gelen, planlanan, kalan.",
     apptour_ai_photo_link: "Tariflerim'e kaydedilir.",
@@ -3846,7 +3846,7 @@ translations.tr = {
     nm_sales_f3: "Kilo takibiyle aylık görünüm",
     nm_sales_f2: "Her öğün için günlük ✓ ve bugün kalan kalori miktarı",
     nm_sales_f1: "Her öğün için en az 3 seçenekli iki hazır plan (1.300 / 1.500 kcal)",
-    nm_sales_subtitle: "1.300 veya 1.500 kalorilik hazır günlük menü – takip, akıllı değişimler, görevler ve bir ilerleme yolculuğuyla.",
+    nm_sales_subtitle: "Seçtiğin kaloriye göre hazır günlük menü, 1.200'den 4.000'e kadar – takip, akıllı değişimler, görevler ve bir ilerleme yolculuğuyla.",
     new_me_coming_soon: "Yeni bir kişisel program yolda - çok yakında.",
     categories_menu_title: "Tüm Kategoriler",
     hamburger_group_planning: "Planlama ve Takvim",
@@ -4375,4 +4375,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '720';

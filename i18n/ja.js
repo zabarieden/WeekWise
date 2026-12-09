@@ -3686,7 +3686,7 @@ translations.ja = {
     apptour_m_myweek_link: "Google Calendarと同期できます（設定から）。",
     apptour_m_myweek_text: "月間カレンダー、毎週のタスク、予定。全部ひとつのカレンダーに。",
     apptour_m_newme_link: "すべて「毎日の食事記録」と「わたしの一日」に反映され、体重は「カロリーと体重の指標」と共有されます。",
-    apptour_m_newme_text: "1,300 または 1,500 kcal のメニューを魔法のゲームの世界で。食事ごとの ✓、入れ替え、買い物、チャレンジつき。",
+    apptour_m_newme_text: "選んだカロリー（1,200〜4,000 kcal）のメニューを魔法のゲームの世界で。食事ごとの ✓、入れ替え、買い物、チャレンジつき。",
     apptour_ai_table_text: "必要なテーブルを説明すると、AIが列を設計します（プレミアム）。",
     apptour_ai_money_text: "3つの短い質問で、1か月が予算に整います：収入・予定・残り。",
     apptour_ai_photo_link: "「マイレシピ」に保存されます。",
@@ -3846,7 +3846,7 @@ translations.ja = {
     nm_sales_f3: "体重記録つきの月間ビュー",
     nm_sales_f2: "毎日、食事ごとに✓、さらに今日の残りカロリーも表示",
     nm_sales_f1: "すぐに使える2つのプラン（1,300 / 1,500 kcal）、各食事に3つ以上の選択肢",
-    nm_sales_subtitle: "1,300または1,500kcalの既製の毎日の献立 – 記録、スマートな入れ替え、チャレンジ、そして進歩の歩みつき。",
+    nm_sales_subtitle: "選んだカロリー（1,200〜4,000kcal）に合わせた既製の毎日の献立 – 記録、スマートな入れ替え、チャレンジ、そして進歩の歩みつき。",
     new_me_coming_soon: "新しいパーソナルプログラムを準備中です - 近日公開。",
     categories_menu_title: "すべてのカテゴリ",
     hamburger_group_planning: "計画とカレンダー",
@@ -4374,4 +4374,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '720';

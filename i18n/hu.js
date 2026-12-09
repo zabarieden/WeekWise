@@ -3686,7 +3686,7 @@ translations.hu = {
     apptour_m_myweek_link: "Szinkronizál a Google Calendarral (a Beállításokban).",
     apptour_m_myweek_text: "Havi naptár, heti teendők és események – mind egy naptárban.",
     apptour_m_newme_link: "Minden beleszámít a Napi Étkezéskövetőbe és a Napom részbe; a testsúly közös a Kalória- és testsúlymutatókkal.",
-    apptour_m_newme_text: "1300 vagy 1500 kalóriás menü egy varázslatos játékvilágban – ✓ minden étkezéshez, cserékkel, bevásárlással és kihívásokkal.",
+    apptour_m_newme_text: "Menü az általad választott kalóriával (1200 és 4000 között) egy varázslatos játékvilágban – ✓ minden étkezéshez, cserékkel, bevásárlással és kihívásokkal.",
     apptour_ai_table_text: "Írd le, milyen táblázat kell – az AI megtervezi az oszlopait (Prémium).",
     apptour_ai_money_text: "Három rövid kérdés – és a hónap bekerül a költségvetésbe: bejön, tervezett, marad.",
     apptour_ai_photo_link: "A Receptjeim közé kerül.",
@@ -3846,7 +3846,7 @@ translations.hu = {
     nm_sales_f3: "Havi nézet testsúlykövetéssel",
     nm_sales_f2: "Napi ✓ minden étkezésnél, és hogy mennyi kalória maradt még ma",
     nm_sales_f1: "Két kész terv (1300 / 1500 kcal), minden étkezéshez legalább 3 lehetőséggel",
-    nm_sales_subtitle: "Kész napi menü 1300 vagy 1500 kalóriával – követéssel, okos cserékkel, kihívásokkal és egy fejlődési úttal.",
+    nm_sales_subtitle: "Kész napi menü az általad választott kalóriával, 1200 és 4000 között – követéssel, okos cserékkel, kihívásokkal és egy fejlődési úttal.",
     new_me_coming_soon: "Új személyes program érkezik – hamarosan.",
     categories_menu_title: "Minden kategória",
     hamburger_group_planning: "Tervezés és Naptár",
@@ -4376,4 +4376,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '720';

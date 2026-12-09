@@ -3689,7 +3689,7 @@ translations.ro = {
     apptour_m_myweek_link: "Se sincronizează cu Google Calendar (în Setări).",
     apptour_m_myweek_text: "Un calendar lunar, sarcini săptămânale și evenimente – totul într-un singur calendar.",
     apptour_m_newme_link: "Totul se numără în „Jurnal Zilnic de Alimentație” și în „Ziua Mea”; greutatea e comună cu „Statistici Calorii și Greutate”.",
-    apptour_m_newme_text: "Un meniu de 1.300 sau 1.500 de calorii într-o lume de joc magică – cu ✓ la fiecare masă, schimbări, cumpărături și provocări.",
+    apptour_m_newme_text: "Un meniu pentru caloriile pe care le alegi, de la 1.200 la 4.000, într-o lume de joc magică – cu ✓ la fiecare masă, schimbări, cumpărături și provocări.",
     apptour_ai_table_text: "Descrie tabelul de care ai nevoie – AI îi proiectează coloanele (Premium).",
     apptour_ai_money_text: "Trei întrebări scurte – și luna e planificată în buget: intră, planificat, rămâne.",
     apptour_ai_photo_link: "Se salvează în Rețetele Mele.",
@@ -3849,7 +3849,7 @@ translations.ro = {
     nm_sales_f3: "O vedere lunară cu monitorizarea greutății",
     nm_sales_f2: "O bifă ✓ zilnică pentru fiecare masă, plus câte calorii mai rămân azi",
     nm_sales_f1: "Două planuri gata făcute (1.300 / 1.500 kcal) cu cel puțin 3 opțiuni pentru fiecare masă",
-    nm_sales_subtitle: "Un meniu zilnic gata făcut de 1.300 sau 1.500 de calorii – cu monitorizare, schimburi inteligente, provocări și o călătorie a progresului.",
+    nm_sales_subtitle: "Un meniu zilnic gata făcut pentru caloriile pe care le alegi, de la 1.200 la 4.000 – cu monitorizare, schimburi inteligente, provocări și o călătorie a progresului.",
     new_me_coming_soon: "Un nou program personal este pe drum - în curând.",
     categories_menu_title: "Toate categoriile",
     hamburger_group_planning: "Planificare și Calendar",
@@ -4379,4 +4379,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '720';

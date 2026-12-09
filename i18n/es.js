@@ -3686,7 +3686,7 @@ translations.es = {
     apptour_m_myweek_link: "Se sincroniza con Google Calendar (en Ajustes).",
     apptour_m_myweek_text: "Un calendario mensual, tareas semanales y eventos – todo en un solo calendario.",
     apptour_m_newme_link: "Todo cuenta en el Registro Diario de Comidas y en Mi Día; el peso se comparte con Métricas de Calorías y Peso.",
-    apptour_m_newme_text: "Un menú de 1.300 o 1.500 calorías en un mundo de juego mágico – con ✓ por comida, cambios, compras y retos.",
+    apptour_m_newme_text: "Un menú para las calorías que elijas, de 1.200 a 4.000, en un mundo de juego mágico – con ✓ por comida, cambios, compras y retos.",
     apptour_ai_table_text: "Describe la tabla que necesitas – la IA diseña sus columnas (Premium).",
     apptour_ai_money_text: "Tres preguntas cortas y el mes queda planificado en tu presupuesto: entra, previsto, queda.",
     apptour_ai_photo_link: "Se guarda en Mis Recetas.",
@@ -3846,7 +3846,7 @@ translations.es = {
     nm_sales_f3: "Vista mensual con seguimiento del peso",
     nm_sales_f2: "Un ✓ diario para cada comida y las calorías que te quedan hoy",
     nm_sales_f1: "Dos planes listos (1.300 / 1.500 kcal) con al menos 3 opciones para cada comida",
-    nm_sales_subtitle: "Un menú diario listo de 1.300 o 1.500 calorías, con seguimiento, cambios inteligentes, retos y un camino de progreso.",
+    nm_sales_subtitle: "Un menú diario listo para las calorías que elijas, de 1.200 a 4.000, con seguimiento, cambios inteligentes, retos y un camino de progreso.",
     new_me_coming_soon: "Un nuevo programa personal está en camino - próximamente.",
     categories_menu_title: "Todas las categorías",
     hamburger_group_planning: "Planificación y Calendario",
@@ -4374,4 +4374,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '720';

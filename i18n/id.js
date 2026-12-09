@@ -3686,7 +3686,7 @@ translations.id = {
     apptour_m_myweek_link: "Sinkron dengan Google Calendar (di Pengaturan).",
     apptour_m_myweek_text: "Kalender bulanan, tugas mingguan, dan acara – semua dalam satu kalender.",
     apptour_m_newme_link: "Semuanya dihitung di Pelacak Makanan Harian dan Hariku; berat badan dibagikan dengan Metrik Kalori dan Berat Badan.",
-    apptour_m_newme_text: "Menu 1.300 atau 1.500 kalori di dunia permainan ajaib – dengan ✓ tiap makan, tukar menu, belanja, dan tantangan.",
+    apptour_m_newme_text: "Menu sesuai kalori yang Anda pilih, dari 1.200 hingga 4.000, di dunia permainan ajaib – dengan ✓ tiap makan, tukar menu, belanja, dan tantangan.",
     apptour_ai_table_text: "Jelaskan tabel yang dibutuhkan – AI merancang kolomnya (Premium).",
     apptour_ai_money_text: "Tiga pertanyaan singkat – dan bulan ini tertata di anggaran: masuk, direncanakan, sisa.",
     apptour_ai_photo_link: "Disimpan di Resep Saya.",
@@ -3846,7 +3846,7 @@ translations.id = {
     nm_sales_f3: "Tampilan bulanan dengan pelacakan berat badan",
     nm_sales_f2: "✓ harian untuk setiap makan, plus sisa kalori hari ini",
     nm_sales_f1: "Dua rencana siap pakai (1.300 / 1.500 kkal) dengan setidaknya 3 pilihan untuk setiap waktu makan",
-    nm_sales_subtitle: "Menu harian siap pakai 1.300 atau 1.500 kalori – dengan pelacakan, penggantian pintar, tantangan, dan perjalanan kemajuan.",
+    nm_sales_subtitle: "Menu harian siap pakai sesuai kalori yang Anda pilih, dari 1.200 hingga 4.000 – dengan pelacakan, penggantian pintar, tantangan, dan perjalanan kemajuan.",
     new_me_coming_soon: "Program pribadi baru sedang disiapkan - segera hadir.",
     categories_menu_title: "Semua Kategori",
     hamburger_group_planning: "Perencanaan & Kalender",
@@ -4374,4 +4374,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '720';

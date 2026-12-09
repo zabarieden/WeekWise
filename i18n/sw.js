@@ -3686,7 +3686,7 @@ translations.sw = {
     apptour_m_myweek_link: "Husawazishwa na Google Calendar (katika Mipangilio).",
     apptour_m_myweek_text: "Kalenda ya mwezi, kazi za kila wiki na matukio – yote katika kalenda moja.",
     apptour_m_newme_link: "Kila kitu huhesabiwa katika Kifuatiliaji cha Chakula cha Kila Siku na Siku Yangu; uzito unashirikiwa na Vipimo vya Kalori na Uzito.",
-    apptour_m_newme_text: "Menyu ya kalori 1,300 au 1,500 katika ulimwengu wa mchezo wa ajabu – yenye ✓ kwa kila mlo, kubadilisha, ununuzi na changamoto.",
+    apptour_m_newme_text: "Menyu ya kalori unazochagua, kuanzia 1,200 hadi 4,000, katika ulimwengu wa mchezo wa ajabu – yenye ✓ kwa kila mlo, kubadilisha, ununuzi na changamoto.",
     apptour_ai_table_text: "Eleza jedwali unalohitaji – AI hubuni safu zake (Premium).",
     apptour_ai_money_text: "Maswali matatu mafupi – na mwezi unapangwa kwenye bajeti: kinachoingia, kilichopangwa, kinachobaki.",
     apptour_ai_photo_link: "Huhifadhiwa katika Mapishi Yangu.",
@@ -3846,7 +3846,7 @@ translations.sw = {
     nm_sales_f3: "Mwonekano wa kila mwezi pamoja na ufuatiliaji wa uzito",
     nm_sales_f2: "✓ ya kila siku kwa kila mlo, pamoja na kalori zilizobaki leo",
     nm_sales_f1: "Mipango miwili tayari (1,300 / 1,500 kcal) yenye angalau chaguo 3 kwa kila mlo",
-    nm_sales_subtitle: "Menyu ya kila siku iliyo tayari ya kalori 1,300 au 1,500 – pamoja na ufuatiliaji, ubadilishaji mahiri, changamoto na safari ya maendeleo.",
+    nm_sales_subtitle: "Menyu ya kila siku iliyo tayari kwa kalori unazochagua, kuanzia 1,200 hadi 4,000 – pamoja na ufuatiliaji, ubadilishaji mahiri, changamoto na safari ya maendeleo.",
     new_me_coming_soon: "Programu mpya ya binafsi iko njiani - inakuja hivi karibuni.",
     categories_menu_title: "Kategoria Zote",
     hamburger_group_planning: "Mipango na Kalenda",
@@ -4376,4 +4376,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '720';

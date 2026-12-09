@@ -3686,7 +3686,7 @@ translations.pt = {
     apptour_m_myweek_link: "Sincroniza com o Google Calendar (em Configurações).",
     apptour_m_myweek_text: "Calendário do mês, tarefas semanais e eventos – tudo numa agenda só.",
     apptour_m_newme_link: "Tudo conta no Registro Diário de Refeições e em “Meu Dia”; o peso é compartilhado com Métricas de Calorias e Peso.",
-    apptour_m_newme_text: "Um cardápio de 1.300 ou 1.500 calorias num mundo de jogo mágico – com ✓ por refeição, trocas, compras e desafios.",
+    apptour_m_newme_text: "Um cardápio para as calorias que você escolher, de 1.200 a 4.000, num mundo de jogo mágico – com ✓ por refeição, trocas, compras e desafios.",
     apptour_ai_table_text: "Descreva a tabela de que você precisa – a IA cria as colunas (Premium).",
     apptour_ai_money_text: "Três perguntas curtas – e o mês fica planejado no orçamento: entra, planejado, sobra.",
     apptour_ai_photo_link: "Fica salva em Minhas Receitas.",
@@ -3846,7 +3846,7 @@ translations.pt = {
     nm_sales_f3: "Uma visão mensal com acompanhamento do peso",
     nm_sales_f2: "Um ✓ diário para cada refeição, mais quantas calorias ainda restam hoje",
     nm_sales_f1: "Dois planos prontos (1.300 / 1.500 kcal) com pelo menos 3 opções para cada refeição",
-    nm_sales_subtitle: "Um cardápio diário pronto de 1.300 ou 1.500 calorias – com acompanhamento, trocas inteligentes, desafios e uma jornada de progresso.",
+    nm_sales_subtitle: "Um cardápio diário pronto para as calorias que você escolher, de 1.200 a 4.000 – com acompanhamento, trocas inteligentes, desafios e uma jornada de progresso.",
     new_me_coming_soon: "Um novo programa pessoal está a caminho - em breve.",
     categories_menu_title: "Todas as categorias",
     hamburger_group_planning: "Planejamento e Calendário",
@@ -4374,4 +4374,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '720';

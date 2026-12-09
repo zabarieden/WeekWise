@@ -3688,7 +3688,7 @@ translations.he = {
     apptour_m_myweek_link: "מסתנכרן עם גוגל קלנדר (בהגדרות).",
     apptour_m_myweek_text: "לוח חודשי, משימות שבועיות ואירועים – הכל ביומן אחד.",
     apptour_m_newme_link: "הכול נספר במעקב הארוחות היומי וב'היום שלי'; המשקל משותף עם מדדי קלוריות ומשקל.",
-    apptour_m_newme_text: "תפריט של 1,300 או 1,500 קלוריות בעולם משחק קסום – עם ✓ לכל ארוחה, החלפות, קניות ואתגרים.",
+    apptour_m_newme_text: "תפריט לפי הקלוריות שבוחרים, מ-1,200 עד 4,000, בעולם משחק קסום – עם ✓ לכל ארוחה, החלפות, קניות ואתגרים.",
     apptour_ai_table_text: "מתארים את הטבלה שצריך – וה-AI מתכנן את העמודות (פרימיום).",
     apptour_ai_money_text: "שלוש שאלות קצרות – והחודש מסודר בתקציב: נכנס, מתוכנן ונשאר.",
     apptour_ai_photo_link: "נשמר ב'המתכונים שלי'.",
@@ -3848,7 +3848,7 @@ translations.he = {
     nm_sales_f3: "תצוגה חודשית עם מעקב משקל",
     nm_sales_f2: "סימון ✓ יומי לכל ארוחה, וכמה קלוריות נשארו להיום",
     nm_sales_f1: "שתי תוכניות מוכנות (1,300 / 1,500 קלוריות) עם לפחות 3 אפשרויות לכל ארוחה",
-    nm_sales_subtitle: "תפריט יומי מוכן של 1,300 או 1,500 קלוריות – עם מעקב, החלפות חכמות, אתגרים ומסע התקדמות.",
+    nm_sales_subtitle: "תפריט יומי מוכן לפי הקלוריות שבוחרים, מ-1,200 עד 4,000 – עם מעקב, החלפות חכמות, אתגרים ומסע התקדמות.",
     hamburger_group_planning: "תכנון ויומן", categories_menu_title: "כל הקטגוריות", new_me_coming_soon: "תוכנית אישית חדשה בדרך – בקרוב.",    auth_login_subtitle: "התחברות לחשבון:", auth_signup_subtitle: "יצירת חשבון חדש:",
     auth_email_placeholder: "אימייל", auth_password_placeholder: "סיסמה (לפחות 6 תווים)", auth_password_placeholder_login: "סיסמה",
     toggle_password_title: "הצגה או הסתרה של הסיסמה",
@@ -4368,4 +4368,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '720';

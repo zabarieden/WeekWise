@@ -3686,7 +3686,7 @@ translations.ko = {
     apptour_m_myweek_link: "Google Calendar와 동기화됩니다(설정에서).",
     apptour_m_myweek_text: "월간 캘린더, 주간 할 일, 일정 – 모두 한 캘린더에.",
     apptour_m_newme_link: "모두 '일일 식사 기록'과 '나의 하루'에 반영되고, 체중은 '칼로리 및 체중 지표'와 공유됩니다.",
-    apptour_m_newme_text: "마법 같은 게임 세계에서 1,300 또는 1,500칼로리 식단 – 식사마다 ✓, 바꾸기, 장보기, 챌린지까지.",
+    apptour_m_newme_text: "마법 같은 게임 세계에서 직접 고른 칼로리(1,200~4,000)의 식단 – 식사마다 ✓, 바꾸기, 장보기, 챌린지까지.",
     apptour_ai_table_text: "필요한 테이블을 설명하면 AI가 열을 설계합니다(프리미엄).",
     apptour_ai_money_text: "짧은 질문 세 개면 한 달이 예산에 정리돼요: 들어오는 돈, 계획, 남는 돈.",
     apptour_ai_photo_link: "'내 레시피'에 저장됩니다.",
@@ -3846,7 +3846,7 @@ translations.ko = {
     nm_sales_f3: "체중 기록이 포함된 월간 보기",
     nm_sales_f2: "끼니마다 매일 ✓ 체크, 오늘 남은 칼로리까지",
     nm_sales_f1: "준비된 두 가지 플랜(1,300 / 1,500 kcal), 끼니마다 3가지 이상의 선택지",
-    nm_sales_subtitle: "1,300 또는 1,500kcal의 준비된 하루 식단 – 기록, 스마트 교체, 챌린지, 성장 여정까지.",
+    nm_sales_subtitle: "직접 고른 칼로리(1,200~4,000kcal)에 맞춘 준비된 하루 식단 – 기록, 스마트 교체, 챌린지, 성장 여정까지.",
     new_me_coming_soon: "새로운 개인 프로그램이 준비 중입니다 - 곧 출시됩니다.",
     categories_menu_title: "모든 카테고리",
     hamburger_group_planning: "계획 및 캘린더",
@@ -4374,4 +4374,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '720';

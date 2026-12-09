@@ -3686,7 +3686,7 @@ translations.fr = {
     apptour_m_myweek_link: "Se synchronise avec Google Calendar (dans les Paramètres).",
     apptour_m_myweek_text: "Un calendrier mensuel, des tâches hebdomadaires et des événements – tout dans un seul calendrier.",
     apptour_m_newme_link: "Tout compte dans le Suivi Quotidien des Repas et Ma Journée ; le poids est partagé avec les Métriques de Calories et de Poids.",
-    apptour_m_newme_text: "Un menu de 1 300 ou 1 500 calories dans un monde de jeu magique – avec ✓ par repas, échanges, courses et défis.",
+    apptour_m_newme_text: "Un menu pour les calories que vous choisissez, de 1\u00A0200 à 4\u00A0000, dans un monde de jeu magique – avec ✓ par repas, échanges, courses et défis.",
     apptour_ai_table_text: "Décrivez le tableau dont vous avez besoin – l'IA conçoit ses colonnes (Premium).",
     apptour_ai_money_text: "Trois petites questions – et le mois est planifié dans votre budget : rentrées, prévu, reste.",
     apptour_ai_photo_link: "Enregistrée dans Mes Recettes.",
@@ -3846,7 +3846,7 @@ translations.fr = {
     nm_sales_f3: "Une vue mensuelle avec suivi du poids",
     nm_sales_f2: "Un ✓ quotidien pour chaque repas, et les calories qu'il vous reste aujourd'hui",
     nm_sales_f1: "Deux programmes prêts (1 300 / 1 500 kcal) avec au moins 3 options pour chaque repas",
-    nm_sales_subtitle: "Un menu quotidien prêt à suivre, de 1 300 ou 1 500 calories – avec suivi, échanges intelligents, défis et un parcours de progression.",
+    nm_sales_subtitle: "Un menu quotidien prêt à suivre pour les calories que vous choisissez, de 1\u00A0200 à 4\u00A0000 – avec suivi, échanges intelligents, défis et un parcours de progression.",
     new_me_coming_soon: "Un nouveau programme personnel est en préparation - bientôt disponible.",
     categories_menu_title: "Toutes les catégories",
     hamburger_group_planning: "Planification et Calendrier",
@@ -4374,4 +4374,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '720';

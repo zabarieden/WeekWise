@@ -3686,7 +3686,7 @@ translations.da = {
     apptour_m_myweek_link: "Synkroniseres med Google Calendar (under Indstillinger).",
     apptour_m_myweek_text: "En månedskalender, ugentlige opgaver og begivenheder – alt i én kalender.",
     apptour_m_newme_link: "Alt tæller med i Daglig Måltidssporing og Min Dag; vægten deles med Kalorie- og vægtoversigt.",
-    apptour_m_newme_text: "En menu på 1.300 eller 1.500 kalorier i en magisk spilverden – med ✓ for hvert måltid, byt, indkøb og udfordringer.",
+    apptour_m_newme_text: "En menu til de kalorier, du vælger, fra 1.200 til 4.000, i en magisk spilverden – med ✓ for hvert måltid, byt, indkøb og udfordringer.",
     apptour_ai_table_text: "Beskriv den tabel, du har brug for – AI'en designer kolonnerne (Premium).",
     apptour_ai_money_text: "Tre korte spørgsmål – og måneden er planlagt i budgettet: ind, planlagt, tilbage.",
     apptour_ai_photo_link: "Gemmes i Mine Opskrifter.",
@@ -3846,7 +3846,7 @@ translations.da = {
     nm_sales_f3: "En månedsvisning med vægtopfølgning",
     nm_sales_f2: "Et dagligt ✓ for hvert måltid, plus hvor mange kalorier du har tilbage i dag",
     nm_sales_f1: "To færdige planer (1.300 / 1.500 kcal) med mindst 3 muligheder til hvert måltid",
-    nm_sales_subtitle: "En færdig dagsmenu på 1.300 eller 1.500 kalorier – med opfølgning, smarte bytter, udfordringer og en rejse mod fremskridt.",
+    nm_sales_subtitle: "En færdig dagsmenu til de kalorier, du vælger, fra 1.200 til 4.000 – med opfølgning, smarte bytter, udfordringer og en rejse mod fremskridt.",
     new_me_coming_soon: "Et nyt personligt program er på vej – kommer snart.",
     categories_menu_title: "Alle kategorier",
     hamburger_group_planning: "Planlægning og Kalender",
@@ -4376,4 +4376,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '720';

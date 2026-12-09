@@ -3686,7 +3686,7 @@ translations.zh = {
     apptour_m_myweek_link: "可与Google Calendar同步（在设置中）。",
     apptour_m_myweek_text: "月历、每周任务和活动——都在一个日历里。",
     apptour_m_newme_link: "一切都计入「每日饮食记录」和「我的一天」；体重与「卡路里与体重指标」共享。",
-    apptour_m_newme_text: "在神奇的游戏世界里吃 1,300 或 1,500 千卡的菜单——每餐打 ✓，可替换，还有购物和挑战。",
+    apptour_m_newme_text: "在神奇的游戏世界里吃按你选择的热量（1,200 到 4,000 千卡）定制的菜单——每餐打 ✓，可替换，还有购物和挑战。",
     apptour_ai_table_text: "描述需要的表格，AI会设计好列（高级版）。",
     apptour_ai_money_text: "三个简短问题，这个月就排进预算：进账、计划、剩余。",
     apptour_ai_photo_link: "保存在「我的食谱」中。",
@@ -3846,7 +3846,7 @@ translations.zh = {
     nm_sales_f3: "带体重记录的月视图",
     nm_sales_f2: "每餐每天打 ✓，并显示今天还剩多少卡路里",
     nm_sales_f1: "两套现成计划（1,300 / 1,500 千卡），每餐至少 3 个选项",
-    nm_sales_subtitle: "每日现成菜单，1,300 或 1,500 千卡——附带记录、智能更换、挑战和进步之旅。",
+    nm_sales_subtitle: "按你选择的热量（1,200 到 4,000 千卡）准备好的每日菜单——附带记录、智能更换、挑战和进步之旅。",
     new_me_coming_soon: "全新的个人计划即将推出 - 敬请期待。",
     categories_menu_title: "所有类别",
     hamburger_group_planning: "规划与日历",
@@ -4374,4 +4374,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '720';

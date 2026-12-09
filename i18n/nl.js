@@ -3686,7 +3686,7 @@ translations.nl = {
     apptour_m_myweek_link: "Synchroniseert met Google Calendar (in Instellingen).",
     apptour_m_myweek_text: "Een maandkalender, wekelijkse taken en afspraken – alles in één agenda.",
     apptour_m_newme_link: "Alles telt mee in de Dagelijkse Maaltijdtracker en Mijn Dag; het gewicht wordt gedeeld met Calorie- en Gewichtsmetingen.",
-    apptour_m_newme_text: "Een menu van 1.300 of 1.500 calorieën in een magische spelwereld – met ✓ per maaltijd, ruilen, boodschappen en uitdagingen.",
+    apptour_m_newme_text: "Een menu voor de calorieën die je kiest, van 1.200 tot 4.000, in een magische spelwereld – met ✓ per maaltijd, ruilen, boodschappen en uitdagingen.",
     apptour_ai_table_text: "Beschrijf de tabel die je nodig hebt – de AI ontwerpt de kolommen (Premium).",
     apptour_ai_money_text: "Drie korte vragen – en de maand staat in je budget: komt binnen, gepland, over.",
     apptour_ai_photo_link: "Opgeslagen in Mijn Recepten.",
@@ -3846,7 +3846,7 @@ translations.nl = {
     nm_sales_f3: "Een maandoverzicht met gewichtsregistratie",
     nm_sales_f2: "Elke dag een ✓ per maaltijd, plus hoeveel calorieën je vandaag nog over hebt",
     nm_sales_f1: "Twee kant-en-klare plannen (1.300 / 1.500 kcal) met minstens 3 opties per maaltijd",
-    nm_sales_subtitle: "Een kant-en-klaar dagmenu van 1.300 of 1.500 calorieën – met bijhouden, slimme wissels, uitdagingen en een voortgangsreis.",
+    nm_sales_subtitle: "Een kant-en-klaar dagmenu voor de calorieën die je kiest, van 1.200 tot 4.000 – met bijhouden, slimme wissels, uitdagingen en een voortgangsreis.",
     new_me_coming_soon: "Er komt een nieuw persoonlijk programma aan - binnenkort beschikbaar.",
     categories_menu_title: "Alle categorieën",
     hamburger_group_planning: "Planning en Kalender",
@@ -4376,4 +4376,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '720';

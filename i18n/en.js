@@ -3688,7 +3688,7 @@ translations.en = {
     apptour_m_myweek_link: "Syncs with Google Calendar (in Settings).",
     apptour_m_myweek_text: "A monthly calendar, weekly tasks and events – all in one calendar.",
     apptour_m_newme_link: "Everything counts in the Daily Meal Tracker and My Day; weight is shared with Calorie & Weight Metrics.",
-    apptour_m_newme_text: "A 1,300 or 1,500-calorie menu in a magical game world – with ✓ per meal, swaps, shopping and challenges.",
+    apptour_m_newme_text: "A menu for the calories you choose, from 1,200 to 4,000, in a magical game world – with ✓ per meal, swaps, shopping and challenges.",
     apptour_ai_table_text: "Describe the table you need – the AI designs its columns (Premium).",
     apptour_ai_money_text: "Three short questions – and the month is planned in your budget: comes in, planned, left over.",
     apptour_ai_photo_link: "Saved in My Recipes.",
@@ -3848,7 +3848,7 @@ translations.en = {
     nm_sales_f3: "A monthly view with weight tracking",
     nm_sales_f2: "A daily ✓ for each meal, plus how many calories are left today",
     nm_sales_f1: "Two ready plans (1,300 / 1,500 calories) with at least 3 options for each meal",
-    nm_sales_subtitle: "A ready daily menu of 1,300 or 1,500 calories – with tracking, smart swaps, challenges and a progress journey.",
+    nm_sales_subtitle: "A ready daily menu for the calories you choose, from 1,200 to 4,000 – with tracking, smart swaps, challenges and a progress journey.",
     hamburger_group_planning: "Planning & Calendar", categories_menu_title: "All Categories", new_me_coming_soon: "A new personal program is on its way – coming soon.",    auth_login_subtitle: "Log in to your account:", auth_signup_subtitle: "Create a new account:",
     auth_email_placeholder: "Email", auth_password_placeholder: "Password (at least 6 characters)", auth_password_placeholder_login: "Password",
     toggle_password_title: "Show/hide password",
@@ -4368,4 +4368,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '719';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '720';
