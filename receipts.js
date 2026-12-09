@@ -670,10 +670,11 @@ function rcpRemoveFile() {
     rcpDraft.file = null;
     rcpRenderAttach();
 }
-// טיוטה שנסגרה בלי שמירה - הקובץ שהועלה בשבילה לא נשאר בתיקייה
+// טיוטה שנסגרה בלי שמירה - הקובץ שהועלה בשבילה לא נשאר בתיקייה (ואם היא באה משיתוף - שאר הקבצים ששותפו לא נפתחים)
 function rcpDiscardDraftUpload() {
     const f = rcpDraft && rcpDraft.file;
     if (f && f.isNew && f.path && supabaseClient) supabaseClient.storage.from(RCP_BUCKET).remove([f.path]).catch(() => {});
+    if (rcpDraft && rcpDraft.fromShare) rcpShareEnd();
     rcpDraft = null;
 }
 function rcpCloseForm() {
@@ -696,8 +697,12 @@ async function rcpShrinkImage(file) {
 }
 async function handleReceiptPhotoSelected(event) {
     const input = event.target;
-    let file = input.files && input.files[0];
+    const file = input.files && input.files[0];
     input.value = '';
+    await rcpAttachFile(file);
+}
+// קובץ לטופס - מהבחירה בטופס או משיתוף מאפליקציה אחרת (rcpShareNext): צילום גדול מתכווץ, והקובץ עולה לתיקייה הפרטית
+async function rcpAttachFile(file) {
     if (!file || !rcpDraft || !supabaseClient || !currentUserId) return;
     if (!/^image\//.test(file.type) && file.type !== 'application/pdf') { showAppToast(t('rcp_file_type'), 'error'); return; }
     file = await rcpShrinkImage(file);
@@ -779,6 +784,8 @@ async function submitReceiptEntry() {
     editingReceiptId = null;
     if (currentReceiptCategory && savedCat !== currentReceiptCategory) showAppToast(t('rcp_moved_toast').replace('{name}', rcpCatTitle(savedCat)));
     await loadReceipts(currentReceiptCategory);
+    // 📤 כמה קבצים ששותפו יחד: אחרי כל "שמירה" נפתח הבא
+    if (d.fromShare) { if (rcpShare && rcpShare.files.length) rcpShareNext(); else rcpShareEnd(); }
 }
 
 // =================== מילוי אוטומטי מהמסמך (scan-receipt) ===================
@@ -1416,3 +1423,106 @@ document.addEventListener('change', e => {
     if (id === 'receipt-date-input' && rcpDraft) { rcpDraft.dateTouched = true; rcpFieldTouched(id); }
     if ((id === 'rcp-exp-from' || id === 'rcp-exp-to') && document.getElementById('modal-receipts-export')?.classList.contains('open')) rcpRenderExport();
 });
+
+// =================== 📤 שיתוף מאפליקציה אחרת (אנדרואיד, כשהאפליקציה מותקנת במסך הבית) ===================
+// manifest.json share_target → sw.js שומר את הקבצים רגע במטמון של המכשיר ופותח את האפליקציה עם ?share=<id>.
+// כאן: "לאן לשמור?" - "הוצאות לבית" / "מסמכי העסק" פותחים את הטופס הרגיל עם הקובץ (שום דבר לא נשמר בלי "שמירה"),
+// ולצילום אחד גם "אירוע ביומן" (כמו "מילוי מתמונה"). עד 5 קבצים - אחרי כל "שמירה" נפתח הבא
+const RCP_SHARE_CACHE = 'not10-share-v1';
+const RCP_SHARE_MAX = 5;
+let rcpShare = null;   // { files: File[], cat, busy, thumb }
+const RCP_SHARE_IC = {
+    home: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4.5l8.5 7"/><path d="M6 10v9.5h12V10"/><path d="M10.2 19.5v-5h3.6v5"/></svg>',
+    business: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="17" rx="1.6"/><path d="M9 7.5h1.4M13.6 7.5H15M9 11h1.4M13.6 11H15M9 14.5h1.4M13.6 14.5H15M10.5 20.5v-3h3v3"/></svg>',
+    cal: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h2M14 13.5h2M8 17h2"/></svg>',
+};
+async function rcpShareCheck() {
+    let params;
+    try { params = new URLSearchParams(location.search); } catch { return; }
+    const id = params.get('share');
+    if (!id) return;
+    // רענון של הדף לא ישאל שוב
+    try { params.delete('share'); history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash); } catch { /* לא חשוב */ }
+    let files = [];
+    if (/^[a-z0-9]{4,40}$/.test(id) && id !== 'fail' && 'caches' in window) {
+        try {
+            const cache = await caches.open(RCP_SHARE_CACHE);
+            const keys = (await cache.keys()).filter(r => r.url.includes(`/share-target/${id}/`))
+                .sort((a, b) => a.url.localeCompare(b.url, 'en', { numeric: true }));
+            for (const k of keys) {
+                const res = await cache.match(k);
+                if (!res) continue;
+                const blob = await res.blob();
+                let name = '';
+                try { name = decodeURIComponent(res.headers.get('X-File-Name') || ''); } catch { /* שם לא תקין */ }
+                files.push(new File([blob], name || 'document', { type: blob.type || res.headers.get('Content-Type') || '' }));
+            }
+            await Promise.all(keys.map(k => cache.delete(k)));
+        } catch { files = []; }
+    }
+    const usable = files.filter(f => f.size > 0 && (/^image\//.test(f.type) || f.type === 'application/pdf')).slice(0, RCP_SHARE_MAX);
+    if (!usable.length) { showAppToast(t(files.length ? 'rcp_file_type' : 'rcp_share_fail'), 'error', 5000); return; }
+    rcpShareEnd();
+    rcpShare = { files: usable, cat: null, busy: false, thumb: null };
+    rcpShareSheet();
+}
+function rcpShareSheet() {
+    const body = document.getElementById('rcp-share-body');
+    if (!body || !rcpShare) return;
+    const files = rcpShare.files, f = files[0], one = files.length === 1;
+    const isImg = /^image\//.test(f.type);
+    if (isImg && !rcpShare.thumb) rcpShare.thumb = URL.createObjectURL(f);
+    const name = one ? (f.name || t('rcp_file')) : t('rcp_share_count').replace('{n}', Number(files.length).toLocaleString(currentLang));
+    const opt = (fn, ic, key) => `<button type="button" class="rcp-share-opt" onclick="${fn}"><span class="rcp-share-opt-ic">${ic}</span><span class="rcp-share-opt-t">${rcpEsc(t(key))}</span></button>`;
+    body.innerHTML = `<div class="rcp-det-head">
+            <h3 id="rcp-share-title">${rcpEsc(t('rcp_share_title'))}</h3>
+            <button type="button" class="rcp-icon-btn" onclick="rcpShareClose()" aria-label="${rcpEsc(t('close_btn'))}">${RCP_SVG.x}</button>
+        </div>
+        <div class="rcp-share-file">
+            ${rcpShare.thumb ? `<img class="rcp-share-thumb" src="${rcpShare.thumb}" alt="">` : `<span class="rcp-share-doc">${RCP_SVG.doc}</span>`}
+            <span class="rcp-share-name"><bdi>${rcpEsc(name).replace(/([_-])/g, '$1<wbr>')}</bdi></span>
+        </div>
+        <div class="rcp-share-opts">
+            ${opt("rcpShareTo('home')", RCP_SHARE_IC.home, 'receipt_category_home')}
+            ${opt("rcpShareTo('business')", RCP_SHARE_IC.business, 'receipt_category_business')}
+            ${one && isImg ? opt('rcpShareCal()', RCP_SHARE_IC.cal, 'rcp_share_cal') : ''}
+        </div>`;
+    openModal('modal-rcp-share');
+}
+async function rcpShareTo(cat) {
+    if (!rcpShare || rcpShare.busy) return;
+    rcpShare.busy = true;
+    rcpShare.cat = cat === 'business' ? 'business' : 'home';
+    closeModal('modal-rcp-share');
+    if (typeof navigateFromMenu === 'function') navigateFromMenu('receipts-section');
+    openReceiptCategory(rcpShare.cat);
+    await rcpShareNext();
+}
+async function rcpShareNext() {
+    const s = rcpShare;
+    if (!s || !s.files.length) { rcpShareEnd(); return; }
+    const file = s.files.shift();
+    openAddReceiptModal();
+    if (!rcpDraft || rcpShare !== s) return;
+    rcpDraft.category = s.cat || rcpDraft.category;
+    rcpDraft.fromShare = true;
+    rcpRenderForm();
+    await rcpAttachFile(file);
+}
+function rcpShareEnd() {
+    if (rcpShare && rcpShare.thumb) { try { URL.revokeObjectURL(rcpShare.thumb); } catch { /* כבר שוחרר */ } }
+    rcpShare = null;
+}
+function rcpShareClose() { closeModal('modal-rcp-share'); rcpShareEnd(); }
+// צילום אחד → "אירוע ביומן": חלון של אירוע חדש, והתמונה נקראת בדיוק כמו ב"מילוי מתמונה" (calendar-details.js)
+function rcpShareCal() {
+    if (!rcpShare || rcpShare.busy) return;
+    const file = rcpShare.files[0];
+    rcpShare.busy = true;
+    closeModal('modal-rcp-share');
+    rcpShareEnd();
+    if (!file || typeof openAddEventForDate !== 'function' || typeof calxPhotoPicked !== 'function') return;
+    openAddEventForDate(getLocalDateString());
+    if (typeof setCalendarEventKind === 'function') setCalendarEventKind('event');
+    calxPhotoPicked({ files: [file], value: '' });
+}

@@ -1,5 +1,5 @@
 // Service Worker: מאפשר קבלת Web Push והצגת התראות גם כשהאפליקציה סגורה/ברקע.
-// לא עושה caching של האתר עצמו - רק דף אחד ל"אין אינטרנט" (ר' למטה), push ו-notificationclick.
+// לא עושה caching של האתר עצמו - רק דף אחד ל"אין אינטרנט" (ר' למטה), push, notificationclick וקבלת שיתוף (share-target).
 // 📴 בלי חיבור (בחירתה 2026-11-26, מסך 8 - "הספר נח"): כשפותחים את האפליקציה ואין רשת, במקום דף השגיאה של הדפדפן מוצג
 // offline.html - הספר שלנו נושם, שלוש נקודות זהב, וכפתור ↻. שמור במטמון משלו; כל שאר הבקשות הולכות לרשת כרגיל
 const OFFLINE_CACHE = 'not10-offline-v1';
@@ -14,8 +14,34 @@ self.addEventListener('activate', (event) => {
         caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('not10-offline-') && k !== OFFLINE_CACHE).map((k) => caches.delete(k)))),
     ]));
 });
+// 📤 שיתוף מאפליקציה אחרת (manifest.json share_target - אנדרואיד, כשהאפליקציה מותקנת): הצילומים וקובצי ה-PDF נשמרים
+// רגע במטמון של המכשיר, והאפליקציה נפתחת עם ?share=<id> ושואלת לאן לשמור (receipts.js, rcpShareCheck), ומוחקת אותם מיד
+const SHARE_CACHE = 'not10-share-v1';
+async function handleShareTarget(req) {
+    const base = self.registration.scope;
+    const back = (q) => Response.redirect(new URL(`./index.html?share=${q}`, base).href, 303);
+    try {
+        const form = await req.formData();
+        const files = form.getAll('files').filter((f) => f && typeof f === 'object' && f.size > 0).slice(0, 5);
+        if (!files.length) return back('fail');
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const cache = await caches.open(SHARE_CACHE);
+        // שיתוף קודם שלא נפתח - לא נשאר במכשיר
+        await Promise.all((await cache.keys()).map((k) => cache.delete(k)));
+        await Promise.all(files.map((f, i) => cache.put(new URL(`share-target/${id}/${i}`, base).href, new Response(f, {
+            headers: { 'Content-Type': f.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(String(f.name || '').slice(0, 200)) },
+        }))));
+        return back(id);
+    } catch (e) {
+        return back('fail');
+    }
+}
 self.addEventListener('fetch', (event) => {
     const req = event.request;
+    if (req.method === 'POST' && new URL(req.url).pathname.endsWith('/share-target')) {
+        event.respondWith(handleShareTarget(req));
+        return;
+    }
     // פתיחה של דף (ניווט): אם הרשת נכשלה - הדף של "אין אינטרנט"
     if (req.mode === 'navigate') {
         event.respondWith(fetch(req).catch(() => caches.match('offline.html', { cacheName: OFFLINE_CACHE }).then((r) => r || Response.error())));
