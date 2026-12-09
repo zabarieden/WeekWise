@@ -12105,7 +12105,7 @@ html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
 .glass-ach-desc { position: relative; margin: 0; font-size: .92rem; line-height: 1.45; color: rgba(255, 255, 255, .82); text-wrap: balance; }
 .glass-ach-more { position: relative; margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: .86rem; color: rgba(255, 255, 255, .85); }
 .glass-ach-more li { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.glass-ach-brand { position: relative; margin-top: 8px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; color: rgba(255, 255, 255, .6); }
+.glass-ach-brand { position: relative; margin-top: 14px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; color: rgba(255, 255, 255, .6); }
 .glass-ach-actions { width: 100%; display: flex; gap: 10px; }
 .glass-ach-btn { flex: 1; min-height: 48px; border-radius: 16px; border: none; font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; background: #fff; color: #21143a; }
 .glass-ach-btn.is-ghost { background: rgba(255, 255, 255, .14); color: #fff; border: 1px solid rgba(255, 255, 255, .45); }

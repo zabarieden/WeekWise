@@ -8346,7 +8346,8 @@ async function drawGlassAchievement(o) {
         g.restore();
     };
     blob(320, 430, 330, a1); blob(780, 930, 330, a2);
-    const X = 150, Y = 190, CW = 780, CH = 940, R = 60;
+    // הכרטיס גבוה יותר (מ-940) - כדי שיהיה מקום לכותרת ארוכה + תיאור מעל שורת NOT10.ai (2026-12-09)
+    const X = 150, Y = 150, CW = 780, CH = 1050, R = 60;
     const rr = () => { g.beginPath(); g.moveTo(X + R, Y); g.arcTo(X + CW, Y, X + CW, Y + CH, R); g.arcTo(X + CW, Y + CH, X, Y + CH, R); g.arcTo(X, Y + CH, X, Y, R); g.arcTo(X, Y, X + CW, Y, R); g.closePath(); };
     const glass = g.createLinearGradient(X, Y, X + CW, Y + CH);
     glass.addColorStop(0, 'rgba(255,255,255,0.30)'); glass.addColorStop(1, 'rgba(255,255,255,0.07)');
@@ -8367,26 +8368,73 @@ async function drawGlassAchievement(o) {
     g.textAlign = 'center';
     try { g.direction = rtl ? 'rtl' : 'ltr'; } catch {}
     g.fillStyle = '#ffffff';
-    if (o.eyebrow) { g.font = `700 38px ${font}`; g.globalAlpha = 0.8; g.fillText(o.eyebrow, W / 2, Y + 110); g.globalAlpha = 1; }
-    g.beginPath(); g.arc(W / 2, Y + 330, 150, 0, Math.PI * 2);
+    // ✍️ שבירת שורות לפי מילים (Intl.Segmenter - גם יפנית / סינית / תאית, שאין בהן רווחים); מילה ארוכה מרוחב הכרטיס
+    // נשברת לפי אותיות. אף שורה לא נחתכת ולא יוצאת מהכרטיס
+    const maxW = CW - 120;
+    const segOf = kind => { try { return new Intl.Segmenter(currentLang, { granularity: kind }); } catch { return null; } };
+    const wordSeg = segOf('word'), charSeg = segOf('grapheme');
+    const lineBreak = (text, size, weight) => {
+        g.font = `${weight} ${size}px ${font}`;
+        const str = String(text || '').trim();
+        const parts = wordSeg ? Array.from(wordSeg.segment(str), s => s.segment) : str.split(/(\s+)/);
+        const fits = s => g.measureText(s).width <= maxW;
+        const lines = [];
+        let line = '';
+        parts.forEach(p => {
+            if (!p) return;
+            if (fits(line + p)) { line += p; return; }
+            if (line.trim()) lines.push(line.trim());
+            line = '';
+            p = p.replace(/^\s+/, '');
+            if (fits(p)) { line = p; return; }
+            (charSeg ? Array.from(charSeg.segment(p), s => s.segment) : Array.from(p)).forEach(ch => {
+                if (line && !fits(line + ch)) { lines.push(line); line = ''; }
+                line += ch;
+            });
+        });
+        if (line.trim()) lines.push(line.trim());
+        return lines;
+    };
+    if (o.eyebrow) {
+        let es = 38;
+        g.font = `700 ${es}px ${font}`;
+        while (es > 24 && g.measureText(o.eyebrow).width > maxW) { es -= 2; g.font = `700 ${es}px ${font}`; }
+        g.globalAlpha = 0.8; g.fillText(o.eyebrow, W / 2, Y + 100); g.globalAlpha = 1;
+    }
+    g.beginPath(); g.arc(W / 2, Y + 300, 140, 0, Math.PI * 2);
     g.fillStyle = 'rgba(255,255,255,0.16)'; g.fill();
     g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.5)'; g.stroke();
     // 🏆 הגביע האחד (במקום האימוג'י) - ואם התמונה לא נטענה, האימוג'י כמו קודם
     const trophy = await achTrophyImage();
-    if (trophy) g.drawImage(trophy, W / 2 - 140, Y + 330 - 140, 280, 280);
-    else { g.font = `150px ${font}`; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.fillText(o.icon || '', W / 2, Y + 340); }
-    g.textBaseline = 'alphabetic'; g.fillStyle = '#ffffff';
-    const wrap = (text, size, weight, y, maxLines, alpha) => {
-        g.font = `${weight} ${size}px ${font}`; g.globalAlpha = alpha;
-        const words = String(text || '').split(/\s+/); let line = '', lines = [];
-        words.forEach(w => { const tryL = line ? line + ' ' + w : w; if (g.measureText(tryL).width > CW - 120 && line) { lines.push(line); line = w; } else line = tryL; });
-        if (line) lines.push(line);
-        lines.slice(0, maxLines).forEach((l, i) => g.fillText(l, W / 2, y + i * size * 1.3));
-        g.globalAlpha = 1;
-        return y + Math.min(lines.length, maxLines) * size * 1.3;
+    if (trophy) g.drawImage(trophy, W / 2 - 130, Y + 300 - 130, 260, 260);
+    else { g.font = `140px ${font}`; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.fillText(o.icon || '', W / 2, Y + 310); }
+    g.fillStyle = '#ffffff';
+    // 📐 הכותרת והתיאור נמדדים קודם ומתכווצים עד שהם נכנסים בין הגביע לשורת NOT10.ai, ממורכזים ביניהם (בקשתה
+    // 2026-12-09: "ה2 שורות למטה כמעט מחוברות" - התיאור עלה על שורת התאריך כשהכותרת הייתה בשתי שורות)
+    const top = Y + 470, bottom = Y + CH - 130, avail = bottom - top;
+    let tSize = 84, dSize = 44, tLines = [], dLines = [], total = 0;
+    const measure = () => {
+        tLines = lineBreak(o.title, tSize, 800);
+        dLines = o.desc ? lineBreak(o.desc, dSize, 500) : [];
+        total = tLines.length * tSize * 1.22 + (dLines.length ? 26 + dLines.length * dSize * 1.38 : 0);
     };
-    const after = wrap(o.title, 84, 800, Y + 620, 2, 1);
-    if (o.desc) wrap(o.desc, 44, 500, after + 20, 3, 0.85);
+    measure();
+    while (total > avail && (tSize > 44 || dSize > 28)) {
+        if (tSize > 44) tSize -= 4;
+        if (dSize > 28 && (tSize <= 64 || dLines.length > 2)) dSize -= 2;
+        measure();
+    }
+    let y = top + Math.max(0, (avail - total) / 2);
+    g.textBaseline = 'middle';
+    g.font = `800 ${tSize}px ${font}`;
+    tLines.forEach(l => { g.fillText(l, W / 2, y + tSize * 0.61); y += tSize * 1.22; });
+    if (dLines.length) {
+        y += 26;
+        g.font = `500 ${dSize}px ${font}`; g.globalAlpha = 0.85;
+        dLines.forEach(l => { g.fillText(l, W / 2, y + dSize * 0.69); y += dSize * 1.38; });
+        g.globalAlpha = 1;
+    }
+    g.textBaseline = 'alphabetic';
     g.font = `600 32px ${font}`; g.globalAlpha = 0.7;
     g.fillText(`NOT10.ai · ${glassAchDate()}`, W / 2, Y + CH - 60);
     g.globalAlpha = 1;
