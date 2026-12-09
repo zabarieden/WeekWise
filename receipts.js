@@ -43,6 +43,8 @@ const RCP_SVG = {
     pencil: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>',
     x: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     download: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>',
+    bell: '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
+    cal: '<svg class="date-picker-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line></svg>',
 };
 
 function rcpEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
@@ -128,7 +130,16 @@ function openReceiptCategory(category) {
     const title = document.getElementById('receipts-list-title');
     if (title) title.textContent = rcpCatTitle(category);
     openSubTile('receipts-section', 'list');
-    loadReceipts(category);
+    return loadReceipts(category);
+}
+// 🛡️ נגיעה בתזכורת של אחריות / החזרה (send-due-reminders → sw.js → ?open=receipt): נפתחים הרשימה והמסמך עצמו
+async function rcpOpenFromReminder(id, cat) {
+    const okId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id || ''));
+    for (let i = 0; i < 40 && !(supabaseClient && currentUserId); i++) await new Promise(r => setTimeout(r, 250));
+    if (!supabaseClient || !currentUserId) return;
+    if (typeof navigateFromMenu === 'function') navigateFromMenu('receipts-section');
+    await openReceiptCategory(cat === 'business' ? 'business' : 'home');
+    if (okId && cachedReceiptsRows.some(r => r.id === id)) openReceiptDetails(id);
 }
 function rcpCatTitle(cat) { return t(cat === 'business' ? 'receipt_category_business' : 'receipt_category_home'); }
 
@@ -176,10 +187,28 @@ function rcpThumbHtml(r, cls) {
 }
 function rcpBadges(r, withTag) {
     const dir = r.direction === 'out' ? 'out' : 'in';
-    let html = `<span class="rcp-badge is-${dir}">${RCP_SVG[dir]}${rcpEsc(rcpDirLabel(dir))}</span>`;
+    // ב"הוצאות לבית" כל מסמך "התקבל", אז התגית מופיעה שם רק על מסמך ישן שסומן "הוצא"
+    let html = r.category === 'home' && dir === 'in' ? '' : `<span class="rcp-badge is-${dir}">${RCP_SVG[dir]}${rcpEsc(rcpDirLabel(dir))}</span>`;
     if (rcpIsCanceled(r)) html += `<span class="rcp-badge is-canceled">${rcpEsc(t('rcp_canceled'))}</span>`;
+    html += rcpKeepBadges(r);
     if (withTag && r.tag) html += `<span class="rcp-tag">${rcpEsc(r.tag)}</span>`;
     return html;
+}
+// 🛡️ אחריות / החזרה שנגמרות בשבוע הקרוב (כולל היום): תגית על המסמך - גם בלי התראות בטלפון רואים את זה ברשימה
+function rcpShortDay(iso) {
+    const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(currentLang, { day: 'numeric', month: 'short' });
+}
+function rcpDaysUntil(iso) {
+    const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+    const [ty, tm, td] = getLocalDateString().split('-').map(Number);
+    return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 86400000);
+}
+function rcpKeepBadges(r) {
+    if (r.category !== 'home' || rcpIsCanceled(r)) return '';
+    return [['return_until', 'rcp_keep_r_on'], ['warranty_until', 'rcp_keep_w_on']]
+        .filter(([k]) => r[k] && rcpDaysUntil(r[k]) >= 0 && rcpDaysUntil(r[k]) <= 7)
+        .map(([k, key]) => `<span class="rcp-badge is-soon">${RCP_SVG.bell}<span>${rcpEsc(t(key)).replace('{date}', `<bdi>${rcpEsc(rcpShortDay(r[k]))}</bdi>`)}</span></span>`).join('');
 }
 function rcpMeta(r) {
     const parts = [];
@@ -296,6 +325,8 @@ function rcpRenderDetails() {
             ${kv(t('rcp_before_vat'), money(r.amount_before_vat))}
             ${kv(t('rcp_vat'), money(r.vat_amount))}
             ${kv(t('rcp_total_label'), money(r.amount), 'is-total')}
+            ${r.category === 'home' ? kv(t('rcp_warranty_label'), r.warranty_until ? rcpEsc(rcpDateLabel(r.warranty_until, true)) : '') : ''}
+            ${r.category === 'home' ? kv(t('rcp_return_label'), r.return_until ? rcpEsc(rcpDateLabel(r.return_until, true)) : '') : ''}
             ${kv(t('rcp_cat_label'), catTag)}
             ${kv(t('rcp_note_label'), r.note ? rcpEsc(r.note) : '')}
         </dl>
@@ -501,7 +532,101 @@ function rcpNewDraft(row) {
         auto: {},
         flags: new Set(),
         aiBusy: false,
+        // 🏠 אחריות / החזרה (רק ב"הוצאות לבית"). keepRel = נבחר "שנה" / "14 יום"... - זז יחד עם תאריך המסמך
+        keep: { warranty: row ? (row.warranty_until || null) : null, ret: row ? (row.return_until || null) : null },
+        keepRel: {},
+        // מסמך קיים שסומן "הוצא": הטופס המלא נשאר (גם ב"הוצאות לבית"), כדי שהכיוון שלו לא ישתנה בלי שרואים
+        legacyOut: !!(row && row.direction === 'out'),
     };
+}
+// 🏠 "הוצאות לבית": בלי "התקבל / הוצא" (תמיד התקבל), סוג המסמך, המספר והמע"מ ב"פרטים נוספים", ו"אחריות עד" / "אפשר להחזיר עד"
+function rcpHomeMode(d) { return !!d && d.category === 'home' && !d.legacyOut; }
+function rcpDir(d) { return rcpHomeMode(d) ? 'in' : (d && d.direction === 'out' ? 'out' : 'in'); }
+function rcpLayout() {
+    const d = rcpDraft;
+    if (!d) return;
+    const home = rcpHomeMode(d);
+    const type = rcpEl('rcp-type-field'), num = rcpEl('rcp-number-field'), vat = rcpEl('rcp-vat');
+    const dateRow = rcpEl('rcp-date-row'), amount = rcpEl('rcp-amount-field'), more = rcpEl('rcp-more-body');
+    if (!type || !num || !vat || !dateRow || !amount || !more) return;
+    rcpEl('rcp-dir-seg').classList.toggle('hidden', home);
+    rcpEl('rcp-keep').classList.toggle('hidden', !home);
+    rcpEl('rcp-more').classList.toggle('hidden', !home);
+    if (home && type.parentElement !== more) {
+        more.append(type, num, vat);
+        vat.classList.add('is-flat');
+        vat.open = true;
+    } else if (!home && type.parentElement === more) {
+        dateRow.before(type);
+        dateRow.append(num);
+        amount.after(vat);
+        vat.classList.remove('is-flat');
+        vat.open = !!(rcpEl('rcp-net').value.trim() || rcpEl('rcp-vat-amt').value.trim() || d.flags.has('net') || d.flags.has('vat'));
+    }
+}
+const RCP_KEEP = {
+    warranty: { label: 'rcp_warranty_label', rel: [['1y', 'rcp_keep_1y'], ['2y', 'rcp_keep_2y']], months: 12 },
+    ret: { label: 'rcp_return_label', rel: [['14d', 'rcp_keep_14d'], ['30d', 'rcp_keep_30d']], months: 0 },
+};
+function rcpKeepBase() {
+    const v = rcpEl('receipt-date-input').value;
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : getLocalDateString();
+}
+function rcpKeepCalc(rel, base) {
+    const [y, m, d] = base.split('-').map(Number);
+    const n = parseInt(rel, 10);
+    let dt;
+    if (rel.endsWith('y')) {
+        dt = new Date(y + n, m - 1, d);
+        if (dt.getMonth() !== m - 1) dt = new Date(y + n, m, 0);   // 29 בפברואר → 28 בפברואר
+    } else dt = new Date(y, m - 1, d + n);
+    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+}
+function rcpRenderKeep() {
+    const d = rcpDraft;
+    if (!d || !rcpHomeMode(d)) return;
+    [['warranty', 'rcp-warranty-field'], ['ret', 'rcp-return-field']].forEach(([key, boxId]) => {
+        const box = rcpEl(boxId);
+        if (!box) return;
+        const cfg = RCP_KEEP[key], v = d.keep[key], lid = `${boxId}-label`;
+        const label = `<span class="rcp-label" id="${lid}"><span>${rcpEsc(t(cfg.label))}</span></span>`;
+        box.innerHTML = v
+            ? `${label}<div class="rcp-keep-set">
+                    <button type="button" class="date-picker-field-trigger" aria-labelledby="${lid} ${boxId}-val" onclick="rcpKeepPick('${key}')">${RCP_SVG.cal}<span id="${boxId}-val">${rcpEsc(rcpDateLabel(v, true))}</span></button>
+                    <button type="button" class="rcp-icon-btn" aria-label="${rcpEsc(t('vision_date_clear'))}" title="${rcpEsc(t('vision_date_clear'))}" onclick="rcpKeepSet('${key}', null)"><span aria-hidden="true">✕</span></button>
+                </div>`
+            : `${label}<div class="rcp-chips" role="group" aria-labelledby="${lid}">${cfg.rel.map(([rel, k]) => `<button type="button" class="rcp-chip" onclick="rcpKeepRel('${key}','${rel}')">${rcpEsc(t(k))}</button>`).join('')}<button type="button" class="rcp-chip" onclick="rcpKeepPick('${key}')">${RCP_SVG.pencil}${rcpEsc(t('rcp_keep_other'))}</button></div>`;
+    });
+}
+function rcpKeepRel(key, rel) {
+    if (!rcpDraft || !RCP_KEEP[key]) return;
+    rcpDraft.keep[key] = rcpKeepCalc(rel, rcpKeepBase());
+    rcpDraft.keepRel[key] = rel;
+    rcpRenderKeep();
+}
+function rcpKeepSet(key, v) {
+    if (!rcpDraft || !RCP_KEEP[key]) return;
+    rcpDraft.keep[key] = /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : null;
+    delete rcpDraft.keepRel[key];
+    rcpRenderKeep();
+}
+function rcpKeepPick(key) {
+    const d = rcpDraft;
+    if (!d || !RCP_KEEP[key]) return;
+    openCustomDatePicker(d.keep[key] || null, v => { if (rcpDraft === d) rcpKeepSet(key, v); });
+    // בלי תאריך: הלוח נפתח בערך איפה שהאחריות / ההחזרה נגמרות (שנה אחרי המסמך / חודש המסמך)
+    if (!d.keep[key] && typeof shiftMonthKey === 'function' && typeof renderCustomDatePickerGrid === 'function') {
+        customDatePickerViewMonth = shiftMonthKey(rcpKeepBase().slice(0, 7), RCP_KEEP[key].months);
+        renderCustomDatePickerGrid();
+    }
+}
+// תאריך המסמך השתנה (ביד או במילוי האוטומטי): "שנה" / "14 יום" שנבחרו זזים איתו
+function rcpKeepFollowDate() {
+    const d = rcpDraft;
+    if (!d || !rcpHomeMode(d)) return;
+    let changed = false;
+    Object.entries(d.keepRel).forEach(([key, rel]) => { d.keep[key] = rcpKeepCalc(rel, rcpKeepBase()); changed = true; });
+    if (changed) rcpRenderKeep();
 }
 function openAddReceiptModal() {
     rcpDiscardDraftUpload();
@@ -537,6 +662,8 @@ function rcpFillForm(row) {
     rcpEl('rcp-note').value = row ? (row.note || '') : '';
     const vatFold = rcpEl('rcp-vat');
     if (vatFold) vatFold.open = !!(row && (row.amount_before_vat != null || row.vat_amount != null));
+    const moreFold = rcpEl('rcp-more');
+    if (moreFold) moreFold.open = false;
     const dateInput = rcpEl('receipt-date-input');
     dateInput.value = row ? row.receipt_date : getLocalDateString();
     updateDateFieldDisplay('receipt-date-input');
@@ -546,10 +673,12 @@ function rcpFillForm(row) {
 function rcpRenderForm() {
     if (!rcpDraft) return;
     const d = rcpDraft;
+    rcpLayout();
     document.querySelectorAll('#rcp-dir-seg [data-dir]').forEach(b => { const on = b.dataset.dir === d.direction; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     document.querySelectorAll('#rcp-cat-seg [data-cat]').forEach(b => { const on = b.dataset.cat === d.category; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
     const partyLabel = rcpEl('rcp-party-label-text');
-    if (partyLabel) { const k = d.direction === 'out' ? 'rcp_party_out' : 'rcp_party_in'; partyLabel.setAttribute('data-i18n', k); partyLabel.textContent = t(k); }
+    if (partyLabel) { const k = rcpDir(d) === 'out' ? 'rcp_party_out' : 'rcp_party_in'; partyLabel.setAttribute('data-i18n', k); partyLabel.textContent = t(k); }
+    rcpRenderKeep();
     const types = rcpEl('rcp-type-chips');
     types.innerHTML = RCP_TYPES.map(k => `<button type="button" class="rcp-chip${d.doc_type === k ? ' is-on' : ''}" aria-pressed="${d.doc_type === k}" onclick="rcpSetType('${k}')">${k === 'other' ? RCP_SVG.pencil : ''}${rcpEsc(t('rcp_type_' + k))}</button>`).join('');
     rcpEl('rcp-type-other').classList.toggle('hidden', d.doc_type !== 'other');
@@ -753,8 +882,9 @@ async function submitReceiptEntry() {
     if (!currency) currency = 'ILS';
     if (/^[a-z]{3}$/i.test(currency)) currency = currency.toUpperCase();
     const txt = id => { const v = rcpEl(id).value.trim(); return v || null; };
+    const home = rcpHomeMode(d);
     const payload = {
-        direction: d.direction,
+        direction: rcpDir(d),
         doc_type: d.doc_type,
         doc_type_other: d.doc_type === 'other' ? txt('rcp-type-other') : null,
         party_name: txt('rcp-party'),
@@ -771,6 +901,8 @@ async function submitReceiptEntry() {
         file_name: d.file && d.file.path ? (d.file.name || null) : null,
         file_type: d.file && d.file.path ? (d.file.type || null) : null,
         image_url: d.file && d.file.legacyUrl ? d.file.legacyUrl : null,
+        warranty_until: home ? d.keep.warranty : null,
+        return_until: home ? d.keep.ret : null,
     };
     // קבלה מהגרסה הקודמת: הכותרת הישנה הופיעה בשדה השם, אז מה שנשמר עכשיו בשדה הוא השם, והכותרת הישנה מתפנה
     const old = editingReceiptId ? cachedReceiptsRows.find(r => r.id === editingReceiptId) : null;
@@ -820,7 +952,7 @@ async function rcpAiFill() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             // הכיוון קובע את מי לקרוא כ"ספק או לקוח": במסמך שהתקבל - מי שהוציא אותו; במסמך שהוצא - הלקוח
-            body: JSON.stringify({ ...(byText ? { inbox_id: d.mailText.id } : { path: d.file.path }), lang: currentLang, direction: d.direction === 'out' ? 'out' : 'in' }),
+            body: JSON.stringify({ ...(byText ? { inbox_id: d.mailText.id } : { path: d.file.path }), lang: currentLang, direction: rcpDir(d) }),
         });
         out = await res.json().catch(() => ({}));
     } catch (e) { out = { error: 'network' }; }
@@ -864,6 +996,9 @@ function rcpApplyAi(f) {
     if (tot != null) setText('receipt-amount-input', 'total', rcpNumStr(tot)); else if (!rcpEl('receipt-amount-input').value.trim()) flag('total');
     if (net != null) setText('rcp-net', 'net', rcpNumStr(net)); else if (!rcpEl('rcp-net').value.trim()) flag('net');
     if (vat != null) setText('rcp-vat-amt', 'vat', rcpNumStr(vat)); else if (!rcpEl('rcp-vat-amt').value.trim()) flag('vat');
+    // 🏠 ב"הוצאות לבית" סוג, מספר ומע"מ מקופלים ב"פרטים נוספים" - מה שזוהה נשמר שם, ומה שלא זוהה לא מסומן "לבדיקה"
+    if (rcpHomeMode(d)) ['type', 'number', 'net', 'vat'].forEach(k => d.flags.delete(k));
+    rcpKeepFollowDate();
     rcpRenderForm();
     rcpAiBanner(t(d.flags.size ? 'rcp_ai_done' : 'rcp_ai_all'));
 }
@@ -1496,7 +1631,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
     const id = e.target && e.target.id;
-    if (id === 'receipt-date-input' && rcpDraft) { rcpDraft.dateTouched = true; rcpFieldTouched(id); }
+    if (id === 'receipt-date-input' && rcpDraft) { rcpDraft.dateTouched = true; rcpFieldTouched(id); rcpKeepFollowDate(); }
     if ((id === 'rcp-exp-from' || id === 'rcp-exp-to') && document.getElementById('modal-receipts-export')?.classList.contains('open')) rcpRenderExport();
 });
 

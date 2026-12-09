@@ -135,6 +135,44 @@ const WATER_WORDS: Record<string, { t: string; y: string; d: string }> = {
     hu: { t: "Ideje egy pohár víznek", y: "Víz tegnap", d: "Víz ma" },
     fi: { t: "Aika lasilliselle vettä", y: "Vesi eilen", d: "Vesi tänään" },
 };
+// 🛡️ "הוצאות לבית" (בחירתה 2026-12-08): "אחריות עד" / "אפשר להחזיר עד" - התזכורת שבוע לפני. אותן מילים כמו באפליקציה
+// (i18n: rcp_keep_w_on / rcp_keep_r_on), {date} = יום וחודש בשפה של המשתמש/ת
+const KEEP_WORDS: Record<string, { w: string; r: string }> = {
+    en: { w: "Warranty until {date}", r: "Return by {date}" },
+    he: { w: "אחריות עד {date}", r: "אפשר להחזיר עד {date}" },
+    es: { w: "Garantía hasta el {date}", r: "Devolución hasta el {date}" },
+    fr: { w: "Garantie jusqu’au {date}", r: "Retour jusqu’au {date}" },
+    ar: { w: "الضمان حتى {date}", r: "الإرجاع حتى {date}" },
+    ru: { w: "Гарантия до {date}", r: "Вернуть можно до {date}" },
+    de: { w: "Garantie bis {date}", r: "Rückgabe bis {date}" },
+    pt: { w: "Garantia até {date}", r: "Devolução até {date}" },
+    ja: { w: "保証は{date}まで", r: "返品は{date}まで" },
+    zh: { w: "保修至{date}", r: "可退货至{date}" },
+    hi: { w: "वारंटी {date} तक", r: "वापसी {date} तक" },
+    ko: { w: "{date}까지 보증", r: "{date}까지 반품 가능" },
+    tr: { w: "Garanti bitişi: {date}", r: "Son iade: {date}" },
+    id: { w: "Garansi sampai {date}", r: "Bisa dikembalikan sampai {date}" },
+    it: { w: "Garanzia fino al {date}", r: "Reso entro il {date}" },
+    vi: { w: "Bảo hành đến {date}", r: "Đổi trả đến {date}" },
+    pl: { w: "Gwarancja do {date}", r: "Zwrot do {date}" },
+    th: { w: "รับประกันถึง {date}", r: "คืนสินค้าได้ถึง {date}" },
+    ur: { w: "وارنٹی {date} تک", r: "واپسی {date} تک" },
+    bn: { w: "ওয়ারেন্টি {date} পর্যন্ত", r: "ফেরত {date} পর্যন্ত" },
+    sw: { w: "Dhamana hadi {date}", r: "Kurudisha hadi {date}" },
+    uk: { w: "Гарантія до {date}", r: "Повернути можна до {date}" },
+    el: { w: "Εγγύηση έως {date}", r: "Επιστροφή έως {date}" },
+    nl: { w: "Garantie tot {date}", r: "Retour tot {date}" },
+    ca: { w: "Garantia fins al {date}", r: "Devolució fins al {date}" },
+    ro: { w: "Garanție până la {date}", r: "Returnare până la {date}" },
+    yo: { w: "Ìdánilójú títí di {date}", r: "Ìdápadà títí di {date}" },
+    sv: { w: "Garanti till {date}", r: "Retur senast {date}" },
+    nb: { w: "Garanti til {date}", r: "Retur innen {date}" },
+    da: { w: "Garanti til {date}", r: "Returnering senest {date}" },
+    cs: { w: "Záruka do {date}", r: "Vrácení do {date}" },
+    hu: { w: "Garancia vége: {date}", r: "Visszaküldés határideje: {date}" },
+    fi: { w: "Takuu päättyy {date}", r: "Palautus viimeistään {date}" },
+};
+const KEEP_DAYS_AHEAD = 7;
 const ML_PER_FL_OZ = 29.5735;
 // 1,800 מ״ל → "1.8 ל׳", 600 → "600 מ״ל"; באונקיות → "60.9 fl oz"
 function waterAmount(ml: number, unit: string, lang: string) {
@@ -497,6 +535,47 @@ async function handleRequest(): Promise<Response> {
                         const body = `${waterAmount(wDay.total, wUnit, lang)} / ${waterAmount(goal, wUnit, lang)}`;
                         await pushToUser(targets, { title: ww.t, body, tag: `weekwise-water-${wallClock.dateStr}`, data: { open: "water" } }, { urgency: "normal", TTL: 1800 });
                     }
+                }
+            }
+        }
+
+        // 🛡️ אחריות / החזרה שנגמרות בשבוע הקרוב (receipts.warranty_until / return_until, רק ב"הוצאות לבית"): התראה אחת לכל תאריך,
+        // בין 10:00 ל-21:00 (פעם ב-10 דקות בודקים). warranty_reminded / return_reminded = התאריך שעליו כבר נשלחה - תאריך שהשתנה
+        // מקבל תזכורת משלו. מסמך שבוטל או שנערך היום (רק עכשיו הכניסו את התאריך) - לא היום. לחיצה פותחת את המסמך
+        if (nowMinutes >= 600 && nowMinutes < 1260 && nowMinutes % 10 === 0) {
+            const keepFrom = wallClock.dateStr, keepTo = dateOfNum(todayNum + KEEP_DAYS_AHEAD);
+            const { data: keepRows } = await supabase.from("receipts")
+                .select("id, category, party_name, title, status, updated_at, warranty_until, return_until, warranty_reminded, return_reminded")
+                .eq("user_id", userId).eq("category", "home")
+                .or(`and(warranty_until.gte.${keepFrom},warranty_until.lte.${keepTo}),and(return_until.gte.${keepFrom},return_until.lte.${keepTo})`);
+            const kw = KEEP_WORDS[lang] || KEEP_WORDS.en;
+            for (const r of keepRows ?? []) {
+                if (r.status === "canceled") continue;
+                if (r.updated_at && getLocalWallClock(new Date(r.updated_at), timeZone).dateStr === wallClock.dateStr) continue;
+                for (const [kind, col, sentCol] of [["w", "warranty_until", "warranty_reminded"], ["r", "return_until", "return_reminded"]] as const) {
+                    const until = r[col] ? String(r[col]).slice(0, 10) : "";
+                    if (!until || until < keepFrom || until > keepTo || (r[sentCol] && String(r[sentCol]).slice(0, 10) === until)) continue;
+                    checked++;
+                    // "תופסים": רק מי שמסמן ראשון שולח (ואם התאריך השתנה באמצע - לא)
+                    const { data: won, error: wonErr } = await supabase.from("receipts").update({ [sentCol]: until })
+                        .eq("id", r.id).eq("user_id", userId).eq(col, until)
+                        .or(`${sentCol}.is.null,${sentCol}.neq.${until}`).select("id");
+                    if (wonErr || !won || !won.length) continue;
+                    let day = until;
+                    try { day = new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${until}T00:00:00Z`)); } catch { /* ISO */ }
+                    const line = (kind === "w" ? kw.w : kw.r).replace("{date}", day);
+                    const name = String(r.party_name || r.title || "").trim().slice(0, 80);
+                    const rel = relativeDay(lang, dayNumOf(until) - todayNum);
+                    const payload = {
+                        title: name || line,
+                        body: name ? [line, rel].filter(Boolean).join(" · ") : rel,
+                        tag: `weekwise-keep-${kind}-${r.id}`,
+                        data: { open: "receipt", id: r.id, cat: r.category === "business" ? "business" : "home" },
+                        lateOk: true,
+                    };
+                    const delivered = await pushToUser(targets, payload, { urgency: "normal", TTL: 6 * 3600 });
+                    // לא הגיע לאף מכשיר - מורידים את הסימון, וננסה שוב בבדיקה הבאה
+                    if (!delivered) await supabase.from("receipts").update({ [sentCol]: r[sentCol] ?? null }).eq("id", r.id).eq("user_id", userId).eq(sentCol, until);
                 }
             }
         }

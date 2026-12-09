@@ -54,7 +54,8 @@ self.addEventListener('fetch', (event) => {
 });
 
 // ⏱️ התראה שהטלפון החזיק (חיסכון סוללה) ושוחררה יותר מחצי שעה אחרי שהשרת שלח אותה - כבר לא רלוונטית
-// (לפי בקשה מפורשת, 2026-12-02: "זה הודיע לי שעתיים וחצי אחרי הזמן בתזכורות לסדר את זה"). sentAt מגיע מ-send-due-reminders
+// (לפי בקשה מפורשת, 2026-12-02: "זה הודיע לי שעתיים וחצי אחרי הזמן בתזכורות לסדר את זה"). sentAt מגיע מ-send-due-reminders.
+// lateOk = תזכורת שלא קשורה לשעה (אחריות / החזרה שנגמרות בעוד שבוע) - מוצגת גם כשמגיעה באיחור
 const PUSH_STALE_MS = 30 * 60 * 1000;
 self.addEventListener('push', (event) => {
     let payload = { title: 'NOT10.ai', body: '' };
@@ -62,7 +63,7 @@ self.addEventListener('push', (event) => {
         try { payload = event.data.json(); } catch { payload.body = event.data.text(); }
     }
     const title = payload.title || 'NOT10.ai';
-    if (payload.sentAt && Date.now() - Number(payload.sentAt) > PUSH_STALE_MS) {
+    if (payload.sentAt && !payload.lateOk && Date.now() - Number(payload.sentAt) > PUSH_STALE_MS) {
         // בכל push חייבים להציג התראה (אחרת הדפדפן מציג הודעה כללית משלו) - מציגים בשקט וסוגרים מיד
         event.waitUntil(self.registration.showNotification(title, { tag: 'weekwise-stale', silent: true })
             .then(() => self.registration.getNotifications({ tag: 'weekwise-stale' }))
@@ -165,6 +166,13 @@ self.addEventListener('notificationclick', (event) => {
     // 💧 תזכורת שתייה לפי הקצב (send-due-reminders): נפתח ישר מעקב המים
     if (data && data.open === 'water') {
         event.waitUntil(focusOrOpenApp('./index.html?open=water'));
+        return;
+    }
+    // 🛡️ אחריות / החזרה שנגמרות בעוד שבוע (send-due-reminders): נפתח המסמך עצמו
+    if (data && data.open === 'receipt') {
+        const id = /^[0-9a-f-]{36}$/i.test(data.id || '') ? data.id : '';
+        const cat = data.cat === 'business' ? 'business' : 'home';
+        event.waitUntil(focusOrOpenApp(`./index.html?open=receipt${id ? `&id=${id}` : ''}&cat=${cat}`));
         return;
     }
     // תזכורת ארוחה של New Me (data.open = 'newme') פותחת ישר את התפריט של היום; אחרת - הצצה להיום

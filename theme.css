@@ -15239,6 +15239,15 @@ html.light-mode .gv-ach-box i { background: color-mix(in srgb, var(--accent-pink
 .rcp-mailtext-body > .is-gap { height: .7em; }
 .rcp-mailtext-body a { color: var(--accent-purple-light-text); text-decoration: underline; }
 .rcp-mailtext-add { flex: none; margin-top: 12px; min-height: 46px; border-radius: 14px; font-weight: 800; font-size: .95rem; line-height: 1.3; overflow-wrap: anywhere; }
+/* 🏠 "הוצאות לבית" (receipts.js, rcpLayout): "אחריות עד" / "אפשר להחזיר עד" ו"פרטים נוספים" (סוג, מספר ומע"מ - המע"מ בלי קיפול שני) */
+.rcp-keep-set { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rcp-keep-set .date-picker-field-trigger { flex: 1 1 auto; min-width: 0; }
+.rcp-keep-set .rcp-icon-btn { width: 40px; height: 40px; font-size: 1rem; }
+.rcp-vat.is-flat { margin: 0; padding: 0; border: 0; border-radius: 0; }
+.rcp-vat.is-flat > summary { display: none; }
+.rcp-badges:empty { display: none; }
+.rcp-badge.is-soon { max-width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--accent-purple) 24%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 55%, transparent); }
+.rcp-badge.is-soon > span { min-width: 0; overflow-wrap: anywhere; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

@@ -11666,9 +11666,13 @@ function handleNotificationDeepLink() {
     try { rem = params.get('rem') ? JSON.parse(params.get('rem')) : null; } catch { rem = null; }
     // 📅 יומן שלב 3: תזכורת נוספת / זמן לצאת / סיכום בוקר / "מה מחר" - נפתח היומן על היום הזה
     const calDateParam = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : null;
+    // 🛡️ אחריות / החזרה (send-due-reminders): id = המסמך, cat = home / business
+    const docId = params.get('id'), docCat = params.get('cat');
     params.delete('open');
     params.delete('rem');
     params.delete('date');
+    params.delete('id');
+    params.delete('cat');
     const newUrl = window.location.pathname + (params.toString() ? `?${params}` : '');
     window.history.replaceState({}, '', newUrl);
     if (rem && rem.sourceType) { openTodayPeekPanel(); setTimeout(() => openReminderFromNotification(rem), 600); return; }
@@ -11681,6 +11685,7 @@ function handleNotificationDeepLink() {
         if (typeof switchToTab === 'function') switchToTab('nutrition-section');
         setTimeout(() => { if (typeof openSubTile === 'function') openSubTile('nutrition-section', 'water'); if (typeof loadWaterData === 'function' && currentUserId) loadWaterData(); }, 300);
     }
+    else if (open === 'receipt' && typeof rcpOpenFromReminder === 'function') rcpOpenFromReminder(docId, docCat);
 }
 // פותח את מסך היומן על תאריך מסוים (בתצוגה שנבחרה); הכרטיס של לוח החודש נפתח אם היה סגור
 function openCalendarOnDate(dateStr) {
@@ -12511,7 +12516,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_sets', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
-    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
+    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
