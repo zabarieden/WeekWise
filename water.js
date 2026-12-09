@@ -241,6 +241,8 @@ async function addWaterLog(amountMl, opts = {}) {
     const msg = kcal > 0 ? t('water_added_kcal').replace('{amount}', waterFmt(amountMl)).replace('{n}', kcal) : t('water_added').replace('{amount}', waterFmt(amountMl));
     if (typeof calShowUndo === 'function') calShowUndo(msg, () => waterUndo(row.id, food));
     else showAppToast(msg);
+    // 🎆 מה שנוסף עכשיו - כדי לדעת אם הוא זה שחצה את היעד (ר' celebrateWaterGoalIfNeeded למטה)
+    waterJustAddedMl = amountMl;
     loadWaterData();
     if (typeof loadMyDayWater === 'function') loadMyDayWater();
 }
@@ -695,11 +697,23 @@ function waterFireworks() {
     };
     requestAnimationFrame(frame);
 }
+// 🎆 חגיגת מים בכל פעם שמגיעים ליעד של היום (בקשתה 2026-12-09: "באותו יום לא משנה כמה פעמים משתמשים משנים תמיד תהיה
+// חגיגת מים"): כששתייה חוצה את היעד, או כשהיה "עוד לא" ועכשיו "הגעתי" (אחרי שינוי מספר הבקבוקים / היעד, או מחיקה
+// והוספה) - חגיגה, גם כמה פעמים ביום. רק בפעם הראשונה שהאפליקציה רואה שהיעד כבר הושג (פתיחה / רענון) - חגיגה רק אם
+// עוד לא הייתה היום במכשיר הזה, שלא תהיה חגיגה מכל רענון
+let waterGoalWas = null, waterGoalWasDay = null, waterJustAddedMl = 0;
 if (typeof celebrateWaterGoalIfNeeded === 'function') {
     celebrateWaterGoalIfNeeded = function (todayTotal, goal, today) {
-        if (goal <= 0 || todayTotal < goal) return;
+        const reached = goal > 0 && todayTotal >= goal;
+        const was = waterGoalWasDay === today ? waterGoalWas : null;
+        const added = waterJustAddedMl;
+        waterGoalWas = reached; waterGoalWasDay = today; waterJustAddedMl = 0;
+        if (!reached) return;
+        const crossedNow = added > 0 && todayTotal - added < goal;
         const key = `weekwise_water_celebrated_${today}`;
-        try { if (localStorage.getItem(key) === 'true') return; localStorage.setItem(key, 'true'); } catch {}
+        let seenToday = false;
+        try { seenToday = localStorage.getItem(key) === 'true'; localStorage.setItem(key, 'true'); } catch {}
+        if (!crossedNow && was !== false && (was === true || seenToday)) return;
         waterFireworks();
         showAppToast(t('water_goal_reached'));
     };
