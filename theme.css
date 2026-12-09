@@ -15173,6 +15173,25 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
 .aiq-row-val { min-width: 0; font-size: 0.85rem; color: var(--text-secondary); overflow-wrap: break-word; }
 .aiq-row-sub { flex-basis: 100%; min-width: 0; font-size: 0.78rem; color: var(--text-secondary); overflow-wrap: break-word; }
 
+/* 🖍️ "מה מפריע לי" - שורת מרקר (בחירתה 2026-12-09, "2 מרקר"): בלי עיגול ✓, לא נספרת ביעדים של היום. נגיעה בשורה צובעת את
+   המילים כמו מרקר ורוד (על כל שורה בנפרד - .mark-ink הוא inline) והנקודה מתמלאת. בהיום שלי, ב"תזונה", בפוקוס וביומן של היום */
+.mark-ink { padding: 0 2px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color .2s ease; }
+.is-marked .mark-ink { background: linear-gradient(transparent 48%, color-mix(in srgb, var(--accent-pink) 46%, transparent) 48%, color-mix(in srgb, var(--accent-pink) 46%, transparent) 94%, transparent 94%); }
+html.light-mode .is-marked .mark-ink { background: linear-gradient(transparent 48%, color-mix(in srgb, var(--accent-pink) 34%, transparent) 48%, color-mix(in srgb, var(--accent-pink) 34%, transparent) 94%, transparent 94%); }
+.myday-row.is-optional .myday-dot { border-color: var(--accent-pink); }
+.myday-row.is-optional.is-marked .myday-dot { background: var(--accent-pink); }
+.myday-row .myday-main.myday-mark { min-height: 40px; justify-content: center; cursor: pointer; }
+.myday-mark:disabled, .goal-mark-btn:disabled, .hf-mark:disabled { cursor: default; }
+.myday-mark:focus-visible, .goal-mark-btn:focus-visible, .hf-mark:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 3px; border-radius: 6px; }
+.goal-mark-dot { flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--accent-pink); }
+.today-goal-task-row.is-marked .goal-mark-dot { background: var(--accent-pink); }
+.goal-mark-btn { flex: 1 1 auto; min-width: 0; display: block; min-height: 32px; padding: 4px 0; border: none; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.goal-mark-btn .today-tasks-text { display: block; }
+.hf-row.is-optional { padding: 7px 12px; border-radius: 12px; }
+.hf-row.is-optional .hf-dot { width: 10px; height: 10px; margin-inline: 5px; box-sizing: border-box; background: none; border: 2px solid var(--accent-pink); }
+.hf-row.is-optional .hf-dot.is-on { background: var(--accent-pink); }
+.hf-mark { flex: 1; min-width: 0; display: block; min-height: 32px; padding: 4px 0; border: none; background: none; color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 600; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

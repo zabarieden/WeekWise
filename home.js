@@ -383,6 +383,18 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
         const linked = gi.goalId ? routineLinked.get(goalLinkKey(gi.goalId, gi.milestoneId)) : null;
         const linkedTime = linked ? String(linked.time || '').slice(0, 5) : '';
         const food = myDayGoalIsFood(gi, mealRe);
+        // 🖍️ "מה מפריע לי" - לא חלק מהיעדים של היום (בקשתה 2026-12-08; בחירתה 2026-12-09: "2 מרקר"): checkable: false - לא נספר
+        // ב"נעשו X מתוך Y", לא ב"עכשיו / הבא" ולא בחגיגה; optional - הציר והפוקוס מציירים אותו כשורת מרקר (בלי עיגול ✓)
+        if (gi.optional) {
+            const minutes = linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null);
+            const toggle = checked => gi.toggle(checked);
+            items.push({
+                kind: 'task', optional: true, group: food ? 'food' : 'tasks', foodRole: food ? 'step' : null, alsoGroup: linked && !food ? 'routine' : null,
+                minutes, done: !!gi.done, checkable: false, title: gi.text, toggle,
+                build: () => myDayMarkRow({ done: !!gi.done, time: linkedTime || gi.time || '', text: `${gi.icon} ${gi.text}`, toggle }),
+            });
+            return;
+        }
         items.push({
             // גם בסינון "שגרה" - הוא חלק מהשגרה (בלי זה הפריט נעלם שם לגמרי); צעד של אוכל - רק ב"תזונה", לא ב"משימות" וגם לא
             // ב"שגרה" כשהוא בשגרה (בקשתה 2026-12-08: "כל מה שקשור לתזונה יהיה בטאב של התזונה... ולא בכל השגרה")
@@ -514,6 +526,33 @@ function myDayRow({ done, time, text, withName, tag, kindClass, onchange, onopen
     }
     return row;
 }
+// 🖍️ שורת מרקר של "מה מפריע לי": [שעה] [נקודה] [טקסט]. בלי ✓ בצד - נגיעה בשורה צובעת את המילים כמו מרקר ורוד והנקודה
+// מתמלאת; נגיעה נוספת מבטלת (בחירתה 2026-12-09, "2 מרקר")
+function myDayMarkRow({ done, time, text, toggle }) {
+    const row = document.createElement('div');
+    row.className = `today-tasks-row myday-row myday-kind-task is-optional${done ? ' is-marked' : ''}`;
+    const timeEl = document.createElement('span');
+    timeEl.className = 'today-tasks-time myday-time';
+    timeEl.textContent = time || '';
+    const dot = document.createElement('span');
+    dot.className = 'myday-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'myday-main myday-mark';
+    main.setAttribute('aria-pressed', done ? 'true' : 'false');
+    // המרקר על span פנימי (inline) - כך הוא עובר על כל שורה של המילים, גם כשהטקסט נשבר לשתי שורות
+    const textEl = document.createElement('span');
+    textEl.className = 'today-tasks-text myday-mark-text';
+    const ink = document.createElement('span');
+    ink.className = 'mark-ink';
+    ink.textContent = text;
+    textEl.appendChild(ink);
+    main.appendChild(textEl);
+    main.onclick = () => { main.disabled = true; toggle(!done); };
+    row.append(timeEl, dot, main);
+    return row;
+}
 
 // מה "עכשיו": הפריט עם שעה שעוד לא בוצע ושהשעה שלו כבר הגיעה (עד שעתיים אחורה), אחרת הבא בתור,
 // אחרת משימה פתוחה בלי שעה
@@ -580,7 +619,8 @@ function renderMyDayTimeline(container, items, focusItems) {
                 nowPlaced = true;
             }
             const row = it.build();
-            if (it.minutes <= now && it.done) row.classList.add('is-past');
+            // שורת מרקר נשארת חיה גם כשהשעה עברה - המרקר הוא ההצלחה של הרגע
+            if (it.minutes <= now && it.done && !it.optional) row.classList.add('is-past');
             line.appendChild(row);
         });
         if (!nowPlaced) line.appendChild(myDayNowMarker(now));
@@ -1163,7 +1203,8 @@ function renderHomeFocus() {
     // השגרה בפנים, מצומצמת (לפי בקשה מפורשת, 2026-11-17: "לשים גם את השגרה ביותר צמצום")
     // "בלי שעה" בהתחלה או בסוף - לפי הבחירה ב-⚙️ של "השגרה שלי"
     const noTimeAt = typeof routineNoTimeLast === 'function' && !routineNoTimeLast() ? -1 : 1e4;
-    const items = myDayItems.filter(it => it.checkable || it.kind === 'routine')
+    // 🖍️ גם שורות המרקר של "מה מפריע לי" (optional) - בלי ✓ ובלי "עכשיו"
+    const items = myDayItems.filter(it => it.checkable || it.kind === 'routine' || it.optional)
         .slice().sort((x, y) => (x.minutes === null ? noTimeAt : x.minutes) - (y.minutes === null ? noTimeAt : y.minutes));
     const demoBlock = homeFocusDemoOn() && !homeFocusBlocks(items).list.length ? homeFocusDemoBlock() : null;
     const demoHtml = demoBlock ? homeFocusBlockHtml(demoBlock, [], null, true) : '';
@@ -1185,6 +1226,9 @@ function renderHomeFocus() {
     const rowHtml = (it, i) => {
         const time = myDayFormatMinutes(it.minutes);
         const noteSmall = it.note ? `<span class="hf-row-note">${myDayEsc(it.note)}</span>` : '';
+        if (it.optional) {
+            return `<li class="hf-row is-optional${it.done ? ' is-marked' : ''}"><span class="hf-dot${it.done ? ' is-on' : ''}" aria-hidden="true"></span>${time ? `<span class="hf-time">${time}</span>` : ''}<button type="button" class="hf-mark" data-hf="mark" data-i="${i}" aria-pressed="${it.done ? 'true' : 'false'}"><span class="hf-mark-text"><span class="mark-ink">${myDayEsc(it.title)}</span></span></button></li>`;
+        }
         if (it.skipped) {
             return `<li class="hf-row is-done is-routine is-skip"><button type="button" class="hf-undo is-skip" data-hf="mini" data-i="${i}" aria-label="${myDayEsc(t('hf_unskip_aria').replace('{item}', it.title))}">${HF_DASH}</button>${time ? `<span class="hf-time">${time}</span>` : ''}<span class="hf-title">${myDayEsc(it.title)}</span><span class="hf-skip-tag">${myDayEsc(t('routine_skip_today'))}</span>${noteSmall}${noteBtn(it, i)}</li>`;
         }
@@ -1239,6 +1283,9 @@ function renderHomeFocus() {
             if (it.done) it.toggle(false);
             else if (it.skipped) { await routineClearSkip(it.routineItem.id, getLocalDateString()); loadTodayTasks(); }
             else { el.classList.add('on'); it.toggle(true); }
+        } else if (act === 'mark' && it) {
+            el.disabled = true;
+            it.toggle(!it.done);
         } else if (act === 'note' && it) {
             openRoutineDayNote({ itemId: it.routineItem.id, title: it.title, done: it.done, uncheck: () => it.toggle(false) });
         } else if (act === 'sug-yes' && sugg) {

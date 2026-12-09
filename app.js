@@ -8928,9 +8928,9 @@ function buildCalendarGoalsGroup(dateStr, goalItems, deadlineRows) {
             ? { ...item, toggle: async checked => { await item.toggle(checked); if (selectedCalendarDay === dateStr) renderSelectedCalendarDay(); } }
             : { ...item, toggle: () => {} });
         if (!item.live) {
-            const checkbox = row.querySelector('input');
-            checkbox.disabled = true;
-            checkbox.title = t('calendar_goal_check_today_only');
+            // 🖍️ שורת מרקר ("מה מפריע לי") היא בלי תיבת ✓ - ננעל הכפתור שלה
+            const checkbox = row.querySelector('input, .goal-mark-btn');
+            if (checkbox) { checkbox.disabled = true; checkbox.title = t('calendar_goal_check_today_only'); }
             row.classList.add('is-readonly');
         }
         group.appendChild(row);
@@ -26283,7 +26283,10 @@ function getPeekGoalTaskItems() {
             // לא מובן - שיהיה מובן") - "ברגע שמתחשק מתוק: משהו עם חלבון", גם בפוקוס ובפס "עכשיו"
             const plan = visionIsPlan(goal) && step !== goal.title;
             const text = plan ? t('chg_step_line').replace(/\{(when|what)\}/g, (_, k) => (k === 'when' ? goal.title : step)) : step;
-            items.push({ goalId: goal.id, icon, text, tag: plan || text === goal.title ? null : goal.title, time: goal.reminder_time ? String(goal.reminder_time).slice(0, 5) : null, done: visionCheckedToday(goal.id, null), toggle: checked => toggleGoalReminderCheck(goal.id, checked) });
+            // 🖍️ optional: תוכנית של "מה מפריע לי" היא לא חלק מהיעדים של היום (בקשתה 2026-12-08: "שזה לא יהיה חלק מהיעדים
+            // היומיים אבל כן לסמן עליו וי רק כדי לעקוב"; בחירתה 2026-12-09: "2 מרקר") - בלי עיגול ✓, לא נספרת ב"נעשו X מתוך Y",
+            // ב"עכשיו / הבא" ובחגיגה, ונגיעה בשורה צובעת אותה במרקר. הסימון נשמר למעקב ביעד כמו קודם (vision_goal_checkins)
+            items.push({ goalId: goal.id, icon, text, tag: plan || text === goal.title ? null : goal.title, time: goal.reminder_time ? String(goal.reminder_time).slice(0, 5) : null, optional: visionIsPlan(goal), done: visionCheckedToday(goal.id, null), toggle: checked => toggleGoalReminderCheck(goal.id, checked) });
         }
     });
     return items;
@@ -26292,6 +26295,7 @@ function getPeekGoalTaskItems() {
 function buildPeekGoalTaskRow(item) {
     const row = document.createElement('div');
     row.className = 'today-tasks-row today-goal-task-row';
+    if (item.optional) return buildPeekGoalMarkRow(item, row);
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.className = 'day-detail-checkbox';
@@ -26330,6 +26334,29 @@ function buildPeekGoalTaskRow(item) {
         info.onclick = e => { e.stopPropagation(); item.info(); };
         row.appendChild(info);
     }
+    return row;
+}
+// 🖍️ "מה מפריע לי" (ר' optional ב-getPeekGoalTaskItems): נקודה קטנה ושורה שנגיעה בה צובעת את המילים כמו מרקר ורוד,
+// ונגיעה נוספת מבטלת. בלי ✓ - רואים שזה לא חובה של היום. home.js מצייר אותה שורה בציר של "היום שלי" ובפוקוס
+function buildPeekGoalMarkRow(item, row) {
+    row.classList.add('is-optional');
+    if (item.done) row.classList.add('is-marked');
+    const dot = document.createElement('span');
+    dot.className = 'goal-mark-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'goal-mark-btn';
+    btn.setAttribute('aria-pressed', item.done ? 'true' : 'false');
+    const text = document.createElement('span');
+    text.className = 'today-tasks-text goal-mark-text';
+    const ink = document.createElement('span');
+    ink.className = 'mark-ink';
+    ink.textContent = `${item.icon} ${item.text}`;
+    text.appendChild(ink);
+    btn.appendChild(text);
+    btn.onclick = () => { btn.disabled = true; item.toggle(!item.done); };
+    row.append(dot, btn);
     return row;
 }
 
