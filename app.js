@@ -24803,6 +24803,9 @@ function renderVisionGoalsList() {
     const achievedSection = document.getElementById('vision-goals-achieved-section');
     const achievedList = document.getElementById('vision-goals-achieved-list');
     if (achievedSection) achievedSection.classList.toggle('hidden', !achieved.length);
+    const achievedCount = document.getElementById('gv-ach-count');
+    if (achievedCount) achievedCount.textContent = Number(achieved.length).toLocaleString(currentLang);
+    syncGvAchCube();
     if (achievedList) {
         achievedList.innerHTML = '';
         achieved.forEach(goal => {
@@ -24818,6 +24821,29 @@ function renderVisionGoalsList() {
             };
             achievedList.appendChild(card);
         });
+    }
+}
+
+// 🧊 "יעדים שכבשתי" בתוך קוביית זכוכית (בחירתה 2026-12-09: "קוביית זכוכית מסתובבת", "והגביע בפנים שיהיה הגביע שלנו...
+// עם האש בפנים"): רואים רק את הקוביה עם המספר; נגיעה פותחת את כל היעדים ונגיעה נוספת סוגרת. נשאר פתוח בזמן הביקור
+// (גם כשהרשימה מצוירת מחדש אחרי נגיעה ביעד)
+let gvAchOpen = false;
+function syncGvAchCube() {
+    const btn = document.getElementById('gv-ach-cube');
+    const list = document.getElementById('vision-goals-achieved-list');
+    if (btn) {
+        btn.setAttribute('aria-expanded', gvAchOpen ? 'true' : 'false');
+        btn.classList.toggle('is-open', gvAchOpen);
+    }
+    if (list) list.classList.toggle('hidden', !gvAchOpen);
+}
+function toggleGvAchCube() {
+    gvAchOpen = !gvAchOpen;
+    syncGvAchCube();
+    const list = document.getElementById('vision-goals-achieved-list');
+    if (gvAchOpen && list && list.scrollIntoView) {
+        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        requestAnimationFrame(() => list.scrollIntoView({ block: 'nearest', behavior: smooth ? 'smooth' : 'auto' }));
     }
 }
 

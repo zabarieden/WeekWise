@@ -177,7 +177,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=777" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=778" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1859,8 +1859,17 @@
                     <!-- "יעדים שכבשתי" - יעדים שהושגו (is_achieved) נשארים כאן לצמיתות; נמחקים רק אם מוחקים
                          את היעד עצמו (לפי בקשה מפורשת). לחיצה על הישג מראה את השביל שלו עד הדגל -->
                     <section id="vision-goals-achieved-section" class="gv-achieved hidden">
-                        <h3 class="gv-achieved-title"><img class="ach-trophy is-inline" src="trophy.svg?v=1" alt="" aria-hidden="true"><span data-i18n="vision_goals_achieved_title">Goals I've Conquered</span></h3>
-                        <div id="vision-goals-achieved-list" class="gv-achieved-list"></div>
+                        <h3 class="gv-achieved-title" id="gv-ach-title"><span data-i18n="vision_goals_achieved_title">Goals I've Conquered</span></h3>
+                        <!-- 🧊 קוביית זכוכית מסתובבת עם הגביע שלנו (עם האש) בפנים ומספר היעדים בפינה (בחירתה 2026-12-09, רעיון 1).
+                             רואים רק את הקוביה; נגיעה פותחת את כל היעדים ונגיעה נוספת סוגרת (toggleGvAchCube) -->
+                        <button type="button" id="gv-ach-cube" class="gv-ach-cube" aria-expanded="false" aria-controls="vision-goals-achieved-list" aria-labelledby="gv-ach-title gv-ach-count" onclick="toggleGvAchCube()">
+                            <span class="gv-ach-scene" aria-hidden="true">
+                                <span class="gv-ach-box"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i><i class="f5"></i><i class="f6"></i></span>
+                                <span class="gv-ach-float"><img class="ach-trophy is-cube" src="trophy.svg?v=1" alt="" draggable="false"></span>
+                            </span>
+                            <span class="gv-ach-count" id="gv-ach-count"></span>
+                        </button>
+                        <div id="vision-goals-achieved-list" class="gv-achieved-list hidden"></div>
                     </section>
                     <!-- 🔁 אותו מתג כמו בהגדרות, גם כאן בתוך הקטגוריה (לפי בקשה מפורשת, 2026-12-05) - catMirrorToggle -->
                     <div class="cat-switch-row">
@@ -5265,10 +5274,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=717"></script>
+    <script src="i18n/core.js?v=718"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=30"></script>
-    <script src="app.js?v=787"></script>
+    <script src="app.js?v=788"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=4"></script>

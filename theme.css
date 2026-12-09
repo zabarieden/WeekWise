@@ -7654,7 +7654,7 @@ html[dir="rtl"] .gv-back-icon { transform: scaleX(-1); }
 .gv-achieved-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent-gold) 35%, transparent); background: color-mix(in srgb, var(--accent-gold) 8%, var(--bg-row)); color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
 .gv-achieved-card.selected { box-shadow: 0 0 0 2px var(--accent-gold); }
 .gv-achieved-icon { font-size: 1.35rem; }
-.gv-achieved-name { font-size: .84rem; font-weight: 800; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.gv-achieved-name { font-size: .84rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
 .gv-achieved-date { font-size: .7rem; font-weight: 600; color: var(--text-secondary); }
 .gv-achieved-trophy { position: absolute; top: 9px; inset-inline-end: 10px; font-size: 1.1rem; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-gold) 80%, transparent)); }
 
@@ -15191,6 +15191,31 @@ html.light-mode .is-marked .mark-ink { background: linear-gradient(transparent 4
 .hf-row.is-optional .hf-dot { width: 10px; height: 10px; margin-inline: 5px; box-sizing: border-box; background: none; border: 2px solid var(--accent-pink); }
 .hf-row.is-optional .hf-dot.is-on { background: var(--accent-pink); }
 .hf-mark { flex: 1; min-width: 0; display: block; min-height: 32px; padding: 4px 0; border: none; background: none; color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 600; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+
+/* 🧊 "יעדים שכבשתי" בתוך קוביית זכוכית מסתובבת, עם הגביע שלנו (עם האש) מרחף בפנים ומספר היעדים בפינה (בחירתה
+   2026-12-09, רעיון 1). נגיעה בקוביה פותחת את כל היעדים */
+.gv-ach-cube { position: relative; display: grid; place-items: center; width: 100%; min-height: 150px; margin: 0 0 8px; padding: 12px 0; border: none; border-radius: 18px; background: radial-gradient(circle closest-side at 50% 52%, color-mix(in srgb, var(--accent-gold) 18%, transparent), transparent); color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gv-ach-cube:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.gv-ach-scene { position: relative; display: block; width: 96px; height: 96px; perspective: 560px; }
+.gv-ach-box { position: absolute; inset: 0; transform-style: preserve-3d; animation: gvAchSpin 14s linear infinite; }
+.gv-ach-box i { position: absolute; inset: 0; border: 1.5px solid color-mix(in srgb, var(--accent-pink-text) 70%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--accent-pink-text) 9%, transparent); box-shadow: inset 0 0 20px color-mix(in srgb, var(--accent-pink-text) 26%, transparent); }
+.gv-ach-box .f1 { transform: translateZ(48px); }
+.gv-ach-box .f2 { transform: rotateY(180deg) translateZ(48px); }
+.gv-ach-box .f3 { transform: rotateY(90deg) translateZ(48px); }
+.gv-ach-box .f4 { transform: rotateY(-90deg) translateZ(48px); }
+.gv-ach-box .f5 { transform: rotateX(90deg) translateZ(48px); }
+.gv-ach-box .f6 { transform: rotateX(-90deg) translateZ(48px); }
+@keyframes gvAchSpin { from { transform: rotateX(-18deg) rotateY(0deg); } to { transform: rotateX(-18deg) rotateY(360deg); } }
+.gv-ach-float { position: absolute; inset: 0; display: grid; place-items: center; animation: gvAchFloat 3.2s ease-in-out infinite; }
+.gv-ach-float .ach-trophy { width: 52px; height: 52px; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent-gold) 70%, transparent)); transition: filter .3s ease; }
+.gv-ach-cube.is-open .gv-ach-float .ach-trophy { filter: drop-shadow(0 0 18px color-mix(in srgb, var(--accent-gold) 95%, transparent)); }
+html.light-mode .gv-ach-box i { background: color-mix(in srgb, var(--accent-pink-text) 7%, rgba(255, 255, 255, .38)); box-shadow: inset 0 0 16px rgba(255, 255, 255, .6), inset 0 0 22px color-mix(in srgb, var(--accent-pink-text) 16%, transparent); }
+@keyframes gvAchFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.gv-ach-count { position: absolute; top: 12px; inset-inline-end: calc(50% - 74px); min-width: 26px; height: 26px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: var(--accent-pink-text); color: #fff; font-size: .86rem; font-weight: 800; line-height: 1; display: grid; place-items: center; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent-pink-text) 40%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+    .gv-ach-box, .gv-ach-float { animation: none; }
+    .gv-ach-box { transform: rotateX(-18deg) rotateY(-28deg); }
+}
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
