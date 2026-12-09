@@ -7,6 +7,8 @@
 //   { ok: true, fields: { doc_type, doc_type_other, date, number, party, total, currency, net, vat: { value, sure } } }
 // A field that isn't clearly printed comes back value null / sure false; the app leaves it empty and marks it
 // "לבדיקה". Nothing is saved here - only the user's "שמירה" saves.
+// Email text (2026-12-09): instead of a path the app can send inbox_id - an email that arrived with no file, whose text
+// inbound-email kept in receipt_inbox.body_text. The text is read from the caller's own row (never sent by the app).
 //
 // Limits: free accounts get 5 tries for life (user_ai_usage.receipt_ai_lifetime_used). Premium (or Nourish+) uses
 // one action of the monthly AI allowance shared by every AI tool (since 2026-12-08, _shared/ai-allowance.ts). A try
@@ -87,12 +89,15 @@ function field(valueSchema: Record<string, unknown>, description: string) {
 const STR = { type: ["string", "null"] };
 const NUM = { type: ["number", "null"] };
 
-function promptText(direction: "in" | "out"): string {
+function promptText(direction: "in" | "out", fromEmail = false): string {
     const party = direction === "out"
         ? "the CUSTOMER this document was issued TO (the client or buyer) - usually after a label like 'לכבוד', 'Bill to', 'Customer' or 'Client'. NOT the business that issued it."
         : "the business that ISSUED this document (the supplier or seller) - usually at the top, next to its logo, address or tax id. NOT the customer.";
     return [
-        "This file is one business document (an invoice, a receipt or a similar document) uploaded to a bookkeeping app.",
+        fromEmail
+            ? "The text inside <email> is one email that serves as a business document (an invoice, a receipt or an order confirmation), " +
+                "forwarded to a bookkeeping app. It may be a forward with the original email quoted inside, and may include ads, links and footers - read only the document's own details."
+            : "This file is one business document (an invoice, a receipt or a similar document) uploaded to a bookkeeping app.",
         "Fill the fill_receipt tool from what is PRINTED on it. The result is a draft that a person checks before saving, so:",
         "- Copy only values that are clearly printed and legible. Never guess, never fill from general knowledge, never compute a value that isn't printed.",
         "- If a value is missing, cut off, blurry, unclear handwriting, or you are not certain - value null and sure false. An empty field is better than a wrong one.",
@@ -189,9 +194,21 @@ Deno.serve(async (req) => {
 
         const body = await req.json().catch(() => ({}));
         const path = typeof body.path === "string" ? body.path : "";
+        const inboxId = typeof body.inbox_id === "string" ? body.inbox_id : "";
         const direction: "in" | "out" = body.direction === "out" ? "out" : "in";
+        // 📝 טקסט של מייל שהגיע בלי קובץ - רק מהשורה של מי שמבקש/ת
+        let emailText = "";
+        if (inboxId) {
+            if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(inboxId)) return jsonResponse({ error: "bad_path" }, 400);
+            const { data: row } = await supabase.from("receipt_inbox").select("body_text, subject, from_addr")
+                .eq("id", inboxId).eq("user_id", userId).maybeSingle();
+            if (!row || !row.body_text) return jsonResponse({ error: "not_found" }, 404);
+            const head = [row.subject ? `Subject: ${row.subject}` : "", row.from_addr ? `From: ${row.from_addr}` : ""].filter(Boolean).join("\n");
+            // the <email> wrapper can't be closed from inside the text
+            emailText = `${head}\n\n${String(row.body_text).slice(0, 20000)}`.replace(/<\/?email\s*>/gi, " ").trim();
+        }
         // רק קובץ מהתיקייה של מי שמבקש/ת
-        if (!path || path.length > 300 || !path.startsWith(`${userId}/`) || path.includes("..") || path.includes("\\")) {
+        else if (!path || path.length > 300 || !path.startsWith(`${userId}/`) || path.includes("..") || path.includes("\\")) {
             return jsonResponse({ error: "bad_path" }, 400);
         }
 
@@ -206,19 +223,23 @@ Deno.serve(async (req) => {
         const gate = await aiGate(supabase, userId, plan, "ai", lifetimeUsed, FREE_LIFETIME_LIMIT);
         if (!gate.ok) return jsonResponse(gate.body, 402);
 
-        const { data: blob, error: dlError } = await supabase.storage.from(BUCKET).download(path);
-        if (dlError || !blob) return jsonResponse({ error: "not_found" }, 404);
-        const mediaType = mediaTypeOf(path, blob.type);
-        if (!mediaType) return jsonResponse({ error: "unsupported_type" }, 415);
-        const bytes = new Uint8Array(await blob.arrayBuffer());
-        const isPdf = mediaType === "application/pdf";
-        if (bytes.length > (isPdf ? MAX_PDF_BYTES : MAX_IMAGE_BYTES)) return jsonResponse({ error: "too_big" }, 413);
-        if (isPdf && pdfPageCount(bytes) > MAX_PDF_PAGES) return jsonResponse({ error: "too_many_pages" }, 413);
-
-        const data = toBase64(bytes);
-        const fileBlock = isPdf
-            ? { type: "document", source: { type: "base64", media_type: "application/pdf", data } }
-            : { type: "image", source: { type: "base64", media_type: mediaType, data } };
+        let fileBlock: Record<string, unknown>;
+        if (emailText) {
+            fileBlock = { type: "text", text: `<email>\n${emailText}\n</email>` };
+        } else {
+            const { data: blob, error: dlError } = await supabase.storage.from(BUCKET).download(path);
+            if (dlError || !blob) return jsonResponse({ error: "not_found" }, 404);
+            const mediaType = mediaTypeOf(path, blob.type);
+            if (!mediaType) return jsonResponse({ error: "unsupported_type" }, 415);
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            const isPdf = mediaType === "application/pdf";
+            if (bytes.length > (isPdf ? MAX_PDF_BYTES : MAX_IMAGE_BYTES)) return jsonResponse({ error: "too_big" }, 413);
+            if (isPdf && pdfPageCount(bytes) > MAX_PDF_PAGES) return jsonResponse({ error: "too_many_pages" }, 413);
+            const data = toBase64(bytes);
+            fileBlock = isPdf
+                ? { type: "document", source: { type: "base64", media_type: "application/pdf", data } }
+                : { type: "image", source: { type: "base64", media_type: mediaType, data } };
+        }
 
         const anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
             method: "POST",
@@ -230,7 +251,7 @@ Deno.serve(async (req) => {
             body: JSON.stringify({
                 model: ANTHROPIC_MODEL,
                 max_tokens: 1000,
-                messages: [{ role: "user", content: [fileBlock, { type: "text", text: promptText(direction) }] }],
+                messages: [{ role: "user", content: [fileBlock, { type: "text", text: promptText(direction, !!emailText) }] }],
                 tools: [FILL_TOOL],
                 // Sonnet 5.5 answers 400 to a forced tool ("tool"/"any") - "auto" + the prompt's "Fill the fill_receipt
                 // tool" (tested 2026-12-08: 30 of 30 answers came through the tool, every field right)

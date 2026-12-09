@@ -633,8 +633,22 @@ function rcpRenderAttach() {
     const box = rcpEl('rcp-attach');
     if (!box || !rcpDraft) return;
     const f = rcpDraft.file;
+    const attachBtn = `<button type="button" class="rcp-attach-btn" onclick="rcpPickFile()">${RCP_SVG.clip}<span>${rcpEsc(t('rcp_attach'))}</span></button>`;
+    if (!f && rcpDraft.mailText) {
+        // 📝 מייל שהגיע בלי קובץ: הטקסט שלו (נגיעה פותחת), "מילוי אוטומטי מהמסמך" קורא אותו, ואפשר עדיין לצרף קובץ
+        const busy = rcpDraft.aiBusy;
+        box.innerHTML = `<div class="rcp-attach-card rcp-mailtext-card">
+                <div class="rcp-attach-row">
+                    <span class="rcp-attach-doc">${RCP_MAIL_SVG}</span>
+                    <span class="rcp-attach-name">${rcpEsc(t('rcp_mail_text'))}</span>
+                    <button type="button" class="rcp-small-btn" onclick="rcpMailText('${rcpDraft.mailText.id}', true)">${rcpEsc(t('rcp_open'))}</button>
+                </div>
+                ${RCP_AI_LIVE ? `<button type="button" class="rcp-ai-btn" onclick="rcpAiFill()"${busy ? ' disabled aria-busy="true"' : ''}>${typeof SPARK_SVG !== 'undefined' ? SPARK_SVG : ''}<span>${rcpEsc(t(busy ? 'rcp_ai_reading' : 'rcp_ai_btn'))}</span></button>` : ''}
+            </div>${attachBtn}`;
+        return;
+    }
     if (!f) {
-        box.innerHTML = `<button type="button" class="rcp-attach-btn" onclick="rcpPickFile()">${RCP_SVG.clip}<span>${rcpEsc(t('rcp_attach'))}</span></button>`;
+        box.innerHTML = attachBtn;
         return;
     }
     const isImg = /^image\//.test(f.type || '');
@@ -791,7 +805,9 @@ async function submitReceiptEntry() {
 // =================== מילוי אוטומטי מהמסמך (scan-receipt) ===================
 async function rcpAiFill() {
     const d = rcpDraft;
-    if (!d || !d.file || !d.file.path || d.aiBusy) return;
+    // קובץ שכבר עלה, או (בלי קובץ) הטקסט של מייל שנשמר בשרת - השרת קורא אותו מהשורה עצמה, לא מהאפליקציה
+    const byText = !!(d && !d.file && d.mailText && d.mailText.id);
+    if (!d || d.aiBusy || (!byText && (!d.file || !d.file.path))) return;
     if (!supabaseClient) return;
     const { data: sessionData } = await supabaseClient.auth.getSession();
     const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
@@ -804,7 +820,7 @@ async function rcpAiFill() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             // הכיוון קובע את מי לקרוא כ"ספק או לקוח": במסמך שהתקבל - מי שהוציא אותו; במסמך שהוצא - הלקוח
-            body: JSON.stringify({ path: d.file.path, lang: currentLang, direction: d.direction === 'out' ? 'out' : 'in' }),
+            body: JSON.stringify({ ...(byText ? { inbox_id: d.mailText.id } : { path: d.file.path }), lang: currentLang, direction: d.direction === 'out' ? 'out' : 'in' }),
         });
         out = await res.json().catch(() => ({}));
     } catch (e) { out = { error: 'network' }; }
@@ -955,11 +971,14 @@ function rcpMailRender() {
             const url = it.file_path ? (rcpSigned.get(it.file_path) || {}).url : '';
             const thumb = it.file_path
                 ? `<button type="button" class="rcp-thumb rcp-mail-thumb${isImg && url ? '' : ' is-icon'}" onclick="rcpMailView('${it.id}')" aria-label="${rcpEsc(t('rcp_open'))}">${isImg && url ? `<img src="${rcpEsc(url)}" alt="" loading="lazy">` : RCP_SVG.doc}</button>`
-                : `<span class="rcp-thumb rcp-mail-thumb is-icon">${RCP_MAIL_SVG}</span>`;
+                : it.body_text
+                    // 📝 מייל בלי קובץ שהטקסט שלו נשמר - נגיעה פותחת את הטקסט
+                    ? `<button type="button" class="rcp-thumb rcp-mail-thumb is-icon is-text" onclick="rcpMailText('${it.id}')" aria-label="${rcpEsc(t('rcp_mail_text'))}">${RCP_MAIL_SVG}</button>`
+                    : `<span class="rcp-thumb rcp-mail-thumb is-icon">${RCP_MAIL_SVG}</span>`;
             const title = rcpMailSubject(it.subject) || it.file_name || it.from_addr || t('rcp_file');
             const meta = [
                 it.file_path && it.file_name && it.file_name !== title ? `<bdi>${rcpEsc(it.file_name)}</bdi>` : '',
-                it.file_path ? '' : rcpEsc(t('rcp_mail_nofile')),
+                it.file_path ? '' : rcpEsc(t(it.body_text ? 'rcp_mail_text' : 'rcp_mail_nofile')),
                 rcpEsc(rcpMailDay(it)),
             ].filter(Boolean).join(' · ');
             // "הוספה" מתחת לנושא (ולא לידו) - כך לנושא יש את כל הרוחב גם בשפות עם מילה ארוכה על הכפתור
@@ -987,6 +1006,8 @@ function rcpMailAdd(id) {
     if (!rcpDraft) return;
     rcpDraft.fromInbox = { id: it.id, path: it.file_path || null };
     if (it.file_path) rcpDraft.file = { path: it.file_path, name: it.file_name || '', type: it.file_type || '', isNew: false };
+    // 📝 בלי קובץ אבל עם הטקסט של המייל: כרטיס "טקסט המייל" בטופס, ו"מילוי אוטומטי מהמסמך" קורא אותו
+    else if (it.body_text) rcpDraft.mailText = { id: it.id };
     const subj = rcpMailSubject(it.subject);
     if (subj && !it.file_path) rcpEl('rcp-note').value = subj.slice(0, 500);
     rcpRenderForm();
@@ -1002,8 +1023,9 @@ function rcpMailDone(src, keptPath) {
 async function rcpMailDel(id) {
     const it = rcpMail.items.find(x => x.id === id);
     if (!it || !supabaseClient) return;
-    if (it.file_path) {
-        const ok = await rcpConfirm({ icon: RCP_SVG.x, title: t('rcp_mail_del_q'), text: t('rcp_mail_del_msg'), yes: t('calsh_remove'), tone: 'soft' });
+    // שואלים רק כשיש מה לאבד: קובץ, או הטקסט של מייל בלי קובץ
+    if (it.file_path || it.body_text) {
+        const ok = await rcpConfirm({ icon: RCP_SVG.x, title: t('rcp_mail_del_q'), text: t(it.file_path ? 'rcp_mail_del_msg' : 'rcp_mail_del_text'), yes: t('calsh_remove'), tone: 'soft' });
         if (!ok) return;
     }
     const { error } = await supabaseClient.from('receipt_inbox').delete().eq('id', id);
@@ -1011,6 +1033,60 @@ async function rcpMailDel(id) {
     if (it.file_path) supabaseClient.storage.from(RCP_BUCKET).remove([it.file_path]).catch(() => {});
     rcpMail.items = rcpMail.items.filter(x => x.id !== id);
     rcpMailRender();
+}
+
+// 📝 הטקסט של מייל שהגיע בלי קובץ: חלון קריאה מעל מה שפתוח - גם מעל הטופס, ולכן לא apple-modal (openModal סוגר את
+// החלון שמתחת). לכל שורה כיוון משלה (dir="auto"), כך שקבלה בעברית עם שורות באנגלית נקראת נכון; קישורים נפתחים בלשונית חדשה.
+// מהרשימה יש גם "הוספה"; מהטופס (fromForm) רק קוראים
+async function rcpMailText(id, fromForm) {
+    let it = rcpMail.items.find(x => x.id === id);
+    if ((!it || !it.body_text) && supabaseClient && currentUserId) {
+        const { data } = await supabaseClient.from('receipt_inbox').select('id, subject, from_addr, received_at, body_text')
+            .eq('id', id).eq('user_id', currentUserId).maybeSingle();
+        if (data) it = data;
+    }
+    if (!it || !it.body_text) { showAppToast(t('rcp_mail_err'), 'error'); return; }
+    rcpMailTextClose();
+    const subj = rcpMailSubject(it.subject);
+    const meta = [it.from_addr ? `<bdi>${rcpEsc(it.from_addr)}</bdi>` : '', rcpEsc(rcpMailDay(it))].filter(Boolean).join(' · ');
+    const lines = String(it.body_text).split('\n').map(l => l.trim() ? `<div dir="auto">${rcpLinkify(l)}</div>` : '<div class="is-gap"></div>').join('');
+    const ov = document.createElement('div');
+    ov.className = 'rcp-mailtext-ov';
+    ov.innerHTML = `<div class="rcp-mailtext" role="dialog" aria-modal="true" aria-labelledby="rcp-mailtext-t">
+            <div class="rcp-det-head">
+                <h3 id="rcp-mailtext-t"><bdi>${rcpEsc(subj || t('rcp_mail_text'))}</bdi></h3>
+                <button type="button" class="rcp-icon-btn" data-a="close" aria-label="${rcpEsc(t('close_btn'))}">${RCP_SVG.x}</button>
+            </div>
+            ${meta ? `<div class="rcp-mailtext-meta">${meta}</div>` : ''}
+            <div class="rcp-mailtext-body" tabindex="0">${lines}</div>
+            ${fromForm ? '' : `<button type="button" class="btn-primary rcp-mailtext-add" data-a="add">${rcpEsc(t('add_btn'))}</button>`}
+        </div>`;
+    ov.addEventListener('click', e => {
+        const a = e.target.closest('[data-a]');
+        if (a && a.dataset.a === 'add') { rcpMailTextClose(); rcpMailAdd(it.id); }
+        else if ((a && a.dataset.a === 'close') || e.target === ov) rcpMailTextClose();
+    });
+    document.addEventListener('keydown', rcpMailTextKey);
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+    setTimeout(() => { const b = ov.querySelector('[data-a="close"]'); if (b) b.focus(); }, 30);
+}
+function rcpMailTextKey(e) { if (e.key === 'Escape') rcpMailTextClose(); }
+function rcpMailTextClose() {
+    document.querySelectorAll('.rcp-mailtext-ov').forEach(x => x.remove());
+    document.removeEventListener('keydown', rcpMailTextKey);
+}
+// כתובת http(s) בשורה → קישור (סימן פיסוק שצמוד לסוף לא נכנס לקישור); כל השאר טקסט רגיל
+function rcpLinkify(line) {
+    const s = String(line), out = [];
+    let last = 0;
+    s.replace(/https?:\/\/[^\s<>"']+/gi, (url, at) => {
+        const u = url.replace(/[.,;:!?)\]}»”’״]+$/, '');
+        out.push(rcpEsc(s.slice(last, at)), `<a href="${rcpEsc(u)}" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">${rcpEsc(u)}</bdi></a>`);
+        last = at + u.length;
+        return url;
+    });
+    out.push(rcpEsc(s.slice(last)));
+    return out.join('');
 }
 
 // --- החלון: הכתובת, העתקה, העברה אוטומטית (Gmail + Outlook) ו"כתובת חדשה" ---

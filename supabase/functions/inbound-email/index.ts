@@ -5,8 +5,9 @@
 //   1. בודקים את החתימה (Svix) - בלי חתימה נכונה לא עושים כלום;
 //   2. מוצאים את המשתמש לפי ה-token (גם בהעברה אוטומטית, שבה הכתובת שלנו נמצאת רק ב-received_for);
 //   3. הקבצים המצורפים (צילום או PDF, עד 10MB, עד 5 במייל) נשמרים בתיקייה הפרטית receipt-files/<user>/mail-...
-//      ושורה ב-receipt_inbox. מייל בלי קובץ מתאים - שורה בלי קובץ, כדי שיידעו שהגיע.
-// גוף המייל לא נשמר. ממייל האישור של Gmail (כשמגדירים העברה אוטומטית) נשמר רק הקוד, כדי שהאפליקציה תציג אותו.
+//      ושורה ב-receipt_inbox. מייל בלי קובץ מתאים - שורה בלי קובץ, ועם הטקסט של המייל (אושר 2026-12-08: קבלות של
+//      חנויות באינטרנט מגיעות לרוב בלי PDF), כדי שאפשר יהיה לקרוא אותו באפליקציה ו"מילוי אוטומטי מהמסמך" יקרא אותו.
+// במייל עם קובץ - הטקסט לא נשמר. ממייל האישור של Gmail (כשמגדירים העברה אוטומטית) נשמר רק הקוד, כדי שהאפליקציה תציג אותו.
 // שום דבר לא נכנס לחשבוניות בלי "הוספה" ו"שמירה" של המשתמש באפליקציה.
 //
 // Deploy: ./supabase.exe functions deploy inbound-email --no-verify-jwt
@@ -121,6 +122,53 @@ async function gmailCode(emailId: string, subject: string): Promise<string | nul
     return m2 ? m2[1] : null;
 }
 
+// --- 📝 the text of an email with no file: the longer of its text part and its HTML turned into lines ---
+const BODY_MAX = 20000;
+const ENTITIES: Record<string, string> = {
+    nbsp: " ", amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", ndash: "–", mdash: "—", hellip: "…", euro: "€",
+    pound: "£", yen: "¥", cent: "¢", copy: "©", reg: "®", trade: "™", laquo: "«", raquo: "»", ldquo: "“", rdquo: "”",
+    lsquo: "‘", rsquo: "’", bdquo: "„", middot: "·", bull: "•", times: "×", shekel: "₪", zwnj: "", zwj: "", shy: "",
+    lrm: "", rlm: "", ensp: " ", emsp: " ", thinsp: " ",
+};
+function decodeEntities(s: string): string {
+    return s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, (m, e: string) => {
+        if (e[0] === "#") {
+            const cp = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+            return cp > 0 && cp < 0x110000 ? String.fromCodePoint(cp) : " ";
+        }
+        const v = ENTITIES[e.toLowerCase()];
+        return v !== undefined ? v : m;
+    });
+}
+function htmlToText(html: string): string {
+    return decodeEntities(html
+        .replace(/<(script|style|head|title|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
+        .replace(/<!--[\s\S]*?-->/g, " ")
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<\/(p|div|tr|li|h[1-6]|table|section|article|header|footer|blockquote|ul|ol)\s*>/gi, "\n")
+        .replace(/<\/(td|th)\s*>/gi, "  ")
+        .replace(/<[^>]+>/g, " "));
+}
+// invisible "preview" padding (zero-width marks, soft hyphens) out - ZWNJ/ZWJ only next to a space, since inside a
+// word (Urdu, Hindi, emoji) they matter; spaces collapsed; at most one empty line in a row
+function cleanBody(s: string): string {
+    return s.replace(/\r\n?/g, "\n")
+        .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f­͏ᅟᅠ឴឵᠎​‪-‮⁠-⁤ㅤ﻿ﾠ]/g, "")
+        .replace(/(^|[\s ])[‌‍]+/g, "$1")
+        .replace(/[‌‍]+(?=[\s ]|$)/g, "")
+        .replace(/[ \t  -   　]+/g, " ")
+        .split("\n").map((l) => l.trim()).join("\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim()
+        .slice(0, BODY_MAX);
+}
+function bodyOf(e: { text?: unknown; html?: unknown } | null | undefined): string | null {
+    const plain = cleanBody(String(e?.text ?? ""));
+    const fromHtml = e?.html ? cleanBody(htmlToText(String(e.html))) : "";
+    const best = fromHtml.length > plain.length ? fromHtml : plain;
+    return best || null;
+}
+
 async function countRows(userId: string, sinceIso?: string): Promise<number> {
     let q = sb.from("receipt_inbox").select("id", { count: "exact", head: true }).eq("user_id", userId);
     if (sinceIso) q = q.gte("created_at", sinceIso);
@@ -174,7 +222,11 @@ async function take(userId: string, d: any): Promise<string> {
         n++;
     }
     if (!n) {
-        const ins = await sb.from("receipt_inbox").insert({ ...meta, attachment_id: "" });
+        // no file → keep the email's text, so it can be read in the app (and by "מילוי אוטומטי מהמסמך" when tapped)
+        let body_text: string | null = null;
+        try { body_text = bodyOf(await resendGet(`/emails/receiving/${encodeURIComponent(emailId)}`)); }
+        catch (e) { console.error("inbound-email body:", e instanceof Error ? e.message : String(e)); }
+        const ins = await sb.from("receipt_inbox").insert({ ...meta, attachment_id: "", body_text });
         if (ins.error && ins.error.code !== "23505") throw ins.error;
     }
     return n ? `files:${n}` : "nofile";
