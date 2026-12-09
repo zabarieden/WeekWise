@@ -275,6 +275,8 @@ async function setRoutineItemsBlock(ids, name) {
 // --- ציר הזמן ---
 // כל פריט: { kind: 'task'|'calendar'|'routine'|'newme', group: 'tasks'|'routine'|'food'|'calendar'|null, alsoGroup,
 // minutes (או null = בלי שעה), done, checkable, title, toggle(checked), build() → שורה }.
+// 🗂️ הלשוניות (בחירתה 2026-12-09, א'): "שגרה" = כל מה שחוזר (השגרה שלי, הלו"ז הקבוע, משימה חוזרת ביומן והצעדים של
+// היעדים); "משימות" = רק מה שעושים פעם אחת (משימות להיום ומשימות לעבודה); אוכל - תמיד ב"תזונה"
 // השורות נשארות .today-tasks-row עם צ'קבוקס אמיתי (ו-.today-tasks-time / .today-tasks-text /
 // .today-goal-task-row כמו קודם) – רק המראה הוא ציר זמן
 // אייקון רק כשהוא אומר משהו (עבודה 💼, אימון 🏋️‍♀️...) - בלי ה-⚡ הכללי, שהציר יישאר שקט
@@ -330,8 +332,8 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
         const meal = myDayMealTitle(row.task_title, mealRe);
         const open = typeof openGlanceTaskEditor === 'function' ? () => openGlanceTaskEditor(row.id, row.task_title, String(row.time_of_day || '').slice(0, 5), row.day_of_week, row.reminder_minutes, row.reminder_text) : null;
         items.push({
-            // הלו"ז הקבוע של השבוע נחשב "משימות" (לא "פגישות ואירועים") - כך הוא נקרא ונתפס; ארוחה קבועה - ב"תזונה"
-            kind: 'task', group: meal ? 'food' : 'tasks', foodRole: meal ? 'meal' : null, open, minutes: scheduleTimeToMinutes(row.time_of_day), done, checkable: true,
+            // הלו"ז הקבוע של השבוע חוזר כל שבוע - ב"שגרה" (בחירתה 2026-12-09); ארוחה קבועה - ב"תזונה"
+            kind: 'task', group: meal ? 'food' : 'routine', foodRole: meal ? 'meal' : null, open, minutes: scheduleTimeToMinutes(row.time_of_day), done, checkable: true,
             title: row.task_title, toggle: checked => toggleScheduleCompletion(row.id, todayStr, checked),
             build: () => myDayRow({
                 done, time: row.time_of_day || '', text: `${myDayIcon(row.task_title)}${row.task_title}`,
@@ -350,7 +352,8 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
         // בעמודת השעה - שעת ההתחלה; טווח הפגישה (10:00–11:00) בשורה הקטנה מתחת לשם - גם לאירוע עם שעת סיום (2026-12-05)
         const range = ev.end_time && ev.event_time && ev.end_time > ev.event_time ? meetingTimeRange(ev) : '';
         items.push({
-            kind: kind === 'task' ? 'task' : 'calendar', group: kind === 'task' ? 'tasks' : 'calendar',
+            // משימה ביומן שחוזרת (recurrence_group_id) - ב"שגרה"; משימה של פעם אחת - ב"משימות"
+            kind: kind === 'task' ? 'task' : 'calendar', group: kind === 'task' ? (ev.recurrence_group_id ? 'routine' : 'tasks') : 'calendar',
             minutes: scheduleTimeToMinutes(ev.event_time), done: !!ev.is_completed, checkable: true,
             title: ev.event_title, toggle: checked => toggleEventOccurrenceCompletion(ev.id, checked),
             build: () => myDayRow({
@@ -389,16 +392,16 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
             const minutes = linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null);
             const toggle = checked => gi.toggle(checked);
             items.push({
-                kind: 'task', optional: true, group: food ? 'food' : 'tasks', foodRole: food ? 'step' : null, alsoGroup: linked && !food ? 'routine' : null,
+                kind: 'task', optional: true, group: food ? 'food' : 'routine', foodRole: food ? 'step' : null, alsoGroup: null,
                 minutes, done: !!gi.done, checkable: false, title: gi.text, toggle,
                 build: () => myDayMarkRow({ done: !!gi.done, time: linkedTime || gi.time || '', text: `${gi.icon} ${gi.text}`, toggle }),
             });
             return;
         }
         items.push({
-            // גם בסינון "שגרה" - הוא חלק מהשגרה (בלי זה הפריט נעלם שם לגמרי); צעד של אוכל - רק ב"תזונה", לא ב"משימות" וגם לא
-            // ב"שגרה" כשהוא בשגרה (בקשתה 2026-12-08: "כל מה שקשור לתזונה יהיה בטאב של התזונה... ולא בכל השגרה")
-            kind: 'task', group: food ? 'food' : 'tasks', foodRole: food ? 'step' : null, alsoGroup: linked && !food ? 'routine' : null, minutes: linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null), done: !!gi.done, checkable: true, title: gi.text, toggle: checked => gi.toggle(checked),
+            // הצעדים של היעדים חוזרים (כל יום / בשבוע) - ב"שגרה" (בחירתה 2026-12-09); צעד של אוכל - רק ב"תזונה", לא ב"שגרה"
+            // (בקשתה 2026-12-08: "כל מה שקשור לתזונה יהיה בטאב של התזונה... ולא בכל השגרה")
+            kind: 'task', group: food ? 'food' : 'routine', foodRole: food ? 'step' : null, alsoGroup: null, minutes: linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null), done: !!gi.done, checkable: true, title: gi.text, toggle: checked => gi.toggle(checked),
             build: () => {
                 // אותה שורה של הצצה להיום (✓ / תגית היעד / ⓘ), מסודרת מחדש לעמודות של הציר:
                 // [שעה] [נקודה] [טקסט + תגית] [ⓘ] [✓]
