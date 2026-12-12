@@ -173,6 +173,40 @@ const KEEP_WORDS: Record<string, { w: string; r: string }> = {
     fi: { w: "Takuu päättyy {date}", r: "Palautus viimeistään {date}" },
 };
 const KEEP_DAYS_AHEAD = 7;
+// 🗣️ שיחת סוף השבוע (בקשתה 2026-12-12: "להוסיף התראה בטלפון בשעה שבחרת... ולשים כן בטח") - אותן מילים כמו בכרטיס
+// באפליקציה (i18n: rp_talk_title / rp_talk_sub), בלי אימוג׳י בהתראה
+const TALK_WORDS: Record<string, [string, string]> = {
+    he: ["שיחת סוף שבוע", "מה עבד, מה לא, ומה לשנות"], en: ["End-of-week talk", "What worked, what didn't, what to change"],
+    es: ["Charla de fin de semana", "Qué funcionó, qué no y qué cambiar"], fr: ["Bilan de fin de semaine", "Ce qui a marché, ce qui n'a pas marché, quoi changer"],
+    ar: ["حديث نهاية الأسبوع", "ما الذي نجح، وما الذي لم ينجح، وماذا نغيّر"], ru: ["Разговор в конце недели", "Что получилось, что нет, что изменить"],
+    de: ["Wochenrückblick", "Was lief gut, was nicht, was ändern"], pt: ["Conversa de fim de semana", "O que funcionou, o que não, o que mudar"],
+    ja: ["週末のふり返り", "うまくいったこと、いかなかったこと、変えること"], zh: ["周末聊一聊", "哪些有用、哪些没用、要改什么"],
+    hi: ["हफ़्ते के आखिर की बातचीत", "क्या काम आया, क्या नहीं, क्या बदलें"], ko: ["주말 돌아보기", "잘된 것, 안 된 것, 바꿀 것"],
+    tr: ["Hafta sonu sohbeti", "Ne işe yaradı, ne yaramadı, ne değişsin"], id: ["Obrolan akhir pekan", "Apa yang berhasil, apa yang tidak, apa yang diubah"],
+    it: ["Chiacchierata di fine settimana", "Cosa ha funzionato, cosa no, cosa cambiare"], vi: ["Trò chuyện cuối tuần", "Điều gì hiệu quả, điều gì không, thay đổi gì"],
+    pl: ["Rozmowa na koniec tygodnia", "Co się udało, co nie, co zmienić"], th: ["คุยท้ายสัปดาห์", "อะไรได้ผล อะไรไม่ได้ผล จะเปลี่ยนอะไร"],
+    ur: ["ہفتے کے آخر کی گفتگو", "کیا کام آیا، کیا نہیں، کیا بدلیں"], bn: ["সপ্তাহশেষের আলাপ", "কী কাজ করেছে, কী করেনি, কী বদলাবেন"],
+    sw: ["Mazungumzo ya mwisho wa wiki", "Kilichofanya kazi, kisichofanya, cha kubadilisha"], uk: ["Розмова наприкінці тижня", "Що вдалося, що ні, що змінити"],
+    el: ["Κουβέντα τέλους εβδομάδας", "Τι πήγε καλά, τι όχι, τι αλλάζουμε"], nl: ["Weekafsluiting", "Wat werkte, wat niet, wat veranderen"],
+    ca: ["Xerrada de final de setmana", "Què ha funcionat, què no i què canviar"], ro: ["Discuția de la final de săptămână", "Ce a mers, ce nu, ce schimbăm"],
+    yo: ["Ìjíròrò òpin ọ̀sẹ̀", "Ohun tó ṣiṣẹ́, èyí tí kò ṣiṣẹ́, kí la máa yí"], sv: ["Veckoavslutning", "Vad funkade, vad inte, vad ändra"],
+    nb: ["Ukeavslutning", "Hva fungerte, hva ikke, hva skal endres"], da: ["Ugeafslutning", "Hvad virkede, hvad gjorde ikke, hvad skal ændres"],
+    cs: ["Rozhovor na konci týdne", "Co fungovalo, co ne, co změnit"], hu: ["Hét végi beszélgetés", "Mi működött, mi nem, min változtassunk"],
+    fi: ["Viikon lopun jutteluhetki", "Mikä toimi, mikä ei, mitä muuttaa"],
+};
+// בלי שעה שנבחרה (הכרטיס מופיע מתחילת היום) - ההתראה ב-10:00
+const WEEK_TALK_DEFAULT_TIME = "10:00";
+// ברירת המחדל של היום כשלא בחרו: האפליקציה שומרת אותה ב-calendar_prefs.weekTalkAutoDay (לפי המדינה שבהגדרות). אם עוד לא
+// נשמרה - לפי אזור הזמן: שישי במדינות שסוף השבוע בהן מתחיל בשישי (כמו RP_WEEKEND_FRI ב-routine-plan.js), אחרת שבת
+const WEEKEND_FRI_ZONES = new Set(["Asia/Jerusalem", "Asia/Tel_Aviv", "Asia/Hebron", "Asia/Gaza", "Asia/Riyadh", "Asia/Bahrain", "Asia/Kuwait", "Asia/Qatar",
+    "Asia/Muscat", "Asia/Amman", "Africa/Cairo", "Asia/Baghdad", "Asia/Damascus", "Asia/Aden", "Africa/Tripoli", "Africa/Algiers", "Africa/Khartoum",
+    "Asia/Dhaka", "Indian/Maldives", "Asia/Tehran", "Asia/Kabul", "Africa/Mogadishu", "Africa/Djibouti"]);
+function weekTalkDayOf(prefs: Record<string, unknown>, timeZone: string) {
+    const v = prefs.weekTalkDay;
+    if (v === -1 || v === "-1") return -1;
+    const pick = (x: unknown) => { const d = x === null || x === undefined || x === "" ? NaN : Number(x); return Number.isInteger(d) && d >= 0 && d <= 6 ? d : null; };
+    return pick(v) ?? pick(prefs.weekTalkAutoDay) ?? (WEEKEND_FRI_ZONES.has(timeZone) ? 5 : 6);
+}
 const ML_PER_FL_OZ = 29.5735;
 // 1,800 מ״ל → "1.8 ל׳", 600 → "600 מ״ל"; באונקיות → "60.9 fl oz"
 function waterAmount(ml: number, unit: string, lang: string) {
@@ -510,6 +544,23 @@ async function handleRequest(): Promise<Response> {
             }
             const title = offset ? calWords.tomorrow : calWords.today;
             await pushToUser(targets, { title, body: lines.join("\n"), tag: `weekwise-${kind}-${date}`, data: { open: "calendar", date } }, { urgency: "normal", TTL: 3600 });
+        }
+
+        // 🗣️ שיחת סוף השבוע: התראה אחת ביום ובשעה של השיחה (calendar_prefs.weekTalkDay / weekTalkTime; כבוי כש-weekTalkDay = -1
+        // או weekTalkPush === false), עד חצי שעה באיחור, פעם אחת (reminder_deliveries: week_talk). רק למי שיש שגרה, ולא כשהאפליקציה
+        // פתוחה מול העיניים - שם הכרטיס כבר מופיע בראש השגרה. לחיצה פותחת את השיחה (sw.js: open = talk)
+        const talkDay = weekTalkDayOf(calPrefs, timeZone);
+        if (calPrefs.weekTalkPush !== false && talkDay >= 0 && WEEKDAY_NAMES[talkDay] === wallClock.dbDay && !appOpen) {
+            const tTime = typeof calPrefs.weekTalkTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(calPrefs.weekTalkTime) ? calPrefs.weekTalkTime : WEEK_TALK_DEFAULT_TIME;
+            const tAt = toMin(tTime);
+            if (tAt !== null && nowMinutes >= tAt && nowMinutes - tAt <= EXTRA_LATE_MINUTES) {
+                checked++;
+                const { count } = await supabase.from("routine_items").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "scheduled");
+                if ((count ?? 0) > 0 && await claimCalDelivery(userId, "week_talk", userId, wallClock.dateStr, targetKind)) {
+                    const tw = TALK_WORDS[lang] || TALK_WORDS.en;
+                    await pushToUser(targets, { title: tw[0], body: tw[1], tag: `weekwise-week-talk-${wallClock.dateStr}`, data: { open: "talk" } }, { urgency: "normal", TTL: 3600 });
+                }
+            }
         }
 
         // 💧 תזכורת שתייה לפי הקצב (water_prefs.remind = { on, from, to }): רק כשמפגרים אחרי הקצב של היום בכוס בערך,

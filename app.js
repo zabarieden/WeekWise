@@ -2612,7 +2612,7 @@ const APP_TOUR_WORLDS = {
     calories: { icon: '🔥', key: 'calorie_metrics_title', ids: ['m_calories', 'x_kcal_stats', 'x_kcal_goal', 'x_kcal_month', 'x_kcal_weight'] },
     water: { icon: '💧', key: 'water_title', ids: ['m_water', 'x_water_lake', 'x_water_cups', 'x_water_quiz'] },
     sport: { icon: '🏋️', key: 'hamburger_sport_tracking_label', ids: ['m_sport', 'x_sport_plan', 'x_sport_log', 'x_sport_add'] },
-    budget: { icon: '💰', key: 'bottom_tab_finance', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_cats', 'x_fin_inst', 'x_fin_standing', 'x_fin_history', 'x_fin_ai'] },
+    budget: { icon: '💰', key: 'bottom_tab_finance', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_cycle', 'x_fin_cats', 'x_fin_inst', 'x_fin_standing', 'x_fin_history', 'x_fin_ai'] },
     receipts: { icon: '🧾', key: 'receipts_entry_title', ids: ['m_receipts', 'x_receipts', 'x_receipts_mail'] },
     work: { icon: '💻', key: 'work_title', ids: ['m_work', 'x_work_quick', 'x_work_new', 'x_work_week', 'x_work_top', 'x_work_link'] },
     links: { icon: '🔗', key: 'links_title', ids: ['m_links', 'x_links_add', 'x_links_list'] },
@@ -3362,9 +3362,11 @@ function appTourRender(step) {
     const mountFn = step.talkPick && typeof rpTalkPickMount === 'function' ? box => rpTalkPickMount(box, 'tour')
         : step.linksPick && typeof lnkTourMount === 'function' ? lnkTourMount
         : step.kcalPick ? kcalTourMount
+        : step.finCyclePick ? finCycleTourMount
         : step.wxPick ? wxTourMount : null;
     askEl.onclick = null;
     delete askEl.dataset.kcalOther;
+    delete askEl.dataset.finOther;
     delete askEl.dataset.wxPick;
     if (mountFn) mountFn(askEl);
     askEl.classList.toggle('hidden', !step.ask && !mountFn);
@@ -11976,6 +11978,8 @@ function handleNotificationDeepLink() {
         setTimeout(() => { if (typeof openSubTile === 'function') openSubTile('nutrition-section', 'water'); if (typeof loadWaterData === 'function' && currentUserId) loadWaterData(); }, 300);
     }
     else if (open === 'receipt' && typeof rcpOpenFromReminder === 'function') rcpOpenFromReminder(docId, docCat);
+    // 🗣️ התראת שיחת סוף השבוע (send-due-reminders) - נפתחת השיחה עצמה (routine-plan.js)
+    else if (open === 'talk' && typeof rpOpenTalkFromPush === 'function') rpOpenTalkFromPush();
 }
 // פותח את מסך היומן על תאריך מסוים (בתצוגה שנבחרה); הכרטיס של לוח החודש נפתח אם היה סגור
 function openCalendarOnDate(dateStr) {
@@ -14162,12 +14166,15 @@ let cachedFinanceTargetIncome = 0;
 // עכשיו נשמרת גם ב-user_premium (כמו theme/font_family למעלה), עם localStorage
 // רק בתור מטמון-מהיר לפני שהטעינה מהשרת מסתיימת. cachedFinanceCycleStartDay
 // מאפשר ל-getFinanceCycleStartDay להישאר סינכרוני (נקרא מכמה פונקציות רגילות)
-let cachedFinanceCycleStartDay = 1;
+// 💰 ברירת המחדל 10 (בקשתה 2026-12-12: "שיהיה ב10 כברירת מחדל"), ובסיור של התקציב בוחרים 10 / 1 / 2 / יום אחר
+// (finCycleTourMount). 1 = חודש קלנדרי רגיל. מי שכבר בחר יום - נשאר עם הבחירה שלו
+const FIN_CYCLE_DEFAULT = 10;
+let cachedFinanceCycleStartDay = FIN_CYCLE_DEFAULT;
 function getFinanceCycleStartDay() {
     return cachedFinanceCycleStartDay;
 }
 async function loadFinanceCycleSetting() {
-    let day = 1;
+    let day = FIN_CYCLE_DEFAULT;
     const local = parseInt(localStorage.getItem('weekwise_finance_cycle_start_day'));
     if (local >= 1 && local <= 28) day = local;
     if (supabaseClient && currentUserId) {
@@ -14177,8 +14184,52 @@ async function loadFinanceCycleSetting() {
     cachedFinanceCycleStartDay = day;
     applyFinanceCycleSetting();
 }
+// 💰 השאלה בתוך שלב הסיור (הכלל שלה: שאלות של הגדרות בתוך הסיור): 10 / 1 / 2, ו"אחר" הופך במקום לשדה מספר (1-28).
+// אותה שמירה בדיוק כמו בהגדרות, והחודש בכרטיס הסיכום (המסומן בסיור) מתעדכן מיד
+const FIN_CYCLE_TOUR_DAYS = [10, 1, 2];
+function finCycleTourMount(box) {
+    if (!box) return;
+    const day = getFinanceCycleStartDay();
+    const other = box.dataset.finOther === '1' || !FIN_CYCLE_TOUR_DAYS.includes(day);
+    const label = appTourEsc(t('settings_finance_cycle_label'));
+    const chip = (n) => {
+        const on = !other && day === n;
+        return `<button type="button" class="app-tour-opt kcal-tour-chip${on ? ' is-on' : ''}" aria-pressed="${on}" data-fin-day="${n}">${n}</button>`;
+    };
+    const otherEl = other
+        ? `<input type="number" inputmode="numeric" min="1" max="28" step="1" class="app-tour-opt kcal-tour-chip kcal-tour-input is-on" value="${day}" aria-label="${label}">`
+        : `<button type="button" class="app-tour-opt kcal-tour-chip" aria-pressed="false" data-fin-other>${appTourEsc(t('calv_other'))}</button>`;
+    box.innerHTML = `<div class="kcal-tour-pick"><div class="kcal-tour-chips" role="group" aria-label="${label}">${FIN_CYCLE_TOUR_DAYS.map(chip).join('')}${otherEl}</div></div>`;
+    const reposition = () => { if (typeof appTourActive !== 'undefined' && appTourActive && typeof appTourPosition === 'function') appTourPosition(); };
+    const save = async (n) => {
+        if (!(n >= 1 && n <= 28)) return;
+        const sel = document.getElementById('finance-cycle-day-select');
+        if (sel) sel.value = String(n);
+        await setFinanceCycleStartDay(n);
+        applyFinanceCycleSetting();
+    };
+    box.querySelectorAll('[data-fin-day]').forEach(b => b.onclick = async () => {
+        delete box.dataset.finOther;
+        await save(Number(b.dataset.finDay));
+        finCycleTourMount(box);
+        reposition();
+    });
+    const otherBtn = box.querySelector('[data-fin-other]');
+    if (otherBtn) otherBtn.onclick = () => {
+        box.dataset.finOther = '1';
+        finCycleTourMount(box);
+        reposition();
+        const inp = box.querySelector('.kcal-tour-input');
+        if (inp) { try { inp.focus({ preventScroll: true }); inp.select(); } catch {} }
+    };
+    const inp = box.querySelector('.kcal-tour-input');
+    if (inp) {
+        inp.onchange = () => save(Math.round(Number(inp.value)));
+        inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } };
+    }
+}
 async function setFinanceCycleStartDay(day) {
-    day = parseInt(day) || 1;
+    day = Math.min(28, Math.max(1, parseInt(day) || FIN_CYCLE_DEFAULT));
     cachedFinanceCycleStartDay = day;
     localStorage.setItem('weekwise_finance_cycle_start_day', String(day));
     financeSummaryMonthKey = null; // חוזרים לתקופה הנוכחית לפי ההגדרה החדשה

@@ -132,6 +132,8 @@ const DISC_TOUR = {
     budget: ['m_budget',
         { id: 'x_fin_add', section: 'finance-section', icon: '💸', target: () => discEl('#finance-amount-input', '.card'), titleKey: 'finance_add_title', text: 'dt_fin_add_text' },
         { id: 'x_fin_month', section: 'finance-section', icon: '📊', target: () => discEl('#finance-summary-month-label', '.card'), titleKey: 'finance_summary_title', text: 'dt_fin_month_text' },
+        // 💰 יום המשכורת / ירידת החיובים - בוחרים כאן, בתוך הסיור (בקשתה 2026-12-12: "ושיבחרו בסיור חשוב"; app.js finCycleTourMount)
+        { id: 'x_fin_cycle', section: 'finance-section', icon: '🗓️', target: () => discEl('#finance-summary-month-label', '.card'), titleKey: 'settings_finance_cycle_label', text: 'dt_fin_cycle_text', finCyclePick: true },
         { id: 'x_fin_cats', deep: true, section: 'finance-section', icon: '🗂️', target: () => discEl(document.getElementById('finance-cat-list')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_cat_budget_title', text: 'dt_fin_cats_text' },
         { id: 'x_fin_inst', deep: true, section: 'finance-section', target: () => discEl(document.getElementById('recurring-installments-content')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_installments_title', text: 'dt_fin_inst_text' },
         { id: 'x_fin_standing', deep: true, section: 'finance-section', target: () => discEl(document.getElementById('recurring-standing-content')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_standing_orders_title', text: 'dt_fin_standing_text' },

@@ -346,6 +346,31 @@ function rpTalkTime() {
     const v = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.weekTalkTime : '';
     return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '';
 }
+// 🔔 התראה בטלפון כשהשיחה מתחילה (בקשתה 2026-12-12: "להוסיף התראה בטלפון בשעה שבחרת... ולשים כן בטח"): דלוקה כברירת
+// מחדל (calPrefs.weekTalkPush === false = כבויה). השרת (send-due-reminders) שולח פעם אחת ביום ובשעה של השיחה; בלי שעה - ב-10:00.
+// את ברירת המחדל של היום (לפי המדינה שבמכשיר) השרת לא יודע לבד - נשמרת ב-calPrefs.weekTalkAutoDay
+function rpTalkPushOn() { return !(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.weekTalkPush === false); }
+let rpTalkAutoSynced = false;
+async function rpTalkSyncAutoDay(force) {
+    if ((rpTalkAutoSynced && !force) || typeof calSavePrefs !== 'function' || typeof calPrefs === 'undefined' || !calPrefs) return;
+    if (typeof currentUserId === 'undefined' || !currentUserId) return;
+    rpTalkAutoSynced = true;
+    if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch { return; } }
+    const v = calPrefs.weekTalkDay;
+    if (!(v === null || v === undefined || v === '')) return;
+    const d = rpWeekendStart();
+    if (Number(calPrefs.weekTalkAutoDay) !== d) calSavePrefs({ weekTalkAutoDay: d });
+}
+if (typeof setUserCountry === 'function') {
+    const rpOrigSetCountry = setUserCountry;
+    setUserCountry = function () { const r = rpOrigSetCountry.apply(this, arguments); rpTalkSyncAutoDay(true); return r; };
+}
+// לחיצה על ההתראה (sw.js → ?open=talk): נפתחת "השגרה שלי", ואחרי שהיא נטענת - השיחה עצמה
+async function rpOpenTalkFromPush() {
+    if (typeof openDailyBoardModal === 'function') openDailyBoardModal();
+    for (let i = 0; i < 30 && !(typeof dailyBoardTabs !== 'undefined' && (dailyBoardTabs || []).length); i++) await new Promise(r => setTimeout(r, 200));
+    rpOpenTalk();
+}
 // מדינות שסוף השבוע בהן מתחיל ביום שישי; בכל השאר - שבת
 const RP_WEEKEND_FRI = ['il', 'ps', 'sa', 'bh', 'kw', 'qa', 'om', 'jo', 'eg', 'iq', 'sy', 'ye', 'ly', 'dz', 'sd', 'bd', 'mv', 'ir', 'af', 'so', 'dj'];
 function rpWeekendStart() {
@@ -443,7 +468,21 @@ function rpTalkPickMount(box, where) {
             calSavePrefs({ weekTalkTime: v });
             rpTalkRefreshCard();
         })}</div>`;
-    box.innerHTML = `<div class="rp-talk-pick${tour ? ' is-tour' : ''}"><div class="${tour ? 'rp-talk-days' : 'daily-board-hours-chips'}" role="group" aria-label="${rpEsc(t('rp_talk_title'))}">${days}</div>${time}</div>`;
+    const pushOn = rpTalkPushOn();
+    const push = cur < 0 ? '' : tour
+        ? `<button type="button" class="app-tour-opt kcal-tour-badge rp-talk-push${pushOn ? ' is-on' : ''}" aria-pressed="${pushOn}" data-talk-push><span class="app-tour-opt-icon" aria-hidden="true">🔔</span><span class="app-tour-opt-name">${rpEsc(t('rp_talk_push'))}</span></button>`
+        : `<div class="rp-talk-push-row"><button type="button" class="board-hour-chip${pushOn ? ' active' : ''}" aria-pressed="${pushOn}" data-talk-push>🔔 ${rpEsc(t('rp_talk_push'))}</button></div>`;
+    box.innerHTML = `<div class="rp-talk-pick${tour ? ' is-tour' : ''}"><div class="${tour ? 'rp-talk-days' : 'daily-board-hours-chips'}" role="group" aria-label="${rpEsc(t('rp_talk_title'))}">${days}</div>${time}${push}</div>`;
+    const pushBtn = box.querySelector('[data-talk-push]');
+    if (pushBtn) pushBtn.onclick = async () => {
+        const next = !rpTalkPushOn();
+        // ההרשאה של הטלפון - מיד בתוך הנגיעה (דפדפנים מציגים את החלון רק בתגובה לנגיעה אמיתית)
+        if (next && 'Notification' in window && Notification.permission !== 'granted' && typeof requestNotificationPermissionFromSettings === 'function') requestNotificationPermissionFromSettings();
+        if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
+        calSavePrefs({ weekTalkPush: next });
+        rpTalkPickMount(box, where);
+        if (tour && typeof appTourPosition === 'function') appTourPosition();
+    };
     // בסיור: בורר השעה מגדיל את הכרטיס - הכרטיס מתמקם מחדש
     if (tour) box.onclick = () => setTimeout(() => { if (typeof appTourActive !== 'undefined' && appTourActive && typeof appTourPosition === 'function') appTourPosition(); }, 30);
     box.querySelectorAll('[data-talk-day]').forEach(b => b.onclick = async () => {
@@ -465,6 +504,7 @@ if (typeof renderDailyBoard === 'function') {
         const r = await rpOrigRenderBoard.apply(this, arguments);
         const body = document.getElementById('daily-board-body');
         if (body && rpTalkDue() && !body.querySelector('.rp-talk-card') && (dailyBoardItemsCache || []).length) body.prepend(rpTalkCard());
+        if ((dailyBoardItemsCache || []).length) rpTalkSyncAutoDay();
         return r;
     };
 }

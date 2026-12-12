@@ -184,6 +184,11 @@ self.addEventListener('notificationclick', (event) => {
         event.waitUntil(focusOrOpenApp(`./index.html?open=receipt${id ? `&id=${id}` : ''}&cat=${cat}`));
         return;
     }
+    // 🗣️ שיחת סוף השבוע (send-due-reminders): נפתחת השיחה עצמה
+    if (data && data.open === 'talk') {
+        event.waitUntil(focusOrOpenApp('./index.html?open=talk'));
+        return;
+    }
     // תזכורת ארוחה של New Me (data.open = 'newme') פותחת ישר את התפריט של היום; אחרת - הצצה להיום
     const target = data && data.open === 'newme' ? 'newme' : 'peek';
     event.waitUntil(Promise.all([reminderAction(data, 'dismiss'), focusOrOpenApp(`./index.html?open=${target}`)]));

@@ -15512,6 +15512,10 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .rp-talk-pick .nm-time-picker { padding-bottom: 4px; }
 .rp-talk-pick.is-tour .rp-talk-time-label, .rp-talk-pick.is-tour .nm-time-label { color: var(--tour-card-fg); opacity: .8; }
 .rp-talk-pick.is-tour .nm-time-btn { border-color: var(--tour-accent); background: var(--tour-tint); color: var(--tour-card-fg); }
+/* 🔔 התראה בטלפון כשהשיחה מתחילה (דלוקה כברירת מחדל) */
+.rp-talk-push-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-talk-push-row .board-hour-chip { white-space: normal; text-align: start; }
+.rp-talk-pick.is-tour .rp-talk-push { align-self: center; max-width: 100%; }
 /* 🎯 יעד הקלוריות והקלוריות ב"היום שלי" - בתוך הסיור של מעקב הארוחות (kcalTourMount) */
 .kcal-tour-pick { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-width: 0; }
 .kcal-tour-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; }
