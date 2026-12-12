@@ -15671,6 +15671,26 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .menu-premium-card:focus-visible { outline: 2px solid #fff3c9; outline-offset: 2px; }
 @keyframes mpcGlow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 246, 200, .7)); transform: scale(1); } 50% { filter: drop-shadow(0 0 9px rgba(255, 250, 215, 1)); transform: scale(1.12); } }
 @media (prefers-reduced-motion: reduce) { .menu-premium-card .mpc-star, .menu-premium-card::after { animation: none; } .menu-premium-card::after { display: none; } }
+/* 💧 המים ב"היום שלי" = טיפה קטנה "3/8" (הבחירה שלה 1): כפתור אחד, נגיעה = עוד כוס, נגיעה ארוכה = עמוד המים.
+   הטיפה מתמלאת מלמטה (home.js myDayWaterFill) */
+.myday-bar-top .myday-water-tile { height: 32px; gap: 5px; padding-block: 0; padding-inline: 9px 11px; border-radius: 999px; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; transition: transform .12s ease; }
+.myday-bar-top .myday-water-tile:active { transform: scale(.94); }
+.myday-bar-top .myday-water-tile:disabled { opacity: 1; cursor: progress; }
+.myday-bar-top .myday-water-tile:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+.myday-bar-top .myday-water-tile::after { content: ''; position: absolute; inset: -6px -2px; }
+.myday-water-drop { flex: none; color: #7cb8ff; overflow: visible; }
+.myday-water-drop .mwd-fill { fill: color-mix(in srgb, #60a5fa 80%, transparent); transition: y .4s ease; }
+.light-mode .myday-water-drop { color: #2f7de1; }
+.light-mode .myday-bar-top .myday-water-tile { color: #1d63c4; }
+/* 📋 "היום שלי" הסגור - קצת יותר נמוך וקטן (בקשתה 2026-12-12: "להוריד אותו קצת ולהקטין") */
+.myday-bar { gap: 6px; padding: 6px 14px calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; }
+.myday-bar-handle { width: 36px; height: 4px; }
+.myday-bar-head { min-height: 30px; }
+.myday-bar-title { font-size: .97rem; }
+.myday-bar-next { min-height: 42px; padding: 2px 4px 2px 9px; border-radius: 14px; }
+.myday-bar-check { width: 38px; height: 38px; }
+.myday-bar-when-time { font-size: .84rem; }
+.myday-bar-what { font-size: .86rem; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

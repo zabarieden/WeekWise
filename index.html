@@ -183,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=801" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=802" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -372,14 +372,12 @@
                     </button>
                     <!-- 🏋️ האימון של היום - צ'יפ קטן ליד המים (ה2); נגיעה פותחת פרטים, ▶ ו-✓ (workouts.js). בזמן אימון - הטיימר -->
                     <button type="button" class="myday-workout-chip hidden" id="myday-workout-chip" onclick="openWorkoutTodaySheet()" data-i18n-aria-label="myday_workout_aria" aria-label="Today's workout"></button>
-                    <div class="myday-water-tile" id="myday-water-tile" role="group" data-i18n-aria-label="myday_water" aria-label="Water">
-                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l-1.6 16H7.6z"/><path d="M7 10h10"/></svg>
+                    <!-- 💧 המים = טיפה קטנה "3/8" בלבד (הבחירה שלה 1, 2026-12-12): נגיעה = עוד כוס (או בקבוק), נגיעה ארוכה = עמוד המים
+                         (myDayWaterTap / myDayWaterBind ב-home.js). בלי + ובלי ⓘ - ההסבר בשאלות ותשובות. הטיפה מתמלאת לפי היעד -->
+                    <button type="button" class="myday-water-tile" id="myday-water-tile" onclick="myDayWaterTap(event)" aria-label="Water">
+                        <svg class="myday-water-drop" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><defs><clipPath id="mwd-clip"><path d="M12 2.8C8.7 7 6 10.4 6 13.9a6 6 0 0 0 12 0C18 10.4 15.3 7 12 2.8z"/></clipPath></defs><rect class="mwd-fill" x="0" y="19.9" width="24" height="24" clip-path="url(#mwd-clip)"/><path class="mwd-line" d="M12 2.8C8.7 7 6 10.4 6 13.9a6 6 0 0 0 12 0C18 10.4 15.3 7 12 2.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
                         <span class="myday-water-value" id="myday-water-value">0/8</span>
-                        <!-- ⓘ כמה זה 8 כוסות (toggleMyDayWaterInfo ב-home.js) -->
-                        <button type="button" class="myday-water-info" onclick="toggleMyDayWaterInfo(event)" aria-expanded="false" aria-controls="myday-water-tip" data-i18n-aria-label="myday_water_info" aria-label="8 medium / small glasses of water are about 2 liters on average">i</button>
-                        <button type="button" class="myday-water-add" onclick="addMyDayWaterGlass(this)" data-i18n-aria-label="myday_water_add_aria" aria-label="One more glass of water">+</button>
-                        <span class="myday-water-tip hidden" id="myday-water-tip" role="note" data-i18n="myday_water_info">8 medium / small glasses of water are about 2 liters on average</span>
-                    </div>
+                    </button>
                 </div>
                 <div class="myday-bar-next" id="myday-bar-next"></div>
             </section>
@@ -5390,10 +5388,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=744"></script>
+    <script src="i18n/core.js?v=745"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=809"></script>
+    <script src="app.js?v=810"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
@@ -5415,10 +5413,10 @@
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=82"></script>
+    <script src="home.js?v=83"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=1"></script>
-    <script src="water.js?v=15"></script>
+    <script src="water.js?v=16"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=4"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->

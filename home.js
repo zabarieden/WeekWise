@@ -896,7 +896,55 @@ async function loadMyDayWater() {
     const totalMl = (data || []).reduce((sum, r) => sum + (Number(r.amount_ml) || 0), 0);
     myDayWaterState = { glasses: Math.round(totalMl / MY_DAY_GLASS_ML), goal: Math.max(1, Math.round(getWaterDailyGoal() / MY_DAY_GLASS_ML)) };
     const value = document.getElementById('myday-water-value');
-    if (value) value.textContent = `${myDayWaterState.glasses}/${myDayWaterState.goal}`;
+    const count = `${myDayWaterState.glasses}/${myDayWaterState.goal}`;
+    if (value) value.textContent = count;
+    myDayWaterFill(myDayWaterState.glasses / myDayWaterState.goal);
+    tile.setAttribute('aria-label', t('myday_water_tap_aria').replace('{count}', count));
+    myDayWaterBind();
+}
+// 💧 הטיפה מתמלאת מלמטה לפי כמה ששתו מהיעד (0–1)
+function myDayWaterFill(frac) {
+    const r = document.querySelector('#myday-water-tile .mwd-fill');
+    if (r) r.setAttribute('y', String(+(19.9 - 17.1 * Math.max(0, Math.min(1, frac || 0))).toFixed(2)));
+}
+// 💧 נגיעה = עוד כוס; נגיעה ארוכה (חצי שנייה בלי להזיז את האצבע), קליק ימני או מקש התפריט = עמוד המים (הבחירה שלה 1, 2026-12-12)
+let myDayWaterLongT = null;
+let myDayWaterLongDone = false;
+function myDayWaterOpenPage() {
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch {}
+    navigateFromMenu('nutrition-section', 'water');
+}
+function myDayWaterBind() {
+    const tile = document.getElementById('myday-water-tile');
+    if (!tile || tile.dataset.mwBound) return;
+    tile.dataset.mwBound = '1';
+    let x0 = 0, y0 = 0, down = false;
+    const stop = () => { clearTimeout(myDayWaterLongT); myDayWaterLongT = null; };
+    tile.addEventListener('pointerdown', e => {
+        if (e.button > 0) return;
+        down = true;
+        myDayWaterLongDone = false;
+        x0 = e.clientX; y0 = e.clientY;
+        stop();
+        myDayWaterLongT = setTimeout(() => { myDayWaterLongT = null; myDayWaterLongDone = true; myDayWaterOpenPage(); }, 550);
+    });
+    tile.addEventListener('pointermove', e => { if (myDayWaterLongT && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+    // הקליק שאחרי שחרור של נגיעה ארוכה מגיע מיד - אחרי רגע הדגל מתאפס, כדי שהנגיעה הבאה כן תוסיף
+    const up = () => { down = false; stop(); if (myDayWaterLongDone) setTimeout(() => { myDayWaterLongDone = false; }, 400); };
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => tile.addEventListener(ev, up));
+    tile.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        if (myDayWaterLongDone) return;
+        stop();
+        // נגיעה ארוכה בטלפון (האצבע עוד למטה) - הקליק של השחרור לא יוסיף כוס; קליק ימני / מקש התפריט - בלי קליק אחריו
+        if (down) myDayWaterLongDone = true;
+        myDayWaterOpenPage();
+    });
+}
+function myDayWaterTap(e) {
+    // הקליק שמגיע אחרי נגיעה ארוכה לא מוסיף כוס
+    if (myDayWaterLongDone) { myDayWaterLongDone = false; return; }
+    addMyDayWaterGlass(e && e.currentTarget);
 }
 // מתג "הצגת המים ב'היום שלי'" בהגדרות > התאמה אישית ויומן (לפי בקשה מפורשת, 2026-10-14) - דלוק כברירת מחדל,
 // נשמר ב-user_premium.myday_water_enabled כדי שיהיה אותו דבר בכל המכשירים

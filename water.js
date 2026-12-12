@@ -965,38 +965,22 @@ if (typeof loadMyDayWater === 'function') {
         if (!waterInviteAsked) setTimeout(() => { waterInvite().catch(() => {}); }, 2500);
         const icon = tile && tile.querySelector('svg');
         if (icon && myDayWaterCupHtml === null && !icon.classList.contains('water-bottle-ic')) myDayWaterCupHtml = icon.outerHTML;
-        const tip = document.getElementById('myday-water-tip');
-        const add = tile && tile.querySelector('.myday-water-add');
-        // ⓘ רק בכוסות ("8 כוסות ≈ 2 ליטר"); בבקבוקים בלי הסבר - "2 בקבוקים של 750 = 1,500" ברור מאליו
-        // (לפי בקשה מפורשת, 2026-12-02: "לא לרשום את זה את הבקבוקים זה ברור שזה 1500 מל")
-        const info = document.querySelector('.myday-water-info');
-        if (info) info.style.display = b ? 'none' : '';
-        if (b && tip && !tip.classList.contains('hidden')) toggleMyDayWaterInfo();
+        // מאז 2026-12-12 (הבחירה שלה 1) המים ב"היום שלי" הם כפתור אחד: נגיעה מוסיפה (כוס או בקבוק), נגיעה ארוכה פותחת את
+        // עמוד המים - ושם, בהגדרות, בוחרים כמה בקבוקים ביום או חוזרים לכוסות. הנגיעה בספירה כבר לא פותחת בועה
         if (!b) {
-            const v = document.getElementById('myday-water-value');
-            if (v && v.classList.contains('water-bp-open')) { v.onclick = null; v.onkeydown = null; ['role', 'tabindex', 'aria-label'].forEach(a => v.removeAttribute(a)); v.classList.remove('water-bp-open'); }
             if (icon && icon.classList.contains('water-bottle-ic') && myDayWaterCupHtml) icon.outerHTML = myDayWaterCupHtml;
-            if (tip) tip.textContent = t('myday_water_info');
-            if (add) add.setAttribute('aria-label', t('myday_water_add_aria'));
             return origLoadMyDayWater.apply(this, arguments);
         }
         if (!tile || !supabaseClient || !currentUserId) return;
         const total = await waterTodayTotal();
         const goalN = waterBottleGoal();
         const value = document.getElementById('myday-water-value');
-        if (value) {
-            value.textContent = `${waterBottleCount(total).toLocaleString(currentLang)}/${goalN}`;
-            // נגיעה בספירה - כמה בקבוקים ביום (1–6 או כל מספר)
-            value.setAttribute('role', 'button');
-            value.setAttribute('tabindex', '0');
-            value.setAttribute('aria-label', t('water_bottle_per_day'));
-            value.classList.add('water-bp-open');
-            value.onclick = e => { e.stopPropagation(); waterBottlePickOpen(value); };
-            value.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); waterBottlePickOpen(value); } };
-        }
+        const count = `${waterBottleCount(total).toLocaleString(currentLang)}/${goalN}`;
+        if (value) value.textContent = count;
         const cur = tile.querySelector('svg');
         if (cur) cur.outerHTML = waterBottleSvg(total / (goalN * b.ml), 'is-tile');
-        if (add) add.setAttribute('aria-label', t('water_bottle_add_aria'));
+        tile.setAttribute('aria-label', t('myday_water_tap_aria_bottle').replace('{count}', count));
+        if (typeof myDayWaterBind === 'function') myDayWaterBind();
     };
 }
 if (typeof addMyDayWaterGlass === 'function') {
