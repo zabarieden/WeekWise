@@ -178,7 +178,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=784" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=785" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -313,10 +313,12 @@
                     <!-- שני כפתורים קטנים עם ציורים סגולים במקום שורות כתובות (לפי בקשה מפורשת, 2026-10-20: "שיהיה 2 כפתורים קטנים
                          לבחירה במקום שיהיה רשום בצבע סגול כזה הציורים החמודים"); השם - ב-title / aria-label -->
                     <div class="home-lists-menu hidden" id="home-lists-menu" role="menu">
-                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('notes')" data-i18n-aria-label="notes_title" data-i18n-title="notes_title" aria-label="Notes" title="Notes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3" width="12.5" height="17.5" rx="2.4"/><path d="M6.8 8h6M6.8 11.5h6M6.8 15h3.4"/><path d="M19.6 8.6a1.5 1.5 0 0 1 2.1 2.1l-6.3 6.3-2.9.8.8-2.9z"/><path d="M8 3V1.8M11.5 3V1.8"/></svg></button>
-                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('shopping')" data-i18n-aria-label="general_title" data-i18n-title="general_title" aria-label="Shopping List" title="Shopping List"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4h2.4l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6"/><path d="M10 11.2c.6-1.4 2.6-1.3 2.6.1 0-1.4 2-1.5 2.6-.1.5 1.3-1.4 2.6-2.6 3.3-1.2-.7-3.1-2-2.6-3.3z"/><circle cx="9.6" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg></button>
                         <!-- 💻 משימות לעבודה - רק למי שמדליק את המתג (בקשתה 2026-12-05; work.js: workHomeRenderBtn) -->
                         <button type="button" role="menuitem" class="home-lists-pick hidden" id="home-lists-work" onclick="openHomeList('work')" data-i18n-aria-label="work_title" data-i18n-title="work_title" aria-label="Work tasks" title="Work tasks"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.6" y="4.8" width="14.8" height="10.2" rx="1.8"/><path d="M3.2 15h17.6l1.3 3a.9.9 0 0 1-.8 1.3H2.7a.9.9 0 0 1-.8-1.3z"/><path d="M10.4 17.2h3.2"/></svg></button>
+                        <!-- 🔗 קישורים (2026-12-12) - אחרי משימות לעבודה, לפני הפתקים -->
+                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('links')" data-i18n-aria-label="links_title" data-i18n-title="links_title" aria-label="Links" title="Links"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.2 13.8a4 4 0 0 0 5.66 0l3.3-3.3a4 4 0 0 0-5.66-5.66l-1.4 1.4"/><path d="M13.8 10.2a4 4 0 0 0-5.66 0l-3.3 3.3a4 4 0 0 0 5.66 5.66l1.4-1.4"/></svg></button>
+                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('notes')" data-i18n-aria-label="notes_title" data-i18n-title="notes_title" aria-label="Notes" title="Notes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3" width="12.5" height="17.5" rx="2.4"/><path d="M6.8 8h6M6.8 11.5h6M6.8 15h3.4"/><path d="M19.6 8.6a1.5 1.5 0 0 1 2.1 2.1l-6.3 6.3-2.9.8.8-2.9z"/><path d="M8 3V1.8M11.5 3V1.8"/></svg></button>
+                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('shopping')" data-i18n-aria-label="general_title" data-i18n-title="general_title" aria-label="Shopping List" title="Shopping List"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4h2.4l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6"/><path d="M10 11.2c.6-1.4 2.6-1.3 2.6.1 0-1.4 2-1.5 2.6-.1.5 1.3-1.4 2.6-2.6 3.3-1.2-.7-3.1-2-2.6-3.3z"/><circle cx="9.6" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg></button>
                     </div>
                 </div>
                 <!-- תג הפרימיום (רק ביום אחד בשבוע, ר' updateHomePremiumBadgeVisibility) - מתחת לכלים, בצד שמול ההמבורגר -->
@@ -1013,6 +1015,35 @@
                     </div>
                     </div>
 
+                    <!-- 🔗 קישורים (2026-12-12, lists.js): חיפוש, קטגוריות (נגיעה מסננת, בלי "הכול"), נגיעה בשורה פותחת את הקישור,
+                         ✏️ עריכה ו-✕ לסל - task_type link ב-my_center_tasks -->
+                    <div class="subview-panel" data-subview="links">
+                    <div class="card expanded">
+                        <div class="card-title-row collapsible-header" onclick="toggleCardSection(this)"><h2 data-i18n="links_title">Links</h2><div class="card-header-actions"><button type="button" class="wk2-new-btn" onclick="event.stopPropagation(); lnkOpenEditor()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg><span data-i18n="links_add">Link</span></button><span class="card-toggle-icon">▼</span></div></div>
+                        <div class="card-body">
+                            <ul id="link-list" class="center-list lnk-list"></ul>
+                            <button type="button" class="notes-archive-icon-btn hidden" id="archive-toggle-link" onclick="openNotesArchiveModal('link')" data-i18n-title="notes_archive_toggle_label" title="Archive">
+                                <span aria-hidden="true" class="bin-slot"></span><span id="archive-count-link" class="notes-archive-count-badge"></span>
+                            </button>
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- 📋 הרשימות שלי (2026-12-12, lists.js): רשימה אחת בכל פעם (mylOpenId), עם הצבע, האייקון והמראה שלה -
+                         task_type custom ב-my_center_tasks. נוצרות ונערכות בהגדרות ("הרשימות שלי") -->
+                    <div class="subview-panel" data-subview="mylist">
+                    <div class="card expanded myl-card" id="myl-card">
+                        <div class="card-title-row collapsible-header" onclick="toggleCardSection(this)"><h2 id="myl-title"></h2><div class="card-header-actions"><button type="button" class="btn-edit-item myl-head-edit" onclick="event.stopPropagation(); mylOpenListEditor(mylOpenId)" data-i18n-aria-label="mylists_edit" aria-label="Edit list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button><span class="card-toggle-icon">▼</span></div></div>
+                        <div class="card-body">
+                            <div class="wk2-quick myl-quick"><input type="text" id="myl-quick" maxlength="500" autocomplete="off" onkeydown="if (event.key === 'Enter') { event.preventDefault(); mylQuickAdd(); }"><button type="button" class="wk2-quick-btn" onclick="mylQuickAdd()" data-i18n="work_add_btn">Add</button></div>
+                            <ul id="custom-list" class="center-list myl-list"></ul>
+                            <button type="button" class="notes-archive-icon-btn hidden" id="archive-toggle-custom" onclick="openNotesArchiveModal('custom')" data-i18n-title="notes_archive_toggle_label" title="Archive">
+                                <span aria-hidden="true" class="bin-slot"></span><span id="archive-count-custom" class="notes-archive-count-badge"></span>
+                            </button>
+                        </div>
+                    </div>
+                    </div>
+
                     <div class="subview-panel" data-subview="progress">
                     <button class="btn-subview-back" onclick="closeSubView('my-center-section')"><span aria-hidden="true">←</span> <span data-i18n="recipe_back_btn">Back</span></button>
                     <div class="card expanded">
@@ -1697,6 +1728,16 @@
                     </button>
 
                     <div class="hamburger-drawer-section-title" data-i18n="hamburger_group_notes">Lists</div>
+                    <!-- 💻 משימות לעבודה (לפי בקשה מפורשת, 2026-12-02: "להוסיף מקום של משימות לעבודה") - רשימה עם ✓, כמו רשימה בפתקים -->
+                    <button type="button" data-tour="m-work" class="hamburger-drawer-item" onclick="navigateFromMenu('my-center-section', 'work')">
+                        <span class="hamburger-drawer-item-icon"><svg class="ic-work" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.6" y="4.8" width="14.8" height="10.2" rx="1.8"/><path d="M3.2 15h17.6l1.3 3a.9.9 0 0 1-.8 1.3H2.7a.9.9 0 0 1-.8-1.3z"/><path d="M10.4 17.2h3.2"/></svg></span>
+                        <span class="hamburger-drawer-item-title" data-i18n="work_title">Work tasks</span>
+                    </button>
+                    <!-- 🔗 קישורים (בקשתה 2026-12-12: "מקום לקישורים ולפי קטגוריות וגם חיפוש"; הסדר: עבודה - קישורים - פתקים - קניות), lists.js -->
+                    <button type="button" data-tour="m-links" class="hamburger-drawer-item" onclick="navigateFromMenu('my-center-section', 'links')">
+                        <span class="hamburger-drawer-item-icon"><svg class="ic-work ic-link" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.2 13.8a4 4 0 0 0 5.66 0l3.3-3.3a4 4 0 0 0-5.66-5.66l-1.4 1.4"/><path d="M13.8 10.2a4 4 0 0 0-5.66 0l-3.3 3.3a4 4 0 0 0 5.66 5.66l1.4-1.4"/></svg></span>
+                        <span class="hamburger-drawer-item-title" data-i18n="links_title">Links</span>
+                    </button>
                     <button type="button" data-tour="m-notes" class="hamburger-drawer-item" onclick="navigateFromMenu('my-center-section', 'notes')">
                         <span class="hamburger-drawer-item-icon">📝</span>
                         <span class="hamburger-drawer-item-title" data-i18n="notes_title">Notes</span>
@@ -1704,11 +1745,6 @@
                     <button type="button" data-tour="m-shopping" class="hamburger-drawer-item" onclick="navigateFromMenu('my-center-section', 'shopping')">
                         <span class="hamburger-drawer-item-icon">🛒</span>
                         <span class="hamburger-drawer-item-title" data-i18n="general_title">Shopping List</span>
-                    </button>
-                    <!-- 💻 משימות לעבודה (לפי בקשה מפורשת, 2026-12-02: "להוסיף מקום של משימות לעבודה") - רשימה עם ✓, כמו רשימה בפתקים -->
-                    <button type="button" data-tour="m-work" class="hamburger-drawer-item" onclick="navigateFromMenu('my-center-section', 'work')">
-                        <span class="hamburger-drawer-item-icon"><svg class="ic-work" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.6" y="4.8" width="14.8" height="10.2" rx="1.8"/><path d="M3.2 15h17.6l1.3 3a.9.9 0 0 1-.8 1.3H2.7a.9.9 0 0 1-.8-1.3z"/><path d="M10.4 17.2h3.2"/></svg></span>
-                        <span class="hamburger-drawer-item-title" data-i18n="work_title">Work tasks</span>
                     </button>
                     <!-- 🪶 היומן מ-New Me - רק למי שבחר/ה להוסיף אותו לתפריט (אפשר רק אחרי שהיומן נפתח בחדר), ר' updateDiaryMenuItem -->
                     <button type="button" class="hamburger-drawer-item hidden" id="hamburger-diary-item" onclick="closeHamburgerMenu(); openDiaryFromMenu();">
@@ -3436,6 +3472,8 @@
                             <span class="switch-slider"></span>
                         </label>
                     </div>
+                    <!-- 📋 הרשימות שלי (בקשתה 2026-12-12, במקום כספת סיסמאות): רשימות כמו פתקים, עם שם, אייקון, צבע ומראה משלהן (lists.js) -->
+                    <button type="button" class="disc-settings-btn myl-settings-btn" onclick="mylOpenManager()"><span class="myl-settings-ic" aria-hidden="true">📋</span> <span data-i18n="mylists_title">My lists</span> <span class="myl-settings-count" id="myl-settings-count"></span></button>
                     <!-- 🌦️ מזג אוויר בשמיים - כבוי כברירת מחדל (צריך אישור מיקום; המיקום נשמר רק במכשיר) -->
                     <div class="settings-toggle-row">
                         <label class="settings-label" data-i18n="settings_weather_label" for="home-weather-toggle">Weather in the home screen sky</label>
@@ -5292,10 +5330,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=724"></script>
+    <script src="i18n/core.js?v=725"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=30"></script>
-    <script src="app.js?v=792"></script>
+    <script src="app.js?v=793"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
@@ -5317,7 +5355,7 @@
     <script src="books.js?v=17"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=78"></script>
+    <script src="home.js?v=79"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=1"></script>
     <script src="water.js?v=15"></script>
@@ -5325,13 +5363,14 @@
     <script src="progress.js?v=4"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=6"></script>
-    <script src="discover.js?v=20"></script>
+    <script src="discover.js?v=21"></script>
     <script src="goals-peek.js?v=5"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>
     <script src="shop.js?v=11"></script>
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
     <script src="work.js?v=10"></script>
+    <script src="lists.js?v=1"></script>
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
     <script src="receipts.js?v=11"></script>
     <!-- 🤖 פעולות AI: החלון "נגמרו פעולות ה-AI" עם שתי החבילות והכרטיס בהגדרות (2026-12-08) - אחרי app.js -->

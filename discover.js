@@ -328,12 +328,13 @@ async function discShow(step, opts = {}) {
     const title = t(step.title);
     pop.setAttribute('aria-label', title);
     const bag = step.kind === 'bag';
-    const goLabel = tour ? t('disc_tour') : step.kind === 'weather' ? t('disc_keep') : bag ? t('disc_peek') : step.kind === 'all' ? t('disc_album') : t('disc_try');
-    pop.innerHTML = `${bag ? `<span class="disc-bag" aria-hidden="true">🎒</span>` : replay ? '' : `<span class="disc-new">${discEsc(t('water_inv_new'))}</span>`}
-        <p class="disc-title">${bag ? '' : `<span aria-hidden="true">${step.icon}</span> `}${discEsc(bag ? t('disc_bag_q') : title)}</p>
+    // 🎁 אפשרות 1 שבחרה (2026-12-12): כפתור ראשי אחד ("להראות לי" = הסיור הקצר, שנגמר בדיוק במקום) ו-✕ בפינה.
+    // בלי "חדש", בלי "לנסות", בלי "לא עכשיו" ובלי הקישור ל"מסע הגילויים" (הוא נשאר בהגדרות)
+    const goLabel = tour ? t('disc_show') : step.kind === 'weather' ? t('disc_keep') : bag ? t('disc_peek') : step.kind === 'all' ? t('disc_album') : t('disc_try');
+    pop.innerHTML = `<button type="button" class="disc-x" data-disc-later aria-label="${discEsc(t('close_btn'))}">✕</button>
+        <p class="disc-title">${GIFT_SVG}<span>${discEsc(bag ? t('disc_bag_q') : title)}</span></p>
         <p class="disc-text">${discEsc(t('disc_x_' + step.id))}</p>
-        <div class="disc-btns"><button type="button" class="disc-go" data-disc-go>${discEsc(goLabel)}</button>${tour && step.go ? `<button type="button" class="disc-later disc-try" data-disc-try>${discEsc(t('disc_try'))}</button>` : ''}<button type="button" class="disc-later" data-disc-later>${discEsc(t('water_inv_no'))}</button></div>
-        <button type="button" class="disc-album-link" data-disc-board>${GIFT_SVG} ${discEsc(t('disc_board_title'))}</button>
+        <button type="button" class="disc-go" data-disc-go>${discEsc(goLabel)}</button>
         <i class="disc-arrow" aria-hidden="true"></i>`;
     // ⛅ מזג אוויר: השמיים מראים דוגמה כל עוד הבועה פתוחה
     const wxPreview = step.kind === 'weather' && typeof applyHomeWeather === 'function';
@@ -352,7 +353,13 @@ async function discShow(step, opts = {}) {
         pop.classList.toggle('is-below', !above);
         pop.style.setProperty('--arrow-x', Math.min(Math.max(14, cx - left - 8), w - 30) + 'px');
     };
-    const outside = e => { if (!pop.contains(e.target)) { mark(step.id, 'seen'); cleanup(); } };
+    // ✕ (או נגיעה מחוץ לבועה) - חוזר מחר, פעם אחת. כשסוגרים שוב - נשאר באלבום של "מסע הגילויים" ולא חוזר
+    const closeLater = () => {
+        const prev = String((discState().shown || {})[step.id] || '');
+        mark(step.id, prev.startsWith('later:') ? 'seen' : `later:${today}`);
+        cleanup();
+    };
+    const outside = e => { if (!pop.contains(e.target)) closeLater(); };
     const cleanup = (keepWx) => {
         pop.remove();
         target.classList.remove('disc-ring');
@@ -364,10 +371,7 @@ async function discShow(step, opts = {}) {
     };
     discPopCleanup = cleanup;
     pop.addEventListener('click', async e => {
-        if (e.target.closest('[data-disc-later]')) { mark(step.id, `later:${today}`); cleanup(); return; }
-        if (e.target.closest('[data-disc-board]')) { mark(step.id, 'seen'); cleanup(); discOpenBoard(); return; }
-        // "לנסות" ליד "לסיור קצר" - ישר לשם, בלי סיור
-        if (e.target.closest('[data-disc-try]')) { mark(step.id, 'tried'); cleanup(); try { step.go(); } catch {} return; }
+        if (e.target.closest('[data-disc-later]')) { closeLater(); return; }
         if (!e.target.closest('[data-disc-go]')) return;
         mark(step.id, 'tried');
         if (tour) {
@@ -445,11 +449,11 @@ function discOpenBoard() {
 const DISC_ADMIN_TEXT = {
     he: { today: 'היום: יום {n} במסע · נפתחו {k} מתוך {all}', notStarted: 'המסע עוד לא התחיל בחשבון הזה', day: 'יום {n}',
         home: 'מצביע על המקום במסך הבית', menu: 'מצביע על ☰', tour: 'סיור קצר: {n} שלבים', water: 'ההזמנה של המים', weather: '״להשאיר״ מדליק את מזג האוויר',
-        show: 'לראות', seen: '✓ נראה', had: 'דולג – כבר בשימוש', later: '״לא עכשיו״ ({d})', soon: 'עוד לא',
+        show: 'לראות', seen: '✓ נראה', had: 'דולג – כבר בשימוש', later: 'נסגר ב-✕ – חוזר למחרת ({d})', soon: 'עוד לא',
         rule: 'שבוע ראשון – כל יום, אחר כך כל יומיים (ימים שנכנסו בהם לאפליקציה). לא ביום של סיור. מה שכבר בשימוש מדולג. ״לראות״ לא שומר כלום.' },
     en: { today: 'Today: day {n} of the journey · {k} of {all} opened', notStarted: "The journey hasn't started on this account yet", day: 'Day {n}',
         home: 'Points at the spot on the home screen', menu: 'Points at ☰', tour: 'Short tour: {n} steps', water: 'The water invitation', weather: '"Keep" turns the weather on',
-        show: 'Show', seen: '✓ Seen', had: 'Skipped – already in use', later: '"Not now" ({d})', soon: 'Not yet',
+        show: 'Show', seen: '✓ Seen', had: 'Skipped – already in use', later: 'Closed with ✕ – back the next day ({d})', soon: 'Not yet',
         rule: 'First week – every day, then every other day (days the app was opened). Never on a tour day. What is already in use is skipped. "Show" saves nothing.' },
 };
 function discAdminRender(box) {

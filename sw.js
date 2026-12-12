@@ -23,7 +23,16 @@ async function handleShareTarget(req) {
     try {
         const form = await req.formData();
         const files = form.getAll('files').filter((f) => f && typeof f === 'object' && f.size > 0).slice(0, 5);
-        if (!files.length) return back('fail');
+        if (!files.length) {
+            // 🔗 קישור ששותף (בלי קובץ) - נפתח "קישור חדש" ב"קישורים" (lists.js, lnkShareCheck; 2026-12-12).
+            // יש אפליקציות ששולחות את הכתובת ב-url, ויש ששמות אותה בתוך text
+            const str = (k) => { const v = form.get(k); return typeof v === 'string' ? v.trim() : ''; };
+            const link = str('url') || ((str('text').match(/https?:\/\/[^\s<>"']+/i) || [])[0] || '');
+            if (!link) return back('fail');
+            const title = str('title') || str('text').replace(link, '').trim();
+            const q = `sharelink=${encodeURIComponent(link.slice(0, 1000))}` + (title ? `&sharetitle=${encodeURIComponent(title.slice(0, 200))}` : '');
+            return Response.redirect(new URL(`./index.html?${q}`, base).href, 303);
+        }
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
         const cache = await caches.open(SHARE_CACHE);
         // שיתוף קודם שלא נפתח - לא נשאר במכשיר

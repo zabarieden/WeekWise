@@ -1366,7 +1366,7 @@ async function runHomeSearch(raw) {
     const safe = p => p.then(r => r.data || []).catch(() => []);
     const uid = currentUserId;
     const [notes, events, recipes, notebooks, pages, goals, tables, books] = await Promise.all([
-        safe(supabaseClient.from('my_center_tasks').select('id, content, task_type').eq('user_id', uid).eq('is_deleted', false).ilike('content', pat).limit(8)),
+        safe(supabaseClient.from('my_center_tasks').select('id, content, task_type, work').eq('user_id', uid).eq('is_deleted', false).ilike('content', pat).limit(8)),
         safe(supabaseClient.from('calendar_events').select('id, event_title, event_date, source').eq('user_id', uid).ilike('event_title', pat).order('event_date', { ascending: false }).limit(8)),
         safe(supabaseClient.from('recipes').select('id, title').eq('user_id', uid).ilike('title', pat).limit(6)),
         safe(supabaseClient.from('project_notebooks').select('id, title').eq('user_id', uid).ilike('title', pat).limit(6)),
@@ -1378,8 +1378,12 @@ async function runHomeSearch(raw) {
     if (seq !== homeSearchSeq) return;
     const hiddenSources = new Set(['today_celebrated', 'daily_focus_dismissed', 'daily_focus']);
     const groups = [
-        { key: 'notes', items: notes.filter(n => n.task_type !== 'general').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'notes') })) },
+        { key: 'notes', items: notes.filter(n => n.task_type === 'weekly' || n.task_type === 'important').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'notes') })) },
         { key: 'shopping', items: notes.filter(n => n.task_type === 'general').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'shopping') })) },
+        // 💼 משימות לעבודה, 🔗 קישורים ו-📋 הרשימות שלי (2026-12-12) - כל אחד בקבוצה משלו, עם השם שלו
+        { key: 'work', label: t('work_title'), items: notes.filter(n => n.task_type === 'work').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'work') })) },
+        { key: 'links', label: t('links_title'), items: notes.filter(n => n.task_type === 'link').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'links') })) },
+        ...(typeof mylLists === 'function' ? mylLists() : []).map(l => ({ key: 'myl', label: l.name, items: notes.filter(n => n.task_type === 'custom' && n.work && n.work.list === l.id).map(n => ({ text: n.content, open: () => mylOpenList(l.id) })) })),
         { key: 'calendar', items: events.filter(e => !hiddenSources.has(e.source)).map(e => ({ text: e.event_title, sub: formatEventDateBadge(e.event_date), open: () => { switchToTab('schedule-section'); selectCalendarDay(e.event_date); } })) },
         { key: 'recipes', items: recipes.map(r => ({ text: r.title, open: () => navigateFromMenu('nutrition-section', 'recipes') })) },
         { key: 'notebooks', items: notebooks.map(n => ({ text: n.title, open: () => homeSearchOpenNotebook(n.id) })).concat(pages.map(p => ({ text: homeSearchSnippet(p.text_content, q) || p.title, open: () => homeSearchOpenNotebook(p.notebook_id) }))) },
@@ -1415,7 +1419,7 @@ function renderHomeSearchResults(groups, q) {
     groups.forEach(g => {
         const head = document.createElement('span');
         head.className = 'home-search-group';
-        head.textContent = t('home_search_g_' + g.key);
+        head.textContent = g.label || t('home_search_g_' + g.key);
         box.appendChild(head);
         g.items.forEach(it => {
             const btn = document.createElement('button');
@@ -2432,7 +2436,7 @@ function closeHomeListsMenu() {
 }
 function openHomeList(which) {
     closeHomeListsMenu();
-    navigateFromMenu('my-center-section', which === 'shopping' || which === 'work' ? which : 'notes');
+    navigateFromMenu('my-center-section', ['shopping', 'work', 'links'].includes(which) ? which : 'notes');
 }
 document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('#home-lists-menu, #btn-home-lists')) closeHomeListsMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHomeListsMenu(); });

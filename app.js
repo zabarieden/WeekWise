@@ -733,8 +733,8 @@ async function syncShopItemToTable(id, bought) {
 }
 
 function loadAllCenterItems() {
-    // 💼 'work' - משימות לעבודה (2026-12-02)
-    ['weekly', 'general', 'work'].forEach(type => loadCenterItems(type));
+    // 💼 'work' - משימות לעבודה (2026-12-02); 🔗 'link' - קישורים, 📋 'custom' - הרשימות שלי (2026-12-12, lists.js)
+    ['weekly', 'general', 'work', 'link', 'custom'].forEach(type => loadCenterItems(type));
 }
 
 async function loadCenterItems(type) {
@@ -756,6 +756,13 @@ async function loadCenterItems(type) {
     // 💼 משימות לעבודה - ימים, דחיפות, 3 החשובות, טבלה שבועית ועוד (work.js, 2026-12-05)
     if (type === 'work' && typeof renderWorkList === 'function') {
         renderWorkList(data);
+        refreshNotesArchiveCount(type);
+        return;
+    }
+    // 🔗 קישורים / 📋 הרשימות שלי (lists.js, 2026-12-12)
+    if (type === 'link' || type === 'custom') {
+        if (type === 'link' && typeof renderLinksList === 'function') renderLinksList(data);
+        if (type === 'custom' && typeof renderMyListItems === 'function') renderMyListItems(data);
         refreshNotesArchiveCount(type);
         return;
     }
@@ -2467,6 +2474,8 @@ const APP_TOUR_STEPS = [
     { id: 'm_notes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-notes"]', text: 'apptour_m_notes_text' },
     { id: 'm_shopping', ch: 'menu', ctx: 'menu', target: '[data-tour="m-shopping"]', text: 'apptour_m_shopping_text', link: 'apptour_m_shopping_link' },
     { id: 'm_work', ch: 'menu', ctx: 'menu', target: '[data-tour="m-work"]', text: 'apptour_m_work_text' },
+    // 🔗 קישורים (lists.js, 2026-12-12)
+    { id: 'm_links', ch: 'menu', ctx: 'menu', target: '[data-tour="m-links"]', text: 'apptour_m_links_text' },
     { id: 'm_recipes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-recipes"]', text: 'apptour_m_recipes_text', link: 'apptour_m_recipes_link' },
     { id: 'm_presets', ch: 'menu', ctx: 'menu', target: '[data-tour="m-presets"]', text: 'apptour_m_presets_text' },
     { id: 'm_meals', ch: 'menu', ctx: 'menu', target: '[data-tour="m-meals"]', text: 'apptour_m_meals_text', link: 'apptour_m_meals_link' },
@@ -2554,7 +2563,7 @@ const APP_TOUR_TOPICS = [
     { id: 'food', icon: '🥗', key: 'apptour_int_food', ids: ['m_recipes', 'x_rec_add', 'x_rec_search', 'm_presets', 'm_meals', 'x_meals_row', 'x_meals_copy', 'x_meals_repeat', 'm_calories', 'm_water', 'x_water_lake', 'm_newme'] },
     { id: 'sport', icon: '🏋️', key: 'apptour_int_sport', ids: ['m_sport', 'x_sport_plan', 'x_sport_log'] },
     { id: 'money', icon: '💰', key: 'apptour_int_money', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_ai', 'm_receipts', 'x_receipts', 'x_receipts_mail'] },
-    { id: 'lists', icon: '📝', key: 'apptour_int_lists', ids: ['m_notes', 'x_notes_add', 'x_notes_triage', 'm_shopping', 'x_shop_add', 'x_shop_order', 'm_work', 'm_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
+    { id: 'lists', icon: '📝', key: 'apptour_int_lists', ids: ['m_notes', 'x_notes_add', 'x_notes_triage', 'm_shopping', 'x_shop_add', 'x_shop_order', 'm_work', 'm_links', 'm_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
     { id: 'settings', icon: '⚙️', key: 'settings_title', pick: s => s.ch === 'settings' },
 ];
 // פריט בתפריט שהדבר שלו כבר בשימוש = כבר מוכר (אותן בדיקות של מסע הגילויים, DISC_STEPS[].used)
@@ -3665,7 +3674,32 @@ async function appTourAutoStart() {
 // לאיפוס נוסף - אסימון חדש. מחזיר 'account' / 'device' / '' (לא היה איפוס)
 // 2026-12-05b: שוב אחרי סבב התיקונים בסיור ("אחרי שאתה משנה הכל תעשה לי שוב את הסיור מחדש")
 // 2026-12-06: שוב אחרי הסיורים החכמים (השאלות בהתחלה, נגיעה בכפתור האמיתי, נושאים) - היא אישרה את האיפוס
-const DEV_TOURS_RESET_TOKEN = '2026-12-06';
+// 2026-12-12: יחד עם איפוס החשבון (ר' devAccountFreshStart) - "תאפס לי הכל כאילו אני משתמשת חדשה"
+const DEV_TOURS_RESET_TOKEN = '2026-12-12';
+// 🧹 איפוס החשבון של המפתחת כמו משתמשת חדשה (לפי בקשה מפורשת, 2026-12-12: "חוץ מהפתקים והיומן והמתכונים תאפס לי
+// הכל כאילו אני משתמשת חדשה"). הנתונים נמחקו בשרת, ושם calendar_prefs.acctReset = האסימון. כאן, פעם אחת בכל מכשיר
+// ולפני שמשהו נטען: כל מה שנשמר במכשיר נמחק (חוץ מהכניסה לחשבון והשפה), כדי שההגדרות הישנות שבמכשיר לא יחזרו לחשבון,
+// והדף נטען מחדש. בלי אישור מהשרת שהאיפוס נעשה - לא נוגעים בכלום (ננסה שוב בפתיחה הבאה)
+const DEV_ACCOUNT_RESET_TOKEN = '2026-12-12';
+async function devAccountFreshStart(user) {
+    if (!user || !supabaseClient || !DEV_SUPERUSER_EMAILS.includes(String(user.email || '').toLowerCase())) return false;
+    const doneKey = `weekwise_acct_reset_${user.id}`;
+    try { if (localStorage.getItem(doneKey) === DEV_ACCOUNT_RESET_TOKEN) return false; } catch { return false; }
+    try {
+        const { data, error } = await supabaseClient.from('user_premium').select('calendar_prefs').eq('user_id', user.id).maybeSingle();
+        if (error || !data || !data.calendar_prefs || data.calendar_prefs.acctReset !== DEV_ACCOUNT_RESET_TOKEN) return false;
+    } catch { return false; }
+    const keep = k => k.startsWith('sb-') || k === 'weekwise_lang' || k === 'weekwise_langs_seen';
+    try {
+        const all = [];
+        for (let i = 0; i < localStorage.length; i++) all.push(localStorage.key(i));
+        all.filter(k => k && !keep(k)).forEach(k => { try { localStorage.removeItem(k); } catch {} });
+        localStorage.setItem(doneKey, DEV_ACCOUNT_RESET_TOKEN);
+    } catch { return false; }
+    try { sessionStorage.clear(); } catch {}
+    window.location.reload();
+    return true;
+}
 async function devToursFreshStart(user) {
     if (!user || !supabaseClient || !DEV_SUPERUSER_EMAILS.includes(String(user.email || '').toLowerCase())) return '';
     const doneKey = `weekwise_tours_reset_${user.id}`;
@@ -3697,6 +3731,8 @@ async function initAppAfterAuth(user) {
     currentUserId = user.id;
     currentUsername = user.email;
     currentUserCreatedAt = user.created_at;
+    // 🧹 איפוס החשבון כמו משתמשת חדשה (ר' devAccountFreshStart) - לפני שמשהו במכשיר נקרא או נשלח לחשבון
+    if (await devAccountFreshStart(user)) return;
     // 🔒 כל משתמש עם ההגדרות שלו (לפי בקשה מפורשת, 2026-12-02: "תוודא שכל מסע במשתמש שלו"): מטמון היומן במכשיר
     // (מסע הגילויים, היעדים במבט מהיר, מזג האוויר...) לא עובר ממשתמש אחד לאחר באותו מכשיר
     if (typeof calEnsureOwner === 'function') calEnsureOwner();
@@ -3786,6 +3822,8 @@ async function initAppAfterAuth(user) {
     applyPwaShortcutDeepLink();
     // 📤 קובץ ששותף לאפליקציה מאפליקציה אחרת (?share=, sw.js) - "לאן לשמור?" (receipts.js)
     if (typeof rcpShareCheck === 'function') rcpShareCheck();
+    // 🔗 קישור ששותף מאפליקציה אחרת (?sharelink=, sw.js) - "קישור חדש" (lists.js)
+    if (typeof lnkShareCheck === 'function') lnkShareCheck();
     initFixedAiBrainFab();
     // מסך הבית החדש ("היום שלי", פוקוס, לחיצה ארוכה על פתק מהיר) + כוס המים במגירה (ר' home.js)
     if (typeof initHomeV2 === 'function') { initHomeV2(); loadMyDayWater(); applyMyDayWaterSetting(); }
@@ -12510,7 +12548,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'myday_food', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
-    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home'] },
+    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'my_lists'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
