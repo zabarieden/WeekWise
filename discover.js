@@ -95,7 +95,10 @@ function discTextColors() {
 const DISC_TOUR = {
     notes: ['noteline', 'm_notes',
         { id: 'x_notes_add', section: 'my-center-section', sub: 'notes', icon: '➕', target: () => discEl('#my-center-section [data-subview="notes"] .btn-floating-add:not(#btn-notes-look)'), titleKey: 'dt_notes_add_title', text: 'dt_notes_add_text' },
-        { id: 'x_notes_triage', section: 'my-center-section', sub: 'notes', icon: '📅', target: () => discEl('#note-triage-today-weekly', '.note-triage-zones'), titleKey: 'dt_notes_triage_title', text: 'dt_notes_triage_text' }],
+        // 📝 הדגמה אמיתית (בקשתה 2026-12-12): ארבעה פתקים לדוגמה, שלושה נגררים - והרביעי נשאר; אחר כך רואים לאן הגיעו
+        { id: 'x_notes_triage', section: 'my-center-section', sub: 'notes', icon: '📅', target: () => ndNotesTarget(), titleKey: 'dt_notes_triage_title', text: 'dt_notes_demo_text', noteDemo: 'notes', raise: 'low' },
+        { id: 'x_notes_to_today', ctx: 'myday', soft: true, icon: '🗓️', target: () => ndTodayTarget(), titleKey: 'today_tasks_title', text: 'dt_notes_today_text', textVars: () => ndTextVars(), noteDemo: 'today' },
+        { id: 'x_notes_to_cal', section: 'schedule-section', soft: true, icon: '📅', target: () => ndCalTarget(), titleKey: 'nav_myweek', text: 'dt_notes_cal_text', textVars: () => ndTextVars(), noteDemo: 'cal' }],
     notelook: ['m_notes', { id: 'x_notes_look', section: 'my-center-section', sub: 'notes', icon: '🎨', target: () => discEl('#btn-notes-look'), titleKey: 'notes_look_title', text: 'dt_notes_look_text' }],
     weather: ['m_weather'],
     water: ['m_water',
@@ -213,6 +216,182 @@ function discTourSteps(step) {
     const list = plan.filter(x => typeof x === 'string' || !x.deep).map(x => (typeof x === 'string' ? APP_TOUR_STEPS.find(s => s.id === x) : { ctx: 'section', ...x }))
         .filter(Boolean).map(s => ({ ...s, ch: 'disc', chKey: step.title }));
     return list.length ? list : null;
+}
+
+// ---------- 📝 הדגמת הפתקים בסיור ----------
+// בקשתה 2026-12-12: "4 פתקים (רנדומלים)... גוררים לכל אחד, הפתק האחרון מין הסתם נשאר... לאן זה הולך ביומן והיום... ותאריך
+// אחר לתאריך אחר... ממש תראה את הכל רק בסיור". ארבעה פתקים לדוגמה על המסך האמיתי של הפתקים (רק בתצוגה - לא נשמרים בשום
+// מקום): שלושה "נגררים" לאזורים והרביעי נשאר; אחר כך הפתק של היום בתוך "היום שלי", ומחר והתאריך האחר מסומנים ביומן.
+// כל מה שנוסף לתצוגה יורד כשעוברים לשלב אחר או סוגרים (ndClear מ-app.js)
+let ndSet = null;
+let ndTimers = [];
+function ndLater(ms, fn) { ndTimers.push(setTimeout(() => { if (typeof appTourActive === 'undefined' || appTourActive) fn(); }, ms)); }
+function ndStopTimers() { ndTimers.forEach(clearTimeout); ndTimers = []; }
+// ארבעה פתקים אקראיים מתוך הדוגמאות של השפה, מחר, ותאריך אחר בעוד 3–8 ימים (באותו חודש כשאפשר - כדי שיופיע בלוח של החודש)
+function ndGetSet() {
+    if (ndSet) return ndSet;
+    const pool = String(t('apptour_note_samples') || '').split('|').map(s => s.trim()).filter(Boolean);
+    const notes = [];
+    while (pool.length && notes.length < 4) notes.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    const today = getLocalDateString();
+    const tomorrow = addDaysToDateStr(today, 1);
+    const monthEnd = getLocalDateString(new Date(Number(today.slice(0, 4)), Number(today.slice(5, 7)), 0));
+    let span = 6;
+    for (let k = 8; k >= 3; k--) { if (addDaysToDateStr(today, k) <= monthEnd) { span = k - 2; break; } }
+    const other = addDaysToDateStr(today, 3 + Math.floor(Math.random() * span));
+    ndSet = { notes, today, tomorrow, other };
+    return ndSet;
+}
+function ndDay(ds) {
+    const [y, m, d] = ds.split('-').map(Number);
+    try { return new Date(y, m - 1, d).toLocaleDateString(typeof currentLang !== 'undefined' ? currentLang : undefined, { day: 'numeric', month: 'numeric' }); } catch { return `${d}.${m}`; }
+}
+function ndTextVars() {
+    const s = ndGetSet();
+    return { a: s.notes[0] || '', b: s.notes[1] || '', c: s.notes[2] || '', date: ndDay(s.other) };
+}
+// 1) מסך הפתקים: הפתקים לדוגמה בראש הרשימה, והפתקים האמיתיים מוסתרים לרגע
+function ndEnsureNotes(list) {
+    if (list.querySelector('.nd-note')) return;
+    const s = ndGetSet();
+    const frag = document.createDocumentFragment();
+    s.notes.forEach((txt, i) => {
+        const li = document.createElement('li');
+        li.className = 'note-paper nd-note';
+        li.dataset.nd = String(i);
+        li.innerHTML = `<span class="note-drag-handle" aria-hidden="true">⠿</span><span class="btn-complete-item" aria-hidden="true"></span><span class="center-list-item-text">${discEsc(txt)}</span>`;
+        frag.appendChild(li);
+    });
+    list.classList.add('nd-on');
+    list.prepend(frag);
+}
+function ndNotesTarget() {
+    const list = document.getElementById('weekly-list');
+    const body = list && list.closest('.card-body');
+    if (!body || !discEl(body)) return null;
+    ndEnsureNotes(list);
+    return discEl(body);
+}
+function ndPlayNotes(round) {
+    ndStopTimers();
+    ndClearNotes();
+    const list = document.getElementById('weekly-list');
+    const body = list && list.closest('.card-body');
+    const zonesRow = body && body.querySelector('.note-triage-zones');
+    if (!zonesRow) return;
+    ndEnsureNotes(list);
+    const s = ndGetSet();
+    const zones = ['today', 'tomorrow', 'otherdate'].map(k => document.getElementById(`note-triage-${k}-weekly`));
+    // לאן כל אחד הלך - מתחת לאזור שלו: "היום שלי", והתאריכים ביומן
+    const dest = document.createElement('div');
+    dest.className = 'nd-dest';
+    dest.setAttribute('aria-hidden', 'true');
+    dest.innerHTML = [`🗓️ ${t('today_tasks_title')}`, `📅 ${ndDay(s.tomorrow)}`, `📅 ${ndDay(s.other)}`].map(l => `<span class="nd-chip">${discEsc(l)}</span>`).join('');
+    zonesRow.after(dest);
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let at = 650;
+    [0, 1, 2].forEach(i => { ndLater(at, () => ndCarry(list, i, zones[i], dest.children[i], reduce)); at += reduce ? 900 : 1900; });
+    ndLater(at, () => {
+        const last = list.querySelector('.nd-note[data-nd="3"]');
+        if (last) last.classList.add('nd-stay');
+        if (typeof appTourPosition === 'function') appTourPosition();
+    });
+    // חוזר מעצמו עוד פעמיים (בלי כפתור - הכרטיס נשאר קטן ולא מסתיר את האזורים)
+    if (!reduce && (round || 1) < 3) ndLater(at + 3200, () => ndPlayNotes((round || 1) + 1));
+}
+function ndCarry(list, i, zone, chip, reduce) {
+    const li = list.querySelector(`.nd-note[data-nd="${i}"]`);
+    if (!li || !zone) return;
+    const land = () => {
+        zone.classList.remove('nd-hot');
+        zone.classList.add('nd-got');
+        if (chip) chip.classList.add('is-on');
+        li.style.maxHeight = `${li.offsetHeight}px`;
+        void li.offsetHeight;
+        li.classList.add('nd-gone');
+        ndLater(700, () => zone.classList.remove('nd-got'));
+    };
+    if (reduce) { land(); return; }
+    const a = li.getBoundingClientRect();
+    const z = zone.getBoundingClientRect();
+    const finger = document.createElement('span');
+    finger.className = 'nd-finger';
+    finger.setAttribute('aria-hidden', 'true');
+    li.appendChild(finger);
+    li.classList.add('nd-carry');
+    const dx = (z.left + z.width / 2) - (a.left + a.width / 2);
+    const dy = (z.top + z.height / 2) - (a.top + a.height / 2);
+    ndLater(220, () => { li.style.transform = `translate(${dx}px, ${dy}px) scale(.42) rotate(-4deg)`; });
+    ndLater(800, () => zone.classList.add('nd-hot'));
+    ndLater(1160, land);
+}
+// 2) "היום שלי": הפתק של היום בראש הרשימה (עם וי, כמו משימה אמיתית)
+function ndTodayTarget() {
+    const box = document.getElementById('today-tasks-list');
+    if (!box || !discEl(box) || typeof myDayRow !== 'function') return null;
+    let row = box.querySelector('.nd-today-row');
+    if (!row) {
+        row = myDayRow({ done: false, time: '', text: ndGetSet().notes[0] || '', onchange: () => {} });
+        row.classList.add('nd-today-row');
+        const wrap = document.createElement('div');
+        wrap.className = 'myday-untimed nd-today-box';
+        wrap.appendChild(row);
+        const banner = box.querySelector('.daily-focus-banner');
+        if (banner) banner.after(wrap); else box.prepend(wrap);
+        box.classList.add('nd-today-on');
+    }
+    return discEl(row);
+}
+// 3) היומן: מחר והתאריך האחר מסומנים בלוח של החודש (רק בתצוגת חודש; אחרת השלב מדלג).
+// כרטיס החודש מקופל כברירת מחדל - פותחים אותו רק להדגמה, ו-ndClearCal מקפל אותו בחזרה
+function ndCalTarget() {
+    const grid = document.getElementById('monthly-calendar-grid');
+    const card = grid && grid.closest('.card');
+    if (card && !card.classList.contains('expanded') && document.getElementById('cal-month-view') && !document.getElementById('cal-month-view').classList.contains('hidden')) {
+        card.classList.add('expanded', 'nd-opened');
+    }
+    if (!grid || !discEl(grid) || (card && !card.classList.contains('expanded'))) return null;
+    const s = ndGetSet();
+    let any = false;
+    [s.tomorrow, s.other].forEach(ds => {
+        const cell = grid.querySelector(`.monthly-calendar-cell[data-date="${ds}"]`);
+        if (!cell) return;
+        any = true;
+        if (!cell.querySelector('.nd-cal-tag')) {
+            cell.classList.add('nd-cal');
+            cell.insertAdjacentHTML('beforeend', '<span class="nd-cal-tag" aria-hidden="true"></span>');
+        }
+    });
+    return any ? discEl(grid) : null;
+}
+function ndClearNotes() {
+    document.querySelectorAll('.nd-note, .nd-dest').forEach(el => el.remove());
+    const list = document.getElementById('weekly-list');
+    if (list) list.classList.remove('nd-on');
+    document.querySelectorAll('.note-triage-zone.nd-hot, .note-triage-zone.nd-got').forEach(z => z.classList.remove('nd-hot', 'nd-got'));
+}
+function ndClearToday() {
+    document.querySelectorAll('.nd-today-box').forEach(el => el.remove());
+    const box = document.getElementById('today-tasks-list');
+    if (box) box.classList.remove('nd-today-on');
+}
+function ndClearCal() {
+    document.querySelectorAll('.nd-cal-tag').forEach(el => el.remove());
+    document.querySelectorAll('.monthly-calendar-cell.nd-cal').forEach(el => el.classList.remove('nd-cal'));
+    document.querySelectorAll('.card.nd-opened').forEach(el => el.classList.remove('expanded', 'nd-opened'));
+}
+// נקרא מכל שלב בסיור (appTourRender): משאירים רק את החלק של השלב הזה. all = הסיור נסגר - גם הפתקים שנבחרו מתחלפים בפעם הבאה
+function ndStep(step) {
+    ndStopTimers();
+    const k = step && step.noteDemo;
+    if (k !== 'notes') ndClearNotes();
+    if (k !== 'today') ndClearToday();
+    if (k !== 'cal') ndClearCal();
+    if (k === 'notes') ndPlayNotes();
+}
+function ndClear(all) {
+    ndStep(null);
+    if (all) ndSet = null;
 }
 
 // ---------- המצב ----------

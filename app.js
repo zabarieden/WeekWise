@@ -2579,7 +2579,7 @@ const APP_TOUR_WORLDS = {
     receipts: { icon: '🧾', key: 'receipts_entry_title', ids: ['m_receipts', 'x_receipts', 'x_receipts_mail'] },
     work: { icon: '💻', key: 'work_title', ids: ['m_work', 'x_work_quick', 'x_work_new', 'x_work_week', 'x_work_top', 'x_work_link'] },
     links: { icon: '🔗', key: 'links_title', ids: ['m_links', 'x_links_add', 'x_links_list'] },
-    notes: { icon: '📝', key: 'notes_title', ids: ['noteline', 'm_notes', 'x_notes_add', 'x_notes_triage', 'x_notes_look'] },
+    notes: { icon: '📝', key: 'notes_title', ids: ['noteline', 'm_notes', 'x_notes_add', 'x_notes_triage', 'x_notes_to_today', 'x_notes_to_cal', 'x_notes_look'] },
     shopping: { icon: '🛒', key: 'general_title', ids: ['notedest', 'm_shopping', 'x_shop_add', 'x_shop_list', 'x_shop_basics', 'x_shop_order', 'x_shop_share', 'x_shop_holiday', 'x_shop_again'] },
     mylists: { icon: '📋', key: 'mylists_title', ids: ['x_myl_settings'] },
     bag: { icon: '🎒', key: 'study_menu_label', ids: ['m_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
@@ -3197,8 +3197,10 @@ function appTourScrollIntoContainer(el, raise) {
             const fab = raise ? document.getElementById('btn-hamburger-menu') : null;
             const fabR = fab && fab.offsetParent ? fab.getBoundingClientRect() : null;
             const high = Math.max(Math.max(pr.top, 0) + 24, fabR && fabR.height ? fabR.bottom + 12 : 0);
-            if (raise ? Math.abs(er.top - high) > 16 : (er.top < pr.top + 40 || er.bottom > bottom - 40)) {
-                const delta = raise ? er.top - high : (er.top + er.height / 2) - (pr.top + bottom) / 2;
+            // raise 'low' = הפוך: הפריט יורד עד מעל הפס הקבוע, והכרטיס נכנס מעליו (הדגמת הפתקים - האזורים למעלה נשארים גלויים)
+            const want = raise === 'low' ? er.bottom - (bottom - 10) : raise ? er.top - high : 0;
+            if (raise ? Math.abs(want) > 16 : (er.top < pr.top + 40 || er.bottom > bottom - 40)) {
+                const delta = raise ? want : (er.top + er.height / 2) - (pr.top + bottom) / 2;
                 // הפריטים האחרונים ברשימה לא יכולים לעלות מעל הפס הקבוע - מקום זמני בסוף הרשימה (יורד כשהסיור נסגר)
                 const room = p.scrollHeight - p.clientHeight - p.scrollTop;
                 if (delta > room) appTourAddRoom(p, delta - room);
@@ -3303,10 +3305,15 @@ function appTourRender(step) {
     if (step.cycleNoteDest && appTourTarget) appTourCycleNoteDest(1);
     else appTourResetNoteDest();
     appTourWxPreview(!!step.wxPreview);
+    // 📝 הדגמת הפתקים (discover.js): ארבעה פתקים לדוגמה, ולאן הם הגיעו - רק בשלבים שלה
+    if (typeof ndStep === 'function') ndStep(step);
     const titleEl = layer.querySelector('.app-tour-title');
     titleEl.innerHTML = (!isCenter && icon ? `<span class="app-tour-title-icon" aria-hidden="true">${appTourIconHtml(icon)}</span>` : '') + `<span>${appTourEsc(title)}</span>`;
     const textKey = dyn ? dyn.text : step.text;
-    setTextWithBins(layer.querySelector('.app-tour-text'), textKey ? t(textKey) : '');
+    // step.textVars: מילים שמשתנות בתוך הטקסט ({a}, {date}...) - למשל הפתקים לדוגמה שנבחרו בסיור הזה
+    let tourText = textKey ? t(textKey) : '';
+    if (step.textVars) { const v = step.textVars() || {}; tourText = tourText.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); }
+    setTextWithBins(layer.querySelector('.app-tour-text'), tourText);
     // 🧭 השאלות בתחילת הסיור הראשון: כמה תחומים (ענן של כפתורים), או בחירה אחת (שורות)
     const askEl = layer.querySelector('.app-tour-ask');
     askEl.innerHTML = step.ask ? appTourAskHtml(step) : '';
@@ -3681,6 +3688,7 @@ function closeAppTour() {
     clearTimeout(appTourDemoTimer);
     appTourResetNoteDest();
     appTourWxPreview(false);
+    if (typeof ndClear === 'function') ndClear(true);
     appTourRemoveRoom();
     const layer = appTourLayer;
     appTourLayer = null;
