@@ -183,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=804" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=805" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -5053,10 +5053,18 @@
                         <label class="vision-goal-mini-label" for="vision-goal-unit-input" data-i18n="vision_number_unit_ph">Unit (e.g. books, km)</label>
                         <input type="text" id="vision-goal-unit-input" maxlength="16" data-i18n-placeholder="vision_number_unit_ph" placeholder="Unit (e.g. books, km)">
                     </div>
+                    <!-- 🌿 גוף ובריאות: מה מודדים (משקל / היקף / איך מרגישים / אחר), לאן, ואיפה עכשיו. הטקסטים - renderVisionBodyFields -->
                     <div id="vision-goal-weight-fields" class="vision-goal-track-fields hidden">
-                        <label class="vision-goal-mini-label" for="vision-goal-weight-target-input" data-i18n="vision_weight_target_ph">Target weight (kg)</label>
-                        <input type="number" id="vision-goal-weight-target-input" inputmode="decimal" min="0" step="0.1" data-i18n-placeholder="vision_weight_target_ph" placeholder="Target weight (kg)">
-                        <p class="vision-goal-field-hint" data-i18n="vision_weight_hint">Progress follows your latest weigh-in in Calorie &amp; Weight Metrics.</p>
+                        <span class="vision-goal-mini-label" data-i18n="body_kind_label">What do I measure?</span>
+                        <div id="vision-goal-body-kinds" class="vision-goal-category-chips"></div>
+                        <input type="text" id="vision-goal-body-other" class="hidden" maxlength="16" data-i18n-placeholder="body_other_ph" placeholder="e.g. resting heart rate">
+                        <label class="vision-goal-mini-label" for="vision-goal-weight-target-input" id="vision-goal-weight-target-label">Target weight (kg)</label>
+                        <input type="number" id="vision-goal-weight-target-input" inputmode="decimal" min="0" step="0.1" placeholder="Target weight (kg)">
+                        <div id="vision-goal-body-now-wrap" class="vision-goal-track-fields hidden">
+                            <label class="vision-goal-mini-label" for="vision-goal-body-now" data-i18n="body_now_label">Where I am now</label>
+                            <input type="number" id="vision-goal-body-now" inputmode="decimal" min="0" step="0.1">
+                        </div>
+                        <p class="vision-goal-field-hint" id="vision-goal-weight-hint" data-i18n="vision_weight_hint">Progress follows your latest weigh-in in Calorie &amp; Weight Metrics.</p>
                     </div>
                     <!-- 👣 הצעד הקטן (ליעדי תחנות / ספירה / משקל - באתגר ימים יש "מה עושים כל יום"): כל יום /
                          כל שבוע ביום מסוים. מופיע בצעדים של היום וגם בהצצה להיום. נשמר בשדות reminder_* -->
@@ -5376,10 +5384,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=747"></script>
+    <script src="i18n/core.js?v=748"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=811"></script>
+    <script src="app.js?v=812"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
@@ -5387,7 +5395,7 @@
     <script src="calendar-details.js?v=6"></script>
     <script src="calendar-extras.js?v=3"></script>
     <script src="ai-chat.js?v=27"></script>
-    <script src="goals-library.js?v=13"></script>
+    <script src="goals-library.js?v=14"></script>
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=5"></script>
     <script src="change.js?v=13"></script>

@@ -13033,7 +13033,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_sets', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
-    { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
+    { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
@@ -14310,12 +14310,9 @@ function buildGoalShareText(goal) {
     const lines = [`🏆 ${shareBold(t('goal_share_heading'))}`, '', `🎯 ${shareBold(goal.title)}`];
     const type = goal.track_type || 'steps';
     if (type === 'weight') {
-        const start = goal.start_value != null ? Number(goal.start_value) : null;
-        const cur = visionLatestWeight;
-        if (start !== null && cur !== null && start !== cur) {
-            const key = cur < start ? 'goal_share_weight_down' : 'goal_share_weight_up';
-            lines.push(`⚖️ ${t(key).replace('{n}', visionFmt(Math.abs(cur - start))).replace('{unit}', t('monthly_goal_kg_unit'))}`);
-        }
+        // 🌿 רק "התקדמתי בשביל" עם האחוז - בלי מספרים ובלי כיוון
+        const pct = visionGoalProgress(goal).pct;
+        if (pct > 0) lines.push(`🌿 ${t('goal_share_body').replace('{n}', pct)}`);
     } else {
         const progress = visionGoalProgress(goal);
         if (progress.reached && progress.label) {
@@ -23038,6 +23035,8 @@ function closeGoalsVisionDrawer() {
     const view = document.getElementById('vision-drawer-overlay');
     const wasOpen = !!(view && view.classList.contains('open'));
     if (view) { view.classList.remove('open'); view.setAttribute('aria-hidden', 'true'); }
+    // 🌿 המספרים של יעד גוף ובריאות (👁) נסגרים עם היעדים
+    visionBodyShownId = null;
     // נכנסו ליעד מתוך הפוקוס - חוזרים לפוקוס (הוא נשאר פתוח עד ✕)
     if (wasOpen && typeof homeFocusRestore === 'function' && !appTourActive) setTimeout(homeFocusRestore, 0);
     // ספריית היעדים נפתחת מעל המסך הזה - נסגרת איתו
@@ -25444,8 +25443,36 @@ function visionDaysLeftText(days) {
 // בידוד LTR (U+2066...U+2069): בעברית "7 / 12" הוצג הפוך כ-"12 / 7" - בלי תווים נסתרים בקוד
 const visionLtr = s => String.fromCharCode(0x2066) + s + String.fromCharCode(0x2069);
 
-// התקדמות לפי סוג המדידה: צעדים (תחנות שסומנו), מספר (למשל 7/12 ספרים) או משקל
-// (לפי השקילה האחרונה, מנקודת ההתחלה אל היעד - ירידה או עלייה)
+// 🌿 "גוף ובריאות" (הבחירות שלה 33–39, 2026-12-12) - יעד track_type 'weight' שמודד משקל (unit 'kg' או ריק - לפי
+// השקילות), היקף (unit 'cm'), איך מרגישים 1–10 (unit 'feel') או מידה אחרת שכותבים (unit = הטקסט). מחוץ ל-👁 בחלון
+// היעד רואים רק כמה אחוז מהשביל עברו: בלי מספרים, בלי "ירדת/עלית", בלי השוואות. הכיוון נקבע לפי היעד
+function visionBodyKind(goal) {
+    const u = goal && goal.unit;
+    if (!u || u === 'kg') return 'kg';
+    return u === 'cm' || u === 'feel' ? u : 'other';
+}
+function visionBodyUnitText(goal) {
+    const kind = visionBodyKind(goal);
+    if (kind === 'kg') return t('monthly_goal_kg_unit');
+    if (kind === 'cm') return t('body_unit_cm');
+    return kind === 'feel' ? '' : goal.unit;
+}
+function visionBodyCurrent(goal) {
+    if (visionBodyKind(goal) === 'kg') return visionLatestWeight;
+    return goal.current_value != null ? Number(goal.current_value) : null;
+}
+function visionBodyNumbersText(goal) {
+    const arrow = document.documentElement.dir === 'rtl' ? '←' : '→';
+    const cur = visionBodyCurrent(goal);
+    const fmt = v => (v == null ? '—' : visionFmt(v) + (visionBodyKind(goal) === 'feel' ? '/10' : ''));
+    const unit = visionBodyUnitText(goal);
+    return `${fmt(cur)} ${arrow} ${fmt(goal.target_value)}${unit ? ' ' + unit : ''}`;
+}
+// 👁 המספרים מוצגים רק ליעד אחד, עד שסוגרים את "היעדים שלי"
+let visionBodyShownId = null;
+
+// התקדמות לפי סוג המדידה: צעדים (תחנות שסומנו), מספר (למשל 7/12 ספרים) או גוף ובריאות
+// (לפי המדידה האחרונה, מנקודת ההתחלה אל היעד - בכל כיוון)
 function visionGoalProgress(goal) {
     const type = goal.track_type || 'steps';
     if (type === 'days') {
@@ -25460,16 +25487,15 @@ function visionGoalProgress(goal) {
         return { pct, label: visionLtr(`${visionFmt(cur)} / ${visionFmt(target)}`) + (goal.unit ? ' ' + goal.unit : ''), reached: target > 0 && cur >= target };
     }
     if (type === 'weight') {
-        const kg = t('monthly_goal_kg_unit');
+        // 🌿 גוף ובריאות: רק כמה אחוז מהשביל - בלי מספרים, בלי כיוון (המספרים - ב-👁 בחלון היעד, ר' visionBodyNumbersText)
         const target = goal.target_value != null ? Number(goal.target_value) : null;
-        const cur = visionLatestWeight;
-        if (cur === null || target === null) return { pct: 0, label: `— ${document.documentElement.dir === 'rtl' ? '←' : '→'} ${target === null ? '—' : visionFmt(target)} ${kg}`, reached: false };
+        const cur = visionBodyCurrent(goal);
+        if (cur === null || target === null) return { pct: 0, label: t('body_pct_path').replace('{n}', 0), reached: false };
         const start = goal.start_value != null ? Number(goal.start_value) : cur;
-        const losing = start >= target;
-        const reached = losing ? cur <= target : cur >= target;
+        const down = start >= target;
+        const reached = down ? cur <= target : cur >= target;
         const pct = start === target ? (reached ? 100 : 0) : Math.min(100, Math.max(0, Math.round(((start - cur) / (start - target)) * 100)));
-        const arrow = document.documentElement.dir === 'rtl' ? '←' : '→';
-        return { pct, label: `${visionFmt(cur)} ${arrow} ${visionFmt(target)} ${kg}`, reached };
+        return { pct, label: t('body_pct_path').replace('{n}', pct), reached };
     }
     const milestones = visionMilestonesCache.filter(m => m.goal_id === goal.id);
     const total = milestones.length;
@@ -26488,8 +26514,8 @@ function visionPathModel(goal, milestones, prog) {
         }
         flag = `${visionFmt(target)}${goal.unit ? ' ' + goal.unit : ''}`;
     } else if (track === 'weight') {
+        // 🌿 בראש השביל - שם היעד, לא מספר
         stones = Array.from({ length: 6 }, (_, i) => ({ num: null, done: prog.pct >= ((i + 1) / 6) * 100 - 0.01 }));
-        if (goal.target_value != null) flag = `${visionFmt(goal.target_value)} ${t('monthly_goal_kg_unit')}`;
     }
     if (goal.is_achieved) stones.forEach(s => { s.done = true; });
     return { stones, current: stones.findIndex(s => !s.done), flag, track };
@@ -26518,7 +26544,8 @@ function visionPathBubble(goal, model, milestones, isStart) {
         const label = visionGoalProgress(goal).label;
         return { label: step ? t('gv_step_today') : t('gv_progress_title'), text: step || label, sub: step ? label : '', action: { text: '+1', aria: t('vision_quick_add_title'), run: () => adjustVisionGoalNumber(goal.id, 1) } };
     }
-    const now = visionLatestWeight != null ? t('gv_weight_now').replace('{w}', visionFmt(visionLatestWeight)) : t('vision_weight_no_data');
+    // 🌿 גוף ובריאות: רק האחוז מהשביל (או מה עושים כדי להתחיל)
+    const now = visionBodyCurrent(goal) != null ? visionGoalProgress(goal).label : t(visionBodyKind(goal) === 'kg' ? 'vision_weight_no_data' : 'body_no_data');
     return step ? { label: t('gv_step_today'), text: step, sub: now } : { label: t('gv_progress_title'), text: now };
 }
 
@@ -26932,8 +26959,76 @@ function buildGoalPlan(goal, milestones, prog) {
         if (visionIsMoneyGoal(goal)) wrap.appendChild(buildGoalMoneyJar(goal, prog));
     } else if (track === 'weight') {
         title.textContent = t('gv_progress_title');
-        wrap.insertAdjacentHTML('beforeend', `<div class="gv-weigh-info">⚖️ ${visionEsc(prog.label)}</div><p class="vision-goal-field-hint">${visionEsc(t(visionLatestWeight === null ? 'vision_weight_no_data' : 'vision_weight_hint'))}</p>`);
-        if (!goal.is_achieved) {
+        const kind = visionBodyKind(goal);
+        // 🌿 רק האחוז מהשביל; 👁 מראה את המספרים (רק כאן, עד שסוגרים את "היעדים שלי")
+        const info = document.createElement('div');
+        info.className = 'gv-weigh-info';
+        const infoText = document.createElement('span');
+        const eye = document.createElement('button');
+        eye.type = 'button';
+        eye.className = 'gv-body-eye';
+        const paintEye = () => {
+            const shown = visionBodyShownId === goal.id;
+            infoText.textContent = `🌿 ${shown ? visionBodyNumbersText(goal) : prog.label}`;
+            eye.innerHTML = shown ? VISION_EYE_OFF_SVG : VISION_EYE_SVG;
+            eye.setAttribute('aria-pressed', String(shown));
+            eye.setAttribute('aria-label', t(shown ? 'body_eye_hide' : 'body_eye_show'));
+            eye.title = eye.getAttribute('aria-label');
+        };
+        eye.onclick = () => { visionBodyShownId = visionBodyShownId === goal.id ? null : goal.id; paintEye(); };
+        paintEye();
+        info.appendChild(infoText);
+        info.appendChild(eye);
+        wrap.appendChild(info);
+        if (kind === 'kg') wrap.insertAdjacentHTML('beforeend', `<p class="vision-goal-field-hint">${visionEsc(t(visionLatestWeight === null ? 'vision_weight_no_data' : 'vision_weight_hint'))}</p>`);
+        if (!goal.is_achieved && kind === 'feel') {
+            // איך מרגישים היום: 1–10, נגיעה שומרת
+            const box = document.createElement('div');
+            box.className = 'gv-feel-box';
+            box.innerHTML = `<span class="gv-feel-label">${visionEsc(t('body_feel_today'))}</span>`;
+            const row = document.createElement('div');
+            row.className = 'gv-feel-row';
+            for (let n = 1; n <= 10; n++) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'gv-feel-chip';
+                b.textContent = String(n);
+                b.onclick = async () => {
+                    row.querySelectorAll('button').forEach(x => { x.disabled = true; });
+                    const ok = await logVisionBodyValue(goal.id, n);
+                    if (!ok) row.querySelectorAll('button').forEach(x => { x.disabled = false; });
+                };
+                row.appendChild(b);
+            }
+            box.appendChild(row);
+            wrap.appendChild(box);
+        } else if (!goal.is_achieved && kind !== 'kg') {
+            const row = document.createElement('div');
+            row.className = 'gv-add-row';
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.inputMode = 'decimal';
+            input.step = '0.1';
+            input.min = '0';
+            const unit = visionBodyUnitText(goal);
+            input.placeholder = unit ? `${t('body_log_ph')} (${unit})` : t('body_log_ph');
+            input.setAttribute('aria-label', input.placeholder);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-secondary';
+            btn.textContent = t('vision_goal_save_btn');
+            btn.onclick = async () => {
+                const v = parseFloat(input.value);
+                if (!(v >= 0) || input.value === '') { input.focus(); return; }
+                btn.disabled = true;
+                const ok = await logVisionBodyValue(goal.id, v);
+                btn.disabled = false;
+                if (ok) input.value = '';
+            };
+            row.appendChild(input);
+            row.appendChild(btn);
+            wrap.appendChild(row);
+        } else if (!goal.is_achieved) {
             const row = document.createElement('div');
             row.className = 'gv-add-row';
             const input = document.createElement('input');
@@ -27168,9 +27263,27 @@ async function onWeightLoggedForGoals() {
     await refreshVisionLatestWeight();
     renderVisionGoalsList();
     renderPeekFocusGoal();
-    visionGoalsCache.filter(g => g.track_type === 'weight').forEach(autoCheckGoalReminder);
+    visionGoalsCache.filter(g => g.track_type === 'weight' && visionBodyKind(g) === 'kg').forEach(autoCheckGoalReminder);
     checkWeightGoalsAchieved();
 }
+// 🌿 מדידה של היקף / איך מרגישים / מידה אחרת - נשמרת ביעד עצמו (current_value); הראשונה היא גם נקודת ההתחלה
+async function logVisionBodyValue(goalId, value) {
+    const goal = visionGoalsCache.find(g => g.id === goalId);
+    if (!goal || !supabaseClient || !currentUserId) return false;
+    const patch = { current_value: value };
+    if (goal.start_value == null) patch.start_value = value;
+    const { error } = await supabaseClient.from('vision_goals').update(patch).eq('id', goalId).eq('user_id', currentUserId);
+    if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return false; }
+    Object.assign(goal, patch);
+    showAppToast(t('body_saved'));
+    autoCheckGoalReminder(goal);
+    renderVisionGoalsList();
+    renderPeekFocusGoal();
+    if (visionGoalProgress(goal).reached) setVisionGoalAchieved(goal.id);
+    return true;
+}
+const VISION_EYE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+const VISION_EYE_OFF_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 4l16 16"/></svg>';
 function checkWeightGoalsAchieved() {
     visionGoalsCache.filter(g => g.track_type === 'weight' && !g.is_achieved && visionGoalProgress(g).reached).forEach(g => setVisionGoalAchieved(g.id));
 }
@@ -27336,7 +27449,8 @@ function autoCheckGoalReminder(goal) {
     if (!goal || goal.is_achieved || !goal.reminder_freq) return;
     if (goal.reminder_freq === 'weekly' && Number(goal.reminder_weekday) !== new Date().getDay()) return;
     if (goal.reminder_freq === 'xweek' && visionXweekMet(goal)) return;
-    if (goal.track_type === 'weight' && (visionSmallStepText(goal) || '') !== t('vision_reminder_weigh_default')) return;
+    // 🌿 ביעד גוף ובריאות - כשהצעד הקטן הוא המדידה עצמה (בלי טקסט, או "שקילה")
+    if (goal.track_type === 'weight' && visionSmallStepText(goal) && visionSmallStepText(goal) !== t('vision_reminder_weigh_default')) return;
     if (!visionCheckedToday(goal.id, null)) toggleGoalReminderCheck(goal.id, true);
 }
 
@@ -27731,12 +27845,19 @@ function openVisionGoalModal(goalId = null, template = null, opts = {}) {
     document.getElementById('vision-goal-current-input').value = goal && isNumber ? (goal.current_value ?? '') : '';
     document.getElementById('vision-goal-unit-input').value = goal && isNumber ? (goal.unit || '') : (!goal && template && template.unit ? template.unit : '');
     document.getElementById('vision-goal-weight-target-input').value = goal && track === 'weight' ? (goal.target_value ?? '') : '';
+    // 🌿 "גוף ובריאות" מופיע רק ביעד כזה (מ"אוכל וגוף" בספרייה, או יעד קיים) - לא ברשימה הרגילה (הבחירה שלה 35)
+    visionBodyTrackOpen = track === 'weight' || !!(goal && goal.track_type === 'weight');
+    selectedVisionBodyKind = goal && goal.track_type === 'weight' ? visionBodyKind(goal) : 'kg';
+    document.getElementById('vision-goal-body-other').value = goal && selectedVisionBodyKind === 'other' ? (goal.unit || '') : '';
+    document.getElementById('vision-goal-body-now').value = goal && goal.track_type === 'weight' && selectedVisionBodyKind !== 'kg' ? (goal.current_value ?? '') : '';
     document.getElementById('vision-goal-focus-toggle').checked = !!(goal && goal.focus_month === currentMonthKey() && !goal.is_achieved);
     // 👣 הצעד הקטן: ביעד חדש - כל יום כברירת מחדל ("רק קצת כל יום"), או מה שבתוכנית; בעריכה - מה שנשמר
     selectedVisionReminderFreq = goal ? (goal.reminder_freq || null) : ((template && template.freq) || 'daily');
     selectedVisionReminderTimes = goal && Number(goal.reminder_times) >= 2 ? Number(goal.reminder_times) : 3;
     selectedVisionStepTime = goal && goal.reminder_time ? String(goal.reminder_time).slice(0, 5) : null;
     if (goal && opts.focusSmallStep && !selectedVisionReminderFreq) selectedVisionReminderFreq = 'daily';
+    // 🌿 ביעד גוף ובריאות התזכורת כבויה כברירת מחדל, וכשהיא דלוקה - לכל היותר פעם בשבוע (הבחירה שלה 38)
+    if (track === 'weight' && selectedVisionReminderFreq && selectedVisionReminderFreq !== 'weekly') selectedVisionReminderFreq = goal ? 'weekly' : null;
     selectedVisionReminderWeekday = goal && goal.reminder_weekday != null ? Number(goal.reminder_weekday) : new Date().getDay();
     document.getElementById('vision-goal-reminder-text').value = goal ? (goal.reminder_text || '') : ((template && template.daily) || '');
     const categoryPreset = VISION_GOAL_CATEGORY_PRESETS.find(c => c.key === selectedVisionGoalCategory && c.key !== 'other');
@@ -27766,9 +27887,11 @@ function resetVisionGoalModal() {
     selectedVisionReminderWeekday = new Date().getDay();
     selectedVisionTemplateKey = null;
     visionPendingLibRoutine = null;
+    visionBodyTrackOpen = false;
+    selectedVisionBodyKind = 'kg';
     ['vision-goal-title-input', 'vision-goal-milestone-input', 'vision-goal-why-input', 'vision-goal-reward-input', 'vision-goal-date-input',
         'vision-goal-target-input', 'vision-goal-current-input', 'vision-goal-unit-input', 'vision-goal-weight-target-input', 'vision-goal-days-input',
-        'vision-goal-reminder-text'].forEach(id => {
+        'vision-goal-reminder-text', 'vision-goal-body-other', 'vision-goal-body-now'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
     });
@@ -27787,11 +27910,48 @@ const VISION_TRACK_OPTIONS = [
     { type: 'number', key: 'vision_track_number', desc: 'vision_track_number_desc', premium: true },
     { type: 'weight', key: 'vision_track_weight', desc: 'vision_track_weight_desc', premium: true },
 ];
+// 🌿 "גוף ובריאות" (track 'weight') - רק כשהחלון נפתח ליעד כזה: מ"אוכל וגוף" בספרייה או יעד קיים (הבחירה שלה 35)
+let visionBodyTrackOpen = false;
+let selectedVisionBodyKind = 'kg';
+const VISION_BODY_KINDS = [['kg', 'body_kind_kg'], ['cm', 'body_kind_cm'], ['feel', 'body_kind_feel'], ['other', 'body_kind_other']];
+function renderVisionBodyFields() {
+    const chips = document.getElementById('vision-goal-body-kinds');
+    if (!chips) return;
+    const kind = selectedVisionBodyKind;
+    chips.innerHTML = '';
+    VISION_BODY_KINDS.forEach(([k, key]) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'vision-goal-category-chip' + (kind === k ? ' selected' : '');
+        chip.setAttribute('aria-pressed', String(kind === k));
+        chip.textContent = t(key);
+        chip.onclick = () => {
+            selectedVisionBodyKind = k;
+            renderVisionBodyFields();
+            if (k === 'other') document.getElementById('vision-goal-body-other').focus({ preventScroll: true });
+        };
+        chips.appendChild(chip);
+    });
+    document.getElementById('vision-goal-body-other').classList.toggle('hidden', kind !== 'other');
+    const targetKey = kind === 'kg' ? 'vision_weight_target_ph' : (kind === 'cm' ? 'body_target_cm' : (kind === 'feel' ? 'body_target_feel' : 'body_target_other'));
+    document.getElementById('vision-goal-weight-target-label').textContent = t(targetKey);
+    const target = document.getElementById('vision-goal-weight-target-input');
+    target.placeholder = t(targetKey);
+    target.step = kind === 'feel' ? '1' : '0.1';
+    target.min = kind === 'feel' ? '1' : '0';
+    target.max = kind === 'feel' ? '10' : '';
+    const now = document.getElementById('vision-goal-body-now');
+    now.step = kind === 'feel' ? '1' : '0.1';
+    now.min = kind === 'feel' ? '1' : '0';
+    now.max = kind === 'feel' ? '10' : '';
+    document.getElementById('vision-goal-body-now-wrap').classList.toggle('hidden', kind === 'kg');
+    document.getElementById('vision-goal-weight-hint').classList.toggle('hidden', kind !== 'kg');
+}
 function renderVisionTrackChips() {
     const wrap = document.getElementById('vision-goal-track-chips');
     if (!wrap) return;
     wrap.innerHTML = '';
-    VISION_TRACK_OPTIONS.forEach(opt => {
+    VISION_TRACK_OPTIONS.filter(opt => opt.type !== 'weight' || visionBodyTrackOpen || selectedVisionTrackType === 'weight').forEach(opt => {
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'vision-track-option' + (selectedVisionTrackType === opt.type ? ' selected' : '');
@@ -27802,6 +27962,7 @@ function renderVisionTrackChips() {
     document.getElementById('vision-goal-number-fields').classList.toggle('hidden', selectedVisionTrackType !== 'number');
     document.getElementById('vision-goal-weight-fields').classList.toggle('hidden', selectedVisionTrackType !== 'weight');
     document.getElementById('vision-goal-days-fields').classList.toggle('hidden', selectedVisionTrackType !== 'days');
+    if (selectedVisionTrackType === 'weight') renderVisionBodyFields();
     // באתגר ימים הרשימה היא "מה עושים כל יום" ולא צעדים חד-פעמיים
     const isDays = selectedVisionTrackType === 'days';
     const stepsLabel = document.getElementById('vision-goal-steps-label');
@@ -27832,7 +27993,10 @@ function renderVisionReminderFields() {
     if (!applies) return;
     const chips = document.getElementById('vision-goal-reminder-chips');
     chips.innerHTML = '';
-    VISION_REMINDER_OPTIONS.forEach(opt => {
+    // 🌿 ביעד גוף ובריאות - רק "בלי" או "כל שבוע" (הבחירה שלה 38)
+    const isBody = selectedVisionTrackType === 'weight';
+    if (isBody && selectedVisionReminderFreq && selectedVisionReminderFreq !== 'weekly') selectedVisionReminderFreq = 'weekly';
+    VISION_REMINDER_OPTIONS.filter(opt => !isBody || !opt.freq || opt.freq === 'weekly').forEach(opt => {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'vision-goal-category-chip' + (selectedVisionReminderFreq === opt.freq ? ' selected' : '');
@@ -27904,6 +28068,8 @@ function selectVisionReminderFreq(freq) {
 function selectVisionTrackType(type) {
     // לא פותחים כאן את חלון השדרוג - הוא היה סוגר את חלון היעד ומאבד את מה שהוקלד
     if ((type === 'number' || type === 'weight') && !isPremiumUser) { showAppToast(t('vision_track_premium_hint')); return; }
+    // 🌿 עוברים לגוף ובריאות - התזכורת כבויה עד שמדליקים אותה
+    if (type === 'weight' && selectedVisionTrackType !== 'weight') selectedVisionReminderFreq = null;
     selectedVisionTrackType = type;
     renderVisionTrackChips();
 }
@@ -28062,17 +28228,40 @@ async function saveVisionGoal() {
         if (!(days >= 1)) { showAppToast(t('vision_days_target_required'), 'error'); return; }
         payload.target_value = Math.min(365, days);
     } else if (track === 'weight') {
+        // 🌿 גוף ובריאות: מה מודדים נשמר ב-unit ('kg' / 'cm' / 'feel' / הטקסט שנכתב ב"אחר")
+        const kind = selectedVisionBodyKind;
         const target = parseFloat(document.getElementById('vision-goal-weight-target-input').value);
-        if (!(target > 0)) { showAppToast(t('vision_weight_target_required'), 'error'); return; }
-        payload.target_value = target;
-        // נקודת ההתחלה = השקילה האחרונה ברגע שהיעד הפך ליעד משקל
-        if (!existingGoal || existingGoal.track_type !== 'weight' || existingGoal.start_value == null) {
-            await refreshVisionLatestWeight();
-            payload.start_value = visionLatestWeight;
+        if (kind === 'feel' && !(target >= 1 && target <= 10)) { showAppToast(t('body_feel_range'), 'error'); return; }
+        if (!(target > 0)) { showAppToast(t(kind === 'kg' ? 'vision_weight_target_required' : 'body_target_required'), 'error'); return; }
+        let unit = kind;
+        if (kind === 'other') {
+            unit = document.getElementById('vision-goal-body-other').value.trim().slice(0, 16);
+            if (!unit) { showAppToast(t('body_other_required'), 'error'); document.getElementById('vision-goal-body-other').focus(); return; }
+        }
+        payload.target_value = kind === 'feel' ? Math.round(target) : target;
+        payload.unit = unit;
+        const sameKind = existingGoal && existingGoal.track_type === 'weight' && (visionBodyKind(existingGoal) === 'kg' ? 'kg' : existingGoal.unit) === unit;
+        if (kind === 'kg') {
+            payload.current_value = null;
+            // נקודת ההתחלה = השקילה האחרונה ברגע שהיעד הפך ליעד משקל
+            if (!sameKind || existingGoal.start_value == null) {
+                await refreshVisionLatestWeight();
+                payload.start_value = visionLatestWeight;
+            }
+        } else {
+            // "איפה אני עכשיו" (רשות) - גם נקודת ההתחלה, אם עוד אין
+            const nowRaw = document.getElementById('vision-goal-body-now').value;
+            let now = nowRaw === '' ? null : parseFloat(nowRaw);
+            if (now != null && !(now >= 0)) now = null;
+            if (now != null && kind === 'feel') now = Math.min(10, Math.max(1, Math.round(now)));
+            payload.current_value = now != null ? now : (sameKind ? existingGoal.current_value : null);
+            if (!sameKind) payload.start_value = payload.current_value;
+            else if (existingGoal.start_value == null) payload.start_value = payload.current_value;
         }
     }
     // 👣 הצעד הקטן - לכל יעד שאינו אתגר ימים
-    const reminderFreq = track !== 'days' ? selectedVisionReminderFreq : null;
+    let reminderFreq = track !== 'days' ? selectedVisionReminderFreq : null;
+    if (track === 'weight' && reminderFreq && reminderFreq !== 'weekly') reminderFreq = 'weekly';
     payload.reminder_freq = reminderFreq;
     payload.reminder_weekday = reminderFreq === 'weekly' ? selectedVisionReminderWeekday : null;
     payload.reminder_times = reminderFreq === 'xweek' ? selectedVisionReminderTimes : null;

@@ -10,7 +10,8 @@ const GLIB_TOPICS = [
     // שיראו אותו מיד. כל יעד = אתגר של 7 ימים בלי משימות (הסימון היומי הוא היעד עצמו), ההישגים הקטנים - glibWeeklyBadges
     { id: 'weekly', icon: '🌈', hue: 290, sat: 58, category: 'personal', subs: [['wk_mind', '🌞'], ['wk_body', '💪'], ['wk_people', '💛'], ['wk_home', '🏡'], ['wk_joy', '🌸']] },
     { id: 'health', icon: '💪', hue: 150, sat: 62, category: 'health', subs: [['health_move', '🚶'], ['health_body', '🧘'], ['health_check', '🩺']] },
-    { id: 'weight', icon: '⚖️', hue: 38, sat: 70, category: 'health', subs: [['weight_lose', '⬇️'], ['weight_gain', '⬆️'], ['weight_eat', '🥗']] },
+    // 🌿 "אוכל וגוף" (הבחירה שלה 37, 2026-12-12): "לרדת" ו"לעלות" התאחדו ל"שינוי במשקל, בקצב שלי" - הכיוון נקבע בתוך היעד
+    { id: 'weight', icon: '🌿', hue: 38, sat: 70, category: 'health', subs: [['weight_change', '🌱'], ['weight_eat', '🥗']] },
     { id: 'arts', icon: '🎵', hue: 275, sat: 60, category: 'personal', subs: [['arts_play', '🎸'], ['arts_sing', '🎤'], ['arts_create', '🎨']] },
     { id: 'learning', icon: '📚', hue: 195, sat: 70, category: 'learning', subs: [['learn_exams', '📝'], ['learn_lang', '🗣️'], ['learn_read', '📖'], ['learn_skills', '🧠']] },
     { id: 'career', icon: '💼', hue: 220, sat: 22, category: 'career', subs: [['career_job', '🔎'], ['career_grow', '📈'], ['career_skills', '🧩']] },
@@ -27,7 +28,7 @@ const GLIB_TOPICS = [
 ];
 
 // track: steps (stations=N תחנות, weeks=משך) / days (days=כמה ימים, tasks=N משימות יומיות) /
-// number (target + unit) / weight (lose|gain - משקל היעד אישי, אז נפתח חלון היעד).
+// number (target + unit) / weight (🌿 גוף ובריאות - מה מודדים ולאן אישי, אז נפתח חלון היעד; בלי צעד יומי).
 // minutes - תגית "X דק׳ ביום". freq: 'weekly' - הצעד הקטן פעם בשבוע. kids: 'for' / 'with'.
 // הסדר בתוך נושא קובע מה בחינם (2 הראשונות מסוג תחנות/ימים)
 const GLIB_TEMPLATES = [
@@ -50,12 +51,12 @@ const GLIB_TEMPLATES = [
     { id: 'water', sub: 'health_body', icon: '💧', track: 'days', days: 30, tasks: 1 },
     { id: 'checkups', sub: 'health_check', icon: '🩺', track: 'steps', weeks: 8, stations: 3 },
 
-    // לרדת במשקל ראשון בנושא - שיראו אותו מיד (לפי בקשה מפורשת, 2026-11-08: "ביעדים להוסיף לרדת במשקל")
-    { id: 'lose_weight', sub: 'weight_lose', icon: '⚖️', track: 'weight', direction: 'lose' },
-    { id: 'less_sugar', sub: 'weight_lose', icon: '🍬', track: 'days', days: 21, tasks: 2 },
+    // 🌿 "שינוי במשקל, בקצב שלי" ראשון בנושא (במקום "לרדת" ו"לעלות", הבחירה שלה 37) - בתוך היעד בוחרים מה למדוד
+    // (משקל / היקף / איך מרגישים / אחר) ולאן; בכל מקום רואים רק כמה אחוז מהשביל
+    { id: 'body_change', sub: 'weight_change', icon: '🌱', track: 'weight' },
+    { id: 'less_sugar', sub: 'weight_change', icon: '🍬', track: 'days', days: 21, tasks: 2 },
     { id: 'more_veggies', sub: 'weight_eat', icon: '🥦', track: 'days', days: 30, tasks: 1 },
-    { id: 'gain_weight', sub: 'weight_gain', icon: '💪', track: 'weight', direction: 'gain' },
-    { id: 'regular_meals', sub: 'weight_gain', icon: '🍽️', track: 'days', days: 21, tasks: 3, at: [8, 13, 19] },
+    { id: 'regular_meals', sub: 'weight_change', icon: '🍽️', track: 'days', days: 21, tasks: 3, at: [8, 13, 19] },
     { id: 'cook_home', sub: 'weight_eat', icon: '🍲', track: 'steps', weeks: 6, stations: 3 },
     // 🌿 לאכול לאט ובהתבוננות, במקום נעים (בקשה מפורשת 2026-12-01) - reflect: בכל ערב "איך היה?" (✓ / בסדר / קשה + מה יכול לעזור)
     { id: 'mindful_eating', sub: 'weight_eat', icon: '🌿', track: 'days', days: 21, tasks: 1, at: [20], reflect: true },
@@ -164,7 +165,8 @@ function glibStationTitles(tpl) {
     if (tpl.track === 'days') return glibRange(tpl.tasks).map(i => glibFill(tpl, t(`glib_tpl_${tpl.id}_t${i}`)));
     return [];
 }
-function glibDailyText(tpl) { return tpl.track === 'days' ? null : glibFill(tpl, t(`glib_tpl_${tpl.id}_daily`)); }
+// 🌿 ביעד גוף ובריאות אין צעד יומי מוכן - התזכורת כבויה עד שמדליקים אותה, ואז פעם בשבוע (הבחירה שלה 38)
+function glibDailyText(tpl) { return tpl.track === 'days' || tpl.track === 'weight' ? null : glibFill(tpl, t(`glib_tpl_${tpl.id}_daily`)); }
 
 // התגיות של תוכנית: משך / אתגר ימים / ספירה / משקל, דקות ביום, מספר תחנות, לילדים, פרימיום
 function glibTagsHtml(tpl, withPremium) {
@@ -869,7 +871,7 @@ function glibTemplateGoal(tpl) {
         libId: tpl.id, title: t('glib_tpl_' + tpl.id), icon: tpl.icon, category: tp ? tp.category : null,
         track: tpl.track, target: tpl.track === 'days' ? tpl.days : (tpl.track === 'number' ? tpl.target : null),
         unit: tpl.unit ? t('glib_unit_' + tpl.unit) : null, milestoneTitles: glibStationTitles(tpl),
-        daily: glibDailyText(tpl), freq: tpl.track === 'days' ? null : (tpl.freq || 'daily'),
+        daily: glibDailyText(tpl), freq: tpl.track === 'days' || tpl.track === 'weight' ? null : (tpl.freq || 'daily'),
         weeks: tpl.track === 'steps' ? tpl.weeks : null,
     };
 }
