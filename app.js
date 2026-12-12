@@ -1143,6 +1143,10 @@ async function estimatePresetCaloriesWithAI() {
     if (!text) { showAppToast(t('quick_add_missing_text'), 'error'); return; }
     const btn = document.getElementById('btn-estimate-preset-calories');
     const originalLabel = btn.textContent;
+    // 🍎 משקה + שיבולת שועל/שקדים/סויה בלי לפרט: שואלים קודם, בדיוק כמו בהוספה המהירה (דווח 2026-12-12: "נס קפה, סוכרזית,
+    // בסיס מים ורבע כוס שיבולת שועל" יצא 960 - השאלה של ה-AI נבלעה כאן, והחישוב הגס חישב פתיתים יבשים)
+    const ambiguous = isPremiumUser && supabaseClient ? detectAmbiguousPlantMilk(text) : null;
+    if (ambiguous) { presetAskClarify(text, t('food_clarify_milk_question').replace('{ingredient}', ambiguous), true); return; }
     btn.disabled = true;
     btn.textContent = t('food_ai_estimating');
     try {
@@ -1155,6 +1159,7 @@ async function estimatePresetCaloriesWithAI() {
             if (token) {
                 let attempt = await estimateFoodTextViaAI(token, text);
                 if (attempt.status === 'retry') attempt = await estimateFoodTextViaAI(token, text);
+                if (attempt.status === 'clarify' && attempt.question) { presetAskClarify(text, attempt.question, false); return; }
                 // אין כאן כרטיס אישור/דחייה (בניגוד להוספה-מהירה) - טופס "הוספת
                 // ארוחה למאגר" הוא כבר בעצמו שדה עריכה שהמשתמשת בודקת/מתקנת
                 // לפני שמירה, לפי ההחלטה בתכנון
@@ -1171,6 +1176,28 @@ async function estimatePresetCaloriesWithAI() {
         btn.disabled = false;
         btn.textContent = originalLabel;
     }
+}
+// אותו חלון "עוד שאלה קטנה" של ההוספה המהירה. הוא סוגר את טופס הארוחה (openModal), ולכן אחרי התשובה (או ביטול) הטופס
+// נפתח שוב עם מה שכבר נכתב בו, והקלוריות מתמלאות - בלי לשמור לבד
+function presetAskClarify(text, question, isLocal) {
+    pendingFoodQuickAddText = text;
+    pendingFoodClarifyQuestion = question;
+    pendingFoodClarifyIsLocal = isLocal;
+    pendingFoodClarifyDone = (attempt) => {
+        openModal('modal-add-preset');
+        let cal = 0, protein = null;
+        if (attempt && attempt.status === 'estimate' && attempt.calories > 0) { cal = attempt.calories; protein = attempt.proteinGrams; }
+        else {
+            showAppToast(t(attempt && attempt.status === 'unknown' ? 'food_ai_unknown_toast' : 'food_ai_fallback_toast'), 'error');
+            const m = estimateFreeTextMacros(text);
+            cal = m.calories; protein = m.protein;
+        }
+        if (cal > 0) {
+            document.getElementById('new-preset-calories').value = Math.round(cal);
+            if (protein != null) document.getElementById('new-preset-protein').value = protein;
+        }
+    };
+    openFoodClarifyModal(question);
 }
 
 async function deletePreset(id) {
@@ -1711,6 +1738,8 @@ let pendingFoodClarifyQuestion = '';
 // ה-AI - צריך להעביר את זה לשרת כדי שהוא ידע שזו עדיין הקריאה הראשונה
 // המחויבת במכסה (לא "קריאת המשך חינמית" אחרי שה-AI כבר שאל וכבר חויב)
 let pendingFoodClarifyIsLocal = false;
+// כשהשאלה הגיעה מטופס "הוספת ארוחה למאגר" (presetAskClarify): מה עושים עם התשובה במקום לרשום ארוחה
+let pendingFoodClarifyDone = null;
 
 // זיהוי דטרמיניסטי (לא תלוי בשיקול הדעת של ה-AI!) של המקרה שגרם לחוסר-דיוק
 // חוזר: משקה (קפה/שייק) + מרכיב שיכול להיות גם "חלב" צמחי וגם מזון מוצק
@@ -1954,10 +1983,13 @@ function openFoodClarifyModal(question) {
 }
 
 function cancelFoodClarify() {
+    const backToPreset = !!pendingFoodClarifyDone;
+    pendingFoodClarifyDone = null;
     pendingFoodQuickAddText = '';
     pendingFoodClarifyQuestion = '';
     pendingFoodClarifyIsLocal = false;
     closeModal('modal-food-clarify');
+    if (backToPreset) openModal('modal-add-preset');
 }
 
 function showFoodClarifyLoading() {
@@ -1989,9 +2021,12 @@ async function confirmFoodClarify() {
     try {
         const { data: sessionData } = await supabaseClient.auth.getSession();
         const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
-        if (!token) { closeModal('modal-food-clarify'); const m = estimateFreeTextMacros(text); await finishFoodQuickAdd(text, m.calories, m.protein); return; }
+        const presetDone = pendingFoodClarifyDone;
+        pendingFoodClarifyDone = null;
+        if (!token) { closeModal('modal-food-clarify'); if (presetDone) { presetDone(null); return; } const m = estimateFreeTextMacros(text); await finishFoodQuickAdd(text, m.calories, m.protein); return; }
         const attempt = await estimateFoodTextViaAI(token, text, question, answer, isLocalClarify);
         closeModal('modal-food-clarify');
+        if (presetDone) { presetDone(attempt); return; }
         if (attempt.status === 'estimate') { await finishFoodQuickAdd(text, attempt.calories, attempt.proteinGrams, attempt.reasoning); return; }
         // status "unknown" - ר' ההערה המקבילה ב-logFoodQuickAddViaAI
         if (attempt.status === 'unknown') {
@@ -16572,6 +16607,8 @@ function sanitizeOcrText(raw) {
 // name: שם תצוגה נקי (בלי תחביר regex) - משמש את בורר-המאכלים הניתן-לחיפוש
 // (openFoodPicker), בנפרד לגמרי מ-re שממשיך לשמש למילוי אוטומטי מטקסט חופשי
 const FOOD_CALORIE_DB = [
+    // ממתיק בלי קלוריות - ראשון ברשימה, כי "סוכרזית" מכילה גם "סוכר" וגם "זית" (דווח 2026-12-12: נספרה כסוכר + זיתים)
+    { name: "ממתיק / סוכרזית", re: /סוכרזית|ממתיק|סוכרלוז|סטיביה|סכרין|ספלנדה|sweetener|splenda|stevia|sucralose|saccharin/i, kcal100g: 0, unitGrams: 1 },
     // מרקים - לפי בקשה מפורשת. חייבים לבוא *ראשונים* בכל הרשימה (לפני קקאו
     // וכל השאר), לא רק לפני "מרק" הכללי בסוף האשכול: שמות מרקים ספציפיים
     // מכילים מרכיב קיים (למשל "מרק עוף" מכיל "עוף", "מרק בצל" מכיל "בצל",
@@ -17789,8 +17826,8 @@ const FOOD_CALORIE_DB = [
     { name: "משקה שיבולת שועל שוקולד", re: /משקה שיבולת שועל.*שוקולד|שיבולת שועל.*שוקולד|oat.*chocolate.*milk/i, kcal100g: 61, unitGrams: 200 },
     // עודכן ל-33 (מ-44) לפי נתון מדויק מהמשתמשת (משקה סויה ללא סוכר)
     { name: "חלב סויה", re: /חלב סויה|משקה סויה|soy.?milk/i, kcal100g: 33, sweetenedKcal100g: 67, unitGrams: 200, protein100g: 3.3 },
-    { name: "חלב שקדים", re: /חלב שקדים|משקה שקדים|almond.?milk/i, kcal100g: 14, sweetenedKcal100g: 31, unitGrams: 200 },
-    { name: "חלב שיבולת שועל", re: /חלב שיבולת שועל|משקה שיבולת שועל|oat.?milk/i, kcal100g: 45, sweetenedKcal100g: 58, unitGrams: 200 },
+    { name: "חלב שקדים", re: /חלב שקדים|משקה שקדים|almond.?milk/i, kcal100g: 14, sweetenedKcal100g: 31, unitGrams: 200, protein100g: 0.5 },
+    { name: "חלב שיבולת שועל", re: /חלב שיבולת שועל|משקה שיבולת שועל|oat.?milk/i, kcal100g: 45, sweetenedKcal100g: 58, unitGrams: 200, protein100g: 1 },
     // קוקוס: שלושה מוצרים שונים מאוד - משקה קוקוס לשתייה (הכי דליל), חלב קוקוס
     // לבישול (פחית שימורים, הכי נפוץ בעברית סתם "חלב קוקוס"), וקרם קוקוס
     // לבישול/אפייה (הכי סמיך). "קרם קוקוס" ו"משקה קוקוס" חייבים לבוא *לפני*
@@ -18159,7 +18196,7 @@ const FOOD_CALORIE_DB = [
     // קטניות כללי (סוג לא מזוהה) - חייב לבוא *אחרי* כל הסוגים הספציפיים למעלה
     { name: "קטניות", re: /קטניות|legumes/i, kcal100g: 120, unitGrams: 150, protein100g: 8 },
     { name: "קינואה", re: /קינואה|quinoa/i, kcal100g: 120, unitGrams: 150 },
-    { name: "שיבולת שועל", re: /שיבולת שועל|קוואקר|oats|oatmeal/i, kcal100g: 389, unitGrams: 40 },
+    { name: "שיבולת שועל", re: /שיבולת שועל|קוואקר|oats|oatmeal/i, kcal100g: 389, unitGrams: 40, cupGrams: 80 },
     { name: "גרנולה", re: /גרנולה|granola/i, kcal100g: 471, unitGrams: 40 },
     { name: "מוזלי", re: /מוזלי|muesli/i, kcal100g: 360, unitGrams: 40 },
     { name: "קורנפלקס", re: /קורנפלקס|cornflakes/i, kcal100g: 357, unitGrams: 30 },
@@ -18498,7 +18535,8 @@ const FOOD_CALORIE_DB = [
 // בפועל כשמדובר בעברית (רק cups/tbsp/tsp האנגליים היו עובדים). לוקהד יחיד
 // שעובד לשני הכיוונים: הבא לא יכול להיות לא אות עברית ולא תו-מילה לטיני
 const VOLUME_UNIT_TO_GRAMS = [
-    { re: /(?:כוסות|כוס|cups?)(?![א-תA-Za-z0-9_])/i, gramsPerUnit: 240 },
+    // cup: מאכל יבש וקל (שיבולת שועל) שוקל בכוס הרבה פחות ממים - item.cupGrams גובר (ר' computeItemMacros)
+    { re: /(?:כוסות|כוס|cups?)(?![א-תA-Za-z0-9_])/i, gramsPerUnit: 240, cup: true },
     // "גדושה"/"גדושות" (heaping) חייבות לבוא *לפני* כף/כפית הרגילים - כף/כפית
     // גדושה (נפוץ בממרחים סמיכים כמו שוקולד/חלווה) שוקלת כמעט כפול מהמידה
     // השטוחה הרגילה, לפי נתון מדויק מהמשתמשת (כפית גדושה~13 גרם, כף גדושה~30 גרם)
@@ -18527,6 +18565,15 @@ function parseQuantityCount(line) {
     // Potato Patty" חושב כיחידה שלמה (₪80-90 במקום ~49) כי אף אחד מהתבניות
     // הקודמות (מילה/1\/2) לא תופס תו יחיד כזה - קלט לגיטימי, מקלדות רבות
     // (כולל iOS) מציעות את התו הזה ישירות בלי שהמשתמשת "בחרה" בכוונה בפורמט הזה
+    // ו' לפני מילת שבר (דווח 2026-12-12: "בסיס מים ורבע כוס..." נספר ככוס שלמה):
+    // "2 וחצי" = 2.5 · "ורבע כוס" בתחילת הקטע (ו' החיבור מהפריט הקודם) = רבע · "כוס וחצי" / "ביצה וחצי" = 1.5
+    const FRACTION_WORD = { 'חצי': 0.5, 'רבע': 0.25, 'שליש': 1 / 3 };
+    const mixed = line.match(/(\d+(?:\.\d+)?)\s*ו(חצי|רבע|שליש)(?:$|[^א-ת])/);
+    if (mixed) return parseFloat(mixed[1]) + FRACTION_WORD[mixed[2]];
+    const lead = line.trim().match(/^ו(חצי|רבע|שליש)(?:$|[^א-ת])/);
+    if (lead) return FRACTION_WORD[lead[1]];
+    const andPart = line.match(/[א-ת]\s+ו(חצי|רבע|שליש)(?:$|[^א-ת])/);
+    if (andPart) return 1 + FRACTION_WORD[andPart[1]];
     const fractionWords = [
         { re: /(^|[^א-ת])חצי(?:$|[^א-ת])|\bhalf\b|1\s*\/\s*2|½/i, value: 0.5 },
         { re: /(^|[^א-ת])רבע(?:$|[^א-ת])|\bquarter\b|1\s*\/\s*4|¼/i, value: 0.25 },
@@ -18648,7 +18695,7 @@ function computeItemMacros(item, contextText, isMultiFood, quantityScopeEnd) {
         // *איזו* יחידה נכתבה (כוס/כף/כפית/גביע/חופן) - כדי ש"חצי גביע"/"חצי
         // כוס" יעבדו, לא רק "2 כוסות" עם ספרה מפורשת (ר' ההערה על VOLUME_UNIT_TO_GRAMS)
         for (const unit of VOLUME_UNIT_TO_GRAMS) {
-            if (unit.re.test(quantityText)) { grams = parseQuantityCount(quantityText) * unit.gramsPerUnit; break; }
+            if (unit.re.test(quantityText)) { grams = parseQuantityCount(quantityText) * (unit.cup && item.cupGrams ? item.cupGrams : unit.gramsPerUnit); break; }
         }
     }
     const count = parseQuantityCount(quantityText);
@@ -18794,8 +18841,22 @@ function findGapSplitPoint(text, gapStart, gapEnd) {
 // נזרק בשקט במקום להיכנס לסכום - עדיף לפספס פריט אחד מלתת מספר הזוי פי 5-40
 const MAX_PLAUSIBLE_SINGLE_ITEM_KCAL = 2000;
 
+// 🥛 בתוך משקה (קפה, תה, שייק), "רבע כוס שיבולת שועל" הוא כמעט תמיד חלב שיבולת שועל, לא פתיתים יבשים (389 קל' ל-100 גרם).
+// דווח 2026-12-12: "נס קפה, סוכרזית, בסיס מים ורבע כוס שיבולת שועל" יצא 960. כך גם שקדים וסויה. מי שכתבה דייסה / פתיתים /
+// קערה - נשאר מזון מוצק
+const LOCAL_DRINK_RE = /(קפה|(^|[^א-ת])תה($|[^א-ת])|שייק|לאטה|הפוך|קפוצ|coffee|latte|cappuccino|\btea\b|smoothie)/i;
+const LOCAL_DRINK_MILK_EN = { oat: 'oat milk', oats: 'oat milk', almond: 'almond milk', almonds: 'almond milk', soy: 'soy milk' };
+function localDrinkPlantMilk(text) {
+    if (!LOCAL_DRINK_RE.test(text) || FOOD_CLARIFY_EXPLICIT_SOLID_RE.test(text) || /פתית|דייס|גרנולה|oatmeal|porridge|granola/i.test(text)) return text;
+    return text.replace(/(חלב\s+|משקה\s+)?(שיבולת שועל|שקדים|סויה|\boats?\b|\balmonds?\b|\bsoy\b)(\s*milk)?/gi, (m, pre, what, milk) => {
+        if (pre || milk) return m;
+        return /^[a-z]/i.test(what) ? LOCAL_DRINK_MILK_EN[what.toLowerCase()] || m : 'חלב ' + what;
+    });
+}
+
 function estimateFreeTextMacros(text) {
     if (!text) return { calories: 0, protein: 0 };
+    text = localDrinkPlantMilk(text);
     const matches = findAllFoodMatches(text);
     if (!matches.length) return { calories: 0, protein: 0 };
     const isMultiFood = matches.length > 1;

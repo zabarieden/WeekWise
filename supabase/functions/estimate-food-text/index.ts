@@ -49,7 +49,8 @@ const FOOD_TEXT_MODEL = "claude-haiku-5-5";
 const CACHE_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000;
 // גרסת ההנחיות בתוך מפתח המטמון: כששיטת החישוב משתנה (למשל "לא מטוגן כברירת מחדל",
 // 2026-10-04), הערכות ישנות שחושבו לפי הכלל הקודם לא חוזרות - הן פשוט לא נמצאות יותר
-const CACHE_KEY_VERSION = "v2|";
+// v3 (2026-12-12): the national database is searched item by item and is the first source - old estimates are re-made
+const CACHE_KEY_VERSION = "v3|";
 
 function normalizeCacheText(text: string): string {
     return text.trim().toLowerCase().replace(/\s+/g, " ");
@@ -181,20 +182,73 @@ function buildOrTsQuery(text: string): string | null {
     return tokens.length ? tokens.join(" | ") : null;
 }
 
+// 🍎 2026-12-12 (her ask: "שיקח מקסימום מהמאגר הענק"): one OR query over a whole multi-item description returned only
+// 3 rows in total, usually for a single item, so "נס קפה, סוכרזית, בסיס מים ורבע כוס שיבולת שועל" never saw the many
+// ready coffee rows. Now every item the user listed is searched on its own (plus the whole text, as before). Hebrew
+// one-letter prefixes are also tried without the letter ("הקפה" → "קפה"), and a few everyday words get the database's
+// own wording ("נס קפה" → "אינסטנט").
+const HEB_PREFIX_RE = /^[הובלמשכ](?=[א-ת]{3,})/u;
+const DB_SYNONYMS: Record<string, string[]> = {
+    "נס": ["אינסטנט"], "נסקפה": ["קפה", "אינסטנט"], "נמס": ["אינסטנט"],
+    "הפוך": ["קפוצ", "קפה"], "לאטה": ["לטה", "קפה"], "קפוצינו": ["קפוצ", "קפה"],
+    "שחור": ["טורקי"], "אספרסו": ["אספרסו", "קפה"],
+    "חלב": ["משקה"], "תחליף": ["משקה"],
+    "סוכרזית": ["סוכרזית", "סכרין"], "ממתיק": ["תחליף", "סוכר"], "סטיביה": ["סטיביה"], "סוכרלוז": ["סוכרלוז"],
+};
+function splitFoodItems(text: string): string[] {
+    return text
+        .split(/[,;+\n،、，]|\s+עם\s+|\s+with\s+|\s+and\s+/iu)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 2)
+        .slice(0, 6);
+}
+function buildItemTsQuery(item: string): string | null {
+    const out = new Set<string>();
+    for (const raw of item.normalize("NFKC").split(/[^\p{L}\p{N}]+/gu)) {
+        const tok = raw.trim();
+        if (tok.length < 2 || /^\d+$/.test(tok)) continue;
+        out.add(tok);
+        if (HEB_PREFIX_RE.test(tok)) out.add(tok.slice(1));
+        for (const syn of DB_SYNONYMS[tok] || DB_SYNONYMS[tok.slice(1)] || []) out.add(syn);
+    }
+    const tokens = [...out].slice(0, 14);
+    return tokens.length ? tokens.join(" | ") : null;
+}
+function formatRefRows(rows: any[] | null | undefined): string[] {
+    return (rows || [])
+        .filter((r: any) => r.kcal_100g != null)
+        .map((r: any) => `"${r.name}": ${Math.round(r.kcal_100g)} kcal/100g${r.protein_100g != null ? `, ${Math.round(r.protein_100g * 10) / 10}g protein/100g` : ""}${r.fat_100g != null ? `, ${Math.round(r.fat_100g * 10) / 10}g fat/100g` : ""}${r.carbs_100g != null ? `, ${Math.round(r.carbs_100g * 10) / 10}g carbs/100g` : ""}`);
+}
+
 async function lookupNutritionReference(text: string): Promise<{ tzameret: string | null; usda: string | null }> {
-    const query = buildOrTsQuery(text);
-    if (!query) return { tzameret: null, usda: null };
+    const whole = buildOrTsQuery(text);
+    if (!whole) return { tzameret: null, usda: null };
     try {
-        const [tz, usda] = await Promise.all([
-            supabase.rpc("search_tzameret_foods", { query_text: query, max_rows: 3 }),
-            supabase.rpc("search_usda_foods", { query_text: query, max_rows: 3 }),
+        const items = splitFoodItems(text);
+        const itemQueries = items.length > 1 ? items.map((it) => ({ it, q: buildItemTsQuery(it) })).filter((x) => x.q) : items.map((it) => ({ it, q: buildItemTsQuery(it) || whole }));
+        const [tzWhole, usdaWhole, ...perItem] = await Promise.all([
+            supabase.rpc("search_tzameret_foods", { query_text: whole, max_rows: 3 }),
+            supabase.rpc("search_usda_foods", { query_text: whole, max_rows: 3 }),
+            ...itemQueries.flatMap(({ q }) => [
+                supabase.rpc("search_tzameret_foods", { query_text: q, max_rows: 6 }),
+                supabase.rpc("search_usda_foods", { query_text: q, max_rows: 2 }),
+            ]),
         ]);
-        const format = (rows: any[] | null | undefined) =>
-            !rows?.length ? null : rows
-                .filter((r: any) => r.kcal_100g != null)
-                .map((r: any) => `"${r.name}": ${Math.round(r.kcal_100g)} kcal/100g${r.protein_100g != null ? `, ${Math.round(r.protein_100g * 10) / 10}g protein/100g` : ""}${r.fat_100g != null ? `, ${Math.round(r.fat_100g * 10) / 10}g fat/100g` : ""}${r.carbs_100g != null ? `, ${Math.round(r.carbs_100g * 10) / 10}g carbs/100g` : ""}`)
-                .join("; ") || null;
-        return { tzameret: format(tz.data), usda: format(usda.data) };
+        // per item first (labelled with the user's own words), then the whole-text rows that were not shown yet
+        const seen = new Set<string>();
+        const fresh = (rows: string[]) => rows.filter((r) => (seen.has(r) ? false : (seen.add(r), true)));
+        const tzParts: string[] = [], usdaParts: string[] = [];
+        itemQueries.forEach(({ it }, i) => {
+            const tz = fresh(formatRefRows(perItem[i * 2]?.data));
+            const us = fresh(formatRefRows(perItem[i * 2 + 1]?.data));
+            if (tz.length) tzParts.push(`for "${it}": ${tz.join("; ")}`);
+            if (us.length) usdaParts.push(`for "${it}": ${us.join("; ")}`);
+        });
+        const tzRest = fresh(formatRefRows(tzWhole.data));
+        const usRest = fresh(formatRefRows(usdaWhole.data));
+        if (tzRest.length) tzParts.push(`more: ${tzRest.join("; ")}`);
+        if (usRest.length) usdaParts.push(`more: ${usRest.join("; ")}`);
+        return { tzameret: tzParts.join(" | ") || null, usda: usdaParts.join(" | ") || null };
     } catch {
         return { tzameret: null, usda: null };
     }
@@ -266,9 +320,11 @@ Deno.serve(async (req) => {
         // רק בקריאה הראשונה (לא שיחת-הבהרה) - שם כבר יש תשובה של המשתמשת
         // לשען עליה, לא צריך חיפוש מוצר נוסף. שלוש הקריאות רצות במקביל
         // (Promise.all) ולא ברצף, כדי שלא יצטברו זמני-המתנה זו על גבי זו
+        // 2026-12-12: also after a clarifying answer - the national database is the first source there too (the coffee
+        // with oat milk that came out 960 went exactly this way); the answer joins the search ("חלב שיבולת שועל")
         const [offData, nutritionRef] = !hasAnswer
             ? await Promise.all([lookupOpenFoodFacts(String(text)), lookupNutritionReference(String(text))])
-            : [null, { tzameret: null, usda: null }];
+            : [null, await lookupNutritionReference(`${text}, ${clarificationAnswer}`)];
 
         const languageName = LANGUAGE_NAMES[language] || "English";
         const countryName = COUNTRY_NAMES[country] || "Israel";
@@ -392,12 +448,17 @@ Deno.serve(async (req) => {
         const referenceProductMatchCaution = referenceParts.length
             ? " Be especially careful with deli/processed/cured/packaged meat or cheese products (e.g. sliced lunch meat, pastrami, branded pre-packaged items) - these often share the same generic name as a fresh home-cooked version of the same food (e.g. \"chicken breast\") but have meaningfully different calories/protein per gram due to added water, curing, or processing. A plain, unbranded home-cooking description (just an ingredient name and a weight/quantity, no brand or \"deli\"/\"sliced\"/\"packaged\" wording) almost always means the fresh, simply-cooked version - do not silently substitute a deli/processed reference entry's numbers for it just because the name matches; only use such an entry when the user's own description actually points to a packaged/deli/branded product."
             : "";
+        // 🍎 2026-12-12 (her ask: "שיקח מקסימום מהמאגר הענק"): the database is the FIRST source for every item, not a hint.
+        // Reported: "נס קפה, סוכרזית, בסיס מים ורבע כוס שיבולת שועל" came out 960 kcal. Powders / sweeteners / instant coffee
+        // are per 100 g of powder - tiny amounts in a real drink - and one home coffee is rarely above 250 kcal
+        const dbFirstNote = " Use this reference data as your PRIMARY source, item by item: for each item the user listed, pick the closest matching row and compute that item from its per-100g values times realistic grams/ml for the stated amount (1 cup ≈ 240 ml of a liquid). For drinks and cooked foods prefer ready/prepared rows (e.g. \"מוכן\", \"prepared\", \"cooked\", \"משקה\") over dry powder or raw rows, unless the user describes the powder/raw food itself. Use your own knowledge only for an item that has no plausible row, and in your step-by-step text name the row you used for each item.";
         const offDataNote = referenceParts.length
-            ? `A nutrition database search for this description returned these real reference items with verified nutrition data - ${referenceParts.join("; also ")}. If one of these plausibly matches an item the user described (same food/product, similar name), prefer its exact kcal/protein/fat/carbs-per-100g figures over your own memory or estimate for that item - it's real reference data, more reliable than a guess. If none of them actually match what the user meant, ignore this and estimate normally.${referenceProductMatchCaution}`
+            ? `A nutrition database search for this description returned these real reference items with verified nutrition data - ${referenceParts.join("; also ")}. If one of these plausibly matches an item the user described (same food/product, similar name), prefer its exact kcal/protein/fat/carbs-per-100g figures over your own memory or estimate for that item - it's real reference data, more reliable than a guess. If none of them actually match what the user meant, ignore this and estimate normally.${dbFirstNote}${referenceProductMatchCaution}`
             : "";
+        const drinkUnitsNote = "Powders, sweeteners and instant coffee are used in tiny amounts: 1 teaspoon of instant coffee is about 2 g (about 7 kcal), and one sweetener tablet, drop or packet (e.g. \"סוכרזית\", saccharin, sucralose, stevia) is 0-4 kcal in total - never apply a dry powder's per-100g value to a whole cup of the drink. A plant-based milk (oat, almond, soy) mixed into coffee is the drink version (about 40-60 kcal per 100 ml for oat), not the dry grain. A single home-made coffee or tea without syrup, whipped cream, ice cream or a pastry is almost always between 0 and 250 kcal - if your sum is far above that, re-check the units before answering.";
         const promptText = hasAnswer
-            ? `The user described a food/meal: "${text}". You previously asked: "${clarificationQuestion}". Their answer: "${clarificationAnswer}". ${realismNote} ${breadTermNote} ${gambaTermNote} ${prepMethodNote} ${cookingDefaultNote} ${slashAlternativesNote} ${countryNote} ${searchNote} ${unknownNote} ${breakdownNote} ${trustUserNumberNote} Using all of this, give your best final total calorie estimate now. Respond in ${languageName} if the question needed a language, but the tool call itself just needs the number. End by calling the estimate_or_clarify tool with the result.`
-            : `Estimate the total calories for this food/meal description, written by the user in ${languageName}: "${text}". ${realismNote} ${breadTermNote} ${gambaTermNote} ${prepMethodNote} ${cookingDefaultNote} ${slashAlternativesNote} ${countryNote} ${searchNote} ${unknownNote} ${breakdownNote} ${offDataNote} If the description is genuinely ambiguous about what was eaten or the quantity (not just imprecise - genuinely unclear), ask ONE short clarifying question in ${languageName} instead of guessing. Otherwise give your best total calorie estimate. End by calling the estimate_or_clarify tool with the result.`;
+            ? `The user described a food/meal: "${text}". You previously asked: "${clarificationQuestion}". Their answer: "${clarificationAnswer}". ${realismNote} ${breadTermNote} ${gambaTermNote} ${prepMethodNote} ${cookingDefaultNote} ${slashAlternativesNote} ${drinkUnitsNote} ${countryNote} ${searchNote} ${unknownNote} ${breakdownNote} ${offDataNote} ${trustUserNumberNote} Using all of this, give your best final total calorie estimate now. Respond in ${languageName} if the question needed a language, but the tool call itself just needs the number. End by calling the estimate_or_clarify tool with the result.`
+            : `Estimate the total calories for this food/meal description, written by the user in ${languageName}: "${text}". ${realismNote} ${breadTermNote} ${gambaTermNote} ${prepMethodNote} ${cookingDefaultNote} ${slashAlternativesNote} ${drinkUnitsNote} ${countryNote} ${searchNote} ${unknownNote} ${breakdownNote} ${offDataNote} If the description is genuinely ambiguous about what was eaten or the quantity (not just imprecise - genuinely unclear), ask ONE short clarifying question in ${languageName} instead of guessing. Otherwise give your best total calorie estimate. End by calling the estimate_or_clarify tool with the result.`;
 
         const estimateTool = useEstimateOnlyTool ? ESTIMATE_ONLY_TOOL : ESTIMATE_OR_CLARIFY_TOOL;
         const messages: any[] = [{ role: "user", content: promptText }];
