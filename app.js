@@ -12646,10 +12646,13 @@ function shareApp() {
 
 // נקודת גילוי נוספת לשדרוג ישירות ממסך הבית (לצד ההגדרות) - מוצג רק כשבאמת
 // לא פרימיום, לפי הסטטוס האמיתי מהשרת (לא נגזר מהטקס החגיגי בלבד)
-// ⭐ למי שעוד לא פרימיום - רק ביום אחד בשבוע, לא כל יום (לפי בחירה מפורשת: "פרימיום בעדינות")
+// ⭐ מאז 2026-12-12 (הבחירה שלה 22): ה-⭐ השבועי במסך הבית ירד לגמרי - במקומו כרטיס זהב בתחתית התפריט ☰,
+// רק למי שעוד לא קנה פרימיום באמת (גם בשבוע הניסיון, כמו "שדרוג" בהגדרות). לא להחזיר את ה-⭐ למסך הבית
 function updateHomePremiumBadgeVisibility() {
     const badge = document.getElementById('home-premium-badge');
-    if (badge) badge.classList.toggle('hidden', isPremiumUser || (typeof homePremiumBadgeDay === 'function' && !homePremiumBadgeDay()));
+    if (badge) badge.classList.add('hidden');
+    const card = document.getElementById('menu-premium-card');
+    if (card) card.classList.toggle('hidden', !!isRealPremiumUser);
 }
 
 // מסירים את אייקון המנעול 🔒 מכל ערכות הנושא ברגע שהמשתמשת פרימיום אמיתית -

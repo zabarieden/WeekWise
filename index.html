@@ -183,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=800" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=801" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1811,6 +1811,9 @@
                     <!-- 💎 NOT10 Nourish+ - ממש מתחת למזג האוויר, למי שרוצה לקנות (לפי בקשה מפורשת, 2026-12-05: "שים אותו מתחת למזג האוויר... יותר קסום ואולי גרדיאנטי").
                          גרדיאנט שזז לאט, הילה רכה ושלושה ניצוצות מצוירים שמנצנצים (לא הסמל ✨) -->
                     <button type="button" data-tour="m-newme" class="hamburger-newme-item is-magic" onclick="closeHamburgerMenu(); openNewMe();"><svg class="nm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M8.5 4 12 9l3.5-5M12 9v11"/></svg> NOT10 Nourish+&lrm;<span class="nm-lock-badge" aria-hidden="true">🔒</span><svg class="hnm-star s1" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg><svg class="hnm-star s2" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg><svg class="hnm-star s3" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg></button>
+                    <!-- ⭐ פרימיום - כרטיס זהב בתחתית התפריט (הבחירה שלה 22, 2026-12-12): רק למי שעוד לא קנה (גם בשבוע הניסיון).
+                         ה-⭐ השבועי במסך הבית ירד לגמרי; המנעולים 🔒 על דברים של פרימיום נשארים -->
+                    <button type="button" id="menu-premium-card" class="menu-premium-card hidden" onclick="closeHamburgerMenu(); openPremiumUpgradeModal();"><span class="mpc-star" aria-hidden="true">⭐</span><span class="mpc-text" data-i18n="menu_premium_card">Premium – all the options</span></button>
                 </div>
                 </nav>
             </div>
@@ -5387,10 +5390,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=743"></script>
+    <script src="i18n/core.js?v=744"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=808"></script>
+    <script src="app.js?v=809"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>

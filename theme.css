@@ -15663,6 +15663,14 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .rcrop-zoom input { flex: 1; accent-color: var(--accent-purple); }
 .rcrop-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: min(92vw, 520px); }
 .rcrop-actions button { flex: 1 1 140px; min-height: 46px; }
+/* ⭐ כרטיס הזהב של פרימיום בתחתית ☰ (הבחירה שלה 22): זהב חם, כוכב שזוהר ונושם לאט, ברק שעובר פעם בכמה שניות */
+.menu-premium-card { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0 0 12px; padding: 12px 14px; min-height: 48px; border: 1px solid rgba(255, 236, 180, .65); border-radius: 14px; background: linear-gradient(135deg, #fbe7a6 0%, #e9be5c 45%, #c8912f 100%); color: #3a2503; font: inherit; font-weight: 800; font-size: .92rem; line-height: 1.25; text-align: center; cursor: pointer; box-shadow: 0 4px 18px rgba(214, 160, 50, .35), inset 0 1px 0 rgba(255, 255, 255, .55); }
+.menu-premium-card .mpc-text { min-width: 0; overflow-wrap: break-word; }
+.menu-premium-card .mpc-star { flex: none; font-size: 1.15rem; line-height: 1; animation: mpcGlow 3.2s ease-in-out infinite; }
+.menu-premium-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .45) 50%, transparent 60%) no-repeat; background-size: 300% 100%; background-position: 130% 0; animation: hnmShine 6s ease-in-out infinite; pointer-events: none; }
+.menu-premium-card:focus-visible { outline: 2px solid #fff3c9; outline-offset: 2px; }
+@keyframes mpcGlow { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255, 246, 200, .7)); transform: scale(1); } 50% { filter: drop-shadow(0 0 9px rgba(255, 250, 215, 1)); transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .menu-premium-card .mpc-star, .menu-premium-card::after { animation: none; } .menu-premium-card::after { display: none; } }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

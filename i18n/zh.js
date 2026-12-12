@@ -4141,7 +4141,7 @@ translations.zh = {
     language_picker_title: "选择语言", language_search_placeholder: "搜索语言...", language_no_results: "未找到语言",
     country_search_placeholder: "搜索国家...",
     settings_premium_title: "高级版升级",
-    settings_go_premium_btn: "⭐ 升级到高级版",
+    settings_go_premium_btn: "⭐ 升级到高级版", menu_premium_card: "高级版 – 所有功能",
     settings_upgrade_btn: "升级 — 即将推出",
     settings_upgrade_toast: "欢迎使用高级版！尽享所有功能。", settings_billing_error_toast: "暂时无法连接到支付系统，请稍后重试。",
     settings_user_management_title: "用户管理",
@@ -4375,7 +4375,7 @@ translations.zh = {
     faq_q_notifications_not_arriving: "为什么我的手机收不到通知？", faq_a_notifications_not_arriving: "在设置 > 通知中，点击「🔔 启用」并同意权限请求。之后同一位置会出现一个开关 - 请确保它已打开。如果这样仍未解决，通知很可能在设备或浏览器层面被阻止了 - 进入手机或浏览器的通知设置，在列表中找到NOT10.ai，确保那里也允许通知。否则，即使应用内的一切都设置正确，也不会收到任何通知。",
     faq_q_reminder_chime: "我可以更改提醒通知的声音吗？", faq_a_reminder_chime: "可以 - 在设置 > 通知中，在「提醒音」下从多个铃声选项中选择，点击▶可以在选择前预览任意一个。您的选择会保存到您的账户，并应用于您登录的每一台设备。 新增:更响亮的声音(闹钟、电话铃声、旋律、大钟)，而且所有声音都更响了。在「响铃」中可选一次、3次或直到回应(最长一分钟)——点击✅、⏰或「知道了!」后立即停止——支持的手机还可以开启振动。应用关闭时会播放手机的通知音，通知会一直留在屏幕上直到有回应；可以在手机的通知设置中调高这个声音。",
     faq_q_notification_action_buttons: "我可以直接从通知中把任务标记为完成，而不打开应用吗？", faq_a_notification_action_buttons: "可以——手机上的提醒通知带两个按钮：「✓ 完成」会立刻把任务或活动标为完成，应用关着也行；「10分钟后」会在10分钟后再提醒。点通知本身会打开应用并显示提醒的便签——完成、10分钟/30分钟/1小时后再提醒，或「知道了！」。iPhone 的通知没有按钮，点它会打开同样的便签。",
-    faq_q_premium_benefits: "Premium包含哪些内容？", faq_a_premium_benefits: "完整的AI助手(食物卡路里估算、日程规划、食谱照片扫描、智能拆分和AI表格生成)、额外的颜色主题、可按数字和体重追踪的本月目标、保存餐食，以及每月100次AI操作。完整列表可以在升级页面查看。 还包括「我的日常」现成模板(每天一个标签和10套现成安排)以及AI助手的机器人图标。",
+    faq_q_premium_benefits: "Premium包含哪些内容？", faq_a_premium_benefits: "完整的AI助手(食物卡路里估算、日程规划、食谱照片扫描、智能拆分和AI表格生成)、额外的颜色主题、可按数字和体重追踪的本月目标、保存餐食，以及每月100次AI操作。完整列表可以在升级页面查看。 还包括「我的日常」现成模板(每天一个标签和10套现成安排)以及AI助手的机器人图标。 升级页面可以从 ☰ 菜单底部的金色卡片打开，也可以从设置打开。",
     faq_q_cancel_subscription: "如何取消我的高级版订阅？", faq_a_cancel_subscription: "在设置中「管理订阅」下有一个取消选项 - 您的订阅会保持有效直到您已支付的周期结束。如果您购买的是「终身」套餐(一次性付款)，那么根本没有需要取消的循环订阅 - 它永远属于您。",
     faq_q_what_are_tables: "什么是表格？", faq_a_what_are_tables: "表格就像你自己设计的电子表格 – 列由你选择，行想要多少就有多少。表格放在“我的包”的口袋里：点 ＋ 选择表格（或 AI 表格）。在表格里，列按钮可以添加和编辑列。包含在高级版中。", faq_q_table_column_types: "表格中可以使用哪些列类型？", faq_a_table_column_types: "五种类型：文本、数字、选择（从你设定的彩色选项中挑选）、日期和复选框。在表格里，＋ 列可以添加一列，⋯ › 列 可以编辑、排序或删除列。", faq_q_table_select_colors: "以后可以更改选择列中选项的颜色或名称吗？", faq_a_table_select_colors: "可以 - 随时可以在列编辑器中修改选项的名称或颜色，所有使用该选项的现有行都会自动更新，因为单元格保存的是对选项的引用，而不是文本本身。", faq_q_table_ai_builder: "AI能帮我创建表格吗？", faq_a_table_ai_builder: "可以 – 在“我的包”里点 ＋ 选择 🧠 AI 表格（或在 AI 助手的对话里点“🗂️ 新表格”），然后用一句话描述你想要的（例如“节日礼物计划 – 送给谁、想法、预算、买了吗？”）。AI 会用你书写的语言建议列，保存前你可以查看并编辑一切（名称、类型、添加或删除列），就像自己建的表格一样。它只建结构 – 行由你自己填写。",
     faq_q_google_calendar_sync: "Google Calendar 同步是如何运作的？", faq_a_google_calendar_sync: "在设置 > 账户与安全中，点击「连接Google Calendar」并批准访问权限。连接后，您 Google 账户中的所有日历会自动同步 - 您在 Google 中创建的事件会显示在这里，而您在这里创建的单次或重复事件也会推送到 Google，拖到某个日期上的笔记也一样。编辑或删除重复系列中的单个日期只会影响该日期，不会影响整个系列。断开连接会停止未来的同步，但不会删除任何已经导入的内容。提醒只来自一个地方：对于在应用中设置了提醒的事件，由应用来通知您（即使应用已关闭，也带有 ✅ 和 ⏰ 贪睡），而它在 Google 中的副本没有自己的提醒 - 所以您绝不会收到两次通知。 没有时间的任务(全天)完全不会收到Google的通知——所以前一天晚上不会再收到提醒。", faq_q_forgot_password: "我忘记密码了，该怎么办？", faq_a_forgot_password: "登录屏幕上有一个「忘记密码？」链接——点击它，输入你的邮箱，你会收到一封带有重置链接的邮件。打开该链接会带你回到应用并要求你设置新密码。如果你已经登录，只是想更改密码，也可以随时通过设置 > 账户与安全 > 🔑更改密码来完成。",
@@ -4383,4 +4383,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '743';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '744';
