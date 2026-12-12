@@ -11105,7 +11105,8 @@ async function saveRecipe() {
     const writeRecipe = row => editingRecipeId
         ? supabaseClient.from('recipes').update(row).eq('id', editingRecipeId)
         : insertRecipe({ username: currentUsername, user_id: currentUserId, ...row });
-    let row = imageUrl ? { ...payload, image_url: imageUrl } : payload;
+    // בעריכה תמיד שולחים את התמונה - גם ריקה, כדי ש-✕ באמת מוריד אותה (2026-12-12)
+    let row = (imageUrl || editingRecipeId) ? { ...payload, image_url: imageUrl || null } : payload;
     let { data: inserted, error } = await writeRecipe(row);
     // עמודה שעוד לא קיימת בטבלה (serving_unit / image_url) - שומרים בלעדיה במקום לחסום את כל השמירה
     // (הכי גרוע שיכול לקרות זה שהיחידה או התמונה לא נשמרות, לא שהמתכון אבד)
@@ -11114,7 +11115,7 @@ async function saveRecipe() {
         row = rest;
         ({ data: inserted, error } = await writeRecipe(row));
     }
-    if (error && imageUrl) {
+    if (error && 'image_url' in row) {
         const { image_url, ...rest } = row;
         row = rest;
         ({ data: inserted, error } = await writeRecipe(row));
@@ -11560,20 +11561,45 @@ function openRecipePortionPick(action) {
 // מחשבת ומציגה חיה "X קלוריות למנה" מתחת לשדה מספר-המנות, בזמן מילוי/עריכת
 // הטופס - לפני השמירה, כדי שהמשתמשת תראה מיד את החלוקה בלי לשמור קודם
 // (עדכון 2026-12-12: גם החלבון ליחידה, ובלשון שנבחרה - "≈95 קלוריות ליחידה · 6 ג׳ חלבון")
+// 🧮 "למנה אחת" ליד סך הכל (בקשתה 2026-12-12: "פה תוסיף כמה קלוריות למנה אחת ואז אפשר לתקן ידני גם חשוב"): קלוריות וחלבון
+// ליחידה אחת, כשיש יותר מאחת. השם הולך לפי מה שנבחר (מנה / יחידה / פרוסה). כתיבה בסך הכל ממלאת את "למנה אחת", וכתיבה
+// ב"למנה אחת" ממלאת את סך הכל (אחת × כמה יוצא). שינוי של "כמה יוצא" שומר על סך הכל ומחשב מחדש את האחת.
+// השם הישן של הפונקציה נשאר - קוראים לה מכל מקום שממלא את סך הכל (סריקה, בדיקת הקלוריות, פתיחת הטופס)
+function recipeFormCount() { return parseInt(document.getElementById('recipe-servings-input').value) || 0; }
+function recipeOneKind() {
+    const u = getRecipeFormUnit();
+    return u === 'slices' ? 'slice' : (u && u !== 'servings') ? 'piece' : 'serving';
+}
 function updateRecipeCaloriesPerServingHint() {
-    const hint = document.getElementById('recipe-calories-per-serving-hint');
-    if (!hint) return;
-    const calories = parseInt(document.getElementById('recipe-calories-input').value) || 0;
-    const protein = parseFloat((document.getElementById('recipe-protein-input') || {}).value) || 0;
-    const servings = parseInt(document.getElementById('recipe-servings-input').value) || 0;
-    const parts = [];
-    if (servings > 0) {
-        const unitRecipe = { serving_unit: getRecipeFormUnit() };
-        if (calories > 0) parts.push(`≈${Math.round(calories / servings).toLocaleString(currentLang)} ${recipePerUnitLabel(unitRecipe)}`);
-        if (protein > 0) parts.push(recipeProteinText(protein / servings));
+    const kOne = document.getElementById('recipe-kcal-one-input');
+    const pOne = document.getElementById('recipe-prot-one-input');
+    if (!kOne || !pOne) return;
+    const n = recipeFormCount();
+    const show = n > 1;
+    const kind = recipeOneKind();
+    [[kOne, 'recipe-kcal-one-label', `recipe_kcal_one_${kind}`], [pOne, 'recipe-prot-one-label', `recipe_prot_one_${kind}`]].forEach(([el, labId, key]) => {
+        el.closest('.rcp-num').classList.toggle('hidden', !show);
+        el.placeholder = t(key);
+        const lab = document.getElementById(labId);
+        if (lab) lab.textContent = t(key);
+    });
+    if (!show) { kOne.value = ''; pOne.value = ''; return; }
+    const kcal = parseFloat(document.getElementById('recipe-calories-input').value) || 0;
+    const prot = parseFloat(document.getElementById('recipe-protein-input').value) || 0;
+    if (document.activeElement !== kOne) kOne.value = kcal > 0 ? Math.round(kcal / n) : '';
+    if (document.activeElement !== pOne) pOne.value = prot > 0 ? recipeRound1(prot / n) : '';
+}
+function recipePerOneInput(which) {
+    const n = recipeFormCount();
+    if (!(n > 1)) return;
+    if (which === 'kcal') {
+        const v = parseFloat(document.getElementById('recipe-kcal-one-input').value);
+        document.getElementById('recipe-calories-input').value = v > 0 ? Math.round(v * n) : '';
+    } else {
+        const v = parseFloat(document.getElementById('recipe-prot-one-input').value);
+        document.getElementById('recipe-protein-input').value = v > 0 ? recipeRound1(v * n) : '';
     }
-    hint.textContent = parts.join(' · ');
-    hint.classList.toggle('hidden', !parts.length);
+    recipeCalTouched();
 }
 
 function closeRecipeDetail() {
@@ -12998,7 +13024,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_sets', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
-    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
+    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'sparkle_themes'] },
@@ -16573,8 +16599,138 @@ function setRecipeImagePreview(url) {
     if (input) input.value = url || '';
     if (preview) {
         if (url) { preview.src = url; preview.classList.remove('hidden'); }
-        else { preview.src = ''; preview.classList.add('hidden'); }
+        else { preview.removeAttribute('src'); preview.classList.add('hidden'); }
     }
+    const x = document.getElementById('recipe-photo-remove');
+    if (x) x.classList.toggle('hidden', !url);
+    const lab = document.getElementById('recipe-photo-btn-label');
+    if (lab) lab.textContent = t(url ? 'recipe_photo_change' : 'recipe_photo_add');
+}
+
+// 🖼️ תמונה למתכון עם חיתוך (בקשתה 2026-12-12: "שתהיה פה אפשרות לשים תמונה ורק האמצע של התמונה לבחור ויראו אותה ממש טוב
+// בתור התמונה של המתכון"): החלון נפתח על האמצע של התמונה, בגודל של התמונה בראש המתכון (16:9). גוררים באצבע או בעכבר,
+// מגדילים בשתי אצבעות, בגלגלת או במחוון, ו"שמירה" שומרת רק את החלק שבמסגרת (עד 1280 פיקסלים, JPEG)
+function recipePhotoPicked(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { showAppToast(t('recipe_scan_unsupported_type'), 'error'); return; }
+    openRecipeCrop(file);
+}
+async function openRecipeCrop(file) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    try {
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    } catch {
+        URL.revokeObjectURL(url);
+        showAppToast(t('recipe_scan_unsupported_type'), 'error');
+        return;
+    }
+    const esc = escapeHtmlForReport;
+    const wrap = document.createElement('div');
+    wrap.className = 'rcrop';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-labelledby', 'rcrop-title');
+    wrap.innerHTML = `<p class="rcrop-title" id="rcrop-title">${esc(t('recipe_photo_crop_title'))}</p>
+        <div class="rcrop-frame"></div>
+        <label class="rcrop-zoom"><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="${esc(t('recipe_photo_zoom'))}"><span aria-hidden="true">＋</span></label>
+        <div class="rcrop-actions"><button type="button" class="btn-primary" data-act="ok">${esc(t('save_generic'))}</button><button type="button" class="btn-secondary" data-act="cancel">${esc(t('cancel_btn'))}</button></div>`;
+    document.body.appendChild(wrap);
+    const frame = wrap.querySelector('.rcrop-frame');
+    const range = wrap.querySelector('input[type="range"]');
+    img.alt = '';
+    img.draggable = false;
+    img.style.width = `${img.naturalWidth}px`;
+    img.style.height = `${img.naturalHeight}px`;
+    frame.appendChild(img);
+    const W = () => frame.clientWidth, H = () => frame.clientHeight;
+    const s = { z: 1, x: 0, y: 0 }; // z = הגדלה מעל "ממלא את המסגרת", x/y = הפינה של התמונה בתוך המסגרת
+    const cover = () => Math.max(W() / img.naturalWidth, H() / img.naturalHeight);
+    const draw = () => {
+        const sc = cover() * s.z;
+        s.x = Math.min(0, Math.max(W() - img.naturalWidth * sc, s.x));
+        s.y = Math.min(0, Math.max(H() - img.naturalHeight * sc, s.y));
+        img.style.transform = `translate(${s.x}px, ${s.y}px) scale(${sc})`;
+    };
+    const center = () => {
+        const sc = cover() * s.z;
+        s.x = (W() - img.naturalWidth * sc) / 2;
+        s.y = (H() - img.naturalHeight * sc) / 2;
+        draw();
+    };
+    const zoomTo = (z, cx = W() / 2, cy = H() / 2) => {
+        const old = cover() * s.z;
+        s.z = Math.min(4, Math.max(1, z));
+        const sc = cover() * s.z;
+        s.x = cx - (cx - s.x) * sc / old;
+        s.y = cy - (cy - s.y) * sc / old;
+        range.value = String(s.z);
+        draw();
+    };
+    center();
+    range.addEventListener('input', () => zoomTo(parseFloat(range.value)));
+    const pts = new Map();
+    let pinch = null;
+    frame.addEventListener('pointerdown', e => {
+        try { frame.setPointerCapture(e.pointerId); } catch {}
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: s.z }; }
+    });
+    frame.addEventListener('pointermove', e => {
+        const prev = pts.get(e.pointerId);
+        if (!prev) return;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 2 && pinch) {
+            const [a, b] = [...pts.values()];
+            const r = frame.getBoundingClientRect();
+            zoomTo(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+        } else if (pts.size === 1) {
+            s.x += e.clientX - prev.x;
+            s.y += e.clientY - prev.y;
+            draw();
+        }
+    });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+    frame.addEventListener('pointerup', up);
+    frame.addEventListener('pointercancel', up);
+    frame.addEventListener('wheel', e => {
+        e.preventDefault();
+        const r = frame.getBoundingClientRect();
+        zoomTo(s.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    const onResize = () => draw();
+    const close = () => {
+        wrap.remove();
+        URL.revokeObjectURL(url);
+        document.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('resize', onResize);
+    };
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } };
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', onResize);
+    wrap.querySelector('[data-act="cancel"]').addEventListener('click', close);
+    const ok = wrap.querySelector('[data-act="ok"]');
+    ok.addEventListener('click', async () => {
+        if (ok.disabled) return;
+        ok.disabled = true;
+        const sc = cover() * s.z;
+        const sx = -s.x / sc, sy = -s.y / sc, sw = W() / sc, sh = H() / sc;
+        const outW = Math.round(Math.min(1280, Math.max(480, sw)));
+        const outH = Math.round(outW * H() / W());
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.86));
+        const up2 = blob ? await uploadRecipeImage(new File([blob], 'recipe.jpg', { type: 'image/jpeg' })) : null;
+        if (up2) { setRecipeImagePreview(up2); close(); }
+        else { ok.disabled = false; showAppToast(t('sport_photo_upload_failed'), 'error'); }
+    });
+    ok.focus();
 }
 
 // נפילה רכה כש-scan-recipe-image (ה-AI האמיתי בענן) נכשל/לא זמין: OCR אמיתי
@@ -16766,11 +16922,8 @@ async function runRecipeImageScan(fileOrItems) {
     }
     if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return false; }
 
-    // התמונה הראשונה מועלית ומצורפת למתכון בנפרד ובמקביל לניתוח, כדי שתמיד תיקלט גם אם
-    // ניתוח הטקסט למטה נכשל (רק כשעוד אין למתכון תמונה)
-    const firstImage = items.find(it => it.file.type.startsWith('image/'));
-    const currentImage = document.getElementById('recipe-image-url-input');
-    if (firstImage && !(currentImage && currentImage.value)) uploadRecipeImage(firstImage.file).then(url => { if (url) setRecipeImagePreview(url); });
+    // 🖼️ צילום שנסרק (בדרך כלל צילום מסך של טקסט) כבר לא נהיה לבד תמונת המתכון (בקשתה 2026-12-12: "ולמה התמונה עדיין כאן?") -
+    // את התמונה בוחרים בכפתור "תמונה למתכון", עם חיתוך (openRecipeCrop)
 
     showAppToast(t('recipe_scan_in_progress'));
     // אנימציית טעינה ייעודית מוצגת רק אם הסריקה לוקחת יותר מ-5 שניות, כדי לשמור

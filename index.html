@@ -183,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=799" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=800" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3436,7 +3436,7 @@
                          ברירת המחדל 10 (מאז 2026-12-12, נבחר גם בסיור); 1 = חודש קלנדרי רגיל - ר'
                          getFinanceCycleStartDay/getFinancePeriodRange ב-app.js -->
                     <div class="settings-toggle-row">
-                        <label class="settings-label" data-i18n="settings_finance_cycle_label" for="finance-cycle-day-select">Financial month starts on day...</label>
+                        <label class="settings-label" data-i18n="settings_finance_cycle_label" for="finance-cycle-day-select">Payday / bills day</label>
                         <button type="button" class="language-select custom-select-trigger" onclick="openCustomSelectPicker('finance-cycle-day-select')"><span id="finance-cycle-day-select-display"></span></button>
                         <select id="finance-cycle-day-select" class="hidden" onchange="setFinanceCycleStartDay(this.value)">
                             <option value="1">1 (📅)</option>
@@ -5167,7 +5167,15 @@
                 <!-- ❓ אחרי סריקה בלי אופן הכנה / מצרכים: "ומה אופן ההכנה?" + תמונה שמסומנת מראש (renderRecipeScanFollowup ב-app.js) -->
                 <div id="recipe-scan-followup" class="recipe-scan-followup hidden"></div>
                 <div class="recipe-scan-hint" id="recipe-scan-free-hint">5/5 free scans left this month</div>
-                <img id="recipe-image-preview" class="recipe-image-preview hidden" alt="">
+                <!-- 🖼️ תמונה למתכון (בקשתה 2026-12-12: "שתהיה פה אפשרות לשים תמונה ורק האמצע של התמונה לבחור... ממש כפתור כזה"):
+                     בוחרים תמונה, גוררים ומגדילים בחלון החיתוך, והחלק שנבחר נשמר (openRecipeCrop ב-app.js). ✕ מוריד את התמונה.
+                     צילום שנסרק בשביל הטקסט כבר לא נהיה לבד תמונת המתכון -->
+                <input type="file" id="recipe-photo-input" accept="image/*" class="hidden" onchange="recipePhotoPicked(event)">
+                <div class="recipe-photo-row">
+                    <img id="recipe-image-preview" class="recipe-photo-thumb hidden" alt="">
+                    <button type="button" class="recipe-photo-btn" id="recipe-photo-btn" onclick="document.getElementById('recipe-photo-input').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 15.5l-5-5-9 9"/></svg><span id="recipe-photo-btn-label" data-i18n="recipe_photo_add">Recipe photo</span></button>
+                    <button type="button" class="recipe-photo-x hidden" id="recipe-photo-remove" onclick="setRecipeImagePreview('')" data-i18n-aria-label="recipe_photo_remove" aria-label="Remove the photo" data-i18n-title="recipe_photo_remove" title="Remove the photo">✕</button>
+                </div>
                 <input type="hidden" id="recipe-image-url-input">
                 <div class="recipe-form-grid">
                     <input type="text" id="recipe-title-input" data-i18n-placeholder="recipe_title_placeholder" placeholder="Recipe title">
@@ -5194,10 +5202,13 @@
                         <div class="recipe-unit-chips" id="recipe-unit-chips" role="radiogroup" data-i18n-aria-label="recipe_yield_placeholder" aria-label="How many"></div>
                     </div>
                     <input type="text" id="recipe-unit-custom" class="hidden" maxlength="24" data-i18n-placeholder="select_other_placeholder" placeholder="Type here..." oninput="updateRecipeCaloriesPerServingHint()">
-                    <input type="number" id="recipe-calories-input" min="0" inputmode="numeric" data-i18n-placeholder="recipe_calories_placeholder" placeholder="Total calories" oninput="updateRecipeCaloriesPerServingHint(); recipeCalTouched()">
-                    <input type="number" id="recipe-protein-input" min="0" step="0.1" inputmode="decimal" data-i18n-placeholder="recipe_protein_placeholder" placeholder="Total protein (g)" oninput="updateRecipeCaloriesPerServingHint(); recipeCalTouched()">
+                    <!-- 🧮 סך הכל + למנה אחת (בקשתה 2026-12-12: "כמה קלוריות למנה אחת ואז אפשר לתקן ידני"): כתיבה בצד אחד ממלאת את השני
+                         (recipePerOneInput ב-app.js). כשיש מספר בשדה, שם השדה עולה קטן מעליו - כדי שתמיד ידוע מה כל מספר -->
+                    <label class="rcp-num"><input type="number" id="recipe-calories-input" min="0" inputmode="numeric" data-i18n-placeholder="recipe_calories_placeholder" placeholder="Total calories" oninput="updateRecipeCaloriesPerServingHint(); recipeCalTouched()"><span class="rcp-num-l" data-i18n="recipe_calories_placeholder">Total calories</span></label>
+                    <label class="rcp-num hidden"><input type="number" id="recipe-kcal-one-input" min="0" inputmode="numeric" placeholder="Calories in one serving" oninput="recipePerOneInput('kcal')"><span class="rcp-num-l" id="recipe-kcal-one-label">Calories in one serving</span></label>
+                    <label class="rcp-num"><input type="number" id="recipe-protein-input" min="0" step="0.1" inputmode="decimal" data-i18n-placeholder="recipe_protein_placeholder" placeholder="Total protein (g)" oninput="updateRecipeCaloriesPerServingHint(); recipeCalTouched()"><span class="rcp-num-l" data-i18n="recipe_protein_placeholder">Total protein (g)</span></label>
+                    <label class="rcp-num hidden"><input type="number" id="recipe-prot-one-input" min="0" step="0.1" inputmode="decimal" placeholder="Protein in one serving (g)" oninput="recipePerOneInput('prot')"><span class="rcp-num-l" id="recipe-prot-one-label">Protein in one serving (g)</span></label>
                     <p id="recipe-calories-estimate-hint" class="recipe-calories-estimate-hint hidden" data-i18n="recipe_calories_estimated_hint">Estimated calories - please double-check and adjust as needed</p>
-                    <p id="recipe-calories-per-serving-hint" class="recipe-calories-estimate-hint hidden"></p>
                     <div class="recipe-form-pair">
                         <input type="number" id="recipe-minutes-input" min="0" inputmode="numeric" data-i18n-placeholder="recipe_minutes_placeholder" placeholder="Prep time (minutes)">
                         <input type="number" id="recipe-grams-input" min="0" inputmode="numeric" data-i18n-placeholder="recipe_grams_placeholder" placeholder="Grams per serving">
@@ -5376,10 +5387,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=742"></script>
+    <script src="i18n/core.js?v=743"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=807"></script>
+    <script src="app.js?v=808"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
