@@ -2571,7 +2571,7 @@ const APP_TOUR_WORLDS = {
     books: { icon: '📚', key: 'books_menu_label', ids: ['m_books', 'x_books_add', 'x_books_tabs', 'x_books_quotes', 'x_books_bag'] },
     recipes: { icon: '🧑‍🍳', key: 'nav_recipes', ids: ['m_recipes', 'x_rec_add', 'x_rec_search'] },
     presets: { icon: '⭐', key: 'menu_saved_meals', ids: ['m_presets', 'x_presets_search', 'x_presets_tabs', 'x_presets_add'] },
-    meals: { icon: '🍽️', key: 'nutrition_daily_tracker_title', ids: ['m_meals', 'x_meals_row', 'x_meals_copy', 'x_meals_repeat'] },
+    meals: { icon: '🍽️', key: 'nutrition_daily_tracker_title', ids: ['m_meals', 'x_meals_row', 'x_meals_goal', 'x_meals_copy', 'x_meals_repeat'] },
     calories: { icon: '🔥', key: 'calorie_metrics_title', ids: ['m_calories', 'x_kcal_stats', 'x_kcal_goal', 'x_kcal_month', 'x_kcal_weight'] },
     water: { icon: '💧', key: 'water_title', ids: ['m_water', 'x_water_lake', 'x_water_cups', 'x_water_quiz'] },
     sport: { icon: '🏋️', key: 'hamburger_sport_tracking_label', ids: ['m_sport', 'x_sport_plan', 'x_sport_log', 'x_sport_add'] },
@@ -2766,7 +2766,13 @@ function appTourStepById(id) {
     return null;
 }
 function appTourTopicSteps(tp, filtered) {
-    const list = (tp.pick ? APP_TOUR_STEPS.filter(tp.pick) : (tp.ids || appTourTopicIds(tp)).map(appTourStepById).filter(Boolean)).map(s => ({ ...s, chKey: tp.key }));
+    let kcalAsked = false;
+    // שאלת הקלוריות פעם אחת בנושא (מעקב הארוחות ומדדי הקלוריות שואלים את אותו דבר) - השלב השני רק מצביע על השדה
+    const list = (tp.pick ? APP_TOUR_STEPS.filter(tp.pick) : (tp.ids || appTourTopicIds(tp)).map(appTourStepById).filter(Boolean)).map(s => {
+        const x = { ...s, chKey: tp.key };
+        if (x.kcalPick) { if (kcalAsked) x.kcalPick = false; kcalAsked = true; }
+        return x;
+    });
     if (!filtered) return list;
     return list.filter(s => !(s.optional && (s.ctx === 'home' || s.ctx === 'newme') && !appTourResolveTarget(s))).filter(s => !s.when || s.when());
 }
@@ -3162,7 +3168,7 @@ async function appTourEnsureContext(step) {
     if (ctx === 'focus' && wasCtx !== 'focus' && typeof renderHomeFocus === 'function') renderHomeFocus();
     await appTourWait(changed ? 460 : 60);
     const target = appTourResolveTarget(step);
-    if (target) { appTourScrollIntoContainer(target); await appTourWait(40); }
+    if (target) { appTourScrollIntoContainer(target, step.raise); await appTourWait(40); }
 }
 
 // 🌍 סוגרים את החלון שהסיור פתח (הגדרות היומן נסגרות בדרך שלהן - הלוח מתעדכן)
@@ -3177,8 +3183,9 @@ function appTourCloseModal() {
 }
 // מגלגל רק את מיכל הגלילה הפנימי (המגירה/החלון) כך שהפריט יהיה באמצע - לא את
 // מסגרת האפליקציה (scrollIntoView הזיז בעבר את כל המעטפת, ר' resetShellScroll).
-// "באמצע" = באמצע החלק שמעל הפס הקבוע של הכפתורים, כדי שהפס לא יסתיר את הפריט
-function appTourScrollIntoContainer(el) {
+// "באמצע" = באמצע החלק שמעל הפס הקבוע של הכפתורים, כדי שהפס לא יסתיר את הפריט.
+// raise = שלב עם שאלות (כרטיס גבוה): הפריט עולה לראש המסך והכרטיס נכנס מתחתיו, כדי שרואים אותו משתנה
+function appTourScrollIntoContainer(el, raise) {
     let p = el.parentElement;
     while (p && p !== document.body) {
         const cs = getComputedStyle(p);
@@ -3186,8 +3193,12 @@ function appTourScrollIntoContainer(el) {
             const pr = p.getBoundingClientRect();
             const er = el.getBoundingClientRect();
             const bottom = Math.min(pr.bottom, appTourDockTop());
-            if (er.top < pr.top + 40 || er.bottom > bottom - 40) {
-                const delta = (er.top + er.height / 2) - (pr.top + bottom) / 2;
+            // מתחת לכפתור התפריט הצף, כדי שלא יכסה את הפריט
+            const fab = raise ? document.getElementById('btn-hamburger-menu') : null;
+            const fabR = fab && fab.offsetParent ? fab.getBoundingClientRect() : null;
+            const high = Math.max(Math.max(pr.top, 0) + 24, fabR && fabR.height ? fabR.bottom + 12 : 0);
+            if (raise ? Math.abs(er.top - high) > 16 : (er.top < pr.top + 40 || er.bottom > bottom - 40)) {
+                const delta = raise ? er.top - high : (er.top + er.height / 2) - (pr.top + bottom) / 2;
                 // הפריטים האחרונים ברשימה לא יכולים לעלות מעל הפס הקבוע - מקום זמני בסוף הרשימה (יורד כשהסיור נסגר)
                 const room = p.scrollHeight - p.clientHeight - p.scrollTop;
                 if (delta > room) appTourAddRoom(p, delta - room);
@@ -3300,10 +3311,12 @@ function appTourRender(step) {
     const askEl = layer.querySelector('.app-tour-ask');
     askEl.innerHTML = step.ask ? appTourAskHtml(step) : '';
     // ⚙️ הגדרות שנשאלות בתוך הסיור (הכלל שלה 2026-12-12): שיחת סוף שבוע - יום ושעה (routine-plan.js);
-    // קישורים - להציג בתפריט או לא (lists.js)
+    // קישורים - להציג בתפריט או לא (lists.js); מעקב הארוחות - יעד הקלוריות והקלוריות ב"היום שלי"
     const mountFn = step.talkPick && typeof rpTalkPickMount === 'function' ? box => rpTalkPickMount(box, 'tour')
-        : step.linksPick && typeof lnkTourMount === 'function' ? lnkTourMount : null;
+        : step.linksPick && typeof lnkTourMount === 'function' ? lnkTourMount
+        : step.kcalPick ? kcalTourMount : null;
     askEl.onclick = null;
+    delete askEl.dataset.kcalOther;
     if (mountFn) mountFn(askEl);
     askEl.classList.toggle('hidden', !step.ask && !mountFn);
     askEl.classList.toggle('is-single', step.ask === 'style');
@@ -20312,6 +20325,64 @@ function updateHomeCalorieBadge() {
     badge.classList.toggle('hidden', !enabled);
     if (!enabled) return;
     document.getElementById('home-calorie-badge-value').textContent = todayCaloriesTotal;
+}
+
+// 🎯 השאלות של מעקב הארוחות בתוך הסיור (בקשתה 2026-12-12: "לשאול כמה קלוריות אתה רוצה לצרוך... ואם להוסיף את הקלוריות
+// למסך הבית גם לשאול בסיור"): יעד יומי (בחירה מהירה או "אחר" עם מספר) ומתג הקלוריות ב"היום שלי" - אותה שמירה בדיוק כמו
+// בשדה היעד ובמתג שבהגדרות, והשורה שמתחת לארוחות מתעדכנת מיד
+const KCAL_TOUR_GOALS = [1500, 1800, 2000, 2200, 2500];
+function kcalTourMount(box) {
+    if (!box) return;
+    const goal = getCalorieDailyGoal();
+    const other = box.dataset.kcalOther === '1' || !KCAL_TOUR_GOALS.includes(goal);
+    const badge = isHomeCalorieBadgeOn();
+    const chip = (n) => {
+        const on = !other && goal === n;
+        return `<button type="button" class="app-tour-opt kcal-tour-chip${on ? ' is-on' : ''}" aria-pressed="${on}" data-kcal-goal="${n}">${n.toLocaleString()}</button>`;
+    };
+    // "אחר" הופך במקום לשדה מספר באותה שורה (הכרטיס לא מתארך ולא מסתיר את השורה שמתעדכנת)
+    const label = appTourEsc(t('calorie_daily_goal_label'));
+    const otherEl = other
+        ? `<input type="number" inputmode="numeric" min="800" max="6000" step="50" class="app-tour-opt kcal-tour-chip kcal-tour-input is-on" value="${goal}" aria-label="${label}">`
+        : `<button type="button" class="app-tour-opt kcal-tour-chip" aria-pressed="false" data-kcal-other>${appTourEsc(t('calv_other'))}</button>`;
+    box.innerHTML = `<div class="kcal-tour-pick">
+        <div class="kcal-tour-chips" role="group" aria-label="${label}">${KCAL_TOUR_GOALS.map(chip).join('')}${otherEl}</div>
+        <button type="button" class="app-tour-opt kcal-tour-badge${badge ? ' is-on' : ''}" aria-pressed="${badge}" data-kcal-badge><span class="app-tour-opt-icon" aria-hidden="true">🔥</span><span class="app-tour-opt-name">${appTourEsc(t('home_calorie_badge_label'))}</span></button>
+    </div>`;
+    const reposition = () => { if (typeof appTourActive !== 'undefined' && appTourActive && typeof appTourPosition === 'function') appTourPosition(); };
+    const saveGoal = async (n) => {
+        const inp = document.getElementById('calorie-daily-goal-input');
+        if (!inp || !(n >= 800 && n <= 6000)) return;
+        inp.value = n;
+        await saveCalorieDailyGoal();
+    };
+    box.querySelectorAll('[data-kcal-goal]').forEach(b => b.onclick = async () => {
+        delete box.dataset.kcalOther;
+        await saveGoal(Number(b.dataset.kcalGoal));
+        kcalTourMount(box);
+        reposition();
+    });
+    const otherBtn = box.querySelector('[data-kcal-other]');
+    if (otherBtn) otherBtn.onclick = () => {
+        box.dataset.kcalOther = '1';
+        kcalTourMount(box);
+        reposition();
+        const inp = box.querySelector('.kcal-tour-input');
+        if (inp) { try { inp.focus({ preventScroll: true }); inp.select(); } catch {} }
+    };
+    const inp = box.querySelector('.kcal-tour-input');
+    if (inp) {
+        inp.onchange = () => saveGoal(Math.round(Number(inp.value)));
+        inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } };
+    }
+    box.querySelector('[data-kcal-badge]').onclick = async () => {
+        const tg = document.getElementById('home-calorie-badge-toggle');
+        if (!tg) return;
+        tg.checked = !isHomeCalorieBadgeOn();
+        await toggleHomeCalorieBadge();
+        catSyncMirrors();
+        kcalTourMount(box);
+    };
 }
 
 // הטאבים בצד המסך הוסרו: "השגרה שלי" עבר מתחת ל"הצצה להיום" (באותו עיצוב) והפתק המהיר

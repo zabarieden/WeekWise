@@ -166,7 +166,7 @@ const DISC_TOUR = {
         { id: 'x_presets_add', section: 'nutrition-section', sub: 'presets', open: () => openSavedMealsPage(), icon: '➕', target: () => discEl('#nutrition-section .saved-meals-add-btn'), titleKey: 'preset_modal_title', text: 'dt_presets_add_text' }],
     calories: ['m_calories',
         { id: 'x_kcal_stats', section: 'nutrition-section', sub: 'calories', icon: '📊', target: () => discEl('#nutrition-section [data-subview="calories"] .stats-grid'), titleKey: 'dt_kcal_stats_title', text: 'dt_kcal_stats_text' },
-        { id: 'x_kcal_goal', section: 'nutrition-section', sub: 'calories', icon: '🎯', target: () => discEl(document.getElementById('calorie-daily-goal-input')?.parentElement), titleKey: 'calorie_daily_goal_label', text: 'dt_kcal_goal_text' },
+        { id: 'x_kcal_goal', section: 'nutrition-section', sub: 'calories', icon: '🎯', target: () => discEl(document.getElementById('calorie-daily-goal-input')?.parentElement), titleKey: 'calorie_daily_goal_label', text: 'dt_kcal_goal_text', kcalPick: true, raise: true },
         { id: 'x_kcal_month', section: 'nutrition-section', sub: 'calories', icon: '📅', target: () => discEl(document.getElementById('calorie-monthly-calendar-grid')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'calorie_monthly_view_title', text: 'dt_kcal_month_text' },
         { id: 'x_kcal_weight', section: 'nutrition-section', sub: 'calories', icon: '⚖️', target: () => discEl('#nutrition-section [data-subview="calories"] .calories-weight-link'), titleKey: 'weight_title', text: 'dt_kcal_weight_text' }],
     myday: [
@@ -179,6 +179,8 @@ const DISC_TOUR = {
         { id: 'x_receipts_mail', section: 'receipts-section', sub: 'list', open: () => { navigateFromMenu('receipts-section'); openReceiptCategory('business'); }, icon: '✉️', target: () => discEl('#receipts-section .rcp-mail-btn'), titleKey: 'rcp_mail_title', text: 'dt_receipts_mail_text' }],
     meals: ['m_meals',
         { id: 'x_meals_row', section: 'nutrition-section', sub: 'meals', icon: '🍽️', target: () => discEl(document.querySelector('#nutrition-section [data-subview="meals"] .food-input')?.parentElement), titleKey: 'dt_meals_row_title', text: 'dt_meals_row_text' },
+        // 🎯 כמה קלוריות ביום + הקלוריות ב'היום שלי' - נשאלים בתוך השלב (kcalTourMount ב-app.js), השורה שמתחת לארוחות מתעדכנת מיד
+        { id: 'x_meals_goal', section: 'nutrition-section', sub: 'meals', icon: '🎯', target: () => discEl('#daily-calorie-mini-indicator'), titleKey: 'dt_meals_goal_title', text: 'dt_meals_goal_text', kcalPick: true, raise: true },
         { id: 'x_meals_copy', section: 'nutrition-section', sub: 'meals', icon: '📋', target: () => discEl('#btn-copy-yesterday'), titleKey: 'dt_meals_copy_title', text: 'dt_meals_copy_text' },
         // 🔁 "חוזר כל יום" (2026-12-08): הטופס הופך לתפריט הקבוע - נכנס לבלוק האוכל בשגרה ומופיע כל יום בלשונית "תזונה" (food-day.js)
         { id: 'x_meals_repeat', section: 'nutrition-section', sub: 'meals', icon: '🔁', target: () => discEl('#nutrition-section .fd-repeat-row'), titleKey: 'fd_repeat_daily', text: 'dt_meals_repeat_text' }],

@@ -10866,7 +10866,7 @@ body.wk-dragging, body.wk-dragging * { cursor: grabbing !important; -webkit-user
 .wk-editor-sheet :is(input, textarea)::placeholder { color: var(--text-secondary); opacity: 0.85; }
 .wk-editor-sheet :is(.wk-custom-name, .wk-place-other, .wk-rem-custom, .wk-ex-row input, textarea):focus { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
 :is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-editor-sheet :is(.wk-custom-name, .wk-place-other, .wk-rem-custom, .wk-ex-row input, textarea) { background-color: rgba(0, 0, 0, 0.05); }
-.wk-editor-sheet input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.wk-editor-sheet input[type="number"] { -moz-appearance: textfield; appearance: textfield; cursor: text; }
 .wk-editor-sheet input[type="number"]::-webkit-inner-spin-button, .wk-editor-sheet input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* המשך: גלולה עם − ו-+ (צעדים של 5 דקות), באותו מראה כמו כפתור השעה שלידה */
 .wk-dur { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 40px; padding: 3px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--accent-pink) 45%, var(--border-color)); background: color-mix(in srgb, var(--accent-pink) 8%, var(--bg-row)); direction: ltr; box-sizing: border-box; }
@@ -10897,7 +10897,7 @@ body.wk-dragging, body.wk-dragging * { cursor: grabbing !important; -webkit-user
 .wk-ai-sheet :is(.wk-ai-other, textarea)::placeholder { color: var(--text-secondary); opacity: 0.85; }
 .wk-ai-sheet :is(.wk-ai-other, textarea):focus { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
 :is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-ai-sheet :is(.wk-ai-other, textarea) { background-color: rgba(0, 0, 0, 0.05); }
-.wk-ai-sheet input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.wk-ai-sheet input[type="number"] { -moz-appearance: textfield; appearance: textfield; cursor: text; }
 .wk-ai-sheet input[type="number"]::-webkit-inner-spin-button, .wk-ai-sheet input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .wk-ai-actions { margin-top: 16px; }
 .wk-ai-loading { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 36px 0 28px; }
@@ -12966,7 +12966,7 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 .calx-sum-time { margin-top: 6px; }
 .calx-sum-time.hidden { display: none; }
 .calx-rem-other .cal-num-input, .calx-sum-time { box-sizing: border-box; background-color: rgba(20, 10, 30, 0.55); border: 1px solid var(--accent-purple); color: var(--text-primary); border-radius: 10px; padding: 12px; font: inherit; font-size: 0.95rem; outline: none; color-scheme: dark; max-width: 180px; }
-.calx-rem-other .cal-num-input { max-width: none; -moz-appearance: textfield; appearance: textfield; }
+.calx-rem-other .cal-num-input { max-width: none; -moz-appearance: textfield; appearance: textfield; cursor: text; }
 .calx-rem-other .cal-num-input::-webkit-inner-spin-button, .calx-rem-other .cal-num-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .calx-rem-other .cal-num-input::placeholder { color: var(--text-secondary); opacity: 0.8; }
 :is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) :is(.calx-rem-other .cal-num-input, .calx-sum-time) { background-color: rgba(0, 0, 0, 0.05); color: var(--accent-purple-text); color-scheme: light; }
@@ -14524,7 +14524,7 @@ body.home-focus-on .home-shop-star { display: none; }
 
 /* 🎂 ימי הולדת ושאר החלונות של היומן: שדות בסגנון של האפליקציה במקום האפור של הדפדפן, והבחירה בצבע של ערכת הצבעים
    (בקשתה 2026-12-07: "תשנה את הנראות לפי מה שצריך ומתאים לאפליקציה") */
-.calxt-pop-card input:is([type="text"], [type="url"], [type="number"]) { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-glass, var(--bg-row)); color: var(--text-primary); font: inherit; font-size: .95rem; outline: none; -webkit-appearance: none; appearance: none; -moz-appearance: textfield; }
+.calxt-pop-card input:is([type="text"], [type="url"], [type="number"]) { padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-glass, var(--bg-row)); color: var(--text-primary); font: inherit; font-size: .95rem; outline: none; -webkit-appearance: none; appearance: none; -moz-appearance: textfield; cursor: text; }
 .calxt-pop-card input:is([type="text"], [type="url"], [type="number"])::placeholder { color: var(--text-secondary); opacity: .75; }
 .calxt-pop-card input:is([type="text"], [type="url"], [type="number"]):focus { border-color: var(--accent-pink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-pink) 18%, transparent); }
 .calxt-pop-card input[type="number"]::-webkit-inner-spin-button, .calxt-pop-card input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -15424,6 +15424,13 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .rp-talk-pick .nm-time-picker { padding-bottom: 4px; }
 .rp-talk-pick.is-tour .rp-talk-time-label, .rp-talk-pick.is-tour .nm-time-label { color: var(--tour-card-fg); opacity: .8; }
 .rp-talk-pick.is-tour .nm-time-btn { border-color: var(--tour-accent); background: var(--tour-tint); color: var(--tour-card-fg); }
+/* 🎯 יעד הקלוריות והקלוריות ב"היום שלי" - בתוך הסיור של מעקב הארוחות (kcalTourMount) */
+.kcal-tour-pick { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+.kcal-tour-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; }
+.kcal-tour-pick .kcal-tour-chip, html[dir="rtl"] .kcal-tour-pick .kcal-tour-chip { min-height: 36px; padding: 5px 12px; font-variant-numeric: tabular-nums; }
+.kcal-tour-pick .kcal-tour-input { box-sizing: border-box; width: 96px; max-width: 100%; text-align: center; font-size: .95rem; -moz-appearance: textfield; appearance: textfield; cursor: text; }
+.kcal-tour-pick .kcal-tour-input::-webkit-inner-spin-button, .kcal-tour-pick .kcal-tour-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.kcal-tour-input:focus-visible { outline: 2px solid var(--tour-accent); outline-offset: 2px; }
 .rp-talk-pick.is-tour .nm-time-chip:not(.on) { border-color: var(--tour-line); background: transparent; color: var(--tour-card-fg); }
 /* 📋 "הרשימות שלי" הכי למעלה בהתאמה אישית, עם ⓘ לידו; מסע הגילויים הכי למטה */
 .myl-settings-wrap { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
