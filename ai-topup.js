@@ -3,6 +3,8 @@
 // חודשי נפרד: 300 בפרימיום, 600 ב-NOT10 Nourish+. Nourish+ בתשלום אחד = 2,000 פעולות בלי תפוגה (במקום ה-100
 // החודשיות). כשהפעולות נגמרות: חבילות - +100 ב-$4.99 (בתוקף 12 חודשים) או +1,000 ב-$39.99 (בתוקף 24 חודשים).
 // בלי פרימיום: 5 ניסיונות חינם לכל כלי, כמו קודם.
+// החבילה הגדולה (בחירה 49, 2026-12-12): +5,000 ב-$169.99, בתוקף 24 חודשים, מה שלא נוצל פג. מוצעת רק מהקנייה השנייה:
+// למי שכבר קנה חבילה בעבר ונגמרו לו הפעולות שוב (החלון נפתח מ"נגמרו", לא מההגדרות). השרת בודק את זה שוב בקנייה.
 // בקובץ הזה: החלון "נגמרו פעולות ה-AI" (העיצוב שנבחר - שני כרטיסים זה לצד זה), הכרטיס "פעולות AI" בהגדרות > חשבון,
 // והחזרה מהקנייה (?checkout=ai_success, ר' handleCheckoutReturn ב-app.js). השרת סופר - כאן רק מציגים וקונים
 
@@ -11,6 +13,10 @@ const AIQ_MONTHLY = 100;
 const AIQ_FOOD_PREMIUM = 300;
 const AIQ_FOOD_NOURISH = 600;
 const AIQ_DEV_MONTHLY = 1000;
+// החבילה הגדולה מופיעה רק אחרי שהמוצר קיים ב-Lemon Squeezy, הסוד LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000 נשמר,
+// create-checkout-session + lemonsqueezy-webhook עלו וה-CHECK בטבלה עודכן (supabase/sql/2026-12-12_ai_pack_5000.sql)
+const AIQ_5000_ON = false;
+const AIQ_PACK_SIZE = { topup_100: 100, topup_1000: 1000, topup_5000: 5000 };
 
 // התוכנית של החשבון - בדיוק כמו aiPlanFor בשרת
 function aiqPlan() {
@@ -52,13 +58,16 @@ async function aiqLoad() {
     ]);
     const row = (u && u.data) || {};
     const now = Date.now();
-    const packs = ((p && p.data) || [])
+    const all = (p && p.data) || [];
+    const packs = all
         .filter(x => !x.refunded && x.used < x.credits && (!x.expires_at || new Date(x.expires_at).getTime() > now))
         .map(x => ({ kind: x.kind, left: x.credits - x.used, expires: x.expires_at }));
     return {
         monthUsed: row.ai_month_key === key ? (row.ai_month_used || 0) : 0,
         foodUsed: row.food_month_key === key ? (row.food_month_used || 0) : 0,
         packs,
+        // כבר נקנתה חבילה בעבר (גם אם נגמרה או פגה) - התנאי לחבילה הגדולה, כמו בשרת
+        boughtPack: all.some(x => !x.refunded && /^topup_/.test(x.kind || '')),
     };
 }
 
@@ -82,10 +91,20 @@ function openAiTopupSheet(mode) {
         renew.classList.toggle('hidden', !show);
     }
     modal.querySelectorAll('[data-aiq-num]').forEach(el => { el.textContent = '+' + aiqNum(el.dataset.aiqNum); });
+    const big = document.getElementById('aiq-big');
+    if (big) big.classList.add('hidden');
     modal.classList.add('open');
     const wrapper = document.querySelector('.phone-wrapper');
     if (wrapper) wrapper.classList.add('modal-open');
     requestAnimationFrame(() => aiqFit(modal));
+    // החבילה הגדולה: רק כשהפעולות נגמרו (לא מההגדרות) ורק למי שכבר קנה חבילה בעבר
+    if (big && AIQ_5000_ON && !more) {
+        aiqLoad().then(st => {
+            if (!st || !st.boughtPack || !modal.classList.contains('open')) return;
+            big.classList.remove('hidden');
+            aiqFit(modal);
+        }).catch(() => {});
+    }
 }
 function closeAiTopupSheet() {
     aiqClosedAt = Date.now();
@@ -100,7 +119,7 @@ function aiqFit(modal) {
     cards.classList.toggle('aiq-stack', over);
 }
 
-// קנייה: checkout אמיתי של Lemon Squeezy (create-checkout-session, tier ai_100 / ai_1000).
+// קנייה: checkout אמיתי של Lemon Squeezy (create-checkout-session, tier ai_100 / ai_1000 / ai_5000).
 // הפעולות נכנסות לחשבון רק אחרי תשלום אמיתי, דרך lemonsqueezy-webhook
 async function buyAiPack(tier, btn) {
     if (typeof supabaseClient === 'undefined' || !supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
@@ -175,7 +194,7 @@ async function renderAiActionsCard() {
     packs.forEach(pk => {
         // "+100" נשאר "+100" גם בשפות מימין לשמאל (בידוד LTR), ו-"+" של Nourish+ לא קופץ לצד השני
         const name = pk.kind === 'nourish_onetime' ? '⁦NOT10 Nourish+⁩'
-            : t('aiq_pack_name').replace('{n}', '⁦+' + aiqNum(pk.kind === 'topup_1000' ? 1000 : 100) + '⁩');
+            : t('aiq_pack_name').replace('{n}', '⁦+' + aiqNum(AIQ_PACK_SIZE[pk.kind] || 100) + '⁩');
         const sub = pk.expires ? t('aiq_valid_until').replace('{date}', aiqFullDate(new Date(pk.expires))) : t('aiq_no_expiry');
         addRow(name, t('aiq_left').replace('{left}', aiqNum(pk.left)), sub);
     });

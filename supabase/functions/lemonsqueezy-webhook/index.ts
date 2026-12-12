@@ -26,9 +26,11 @@ const LEMONSQUEEZY_VARIANT_ID_NEW_ME = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_NE
 // New Me has two plans: lifetime (one-time order, LEMONSQUEEZY_VARIANT_ID_NEW_ME) and
 // monthly (a subscription, this variant). Neither ever touches is_premium/tier.
 const LEMONSQUEEZY_VARIANT_ID_NEW_ME_MONTHLY = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_NEW_ME_MONTHLY") ?? "").trim();
-// 🤖 AI action packs (2026-12-08): one-time orders - +100 actions valid 12 months, +1,000 valid 24 months
+// 🤖 AI action packs (2026-12-08): one-time orders - +100 actions valid 12 months, +1,000 valid 24 months,
+// and since 2026-12-12 +5,000 valid 24 months (only from the second purchase - checked in create-checkout-session)
 const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP") ?? "").trim();
 const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000 = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000") ?? "").trim();
+const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000 = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000") ?? "").trim();
 const LEMONSQUEEZY_API_KEY = (Deno.env.get("LEMONSQUEEZY_API_KEY") ?? "").trim();
 
 // The NOT10 Nourish+ one-time purchase comes with 2,000 AI actions that never expire
@@ -93,6 +95,7 @@ function aiPackForVariant(variantId: string): { kind: string; credits: number; m
     if (!variantId) return null;
     if (LEMONSQUEEZY_VARIANT_ID_AI_TOPUP && variantId === LEMONSQUEEZY_VARIANT_ID_AI_TOPUP) return { kind: "topup_100", credits: 100, months: 12 };
     if (LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000 && variantId === LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000) return { kind: "topup_1000", credits: 1000, months: 24 };
+    if (LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000 && variantId === LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000) return { kind: "topup_5000", credits: 5000, months: 24 };
     return null;
 }
 

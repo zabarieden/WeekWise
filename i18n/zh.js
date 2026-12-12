@@ -4206,7 +4206,7 @@ translations.zh = {
     premium_benefit_themes: "自定义强调色主题",
     premium_benefit_ai_planner: "智能AI助手 - 通过自由文本规划您的整个日程，并自动将照片扫描为食谱和常用食物",
     premium_benefit_goals: "本月目标，含数字与体重追踪及奖励",
-    premium_benefit_unlimited: "保存餐食，外加每月100次AI操作", aiq_title_month: "本月的 AI 操作已用完", aiq_title_out: "AI 操作已用完", aiq_title_more: "更多 AI 操作", aiq_renews: "将于{date}更新", aiq_actions: "AI 操作", aiq_valid_12: "12 个月内有效", aiq_valid_24: "24 个月内有效", aiq_save_badge: "省 20%", aiq_buy: "购买", aiq_not_now: "暂不", aiq_row_month: "本月", aiq_row_food: "饮食记录", aiq_left_of: "剩余 {left} / {total}", aiq_left: "剩余 {left}", aiq_pack_name: "{n} 加购包", aiq_valid_until: "有效期至{date}", aiq_no_expiry: "永不过期", aiq_buy_more_btn: "购买更多操作", aiq_bought_toast: "谢谢！操作次数稍后会添加到账户。",
+    premium_benefit_unlimited: "保存餐食，外加每月100次AI操作", aiq_title_month: "本月的 AI 操作已用完", aiq_title_out: "AI 操作已用完", aiq_title_more: "更多 AI 操作", aiq_renews: "将于{date}更新", aiq_actions: "AI 操作", aiq_valid_12: "12 个月内有效", aiq_valid_24: "24 个月内有效", aiq_save_badge: "省 20%", aiq_buy: "购买", aiq_not_now: "暂不", aiq_big_line: "一次性付款购买 5,000 次 AI 操作。24 个月内有效，未用完的会过期。", aiq_row_month: "本月", aiq_row_food: "饮食记录", aiq_left_of: "剩余 {left} / {total}", aiq_left: "剩余 {left}", aiq_pack_name: "{n} 加购包", aiq_valid_until: "有效期至{date}", aiq_no_expiry: "永不过期", aiq_buy_more_btn: "购买更多操作", aiq_bought_toast: "谢谢！操作次数稍后会添加到账户。",
     schedule_ai_planner_drawer_btn: "🧠 AI日程规划师（高级版）",
     schedule_ai_modal_subtitle: "用自然语言描述您的计划——无论是每周重复的日程，还是特定日期的一次性活动，AI都会为您填写日程表。",
     ai_brain_fab_title: "AI助手", ai_brain_modal_title: "AI助手", ai_disclaimer_caption: "AI 可能会出错，请仔细核实回答",
@@ -4352,7 +4352,7 @@ translations.zh = {
     faq_q_ai_mixed_request: "可以在同一个请求里同时安排重复的事项和一次性的事项吗？", faq_a_ai_mixed_request: "一次提交做不到 - 文本框上方的📅 单次 / 🔁 重复 / 📆 每天按钮会应用到一次输入的所有内容，所以在一个请求里混合不同类型，会让它们全部变成同一种模式。只需分两次提交：一次选择🔁 重复(或📆 每天)来安排日常部分，另一次选择📅 单次来安排具体日期。",
     faq_q_ai_bounded_duration: "可以让某件事重复，但只持续一段有限的时间吗？", faq_a_ai_bounded_duration: "可以 - 选择🔁 重复或📆 每天后，填写按钮下方的「持续几个月？」栏，或者直接在请求中写明时长，例如「接下来2个月」。它会作为一个有期限的系列加入「所有事件」，而不是加入长期的日常安排。如果要无限期重复，请将该栏留空。也可以说从什么时候开始、持续多久，比如“从30号开始每周三，持续两个月”或“3 周”，会加到每一个日期上。",
     faq_q_ai_local_fallback: "为什么AI有时会「出错」？", faq_a_ai_local_fallback: "大多数情况下，您的请求由真正的云端AI处理。如果与云端的连接失败，应用会平稳地回退到更简单的本地解析器(基于关键词)，它有时对复杂措辞的解读可能不够准确。您总是可以之后手动修正结果。",
-    faq_q_ai_monthly_limits: "有多少次 AI 操作？用完了会怎样？", faq_a_ai_monthly_limits: "每次点按把内容发送给 AI——扫描照片、生成计划、向助手提出请求、填写单据等——就是一次 AI 操作。高级版每月包含 100 次 AI 操作，所有 AI 工具共用。每月 1 日更新，没用完的不会累积到下个月。用文字记录饮食有单独的每月额度，不占用这 100 次：高级版每月 300 次，NOT10 Nourish+ 每月 600 次；用完后从常规操作中扣除。NOT10 Nourish+ 一次性付款方案包含 2,000 次永不过期的 AI 操作，取代每月的 100 次。通过邮件收到的单据不消耗操作——只有「从单据自动填写」才会消耗。操作用完后可以加购：+100 次 $4.99（12 个月内有效）或 +1,000 次 $39.99（24 个月内有效）。购买的操作在当月额度之后使用，没有高级版也能用，在每个 AI 工具的 5 次免费试用之后。没有 AI，应用也能照常使用——有基础方法的地方（例如卡路里估算）会改用基础方法。剩余次数：⚙️ 设置 > 账户与安全 > AI 操作。",
+    faq_q_ai_monthly_limits: "有多少次 AI 操作？用完了会怎样？", faq_a_ai_monthly_limits: "每次点按把内容发送给 AI——扫描照片、生成计划、向助手提出请求、填写单据等——就是一次 AI 操作。高级版每月包含 100 次 AI 操作，所有 AI 工具共用。每月 1 日更新，没用完的不会累积到下个月。用文字记录饮食有单独的每月额度，不占用这 100 次：高级版每月 300 次，NOT10 Nourish+ 每月 600 次；用完后从常规操作中扣除。NOT10 Nourish+ 一次性付款方案包含 2,000 次永不过期的 AI 操作，取代每月的 100 次。通过邮件收到的单据不消耗操作——只有「从单据自动填写」才会消耗。操作用完后可以加购：+100 次 $4.99（12 个月内有效）或 +1,000 次 $39.99（24 个月内有效）。购买的操作在当月额度之后使用，没有高级版也能用，在每个 AI 工具的 5 次免费试用之后。没有 AI，应用也能照常使用——有基础方法的地方（例如卡路里估算）会改用基础方法。剩余次数：⚙️ 设置 > 账户与安全 > AI 操作。", faq_q_ai_big_pack: "5,000 次 AI 操作加购包是什么？", faq_a_ai_big_pack: "如果之前已经买过 AI 操作加购包，操作再次用完时，窗口里还会出现一个大包：一次性付款 $169.99，获得 5,000 次 AI 操作。这只是购买 AI 操作的费用——不是高级版，也不是订阅，不会自动续费。这些操作自购买起 24 个月内有效，到期没用完的会过期。和其他加购包一样，它们会在当月额度之后使用。",
     faq_q_ai_free_tries: "每个AI功能有几次免费试用？", faq_a_ai_free_tries: "每个AI功能都有各自的5次免费试用：助手（日历和任务请求）、日常助手、用AI制定锻炼计划、“用我自己的话生成计划”、快速添加食物、拍照扫描食谱、解析粘贴的食谱、智能拆分，以及用AI记账。试用次数不会重置，使用一个功能也不会占用其他功能的次数。用完5次后会打开高级版窗口，升级高级版后每月有充足的额度。表格全部属于高级版，所以用AI创建表格也是。",
     faq_q_custom_sport_type: "如何添加自定义运动类型？", faq_a_custom_sport_type: "在运动屏幕上，有一个按钮可添加新的类型「气泡」 - 给它起个名字，它就会被保存以供重复使用。您也可以删除不再需要的类型。",
     faq_q_sport_photo: "我可以给一次运动附加照片吗？", faq_a_sport_photo: "可以 - 运动记录表单允许您上传照片并添加备注，两者都会与运动历史一起保存。",
@@ -4383,4 +4383,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '749';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '750';

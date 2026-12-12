@@ -15767,6 +15767,14 @@ html.light-mode .hf-all-goals { color: color-mix(in srgb, var(--accent-purple) 5
 .ai-photo-save:disabled { opacity: .5; cursor: default; box-shadow: none; }
 .ai-photo-card.is-done textarea, .ai-photo-card.is-done input { border-color: transparent; opacity: 1; color: var(--text-primary); -webkit-text-fill-color: var(--text-primary); }
 .ai-photo-card.is-done .ai-photo-del { display: none; }
+/* 🤖 החבילה הגדולה (+5,000, בחירה 49) - כרטיס רחב מתחת לשתי החבילות, רק מהקנייה השנייה */
+.aiq-big { align-self: stretch; box-sizing: border-box; min-width: 0; border-radius: 20px; background: color-mix(in srgb, var(--accent-pink) 9%, var(--bg-sheet)); border: 1px solid color-mix(in srgb, var(--accent-pink) 28%, transparent); padding: 14px 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.aiq-big.hidden { display: none; }
+.aiq-big-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 10px; max-width: 100%; }
+.aiq-big .aiq-num { font-size: 1.6rem; }
+.aiq-big .aiq-price { margin-top: 0; }
+.aiq-big-line { margin: 0; max-width: 100%; font-size: 0.82rem; line-height: 1.4; color: var(--text-secondary); overflow-wrap: break-word; text-wrap: balance; }
+.aiq-big .aiq-buy { margin-top: 4px; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
