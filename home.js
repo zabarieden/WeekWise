@@ -1382,7 +1382,7 @@ async function runHomeSearch(raw) {
         { key: 'shopping', items: notes.filter(n => n.task_type === 'general').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'shopping') })) },
         // 💼 משימות לעבודה, 🔗 קישורים ו-📋 הרשימות שלי (2026-12-12) - כל אחד בקבוצה משלו, עם השם שלו
         { key: 'work', label: t('work_title'), items: notes.filter(n => n.task_type === 'work').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'work') })) },
-        { key: 'links', label: t('links_title'), items: notes.filter(n => n.task_type === 'link' && (typeof lnkIsOn !== 'function' || lnkIsOn())).map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'links') })) },
+        { key: 'links', label: t('links_title'), items: notes.filter(n => n.task_type === 'link').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'links') })) },
         ...(typeof mylLists === 'function' ? mylLists() : []).map(l => ({ key: 'myl', label: l.name, items: notes.filter(n => n.task_type === 'custom' && n.work && n.work.list === l.id).map(n => ({ text: n.content, open: () => mylOpenList(l.id) })) })),
         { key: 'calendar', items: events.filter(e => !hiddenSources.has(e.source)).map(e => ({ text: e.event_title, sub: formatEventDateBadge(e.event_date), open: () => { switchToTab('schedule-section'); selectCalendarDay(e.event_date); } })) },
         { key: 'recipes', items: recipes.map(r => ({ text: r.title, open: () => navigateFromMenu('nutrition-section', 'recipes') })) },

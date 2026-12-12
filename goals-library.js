@@ -370,6 +370,11 @@ function glibBuildHomePage() {
     top.insertAdjacentHTML('beforeend', `<h2 class="glib-title">${glibEsc(t('glib_title'))}</h2>`);
     page.appendChild(top);
     page.insertAdjacentHTML('beforeend', `<p class="glib-sub">${glibEsc(t('glib_subtitle'))}</p>`);
+    // ✏️ "יעד משלי" למעלה, רק המילים, בלי קווקוו (בקשתה 2026-12-12: "יעד משלי למטה תעביר אותו ללמעלה ותמחוק את כל מה
+    // שרשום רק תרשום יעד משלי בלי הקווקוו הזה בלי קווים שיראה יותר יפה ונקי")
+    const own = glibOwnGoalButton(null);
+    own.classList.add('is-top');
+    page.appendChild(own);
 
     const search = document.createElement('label');
     search.className = 'glib-search';
@@ -388,7 +393,6 @@ function glibBuildHomePage() {
     const results = document.createElement('div');
     results.className = 'glib-home-results';
     page.appendChild(results);
-    page.appendChild(glibOwnGoalButton(null));
     glibRenderHomeResults(page);
     return page;
 }

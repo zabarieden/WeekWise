@@ -967,8 +967,37 @@ async function chgPauseDone(goalId, a, btn) {
         showAppToast(t('chg_pause_did_toast'));
     } else {
         const b = String(p.plan_b || '').trim();
-        showAppToast(b ? t('chg_pause_skip_b').replace('{b}', b) : t('chg_pause_skip_toast'));
+        if (b) chgShowSkipCard(b);
+        else showAppToast(t('chg_pause_skip_toast'));
     }
+}
+// "לא הפעם" כשיש "ואם בכל זאת?": "זה בסדר. ואם קשה – …" נשאר על המסך כדקה, עם ספירה לאחור ופס שמתרוקן - שיהיה זמן
+// לקרוא בנחת (בקשתה 2026-12-12: "ואם קשה (במה מפריע לי) שיהיה בערך דקה שם אפילו שיהיה אפשר לקרוא רגע"), ואז נסגר לבד.
+// ✕ או "סגירה" סוגרים לפני
+const CHG_SKIP_SECS = 60;
+function chgShowSkipCard(b) {
+    const layer = chgPauseLayer(`
+        <div class="chg-skip">
+            <div class="chg-pause-card chg-skip-card"><span class="chg-pause-card-ic">${chgSvg('heart')}</span><span class="chg-pause-card-t chg-dirt">${chgEsc(t('chg_pause_skip_b').replace('{b}', b))}</span></div>
+            <div class="chg-skip-time" role="timer"><span class="chg-skip-bar" aria-hidden="true"><i></i></span><span class="chg-skip-clock" dir="ltr">01:00</span></div>
+        </div>
+        <div class="chg-pause-gap"></div>
+        <button type="button" class="chg-next" data-act="close">${chgEsc(t('close_btn'))}</button>`);
+    layer.classList.add('is-skip');
+    layer.addEventListener('click', e => { if (e.target.closest('[data-act="close"]')) chgClosePause(); });
+    const clock = layer.querySelector('.chg-skip-clock');
+    const bar = layer.querySelector('.chg-skip-bar i');
+    const start = Date.now();
+    const tick = () => {
+        if (!layer.isConnected) { clearInterval(chgBreathTimer); return; }
+        const s = (Date.now() - start) / 1000;
+        if (s >= CHG_SKIP_SECS) { chgClosePause(); return; }
+        const left = Math.ceil(CHG_SKIP_SECS - s);
+        clock.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+        bar.style.transform = `scaleX(${Math.max(0, 1 - s / CHG_SKIP_SECS)})`;
+    };
+    tick();
+    chgBreathTimer = setInterval(tick, 250);
 }
 // 🍎 פעם אחת לכל תוכנית: יעד שנוצר לפני התיקון עם הסמל של הנושא (🍪 ליד "פרי או ירק במקום") מקבל את הסמל של מה שעוזר.
 // רק כשהסמל עוד של הנושא (מי שבחר סמל אחר - נשאר), ו-ic: 1 שלא יחזור

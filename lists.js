@@ -14,13 +14,14 @@ function lnkW(it) { return it && it.work && typeof it.work === 'object' ? it.wor
 function lnkHue(s) { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) % 360; return h; }
 
 // ---------- 🔗 קישורים ----------
-// 🔘 מתג "קישורים" (בקשתה 2026-12-12: "להוסיף פה מתג לקישורים אם רוצים... ושבהתחלה לא יהיה"): כבוי עד שמדליקים. רק כשהוא
-// דלוק רואים את הקישורים בתפריט, בכפתור הרשימות בבית ובחיפוש בבית. נשמר בחשבון (calPrefs.linksOn) - זהה בכל המכשירים.
-// המתג בהגדרות › התאמה אישית, וגם בשלב של הקישורים בסיור
+// 🔘 מתג "קישורים במסך הבית" (בקשתה 2026-12-12: "להוסיף פה מתג לקישורים אם רוצים... ושבהתחלה לא יהיה"): כבוי עד שמדליקים,
+// ורק כשהוא דלוק הקישורים מופיעים גם בכפתור הרשימות הקטן במסך הבית. בתפריט ☰ ובחיפוש בבית הם תמיד - מיד אחרי "משימות
+// לעבודה" (בקשתה 2026-12-12: "שהקישורים יהיו פה תמיד מתחת למחשב כמו שהיה"). נשמר בחשבון (calPrefs.linksOn) - זהה בכל
+// המכשירים. המתג בהגדרות › התאמה אישית, בתחתית דף הקישורים וגם בשלב של הקישורים בסיור
 function lnkIsOn() { return !!(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.linksOn); }
 function lnkApplyOn() {
     const on = lnkIsOn();
-    document.querySelectorAll('#hamburger-drawer-overlay [data-tour="m-links"], #home-lists-links').forEach(el => el.classList.toggle('hidden', !on));
+    document.querySelectorAll('#home-lists-links').forEach(el => el.classList.toggle('hidden', !on));
     document.querySelectorAll('#links-on-toggle, input[data-mirror="links-on-toggle"]').forEach(cb => { cb.checked = on; });
 }
 async function toggleLinksOn(on) {
@@ -243,6 +244,10 @@ function lnkShareCheck() {
 // ---------- 📋 הרשימות שלי ----------
 const MYL_MAX = 12;
 const MYL_ICONS = ['📋', '💡', '🎬', '📚', '🎁', '✈️', '🏠', '💪', '🎵', '🌱', '⭐', '❤️', '🧺', '🍿', '🧩', '🐾'];
+// ＋ עוד 20 אייקונים במקופל (בקשתה 2026-12-12: "תוסיף גם עוד אפשרויות נגיד עד 20 אפשרויות שונות אבל שיהיה מקופל ומי שרוצה
+// שיפתח את זה"). נפתח לבד כשהאייקון של הרשימה הוא אחד מהם
+const MYL_ICONS_MORE = ['🛒', '🍳', '🧁', '☕', '🍷', '🎮', '🎨', '📷', '🧳', '🗺️', '🏖️', '🚗', '💼', '💰', '🎓', '🩺', '💊', '🧸', '👶', '🌸'];
+const MYL_ICONS_ALL = MYL_ICONS.concat(MYL_ICONS_MORE);
 const MYL_COLORS = { pink: '#f472b6', purple: '#a78bfa', blue: '#60a5fa', teal: '#2dd4bf', green: '#4ade80', gold: '#fbbf24', orange: '#fb923c' };
 // 🎨 מראות שונים באמת (בקשתה 2026-12-12: "פתקים שורות ומחברת נראה אותו הדבר... אחד עם סימן וי ליד... טבלאות... עוד כמה שונים"):
 // check = ריבוע ✓ ליד כל שורה (המומלץ, ברירת המחדל), table = שתי עמודות עם שמות משלה (l.cols) + ✓, num = ממוספרת לפי סדר ההוספה,
@@ -323,6 +328,8 @@ function mylOpenList(id) {
     mylOpenId = id;
     if (typeof navigateFromMenu === 'function') navigateFromMenu('my-center-section', 'mylist');
     mylRender();
+    // 🗑️ הארכיון של הרשימה הזו (תמיד בתחתית, עם מספר כשיש בו משהו)
+    if (typeof refreshNotesArchiveCount === 'function') refreshNotesArchiveCount('custom');
 }
 // loadCenterItems('custom') קורא לכאן
 function renderMyListItems(data) { mylCache = Array.isArray(data) ? data : []; mylRender(); }
@@ -458,6 +465,16 @@ function mylOpenManager() {
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', t('mylists_title'));
     let confirmId = null;
+    let binOpen = false;
+    // 🗑️ ארכיון הרשימות שנמחקו - מקופל בתחתית; לכל רשימה מתי נמחקה (תאריך ושעה), ↩️ מחזיר אותה עם כל מה שהיה בה, ✕ מוחק לגמרי
+    const binHtml = () => {
+        const bin = mylBin();
+        if (!bin.length) return '';
+        const yr = new Date().getFullYear();
+        const when = iso => { const d = new Date(iso); try { return d.toLocaleString(currentLang, d.getFullYear() === yr ? { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+        return `<details class="settings-fold myl-bin"${binOpen ? ' open' : ''}><summary class="settings-fold-head"><span class="myl-bin-ic" aria-hidden="true">${typeof BIN_SVG !== 'undefined' ? BIN_SVG : '🗑️'}</span><span class="settings-fold-title">${lnkEsc(t('notes_archive_toggle_label'))}</span><span class="notes-archive-count-badge">${bin.length}</span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
+            <ul class="myl-mgr myl-bin-list">${bin.map(l => `<li class="myl-mgr-row is-binned" style="--myl:${mylColor(l)}"><span class="myl-mgr-open"><span class="myl-mgr-ic" aria-hidden="true">${lnkEsc(l.icon || '📋')}</span><span class="myl-bin-txt"><span class="myl-mgr-name">${lnkEsc(l.name)}</span><time class="archive-item-date" datetime="${lnkEsc(l.deletedAt)}">${lnkEsc(when(l.deletedAt))}</time></span></span><button type="button" class="btn-edit-item" data-restore="${lnkEsc(l.id)}" title="${lnkEsc(t('notes_archive_restore_btn'))}" aria-label="${lnkEsc(t('notes_archive_restore_btn'))}: ${lnkEsc(l.name)}">↩️</button><button type="button" class="btn-delete-item" data-purge="${lnkEsc(l.id)}" aria-label="${lnkEsc(t('workout_delete_btn'))}: ${lnkEsc(l.name)}">✕</button></li>`).join('')}</ul></details>`;
+    };
     const draw = () => {
         const lists = mylLists();
         ov.innerHTML = `<div class="wk2-sheet">
@@ -467,13 +484,17 @@ function mylOpenManager() {
                 : `<li class="myl-mgr-row" style="--myl:${mylColor(l)}"><button type="button" class="myl-mgr-open" data-open="${lnkEsc(l.id)}"><span class="myl-mgr-ic" aria-hidden="true">${lnkEsc(l.icon || '📋')}</span><span class="myl-mgr-name">${lnkEsc(l.name)}</span></button><button type="button" class="btn-edit-item" data-edit="${lnkEsc(l.id)}" aria-label="${lnkEsc(t('edit_btn'))}: ${lnkEsc(l.name)}">${EDIT_ICON_SVG}</button><button type="button" class="btn-delete-item" data-del="${lnkEsc(l.id)}" aria-label="${lnkEsc(t('workout_delete_btn'))}: ${lnkEsc(l.name)}">✕</button></li>`).join('')}</ul>`
                 : `<p class="lnk-empty-p">${lnkEsc(t('mylists_none'))}</p>`}
             ${lists.length < MYL_MAX ? `<button type="button" class="wk2-add-step myl-new" data-e="new">＋ ${lnkEsc(t('mylists_new'))}</button>` : `<p class="lnk-empty-p">${lnkEsc(t('mylists_max').replace('{n}', MYL_MAX))}</p>`}
+            ${binHtml()}
         </div>`;
     };
     draw();
+    ov.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('myl-bin')) binOpen = e.target.open; }, true);
     ov.addEventListener('click', async e => {
         if (e.target === ov) { ov.remove(); return; }
         const b = e.target.closest('button');
         if (!b) return;
+        if (b.dataset.restore) { b.disabled = true; await mylRestoreList(b.dataset.restore); draw(); return; }
+        if (b.dataset.purge) { b.disabled = true; await mylPurgeList(b.dataset.purge); draw(); return; }
         if (b.dataset.e === 'close') { ov.remove(); return; }
         if (b.dataset.e === 'new') { ov.remove(); mylOpenListEditor(null, true); return; }
         if (b.dataset.open) { ov.remove(); if (typeof closeModal === 'function' && document.getElementById('modal-settings-drawer')?.classList.contains('open')) closeModal('modal-settings-drawer'); mylOpenList(b.dataset.open); return; }
@@ -491,6 +512,8 @@ function mylOpenListEditor(id, back) {
     const cur = id ? mylGet(id) : null;
     if (!cur && mylLists().length >= MYL_MAX) { showAppToast(t('mylists_max').replace('{n}', MYL_MAX), 'error'); return; }
     const d = cur ? { ...cur, look: mylLook(cur), cols: Array.isArray(cur.cols) ? cur.cols.slice(0, 2) : [] } : { icon: MYL_ICONS[0], color: 'purple', look: 'check', name: '', cols: [] };
+    let moreOpen = MYL_ICONS_MORE.includes(d.icon);
+    const icBtn = ic => `<button type="button" class="myl-ic${d.icon === ic ? ' is-on' : ''}" data-ic="${ic}" aria-pressed="${d.icon === ic}">${ic}</button>`;
     const ov = document.createElement('div');
     ov.className = 'wk2-ov';
     ov.setAttribute('role', 'dialog');
@@ -502,7 +525,9 @@ function mylOpenListEditor(id, back) {
             <span class="wk2-label">${lnkEsc(t('mylists_f_name'))}</span>
             <input type="text" class="wk2-in" id="myl-e-name" maxlength="40" value="${lnkEsc(d.name)}" aria-label="${lnkEsc(t('mylists_f_name'))}">
             <span class="wk2-label">${lnkEsc(t('mylists_f_icon'))}</span>
-            <div class="myl-icons">${MYL_ICONS.map(ic => `<button type="button" class="myl-ic${d.icon === ic ? ' is-on' : ''}" data-ic="${ic}" aria-pressed="${d.icon === ic}">${ic}</button>`).join('')}</div>
+            <div class="myl-icons">${MYL_ICONS.map(icBtn).join('')}</div>
+            <button type="button" class="myl-more-btn" data-e="more" aria-expanded="${moreOpen}"><span>${lnkEsc(t('mylists_more_icons'))}</span><span class="settings-fold-chev" aria-hidden="true"></span></button>
+            ${moreOpen ? `<div class="myl-icons myl-icons-more">${MYL_ICONS_MORE.map(icBtn).join('')}</div>` : ''}
             <span class="wk2-label">${lnkEsc(t('mylists_f_color'))}</span>
             <div class="myl-colors">${Object.entries(MYL_COLORS).map(([k, c]) => `<button type="button" class="myl-sw${d.color === k ? ' is-on' : ''}" data-color="${k}" style="--sw:${c}" aria-pressed="${d.color === k}" aria-label="${lnkEsc(t('mylists_f_color'))} ${Object.keys(MYL_COLORS).indexOf(k) + 1}"></button>`).join('')}</div>
             <span class="wk2-label">${lnkEsc(t('mylists_f_look'))}</span>
@@ -527,10 +552,11 @@ function mylOpenListEditor(id, back) {
         if (b.dataset.ic) d.icon = b.dataset.ic;
         else if (b.dataset.color) d.color = b.dataset.color;
         else if (b.dataset.look) d.look = b.dataset.look;
+        else if (b.dataset.e === 'more') moreOpen = !moreOpen;
         else if (b.dataset.e === 'close') { ov.remove(); if (back) mylOpenManager(); return; }
         else if (b.dataset.e === 'save') {
             if (!d.name) { showAppToast(t('mylists_need_name'), 'error'); ov.querySelector('#myl-e-name')?.focus(); return; }
-            const row = { id: cur ? cur.id : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: d.name.slice(0, 40), icon: MYL_ICONS.includes(d.icon) ? d.icon : MYL_ICONS[0], color: MYL_COLORS[d.color] ? d.color : 'purple', look: MYL_LOOKS.includes(d.look) ? d.look : 'check' };
+            const row = { id: cur ? cur.id : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: d.name.slice(0, 40), icon: MYL_ICONS_ALL.includes(d.icon) ? d.icon : MYL_ICONS[0], color: MYL_COLORS[d.color] ? d.color : 'purple', look: MYL_LOOKS.includes(d.look) ? d.look : 'check' };
             const cols = (d.cols || []).slice(0, 2).map(s => String(s || '').trim().slice(0, 30));
             if (cols.some(Boolean)) row.cols = cols;
             const lists = mylLists();
@@ -545,11 +571,46 @@ function mylOpenListEditor(id, back) {
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
     setTimeout(() => { if (!cur) ov.querySelector('#myl-e-name')?.focus(); }, 60);
 }
-// מחיקת רשימה: היא והפריטים שלה (אחרי "למחוק?" באותו חלון)
+// 🗑️ מחיקת רשימה (אחרי "למחוק?" באותו חלון): לא נמחקת לגמרי - היא עוברת לארכיון שבתחתית "הרשימות שלי" (calPrefs.myListsBin,
+// עד MYL_BIN_MAX), והפריטים שלה מסומנים כמחוקים עם אותו deleted_at - כדי ש↩️ יחזיר בדיוק אותם (בקשתה 2026-12-12: "שיהיה
+// אפשר להחזיר חשוב"). ✕ בארכיון מוחק לגמרי
+const MYL_BIN_MAX = 20;
+function mylBin() {
+    const v = typeof calPrefs !== 'undefined' && calPrefs && Array.isArray(calPrefs.myListsBin) ? calPrefs.myListsBin : [];
+    return v.filter(l => l && typeof l === 'object' && l.id && l.name && l.deletedAt);
+}
+async function mylPurgeItems(id) {
+    return supabaseClient.from('my_center_tasks').delete().eq('user_id', currentUserId).eq('task_type', 'custom').contains('work', { list: id });
+}
 async function mylDeleteList(id) {
-    const { error } = await supabaseClient.from('my_center_tasks').delete().eq('user_id', currentUserId).eq('task_type', 'custom').contains('work', { list: id });
+    const l = mylGet(id);
+    const at = new Date().toISOString();
+    const { error } = await supabaseClient.from('my_center_tasks').update({ is_deleted: true, deleted_at: at }).eq('user_id', currentUserId).eq('task_type', 'custom').eq('is_deleted', false).contains('work', { list: id });
     if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
     mylCache = mylCache.filter(it => lnkW(it).list !== id);
     if (mylOpenId === id) mylOpenId = null;
-    mylSaveLists(mylLists().filter(l => l.id !== id));
+    const bin = mylBin().filter(x => x.id !== id);
+    if (l) bin.unshift({ ...l, deletedAt: at });
+    // הארכיון מלא - הישנה ביותר נמחקת לגמרי
+    for (const old of bin.slice(MYL_BIN_MAX)) { try { await mylPurgeItems(old.id); } catch {} }
+    if (typeof calSavePrefs === 'function') calSavePrefs({ myLists: mylLists().filter(x => x.id !== id), myListsBin: bin.slice(0, MYL_BIN_MAX) });
+    mylMenusRender();
+}
+async function mylRestoreList(id) {
+    const b = mylBin().find(x => x.id === id);
+    if (!b) return false;
+    if (mylLists().length >= MYL_MAX) { showAppToast(t('mylists_max').replace('{n}', MYL_MAX), 'error'); return false; }
+    const { error } = await supabaseClient.from('my_center_tasks').update({ is_deleted: false, deleted_at: null }).eq('user_id', currentUserId).eq('task_type', 'custom').eq('deleted_at', b.deletedAt).contains('work', { list: id });
+    if (error) { showAppToast(t('nm_save_error'), 'error'); return false; }
+    const { deletedAt, ...row } = b;
+    if (typeof calSavePrefs === 'function') calSavePrefs({ myLists: mylLists().concat(row), myListsBin: mylBin().filter(x => x.id !== id) });
+    mylMenusRender();
+    if (typeof loadCenterItems === 'function') loadCenterItems('custom');
+    showAppToast(t('notes_archive_restored'));
+    return true;
+}
+async function mylPurgeList(id) {
+    const { error } = await mylPurgeItems(id);
+    if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
+    if (typeof calSavePrefs === 'function') calSavePrefs({ myListsBin: mylBin().filter(x => x.id !== id) });
 }

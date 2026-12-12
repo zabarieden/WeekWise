@@ -4879,6 +4879,7 @@ function openCenterAdder(type) {
     input.value = '';
     resetCenterItemColorPickers();
     if (typeof shopModalOpen === 'function') shopModalOpen(type, null);
+    if (typeof emojiPickCloseAll === 'function') emojiPickCloseAll();
     openModal('modal-add-center-item');
     requestAnimationFrame(growCenterItemInput);
     setTimeout(() => input.focus(), 150);
@@ -4927,6 +4928,7 @@ function openCenterItemEditor(btn, type) {
     renderCenterItemBgSwatches();
     updateCenterItemPreview();
     if (typeof shopModalOpen === 'function') shopModalOpen(type, editingCenterItemId);
+    if (typeof emojiPickCloseAll === 'function') emojiPickCloseAll();
     openModal('modal-add-center-item');
     requestAnimationFrame(growCenterItemInput);
     setTimeout(() => input.focus(), 150);
@@ -12693,27 +12695,40 @@ function toggleColorFilter() {
 // font-size של html, וכל האפליקציה (בנויה כמעט כולה ב-rem) גדלה/קטנה
 // באופן יחסי בעקבות זה, בלי לגעת בכל רכיב בנפרד. אותו דפוס בדיוק כמו
 // high-contrast/color-filter למעלה - חינמי, לא תלוי משתמש/פרימיום ---
+// 🔠 סרגל במקום 3 כפתורים (בקשתה 2026-12-12: "גדלים של הטקסט - שיהיה סרגל כזה ויהיה אפשר לבחור טקסט ממש קטן לממש ענק
+// וגם אפשרות של איך זה נראה בזמן אמת"): 12px (ממש קטן) עד 24px (ענק), ברירת המחדל 16px. בזמן הגרירה רק התצוגה המקדימה
+// משתנה (שהסרגל לא יקפוץ מתחת לאצבע), ובשחרור - כל האפליקציה. ערכים ישנים: small = 14, medium = 16, large = 22
+const UI_SCALE_MIN = 12, UI_SCALE_MAX = 24, UI_SCALE_BASE = 16;
+const UI_SCALE_OLD = { small: 14, medium: 16, large: 22 };
 function getUiScale() {
-    // ברירת המחדל היא "בינוני" (16px, בלי CSS override) - זו התנהגות ההגדרה
-    // המקורית שכולם שלא נגעו בזה מעולם כבר רגילים אליה. "קטן" הפך עכשיו
-    // לבחירה קטנה יותר בפועל (ר' theme.css), אז הוא כבר לא יכול להיות ברירת
-    // המחדל - אחרת כולם היו רואים טקסט קטן יותר מבלי לבחור בזה בכלל
-    return localStorage.getItem('weekwise_ui_scale') || 'medium';
+    const v = localStorage.getItem('weekwise_ui_scale') || '';
+    const n = UI_SCALE_OLD[v] || parseInt(v, 10);
+    return n >= UI_SCALE_MIN && n <= UI_SCALE_MAX ? n : UI_SCALE_BASE;
 }
-
-// כפתורים רגילים במקום select נייטיבי - חוץ מזה שזה יפה יותר, זה גם עוקף
-// לגמרי את הבאג שהיה עם ה-picker הנייטיבי בנייד (שינוי font-size הגלובלי
-// באמצע הסגירה שלו גרם לו להיעלם חזותית) - אין יותר שום picker מערכת מעורב
+function uiScalePct(n) { return Math.round(n / UI_SCALE_BASE * 100) + '%'; }
+// הסרגל, האחוז, התצוגה המקדימה ו"↺ בינוני" (רק כשלא בינוני)
+function uiScaleSyncControls(n) {
+    const r = document.getElementById('ui-scale-range');
+    if (r && Number(r.value) !== n) r.value = String(n);
+    if (r) { r.setAttribute('aria-valuetext', uiScalePct(n)); r.style.setProperty('--fill', ((n - UI_SCALE_MIN) / (UI_SCALE_MAX - UI_SCALE_MIN) * 100) + '%'); }
+    const val = document.getElementById('ui-scale-val');
+    if (val) val.textContent = uiScalePct(n);
+    const pv = document.getElementById('ui-scale-preview');
+    if (pv) pv.style.fontSize = n + 'px';
+    const rs = document.getElementById('ui-scale-reset');
+    if (rs) rs.classList.toggle('hidden', n === UI_SCALE_BASE);
+}
 function applyUiScale(scale) {
-    document.documentElement.setAttribute('data-ui-scale', scale);
-    document.querySelectorAll('.ui-scale-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-scale') === scale);
-    });
+    const n = UI_SCALE_OLD[scale] || parseInt(scale, 10) || UI_SCALE_BASE;
+    document.documentElement.removeAttribute('data-ui-scale');
+    document.documentElement.style.fontSize = n === UI_SCALE_BASE ? '' : n + 'px';
+    uiScaleSyncControls(n);
 }
-
+function previewUiScale(v) { uiScaleSyncControls(Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, parseInt(v, 10) || UI_SCALE_BASE))); }
 function setUiScale(scale) {
-    localStorage.setItem('weekwise_ui_scale', scale);
-    applyUiScale(scale);
+    const n = Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, UI_SCALE_OLD[scale] || parseInt(scale, 10) || UI_SCALE_BASE));
+    localStorage.setItem('weekwise_ui_scale', String(n));
+    applyUiScale(n);
 }
 
 // --- צור קשר: טופס בתוך האפליקציה שנשלח ל-send-feedback (Edge Function) -
@@ -12812,7 +12827,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
     { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_custom_kcal', 'new_me_tracking', 'new_me_ai_log', 'new_me_swap', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_month', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link', 'nm_hunger'] },
     { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'new_me_week_challenge', 'new_me_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'new_me_advanced', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar'] },
-    { tab: 'settings', head: 'settings_cat_appearance', ids: ['change_language', 'night_mode', 'theme_mode', 'settings_folds', 'ai_icon'] },
+    { tab: 'settings', head: 'settings_cat_appearance', ids: ['change_language', 'night_mode', 'theme_mode', 'text_size', 'settings_folds', 'ai_icon'] },
     { tab: 'settings', head: 'settings_cat_personalization', ids: ['myday_water_toggle', 'ai_budget_switch'] },
     { tab: 'settings', head: 'settings_cat_notifications', ids: ['notifications_not_arriving', 'reminder_chime', 'notification_action_buttons', 'reminders_one_place'] },
     { tab: 'settings', head: 'settings_cat_account', ids: ['multi_device_login', 'settings_every_device', 'forgot_password', 'google_calendar_sync', 'google_calendar_reconnect', 'data_export_report', 'delete_account'] },
@@ -20827,15 +20842,24 @@ async function refreshNotesArchiveCount(type) {
     if (!supabaseClient || !currentUserId) return;
     const countEl = document.getElementById(`archive-count-${type}`);
     if (!countEl) return;
-    const { count } = await supabaseClient.from('my_center_tasks').select('id', { count: 'exact', head: true }).eq('user_id', currentUserId).eq('task_type', type).eq('is_deleted', true);
+    let q = supabaseClient.from('my_center_tasks').select('id', { count: 'exact', head: true }).eq('user_id', currentUserId).eq('task_type', type).eq('is_deleted', true);
+    // 📋 הרשימות שלי: לכל רשימה ארכיון (פח) משלה, והוא תמיד מוצג בתחתית הרשימה (בקשתה 2026-12-12: "תוסיף פח ברשימות שלי
+    // בכל רשימה... שיהיה אפשר להחזיר")
+    const custom = type === 'custom';
+    if (custom) { if (typeof mylOpenId === 'undefined' || !mylOpenId) return; q = q.contains('work', { list: mylOpenId }); }
+    const { count } = await q;
     countEl.textContent = count || '';
-    document.getElementById(`archive-toggle-${type}`).classList.toggle('hidden', !count);
+    document.getElementById(`archive-toggle-${type}`).classList.toggle('hidden', !count && !custom);
 }
 
 // לא מתקפל בתוך הרשימה (בלי חץ, בלי אנימציית-הרחבה) - נכנס כמודל נפרד
 // לגמרי, לפי בקשה מפורשת ("כמו לעולם חדש כזה")
 async function openNotesArchiveModal(type) {
     currentArchiveType = type;
+    // בהרשימות שלי - הכותרת עם שם הרשימה (לכל רשימה ארכיון משלה)
+    const head = document.querySelector('#modal-notes-archive h3');
+    const ml = type === 'custom' && typeof mylGet === 'function' ? mylGet(mylOpenId) : null;
+    if (head) head.textContent = ml ? `${t('notes_archive_toggle_label')} · ${ml.name}` : t('notes_archive_toggle_label');
     await loadNotesArchiveList(type);
     openModal('modal-notes-archive');
 }
@@ -20843,10 +20867,13 @@ async function openNotesArchiveModal(type) {
 async function loadNotesArchiveList(type) {
     if (!supabaseClient || !currentUserId) return;
     const listEl = document.getElementById('notes-archive-modal-list');
-    const { data } = await supabaseClient.from('my_center_tasks').select('*').eq('user_id', currentUserId).eq('task_type', type).eq('is_deleted', true).order('deleted_at', { ascending: false, nullsFirst: false });
+    const custom = type === 'custom';
+    let q = supabaseClient.from('my_center_tasks').select('*').eq('user_id', currentUserId).eq('task_type', type).eq('is_deleted', true);
+    if (custom) q = q.contains('work', { list: (typeof mylOpenId !== 'undefined' && mylOpenId) || '-' });
+    const { data } = await q.order('deleted_at', { ascending: false, nullsFirst: false });
     listEl.innerHTML = '';
     if (!data || !data.length) {
-        listEl.innerHTML = `<p class="today-tasks-empty">${t('notes_archive_empty_hint')}</p>`;
+        listEl.innerHTML = `<p class="today-tasks-empty">${t(custom ? 'mylists_archive_empty' : 'notes_archive_empty_hint')}</p>`;
         return;
     }
     // 🗑️ ממש לפי הסדר (בקשה מפורשת 2026-12-01: "לפי הסדר מלמטה ללמעלה... ורק תאריך בקטנה ממש"): כמו ערימה בפח -
@@ -20867,7 +20894,19 @@ async function loadNotesArchiveList(type) {
         textSpan.className = 'center-list-item-text';
         textSpan.textContent = item.content;
         body.appendChild(textSpan);
-        const ms = when(item);
+        // 📋 בהרשימות שלי: מתי זה נכתב - תאריך ושעה (בקשתה 2026-12-12: "ובארכיון מתי רשמתי את זה שיהיה כמו שיש בפתקים ושעה")
+        const wms = custom ? Date.parse(item.content_updated_at || item.created_at || 0) || 0 : 0;
+        if (wms) {
+            const wd = new Date(wms);
+            let txt;
+            try { txt = wd.toLocaleString(currentLang, wd.getFullYear() === thisYear ? { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch { txt = getLocalDateString(wd); }
+            const date = document.createElement('time');
+            date.className = 'archive-item-date';
+            date.dateTime = wd.toISOString();
+            date.textContent = t('note_written_at').replace('{date}', txt);
+            body.appendChild(date);
+        }
+        const ms = custom ? 0 : when(item);
         if (ms) {
             const date = document.createElement('time');
             date.className = 'archive-item-date';
@@ -20910,7 +20949,10 @@ async function permanentlyDeleteArchivedNote(id, type) {
 
 async function emptyNotesArchive(type) {
     if (!confirm(t('notes_archive_empty_confirm'))) return;
-    await supabaseClient.from('my_center_tasks').delete().eq('user_id', currentUserId).eq('task_type', type).eq('is_deleted', true);
+    let q = supabaseClient.from('my_center_tasks').delete().eq('user_id', currentUserId).eq('task_type', type).eq('is_deleted', true);
+    // 📋 הרשימות שלי - רק הארכיון של הרשימה הפתוחה
+    if (type === 'custom') q = q.contains('work', { list: (typeof mylOpenId !== 'undefined' && mylOpenId) || '-' });
+    await q;
     await loadNotesArchiveList(type);
     await refreshNotesArchiveCount(type);
 }
@@ -25448,6 +25490,13 @@ function renderGoalsTodayStrip(activeGoals) {
     const items = activeGoals.length ? getPeekGoalTaskItems().filter(it => !it.goalId || ids.has(it.goalId)) : [];
     // the flame stays between renders (so it grows smoothly) and goes only when there are no steps today
     if (!items.length) { const oldFlame = document.getElementById('gv-today-flame'); if (oldFlame) oldFlame.remove(); }
+    // ⬇️ בלי צעדים להיום - הקטע יורד למטה, אחרי היעדים; כשיש צעדים - עולה ללמעלה, מתחת לתאריך (בקשתה 2026-12-12: "אולי נעביר
+    // את זה ללמטה ברגע שאין צעדים קטנים שיש שיעבור ללמעלה")
+    const topAnchor = document.getElementById('gv-date');
+    const goalEl = document.getElementById('gv-goal');
+    if (!items.length) { if (goalEl && section.previousElementSibling !== goalEl) goalEl.after(section); }
+    else if (topAnchor && section.previousElementSibling !== topAnchor) topAnchor.after(section);
+    section.classList.toggle('is-empty', !items.length);
     if (!activeGoals.length) return;
     if (!items.length) {
         const hint = document.createElement('div');

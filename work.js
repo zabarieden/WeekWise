@@ -168,7 +168,9 @@ function workRender() {
     const quickVal = tools.querySelector('#wk2-quick')?.value || '';
     // 🎤 להקליט במקום להקליד (לפי בקשה מפורשת, 2026-12-05): אותה הכתבה כמו בפתקים - מה שנאמר נכתב בשורה ומתפרש כרגיל
     const mic = `<button type="button" class="dictate-btn wk2-mic${typeof homeSpeechSupported === 'function' && homeSpeechSupported() ? '' : ' hidden'}" data-dictate="wk2-quick" onclick="toggleDictation('wk2-quick', this)" aria-pressed="false" aria-label="${workEsc(t('dictation_btn_aria'))}" title="${workEsc(t('dictation_btn_aria'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`;
-    tools.innerHTML = `<div class="wk2-quick"><input type="text" id="wk2-quick" maxlength="200" value="${workEsc(quickVal)}" placeholder="${workEsc(t('work_quick_ph'))}" aria-label="${workEsc(t('work_quick_ph'))}" autocomplete="off">${mic}<button type="button" class="wk2-quick-btn" data-wk2="quick">${workEsc(t('work_add_btn'))}</button></div>
+    // 😊 אימוג'ים (emoji-pick.js, בקשתה 2026-12-12) - הלוח נפתח מתחת לשורה
+    const emo = typeof emojiPickBtnHtml === 'function' ? emojiPickBtnHtml('wk2-quick', 'wk2-emo') : '';
+    tools.innerHTML = `<div class="wk2-quick" data-emoji-host><input type="text" id="wk2-quick" maxlength="200" value="${workEsc(quickVal)}" placeholder="${workEsc(t('work_quick_ph'))}" aria-label="${workEsc(t('work_quick_ph'))}" autocomplete="off">${emo}${mic}<button type="button" class="wk2-quick-btn" data-wk2="quick">${workEsc(t('work_add_btn'))}</button></div>
         <div class="wk2-row">
             <button type="button" class="wk2-pill${workWeekOpen ? ' is-on' : ''}" data-wk2="week" aria-expanded="${workWeekOpen}">${workEsc(t('work_week_btn'))}</button>
             <button type="button" class="wk2-pill" data-wk2="summary">${workEsc(t('work_summary_btn'))}</button>
@@ -614,7 +616,7 @@ function workOpenEditor(item) {
         ov.innerHTML = `<div class="wk2-sheet">
             <div class="wk2-sheet-top"><b>${workEsc(t(item ? 'work_edit_title' : 'work_new_title'))}</b>${item ? `<button type="button" class="wk2-pill" data-e="focus">⏱ ${workEsc(t('work_focus_btn'))}</button>` : ''}<button type="button" class="wk2-x" data-e="close" aria-label="${workEsc(t('close_btn'))}">✕</button></div>
             ${doneDate ? `<span class="wk2-done-on">✓ ${workEsc(t('work_done_on').replace('{date}', workFmtDate(doneDate)))}</span>` : ''}
-            <textarea class="wk2-in wk2-title-in" id="wk2-e-title" rows="2" maxlength="500" placeholder="${workEsc(t('work_title_ph'))}" aria-label="${workEsc(t('work_title_ph'))}">${workEsc(content)}</textarea>
+            <div class="wk2-title-wrap" data-emoji-host><textarea class="wk2-in wk2-title-in" id="wk2-e-title" rows="2" maxlength="500" placeholder="${workEsc(t('work_title_ph'))}" aria-label="${workEsc(t('work_title_ph'))}">${workEsc(content)}</textarea>${typeof emojiPickBtnHtml === 'function' ? emojiPickBtnHtml('wk2-e-title', 'wk2-emo') : ''}</div>
             <span class="wk2-label">${workEsc(t('work_f_when'))}</span>
             <div class="wk2-chips">${[['today', t('work_today')], ['tomorrow', t('work_tomorrow')], ['date', '📅 ' + t('work_date')], ['none', t('work_nodate')]].map(([k, l]) => `<button type="button" class="wk2-chip${whenKey === k ? ' is-on' : ''}" data-when="${k}">${workEsc(l)}</button>`).join('')}</div>
             ${whenKey === 'date' ? `<input type="date" class="wk2-in" id="wk2-e-date" value="${workEsc(d.date || today)}" aria-label="${workEsc(t('work_date'))}">` : ''}

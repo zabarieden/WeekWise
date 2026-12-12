@@ -15430,6 +15430,11 @@ html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], .l
 .myl-icons { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
 .myl-ic { aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-row); font-size: 1.15rem; line-height: 1; cursor: pointer; }
 .myl-ic.is-on { border: 2px solid var(--myl); background: color-mix(in srgb, var(--myl) 22%, var(--bg-row)); }
+/* ＋ עוד אייקונים - מקופל, נפתח בנגיעה */
+.myl-more-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; margin-top: 6px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.myl-more-btn[aria-expanded="true"] .settings-fold-chev { transform: translateY(2px) rotate(-135deg); }
+.myl-more-btn:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.myl-icons-more { margin-top: 6px; }
 .myl-colors { display: flex; flex-wrap: wrap; gap: 10px; }
 .myl-sw { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--sw); cursor: pointer; box-shadow: 0 2px 8px color-mix(in srgb, var(--sw) 45%, transparent); }
 .myl-sw.is-on { border-color: var(--text-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sw) 45%, transparent); }
@@ -15558,6 +15563,68 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
     #weekly-list > li.nd-note, .nd-chip { transition: opacity .3s ease; }
     #weekly-list > li.nd-note.nd-stay, .nd-today-row, .monthly-calendar-cell.nd-cal { animation: none; }
 }
+/* 😊 בוחר האימוג'ים (emoji-pick.js) - בחלון "הוספת פריט" ובמשימות העבודה */
+.center-item-tools { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.center-item-tools .emoji-pick-btn { margin-inline-start: auto; }
+.emoji-pick-btn { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; min-height: 32px; padding: 0; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 35%, transparent); background: transparent; font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.emoji-pick-btn[aria-expanded="true"] { border-color: color-mix(in srgb, var(--accent-purple) 70%, transparent); background: color-mix(in srgb, var(--accent-purple) 14%, transparent); }
+.emoji-pick-btn:focus-visible, .emoji-pick-tab:focus-visible, .emoji-pick-ch:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.wk2-quick .wk2-emo { align-self: center; }
+.wk2-title-wrap { position: relative; min-width: 0; }
+.wk2-title-wrap .wk2-title-in { width: 100%; box-sizing: border-box; padding-inline-end: 46px; }
+.wk2-title-wrap .wk2-emo { position: absolute; bottom: 8px; inset-inline-end: 6px; width: 34px; height: 34px; }
+.emoji-pick { margin: 6px 0 4px; padding: 8px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-sheet); box-shadow: 0 8px 24px rgba(0, 0, 0, .18); min-width: 0; }
+.emoji-pick-tabs { display: flex; gap: 4px; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid var(--border-color); }
+.emoji-pick-tab { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 0; border: none; border-radius: 12px; background: transparent; font-size: 1.15rem; line-height: 1; cursor: pointer; opacity: .6; }
+.emoji-pick-tab.is-on { opacity: 1; background: color-mix(in srgb, var(--accent-purple) 16%, transparent); }
+.emoji-pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 2px; max-height: 172px; overflow-y: auto; overscroll-behavior: contain; }
+.emoji-pick-ch { min-height: 38px; padding: 0; border: none; border-radius: 10px; background: transparent; font-size: 1.35rem; line-height: 1; cursor: pointer; }
+.emoji-pick-ch:hover { background: color-mix(in srgb, var(--accent-purple) 12%, transparent); }
+.emoji-pick-ch:active { transform: scale(.92); }
+/* 🗑️ הרשימות שלי: הארכיון (פח) תמיד בתחתית כל רשימה; רשימות שנמחקו - במקופל בתחתית "הרשימות שלי" (2026-12-12) */
+.myl-card #archive-toggle-custom { opacity: .65; }
+.myl-bin { margin-top: 14px; }
+.myl-bin > .settings-fold-head { padding: 10px 12px; font-size: .86rem; color: var(--text-secondary); }
+.myl-bin-ic { display: inline-flex; width: 18px; height: 18px; flex: none; }
+.myl-bin-ic svg { width: 100%; height: 100%; }
+.myl-bin-list { padding: 0 8px 10px; }
+.myl-mgr-row.is-binned { opacity: .85; }
+.myl-mgr-row.is-binned .myl-mgr-open { cursor: default; }
+.myl-bin-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* 🔠 גודל הטקסט: סרגל מממש קטן (12px) עד ענק (24px) + תצוגה מקדימה חיה (2026-12-12). התצוגה ב-px קבועים לפי הסרגל,
+   והכותרות בה ב-em - כך היא מראה בדיוק את הגודל שייבחר, גם לפני השחרור */
+.ui-scale-box { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 4px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--text-primary) 4%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 22%, transparent); min-width: 0; }
+.ui-scale-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+.ui-scale-head .settings-label { flex: 1 1 auto; min-width: 0; margin: 0; }
+.ui-scale-val { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-purple-light-text); }
+.ui-scale-reset { flex: none; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.ui-scale-slider { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ui-scale-a { flex: none; font-weight: 800; line-height: 1; color: var(--text-secondary); }
+.ui-scale-a.is-s { font-size: 12px; }
+.ui-scale-a.is-l { font-size: 24px; }
+#ui-scale-range { --fill: 33.3%; flex: 1; min-width: 0; height: 30px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+#ui-scale-range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--accent-purple) var(--fill), color-mix(in srgb, var(--text-primary) 16%, transparent) var(--fill)); }
+[dir="rtl"] #ui-scale-range::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--accent-purple) var(--fill), color-mix(in srgb, var(--text-primary) 16%, transparent) var(--fill)); }
+#ui-scale-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; background: #fff; border: 3px solid var(--accent-purple); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+#ui-scale-range::-moz-range-track { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--text-primary) 16%, transparent); }
+#ui-scale-range::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--accent-purple); }
+#ui-scale-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--accent-purple); }
+#ui-scale-range:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 4px; border-radius: 8px; }
+.ui-scale-preview { display: flex; flex-direction: column; gap: .25em; padding: .8em 1em; border-radius: 14px; background: var(--bg-row); color: var(--text-primary); line-height: 1.35; overflow-wrap: anywhere; transition: font-size .12s ease; }
+.ui-scale-preview b { font-size: 1.1em; }
+.ui-scale-preview span { font-size: .9em; color: var(--text-secondary); }
+/* ✏️ "יעד משלי" בספריית היעדים: רק המילים, בלי קווקוו - כפתור רך ונקי (בראש הספרייה, ובסוף כל נושא) (2026-12-12) */
+.gv-own-goal-btn.glib-own-btn { min-height: 50px; margin-top: 0; border: none; border-radius: 18px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent-purple) 22%, transparent), color-mix(in srgb, var(--accent-pink) 14%, transparent)); color: var(--text-primary); font-size: 1rem; font-weight: 800; letter-spacing: .01em; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-purple) 18%, transparent); }
+.gv-own-goal-btn.glib-own-btn:active { transform: scale(.98); }
+/* ⏱️ "לא הפעם" ב"מה מפריע לי": "ואם קשה – …" נשאר כדקה, עם ספירה לאחור ופס שמתרוקן (2026-12-12) */
+.chg-skip { display: flex; flex-direction: column; gap: 16px; margin-top: 18vh; animation: chgPauseIn .4s ease both; }
+.chg-skip-card { padding: 18px; }
+.chg-skip-time { display: flex; align-items: center; gap: 10px; padding: 0 6px; }
+.chg-skip-bar { flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--accent-pink) 16%, transparent); }
+.chg-skip-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-purple-light), var(--accent-pink)); transform-origin: left; transition: transform .25s linear; }
+[dir="rtl"] .chg-skip-bar i { transform-origin: right; }
+
+.chg-skip-clock { flex: none; font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--chg-soft, var(--text-secondary)); }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
