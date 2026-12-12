@@ -7635,7 +7635,10 @@ html[dir="rtl"] .gv-back-icon { transform: scaleX(-1); }
 .gv-stone.is-done { width: 42px; height: 42px; color: #fff; background: color-mix(in srgb, var(--accent-pink) var(--mix, 0%), var(--accent-purple)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-purple) 20%, transparent); }
 .gv-stone.is-done svg { width: 19px; height: 19px; }
 .gv-stone.is-current { width: 60px; height: 60px; font-size: 1.6rem; background: var(--accent-pink); box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent-pink) 24%, transparent), 0 0 28px color-mix(in srgb, var(--accent-pink) 60%, transparent); animation: gvGlow 2.8s ease-in-out infinite; }
-.gv-stone.is-future { width: 38px; height: 38px; font-size: .78rem; color: var(--text-secondary); background: var(--bg-sheet); border: 2px dashed color-mix(in srgb, var(--text-primary) 28%, transparent); }
+/* the stations still ahead: no outline at all, only a soft glow in the theme's colour around the number (her pick 12 "הילה רכה",
+   2026-12-12, instead of the dashed circle). closest-side = a round glow on a station, an oval one on the "+2" pill */
+.gv-stone.is-future { width: 38px; height: 38px; font-size: .82rem; color: var(--accent-purple); background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-purple) 30%, transparent) 55%, transparent); }
+.light-mode .gv-stone.is-future { color: color-mix(in srgb, var(--accent-purple) 55%, var(--text-primary)); background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-purple) 40%, transparent) 55%, transparent); }
 /* where you are now: a light in the theme's colours, with fireflies along the whole walked path (her pick f4 + "כל צבע בערכת נושא
    המתאימה לו גם הערכות הקסומות", 2026-11-15 - no fixed yellow) */
 .gv-here-light { display: block; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 45% 40%, #fff, color-mix(in srgb, var(--accent-pink) 55%, #fff) 50%, var(--accent-pink)); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85), 0 0 0 7px color-mix(in srgb, var(--accent-pink) 28%, transparent), 0 0 24px 6px color-mix(in srgb, var(--accent-pink) 60%, transparent); animation: gvHereGlow 2.6s ease-in-out infinite; }
