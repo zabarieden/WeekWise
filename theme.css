@@ -13217,6 +13217,8 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 .settings-fold > .theme-picker-grid { padding-bottom: 12px; }
 .settings-fold > .settings-toggle-row:last-child { margin-bottom: 10px; }
 .settings-fold.is-locked .settings-fold-chev { opacity: .3; }
+.admin-disc-fold { margin-top: 18px; }
+.admin-disc-fold > .admin-disc { padding-bottom: 12px; }
 @media (prefers-reduced-motion: reduce) { .settings-fold-chev { transition: none; } }
 /* 🧭 "לאן להוסיף?" בעוזר (aiChatAskDest ב-ai-chat.js): אייקון ומילה עם רווח */
 .ai-chat-chip.ai-chat-dest { display: inline-flex; align-items: center; gap: 7px; }

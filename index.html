@@ -179,7 +179,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=793" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=794" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3187,8 +3187,11 @@
                             <button type="button" onclick="previewHomeWeather(null)" aria-label="stop">✕</button>
                         </div>
                     </div>
-                    <p class="settings-label admin-sec-label" id="admin-disc-label"></p>
+                    <!-- 🧭 מסע הגילויים במתקפל עם חץ (בקשתה 2026-12-12: "בהגדרות מנהל מסע הגילויים תעשה במתקפל כזה") - סגור בהתחלה -->
+                    <details class="settings-fold admin-disc-fold">
+                    <summary class="settings-fold-head"><span class="settings-fold-dots" aria-hidden="true">🧭</span><span class="settings-fold-title" id="admin-disc-label"></span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
                     <div id="admin-disc-days" class="admin-disc"></div>
+                    </details>
                 </div>
 
                 <!-- 🎨 מראה ותצוגה -->
