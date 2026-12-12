@@ -15739,6 +15739,34 @@ html.light-mode .hf-all-goals { color: color-mix(in srgb, var(--accent-purple) 5
 .glib-subs:not(:has(> :nth-child(4))) > .glib-sub-chip { flex-shrink: 1; max-width: 100%; white-space: normal; overflow-wrap: normal; text-align: start; line-height: 1.3; }
 /* איך מודדים: מילה ארוכה אחת ("Dagersutfordring") לא נשברת באמצע במסך צר */
 @media (max-width: 400px) { .vision-track-option { padding: 10px 9px; } .vision-track-option-title { font-size: .79rem; } }
+/* 📷 צילום של מה שאכלתי (הבחירה שלה 41): כפתור בלשונית "מה אכלתי" ליד "בא לי מתוק" (שורה אחת, יורדת שורה כשצר),
+   הבועה עם התמונה, וכרטיס האישור - שם ארוך יורד שורה, מספר לכל פריט, ✕ מוריד פריט, "לרשום" בצבע של כפתור השליחה */
+.ai-food-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.ai-food-acts > .ai-food-more { align-self: auto; }
+.ai-photo-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-color: color-mix(in srgb, var(--accent-purple-text) 55%, transparent); background: color-mix(in srgb, var(--accent-purple) 10%, transparent); }
+.ai-photo-btn svg { flex: none; width: 20px; height: 20px; color: var(--accent-purple-text); }
+/* הטקסט בשדה הכתיבה של העוזר לא נחתך גם במסך צר (גם בלי קשר למצלמה) */
+.ai-chat-input input::placeholder { font-size: .9rem; }
+.ai-chat-msg.is-photo { padding: 4px; }
+.ai-chat-msg.is-photo img { display: block; width: auto; max-width: min(200px, 58vw); max-height: 200px; border-radius: 14px; object-fit: cover; }
+.ai-photo-q { margin: 0; font-size: .95rem; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.ai-photo-row { align-items: flex-start; gap: 8px; padding-block: 6px; padding-inline: 8px 4px; }
+.ai-photo-row textarea { flex: 1; min-width: 0; min-height: 40px; box-sizing: border-box; padding: 9px 10px; border-radius: 12px; border: 1.5px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: .92rem; font-weight: 700; line-height: 1.35; resize: none; overflow: hidden; overflow-wrap: anywhere; }
+.ai-photo-row input { flex: none; width: 68px; height: 40px; box-sizing: border-box; padding: 0 6px; border-radius: 12px; border: 1.5px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: .95rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.ai-photo-row input::-webkit-inner-spin-button, .ai-photo-row input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ai-photo-row textarea:focus, .ai-photo-row input:focus { outline: none; border-color: var(--accent-purple-text); }
+.ai-photo-del { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.ai-photo-del svg { width: 16px; height: 16px; }
+.ai-photo-del:focus-visible, .ai-photo-save:focus-visible { outline: 2px solid var(--accent-purple-text); outline-offset: 2px; }
+.ai-photo-total { margin: 0; font-size: .9rem; font-weight: 800; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ai-photo-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.ai-photo-save { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; max-width: 100%; box-sizing: border-box; padding: 8px 22px; border: 0; border-radius: 999px; background: var(--accent-purple-text); color: #fff; font: inherit; font-size: .92rem; font-weight: 800; line-height: 1.25; text-align: center; overflow-wrap: anywhere; cursor: pointer; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent-purple-text) 35%, transparent); }
+.ai-photo-save svg { flex: none; width: 17px; height: 17px; }
+/* הטקסט על צבע הערכה - כהה כשהצבע בהיר (שחור-לבן, צהוב, פסטל), לבן כשהוא כהה (כמו כפתור השליחה) */
+@supports (color: lch(from red l c h)) { .ai-photo-save { color: lch(from var(--accent-purple-text) calc((70 - l) * 1000) 0 0); } }
+.ai-photo-save:disabled { opacity: .5; cursor: default; box-shadow: none; }
+.ai-photo-card.is-done textarea, .ai-photo-card.is-done input { border-color: transparent; opacity: 1; color: var(--text-primary); -webkit-text-fill-color: var(--text-primary); }
+.ai-photo-card.is-done .ai-photo-del { display: none; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

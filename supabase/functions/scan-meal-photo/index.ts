@@ -2,8 +2,8 @@
 //
 // Premium-only feature: accepts a base64 photo of a meal and uses a real vision-capable
 // AI model to identify the food items present and estimate calories for each, returning
-// {items: [{food_name, calories}, ...]}. The frontend drops each item straight into the
-// next empty meal-tracker row for the selected date and saves - no manual typing.
+// {items: [{food_name, calories, protein_grams}, ...]}. The app (ai-chat.js, "What I ate" in the assistant,
+// since 2026-12-12) shows them for approval - names and numbers can be fixed - and logs them as one entry.
 //
 // Gated on Premium alone - is_premium or new_me_purchased (like parse-schedule-request) - no free-tier
 // fallback, since reliable food identification + calorie estimation needs real vision
@@ -68,9 +68,8 @@ Deno.serve(async (req) => {
             .eq("user_id", userId)
             .maybeSingle();
         // משתמשת שאינה פרימיום מקבלת 5 שימושים חינמיים לכל החיים לפני שהיא
-        // נחסמת - מחליף את חסימת ה-402 הגורפת שהייתה כאן קודם. הפונקציה הזו
-        // עדיין לא מחוברת מהלקוח בפועל (ר' handleAiBrainImageSelected ב-app.js
-        // שמנתב הכל ל-scan-recipe-image כרגע) - זה כאן להגנה-בעומק כשזה יחובר
+        // נחסמת - מחליף את חסימת ה-402 הגורפת שהייתה כאן קודם. מחובר מ-2026-12-12:
+        // הכפתור "צילום של מה שאכלתי" בעוזר (ai-chat.js aiFoodPhotoRun)
         const MEAL_PHOTO_SCAN_FREE_LIFETIME_LIMIT = 5;
         const mealScanLifetimeUsed = usageRow?.meal_photo_scan_lifetime_used || 0;
         const gate = await aiGate(supabase, userId, plan, "ai", mealScanLifetimeUsed, MEAL_PHOTO_SCAN_FREE_LIFETIME_LIMIT);
@@ -87,7 +86,8 @@ Deno.serve(async (req) => {
         // שהוא מזהה בתמונה, ובלי הנחיה מפורשת נוטה לענות באנגלית תמיד, גם
         // כשהאפליקציה כולה בעברית/ספרדית/וכו'. משם השם הנוצר תואם את שפת
         // הממשק שהמשתמשת בחרה, לא רק את שפת התמונה עצמה
-        const LANGUAGE_NAMES: Record<string, string> = { en: "English", he: "Hebrew", es: "Spanish", fr: "French", ar: "Arabic", ru: "Russian", de: "German", pt: "Portuguese", ja: "Japanese", zh: "Chinese", hi: "Hindi", ko: "Korean", tr: "Turkish", id: "Indonesian", it: "Italian", vi: "Vietnamese", pl: "Polish", th: "Thai", ur: "Urdu", bn: "Bengali", sw: "Swahili", uk: "Ukrainian", el: "Greek", nl: "Dutch", ca: "Catalan", ro: "Romanian", yo: "Yoruba" };
+        // כל 33 השפות של האפליקציה (2026-12-12 - נוספו שוודית, נורווגית, דנית, צ'כית, הונגרית ופינית)
+        const LANGUAGE_NAMES: Record<string, string> = { en: "English", he: "Hebrew", es: "Spanish", fr: "French", ar: "Arabic", ru: "Russian", de: "German", pt: "Portuguese (Brazil)", ja: "Japanese", zh: "Simplified Chinese", hi: "Hindi", ko: "Korean", tr: "Turkish", id: "Indonesian", it: "Italian", vi: "Vietnamese", pl: "Polish", th: "Thai", ur: "Urdu", bn: "Bengali", sw: "Swahili", uk: "Ukrainian", el: "Greek", nl: "Dutch", ca: "Catalan", ro: "Romanian", yo: "Yoruba", sv: "Swedish", nb: "Norwegian Bokmål", da: "Danish", cs: "Czech", hu: "Hungarian", fi: "Finnish" };
         const languageName = LANGUAGE_NAMES[language] || "English";
 
         const anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
@@ -109,7 +109,7 @@ Deno.serve(async (req) => {
                                 type: "text",
                                 text:
                                     "This photo shows a meal. Identify each distinct food item visible and estimate its " +
-                                    "calorie count as best you can from portion size and appearance. Unless the food " +
+                                    "calorie count and its protein in grams as best you can from portion size and appearance. Unless the food " +
                                     "clearly looks deep-fried, breaded or battered in the photo, assume it was baked, " +
                                     "grilled or cooked in a pan with very little oil - do not add frying oil that isn't visible. Combine items that " +
                                     "are clearly part of one dish into a single entry rather than over-splitting. Write " +
@@ -134,8 +134,10 @@ Deno.serve(async (req) => {
                                         properties: {
                                             food_name: { type: "string" },
                                             calories: { type: "integer" },
+                                            // 📷 בעוזר ("מה אכלתי", 2026-12-12): החלבון נרשם יחד עם הקלוריות
+                                            protein_grams: { type: "integer" },
                                         },
-                                        required: ["food_name", "calories"],
+                                        required: ["food_name", "calories", "protein_grams"],
                                     },
                                 },
                             },

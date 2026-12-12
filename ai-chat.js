@@ -65,6 +65,7 @@ function openAiChat(tool) {
                 <button type="submit" class="ai-chat-send" aria-label="${aiChatEsc(t('ai_chat_send'))}">${AI_CHAT_SVG.send}</button>
                 <p class="ai-chat-note">${aiChatEsc(t('ai_disclaimer_caption'))}</p>
             </form>
+            <input type="file" class="ai-chat-cam-file" accept="image/*" hidden>
         </div>`;
     (document.querySelector('.phone-wrapper') || document.body).appendChild(wrap);
     document.body.classList.add('ai-chat-open');
@@ -74,6 +75,9 @@ function openAiChat(tool) {
     wrap.querySelector('.ai-chat-input').addEventListener('submit', e => { e.preventDefault(); if (aiChatBusy) return; if (typeof stopDictation === 'function') stopDictation(); aiChatSend(); });
     // 🎙️ לדבר במקום להקליד (לפי בקשה מפורשת, 2026-10-21) - אותה הכתבה כמו בפתקים, בכל הכלים של העוזר
     wrap.querySelector('.ai-chat-mic').addEventListener('click', e => { if (typeof toggleDictation === 'function') toggleDictation('ai-chat-field', e.currentTarget); });
+    // 📷 צילום של מה שאכלתי (הבחירה שלה 41) - הכפתור בלשונית "מה אכלתי" (aiFoodPhotoBtn)
+    const camFile = wrap.querySelector('.ai-chat-cam-file');
+    camFile.addEventListener('change', () => { const f = camFile.files && camFile.files[0]; camFile.value = ''; if (f) aiFoodPhotoRun(f); });
     wrap.querySelector('#ai-chat-field').addEventListener('input', aiFoodSuggest);
     wrap.querySelector('#ai-chat-field').addEventListener('input', aiChatAskCalm);
     aiChatHookToasts();
@@ -762,9 +766,28 @@ function aiFoodShowTab(tab, byUser) {
     aiShop = tab === 'list' ? { step: 'list' } : null;
     aiFoodSuggestHide();
     pane.innerHTML = '';
-    if (tab === 'write') { pane.innerHTML = `<p class="ai-food-write is-ask${aiChatAskWaitOk() ? ' is-waiting' : ''}">${aiChatEsc(t('ai_chat_ask_food'))}</p>`; aiFoodSweetBtn(pane); }
+    if (tab === 'write') {
+        pane.innerHTML = `<p class="ai-food-write is-ask${aiChatAskWaitOk() ? ' is-waiting' : ''}">${aiChatEsc(t('ai_chat_ask_food'))}</p><div class="ai-food-acts"></div>`;
+        const acts = pane.querySelector('.ai-food-acts');
+        aiFoodPhotoBtn(acts);
+        aiFoodSweetBtn(pane, acts);
+    }
     else if (tab === 'saved') aiFoodSavedPane(pane);
     else aiFoodListPane(pane);
+}
+// 📷 "צילום של מה שאכלתי" (הבחירה שלה 41): ליד "בא לי מתוק", ממש מעל שורת הכתיבה. לא בתוך שורת הכתיבה - שם אין מקום
+// (הטקסט בשדה היה נחתך כמעט בכל השפות)
+function aiFoodPhotoBtn(host) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ai-food-more ai-photo-btn';
+    btn.innerHTML = `${AI_CHAT_SVG.camera}<span>${aiChatEsc(t('ai_food_photo_btn'))}</span>`;
+    btn.addEventListener('click', () => {
+        if (aiChatBusy || aiFoodPhotoBusy) return;
+        const f = aiChatEl() && aiChatEl().querySelector('.ai-chat-cam-file');
+        if (f) f.click();
+    });
+    host.appendChild(btn);
 }
 // ✓ בתוך הכרטיס: מה נרשם / מה נוסף לרשימה (או שגיאה)
 function aiFoodDoneEl() {
@@ -864,7 +887,7 @@ const AI_SWEET_EAT = [
 ];
 const AI_SWEET_DO = [['water', 'glass'], ['brush', 'brush'], ['walk', 'walk'], ['check', 'bubble']];
 function aiSweetSvg(g) { return typeof chgSvg === 'function' ? chgSvg(g, 'ai-sweet-ic') : ''; }
-function aiFoodSweetBtn(pane) {
+function aiFoodSweetBtn(pane, host) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'ai-food-more ai-sweet-btn';
@@ -884,7 +907,9 @@ function aiFoodSweetBtn(pane) {
         const b = aiChatBody();
         if (b) b.scrollTop += btn.getBoundingClientRect().top - b.getBoundingClientRect().top - 8;
     });
-    pane.append(btn, box);
+    // הכפתור בשורה עם 📷 (כשיש), והרעיונות מתחת לשורה
+    (host || pane).appendChild(btn);
+    pane.appendChild(box);
 }
 function aiFoodSweetFill(box) {
     const done = aiFoodDoneEl();
@@ -933,6 +958,178 @@ function aiFoodSweetRowEl(it, done) {
     });
     row.appendChild(add);
     return row;
+}
+// ---------- 📷 צילום של מה שאכלתי (הבחירה שלה 41, 2026-12-12) ----------
+// מצלמים או בוחרים תמונה, ה-AI (scan-meal-photo) מציע מה יש בה וכמה קלוריות לכל דבר, ותמיד מאשרים לפני שמירה:
+// אפשר לתקן שם או מספר ולהוריד פריט ב-✕. "לרשום" - שורה אחת ביומן האוכל (כמו כתיבה), עם ✏️ לתיקון אחר כך.
+// כל תמונה = פעולת AI אחת (בחינם: 5 ניסיונות לכל החיים). התמונה עצמה לא נשמרת
+let aiFoodPhotoBusy = false;
+async function aiFoodPhotoRun(file) {
+    if (!file || aiFoodPhotoBusy || aiChatBusy || !aiChatIsOpen()) return;
+    if (!/^image\//.test(file.type || '')) { aiChatSay(t('calx_photo_not_image'), null, 'is-error'); return; }
+    if (typeof supabaseClient === 'undefined' || !supabaseClient || !currentUserId) { aiChatSay(t('error_not_connected'), null, 'is-error'); return; }
+    aiChatTool = 'food';
+    aiChatSyncNote();
+    aiFoodSuggestHide();
+    aiChatAskCalm();
+    aiFoodPhotoBubble(file);
+    const typing = aiChatBubble(t('ai_food_photo_working'), 'bot', 'is-typing');
+    aiFoodPhotoBusy = true;
+    aiChatBusy = true;
+    let res = null, out = {};
+    try {
+        const payload = await downscaleImageToBase64(file, 1280, 0.85);
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+        if (!token) throw new Error('no session');
+        const send = () => fetch(`${SUPABASE_URL}/functions/v1/scan-meal-photo`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ imageBase64: payload.base64, mediaType: payload.mediaType, language: currentLang }),
+        });
+        res = await send().catch(() => null);
+        // תקלה רגעית ברשת או אצל ה-AI - עוד ניסיון אחד
+        if (!res || res.status >= 500) res = await send().catch(() => null);
+        out = res ? await res.json().catch(() => ({})) : {};
+    } catch (e) {
+        out = { error: 'failed' };
+    } finally {
+        aiFoodPhotoBusy = false;
+        aiChatBusy = false;
+        if (typing) typing.remove();
+    }
+    if (!aiChatIsOpen()) return;
+    if (res && (res.status === 402 || out.error === 'limit_reached')) {
+        if (out.scope === 'free_lifetime') {
+            aiChatSay(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_meal_photo')),
+                [{ label: t('premium_upgrade_cta'), onClick: () => { closeAiChat(); openPremiumUpgradeModal(); } }], 'is-error');
+        } else if (typeof openAiTopupSheet === 'function') openAiTopupSheet();   // 🤖 נגמרו פעולות ה-AI (ai-topup.js)
+        else aiChatSay(t('ai_monthly_limit_reached'), null, 'is-error');
+        return;
+    }
+    if (!res || !res.ok || !out.ok) { aiChatSay(t('ai_food_photo_failed'), null, 'is-error'); return; }
+    if (typeof loadAiUsage === 'function') loadAiUsage();
+    const items = (Array.isArray(out.items) ? out.items : []).map(it => {
+        const p = Number(it && it.protein_grams);
+        return {
+            name: String((it && it.food_name) || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+            kcal: Math.max(0, Math.round(Number(it && it.calories) || 0)),
+            prot: Number.isFinite(p) && p >= 0 ? Math.round(p) : null,
+        };
+    }).filter(it => it.name).slice(0, 12);
+    if (!items.length) { aiChatSay(t('ai_food_photo_none'), null, 'is-error'); return; }
+    aiFoodPhotoCard(items);
+}
+// הבועה שלי עם התמונה הקטנה
+function aiFoodPhotoBubble(file) {
+    const b = aiChatBody();
+    if (!b) return;
+    const el = document.createElement('div');
+    el.className = 'ai-chat-msg is-me is-photo';
+    const img = document.createElement('img');
+    img.alt = t('ai_food_photo_btn');
+    const url = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(url); aiChatScroll(); };
+    img.onerror = () => { URL.revokeObjectURL(url); el.remove(); };
+    img.src = url;
+    el.appendChild(img);
+    b.appendChild(el);
+    aiChatScroll();
+}
+// שם ארוך יורד שורה (לא נחתך) - השדה גדל לפי הטקסט
+function aiFoodPhotoGrow(ta) {
+    ta.style.height = 'auto';
+    ta.style.height = `${ta.scrollHeight + ta.offsetHeight - ta.clientHeight}px`;
+}
+function aiFoodPhotoCard(items) {
+    const b = aiChatBody();
+    if (!b) return;
+    const card = document.createElement('div');
+    card.className = 'ai-food-card ai-photo-card';
+    card.innerHTML = `<p class="ai-photo-q">${aiChatEsc(t('ai_food_photo_q'))}</p><div class="ai-food-rows"></div>
+        <p class="ai-photo-total" aria-live="polite"></p>
+        <div class="ai-photo-acts"><button type="button" class="ai-photo-save">${AI_FOOD_SVG.check}<span>${aiChatEsc(t('ai_food_photo_save'))}</span></button><button type="button" class="ai-food-more ai-photo-cancel">${aiChatEsc(t('cancel_btn'))}</button></div>`;
+    const rows = card.querySelector('.ai-food-rows');
+    const total = card.querySelector('.ai-photo-total');
+    const save = card.querySelector('.ai-photo-save');
+    const cancel = card.querySelector('.ai-photo-cancel');
+    const read = () => [...rows.querySelectorAll('.ai-photo-row')].map(r => ({
+        name: r.querySelector('textarea').value.replace(/\s+/g, ' ').trim(),
+        kcal: Math.max(0, Math.min(9999, Math.round(Number(r.querySelector('input').value) || 0))),
+        prot: r.dataset.prot === '' ? null : Number(r.dataset.prot),
+    })).filter(x => x.name);
+    const sum = () => {
+        const list = read();
+        const kcal = list.reduce((s, x) => s + x.kcal, 0);
+        const prot = list.length && list.every(x => x.prot != null) ? list.reduce((s, x) => s + x.prot, 0) : null;
+        const n = v => Number(v).toLocaleString(currentLang);
+        total.textContent = prot != null
+            ? t('ai_food_photo_total_p').replace('{calories}', n(kcal)).replace('{protein}', n(prot))
+            : t('ai_food_photo_total').replace('{calories}', n(kcal));
+        save.disabled = !list.length || kcal <= 0;
+        return { list, kcal, prot };
+    };
+    items.forEach(it => {
+        const row = document.createElement('div');
+        row.className = 'ai-food-row ai-photo-row';
+        row.dataset.prot = it.prot == null ? '' : String(it.prot);
+        const name = document.createElement('textarea');
+        name.rows = 1;
+        name.maxLength = 80;
+        name.value = it.name;
+        name.setAttribute('aria-label', t('ai_food_photo_name'));
+        name.addEventListener('input', () => { aiFoodPhotoGrow(name); sum(); });
+        name.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+        const kcal = document.createElement('input');
+        kcal.type = 'number';
+        kcal.inputMode = 'numeric';
+        kcal.min = '0';
+        kcal.max = '9999';
+        kcal.step = '1';
+        kcal.value = String(it.kcal);
+        kcal.setAttribute('aria-label', `${t('calories_unit')} – ${it.name}`);
+        kcal.addEventListener('input', sum);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'ai-photo-del';
+        del.setAttribute('aria-label', `${t('ai_food_photo_remove')}: ${it.name}`);
+        del.innerHTML = AI_CHAT_SVG.x;
+        del.addEventListener('click', () => { row.remove(); sum(); });
+        row.append(name, kcal, del);
+        rows.appendChild(row);
+    });
+    cancel.addEventListener('click', () => {
+        card.remove();
+        aiChatSay(t('ai_food_photo_skip'));
+    });
+    save.addEventListener('click', async () => {
+        if (save.dataset.busy) return;
+        const { list, kcal, prot } = sum();
+        if (!list.length || kcal <= 0) return;
+        save.dataset.busy = '1';
+        card.querySelectorAll('button, input, textarea').forEach(x => { x.disabled = true; });
+        aiChatTool = 'food';
+        aiChatSyncNote();
+        aiChatHighlightTool('food');
+        if (typeof lastFoodQuickEntry !== 'undefined') lastFoodQuickEntry = null;
+        aiChatAnswered = false;
+        const reasoning = `📷 ${list.map(x => `${x.name}: ${x.kcal}`).join('; ')}`;
+        try {
+            await commitFoodQuickAdd(list.map(x => x.name).join(', '), kcal, prot, reasoning);
+            card.classList.add('is-done');
+            card.querySelector('.ai-photo-acts').remove();
+        } catch (e) {
+            console.error('meal photo log failed', e);
+            delete save.dataset.busy;
+            card.querySelectorAll('button, input, textarea').forEach(x => { x.disabled = false; });
+            sum();
+            if (aiChatIsOpen()) aiChatSay(t('nm_save_error'), null, 'is-error');
+        }
+    });
+    b.appendChild(card);
+    rows.querySelectorAll('textarea').forEach(aiFoodPhotoGrow);
+    sum();
+    aiFoodCardIntoView(card);
 }
 // 🛒 "רשימה": מה שעוד לא נקנה (בלי מה שבדרך), ומה שכבר בעגלה ✓ בסוף. 12 ראשונים, והשאר ב"לפתוח את רשימת הקניות"
 function aiFoodListPane(pane) {
