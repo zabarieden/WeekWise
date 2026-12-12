@@ -782,7 +782,7 @@ translations.cs = {
     theme_name_blue_teal: "Modrá a tyrkysová",
     theme_name_botanical_greenhouse: "Botanický skleník",
     theme_name_bull_run: "Býčí trh",
-    theme_name_cherry_blossom: "Třešňový květ",
+    theme_name_cherry_blossom: "Třešňový květ", theme_name_mono_bw: "Černobílá", theme_name_gray_gold: "Šedá a zlatá",
     theme_name_citrus_lime: "Citrus a limetka",
     theme_name_cotton_candy: "Cukrová vata",
     theme_name_deep_space: "Hluboký vesmír",
@@ -1247,7 +1247,7 @@ translations.cs = {
     weather_sky_storm: "Bouřka",
     faq_a_ai_icon: "Ano – v Nastavení > Vzhled a zobrazení. Výchozí je jemná bublina a s Premium můžete vybrat i vznášející se mozek nebo robota.",
     faq_a_new_me_favorites: "Ano. V dotazníku (i při jeho opakování z nastavení) můžete u každého jídla vybrat až 2 možnosti. První je v menu a pod ní je řádek „nebo“ s druhou – klepnutím na něj se jen pro dnešek přepnete na ni. A pokud se snídaně nesnědla včas, „⏰ Později“ ji přesune na pozdější část dne, aniž by se změnily kalorie.",
-    faq_a_theme_mode: "Některé speciální motivy vypadají nejlépe v tmavém režimu – Akvarel, Polární záře, Barbie a čtyři třpytivé motivy –, takže výběr jednoho z nich přepne aplikaci do tmavého režimu a výběr jakéhokoli jiného motivu (i rakety) do světlého. Černá a Tmavě šedá zůstávají tmavé. Potom to můžete kdykoli změnit přes 🌙 v nabídce nebo Světlý Režim v nastavení.",
+    faq_a_theme_mode: "Některé speciální motivy vypadají nejlépe v tmavém režimu – Akvarel, Polární záře, Barbie a čtyři třpytivé motivy –, takže výběr jednoho z nich přepne aplikaci do tmavého režimu a výběr jakéhokoli jiného motivu (i rakety) do světlého. Černá a Tmavě šedá zůstávají tmavé. Potom to můžete kdykoli změnit přes 🌙 v nabídce nebo Světlý Režim v nastavení. Černobílá také začíná tmavě. Každá barva má světlou i tmavou verzi – i bílá a béžová – a nový vzhled se rozšíří v kruhu od barvy, na kterou klepnete.",
     faq_a_water_month: "Ve sledování vody. U každého záznamu v dnešním záznamu je čas, kdy byl přidán, a „Měsíční tabulka“ otevře celý měsíc: u každého dne je vidět, kolik litrů se vypilo (✓, když se splnil denní cíl), a klepnutí na den ukáže jeho záznamy i s časy.",
     faq_q_ai_icon: "Můžu změnit ikonu AI asistenta?",
     faq_q_new_me_favorites: "Můžu v NOT10 Nourish+ vybrat dvě oblíbené možnosti pro jedno jídlo?",
@@ -4389,4 +4389,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '734';

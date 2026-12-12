@@ -2209,7 +2209,7 @@ function renderHomeDevWx() {
     }));
     bar.querySelector('[data-mode]').addEventListener('click', () => { applyLightMode(document.documentElement.classList.contains('light-mode') ? false : true); renderHomeDevWx(); });
     bar.querySelector('[data-reset]').addEventListener('click', () => {
-        try { applyColorTheme(localStorage.getItem(colorThemeKey()) || 'rose_gold'); applyLightMode(localStorage.getItem('weekwise_light_mode') === 'true'); } catch {}
+        try { applyColorTheme(localStorage.getItem(colorThemeKey()) || 'mono_bw'); applyLightMode(localStorage.getItem('weekwise_light_mode') === 'true'); } catch {}
         homeDevWxDay = true;
         previewHomeWeather(null);
         renderHomeDevWx();

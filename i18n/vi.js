@@ -782,7 +782,7 @@ translations.vi = {
     theme_name_blue_teal: "Lam & Mòng két",
     theme_name_botanical_greenhouse: "Nhà kính thực vật",
     theme_name_bull_run: "Thị trường giá lên",
-    theme_name_cherry_blossom: "Hoa anh đào",
+    theme_name_cherry_blossom: "Hoa anh đào", theme_name_mono_bw: "Đen trắng", theme_name_gray_gold: "Xám & Vàng kim",
     theme_name_citrus_lime: "Cam chanh",
     theme_name_cotton_candy: "Kẹo bông",
     theme_name_deep_space: "Không gian sâu thẳm",
@@ -1247,7 +1247,7 @@ translations.vi = {
     weather_sky_storm: "Giông bão",
     faq_a_ai_icon: "Có – trong Cài đặt > Giao Diện & Hiển Thị. Bong bóng mềm là mặc định, và với Premium bạn còn có thể chọn bộ não lơ lửng hoặc robot.",
     faq_a_new_me_favorites: "Có. Trong bảng câu hỏi (và khi làm lại từ cài đặt), bạn có thể chọn tối đa 2 lựa chọn cho mỗi bữa. Lựa chọn đầu tiên hiện trong thực đơn, bên dưới có dòng “hoặc” cho lựa chọn thứ hai – chạm vào sẽ đổi sang nó chỉ trong hôm nay. Và nếu bữa sáng chưa ăn đúng giờ, “⏰ Lát nữa” sẽ dời nó sang muộn hơn trong ngày, không thay đổi lượng calo.",
-    faq_a_theme_mode: "Một số chủ đề đặc biệt đẹp nhất ở chế độ tối – Màu nước, Cực quang, Barbie và bốn chủ đề lấp lánh – nên chọn một trong số đó sẽ chuyển ứng dụng sang chế độ tối, còn chọn bất kỳ chủ đề nào khác (kể cả tên lửa) sẽ chuyển sang sáng. Đen và Xám đậm vẫn giữ tối. Bạn luôn có thể đổi lại sau bằng 🌙 trong menu hoặc Chế Độ Sáng trong cài đặt.",
+    faq_a_theme_mode: "Một số chủ đề đặc biệt đẹp nhất ở chế độ tối – Màu nước, Cực quang, Barbie và bốn chủ đề lấp lánh – nên chọn một trong số đó sẽ chuyển ứng dụng sang chế độ tối, còn chọn bất kỳ chủ đề nào khác (kể cả tên lửa) sẽ chuyển sang sáng. Đen và Xám đậm vẫn giữ tối. Bạn luôn có thể đổi lại sau bằng 🌙 trong menu hoặc Chế Độ Sáng trong cài đặt. Đen trắng cũng bắt đầu ở chế độ tối. Mỗi màu đều có bản sáng và bản tối – cả Trắng và Be – và giao diện mới lan ra theo vòng tròn từ màu bạn chạm.",
     faq_a_water_month: "Trong mục theo dõi nước. Mỗi mục trong ghi nhận hôm nay đều hiện giờ được thêm vào, và \"Bảng theo tháng\" mở cả tháng: mỗi ngày hiện đã uống bao nhiêu lít (✓ khi đạt mục tiêu ngày), và chạm vào một ngày sẽ hiện các mục của ngày đó kèm giờ.",
     faq_q_ai_icon: "Có thể đổi biểu tượng trợ lý AI không?",
     faq_q_new_me_favorites: "Có thể chọn hai lựa chọn yêu thích cho một bữa trong NOT10 Nourish+ không?",
@@ -4383,4 +4383,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '734';

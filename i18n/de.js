@@ -782,7 +782,7 @@ translations.de = {
     theme_name_blue_teal: "Blau & Türkis",
     theme_name_botanical_greenhouse: "Botanisches Gewächshaus",
     theme_name_bull_run: "Bullenmarkt",
-    theme_name_cherry_blossom: "Kirschblüte",
+    theme_name_cherry_blossom: "Kirschblüte", theme_name_mono_bw: "Schwarz-Weiß", theme_name_gray_gold: "Grau & Gold",
     theme_name_citrus_lime: "Zitrus & Limette",
     theme_name_cotton_candy: "Zuckerwatte",
     theme_name_deep_space: "Tiefer Weltraum",
@@ -1247,7 +1247,7 @@ translations.de = {
     weather_sky_storm: "Gewitter",
     faq_a_ai_icon: "Ja – unter Einstellungen > Aussehen & Anzeige. Die weiche Blase ist die Standardeinstellung, und mit Premium kannst du auch ein schwebendes Gehirn oder einen Roboter wählen.",
     faq_a_new_me_favorites: "Ja. Im Fragebogen (und beim Wiederholen über die Einstellungen) kannst du bis zu 2 Optionen pro Mahlzeit wählen. Die erste steht im Menü, darunter eine „oder“-Zeile mit der zweiten – ein Tippen darauf wechselt nur für heute zu ihr. Und wenn das Frühstück nicht rechtzeitig gegessen wurde, verschiebt „⏰ Später“ es auf später am Tag, ohne die Kalorien zu ändern.",
-    faq_a_theme_mode: "Manche besonderen Designs sehen dunkel am schönsten aus – Aquarell, Polarlicht, Barbie und die vier Glitzer-Designs –, deshalb schaltet die Wahl eines davon die App in den dunklen Modus, und jedes andere Design (auch die Rakete) schaltet sie auf hell. Schwarz und Dunkelgrau bleiben dunkel. Danach kannst du jederzeit mit 🌙 im Menü oder mit „Heller Modus“ in den Einstellungen wechseln.",
+    faq_a_theme_mode: "Manche besonderen Designs sehen dunkel am schönsten aus – Aquarell, Polarlicht, Barbie und die vier Glitzer-Designs –, deshalb schaltet die Wahl eines davon die App in den dunklen Modus, und jedes andere Design (auch die Rakete) schaltet sie auf hell. Schwarz und Dunkelgrau bleiben dunkel. Danach kannst du jederzeit mit 🌙 im Menü oder mit „Heller Modus“ in den Einstellungen wechseln. Schwarz-Weiß startet auch dunkel. Jede Farbe hat eine helle und eine dunkle Version – auch Weiß und Beige – und der neue Look breitet sich im Kreis von der angetippten Farbe aus.",
     faq_a_water_month: "Im Wasser-Tracking. Bei jedem Eintrag im heutigen Protokoll steht die Uhrzeit, zu der er hinzugefügt wurde, und „Monatstabelle“ öffnet den ganzen Monat: Jeder Tag zeigt, wie viele Liter getrunken wurden (✓, wenn das Tagesziel erreicht wurde), und ein Tippen auf einen Tag zeigt seine Einträge mit Uhrzeit.",
     faq_q_ai_icon: "Kann ich das Symbol des KI-Assistenten ändern?",
     faq_q_new_me_favorites: "Kann ich in NOT10 Nourish+ zwei Lieblingsoptionen für eine Mahlzeit wählen?",
@@ -4383,4 +4383,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '734';

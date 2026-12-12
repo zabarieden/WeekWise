@@ -782,7 +782,7 @@ translations.tr = {
     theme_name_blue_teal: "Mavi ve Turkuaz",
     theme_name_botanical_greenhouse: "Botanik Sera",
     theme_name_bull_run: "Boğa Piyasası",
-    theme_name_cherry_blossom: "Kiraz Çiçeği",
+    theme_name_cherry_blossom: "Kiraz Çiçeği", theme_name_mono_bw: "Siyah Beyaz", theme_name_gray_gold: "Gri ve Altın",
     theme_name_citrus_lime: "Narenciye ve Misket Limonu",
     theme_name_cotton_candy: "Pamuk Şeker",
     theme_name_deep_space: "Derin Uzay",
@@ -1247,7 +1247,7 @@ translations.tr = {
     weather_sky_storm: "Fırtına",
     faq_a_ai_icon: "Evet – Ayarlar > Görünüm ve Ekran'da. Varsayılan yumuşak baloncuktur; Premium ile süzülen bir beyin ya da robot da seçebilirsin.",
     faq_a_new_me_favorites: "Evet. Ankette (ve ayarlardan yeniden doldururken) her öğün için en fazla 2 seçenek seçebilirsin. İlki menüde görünür, altında ikincisi için bir “ya da” satırı olur – ona dokunmak yalnızca bugün için onu seçer. Kahvaltı zamanında yenmediyse “⏰ Sonra” onu günün ilerleyen saatlerine taşır, kaloriler değişmez.",
-    faq_a_theme_mode: "Bazı özel temalar koyu modda en güzel görünür (Suluboya, Kuzey Işıkları, Barbie ve dört Işıltı teması); bu yüzden bunlardan birini seçmek uygulamayı koyu moda, başka herhangi bir temayı (roket de dahil) seçmek ise açık moda geçirir. Siyah ve Koyu Gri koyu kalır. Sonra istediğin zaman menüdeki 🌙 ile ya da ayarlardaki Açık Mod ile değiştirebilirsin.",
+    faq_a_theme_mode: "Bazı özel temalar koyu modda en güzel görünür (Suluboya, Kuzey Işıkları, Barbie ve dört Işıltı teması); bu yüzden bunlardan birini seçmek uygulamayı koyu moda, başka herhangi bir temayı (roket de dahil) seçmek ise açık moda geçirir. Siyah ve Koyu Gri koyu kalır. Sonra istediğin zaman menüdeki 🌙 ile ya da ayarlardaki Açık Mod ile değiştirebilirsin. Siyah Beyaz da koyu başlar. Her rengin açık ve koyu bir sürümü var – Beyaz ve Bej'in de – ve yeni görünüm dokunduğun renkten bir daire hâlinde yayılır.",
     faq_a_water_month: "Su takibinde. Bugünün kaydındaki her girişin yanında eklendiği saat yazar, \"Aylık tablo\" ise bütün ayı açar: her günde kaç litre içildiği görünür (günlük hedefe ulaşıldığında ✓) ve bir güne dokunmak o günün girişlerini saatleriyle gösterir.",
     faq_q_ai_icon: "Yapay zekâ asistanının simgesini değiştirebilir miyim?",
     faq_q_new_me_favorites: "NOT10 Nourish+'ta bir öğün için iki favori seçenek seçebilir miyim?",
@@ -4384,4 +4384,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '734';

@@ -782,7 +782,7 @@ translations.nb = {
     theme_name_blue_teal: "Blått & petrol",
     theme_name_botanical_greenhouse: "Botanisk drivhus",
     theme_name_bull_run: "Oksemarked",
-    theme_name_cherry_blossom: "Kirsebærblomst",
+    theme_name_cherry_blossom: "Kirsebærblomst", theme_name_mono_bw: "Svart-hvitt", theme_name_gray_gold: "Grått og gull",
     theme_name_citrus_lime: "Sitrus & lime",
     theme_name_cotton_candy: "Sukkerspinn",
     theme_name_deep_space: "Det dype rom",
@@ -1247,7 +1247,7 @@ translations.nb = {
     weather_sky_storm: "Tordenvær",
     faq_a_ai_icon: "Ja – under Innstillinger > Utseende og skjerm. Den myke boblen er standard, og med Premium kan du også velge en svevende hjerne eller en robot.",
     faq_a_new_me_favorites: "Ja. I spørreskjemaet (og når du tar det på nytt fra innstillingene) kan du velge opptil 2 alternativer for hvert måltid. Det første står i menyen, med en «eller»-linje under for det andre – et trykk på den bytter til det bare for i dag. Og hvis frokosten ikke ble spist i tide, flytter «⏰ Senere» den til senere på dagen, uten at kaloriene endres.",
-    faq_a_theme_mode: "Noen spesialtemaer er finest i mørkt – Akvarell, Nordlys, Barbie og de fire glittertemaene – så når du velger ett av dem, bytter appen til mørk modus, og et hvilket som helst annet tema (også raketten) bytter den til lys. Svart og Mørkegrå forblir mørke. Du kan alltid endre det etterpå med 🌙 i menyen eller med Lys Modus i innstillingene.",
+    faq_a_theme_mode: "Noen spesialtemaer er finest i mørkt – Akvarell, Nordlys, Barbie og de fire glittertemaene – så når du velger ett av dem, bytter appen til mørk modus, og et hvilket som helst annet tema (også raketten) bytter den til lys. Svart og Mørkegrå forblir mørke. Du kan alltid endre det etterpå med 🌙 i menyen eller med Lys Modus i innstillingene. Svart-hvitt starter også mørkt. Hver farge har en lys og en mørk versjon – også Hvit og Beige – og det nye utseendet sprer seg i en sirkel fra fargen du trykket på.",
     faq_a_water_month: "I vannsporingen. Hver oppføring i dagens logg viser tidspunktet den ble lagt til, og «Månedstabell» åpner hele måneden: hver dag viser hvor mange liter som ble drukket (✓ når dagsmålet ble nådd), og et trykk på en dag viser oppføringene med klokkeslett.",
     faq_q_ai_icon: "Kan jeg bytte ikonet til AI-assistenten?",
     faq_q_new_me_favorites: "Kan jeg velge to favorittalternativer for et måltid i NOT10 Nourish+?",
@@ -4385,4 +4385,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '734';

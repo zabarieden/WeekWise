@@ -782,7 +782,7 @@ translations.ko = {
     theme_name_blue_teal: "블루 & 틸",
     theme_name_botanical_greenhouse: "식물원 온실",
     theme_name_bull_run: "강세장",
-    theme_name_cherry_blossom: "벚꽃",
+    theme_name_cherry_blossom: "벚꽃", theme_name_mono_bw: "흑백", theme_name_gray_gold: "그레이 & 골드",
     theme_name_citrus_lime: "시트러스 라임",
     theme_name_cotton_candy: "솜사탕",
     theme_name_deep_space: "깊은 우주",
@@ -1247,7 +1247,7 @@ translations.ko = {
     weather_sky_storm: "뇌우",
     faq_a_ai_icon: "네 – 설정 > 외관 및 화면에서요. 기본은 부드러운 버블이고, Premium에서는 떠다니는 뇌나 로봇도 고를 수 있어요.",
     faq_a_new_me_favorites: "네. 설문에서(설정에서 다시 할 때도) 식사마다 최대 2가지를 고를 수 있어요. 첫 번째가 메뉴에 표시되고, 그 아래에 두 번째가 ‘또는’ 줄로 나와요 – 누르면 오늘만 그걸로 바뀌어요. 아침을 제때 못 먹었다면 ‘⏰ 나중에’로 오늘 나중 시간으로 옮길 수 있고, 칼로리는 바뀌지 않아요.",
-    faq_a_theme_mode: "특별 테마 중 일부는 다크에서 가장 예뻐요 – 수채화, 오로라, 바비, 네 가지 반짝이 테마 – 그래서 이 중 하나를 고르면 앱이 다크 모드로, 다른 테마(로켓 포함)를 고르면 라이트 모드로 바뀌어요. 블랙과 다크 그레이는 다크로 남아요. 나중에 언제든 메뉴의 🌙나 설정의 라이트 모드로 바꿀 수 있어요.",
+    faq_a_theme_mode: "특별 테마 중 일부는 다크에서 가장 예뻐요 – 수채화, 오로라, 바비, 네 가지 반짝이 테마 – 그래서 이 중 하나를 고르면 앱이 다크 모드로, 다른 테마(로켓 포함)를 고르면 라이트 모드로 바뀌어요. 블랙과 다크 그레이는 다크로 남아요. 나중에 언제든 메뉴의 🌙나 설정의 라이트 모드로 바꿀 수 있어요. 흑백도 다크로 시작해요. 모든 색에 라이트와 다크 버전이 있어요(화이트와 베이지도요). 새 모습은 누른 색에서 원을 그리며 퍼져요.",
     faq_a_water_month: "물 기록에서요. 오늘 기록의 각 항목 옆에 추가한 시간이 표시되고, '월간 표'를 열면 한 달 전체가 나와요. 날마다 마신 리터 수가 표시되고(하루 목표를 채운 날은 ✓), 날짜를 누르면 그날의 기록이 시간과 함께 보여요.",
     faq_q_ai_icon: "AI 어시스턴트 아이콘을 바꿀 수 있나요?",
     faq_q_new_me_favorites: "NOT10 Nourish+에서 한 끼에 좋아하는 옵션을 두 개 고를 수 있나요?",
@@ -4383,4 +4383,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '734';

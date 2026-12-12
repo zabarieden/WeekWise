@@ -782,7 +782,7 @@ translations.hu = {
     theme_name_blue_teal: "Kék és türkiz",
     theme_name_botanical_greenhouse: "Botanikus üvegház",
     theme_name_bull_run: "Bikapiac",
-    theme_name_cherry_blossom: "Cseresznyevirág",
+    theme_name_cherry_blossom: "Cseresznyevirág", theme_name_mono_bw: "Fekete-fehér", theme_name_gray_gold: "Szürke és arany",
     theme_name_citrus_lime: "Citrus és lime",
     theme_name_cotton_candy: "Vattacukor",
     theme_name_deep_space: "Mély űr",
@@ -1247,7 +1247,7 @@ translations.hu = {
     weather_sky_storm: "Vihar",
     faq_a_ai_icon: "Igen – a Beállítások > Megjelenés és kijelző részben. Alapból a puha buborék, Prémiummal pedig lebegő agyat vagy robotot is választhatsz.",
     faq_a_new_me_favorites: "Igen. A kérdőívben (és amikor a beállításokból újra kitöltöd) minden étkezéshez legfeljebb 2 lehetőséget választhatsz. Az első a menüben látszik, alatta egy „vagy” sor a másodikkal – rákoppintva csak mára arra váltasz. Ha pedig a reggeli nem fogyott el időben, a „⏰ Később” a nap későbbi részére teszi át, a kalória változása nélkül.",
-    faq_a_theme_mode: "Néhány különleges téma sötétben a legszebb – Akvarell, Sarki fény, Barbie és a négy csillámos téma –, ezért ha ezek közül választasz egyet, az app sötét módra vált, bármely más téma (a rakéta is) pedig világosra. A Fekete és a Sötétszürke sötét marad. Utána bármikor átválthatsz a menü 🌙 gombjával vagy a beállítások Világos Mód kapcsolójával.",
+    faq_a_theme_mode: "Néhány különleges téma sötétben a legszebb – Akvarell, Sarki fény, Barbie és a négy csillámos téma –, ezért ha ezek közül választasz egyet, az app sötét módra vált, bármely más téma (a rakéta is) pedig világosra. A Fekete és a Sötétszürke sötét marad. Utána bármikor átválthatsz a menü 🌙 gombjával vagy a beállítások Világos Mód kapcsolójával. A Fekete-fehér is sötéten indul. Minden színnek van világos és sötét változata – a Fehérnek és a Bézsnek is –, és az új megjelenés körben terjed szét a megérintett színtől.",
     faq_a_water_month: "A vízkövetésben. A mai napló minden bejegyzése mellett ott az idő, amikor hozzáadták, a „Havi táblázat” pedig megnyitja az egész hónapot: minden napnál látszik, hány liter fogyott (✓, ha meglett a napi cél), és egy napra koppintva megjelennek a bejegyzései időponttal.",
     faq_q_ai_icon: "Megváltoztathatom az AI-asszisztens ikonját?",
     faq_q_new_me_favorites: "Választhatok két kedvenc lehetőséget egy étkezéshez a NOT10 Nourish+-ban?",
@@ -4385,4 +4385,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '734';

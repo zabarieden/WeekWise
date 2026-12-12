@@ -782,7 +782,7 @@ translations.sw = {
     theme_name_blue_teal: "Bluu na Samawati",
     theme_name_botanical_greenhouse: "Kitalu cha Mimea",
     theme_name_bull_run: "Soko Linalopanda",
-    theme_name_cherry_blossom: "Maua ya Cheri",
+    theme_name_cherry_blossom: "Maua ya Cheri", theme_name_mono_bw: "Nyeusi na Nyeupe", theme_name_gray_gold: "Kijivu na Dhahabu",
     theme_name_citrus_lime: "Machungwa na Ndimu",
     theme_name_cotton_candy: "Pipi Pamba",
     theme_name_deep_space: "Anga za Mbali",
@@ -1247,7 +1247,7 @@ translations.sw = {
     weather_sky_storm: "Dhoruba",
     faq_a_ai_icon: "Ndiyo – katika Mipangilio > Muonekano na Skrini. Kiputo laini ndicho cha msingi, na ukiwa na Premium unaweza pia kuchagua ubongo unaoelea au roboti.",
     faq_a_new_me_favorites: "Ndiyo. Katika dodoso (na unapolijaza tena kutoka mipangilio) unaweza kuchagua hadi chaguo 2 kwa kila mlo. Cha kwanza kinaonekana kwenye menyu, na chini yake kuna mstari wa “au” wa cha pili – ukiugusa unabadilisha kwenda kwake kwa leo tu. Na kama kifungua kinywa hakikuliwa kwa wakati, “⏰ Baadaye” kinakisogeza hadi baadaye siku hiyo, bila kubadilisha kalori.",
-    faq_a_theme_mode: "Baadhi ya mandhari maalum zinapendeza zaidi kwenye giza – Rangi za Maji, Aurora, Barbie na mandhari nne za Kumetameta – kwa hivyo kuchagua moja wapo kunabadilisha programu kwenda hali ya giza, na kuchagua mandhari nyingine yoyote (pamoja na Roketi) kunaibadilisha kwenda mwanga. Nyeusi na Kijivu Iliyokolea zinabaki giza. Unaweza kubadilisha wakati wowote baadaye kwa 🌙 kwenye menyu au kwa Hali ya Mwanga kwenye mipangilio.",
+    faq_a_theme_mode: "Baadhi ya mandhari maalum zinapendeza zaidi kwenye giza – Rangi za Maji, Aurora, Barbie na mandhari nne za Kumetameta – kwa hivyo kuchagua moja wapo kunabadilisha programu kwenda hali ya giza, na kuchagua mandhari nyingine yoyote (pamoja na Roketi) kunaibadilisha kwenda mwanga. Nyeusi na Kijivu Iliyokolea zinabaki giza. Unaweza kubadilisha wakati wowote baadaye kwa 🌙 kwenye menyu au kwa Hali ya Mwanga kwenye mipangilio. Nyeusi na Nyeupe pia huanza ikiwa nyeusi. Kila rangi ina toleo jepesi na jeusi – hata Nyeupe na Krimu – na mwonekano mpya huenea kwa duara kutoka kwenye rangi uliyogusa.",
     faq_a_water_month: "Katika ufuatiliaji wa maji. Kila ingizo kwenye rekodi ya leo linaonyesha saa lilipoongezwa, na \"Jedwali la mwezi\" linafungua mwezi mzima: kila siku inaonyesha lita ngapi zilinywewa (✓ lengo la siku lilipofikiwa), na kugusa siku kunaonyesha maingizo yake pamoja na saa zake.",
     faq_q_ai_icon: "Je, ninaweza kubadilisha ikoni ya msaidizi wa AI?",
     faq_q_new_me_favorites: "Je, ninaweza kuchagua chaguo mbili ninazopenda kwa mlo mmoja katika NOT10 Nourish+?",
@@ -4385,4 +4385,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '734';

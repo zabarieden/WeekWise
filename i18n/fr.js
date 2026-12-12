@@ -782,7 +782,7 @@ translations.fr = {
     theme_name_blue_teal: "Bleu et turquoise",
     theme_name_botanical_greenhouse: "Serre botanique",
     theme_name_bull_run: "Marché haussier",
-    theme_name_cherry_blossom: "Fleur de cerisier",
+    theme_name_cherry_blossom: "Fleur de cerisier", theme_name_mono_bw: "Noir et blanc", theme_name_gray_gold: "Gris et or",
     theme_name_citrus_lime: "Agrumes et citron vert",
     theme_name_cotton_candy: "Barbe à papa",
     theme_name_deep_space: "Espace profond",
@@ -1247,7 +1247,7 @@ translations.fr = {
     weather_sky_storm: "Orage",
     faq_a_ai_icon: "Oui, dans Paramètres > Apparence et affichage. La bulle douce est l'icône par défaut, et avec Premium vous pouvez aussi choisir un cerveau flottant ou un robot.",
     faq_a_new_me_favorites: "Oui. Dans le questionnaire (et en le refaisant depuis les réglages), vous pouvez choisir jusqu'à 2 options par repas. La première s'affiche dans le menu, avec une ligne « ou » en dessous pour la seconde : un appui dessus passe à celle-ci pour aujourd'hui seulement. Et si le petit-déjeuner n'a pas été pris à temps, « ⏰ Plus tard » le reporte à plus tard dans la journée, sans changer les calories.",
-    faq_a_theme_mode: "Certains thèmes spéciaux sont plus beaux en sombre (Aquarelle, Aurore boréale, Barbie et les quatre thèmes Paillettes) : en choisir un fait passer l'appli en mode sombre, et choisir n'importe quel autre thème (la fusée aussi) la fait passer en clair. Noir et Gris foncé restent sombres. Vous pouvez toujours changer ensuite avec 🌙 dans le menu ou avec Mode Clair dans les paramètres.",
+    faq_a_theme_mode: "Certains thèmes spéciaux sont plus beaux en sombre (Aquarelle, Aurore boréale, Barbie et les quatre thèmes Paillettes) : en choisir un fait passer l'appli en mode sombre, et choisir n'importe quel autre thème (la fusée aussi) la fait passer en clair. Noir et Gris foncé restent sombres. Vous pouvez toujours changer ensuite avec 🌙 dans le menu ou avec Mode Clair dans les paramètres. Noir et blanc démarre aussi en sombre. Chaque couleur a une version claire et une version sombre – Blanc et Beige aussi – et le nouveau style se répand en cercle depuis la couleur touchée.",
     faq_a_water_month: "Dans le suivi de l'eau. Chaque entrée du journal du jour affiche l'heure à laquelle elle a été ajoutée, et « Tableau mensuel » ouvre tout le mois : chaque jour indique combien de litres ont été bus (✓ quand l'objectif quotidien est atteint), et un appui sur un jour affiche ses entrées avec leurs heures.",
     faq_q_ai_icon: "Puis-je changer l'icône de l'assistant IA ?",
     faq_q_new_me_favorites: "Puis-je choisir deux options préférées pour un repas dans NOT10 Nourish+ ?",
@@ -4383,4 +4383,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '734';

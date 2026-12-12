@@ -782,7 +782,7 @@ translations.ro = {
     theme_name_blue_teal: "Albastru și turcoaz",
     theme_name_botanical_greenhouse: "Seră botanică",
     theme_name_bull_run: "Piață în creștere",
-    theme_name_cherry_blossom: "Flori de cireș",
+    theme_name_cherry_blossom: "Flori de cireș", theme_name_mono_bw: "Alb-negru", theme_name_gray_gold: "Gri și auriu",
     theme_name_citrus_lime: "Citrice și lime",
     theme_name_cotton_candy: "Vată de zahăr",
     theme_name_deep_space: "Spațiu adânc",
@@ -1247,7 +1247,7 @@ translations.ro = {
     weather_sky_storm: "Furtună",
     faq_a_ai_icon: "Da – în Setări > Aspect și afișaj. Bula moale e cea implicită, iar cu Premium poți alege și un creier plutitor sau un robot.",
     faq_a_new_me_favorites: "Da. În chestionar (și când îl refaci din setări) poți alege până la 2 opțiuni pentru fiecare masă. Prima apare în meniu, cu un rând „sau” dedesubt pentru a doua – o atingere pe el trece la ea doar pentru azi. Iar dacă micul dejun n-a fost mâncat la timp, „⏰ Mai târziu” îl mută mai târziu în cursul zilei, fără să schimbe caloriile.",
-    faq_a_theme_mode: "Unele teme speciale arată cel mai bine pe întunecat – Acuarelă, Aurora boreală, Barbie și cele patru teme cu sclipici –, așa că alegerea uneia dintre ele trece aplicația în modul întunecat, iar alegerea oricărei alte teme (inclusiv Racheta) o trece în modul luminos. Negru și Gri închis rămân întunecate. Poți schimba oricând după aceea cu 🌙 din meniu sau cu Mod Luminos din setări.",
+    faq_a_theme_mode: "Unele teme speciale arată cel mai bine pe întunecat – Acuarelă, Aurora boreală, Barbie și cele patru teme cu sclipici –, așa că alegerea uneia dintre ele trece aplicația în modul întunecat, iar alegerea oricărei alte teme (inclusiv Racheta) o trece în modul luminos. Negru și Gri închis rămân întunecate. Poți schimba oricând după aceea cu 🌙 din meniu sau cu Mod Luminos din setări. Și Alb-negru pornește întunecat. Fiecare culoare are o versiune deschisă și una întunecată – și Alb și Bej – iar noul aspect se întinde în cerc din culoarea atinsă.",
     faq_a_water_month: "În urmărirea apei. Fiecare intrare din înregistrarea de azi arată ora la care a fost adăugată, iar „Tabel lunar” deschide toată luna: fiecare zi arată câți litri s-au băut (✓ când s-a atins obiectivul zilnic), iar o atingere pe o zi arată intrările ei cu orele.",
     faq_q_ai_icon: "Pot schimba pictograma asistentului AI?",
     faq_q_new_me_favorites: "Pot alege două opțiuni preferate pentru o masă în NOT10 Nourish+?",
@@ -4388,4 +4388,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '734';

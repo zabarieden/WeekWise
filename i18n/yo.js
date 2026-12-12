@@ -782,7 +782,7 @@ translations.yo = {
     theme_name_blue_teal: "Búlúù àti Tíìlì",
     theme_name_botanical_greenhouse: "Ilé Gíláàsì Ewéko",
     theme_name_bull_run: "Ọjà Tó Ń Gòkè",
-    theme_name_cherry_blossom: "Òdòdó Ṣẹ́rì",
+    theme_name_cherry_blossom: "Òdòdó Ṣẹ́rì", theme_name_mono_bw: "Dúdú àti Funfun", theme_name_gray_gold: "Eérú àti Wúrà",
     theme_name_citrus_lime: "Ọsàn àti Orombó",
     theme_name_cotton_candy: "Súìtì Òwú",
     theme_name_deep_space: "Òfuurufú Jínjìn",
@@ -1247,7 +1247,7 @@ translations.yo = {
     weather_sky_storm: "Ìjì",
     faq_a_ai_icon: "Bẹ́ẹ̀ ni – nínú Ètò > Ìrísí àti Ìfihàn. Àfòfó rírọ̀ ni ti àìyípadà, àti pẹ̀lú Premium o tún lè yan ọpọlọ tó ń léfòó tàbí rọ́bọ́ọ̀tì.",
     faq_a_new_me_favorites: "Bẹ́ẹ̀ ni. Nínú ìwé-ìbéèrè (àti nígbà tí o bá tún kún un láti Ètò), o lè yan tó àṣàyàn 2 fún oúnjẹ kọ̀ọ̀kan. Èkíní máa hàn nínú àkójọ oúnjẹ, pẹ̀lú ìlà “tàbí” nísàlẹ̀ rẹ̀ fún èkejì – títẹ̀ ẹ́ máa yí padà sí i fún òní nìkan. Bí a kò bá sì jẹ oúnjẹ àárọ̀ lásìkò, “⏰ Lẹ́yìn náà” máa sún un sí ìgbà míì lọ́jọ́ náà, láìyí kálórì padà.",
-    faq_a_theme_mode: "Àwọn àkòrí pàtàkì kan máa ń rẹwà jù nínú dúdú – Àwọ̀ omi, Aurora, Barbie àti àwọn àkòrí dídán mẹ́rẹ̀ẹ̀rin – nítorí náà yíyan ọ̀kan nínú wọn máa yí ohun èlò náà sí ipò dúdú, yíyan àkòrí mìíràn èyíkéyìí (àti rọ́kẹ́ẹ̀tì náà) sì máa yí i sí ìmọ́lẹ̀. Dúdú àti Eérú Dúdú máa wà ní dúdú. O lè yí i padà nígbàkígbà lẹ́yìn náà pẹ̀lú 🌙 nínú àkójọ àṣàyàn tàbí Ipò Ìmọ́lẹ̀ nínú ètò.",
+    faq_a_theme_mode: "Àwọn àkòrí pàtàkì kan máa ń rẹwà jù nínú dúdú – Àwọ̀ omi, Aurora, Barbie àti àwọn àkòrí dídán mẹ́rẹ̀ẹ̀rin – nítorí náà yíyan ọ̀kan nínú wọn máa yí ohun èlò náà sí ipò dúdú, yíyan àkòrí mìíràn èyíkéyìí (àti rọ́kẹ́ẹ̀tì náà) sì máa yí i sí ìmọ́lẹ̀. Dúdú àti Eérú Dúdú máa wà ní dúdú. O lè yí i padà nígbàkígbà lẹ́yìn náà pẹ̀lú 🌙 nínú àkójọ àṣàyàn tàbí Ipò Ìmọ́lẹ̀ nínú ètò. Dúdú àti Funfun náà máa ń bẹ̀rẹ̀ ní dúdú. Gbogbo àwọ̀ ló ní ẹ̀yà ìmọ́lẹ̀ àti ti òkùnkùn – Funfun àti Beige náà – ìrísí tuntun sì máa tàn kálẹ̀ bí òbìrí láti àwọ̀ tí o tẹ̀.",
     faq_a_water_month: "Nínú àbójútó omi. Ohun kọ̀ọ̀kan nínú àkọsílẹ̀ òní máa fi àkókò tí a fi kún un hàn, \"Tábìlì oṣù\" sì máa ṣí gbogbo oṣù: ọjọ́ kọ̀ọ̀kan máa fi iye lítà tí a mu hàn (✓ nígbà tí a bá dé góńgó ojoojúmọ́), títẹ ọjọ́ kan sì máa fi àwọn àkọsílẹ̀ rẹ̀ hàn pẹ̀lú àkókò wọn.",
     faq_q_ai_icon: "Ṣé mo lè yí àmì olùrànlọ́wọ́ AI padà?",
     faq_q_new_me_favorites: "Ṣé mo lè yan àṣàyàn méjì tí mo fẹ́ràn fún oúnjẹ kan nínú NOT10 Nourish+?",
@@ -4385,4 +4385,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '734';

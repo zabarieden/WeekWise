@@ -102,17 +102,49 @@ html[data-ui-scale="large"] { font-size: 22px; }
    הבסיסי (לא רק בגרסת light-mode כמו כל שאר הערכות) - כי המטרה שלהן היא
    רקע בהיר תמיד, לא תלוי במתג light-mode הנפרד; שחור/אפור-כהה נשארות
    בדפוס המינימלי הרגיל (כהה מטבעו כבר דרך ברירות המחדל ב-:root) */
+/* 🌙 מאז 2026-12-12 (בקשתה: "ללבן אין אפשרות לכהה... להוסיף לו כהה"; "בערכת נושא האחרונה הפתוחה אין לה אפשרות של כהה"):
+   ללבן ולבז' יש גם גרסה כהה - הסלקטור הבסיסי הוא הכהה, והבהיר הקודם עבר ל-html.light-mode (למטה), כמו בכל שאר הערכות.
+   הלבן בכהה: לילה סגלגל עם אותם ורוד וסגול; הבז' בכהה: חום קפה חם עם ורוד עתיק וקרמל */
 [data-color-theme="bg_white"] {
-    --bg-main: linear-gradient(135deg, #fdf2fb, #f5ecff);
-    --bg-row: rgba(168, 85, 247, 0.08);
-    --bg-glass: rgba(253, 246, 255, 0.75);
-    --bg-sheet: #fffdff;
-    --border-color: rgba(168, 85, 247, 0.15);
-    --text-primary: #1c1c1e;
-    --text-secondary: #6e6e73;
+    --bg-main: linear-gradient(135deg, #17121d, #201829);
+    --bg-row: rgba(192, 132, 252, 0.08);
+    --bg-glass: rgba(33, 26, 41, 0.72);
+    --bg-sheet: #1b1522;
+    --border-color: rgba(192, 132, 252, 0.18);
     --accent-pink: #ff007f;
     --accent-purple: #a855f7;
     --accent-purple-light: #c084fc;
+}
+/* ⚫⚪ שחור-לבן (בקשתה 2026-12-12: "ערכת נושא ממש פשוט ממש ממש משחור ללבן ולהפך"; "הרגילה רגילה תהיה הראשונה וגם הדיפולט"):
+   בכהה - שחור נקי עם טקסט לבן, בבהיר - לבן נקי עם טקסט שחור. הכפתורים אפורים-כהים בכהה (טקסט לבן קריא) ושחורים בבהיר */
+[data-color-theme="mono_bw"] {
+    --bg-main: linear-gradient(135deg, #000000, #060606);
+    --bg-row: rgba(255, 255, 255, 0.06);
+    --bg-glass: rgba(20, 20, 20, 0.78);
+    --bg-sheet: #0c0c0c;
+    --border-color: rgba(255, 255, 255, 0.16);
+    --text-primary: #ffffff;
+    --text-secondary: #a3a3a3;
+    --accent-pink: #525252;
+    --accent-purple: #737373;
+    --accent-purple-light: #d4d4d4;
+    --accent-pink-text: var(--user-accent, #f5f5f5);
+    --accent-purple-text: var(--user-accent, #e5e5e5);
+    --accent-purple-light-text: var(--user-accent, #d4d4d4);
+}
+/* 🩶✨ אפור וזהב (בקשתה 2026-12-12: "פתוחה אפורה מעניינת כזו מקצועית עם זהב"): בהיר - אפור חם ובהיר עם זהב וגרפיט;
+   כהה - פחם עם זהב */
+[data-color-theme="gray_gold"] {
+    --bg-main: linear-gradient(135deg, #1a1a1c, #262628);
+    --bg-row: rgba(255, 255, 255, 0.05);
+    --bg-glass: rgba(40, 40, 42, 0.74);
+    --bg-sheet: #202022;
+    --border-color: rgba(212, 175, 95, 0.24);
+    --accent-pink: #b38b3f;
+    --accent-purple: #6e6e75;
+    --accent-purple-light: #e3c27a;
+    --accent-pink-text: var(--user-accent, #e3c27a);
+    --accent-purple-text: var(--user-accent, #d9b86a);
 }
 [data-color-theme="bg_black"] {
     --bg-main: linear-gradient(135deg, #000000, #0d0d0d);
@@ -125,16 +157,19 @@ html[data-ui-scale="large"] { font-size: 22px; }
     --accent-purple-light: #c084fc;
 }
 [data-color-theme="bg_beige"] {
-    --bg-main: linear-gradient(135deg, #faf0f0, #f3e0dc);
-    --bg-row: rgba(212, 82, 122, 0.08);
-    --bg-glass: rgba(255, 250, 247, 0.75);
-    --bg-sheet: #fdf7f5;
-    --border-color: rgba(212, 82, 122, 0.18);
-    --text-primary: #2b2318;
-    --text-secondary: #7a6d58;
-    --accent-pink: #d4527a;
-    --accent-purple: #9c6b3f;
-    --accent-purple-light: #c08e5e;
+    --bg-main: linear-gradient(135deg, #1e1613, #2b1f1a);
+    --bg-row: rgba(224, 150, 120, 0.09);
+    --bg-glass: rgba(43, 32, 27, 0.72);
+    --bg-sheet: #241a16;
+    --border-color: rgba(224, 160, 130, 0.18);
+    --text-primary: #f6ede4;
+    --text-secondary: #bfae9d;
+    --accent-pink: #c9607f;
+    --accent-purple: #a87545;
+    --accent-purple-light: #e3b98c;
+    --accent-pink-text: var(--user-accent, #eb93ac);
+    --accent-purple-text: var(--user-accent, #dcae7f);
+    --accent-purple-light-text: var(--user-accent, #e3b98c);
 }
 [data-color-theme="bg_dark_grey"] {
     --bg-main: linear-gradient(135deg, #1c1c1e, #29292b);
@@ -600,7 +635,8 @@ html[data-ui-scale="large"] { font-size: 22px; }
     --bg-main: linear-gradient(135deg, #04051a, #0a0d2e);
     --bg-row: rgba(20, 20, 60, 0.4);
     --border-color: rgba(250, 204, 21, 0.3);
-    --accent-pink: #f43f5e;
+    /* בלי אדום (בקשתה 2026-12-12: "בערכת נושא הזו תחליף את האדום הזה") - ורוד-סגול של חלל */
+    --accent-pink: #d946ef;
     --accent-purple: #818cf8;
     --accent-purple-light: #fde68a;
 }
@@ -858,6 +894,39 @@ html.light-mode[data-color-theme="bg_beige"] {
     --border-color: rgba(212, 82, 122, 0.18);
     --text-primary: #2b2318;
     --text-secondary: #7a6d58;
+    --accent-pink: #d4527a;
+    --accent-purple: #9c6b3f;
+    --accent-purple-light: #c08e5e;
+}
+html.light-mode[data-color-theme="mono_bw"] {
+    --bg-main: linear-gradient(135deg, #ffffff, #fafafa);
+    --bg-row: rgba(0, 0, 0, 0.045);
+    --bg-glass: rgba(255, 255, 255, 0.86);
+    --bg-sheet: #ffffff;
+    --border-color: rgba(0, 0, 0, 0.14);
+    --text-primary: #000000;
+    --text-secondary: #555555;
+    --accent-pink: #111111;
+    --accent-purple: #3f3f46;
+    --accent-purple-light: #71717a;
+    --accent-pink-text: var(--user-accent, #111111);
+    --accent-purple-text: var(--user-accent, #27272a);
+    --accent-purple-light-text: var(--user-accent, #52525b);
+}
+html.light-mode[data-color-theme="gray_gold"] {
+    --bg-main: linear-gradient(135deg, #f4f4f2, #e5e5e1);
+    --bg-row: rgba(110, 104, 96, 0.08);
+    --bg-glass: rgba(250, 250, 248, 0.8);
+    --bg-sheet: #fafaf8;
+    --border-color: rgba(166, 124, 55, 0.26);
+    --text-primary: #1f1f1f;
+    --text-secondary: #5f5f5c;
+    --accent-pink: #a67c37;
+    --accent-purple: #4a4a4f;
+    --accent-purple-light: #c9a961;
+    --accent-pink-text: var(--user-accent, #8a6526);
+    --accent-purple-text: var(--user-accent, #8a6526);
+    --accent-purple-light-text: var(--user-accent, #6b5320);
 }
 html.light-mode[data-color-theme="bg_dark_grey"] {
     --bg-main: linear-gradient(135deg, #ececec, #dcdcdc);
@@ -1686,48 +1755,48 @@ html.high-contrast.light-mode {
    כהה) גם על רקע לבן, ויצאו כמו "קופסאות אפורות" בולטות - דווח במפורש
    ("כל הצבעים האפורים האלה... ברקע לבן"). :where() כדי לא להעלות ספציפיות
    מעבר למה שהיה (html.light-mode לבד) */
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .day-tab,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .day-page,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .slot-input-group,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .meal-row,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .progress-row {
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .day-tab,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .day-page,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .slot-input-group,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .meal-row,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .progress-row {
     background-color: var(--bg-row);
     color: var(--text-primary);
 }
 /* שדות קלט/טפסים נשארים תמיד בגוון אפור-נייטרלי קבוע, ללא קשר לערכת הנושא -
    כדי שיישארו נראים כמו שדה הזנה פונקציונלי, לא כמו שורת תוכן צבעונית */
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .calendar-event-recur-interval-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .recipe-form-grid input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .recipe-form-grid textarea,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .recipe-form-grid select,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #recipe-ai-raw-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .food-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .calories-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .weight-inputs-wrap input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .hours-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .schedule-adder-grid select,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .schedule-adder-grid input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .preset-manager-grid select,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .preset-manager-grid input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .select-other-manual-row input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #recipe-category-input-custom,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #recurring-category-select-custom,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #sport-custom-type-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #sport-quick-custom-type-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #water-daily-goal-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #calorie-daily-goal-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #protein-daily-goal-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #contact-us-message,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #ai-schedule-duration-months,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #preset-quick-add-search,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #food-quick-add-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #routine-item-title-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #routine-tab-name-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #glance-edit-task-day-select,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #glance-edit-task-reminder,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #glance-edit-task-reminder-text,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #ai-quick-add-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .weight-note-input {
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .calendar-event-recur-interval-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .recipe-form-grid input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .recipe-form-grid textarea,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .recipe-form-grid select,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #recipe-ai-raw-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .food-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .calories-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .weight-inputs-wrap input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .hours-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .schedule-adder-grid select,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .schedule-adder-grid input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .preset-manager-grid select,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .preset-manager-grid input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .select-other-manual-row input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #recipe-category-input-custom,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #recurring-category-select-custom,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #sport-custom-type-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #sport-quick-custom-type-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #water-daily-goal-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #calorie-daily-goal-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #protein-daily-goal-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #contact-us-message,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #ai-schedule-duration-months,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #preset-quick-add-search,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #food-quick-add-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #routine-item-title-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #routine-tab-name-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #glance-edit-task-day-select,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #glance-edit-task-reminder,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #glance-edit-task-reminder-text,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #ai-quick-add-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .weight-note-input {
     background-color: rgba(0, 0, 0, 0.05);
     color: var(--text-primary);
 }
@@ -1735,25 +1804,25 @@ html.high-contrast.light-mode {
    כדי לקבל גם הן את גוון ערכת הנושא, עם זכוכית לבנה רכה כברירת מחדל - וה-
    color-scheme הופך מ-dark ל-light כדי שלוח השנה/התפריט הנייטיבי של הדפדפן
    (הפופאפ עצמו, שלא ניתן לעצב ב-CSS) ייפתח גם הוא בהיר ולא כתיבה שחורה */
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .center-list li:not(.center-list-divider),
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .calendar-event-item {
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .center-list li:not(.center-list-divider),
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .calendar-event-item {
     background-color: var(--bg-row);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .calendar-event-series-dates {
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .calendar-event-series-dates {
     background-color: rgba(0, 0, 0, 0.04);
 }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .language-select,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .preset-select-trigger,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .language-search-input,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .reminder-chime-option-main,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .reminder-chime-preview-btn,
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .date-picker-field-trigger {
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .language-select,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .preset-select-trigger,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .language-search-input,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .reminder-chime-option-main,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .reminder-chime-preview-btn,
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .date-picker-field-trigger {
     background-color: rgba(0, 0, 0, 0.05);
     color: var(--accent-purple-text);
     color-scheme: light;
 }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) input[type="date"] {
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) input[type="date"] {
     background: rgba(0, 0, 0, 0.05) !important;
     color: var(--accent-purple-text) !important;
     color-scheme: light;
@@ -2221,7 +2290,7 @@ html[data-color-theme="space_rocket"] .home-sky-scene .home-theme-pattern,
         radial-gradient(1px 1px at 60px 80px, #fff, transparent),
         radial-gradient(2px 2px at 120px 40px, #fff, transparent),
         radial-gradient(1px 1px at 160px 110px, #fff, transparent),
-        linear-gradient(35deg, transparent 40%, rgba(244, 63, 94, 0.3) 48%, rgba(253, 230, 138, 0.4) 50%, transparent 58%);
+        linear-gradient(35deg, transparent 40%, rgba(217, 70, 239, 0.3) 48%, rgba(253, 230, 138, 0.4) 50%, transparent 58%);
     background-size: 100% 100%, 180px 180px, 180px 180px, 180px 180px, 180px 180px, 100% 100%;
     background-repeat: no-repeat, repeat, repeat, repeat, repeat, no-repeat;
 }
@@ -5489,7 +5558,7 @@ html[dir="ltr"] .btn-back-home span[aria-hidden="true"] {
 .contact-reply-label { display: block; margin: 2px 0 6px; }
 #contact-us-reply-email { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background-color: var(--bg-glass); color: var(--text-primary); font: inherit; font-size: .9rem; outline: none; text-align: start; }
 #contact-us-reply-email:focus { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #contact-us-reply-email { background-color: rgba(0, 0, 0, 0.05); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) #contact-us-reply-email { background-color: rgba(0, 0, 0, 0.05); }
 #contact-us-category { margin-bottom: 10px; }
 /* היה input חד-שורתי, שהפך פתק ארוך לבלתי-ניתן-לעריכה בפועל (אין דרך
    לראות/לגלול בתוכו) - עכשיו טקסטאריה עם כמה שורות גובה וגלילה/שינוי-גודל
@@ -5544,7 +5613,7 @@ html[dir="ltr"] .btn-back-home span[aria-hidden="true"] {
 .reminder-fields-wrap input::placeholder { color: var(--text-secondary); opacity: 0.8; }
 /* אותה בעיה בדיוק כמו שאר שדות-הקלט למעלה (רקע כהה קבוע, לא תלוי-ערכת-נושא) -
    קופסה אפורה בולטת על רקע בהיר, דווח במפורש */
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .reminder-fields-wrap input {
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .reminder-fields-wrap input {
     background-color: rgba(0, 0, 0, 0.05);
     color: var(--accent-purple-text);
 }
@@ -5654,6 +5723,9 @@ html[dir="rtl"] .language-select { background-position: right 12px center; paddi
 .ai-icon-swatch { display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background-color: rgba(255, 255, 255, 0.05); overflow: hidden; }
 .ai-icon-swatch img { width: 100%; height: 100%; object-fit: contain; }
 .theme-swatch-bg-white { background: linear-gradient(135deg, #ffffff, #e8e8ec); }
+/* שחור-לבן: חצי שחור, חצי לבן (באלכסון); אפור וזהב: אפור בהיר עם פס זהב */
+.theme-swatch-mono { background: linear-gradient(135deg, #ffffff 0 49%, #000000 51% 100%); box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.45); }
+.theme-swatch-graygold { background: linear-gradient(135deg, #f1f1ee 0%, #cfcfca 46%, #c9a24d 50%, #e3c27a 54%, #6e6e75 100%); }
 .theme-swatch-bg-black { background: linear-gradient(135deg, #1a1a1a, #000000); }
 .theme-swatch-bg-beige { background: linear-gradient(135deg, #f5efe2, #d9c9a8); }
 .theme-swatch-bg-dark-grey { background: linear-gradient(135deg, #3a3a3c, #1c1c1e); }
@@ -6372,7 +6444,7 @@ button { font-family: inherit; font-weight: 600; border-radius: 10px; padding: 1
 .food-picker-qty-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .food-picker-qty-row input { flex: 1 1 auto; box-sizing: border-box; background-color: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--text-primary); border-radius: 12px; padding: 12px 14px; font-size: 0.9rem; outline: none; text-align: center; }
 .food-picker-qty-row input:focus { border-color: var(--accent-purple); }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .food-picker-qty-row input {
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .food-picker-qty-row input {
     background-color: rgba(0, 0, 0, 0.05);
     color: var(--text-primary);
 }
@@ -6590,7 +6662,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 .app-tour-layer { position: fixed; inset: 0; z-index: 2147483000; opacity: 0; transition: opacity .22s ease; --tour-card-bg: #1c1629; --tour-card-fg: #f5f1ff; --tour-muted: rgba(245, 241, 255, .66); --tour-line: rgba(255, 255, 255, .1); --tour-tint: rgba(196, 150, 255, .14); --tour-accent: #d6b4ff; --tour-shadow: 0 24px 64px rgba(0, 0, 0, .46), 0 2px 10px rgba(0, 0, 0, .2); --tour-slide: 18px; }
 html[dir="rtl"] .app-tour-layer { --tour-slide: -18px; }
 .app-tour-layer.open { opacity: 1; }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .app-tour-layer { --tour-card-bg: #ffffff; --tour-card-fg: #1f1830; --tour-muted: rgba(31, 24, 48, .62); --tour-line: rgba(31, 24, 48, .09); --tour-tint: rgba(124, 58, 237, .08); --tour-accent: #7c3aed; --tour-shadow: 0 24px 60px rgba(31, 24, 48, .24), 0 2px 8px rgba(31, 24, 48, .1); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .app-tour-layer { --tour-card-bg: #ffffff; --tour-card-fg: #1f1830; --tour-muted: rgba(31, 24, 48, .62); --tour-line: rgba(31, 24, 48, .09); --tour-tint: rgba(124, 58, 237, .08); --tour-accent: #7c3aed; --tour-shadow: 0 24px 60px rgba(31, 24, 48, .24), 0 2px 8px rgba(31, 24, 48, .1); }
 .app-tour-block { position: absolute; inset: 0; }
 .app-tour-spot { position: absolute; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(12, 8, 26, .66); pointer-events: none; transition: left .38s cubic-bezier(.22, .8, .25, 1), top .38s cubic-bezier(.22, .8, .25, 1), width .38s cubic-bezier(.22, .8, .25, 1), height .38s cubic-bezier(.22, .8, .25, 1), border-radius .38s ease, box-shadow .6s ease; }
 .app-tour-spot::after { content: ''; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid rgba(255, 255, 255, .92); box-shadow: 0 0 0 5px rgba(168, 85, 247, .28), 0 0 24px rgba(168, 85, 247, .5); animation: appTourPulse 2.2s ease-in-out infinite; }
@@ -7111,7 +7183,7 @@ html:not(.light-mode) .book-lookup-powered img { background: #fff; border-radius
 .reminder-fields-wrap .calendar-event-time-row, .reminder-fields-wrap #calendar-event-with-input, .reminder-fields-wrap #calendar-event-location-input, .reminder-fields-wrap #calendar-event-notes-input { flex: 1 1 100%; }
 .reminder-fields-wrap textarea { box-sizing: border-box; min-width: 0; background-color: rgba(20, 10, 30, 0.55); border: 1px solid var(--accent-purple); color: var(--text-primary); border-radius: 10px; padding: 12px; font: inherit; font-size: 0.9rem; outline: none; }
 .reminder-fields-wrap textarea::placeholder { color: var(--text-secondary); opacity: 0.8; }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .reminder-fields-wrap textarea { background-color: rgba(0, 0, 0, 0.05); color: var(--accent-purple-text); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .reminder-fields-wrap textarea { background-color: rgba(0, 0, 0, 0.05); color: var(--accent-purple-text); }
 @media (max-width: 420px) { .calendar-event-time-row.is-meeting { grid-template-columns: 1fr; } }
 
 /* ---------- New Me: שריפה באימונים, ארוחה שהוסרה וקלוריות פנויות, החלפה בשלוש לשוניות ---------- */
@@ -7693,7 +7765,7 @@ html[dir="rtl"] .gv-back-icon { transform: scaleX(-1); }
 .glib-scroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); scrollbar-width: none; }
 .glib-scroll::-webkit-scrollbar { display: none; }
 .glib-tile, .glib-card, .glib-topic, .glib-template { --glib-ink: hsl(var(--h) var(--s) 80%); --glib-tint: hsl(var(--h) var(--s) 55% / .16); --glib-line: hsl(var(--h) var(--s) 62% / .34); --glib-solid: hsl(var(--h) var(--s) 48%); }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) :is(.glib-tile, .glib-card, .glib-topic, .glib-template) { --glib-ink: hsl(var(--h) var(--s) 28%); --glib-tint: hsl(var(--h) var(--s) 52% / .13); --glib-line: hsl(var(--h) var(--s) 42% / .28); --glib-solid: hsl(var(--h) var(--s) 42%); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) :is(.glib-tile, .glib-card, .glib-topic, .glib-template) { --glib-ink: hsl(var(--h) var(--s) 28%); --glib-tint: hsl(var(--h) var(--s) 52% / .13); --glib-line: hsl(var(--h) var(--s) 42% / .28); --glib-solid: hsl(var(--h) var(--s) 42%); }
 
 /* בית הספרייה: כותרת, חיפוש, אריחי נושאים */
 .glib-page { display: flex; flex-direction: column; gap: 14px; padding: 0 16px; }
@@ -10623,7 +10695,7 @@ html[data-quote-look="wall"] .sr-quote figcaption { color: rgba(27, 16, 48, 0.65
 .wk-node .wk-star.wk-star-multi { width: 27px; height: 24.5px; }
 .wk-node:has(.wk-star-multi) { width: 28px; }
 .wk-today-icon .wk-star.wk-star-multi { width: 66px; height: 60px; }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-star-shape { stroke: color-mix(in srgb, var(--wk-c) 70%, #000); stroke-width: 1.3; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-star-shape { stroke: color-mix(in srgb, var(--wk-c) 70%, #000); stroke-width: 1.3; }
 .wk-ico { display: block; flex: none; width: 1em; height: 1em; }
 .wk-int-easy { --wk-i: #2dd4bf; }
 .wk-int-medium { --wk-i: #fbbf24; }
@@ -10654,9 +10726,9 @@ html[data-quote-look="wall"] .sr-quote figcaption { color: rgba(27, 16, 48, 0.65
 .wk-jar-star.is-new { animation: wkStarDrop 0.85s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
 @keyframes wkStarDrop { 0% { transform: translateY(-58px); opacity: 0; } 18% { opacity: 1; } 70% { transform: translateY(1.5px); } 85% { transform: translateY(-1.2px); } 100% { transform: none; } }
 @keyframes wkJarSpark { 0%, 100% { opacity: 0.35; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1.1); } }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-jar-glass { fill: rgba(255, 255, 255, 0.55); }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-jar-outline { stroke: color-mix(in srgb, var(--text-primary) 38%, transparent); }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-jar-shine { stroke-opacity: 0.85; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-jar-glass { fill: rgba(255, 255, 255, 0.55); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-jar-outline { stroke: color-mix(in srgb, var(--text-primary) 38%, transparent); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-jar-shine { stroke-opacity: 0.85; }
 @media (prefers-reduced-motion: reduce) { .wk-jar-star.is-new, .wk-jar-spark { animation: none; } }
 .wk-goal-num { display: flex; flex-direction: column; line-height: 1.15; text-align: start; }
 .wk-goal-num b { font-size: 1.08rem; font-variant-numeric: tabular-nums; }
@@ -10865,7 +10937,7 @@ body.wk-dragging, body.wk-dragging * { cursor: grabbing !important; -webkit-user
 .wk-editor-sheet textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
 .wk-editor-sheet :is(input, textarea)::placeholder { color: var(--text-secondary); opacity: 0.85; }
 .wk-editor-sheet :is(.wk-custom-name, .wk-place-other, .wk-rem-custom, .wk-ex-row input, textarea):focus { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-editor-sheet :is(.wk-custom-name, .wk-place-other, .wk-rem-custom, .wk-ex-row input, textarea) { background-color: rgba(0, 0, 0, 0.05); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-editor-sheet :is(.wk-custom-name, .wk-place-other, .wk-rem-custom, .wk-ex-row input, textarea) { background-color: rgba(0, 0, 0, 0.05); }
 .wk-editor-sheet input[type="number"] { -moz-appearance: textfield; appearance: textfield; cursor: text; }
 .wk-editor-sheet input[type="number"]::-webkit-inner-spin-button, .wk-editor-sheet input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* המשך: גלולה עם − ו-+ (צעדים של 5 דקות), באותו מראה כמו כפתור השעה שלידה */
@@ -10896,7 +10968,7 @@ body.wk-dragging, body.wk-dragging * { cursor: grabbing !important; -webkit-user
 .wk-ai-sheet textarea { display: block; min-height: 64px; margin-top: 14px; resize: vertical; line-height: 1.5; }
 .wk-ai-sheet :is(.wk-ai-other, textarea)::placeholder { color: var(--text-secondary); opacity: 0.85; }
 .wk-ai-sheet :is(.wk-ai-other, textarea):focus { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-ai-sheet :is(.wk-ai-other, textarea) { background-color: rgba(0, 0, 0, 0.05); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-ai-sheet :is(.wk-ai-other, textarea) { background-color: rgba(0, 0, 0, 0.05); }
 .wk-ai-sheet input[type="number"] { -moz-appearance: textfield; appearance: textfield; cursor: text; }
 .wk-ai-sheet input[type="number"]::-webkit-inner-spin-button, .wk-ai-sheet input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .wk-ai-actions { margin-top: 16px; }
@@ -12969,7 +13041,7 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 .calx-rem-other .cal-num-input { max-width: none; -moz-appearance: textfield; appearance: textfield; cursor: text; }
 .calx-rem-other .cal-num-input::-webkit-inner-spin-button, .calx-rem-other .cal-num-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .calx-rem-other .cal-num-input::placeholder { color: var(--text-secondary); opacity: 0.8; }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) :is(.calx-rem-other .cal-num-input, .calx-sum-time) { background-color: rgba(0, 0, 0, 0.05); color: var(--accent-purple-text); color-scheme: light; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) :is(.calx-rem-other .cal-num-input, .calx-sum-time) { background-color: rgba(0, 0, 0, 0.05); color: var(--accent-purple-text); color-scheme: light; }
 
 /* 🏷️ נוריש+: שעות קבועות / בלי שעות, ו"איך לקרוא לארוחות?" - כרטיס לכל סגנון עם תצוגה של היום */
 .nm-flow-picks { margin-bottom: 14px; }
@@ -13054,7 +13126,7 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 .water-offer span { flex: 1; min-width: 0; }
 .water-offer button { border: none; border-radius: 999px; padding: 6px 12px; background: linear-gradient(120deg, #38bdf8, #2dd4bf); color: #04212b; font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .water-offer .water-offer-x { background: none; color: var(--text-secondary); padding: 4px 6px; }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) :is(.water-other input, .water-set-times input, .water-cups-add input) { background: rgba(0, 0, 0, .05); color: var(--accent-purple-text); color-scheme: light; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) :is(.water-other input, .water-set-times input, .water-cups-add input) { background: rgba(0, 0, 0, .05); color: var(--accent-purple-text); color-scheme: light; }
 @media (prefers-reduced-motion: reduce) { .water-ripple { animation: none; opacity: .3; } .water-lake-fill { transition: none; } }
 
 
@@ -13985,7 +14057,7 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 .wk-ex-row2 input { width: 100%; box-sizing: border-box; margin: 0; }
 .wk-editor-sheet .wk-ex-row2 input { padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 12px; background-color: var(--bg-glass); color: var(--text-primary); font: inherit; font-size: .85rem; outline: none; }
 .wk-editor-sheet .wk-ex-row2 input:focus { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-editor-sheet .wk-ex-row2 input { background-color: rgba(0, 0, 0, 0.05); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .wk-editor-sheet .wk-ex-row2 input { background-color: rgba(0, 0, 0, 0.05); }
 .wk-ex-where { display: block; margin-top: 1px; color: var(--text-secondary); font-size: .76rem; font-weight: 600; overflow-wrap: anywhere; }
 .wk-ex-list label > span:first-of-type { min-width: 0; }
 .wk-ex-sr { text-align: end; }
@@ -14319,7 +14391,7 @@ html[lang="ar"] .htt-stamp, html[lang="ur"] .htt-stamp { letter-spacing: 0; }
 .cal-daypart > span { overflow-wrap: anywhere; }
 .cal-daypart .cal-num-input { max-width: none; width: 100%; box-sizing: border-box; }
 .cal-daypart .cal-daypart-time { background-color: rgba(20, 10, 30, 0.55); border: 1px solid var(--accent-purple); color: var(--text-primary); border-radius: 10px; padding: 10px; font: inherit; font-size: 0.95rem; outline: none; color-scheme: dark; }
-:is(html.light-mode, [data-color-theme="bg_white"], [data-color-theme="bg_beige"], [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .cal-daypart .cal-daypart-time { background-color: rgba(0, 0, 0, 0.05); color: var(--accent-purple-text); color-scheme: light; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"], [data-color-theme="rainbow_mist"]) .cal-daypart .cal-daypart-time { background-color: rgba(0, 0, 0, 0.05); color: var(--accent-purple-text); color-scheme: light; }
 /* שעת הסיום בעריכת משימה קבועה - בדיוק כמו השם והשעה שמעליה */
 #glance-edit-task-end-input { width: 100%; box-sizing: border-box; background-color: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 14px; padding: 12px; font-size: 0.9rem; font-family: inherit; outline: none; }
 #glance-edit-task-end-input::placeholder { color: var(--text-secondary); opacity: 0.8; }
@@ -15252,8 +15324,8 @@ html.light-mode .gv-ach-box i { background: color-mix(in srgb, var(--accent-pink
 /* 🌸 ערכות שנשארות בהירות גם במצב לילה (צמר גפן מתוק, ערפל הקשת, לבן, בז'): הסמלים שלמעלה במסך הבית כהים - כמו במצב בהיר,
    ועוד קצת יותר כהים. בלי זה הם יצאו כמעט לבנים על הרקע הבהיר (בקשתה 2026-12-12: "במצב לילה לא רואים את כל הסמלים
    למעלה של הפתקים ומה מפריע לי... תעשה את זה יותר כהה") */
-html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], [data-color-theme="bg_white"], [data-color-theme="bg_beige"]) .home-top-tools .home-tool-btn { --hglow: color-mix(in srgb, var(--accent-purple) 45%, #fff); color: color-mix(in srgb, var(--accent-purple) 70%, var(--text-primary)); }
-html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], [data-color-theme="bg_white"], [data-color-theme="bg_beige"]) .home-top-tools .home-tool-btn svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 70%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 40%, transparent)); }
+html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], .light-mode[data-color-theme="bg_white"], .light-mode[data-color-theme="bg_beige"]) .home-top-tools .home-tool-btn { --hglow: color-mix(in srgb, var(--accent-purple) 45%, #fff); color: color-mix(in srgb, var(--accent-purple) 70%, var(--text-primary)); }
+html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], .light-mode[data-color-theme="bg_white"], .light-mode[data-color-theme="bg_beige"]) .home-top-tools .home-tool-btn svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 70%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 40%, transparent)); }
 
 /* 🔗 קישורים + 📋 הרשימות שלי (lists.js, 2026-12-12) */
 .lnk-tools { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }

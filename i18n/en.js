@@ -782,7 +782,7 @@ translations.en = {
     theme_name_blue_teal: "Blue & Teal",
     theme_name_botanical_greenhouse: "Botanical Greenhouse",
     theme_name_bull_run: "Bull Run",
-    theme_name_cherry_blossom: "Cherry Blossom",
+    theme_name_cherry_blossom: "Cherry Blossom", theme_name_mono_bw: "Black & White", theme_name_gray_gold: "Gray & Gold",
     theme_name_citrus_lime: "Citrus Lime",
     theme_name_cotton_candy: "Cotton Candy",
     theme_name_deep_space: "Deep Space",
@@ -1248,7 +1248,7 @@ translations.en = {
     weather_sky_storm: "Storm",
     faq_a_ai_icon: "Yes – in Settings > Appearance & Display. The soft bubble is the default, and with Premium you can also choose a floating brain or a robot.",
     faq_a_new_me_favorites: "Yes. In the questionnaire (and when retaking it from the settings), you can choose up to 2 options for each meal. The first one is shown in the menu, with an \"or\" line under it for the second – a tap on it switches to it for today only. And if breakfast wasn't eaten on time, \"⏰ Later\" moves it to later in the day without changing the calories.",
-    faq_a_theme_mode: "Some special themes look their best dark – Watercolor, Aurora Borealis, Barbie and the four Sparkle themes – so picking one of them switches the app to dark mode, and picking any other theme (the rocket too) switches it to light. Black and Dark Grey stay dark. You can always change it afterwards with 🌙 in the menu or with Light Mode in settings.",
+    faq_a_theme_mode: "Some special themes look their best dark – Watercolor, Aurora Borealis, Barbie and the four Sparkle themes – so picking one of them switches the app to dark mode, and picking any other theme (the rocket too) switches it to light. Black and Dark Grey stay dark. You can always change it afterwards with 🌙 in the menu or with Light Mode in settings. Black & White starts dark too. Every colour has a light and a dark version – White and Beige too – and the new look spreads in a circle from the colour you tapped.",
     faq_a_water_month: "In water tracking. Every entry in today's log shows the time it was added, and \"Monthly table\" opens the whole month: each day shows how many liters were drunk (✓ when the daily goal was reached), and a tap on a day shows its entries with their times.",
     faq_q_ai_icon: "Can I change the AI assistant's icon?",
     faq_q_new_me_favorites: "Can I choose two favorite options for a meal in NOT10 Nourish+?",
@@ -4377,4 +4377,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '734';

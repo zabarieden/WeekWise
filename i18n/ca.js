@@ -782,7 +782,7 @@ translations.ca = {
     theme_name_blue_teal: "Blau i turquesa",
     theme_name_botanical_greenhouse: "Hivernacle botànic",
     theme_name_bull_run: "Mercat alcista",
-    theme_name_cherry_blossom: "Flor de cirerer",
+    theme_name_cherry_blossom: "Flor de cirerer", theme_name_mono_bw: "Blanc i negre", theme_name_gray_gold: "Gris i daurat",
     theme_name_citrus_lime: "Cítrics i llima",
     theme_name_cotton_candy: "Cotó de sucre",
     theme_name_deep_space: "Espai profund",
@@ -1247,7 +1247,7 @@ translations.ca = {
     weather_sky_storm: "Tempesta",
     faq_a_ai_icon: "Sí, a Configuració > Aparença i pantalla. La bombolla suau és la predeterminada, i amb Premium també pots triar un cervell flotant o un robot.",
     faq_a_new_me_favorites: "Sí. Al qüestionari (i en repetir-lo des de la configuració) pots triar fins a 2 opcions per a cada àpat. La primera apareix al menú, amb una línia «o» a sota per a la segona: en tocar-la canvies a aquella només per avui. I si l'esmorzar no s'ha menjat a temps, «⏰ Més tard» el passa a més tard durant el dia, sense canviar les calories.",
-    faq_a_theme_mode: "Alguns temes especials llueixen més en fosc – Aquarel·la, Aurora boreal, Barbie i els quatre temes de purpurina –, així que triar-ne un passa l'app al mode fosc, i triar qualsevol altre tema (també el coet) la passa al clar. Negre i Gris fosc es queden foscos. Sempre pots canviar-ho després amb 🌙 al menú o amb Mode Clar a la configuració.",
+    faq_a_theme_mode: "Alguns temes especials llueixen més en fosc – Aquarel·la, Aurora boreal, Barbie i els quatre temes de purpurina –, així que triar-ne un passa l'app al mode fosc, i triar qualsevol altre tema (també el coet) la passa al clar. Negre i Gris fosc es queden foscos. Sempre pots canviar-ho després amb 🌙 al menú o amb Mode Clar a la configuració. Blanc i negre també comença fosc. Cada color té una versió clara i una de fosca (també Blanc i Beix), i el nou aspecte s'estén en cercle des del color que toques.",
     faq_a_water_month: "Al seguiment de l'aigua. Cada entrada del registre d'avui mostra l'hora en què es va afegir, i \"Taula mensual\" obre tot el mes: cada dia mostra quants litres s'han begut (✓ quan s'ha arribat a l'objectiu diari), i en tocar un dia apareixen les seves entrades amb les hores.",
     faq_q_ai_icon: "Puc canviar la icona de l'assistent d'IA?",
     faq_q_new_me_favorites: "Puc triar dues opcions preferides per a un àpat a NOT10 Nourish+?",
@@ -4385,4 +4385,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '734';

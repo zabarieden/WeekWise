@@ -782,7 +782,7 @@ translations.nl = {
     theme_name_blue_teal: "Blauw & petrol",
     theme_name_botanical_greenhouse: "Botanische kas",
     theme_name_bull_run: "Bullmarkt",
-    theme_name_cherry_blossom: "Kersenbloesem",
+    theme_name_cherry_blossom: "Kersenbloesem", theme_name_mono_bw: "Zwart-wit", theme_name_gray_gold: "Grijs & goud",
     theme_name_citrus_lime: "Citrus & limoen",
     theme_name_cotton_candy: "Suikerspin",
     theme_name_deep_space: "Diepe ruimte",
@@ -1247,7 +1247,7 @@ translations.nl = {
     weather_sky_storm: "Onweer",
     faq_a_ai_icon: "Ja – via Instellingen > Weergave en scherm. De zachte bel is de standaard, en met Premium kun je ook een zwevend brein of een robot kiezen.",
     faq_a_new_me_favorites: "Ja. In de vragenlijst (en bij het opnieuw invullen via de instellingen) kun je tot 2 opties per maaltijd kiezen. De eerste staat in het menu, met daaronder een “of”-regel voor de tweede – erop tikken wisselt alleen voor vandaag naar die optie. En als het ontbijt niet op tijd gegeten is, verplaatst “⏰ Later” het naar later op de dag, zonder dat de calorieën veranderen.",
-    faq_a_theme_mode: "Sommige speciale thema's zien er donker het mooist uit – Aquarel, Noorderlicht, Barbie en de vier glitterthema's –, dus als je er een van kiest, schakelt de app naar de donkere modus, en elk ander thema (ook de raket) schakelt naar licht. Zwart en Donkergrijs blijven donker. Je kunt het daarna altijd wijzigen met 🌙 in het menu of met Lichte Modus in de instellingen.",
+    faq_a_theme_mode: "Sommige speciale thema's zien er donker het mooist uit – Aquarel, Noorderlicht, Barbie en de vier glitterthema's –, dus als je er een van kiest, schakelt de app naar de donkere modus, en elk ander thema (ook de raket) schakelt naar licht. Zwart en Donkergrijs blijven donker. Je kunt het daarna altijd wijzigen met 🌙 in het menu of met Lichte Modus in de instellingen. Zwart-wit begint ook donker. Elke kleur heeft een lichte en een donkere versie – ook Wit en Beige – en de nieuwe look verspreidt zich in een cirkel vanaf de kleur die je aantikt.",
     faq_a_water_month: "Bij het bijhouden van water. Bij elke invoer in het logboek van vandaag staat het tijdstip waarop die is toegevoegd, en \"Maandtabel\" opent de hele maand: elke dag toont hoeveel liter er is gedronken (✓ als het dagdoel is gehaald), en tikken op een dag toont de invoer van die dag met de tijden.",
     faq_q_ai_icon: "Kan ik het pictogram van de AI-assistent veranderen?",
     faq_q_new_me_favorites: "Kan ik in NOT10 Nourish+ twee favoriete opties voor een maaltijd kiezen?",
@@ -4385,4 +4385,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '734';

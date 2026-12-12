@@ -782,7 +782,7 @@ translations.pl = {
     theme_name_blue_teal: "Niebieski i morski",
     theme_name_botanical_greenhouse: "Szklarnia botaniczna",
     theme_name_bull_run: "Hossa",
-    theme_name_cherry_blossom: "Kwiat wiśni",
+    theme_name_cherry_blossom: "Kwiat wiśni", theme_name_mono_bw: "Czarno-biały", theme_name_gray_gold: "Szary ze złotem",
     theme_name_citrus_lime: "Cytrusy i limonka",
     theme_name_cotton_candy: "Wata cukrowa",
     theme_name_deep_space: "Głęboki kosmos",
@@ -1247,7 +1247,7 @@ translations.pl = {
     weather_sky_storm: "Burza",
     faq_a_ai_icon: "Tak – w Ustawieniach > Wygląd i ekran. Domyślna jest miękka bańka, a z Premium możesz wybrać też unoszący się mózg albo robota.",
     faq_a_new_me_favorites: "Tak. W ankiecie (i przy jej ponownym wypełnianiu z ustawień) możesz wybrać do 2 opcji na każdy posiłek. Pierwsza jest w menu, a pod nią linia „albo” z drugą – dotknięcie jej zmienia posiłek na nią tylko na dziś. A jeśli śniadanie nie zostało zjedzone na czas, „⏰ Później” przenosi je na później w ciągu dnia, bez zmiany kalorii.",
-    faq_a_theme_mode: "Niektóre motywy specjalne wyglądają najładniej w ciemnym trybie – Akwarela, Zorza polarna, Barbie i cztery motywy z brokatem – więc wybranie jednego z nich przełącza aplikację na tryb ciemny, a wybranie dowolnego innego motywu (także rakiety) – na jasny. Czarny i Ciemnoszary zostają ciemne. Potem zawsze możesz to zmienić przyciskiem 🌙 w menu albo opcją Tryb Jasny w ustawieniach.",
+    faq_a_theme_mode: "Niektóre motywy specjalne wyglądają najładniej w ciemnym trybie – Akwarela, Zorza polarna, Barbie i cztery motywy z brokatem – więc wybranie jednego z nich przełącza aplikację na tryb ciemny, a wybranie dowolnego innego motywu (także rakiety) – na jasny. Czarny i Ciemnoszary zostają ciemne. Potem zawsze możesz to zmienić przyciskiem 🌙 w menu albo opcją Tryb Jasny w ustawieniach. Czarno-biały też zaczyna w ciemnym. Każdy kolor ma wersję jasną i ciemną – także Biały i Beżowy – a nowy wygląd rozchodzi się kołem od dotkniętego koloru.",
     faq_a_water_month: "W śledzeniu wody. Przy każdym wpisie w dzisiejszym zapisie widać godzinę jego dodania, a „Tabela miesięczna” otwiera cały miesiąc: każdy dzień pokazuje, ile litrów wypito (✓, gdy osiągnięto dzienny cel), a dotknięcie dnia pokazuje jego wpisy z godzinami.",
     faq_q_ai_icon: "Czy można zmienić ikonę asystenta AI?",
     faq_q_new_me_favorites: "Czy w NOT10 Nourish+ można wybrać dwie ulubione opcje na posiłek?",
@@ -4390,4 +4390,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '734';

@@ -782,7 +782,7 @@ translations.es = {
     theme_name_blue_teal: "Azul y turquesa",
     theme_name_botanical_greenhouse: "Invernadero botánico",
     theme_name_bull_run: "Mercado alcista",
-    theme_name_cherry_blossom: "Flor de cerezo",
+    theme_name_cherry_blossom: "Flor de cerezo", theme_name_mono_bw: "Blanco y negro", theme_name_gray_gold: "Gris y dorado",
     theme_name_citrus_lime: "Cítricos y lima",
     theme_name_cotton_candy: "Algodón de azúcar",
     theme_name_deep_space: "Espacio profundo",
@@ -1247,7 +1247,7 @@ translations.es = {
     weather_sky_storm: "Tormenta",
     faq_a_ai_icon: "Sí, en Ajustes > Apariencia y pantalla. La burbuja suave es la predeterminada, y con Premium también puedes elegir un cerebro flotante o un robot.",
     faq_a_new_me_favorites: "Sí. En el cuestionario (y al repetirlo desde los ajustes) puedes elegir hasta 2 opciones para cada comida. La primera aparece en el menú, con una línea “o” debajo para la segunda: al tocarla cambias a ella solo por hoy. Y si el desayuno no se tomó a tiempo, “⏰ Más tarde” lo pasa a más tarde en el día, sin cambiar las calorías.",
-    faq_a_theme_mode: "Algunos temas especiales lucen mejor en oscuro – Acuarela, Aurora boreal, Barbie y los cuatro temas de brillos –, así que al elegir uno de ellos la app pasa al modo oscuro, y al elegir cualquier otro tema (también el cohete) pasa al claro. Negro y Gris oscuro siguen oscuros. Siempre puedes cambiarlo después con 🌙 en el menú o con Modo Claro en los ajustes.",
+    faq_a_theme_mode: "Algunos temas especiales lucen mejor en oscuro – Acuarela, Aurora boreal, Barbie y los cuatro temas de brillos –, así que al elegir uno de ellos la app pasa al modo oscuro, y al elegir cualquier otro tema (también el cohete) pasa al claro. Negro y Gris oscuro siguen oscuros. Siempre puedes cambiarlo después con 🌙 en el menú o con Modo Claro en los ajustes. Blanco y negro también empieza en oscuro. Cada color tiene una versión clara y una oscura (también Blanco y Beige), y el nuevo aspecto se extiende en círculo desde el color que tocaste.",
     faq_a_water_month: "En el registro de agua. Cada entrada del registro de hoy muestra la hora en que se añadió, y \"Tabla mensual\" abre todo el mes: cada día muestra cuántos litros se bebieron (✓ cuando se alcanzó la meta diaria), y al tocar un día aparecen sus entradas con sus horas.",
     faq_q_ai_icon: "¿Puedo cambiar el icono del asistente de IA?",
     faq_q_new_me_favorites: "¿Puedo elegir dos opciones favoritas para una comida en NOT10 Nourish+?",
@@ -4383,4 +4383,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '734';

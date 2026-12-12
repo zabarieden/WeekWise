@@ -782,7 +782,7 @@ translations.fi = {
     theme_name_blue_teal: "Sininen ja petrooli",
     theme_name_botanical_greenhouse: "Kasvihuone",
     theme_name_bull_run: "Nousumarkkina",
-    theme_name_cherry_blossom: "Kirsikankukka",
+    theme_name_cherry_blossom: "Kirsikankukka", theme_name_mono_bw: "Mustavalkoinen", theme_name_gray_gold: "Harmaa ja kulta",
     theme_name_citrus_lime: "Sitrus ja lime",
     theme_name_cotton_candy: "Hattara",
     theme_name_deep_space: "Syvä avaruus",
@@ -1247,7 +1247,7 @@ translations.fi = {
     weather_sky_storm: "Ukkosta",
     faq_a_ai_icon: "Voit – kohdassa Asetukset > Ulkoasu ja näyttö. Oletuksena on pehmeä kupla, ja Premiumilla voit valita myös leijuvan aivon tai robotin.",
     faq_a_new_me_favorites: "Voit. Kyselyssä (ja kun teet sen uudelleen asetuksista) voit valita jokaiselle aterialle enintään 2 vaihtoehtoa. Ensimmäinen näkyy ruokalistassa, ja sen alla on toisen vaihtoehdon ”tai”-rivi – sitä napauttamalla vaihdat siihen vain tälle päivälle. Ja jos aamiaista ei ehditty syödä ajallaan, ”⏰ Myöhemmin” siirtää sen myöhemmäksi päivään muuttamatta kaloreita.",
-    faq_a_theme_mode: "Jotkin erikoisteemat näyttävät kauneimmilta tummina – Vesiväri, Revontulet, Barbie ja neljä kimalleteemaa –, joten jonkin niistä valitseminen vaihtaa sovelluksen tummaan tilaan, ja minkä tahansa muun teeman (myös raketin) valitseminen vaaleaan. Musta ja Tummanharmaa pysyvät tummina. Voit aina vaihtaa jälkikäteen valikon 🌙-painikkeella tai asetusten Vaalea Tila -kohdasta.",
+    faq_a_theme_mode: "Jotkin erikoisteemat näyttävät kauneimmilta tummina – Vesiväri, Revontulet, Barbie ja neljä kimalleteemaa –, joten jonkin niistä valitseminen vaihtaa sovelluksen tummaan tilaan, ja minkä tahansa muun teeman (myös raketin) valitseminen vaaleaan. Musta ja Tummanharmaa pysyvät tummina. Voit aina vaihtaa jälkikäteen valikon 🌙-painikkeella tai asetusten Vaalea Tila -kohdasta. Mustavalkoinen alkaa myös tummana. Jokaisella värillä on vaalea ja tumma versio – myös valkoisella ja beigellä – ja uusi ilme leviää ympyränä napautetusta väristä.",
     faq_a_water_month: "Veden seurannasta. Jokaisessa tämän päivän lokin merkinnässä näkyy kellonaika, jolloin se lisättiin, ja ”Kuukausitaulukko” avaa koko kuukauden: jokaisessa päivässä näkyy, montako litraa juotiin (✓, kun päivän tavoite saavutettiin), ja päivää napauttamalla näet sen merkinnät kellonaikoineen.",
     faq_q_ai_icon: "Voinko vaihtaa AI-avustajan kuvakkeen?",
     faq_q_new_me_favorites: "Voinko valita NOT10 Nourish+ -ohjelmassa kaksi suosikkivaihtoehtoa yhdelle aterialle?",
@@ -4385,4 +4385,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '733';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '734';

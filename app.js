@@ -2149,7 +2149,7 @@ function renderAuthConsent() {
 // הראשונה עד 3 ימים אחריה) הקיצור לארוחות שמורות כבוי; מדליקים בהגדרות. חשבון קיים נשאר כמו שהוא
 function accountDefaultsRow(uid, email, fresh) {
     return {
-        user_id: uid, username: email, light_mode: false, theme: 'rose_gold', ai_fab_compact: true,
+        user_id: uid, username: email, light_mode: false, theme: 'mono_bw', ai_fab_compact: true,
         home_calorie_badge_enabled: true, routine_goals_enabled: true, language: currentLang || 'en',
         reminder_chime_id: 'alarm_clock', reminder_ring_mode: 'once', good_things_enabled: false, quotes_look: 'wall',
         ...(fresh ? { quick_note_apple_enabled: false } : {}),
@@ -13073,7 +13073,8 @@ function updateHomeSkyDayNight() {
 
 // 6 הצבעים הראשונים בגריד חינמיים, כל השאר עם מנעול (בקשתה 2026-12-12: "רק שה 6 הראשונים יהיו ללא מנעול כל השאר כן"):
 // פריחת הדובדבן, מנטה, שחור, כחול וטורקיז, לבן ובז'. מי שכבר בחרה ערכה אחרת לפני כן - נשארת איתה
-const FREE_COLOR_THEMES = ['cherry_blossom', 'mint_fresh', 'bg_black', 'blue_teal', 'bg_white', 'bg_beige'];
+// ⚫⚪ מאז 2026-12-12 (ערב): שחור-לבן ואפור וזהב לפניהם, חינמיות גם הן ("ואחת אחריה פתוחה אפורה")
+const FREE_COLOR_THEMES = ['mono_bw', 'gray_gold', 'cherry_blossom', 'mint_fresh', 'bg_black', 'blue_teal', 'bg_white', 'bg_beige'];
 // ערכות שהוצאו בסבב 2 (דומות מדי לאחרות - "פחות, רק היפות", לפי בקשה מפורשת): מי שבחרה אחת מהן עוברת
 // לבד לקרובה ביותר. אותה מפה בדיוק גם בסקריפט המוקדם בראש index.html
 const COLOR_THEME_ALIASES = {
@@ -13103,8 +13104,8 @@ const MAGIC_THEME_PAINT = {
 };
 function isMagicColorTheme(name) { return MAGIC_COLOR_THEMES.includes(name); }
 function currentColorThemeName() { return document.documentElement.getAttribute('data-color-theme') || 'default'; }
-const DARK_FIRST_THEMES = ['watercolor_wash', 'aurora_borealis', 'barbie_dream', 'gold_sparkle', 'pink_sparkle', 'purple_sparkle', 'turquoise_sparkle', 'bg_black', 'bg_dark_grey', ...MAGIC_COLOR_THEMES];
-async function selectColorTheme(themeName) {
+const DARK_FIRST_THEMES = ['watercolor_wash', 'aurora_borealis', 'barbie_dream', 'gold_sparkle', 'pink_sparkle', 'purple_sparkle', 'turquoise_sparkle', 'bg_black', 'bg_dark_grey', 'mono_bw', ...MAGIC_COLOR_THEMES];
+async function selectColorTheme(themeName, origin) {
     // ערכה קסומה בלי New Me - פותחים את New Me (שם רואים מה כלול וקונים), לא את חלון הפרימיום
     if (isMagicColorTheme(themeName) && !hasNewMe) {
         const settings = document.getElementById('modal-settings-drawer');
@@ -13119,13 +13120,20 @@ async function selectColorTheme(themeName) {
     }
     // ערכה קסומה חדשה נצבעת על המסך במברשת של נצנצים, ונשמרת ברגע שהחלון כולו צבוע
     if (isMagicColorTheme(themeName) && themeName !== currentColorThemeName()) { magicPaintTheme(themeName); return; }
-    await commitColorTheme(themeName);
+    // 🌓 אותו מעבר בעיגול כמו במתג בהיר/כהה, מהעיגול שנלחץ (בקשתה 2026-12-12: "שמשנים ערכת נושא זה לא עושה את כל האפקט
+    // מבהיר לכהה ולהפך")
+    const swatch = origin && origin.getBoundingClientRect ? origin
+        : [...document.querySelectorAll(`.theme-swatch[data-theme="${themeName}"]`)].find(el => el.offsetParent) || null;
+    await commitColorTheme(themeName, { animate: true, origin: swatch });
 }
-async function commitColorTheme(themeName) {
-    applyColorTheme(themeName);
+// opts.animate: המעבר בעיגול (מהכפתור שנלחץ, ואם אין - מלמעלה באמצע). בלי - מיד (למשל אחרי המברשת של הערכות הקסומות)
+async function commitColorTheme(themeName, opts) {
     const light = !DARK_FIRST_THEMES.includes(themeName);
+    const changed = themeName !== currentColorThemeName() || light !== document.documentElement.classList.contains('light-mode');
+    const apply = () => { applyColorTheme(themeName); applyLightMode(light); };
     localStorage.setItem('weekwise_light_mode', light ? 'true' : 'false');
-    applyLightMode(light);
+    if (opts && opts.animate && changed && typeof animateThemeSwitch === 'function') animateThemeSwitch(opts.origin || null, apply);
+    else apply();
     localStorage.setItem(colorThemeKey(), themeName);
     // מפתח נוסף בלי תלות במשתמשת מחוברת - נקרא סינכרונית ומוקדם מאוד ב-
     // index.html כדי שמסך הטעינה הראשוני (לפני שהתחברות ל-Supabase מסתיימת)
@@ -13155,8 +13163,8 @@ async function loadColorTheme() {
         if (data) themeSyncSeen = `${data.theme || ''}|${data.light_mode}`;
     }
     if (!themeName) {
-        // 🌅 ברירת המחדל מאז 2026-12-12: זהב ורוד (כהה) - אותו דבר ב-index.html, ב-accountDefaultsRow וב-home.js
-        themeName = localStorage.getItem(colorThemeKey()) || 'rose_gold';
+        // ⚫⚪ ברירת המחדל מאז 2026-12-12 (ערב): שחור-לבן (כהה; לפני כן זהב ורוד) - אותו דבר ב-index.html, ב-accountDefaultsRow וב-home.js
+        themeName = localStorage.getItem(colorThemeKey()) || 'mono_bw';
     }
     // ערכה שהוצאה - עוברים לקרובה ושומרים, כדי שגם במכשיר הבא זו תהיה הבחירה
     const mapped = normalizeColorTheme(themeName);
@@ -13408,7 +13416,7 @@ const SPARKLE_FX_COLORS = {
     turquoise_sparkle: ['#22d3ee', '#a5f3fc', '#ffffff', '#5eead4'],
     // 🚀 גם החללית וכל הערכות המיוחדות שאחריה, כל אחת בצבעים שלה (בקשתה 2026-12-12: "בערכה הזו אני גם רוצה את העכבר \ אצבע
     // עם הנצנצים המתאימים" + "וגם כל מה שאחריה כל אחד בצבע שלו")
-    space_rocket: ['#facc15', '#fde68a', '#ffffff', '#818cf8', '#f43f5e'],
+    space_rocket: ['#facc15', '#fde68a', '#ffffff', '#818cf8', '#d946ef'],
     watercolor_wash: ['#f9a8d4', '#c4b5fd', '#ffffff', '#a5f3fc'],
     aurora_borealis: ['#4ade80', '#67e8f9', '#ffffff', '#a78bfa'],
     barbie_dream: ['#ff69b4', '#ffb6c9', '#ffffff', '#d6006d'],
