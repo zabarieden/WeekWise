@@ -1951,7 +1951,7 @@ function srQuotePracticeSync(b, q) {
 
 // 📷 "מילוי מתמונה" בטופס הציטוט: צילום של דף בספר אחרי שמסמנים את המשפט - רק החלק המסומן נכנס לתיבה, ומקצרים אותו
 // לפני השמירה (scan-book-quote). נדלק אחרי שהפונקציה עולה לשרת (באישורה) - עד אז הכפתור לא מוצג
-let SR_QUOTE_PHOTO_ON = false;
+let SR_QUOTE_PHOTO_ON = true;
 const SR_CAMERA_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
 async function srQuotePhotoRead(file, btn, apply) {
     if (!file) return;

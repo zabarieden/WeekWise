@@ -347,6 +347,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initSupabase();
     initCubesNavigation();
     guardShellSideScroll();
+    gvGuardShell();
     renderHomeGreeting();
     document.addEventListener('click', unlockReminderAudio);
     document.addEventListener('visibilitychange', () => {
@@ -12659,7 +12660,7 @@ const HELP_FAQ_GROUPS = [
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'my_lists'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
-    { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes', 'quote_practice'] },
+    { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes', 'quote_practice', 'quote_photo'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_sets', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
@@ -22333,6 +22334,7 @@ function openGoalsVisionDrawer(goalId) {
     if (view) { view.classList.add('open'); view.setAttribute('aria-hidden', 'false'); }
     const wrapper = document.querySelector('.phone-wrapper');
     if (wrapper) wrapper.classList.add('vision-open');
+    resetShellScroll();
     catSyncMirrors();
     // 🗂️ יעד מסוים - נפתח בלשונית שלו (תוכנית של "מה מפריע לי" - ב"בשבילי", ר' gvRouteSelection); בלי יעד - "יעדים"
     if (goalId) { visionSelectedGoalId = goalId; gvSeenSel = null; }
@@ -22367,6 +22369,24 @@ function closeGoalsVisionDrawer() {
 function isGoalsViewOpen() {
     const view = document.getElementById('vision-drawer-overlay');
     return !!(view && view.classList.contains('open'));
+}
+// 🖥️ במחשב המסגרת (#app-container / .phone-wrapper) יכלה לזוז למעלה כשהיעדים פתוחים (פוקוס בשדה, חיפוש בדף, גלילה שעוברת הלאה)
+// ואז כפתור החזרה של "היעדים שלי" יצא מהמסך (דיווח 2026-12-12: "אני במחשב ולא מצליחה לצאת דרך הדפדפן מהיעדים שלי").
+// כשהיעדים פתוחים - המסגרת חוזרת מיד למקום (רק התוכן שבפנים גולל), ו-Esc סוגר את היעדים (אחרי מה שפתוח מעליהם)
+function gvGuardShell() {
+    ['.phone-wrapper', '#app-container'].forEach(sel => {
+        const el = document.querySelector(sel);
+        if (el) el.addEventListener('scroll', () => { if (el.scrollTop && isGoalsViewOpen()) el.scrollTop = 0; }, { passive: true });
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || !isGoalsViewOpen() || appTourActive) return;
+        // חלון או גיליון פתוח מעל היעדים - הוא נסגר קודם (בלכידה: לפני שהחלון עצמו נסגר מאותה לחיצה)
+        const above = [...document.querySelectorAll('[id^="modal-"].open, .wk2-ov, .nm-sheet-overlay, [role="dialog"][aria-modal="true"]:not(#vision-drawer-overlay)')]
+            .some(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+        if (above) return;
+        if (typeof isGoalsLibraryOpen === 'function' && isGoalsLibraryOpen()) { closeGoalsLibrary(); return; }
+        closeGoalsVisionDrawer();
+    }, true);
 }
 
 // --- מחברת "📝 משימות" (שיעורי הבית של פעם) - המחברת הקבועה על המדף העליון ב"המחברות שלי"
