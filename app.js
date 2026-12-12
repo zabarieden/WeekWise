@@ -26512,7 +26512,8 @@ function buildGoalPath(goal, milestones, prog, opts = {}) {
             const lab = document.createElement('span');
             lab.className = 'gv-label' + (n.kind === 'flag' ? ' is-flag' : '') + (n.kind === 'done' ? ' is-done' : '');
             lab.textContent = label;
-            placeBeside(lab, i, Math.round((radius[n.kind] || 20) * k), 0);
+            // on a wide screen a long station name wraps close to its station (her screenshot 2026-12-12: one line ran far to the side)
+            placeBeside(lab, i, Math.round((radius[n.kind] || 20) * k), compact ? 220 : 300);
             wrap.appendChild(lab);
         }
         if ((n.kind === 'current' || n.kind === 'start') && !goal.is_achieved && !opts.noBubble) {
