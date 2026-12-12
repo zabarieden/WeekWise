@@ -111,7 +111,7 @@ html[data-ui-scale="large"] { font-size: 22px; }
     --bg-glass: rgba(33, 26, 41, 0.72);
     --bg-sheet: #1b1522;
     --border-color: rgba(192, 132, 252, 0.18);
-    --accent-pink: #ff007f;
+    --accent-pink: #f472b6;
     --accent-purple: #a855f7;
     --accent-purple-light: #c084fc;
 }
@@ -146,13 +146,15 @@ html[data-ui-scale="large"] { font-size: 22px; }
     --accent-pink-text: var(--user-accent, #e3c27a);
     --accent-purple-text: var(--user-accent, #d9b86a);
 }
+/* 🩷 בכהה הוורוד רך יותר (בקשתה 2026-12-12 על השחור: "הורוד הזה גם תשנה אותו הוא חזק מידי") - גם בלבן ובאפור הכהה;
+   בבהיר נשאר הוורוד החזק (ב-html.light-mode) כדי שהכפתורים יישארו קריאים */
 [data-color-theme="bg_black"] {
     --bg-main: linear-gradient(135deg, #000000, #0d0d0d);
     --bg-row: rgba(255, 255, 255, 0.05);
     --bg-glass: rgba(26, 26, 28, 0.7);
     --bg-sheet: #121213;
     --border-color: rgba(255, 255, 255, 0.12);
-    --accent-pink: #ff007f;
+    --accent-pink: #f472b6;
     --accent-purple: #a855f7;
     --accent-purple-light: #c084fc;
 }
@@ -177,7 +179,7 @@ html[data-ui-scale="large"] { font-size: 22px; }
     --bg-glass: rgba(44, 44, 46, 0.7);
     --bg-sheet: #232325;
     --border-color: rgba(255, 255, 255, 0.1);
-    --accent-pink: #ff007f;
+    --accent-pink: #f472b6;
     --accent-purple: #a855f7;
     --accent-purple-light: #c084fc;
 }
@@ -876,6 +878,7 @@ html.light-mode[data-color-theme="bg_white"] {
     --border-color: rgba(168, 85, 247, 0.15);
     --text-primary: #1c1c1e;
     --text-secondary: #6e6e73;
+    --accent-pink: #ff007f;
 }
 html.light-mode[data-color-theme="bg_black"] {
     --bg-main: linear-gradient(135deg, #f2f2f2, #e4e4e4);
@@ -885,6 +888,7 @@ html.light-mode[data-color-theme="bg_black"] {
     --border-color: rgba(0, 0, 0, 0.12);
     --text-primary: #1c1c1e;
     --text-secondary: #5a5a5e;
+    --accent-pink: #ff007f;
 }
 html.light-mode[data-color-theme="bg_beige"] {
     --bg-main: linear-gradient(135deg, #faf0f0, #f3e0dc);
@@ -936,6 +940,7 @@ html.light-mode[data-color-theme="bg_dark_grey"] {
     --border-color: rgba(0, 0, 0, 0.1);
     --text-primary: #1c1c1e;
     --text-secondary: #5a5a5e;
+    --accent-pink: #ff007f;
 }
 html.light-mode[data-color-theme="cotton_candy"] {
     --bg-main: linear-gradient(135deg, #ffe3fb, #f0dcff);
@@ -10757,6 +10762,10 @@ html[data-quote-look="wall"] .sr-quote figcaption { color: rgba(27, 16, 48, 0.65
 .wk-ready b { font-size: 0.88rem; line-height: 1.25; }
 .wk-ready small { color: var(--text-secondary); font-size: 0.74rem; font-weight: 700; }
 .wk-ready:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+/* ⭐ בלי פרימיום: מנעול קטן בפינה (התוכנית עדיין נפתחת לצפייה) */
+.wk-ready { position: relative; }
+.wk-ready-lock { position: absolute; top: 7px; inset-inline-end: 8px; font-size: 0.78rem; line-height: 1; opacity: .85; }
+.wk-ready.is-locked .wk-ready-stars { filter: saturate(.6); }
 .wk-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 6px 0 2px; text-align: center; }
 .wk-empty-icon { color: var(--accent-purple-text); }
 .wk-empty-icon .wk-ico { width: 44px; height: 44px; }

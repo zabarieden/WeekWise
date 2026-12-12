@@ -514,12 +514,16 @@ function wkPanelHtml() {
     }
     return '';
 }
+// ⭐ התוכניות המוכנות בפרימיום (בקשתה 2026-12-12: "תוכניות מוכנות של האימונים שלי גם להכניס לפרימיום") - כמו ספריית
+// היעדים: כולם יכולים לפתוח ולראות את התוכנית, ו"להכניס לטבלה" מבקש פרימיום
+function wkReadyLocked() { return typeof isPremiumUser !== 'undefined' && !isPremiumUser; }
 function wkReadyChipsHtml() {
+    const locked = wkReadyLocked();
     return WORKOUT_READY_PLANS.map(p => {
         const days = p.items.filter(it => it.kind !== 'rest').reduce((n, it) => n + it.days.length, 0);
         // במקום אייקון: הכוכבים של סוגי האימונים שבתוכנית
         const kinds = [...new Set(p.items.filter(it => it.kind !== 'rest').map(it => it.kind))];
-        return `<button type="button" class="wk-ready" data-wk-ready="${p.key}"><span class="wk-ready-stars" aria-hidden="true">${kinds.map(k => wkStarSvg(wkKindInfo({ kind: k }).color)).join('')}</span><b>${wkEsc(t('workout_ready_' + p.key))}</b><small>${wkEsc(t('workout_ready_days').replace('{n}', days))}</small></button>`;
+        return `<button type="button" class="wk-ready${locked ? ' is-locked' : ''}" data-wk-ready="${p.key}"><span class="wk-ready-stars" aria-hidden="true">${kinds.map(k => wkStarSvg(wkKindInfo({ kind: k }).color)).join('')}</span><b>${wkEsc(t('workout_ready_' + p.key))}</b><small>${wkEsc(t('workout_ready_days').replace('{n}', days))}</small>${locked ? '<span class="wk-ready-lock" aria-hidden="true">🔒</span>' : ''}</button>`;
     }).join('') + `<button type="button" class="wk-ready wk-ready-ai" data-wk-ai-open><span class="wk-ready-spark" aria-hidden="true">${WK_ICONS.spark}</span><b>${wkEsc(t('workout_ai_btn'))}</b></button>`;
 }
 
@@ -1376,7 +1380,7 @@ function renderWorkoutAi() {
                 <button type="button" class="btn-primary" data-wk-ai-apply="replace">${wkEsc(t('workout_ai_replace'))}</button>
                 <button type="button" class="btn-secondary" data-wk-ai-apply="add">${wkEsc(t('workout_ai_add'))}</button>
                 <button type="button" class="btn-clear-specific" data-wk-ai-back>${wkEsc(t('cancel_btn'))}</button>` : ready ? `
-                <button type="button" class="btn-primary" data-wk-ai-insert>${wkEsc(t('workout_ai_apply'))}</button>
+                <button type="button" class="btn-primary${wkReadyLocked() ? ' wk-ai-premium' : ''}" data-wk-ai-insert>${wkReadyLocked() ? '<span aria-hidden="true">⭐ </span>' : ''}${wkEsc(t('workout_ai_apply'))}</button>
                 <button type="button" class="btn-clear-specific" onclick="closeModal('modal-workout-ai')">${wkEsc(t('close_btn'))}</button>` : `
                 <button type="button" class="btn-primary" data-wk-ai-insert>${wkEsc(t('workout_ai_apply'))}</button>
                 <button type="button" class="btn-secondary" data-wk-ai-again${wkAi.again >= WK_AI_MAX_AGAIN ? ' disabled' : ''}>${wkEsc(t('workout_ai_again'))}</button>
@@ -1409,7 +1413,10 @@ function wkBindAi(box) {
     const edit = box.querySelector('[data-wk-ai-edit]');
     if (edit) edit.addEventListener('click', () => { wkAi.step = 'form'; renderWorkoutAi(); });
     const insert = box.querySelector('[data-wk-ai-insert]');
-    if (insert) insert.addEventListener('click', () => { if (workoutPlan.length) { wkAi.step = 'choose'; renderWorkoutAi(); } else wkAiApply('replace'); });
+    if (insert) insert.addEventListener('click', () => {
+        if (wkAi.source === 'ready' && wkReadyLocked()) { if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal(); return; }
+        if (workoutPlan.length) { wkAi.step = 'choose'; renderWorkoutAi(); } else wkAiApply('replace');
+    });
     box.querySelectorAll('[data-wk-ai-apply]').forEach(b => b.addEventListener('click', () => wkAiApply(b.dataset.wkAiApply)));
     const back = box.querySelector('[data-wk-ai-back]');
     if (back) back.addEventListener('click', () => { wkAi.step = 'preview'; renderWorkoutAi(); });
@@ -1480,6 +1487,7 @@ async function wkAiRequest(answers, avoid) {
 // להכניס לטבלה: במקום הטבלה (כמו תוכנית מוכנה), או בנוסף לה - אז ימי המנוחה של ההצעה רק בימים שעוד ריקים
 async function wkAiApply(mode) {
     if (!wkAi || !wkAi.plan || !supabaseClient || !currentUserId) return;
+    if (wkAi.source === 'ready' && wkReadyLocked()) { if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal(); return; }
     // רק האימונים שנבחרו (✓) בתצוגה המקדימה
     const chosen = wkAi.plan.workouts.filter((w, i) => !wkAi.sel || wkAi.sel.has(i));
     if (!chosen.some(w => !wkIsRest(w))) { showAppToast(t('workout_pv_none'), 'error'); return; }

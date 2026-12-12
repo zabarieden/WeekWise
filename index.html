@@ -179,7 +179,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=792" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=793" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -5201,6 +5201,7 @@
                     <li><span class="premium-benefit-icon">📷</span><span data-i18n="premium_benefit_unlimited">Unlimited recipe scans/uploads and saved meals</span></li>
                     <li><span class="premium-benefit-icon">🗓️</span><span data-i18n="premium_benefit_routine_templates">Ready templates for My Routine</span></li>
                     <li><span class="premium-benefit-icon">📚</span><span data-i18n="premium_benefit_goal_library">The whole goal library – every ready plan</span></li>
+                    <li><span class="premium-benefit-icon">💪</span><span data-i18n="premium_benefit_workout_ready">Ready workout plans</span></li>
                     <li><span class="premium-benefit-icon">🎒</span><span data-i18n="premium_benefit_bag">My Bag – pockets with notebooks and tables of your own</span></li>
                 </ul>
                 <div class="premium-tiers-grid">
@@ -5349,10 +5350,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=734"></script>
+    <script src="i18n/core.js?v=735"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=802"></script>
+    <script src="app.js?v=803"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
@@ -5366,7 +5367,7 @@
     <script src="change.js?v=12"></script>
     <script src="bag.js?v=11"></script>
     <script src="tables.js?v=6"></script>
-    <script src="workouts.js?v=28"></script>
+    <script src="workouts.js?v=29"></script>
     <script src="workout-log.js?v=4"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=5"></script>
