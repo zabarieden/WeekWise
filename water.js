@@ -58,8 +58,13 @@ function waterClean(p) {
     } : null;
     return o;
 }
+// 🍶 ההגדרות שמורות לכל משתמש. נקראו לפני שהיה ידוע מי מחובר (או אחרי החלפת חשבון) - קוראים שוב את של המשתמש הנכון.
+// בלי זה, בחיבור חלש (בלי תשובה מהשרת) נשארו ברירות המחדל - כוסות במקום הבקבוקים (בקשתה 2026-12-12)
+let waterPrefsFor = null;
 function waterP() {
-    if (!waterPrefs) { try { waterPrefs = waterClean(JSON.parse(localStorage.getItem(WATER_PREFS_KEY()) || 'null')); } catch { waterPrefs = waterClean(null); } }
+    const k = WATER_PREFS_KEY();
+    if (waterPrefs && waterPrefsFor !== k) { waterPrefs = null; waterPrefsFromServer = false; }
+    if (!waterPrefs) { waterPrefsFor = k; try { waterPrefs = waterClean(JSON.parse(localStorage.getItem(WATER_PREFS_KEY()) || 'null')); } catch { waterPrefs = waterClean(null); } }
     return waterPrefs;
 }
 async function waterLoadPrefs() {
@@ -70,6 +75,7 @@ async function waterLoadPrefs() {
         waterPrefsFromServer = true;
         if (data && data.water_prefs) {
             waterPrefs = waterClean(data.water_prefs);
+            waterPrefsFor = WATER_PREFS_KEY();
             try { localStorage.setItem(WATER_PREFS_KEY(), JSON.stringify(waterPrefs)); } catch {}
         } else {
             // פעם ראשונה: היעד שנשמר עד היום רק במכשיר עובר לחשבון

@@ -1275,8 +1275,13 @@ function rcpMailSheet(state) {
             <code class="rcp-mail-words" dir="ltr" data-q="${f.id}">${rcpEsc(f.q).replace(/(\S*[-:]\S*)/g, '<span class="rcp-nw">$1</span>')}</code>
             <ul class="rcp-mail-ticks">${f.fwd ? tick(t('rcp_mail_t_fwd')) + tick(label('rcp_mail_lbl')) : tick(label('rcp_mail_lbl_link')) + tick(t('rcp_mail_t_imp'))}</ul>
         </div>`).join('')}</div>`;
+    // 📱 בטלפון "פתיחה" לא מגיע להגדרה (באפליקציה של Gmail אין אותה, ובדפדפן Gmail נפתח בגרסה בלעדיה - בקשתה 2026-12-12:
+    // "שישר יסביר אם זה דרך הנייד"): במקום הכפתור - שזה נעשה במחשב, ואיך בכל זאת בטלפון, עם ״Desktop site״
+    const phone = rcpIsPhone();
     const steps = [
-        ['rcp_mail_s1', line('rcp_mail_s1a') + line('rcp_mail_s1b', ` ${open(RCP_MAIL_GMAIL_URL)}`) + line('rcp_mail_s1c')],
+        ['rcp_mail_s1', phone
+            ? `<li class="rcp-mail-phone"><span>${rcpLtrNames(rcpEsc(t('rcp_mail_s1m')))}</span></li>` + line('rcp_mail_s1n')
+            : line('rcp_mail_s1a') + line('rcp_mail_s1b', ` ${open(RCP_MAIL_GMAIL_URL)}`) + line('rcp_mail_s1c')],
         ['rcp_mail_s2', line('rcp_mail_s2a') + line('rcp_mail_s2b') + line('rcp_mail_s2c', ` ${copy('addr')}`) + line('rcp_mail_s2d')],
         ['rcp_mail_s3', line('rcp_mail_g3', `<span class="rcp-mail-line" id="rcp-mail-code-row">${code}</span>`) + line('rcp_mail_s3b')],
         ['rcp_mail_s4', line('rcp_mail_s4a') + line('rcp_mail_s4b')],
@@ -1299,6 +1304,13 @@ function rcpMailSheet(state) {
             <p class="rcp-mail-outlook"><span>${rcpEsc(t('rcp_mail_outlook'))}</span> ${open(RCP_MAIL_OUTLOOK_URL)}</p>
         </details>
         <button type="button" class="rcp-mail-new" onclick="rcpMailNew()">${rcpEsc(t('rcp_mail_new'))}</button>`;
+}
+// טלפון = מסך מגע קטן (טאבלט מקבל את Gmail המלא בדפדפן, ולכן נשאר עם ההוראות הרגילות)
+function rcpIsPhone() {
+    try {
+        const touch = matchMedia('(pointer: coarse)').matches;
+        return touch && Math.min(screen.width || 9999, screen.height || 9999) < 600;
+    } catch { return false; }
 }
 // ↔️ בעברית, בערבית ובאורדו: שם אנגלי של כפתור ב-Gmail, עם המירכאות שלו, הוא יחידה אחת משמאל לימין. אחרת, כשהשורה
 // נשברת באמצע השם, המירכאות נראות הפוכות. הזוגות נקראים לפי הסדר (בעברית אותו סימן פותח וסוגר)

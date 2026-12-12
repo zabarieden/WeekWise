@@ -8,6 +8,9 @@
 // שבקריאה, "+" אחד לכל דבר, החלקה למעלה מכל מקום במסך, ו"איך הבוקר?"
 
 let myDayFilter = 'all';            // all | tasks | routine | food | calendar
+// 📌 בכל פתיחה של "היום שלי" - הלשונית הראשונה בסדר שלי (בקשתה 2026-12-12: "הגיוני שהתזונה יפתח... ולא הכל"),
+// עד שנוגעים בלשונית אחרת. בלי סדר שמור הראשונה היא "הכול", כמו קודם
+let myDayFilterAuto = true;
 let myDayItems = [];                // כל הפריטים של הרינדור האחרון (למגירה, לפוקוס ולעציץ)
 let myDayFocusItems = null;        // בועות "מה חשוב לך היום" של הרינדור האחרון (נשארות גם כשמחליפים סינון)
 let myDayWaterState = { glasses: 0, goal: 8 };
@@ -655,6 +658,10 @@ function syncMyDayFilterChips(items) {
         btn.classList.toggle('hidden', empty);
         if (empty && f === current) current = 'all';
     });
+    if (myDayFilterAuto) {
+        const first = groups.size < 2 ? null : [...document.querySelectorAll('#myday-filters .myday-filter')].find(b => !b.classList.contains('hidden'));
+        current = first ? first.dataset.filter : 'all';
+    }
     if (current !== myDayFilter) {
         myDayFilter = current;
         document.querySelectorAll('#myday-filters .myday-filter').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === myDayFilter ? 'true' : 'false'));
@@ -786,8 +793,18 @@ function myDayTabsReady() {
     applyMyDayTabOrder();
 }
 
+// נקרא בפתיחת המגירה (openTodayPeekPanel ב-app.js)
+function myDayFilterToFirst() {
+    myDayFilterAuto = true;
+    if (!myDayItems.length) return;
+    syncMyDayFilterChips(myDayItems);
+    const container = document.getElementById('today-tasks-list');
+    if (container) renderMyDayTimeline(container, myDayItems, myDayFocusItems);
+    syncMyDayFocusGoal();
+}
 function setMyDayFilter(filter) {
-    myDayFilter = ['all', 'tasks', 'routine', 'food', 'calendar'].includes(filter) ? filter : 'all';
+    myDayFilterAuto = false;
+    myDayFilter =['all', 'tasks', 'routine', 'food', 'calendar'].includes(filter) ? filter : 'all';
     document.querySelectorAll('#myday-filters .myday-filter').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === myDayFilter ? 'true' : 'false'));
     const container = document.getElementById('today-tasks-list');
     if (container) renderMyDayTimeline(container, myDayItems, myDayFocusItems);
@@ -2188,7 +2205,7 @@ function renderHomeDevWx() {
     }));
     bar.querySelector('[data-mode]').addEventListener('click', () => { applyLightMode(document.documentElement.classList.contains('light-mode') ? false : true); renderHomeDevWx(); });
     bar.querySelector('[data-reset]').addEventListener('click', () => {
-        try { applyColorTheme(localStorage.getItem(colorThemeKey()) || 'cherry_blossom'); applyLightMode(localStorage.getItem('weekwise_light_mode') === 'true'); } catch {}
+        try { applyColorTheme(localStorage.getItem(colorThemeKey()) || 'rose_gold'); applyLightMode(localStorage.getItem('weekwise_light_mode') === 'true'); } catch {}
         homeDevWxDay = true;
         previewHomeWeather(null);
         renderHomeDevWx();

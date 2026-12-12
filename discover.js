@@ -244,7 +244,7 @@ async function discMaybeShow() {
         if (!step) { discCheckedDay = today; return; }
         // 21: רק כשהמסך רגוע - ואם לא, ננסה בפתיחה הבאה
         await new Promise(r => setTimeout(r, 1500));
-        if (discBusy()) return;
+        if (discBusy() || (typeof discCalm === 'function' && !discCalm())) return;
         discCheckedDay = today;
         discShow(step);
     } finally { discChecking = false; }
@@ -493,12 +493,53 @@ function discAdminRender(box) {
     });
 }
 
-// מתחיל כמה שניות אחרי שמסך הבית נטען (אחרי שהסיור / הזמנת המים / החגיגות כבר החליטו אם להופיע)
+// ⏳ המתנה קופצת רק אחרי 3 דקות באפליקציה באותו יום (גם בכמה כניסות קצרות - הזמן מצטבר), ורק כשהמסך רגוע: לא באמצע
+// כתיבה, לא כש"היום שלי" או חלון אחר פתוחים, ולא מיד אחרי נגיעה. בקשתה 2026-12-12: "אני מנסה לעשות את הודעות הבוקר...
+// הסיור מפריע... או שתחכה 3 דק ואז תביא את המתנה שתקפוץ". לפני כן - 6 שניות אחרי שמסך הבית נטען
+const DISC_AFTER_SEC = 180;
+const DISC_TICK_SEC = 10;
+const DISC_QUIET_MS = 8000;
+let discLastTouch = 0;
+let discArmed = false;
+let discNextTry = 0;
+['pointerdown', 'keydown', 'input'].forEach(ev => document.addEventListener(ev, () => { discLastTouch = Date.now(); }, { capture: true, passive: true }));
+function discTimeKey() { return `weekwise_disc_time_${currentUserId || 'x'}`; }
+// כמה שניות היו היום באפליקציה (על המסך, לא ברקע)
+function discTimeToday(add) {
+    const today = getLocalDateString();
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(discTimeKey()) || 'null'); } catch {}
+    if (!o || o.d !== today) o = { d: today, s: 0 };
+    if (add) { o.s += add; try { localStorage.setItem(discTimeKey(), JSON.stringify(o)); } catch {} }
+    return o.s;
+}
+function discCalm() {
+    if (document.visibilityState !== 'visible' || discBusy()) return false;
+    if (Date.now() - discLastTouch < DISC_QUIET_MS) return false;
+    const a = document.activeElement;
+    if (a && a !== document.body && a.matches('input, textarea, select, [contenteditable="true"]')) return false;
+    const peek = document.getElementById('today-peek-content-panel');
+    if (peek && peek.classList.contains('open')) return false;
+    return true;
+}
+function discArm() {
+    if (discArmed) return;
+    discArmed = true;
+    setInterval(() => {
+        if (!currentUserId || document.visibilityState !== 'visible') return;
+        if (discCheckedDay === getLocalDateString()) return;
+        const secs = discTimeToday(DISC_TICK_SEC);
+        if (secs < DISC_AFTER_SEC || Date.now() < discNextTry || !discCalm()) return;
+        // לא בודקים מול השרת בכל 10 שניות כשמשהו מפריע - לכל היותר פעם בדקה
+        discNextTry = Date.now() + 60000;
+        discMaybeShow().catch(() => {});
+    }, DISC_TICK_SEC * 1000);
+}
 if (typeof loadMyDayWater === 'function') {
     const discOrigLoadMyDayWater = loadMyDayWater;
     loadMyDayWater = async function () {
         const out = await discOrigLoadMyDayWater.apply(this, arguments);
-        setTimeout(() => { discMaybeShow().catch(() => {}); }, 6000);
+        discArm();
         return out;
     };
 }

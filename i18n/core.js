@@ -99,16 +99,56 @@ function i18nLangsSeen() {
     try { return JSON.parse(localStorage.getItem('weekwise_langs_seen') || '[]'); } catch (e) { return []; }
 }
 
+// 🔁 קובץ השפה לא הגיע (חיבור חלש בפתיחה - בקשתה 2026-12-12: "למה פתחתי את האפליקציה והיא באנגלית פתאום?"): האנגלית רק
+// בינתיים. מנסים שוב לבד - אחרי כמה שניות, כשהרשת חוזרת וכשחוזרים לאפליקציה - ומחליפים לשפה השמורה ברגע שהקובץ הגיע.
+// בחירה של שפה ביד באמצע מבטלת את הניסיונות
+let i18nRetry = null;
+function i18nRetryLater(lang, opts) {
+    if (typeof window === 'undefined' || typeof document === 'undefined' || (i18nRetry && i18nRetry.lang === lang)) return;
+    const r = i18nRetry = { lang, n: 0, timer: null, busy: false };
+    const stop = () => {
+        if (r.timer) clearTimeout(r.timer);
+        window.removeEventListener('online', tryNow);
+        document.removeEventListener('visibilitychange', onVis);
+        if (i18nRetry === r) i18nRetry = null;
+    };
+    const schedule = () => {
+        if (r.timer) clearTimeout(r.timer);
+        const waits = [3000, 8000, 20000, 45000, 90000, 180000];
+        if (r.n < waits.length) r.timer = setTimeout(tryNow, waits[r.n++]);
+    };
+    const tryNow = () => {
+        if (i18nRetry !== r) { stop(); return; }
+        if (r.busy) return;
+        r.busy = true;
+        i18nLoad(lang).then(ok => {
+            r.busy = false;
+            if (i18nRetry !== r) { stop(); return; }
+            if (!ok) { schedule(); return; }
+            stop();
+            if (i18nWanted === 'en' && currentLang === 'en') setLanguage(lang, opts);
+        });
+    };
+    const onVis = () => { if (document.visibilityState === 'visible') tryNow(); };
+    window.addEventListener('online', tryNow);
+    document.addEventListener('visibilitychange', onVis);
+    schedule();
+}
+
 function setLanguage(lang, opts) {
     if (!SUPPORTED_LANGUAGES.includes(lang)) lang = 'en';
+    if (i18nRetry && !(opts && opts.i18nFallback)) i18nRetry = null;
     i18nWanted = lang;
     if (!translations[lang]) {
         // השפה עוד לא נטענה: טוענים את הקובץ שלה ואז מחליפים. אם הטעינה נכשלה ועוד אין שפה על המסך - אנגלית
-        // בינתיים, בלי לשכוח את השפה השמורה (תקלה רגעית ברשת לא מחליפה למישהו את השפה)
+        // בינתיים, בלי לשכוח את השפה השמורה (תקלה רגעית ברשת לא מחליפה למישהו את השפה), ומנסים שוב לבד
         return i18nLoad(lang).then(ok => {
             if (i18nWanted !== lang) return;
             if (ok) return setLanguage(lang, opts);
-            if (lang !== 'en' && !i18nApplied) return setLanguage('en', { keepSaved: true });
+            if (lang !== 'en' && !i18nApplied) {
+                i18nRetryLater(lang, opts);
+                return setLanguage('en', { keepSaved: true, i18nFallback: true });
+            }
         });
     }
     // 🔄 קובץ שפה ישן מהמטמון: מציגים בינתיים את מה שיש, מורידים את החדש ומחילים שוב (פעם אחת - i18nRefetches)
@@ -218,7 +258,7 @@ function applyTranslations() {
     if (langSelect) langSelect.value = currentLang;
 }
 
-const I18N_V = '723';
+const I18N_V = '724';
 const I18N_CROSS = {
     nm_pos_1: { en: "Breakfast", he: "ארוחת בוקר", es: "Desayuno", fr: "Petit-déjeuner", ar: "الفطور", ru: "Завтрак", de: "Frühstück", pt: "Café da manhã", ja: "朝食", zh: "早餐", hi: "नाश्ता", ko: "아침 식사", tr: "Kahvaltı", id: "Sarapan", it: "Colazione", vi: "Bữa sáng", pl: "Śniadanie", th: "มื้อเช้า", ur: "ناشتہ", bn: "সকালের নাশতা", sw: "Kifungua kinywa", uk: "Сніданок", el: "Πρωινό", nl: "Ontbijt", ca: "Esmorzar", ro: "Mic dejun", yo: "Oúnjẹ àárọ̀", sv: "Frukost", nb: "Frokost", da: "Morgenmad", cs: "Snídaně", hu: "Reggeli", fi: "Aamiainen" },
     nm_pos_2: { en: "Snack", he: "נשנוש", es: "Tentempié", fr: "Collation", ar: "وجبة خفيفة", ru: "Перекус", de: "Snack", pt: "Lanche", ja: "間食", zh: "加餐", hi: "स्नैक", ko: "간식", tr: "Ara öğün", id: "Camilan", it: "Spuntino", vi: "Bữa phụ", pl: "Przekąska", th: "ของว่าง", ur: "اسنیک", bn: "নাশতা", sw: "Kitafunio", uk: "Перекус", el: "Σνακ", nl: "Tussendoortje", ca: "Refrigeri", ro: "Gustare", yo: "Ìpanu", sv: "Mellanmål", nb: "Mellommåltid", da: "Mellemmåltid", cs: "Svačina", hu: "Nasi", fi: "Välipala" },

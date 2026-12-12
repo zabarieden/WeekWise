@@ -15248,6 +15248,14 @@ html.light-mode .gv-ach-box i { background: color-mix(in srgb, var(--accent-pink
 .rcp-badges:empty { display: none; }
 .rcp-badge.is-soon { max-width: 100%; box-sizing: border-box; background: color-mix(in srgb, var(--accent-purple) 24%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 55%, transparent); }
 .rcp-badge.is-soon > span { min-width: 0; overflow-wrap: anywhere; }
+/* 📱 שלב 1 של Gmail בטלפון: השורה "בטלפון זה לא נפתח" בולטת (receipts.js, rcpIsPhone) */
+.rcp-step-list li.rcp-mail-phone { font-weight: 700; color: var(--text-primary); }
+
+/* 🌸 ערכות שנשארות בהירות גם במצב לילה (צמר גפן מתוק, ערפל הקשת, לבן, בז'): הסמלים שלמעלה במסך הבית כהים - כמו במצב בהיר,
+   ועוד קצת יותר כהים. בלי זה הם יצאו כמעט לבנים על הרקע הבהיר (בקשתה 2026-12-12: "במצב לילה לא רואים את כל הסמלים
+   למעלה של הפתקים ומה מפריע לי... תעשה את זה יותר כהה") */
+html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], [data-color-theme="bg_white"], [data-color-theme="bg_beige"]) .home-top-tools .home-tool-btn { --hglow: color-mix(in srgb, var(--accent-purple) 45%, #fff); color: color-mix(in srgb, var(--accent-purple) 70%, var(--text-primary)); }
+html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], [data-color-theme="bg_white"], [data-color-theme="bg_beige"]) .home-top-tools .home-tool-btn svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 70%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 40%, transparent)); }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

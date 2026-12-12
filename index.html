@@ -23,9 +23,10 @@
                 // ברירת המחדל האמיתית (מי שעדיין לא בחר/ה בכלל, כולל חשבון חדש)
                 // היא "ברירת מחדל" (default, הוורוד-סגול) במצב בהיר - לפי בקשה מפורשת, 2026-11-07 (עד אז מנטה)
                 // מאז 2026-11-17: הכחול הראשון (blue_teal) במצב כהה; מאז 2026-12-03 - הוורוד, פריחת הדובדבן (לפי בקשה מפורשת)
-                if (!theme) theme = 'cherry_blossom';
+                // 🌅 מאז 2026-12-12 - זהב ורוד במצב כהה (בקשתה: "זה אני רוצה שיהיה הדיפולט שנכנסים לאפליקציה זה מהמם")
+                if (!theme) theme = 'rose_gold';
                 // ערכות שהוצאו (סבב 2) - כמו COLOR_THEME_ALIASES ב-app.js
-                var themeAliases = { sherbet_sky: 'cotton_candy', aurora_pastel: 'rainbow_mist', neon_glass: 'default', ocean_teal: 'blue_teal', arctic_frost: 'blue_teal', volcanic_ember: 'gold_red', royal_amethyst: 'lavender_dream', graphite_steel: 'bg_dark_grey', copper_bronze: 'gold_red', silver_sparkle: 'gold_sparkle', starlight_glam: 'star_map', diamond_sparkle: 'gold_sparkle', blueprint_draft: 'star_map', vaporwave_neon: 'pink_sparkle', neon_trading_chart: 'bull_run', market_data_glow: 'bull_run', bear_crash: 'bull_run', rocket_ship: 'space_rocket' };
+                var themeAliases = { sherbet_sky: 'cotton_candy', aurora_pastel: 'rainbow_mist', neon_glass: 'default', ocean_teal: 'blue_teal', arctic_frost: 'blue_teal', volcanic_ember: 'gold_red', royal_amethyst: 'lavender_dream', graphite_steel: 'bg_dark_grey', copper_bronze: 'gold_red', silver_sparkle: 'gold_sparkle', starlight_glam: 'star_map', diamond_sparkle: 'gold_sparkle', blueprint_draft: 'star_map', vaporwave_neon: 'pink_sparkle', neon_trading_chart: 'bull_run', market_data_glow: 'bull_run', bear_crash: 'bull_run', rocket_ship: 'space_rocket', sunset_coral: 'rose_gold' };
                 if (themeAliases[theme]) theme = themeAliases[theme];
                 if (theme !== 'default') document.documentElement.setAttribute('data-color-theme', theme);
                 // אותו הסיפור בדיוק לגבי מצב בהיר - loadLightModeSetting ב-app.js
@@ -177,7 +178,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=783" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=784" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3181,18 +3182,18 @@
                         <!-- מנטה - ראשונה וחינמית (ברירת המחדל לחשבון חדש היא "ברירת מחדל" מאז 2026-11-07). אחריה "כחול וטורקיז" (התכלת) ו"פריחת הדובדבן" (הוורוד), ואז כל השאר בסדר הקודם
                              (לפי בקשה מפורשת, 2026-11-07: "התכלת שיש עכשיו יהיה שני - ולאחריו ורוד ואז כל הסדר שיש"). מי חינמית ומי פרימיום - FREE_COLOR_THEMES ב-app.js -->
                         <!-- 🌸 מאז 2026-12-03 (בקשתה: "שהצבע הורוד יהיה ראשון וברירת מחדל"): פריחת הדובדבן ראשונה, ואחריה מנטה והכחול -->
+                        <!-- ⚫ מאז 2026-12-12 (בקשתה: "שיהיה שלישי בתור הצבע השחור"): השחור שלישי, לפני הכחול -->
                         <button type="button" class="theme-swatch theme-swatch-cherry" data-theme="cherry_blossom" onclick="selectColorTheme('cherry_blossom')" data-i18n-title="theme_name_cherry_blossom" data-i18n-aria-label="theme_name_cherry_blossom" title="Cherry Blossom" aria-label="Cherry Blossom"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-mint" data-theme="mint_fresh" onclick="selectColorTheme('mint_fresh')" data-i18n-title="theme_name_mint_fresh" data-i18n-aria-label="theme_name_mint_fresh" title="Mint Fresh" aria-label="Mint Fresh"></button>
+                        <button type="button" class="theme-swatch theme-swatch-bg-black" data-theme="bg_black" onclick="selectColorTheme('bg_black')" data-i18n-title="theme_name_bg_black" data-i18n-aria-label="theme_name_bg_black" title="Black" aria-label="Black"></button>
                         <button type="button" class="theme-swatch theme-swatch-blue" data-theme="blue_teal" onclick="selectColorTheme('blue_teal')" data-i18n-title="theme_name_blue_teal" data-i18n-aria-label="theme_name_blue_teal" title="Blue & Teal" aria-label="Blue & Teal"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-bg-white" data-theme="bg_white" onclick="selectColorTheme('bg_white')" data-i18n-title="theme_name_bg_white" data-i18n-aria-label="theme_name_bg_white" title="White" aria-label="White"></button>
-                        <button type="button" class="theme-swatch theme-swatch-bg-black" data-theme="bg_black" onclick="selectColorTheme('bg_black')" data-i18n-title="theme_name_bg_black" data-i18n-aria-label="theme_name_bg_black" title="Black" aria-label="Black"></button>
                         <button type="button" class="theme-swatch theme-swatch-bg-beige" data-theme="bg_beige" onclick="selectColorTheme('bg_beige')" data-i18n-title="theme_name_bg_beige" data-i18n-aria-label="theme_name_bg_beige" title="Beige" aria-label="Beige"></button>
                         <button type="button" class="theme-swatch theme-swatch-bg-dark-grey" data-theme="bg_dark_grey" onclick="selectColorTheme('bg_dark_grey')" data-i18n-title="theme_name_bg_dark_grey" data-i18n-aria-label="theme_name_bg_dark_grey" title="Dark Grey" aria-label="Dark Grey"></button>
                         <button type="button" class="theme-swatch theme-swatch-default" data-theme="default" onclick="selectColorTheme('default')" data-i18n-title="theme_name_default" data-i18n-aria-label="theme_name_default" title="Default" aria-label="Default"></button>
                         <button type="button" class="theme-swatch theme-swatch-rainbowmist" data-theme="rainbow_mist" onclick="selectColorTheme('rainbow_mist')" data-i18n-title="theme_name_rainbow_mist" data-i18n-aria-label="theme_name_rainbow_mist" title="Rainbow Mist" aria-label="Rainbow Mist"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-cottoncandy" data-theme="cotton_candy" onclick="selectColorTheme('cotton_candy')" data-i18n-title="theme_name_cotton_candy" data-i18n-aria-label="theme_name_cotton_candy" title="Cotton Candy" aria-label="Cotton Candy"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-rose" data-theme="rose_gold" onclick="selectColorTheme('rose_gold')" data-i18n-title="theme_name_rose_gold" data-i18n-aria-label="theme_name_rose_gold" title="Rose Gold" aria-label="Rose Gold"><span class="theme-swatch-lock">🔒</span></button>
-                        <button type="button" class="theme-swatch theme-swatch-sunset" data-theme="sunset_coral" onclick="selectColorTheme('sunset_coral')" data-i18n-title="theme_name_sunset_coral" data-i18n-aria-label="theme_name_sunset_coral" title="Sunset Coral" aria-label="Sunset Coral"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-gold" data-theme="gold_red" onclick="selectColorTheme('gold_red')" data-i18n-title="theme_name_gold_red" data-i18n-aria-label="theme_name_gold_red" title="Gold & Red" aria-label="Gold & Red"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-citrus" data-theme="citrus_lime" onclick="selectColorTheme('citrus_lime')" data-i18n-title="theme_name_citrus_lime" data-i18n-aria-label="theme_name_citrus_lime" title="Citrus Lime" aria-label="Citrus Lime"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-forest" data-theme="forest_emerald" onclick="selectColorTheme('forest_emerald')" data-i18n-title="theme_name_forest_emerald" data-i18n-aria-label="theme_name_forest_emerald" title="Forest Emerald" aria-label="Forest Emerald"><span class="theme-swatch-lock">🔒</span></button>
@@ -3218,9 +3219,9 @@
                     <div class="theme-picker-grid">
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="gold_sparkle" data-color-theme="gold_sparkle" onclick="selectColorTheme('gold_sparkle')" data-i18n-title="theme_name_gold_sparkle" data-i18n-aria-label="theme_name_gold_sparkle" title="Gold Sparkle" aria-label="Gold Sparkle"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="pink_sparkle" data-color-theme="pink_sparkle" onclick="selectColorTheme('pink_sparkle')" data-i18n-title="theme_name_pink_sparkle" data-i18n-aria-label="theme_name_pink_sparkle" title="Pink Sparkle" aria-label="Pink Sparkle"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
+                        <button type="button" class="theme-swatch theme-preview-tile" data-theme="space_rocket" data-color-theme="space_rocket" onclick="selectColorTheme('space_rocket')" data-i18n-title="theme_name_space_rocket" data-i18n-aria-label="theme_name_space_rocket" title="Space Rocket" aria-label="Space Rocket"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="purple_sparkle" data-color-theme="purple_sparkle" onclick="selectColorTheme('purple_sparkle')" data-i18n-title="theme_name_purple_sparkle" data-i18n-aria-label="theme_name_purple_sparkle" title="Purple Sparkle" aria-label="Purple Sparkle"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="turquoise_sparkle" data-color-theme="turquoise_sparkle" onclick="selectColorTheme('turquoise_sparkle')" data-i18n-title="theme_name_turquoise_sparkle" data-i18n-aria-label="theme_name_turquoise_sparkle" title="Turquoise Sparkle" aria-label="Turquoise Sparkle"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
-                        <button type="button" class="theme-swatch theme-preview-tile" data-theme="space_rocket" data-color-theme="space_rocket" onclick="selectColorTheme('space_rocket')" data-i18n-title="theme_name_space_rocket" data-i18n-aria-label="theme_name_space_rocket" title="Space Rocket" aria-label="Space Rocket"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="watercolor_wash" data-color-theme="watercolor_wash" onclick="selectColorTheme('watercolor_wash')" data-i18n-title="theme_name_watercolor_wash" data-i18n-aria-label="theme_name_watercolor_wash" title="Watercolor" aria-label="Watercolor"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="aurora_borealis" data-color-theme="aurora_borealis" onclick="selectColorTheme('aurora_borealis')" data-i18n-title="theme_name_aurora_borealis" data-i18n-aria-label="theme_name_aurora_borealis" title="Aurora Borealis" aria-label="Aurora Borealis"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="barbie_dream" data-color-theme="barbie_dream" onclick="selectColorTheme('barbie_dream')" data-i18n-title="theme_name_barbie_dream" data-i18n-aria-label="theme_name_barbie_dream" title="Barbie" aria-label="Barbie"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
@@ -5291,10 +5292,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=723"></script>
+    <script src="i18n/core.js?v=724"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=30"></script>
-    <script src="app.js?v=791"></script>
+    <script src="app.js?v=792"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
@@ -5316,15 +5317,15 @@
     <script src="books.js?v=17"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=77"></script>
+    <script src="home.js?v=78"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=1"></script>
-    <script src="water.js?v=14"></script>
+    <script src="water.js?v=15"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=4"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=6"></script>
-    <script src="discover.js?v=19"></script>
+    <script src="discover.js?v=20"></script>
     <script src="goals-peek.js?v=5"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>
@@ -5332,7 +5333,7 @@
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
     <script src="work.js?v=10"></script>
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
-    <script src="receipts.js?v=10"></script>
+    <script src="receipts.js?v=11"></script>
     <!-- 🤖 פעולות AI: החלון "נגמרו פעולות ה-AI" עם שתי החבילות והכרטיס בהגדרות (2026-12-08) - אחרי app.js -->
     <script src="ai-topup.js?v=1"></script>
     <script>

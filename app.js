@@ -2106,7 +2106,7 @@ function renderAuthConsent() {
 // הראשונה עד 3 ימים אחריה) הקיצור לארוחות שמורות כבוי; מדליקים בהגדרות. חשבון קיים נשאר כמו שהוא
 function accountDefaultsRow(uid, email, fresh) {
     return {
-        user_id: uid, username: email, light_mode: false, theme: 'cherry_blossom', ai_fab_compact: true,
+        user_id: uid, username: email, light_mode: false, theme: 'rose_gold', ai_fab_compact: true,
         home_calorie_badge_enabled: true, routine_goals_enabled: true, language: currentLang || 'en',
         reminder_chime_id: 'alarm_clock', reminder_ring_mode: 'once', good_things_enabled: false, quotes_look: 'wall',
         ...(fresh ? { quick_note_apple_enabled: false } : {}),
@@ -8598,6 +8598,7 @@ function openTodayPeekPanel() {
     // חוזר אמיתי, לא לכל טעינה טכנית
     const key = `weekwise_today_card_views_${getLocalDateString()}`;
     localStorage.setItem(key, String(getTodayCardViewCount() + 1));
+    if (typeof myDayFilterToFirst === 'function') myDayFilterToFirst();
     loadTodayTasks();
 }
 function closeTodayPeekPanel() {
@@ -12794,6 +12795,8 @@ const COLOR_THEME_ALIASES = {
     volcanic_ember: 'gold_red', royal_amethyst: 'lavender_dream', graphite_steel: 'bg_dark_grey', copper_bronze: 'gold_red',
     silver_sparkle: 'gold_sparkle', starlight_glam: 'star_map', diamond_sparkle: 'gold_sparkle', blueprint_draft: 'star_map',
     vaporwave_neon: 'pink_sparkle', neon_trading_chart: 'bull_run', market_data_glow: 'bull_run', bear_crash: 'bull_run', rocket_ship: 'space_rocket',
+    // 2026-12-12 (בקשתה: "הכתום האמצעי אפשר למחוק הוא ממש דומה לראשון מצד ימין")
+    sunset_coral: 'rose_gold',
 };
 function normalizeColorTheme(name) { return COLOR_THEME_ALIASES[name] || name; }
 
@@ -12866,7 +12869,8 @@ async function loadColorTheme() {
         if (data) themeSyncSeen = `${data.theme || ''}|${data.light_mode}`;
     }
     if (!themeName) {
-        themeName = localStorage.getItem(colorThemeKey()) || 'cherry_blossom';
+        // 🌅 ברירת המחדל מאז 2026-12-12: זהב ורוד (כהה) - אותו דבר ב-index.html, ב-accountDefaultsRow וב-home.js
+        themeName = localStorage.getItem(colorThemeKey()) || 'rose_gold';
     }
     // ערכה שהוצאה - עוברים לקרובה ושומרים, כדי שגם במכשיר הבא זו תהיה הבחירה
     const mapped = normalizeColorTheme(themeName);
@@ -13116,13 +13120,25 @@ const SPARKLE_FX_COLORS = {
     pink_sparkle: ['#ec4899', '#fbcfe8', '#ffffff', '#f472b6'],
     purple_sparkle: ['#a855f7', '#e9d5ff', '#ffffff', '#c084fc'],
     turquoise_sparkle: ['#22d3ee', '#a5f3fc', '#ffffff', '#5eead4'],
+    // 🚀 גם החללית וכל הערכות המיוחדות שאחריה, כל אחת בצבעים שלה (בקשתה 2026-12-12: "בערכה הזו אני גם רוצה את העכבר \ אצבע
+    // עם הנצנצים המתאימים" + "וגם כל מה שאחריה כל אחד בצבע שלו")
+    space_rocket: ['#facc15', '#fde68a', '#ffffff', '#818cf8', '#f43f5e'],
+    watercolor_wash: ['#f9a8d4', '#c4b5fd', '#ffffff', '#a5f3fc'],
+    aurora_borealis: ['#4ade80', '#67e8f9', '#ffffff', '#a78bfa'],
+    barbie_dream: ['#ff69b4', '#ffb6c9', '#ffffff', '#d6006d'],
+    star_map: ['#ffd166', '#b5b9ff', '#ffffff', '#7c83fd'],
+    botanical_greenhouse: ['#4ade80', '#bbf7d0', '#ffffff', '#16a34a'],
+    bull_run: ['#4ade80', '#86efac', '#ffffff', '#facc15'],
 };
 let sparkleTrailAt = 0, sparkleTrailX = 0, sparkleTrailY = 0;
 function sparkleFxColors() {
     const colors = SPARKLE_FX_COLORS[currentColorThemeName()];
     if (!colors || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return null;
-    // על רקע בהיר ניצוץ לבן לא נראה
-    return isLightModeOn() ? colors.filter(c => c !== '#ffffff' && c !== '#fff7d6') : colors;
+    // על רקע בהיר ניצוץ לבן (או בהיר מאוד) לא נראה
+    if (!isLightModeOn()) return colors;
+    const lum = c => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+    const strong = colors.filter(c => lum(c) < 0.78);
+    return strong.length ? strong : colors.filter(c => c !== '#ffffff');
 }
 function sparkleFxHost() {
     let host = document.getElementById('sparkle-fx');
