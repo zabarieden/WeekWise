@@ -2891,10 +2891,8 @@ h2 { font-size: 1.1rem; margin: 0; font-weight: 600; color: var(--text-primary);
 .ai-brain-fab {
     position: absolute;
     bottom: 30px;
-    /* באמצע, באותו גובה (בקשתה 2026-12-12: "פשוט איפה שהוא נמצא רק באמצע") - קודם בצד, inset-inline-end: 22px */
-    left: 0;
-    right: 0;
-    margin-inline: auto;
+    /* בצד (2026-12-12 עבר לאמצע לרגע, ואז בקשתה: "תחזיר את העוזר לצד") */
+    inset-inline-end: 22px;
     width: 160px;
     height: 160px;
     background: transparent;
@@ -4521,10 +4519,8 @@ html[dir="ltr"] .today-peek-content-panel.open { transform: translateX(0); }
 .daily-focus-bubble {
     position: absolute;
     bottom: 150px;
-    /* באמצע, מעל העוזר (שעבר לאמצע ב-2026-12-12) */
-    left: 0;
-    right: 0;
-    margin-inline: auto;
+    /* מעל העוזר, בצד */
+    inset-inline-end: 26px;
     z-index: 3600;
     width: 250px;
     max-width: calc(100% - 52px);
@@ -15291,14 +15287,49 @@ html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], [d
 .myl-text { flex: 1; min-width: 0; padding: 4px 6px; border: 0; background: none; color: inherit; font: inherit; text-align: start; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-wrap; cursor: pointer; }
 .myl-item.is-done .myl-text { text-decoration: line-through; color: var(--text-secondary); }
 .myl-text:focus-visible { outline: 2px solid var(--myl); outline-offset: 2px; border-radius: 8px; }
-/* מראה "פתקים": כל פריט כרטיס קטן עם פס בצבע הרשימה */
-.myl-look-cards .center-list li.myl-item { border: 1px solid color-mix(in srgb, var(--myl) 30%, transparent); border-inline-start: 4px solid var(--myl); background: color-mix(in srgb, var(--myl) 10%, var(--bg-row)); }
-/* מראה "שורות": רשימה נקייה עם קו דק בין פריט לפריט */
-.myl-look-lines .center-list { gap: 0; }
-.myl-look-lines .center-list li.myl-item { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--myl) 30%, transparent); border-radius: 0; padding: 10px 4px; }
-/* מראה "מחברת": דף עם שורות וקו שוליים בצבע הרשימה */
-.myl-look-book .myl-list { gap: 0; padding: 6px 0 14px; border-radius: 16px; background: color-mix(in srgb, var(--myl) 6%, var(--bg-row)); border-inline-start: 2px solid color-mix(in srgb, var(--myl) 70%, transparent); }
-.myl-look-book .center-list li.myl-item { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--myl) 30%, transparent); border-radius: 0; padding: 8px 12px; align-items: center; }
+/* 🎨 שישה מראות שונים באמת (2026-12-12). #myl-card - כדי לגבור על הרקע של שורות בערכות בהירות */
+#myl-card .myl-list { box-sizing: border-box; }
+#myl-card .center-list li.myl-item { gap: 8px; align-items: center; }
+#myl-card .myl-item .btn-complete-item { flex: none; margin: 0; border-color: var(--myl); background: color-mix(in srgb, var(--myl) 12%, transparent); }
+#myl-card .myl-item .btn-complete-item.checked { background: var(--myl); }
+.myl-note { display: block; margin-top: 2px; font-size: .8rem; color: var(--text-secondary); }
+.myl-main { display: block; }
+/* ✓ וי (המומלץ): שורות נקיות עם ריבוע ✓ בצבע הרשימה */
+#myl-card.myl-look-check .center-list li.myl-item { border: 1px solid color-mix(in srgb, var(--myl) 26%, transparent); background: color-mix(in srgb, var(--myl) 8%, var(--bg-row)); border-radius: 16px; padding: 8px 10px; }
+/* טבלה: שורת כותרת עם שמות העמודות, קווים בין התאים */
+#myl-card.myl-look-table .myl-list { gap: 0; border: 1px solid color-mix(in srgb, var(--myl) 38%, transparent); border-radius: 14px; overflow: hidden; }
+#myl-card.myl-look-table .center-list li.myl-item, #myl-card.myl-look-table .center-list li.myl-th { display: grid; grid-template-columns: 26px minmax(0, 1fr) minmax(0, 1fr) 30px; gap: 6px; align-items: center; margin: 0; padding: 6px 8px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--myl) 22%, transparent); border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#myl-card.myl-look-table .center-list li.myl-th { background: color-mix(in srgb, var(--myl) 18%, var(--bg-row)); font-size: .78rem; font-weight: 800; color: color-mix(in srgb, var(--myl) 50%, var(--text-primary)); overflow-wrap: anywhere; }
+#myl-card.myl-look-table .center-list li.myl-item:nth-child(odd) { background: color-mix(in srgb, var(--myl) 6%, transparent); }
+#myl-card.myl-look-table .center-list li.myl-item:last-child { border-bottom: 0; }
+#myl-card.myl-look-table .myl-th-ok { text-align: center; }
+#myl-card.myl-look-table .btn-complete-item { width: 24px; height: 24px; border-radius: 7px; font-size: .8rem; }
+#myl-card.myl-look-table .myl-c2 { align-self: stretch; padding-inline-start: 8px; border-inline-start: 1px solid color-mix(in srgb, var(--myl) 22%, transparent); border-radius: 0; color: var(--text-secondary); font-size: .85rem; }
+/* ממוספרת: מספר בעיגול, קו מקווקו בין השורות */
+#myl-card.myl-look-num .myl-list { gap: 0; }
+#myl-card.myl-look-num .center-list li.myl-item { padding: 8px 4px; border: 0; border-bottom: 1px dashed color-mix(in srgb, var(--myl) 38%, transparent); border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.myl-num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--myl); background: color-mix(in srgb, var(--myl) 18%, transparent); color: color-mix(in srgb, var(--myl) 45%, var(--text-primary)); font-size: .82rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+#myl-card.myl-look-num .btn-complete-item { width: 24px; height: 24px; border-radius: 7px; font-size: .8rem; }
+/* אריחים: שני אריחים בשורה, ✕ בפינה */
+#myl-card.myl-look-tiles .myl-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#myl-card.myl-look-tiles .center-list li.myl-item { position: relative; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 92px; margin: 0; padding: 10px; border: 1px solid color-mix(in srgb, var(--myl) 36%, transparent); border-radius: 18px; background: linear-gradient(160deg, color-mix(in srgb, var(--myl) 22%, var(--bg-row)), var(--bg-row)); }
+#myl-card.myl-look-tiles .myl-text { width: 100%; padding: 0; font-weight: 700; }
+#myl-card.myl-look-tiles .myl-item .btn-delete-item { position: absolute; top: 6px; inset-inline-end: 6px; }
+#myl-card.myl-look-tiles .lnk-empty { grid-column: 1 / -1; }
+/* פתקים דביקים: פתק צבעוני קצת עקום, עם סרט דבק למעלה */
+#myl-card.myl-look-sticky .myl-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; box-sizing: border-box; padding: 10px 8px 12px; overflow: visible; }
+#myl-card.myl-look-sticky .center-list li.myl-item { position: relative; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 100px; margin: 0; padding: 14px 10px 10px; border: 0; border-radius: 4px 4px 16px 4px; background: color-mix(in srgb, var(--myl) 30%, #fff7d1); color: #2b2330; box-shadow: 0 8px 16px -8px rgba(0, 0, 0, .5); transform: rotate(-1.5deg); }
+#myl-card.myl-look-sticky .center-list li.myl-item:nth-child(even) { transform: rotate(1.3deg); }
+#myl-card.myl-look-sticky .center-list li.myl-item::before { content: ''; position: absolute; top: -7px; left: 50%; width: 40px; height: 13px; border-radius: 2px; background: color-mix(in srgb, #fff 72%, var(--myl)); opacity: .85; transform: translateX(-50%) rotate(-3deg); }
+#myl-card.myl-look-sticky .myl-text { width: 100%; padding: 0; color: #2b2330; font-weight: 600; }
+#myl-card.myl-look-sticky .myl-note, #myl-card.myl-look-sticky .myl-item.is-done .myl-text { color: #5b4f63; }
+#myl-card.myl-look-sticky .myl-item .btn-delete-item { position: absolute; top: 6px; inset-inline-end: 6px; color: #4a3f52; }
+#myl-card.myl-look-sticky .myl-item .btn-complete-item:not(.checked) { background: rgba(255, 255, 255, .55); }
+#myl-card.myl-look-sticky .lnk-empty { grid-column: 1 / -1; transform: none; }
+/* מחברת: דף עם שורות וקו שוליים בצבע הרשימה */
+#myl-card.myl-look-book .myl-list { gap: 0; padding: 6px 0 14px; border-radius: 16px; background: color-mix(in srgb, var(--myl) 6%, var(--bg-row)); border-inline-start: 2px solid color-mix(in srgb, var(--myl) 70%, transparent); }
+#myl-card.myl-look-book .center-list li.myl-item { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--myl) 30%, transparent); border-radius: 0; padding: 8px 12px; }
+@media (prefers-reduced-motion: reduce) { #myl-card.myl-look-sticky .center-list li.myl-item { transform: none; } }
 .myl-home-ic { font-size: 19px; line-height: 1; }
 .myl-settings-btn .myl-settings-ic { font-size: 1.1rem; }
 .myl-settings-count { margin-inline-start: auto; min-width: 22px; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--accent-purple) 22%, transparent); font-size: .78rem; font-weight: 800; text-align: center; }
@@ -15320,12 +15351,29 @@ html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], [d
 .myl-sw { width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: var(--sw); cursor: pointer; box-shadow: 0 2px 8px color-mix(in srgb, var(--sw) 45%, transparent); }
 .myl-sw.is-on { border-color: var(--text-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sw) 45%, transparent); }
 .myl-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.myl-look { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 8px 6px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .82rem; font-weight: 700; overflow-wrap: anywhere; text-align: center; cursor: pointer; }
+.myl-look { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; padding: 14px 6px 8px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .8rem; font-weight: 700; overflow-wrap: anywhere; hyphens: auto; text-align: center; line-height: 1.25; cursor: pointer; }
 .myl-look.is-on { border: 2px solid var(--myl); background: color-mix(in srgb, var(--myl) 16%, var(--bg-row)); }
-.myl-look-demo { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 70px; }
-.myl-look-demo i { display: block; height: 9px; border-radius: 4px; }
-.myl-demo-cards i { background: color-mix(in srgb, var(--myl) 22%, transparent); border-inline-start: 3px solid var(--myl); }
-.myl-demo-lines i { height: 7px; border-radius: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--myl) 55%, transparent); }
+.myl-look-name { min-width: 0; max-width: 100%; }
+.myl-look-best { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 6px); padding: 1px 7px; border-radius: 999px; background: var(--myl); color: #1d1724; font-size: .62rem; font-weight: 800; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.myl-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.myl-cols .wk2-in { min-width: 0; }
+/* הציורים הקטנים של המראות */
+.myl-look-demo { display: grid; gap: 4px; box-sizing: border-box; width: 100%; max-width: 64px; height: 38px; flex: none; align-content: center; }
+.myl-look-demo i { display: block; height: 8px; border-radius: 3px; }
+.myl-demo-check i { position: relative; }
+.myl-demo-check i::before { content: ''; position: absolute; inset-inline-start: 0; top: 0; width: 8px; height: 8px; border-radius: 2px; border: 1.5px solid var(--myl); box-sizing: border-box; }
+.myl-demo-check i::after { content: ''; position: absolute; inset-inline: 12px 0; top: 1px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--myl) 30%, transparent); }
+.myl-demo-table { grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 2px; border: 1px solid color-mix(in srgb, var(--myl) 50%, transparent); border-radius: 4px; }
+.myl-demo-table i { height: 8px; border-radius: 1px; background: color-mix(in srgb, var(--myl) 22%, transparent); }
+.myl-demo-table i:nth-child(-n+3) { background: color-mix(in srgb, var(--myl) 55%, transparent); }
+.myl-demo-num { counter-reset: myln; }
+.myl-demo-num i { position: relative; margin-inline-start: 12px; height: 2px; margin-block: 3px; border-radius: 0; background: color-mix(in srgb, var(--myl) 50%, transparent); }
+.myl-demo-num i::before { counter-increment: myln; content: counter(myln); position: absolute; inset-inline-start: -12px; top: -4px; font-size: 8px; line-height: 10px; font-weight: 800; color: var(--myl); }
+.myl-demo-tiles { grid-template-columns: repeat(2, 1fr); }
+.myl-demo-tiles i { height: 15px; border-radius: 4px; background: color-mix(in srgb, var(--myl) 30%, transparent); border: 1px solid color-mix(in srgb, var(--myl) 50%, transparent); }
+.myl-demo-sticky { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.myl-demo-sticky i { height: 26px; border-radius: 2px 2px 6px 2px; background: color-mix(in srgb, var(--myl) 35%, #fff7d1); transform: rotate(-4deg); box-shadow: 0 2px 4px rgba(0, 0, 0, .3); }
+.myl-demo-sticky i:nth-child(2) { transform: rotate(4deg); }
 .myl-demo-book { padding-inline-start: 6px; border-inline-start: 2px solid var(--myl); }
 .myl-demo-book i { height: 7px; border-radius: 0; border-bottom: 1px solid color-mix(in srgb, var(--myl) 40%, transparent); }
 .myl-ic:focus-visible, .myl-sw:focus-visible, .myl-look:focus-visible, .myl-mgr-open:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
@@ -15343,6 +15391,53 @@ html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], [d
 .sr-quote-photo { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 10px; padding: 8px 14px; box-sizing: border-box; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--accent-purple) 60%, transparent); background: color-mix(in srgb, var(--accent-purple) 10%, transparent); color: var(--text-primary); font: inherit; font-size: 0.9rem; font-weight: 700; text-align: center; cursor: pointer; }
 .sr-quote-photo svg { flex: none; }
 .sr-quote-photo.is-busy { opacity: .7; cursor: progress; }
+
+/* 📅 "היומנים שלי" נפתח מתוך הגדרות היומן / טופס האירוע - באותו z-index הוא נשאר מאחוריהם ולא נראה (דיווח 2026-12-12: "היומנים שלי לא עובדים") */
+#modal-calx-cals { z-index: 2100; }
+
+/* ☀️ פוקוס בבהיר - הכול ברור יותר, בכל הצבעים (בקשתה 2026-12-12: "פוקוס כל מה שבהיר - לסדר שיראו יותר בבהיר"):
+   כרטיסים כמעט לבנים עם קו וצל בצבע הערכה במקום זכוכית אפורה, הצבע החזק של הערכה (לא הגוון הבהיר שלו), הילה חזקה יותר
+   סביב המטרה שנכתבה ביד, ועיפרון ועיגולי ✓ כהים יותר */
+html.light-mode .home-focus-layer { --focus-neon: var(--accent-purple); --focus-glass: color-mix(in srgb, #fff 90%, var(--accent-purple)); --focus-glass-line: color-mix(in srgb, var(--accent-purple) 46%, transparent); }
+html.light-mode .home-focus-layer :is(.hf-goal:not(.is-lantern), .hf-row:not(.is-done):not(.is-plain):not(.is-now), .hf-block:not(.is-now), .home-focus-note) { box-shadow: 0 3px 12px -6px color-mix(in srgb, var(--accent-purple) 45%, transparent); }
+html.light-mode .home-focus-card { box-shadow: 0 18px 36px -22px color-mix(in srgb, var(--accent-purple) 60%, rgba(0, 0, 0, .4)); }
+html.light-mode .home-focus-back { background: color-mix(in srgb, #fff 70%, var(--accent-purple) 8%); border-color: color-mix(in srgb, var(--accent-purple) 26%, transparent); }
+html.light-mode :is(.hf-goal-bar, .hf-bar) { background: color-mix(in srgb, var(--accent-purple) 26%, transparent); }
+html.light-mode .hf-goal.is-lantern { background: radial-gradient(ellipse 72% 88% at center, color-mix(in srgb, var(--focus-neon) 32%, transparent), transparent 74%); }
+html.light-mode .hf-goal.is-lantern .hf-goal-title { font-weight: 800; text-shadow: 0 0 14px color-mix(in srgb, #fff 80%, transparent); }
+html.light-mode .hf-goals-pick.hf-goals-edit { opacity: .9; color: var(--accent-purple); }
+html.light-mode :is(.hf-check, .hf-mini:not(.on)) { border-color: color-mix(in srgb, var(--accent-purple) 70%, var(--text-primary)); }
+html.light-mode .hf-ring-bg { stroke: color-mix(in srgb, var(--accent-purple) 30%, transparent); }
+html.light-mode .hf-dot { background: color-mix(in srgb, var(--accent-purple) 60%, transparent); }
+html.light-mode .hf-row.is-done { opacity: .75; }
+html.light-mode :is(.hf-goal-meta, .hf-time, .hf-block-meta, .hf-block-items, .home-focus-then, .hf-row.is-plain .hf-title, .hf-goals-head, .hf-sum) { color: color-mix(in srgb, var(--text-primary) 72%, transparent); }
+
+/* 🗣️ שיחת סוף שבוע - בוחרים יום ושעה (בשלב של הסיור וב-⚙️ של השגרה), בקשתה 2026-12-12 */
+.rp-talk-pick { display: flex; flex-direction: column; gap: 10px; width: 100%; min-width: 0; }
+.rp-talk-days { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.rp-talk-pick.is-tour .rp-talk-day { min-height: 36px; padding: 5px 12px; font-size: .86rem; font-weight: 700; }
+html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
+.rp-talk-time-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rp-talk-pick.is-tour .rp-talk-time-row { justify-content: center; }
+.rp-talk-time-label { font-size: .85rem; font-weight: 800; color: var(--text-secondary); }
+.rp-talk-pick .nm-time-btn { min-width: 0; max-width: 100%; white-space: normal; }
+.rp-talk-pick .nm-time-picker { padding-bottom: 4px; }
+.rp-talk-pick.is-tour .rp-talk-time-label, .rp-talk-pick.is-tour .nm-time-label { color: var(--tour-card-fg); opacity: .8; }
+.rp-talk-pick.is-tour .nm-time-btn { border-color: var(--tour-accent); background: var(--tour-tint); color: var(--tour-card-fg); }
+.rp-talk-pick.is-tour .nm-time-chip:not(.on) { border-color: var(--tour-line); background: transparent; color: var(--tour-card-fg); }
+/* 📋 "הרשימות שלי" הכי למעלה בהתאמה אישית, עם ⓘ לידו; מסע הגילויים הכי למטה */
+.myl-settings-wrap { display: flex; align-items: center; gap: 8px; margin: 2px 0 10px; }
+.myl-settings-wrap .disc-settings-btn { flex: 1; min-width: 0; margin: 0; }
+.disc-settings-last { margin-top: 16px; }
+/* 🌱 Nourish+: 1,300 / 1,500 / 2,400 בשורה אחת, ו"קלוריות אחרות" לרוחב מתחת */
+.nm-plan-cards.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.nm-plan-cards.is-3 .nm-plan-card:not(.nm-plan-custom) { min-width: 0; padding: 16px 6px; }
+.nm-plan-cards.is-3 .nm-plan-num { font-size: 1.4rem; }
+.nm-plan-cards.is-3 .nm-plan-desc { overflow-wrap: anywhere; hyphens: auto; line-height: 1.3; }
+/* "תפריט גמיש" בעמוד של Nourish+ - בולט עם זוהר עדין, כדי שיבינו אותו */
+.nm-sales-card .nm-features li.is-glow { margin-inline: -6px; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent-pink) 45%, transparent); background: color-mix(in srgb, var(--accent-pink) 10%, transparent); font-weight: 700; animation: nmSalesGlow 3.2s ease-in-out infinite; }
+@keyframes nmSalesGlow { 0%, 100% { box-shadow: 0 0 6px -2px color-mix(in srgb, var(--accent-pink) 45%, transparent); } 50% { box-shadow: 0 0 18px 0 color-mix(in srgb, var(--accent-pink) 55%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .nm-sales-card .nm-features li.is-glow { animation: none; box-shadow: 0 0 12px -2px color-mix(in srgb, var(--accent-pink) 50%, transparent); } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

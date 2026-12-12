@@ -14,7 +14,39 @@ function lnkW(it) { return it && it.work && typeof it.work === 'object' ? it.wor
 function lnkHue(s) { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) % 360; return h; }
 
 // ---------- 🔗 קישורים ----------
-const LNK_CATS = ['recipes', 'life', 'health', 'work', 'learn', 'shop', 'ideas'];
+// 🔘 מתג "קישורים" (בקשתה 2026-12-12: "להוסיף פה מתג לקישורים אם רוצים... ושבהתחלה לא יהיה"): כבוי עד שמדליקים. רק כשהוא
+// דלוק רואים את הקישורים בתפריט, בכפתור הרשימות בבית ובחיפוש בבית. נשמר בחשבון (calPrefs.linksOn) - זהה בכל המכשירים.
+// המתג בהגדרות › התאמה אישית, וגם בשלב של הקישורים בסיור
+function lnkIsOn() { return !!(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.linksOn); }
+function lnkApplyOn() {
+    const on = lnkIsOn();
+    document.querySelectorAll('#hamburger-drawer-overlay [data-tour="m-links"], #home-lists-links').forEach(el => el.classList.toggle('hidden', !on));
+    document.querySelectorAll('#links-on-toggle, input[data-mirror="links-on-toggle"]').forEach(cb => { cb.checked = on; });
+}
+async function toggleLinksOn(on) {
+    if (typeof on !== 'boolean') { const tg = document.getElementById('links-on-toggle'); on = !!(tg && tg.checked); }
+    if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
+    if (typeof calSavePrefs === 'function') calSavePrefs({ linksOn: on });
+    lnkApplyOn();
+}
+// בסיור: כפתור אחד שמדליק / מכבה, ואז השלב מוצג שוב - עם הקישורים מודגשים בתפריט
+function lnkTourMount(box) {
+    if (!box) return;
+    const on = lnkIsOn();
+    box.innerHTML = `<button type="button" class="app-tour-opt${on ? ' is-on' : ''}" aria-pressed="${on}" data-lnk-on><span class="app-tour-opt-icon" aria-hidden="true">🔗</span><span class="app-tour-opt-name">${lnkEsc(t('links_on_label'))}</span></button>`;
+    box.querySelector('[data-lnk-on]').onclick = async () => {
+        await toggleLinksOn(!lnkIsOn());
+        if (typeof appTourActive !== 'undefined' && appTourActive && typeof appTourShow === 'function') appTourShow();
+        else lnkTourMount(box);
+    };
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { try { lnkApplyOn(); } catch {} });
+else { try { lnkApplyOn(); } catch {} }
+if (typeof calLoadServerPrefs === 'function') {
+    const lnkOrigLoad = calLoadServerPrefs;
+    calLoadServerPrefs = async function () { const r = await lnkOrigLoad.apply(this, arguments); try { lnkApplyOn(); } catch {} return r; };
+}
+const LNK_CATS =['recipes', 'life', 'health', 'work', 'learn', 'shop', 'ideas'];
 let lnkCache = [];
 let lnkQuery = '';
 let lnkCat = '';   // '' = הכול; 'k:<מפתח>' קטגוריה מוכנה; 'x:<שם>' קטגוריה שכתבו לבד
@@ -48,6 +80,16 @@ function lnkRender() {
             lnkRender();
         });
     }
+    // 🔘 אותו מתג כמו בהגדרות, בתחתית הדף
+    let onRow = host.querySelector('.lnk-on-row');
+    if (!onRow) {
+        onRow = document.createElement('div');
+        onRow.className = 'cat-switch-row lnk-on-row';
+        onRow.innerHTML = `<span class="cat-switch-label"></span><label class="switch"><input type="checkbox" data-mirror="links-on-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>`;
+        host.appendChild(onRow);
+    }
+    onRow.querySelector('.cat-switch-label').textContent = t('links_on_label');
+    onRow.querySelector('input').checked = lnkIsOn();
     const cats = lnkCatsInUse();
     if (lnkCat && !cats.includes(lnkCat)) lnkCat = '';
     const count = k => lnkCache.filter(it => lnkCatKey(lnkW(it)) === k).length;
@@ -202,7 +244,22 @@ function lnkShareCheck() {
 const MYL_MAX = 12;
 const MYL_ICONS = ['📋', '💡', '🎬', '📚', '🎁', '✈️', '🏠', '💪', '🎵', '🌱', '⭐', '❤️', '🧺', '🍿', '🧩', '🐾'];
 const MYL_COLORS = { pink: '#f472b6', purple: '#a78bfa', blue: '#60a5fa', teal: '#2dd4bf', green: '#4ade80', gold: '#fbbf24', orange: '#fb923c' };
-const MYL_LOOKS = ['cards', 'lines', 'book'];
+// 🎨 מראות שונים באמת (בקשתה 2026-12-12: "פתקים שורות ומחברת נראה אותו הדבר... אחד עם סימן וי ליד... טבלאות... עוד כמה שונים"):
+// check = ריבוע ✓ ליד כל שורה (המומלץ, ברירת המחדל), table = שתי עמודות עם שמות משלה (l.cols) + ✓, num = ממוספרת לפי סדר ההוספה,
+// tiles = אריחים, sticky = פתקים דביקים, book = מחברת. ערכים ישנים: cards → check, lines → book
+const MYL_LOOKS = ['check', 'table', 'num', 'tiles', 'sticky', 'book'];
+const MYL_LOOK_OLD = { cards: 'check', lines: 'book' };
+function mylLook(l) { const k = l && l.look; return MYL_LOOKS.includes(k) ? k : (MYL_LOOK_OLD[k] || 'check'); }
+// שמות העמודות בטבלה (ברירת מחדל: "פריט" / "פרטים")
+function mylCols(l) {
+    const c = l && Array.isArray(l.cols) ? l.cols : [];
+    return [String(c[0] || '').trim() || t('mylists_col_item'), String(c[1] || '').trim() || t('mylists_f_note')];
+}
+// ציור קטן של כל מראה בבחירה
+function mylDemo(k) {
+    const n = { check: 3, table: 9, num: 3, tiles: 4, sticky: 2, book: 3 }[k] || 3;
+    return `<span class="myl-look-demo myl-demo-${k}" aria-hidden="true">${'<i></i>'.repeat(n)}</span>`;
+}
 let mylCache = [];
 let mylOpenId = null;
 function mylLists() {
@@ -276,29 +333,51 @@ function mylRender() {
     const l = mylGet(mylOpenId);
     if (!l) { list.innerHTML = ''; return; }
     card.style.setProperty('--myl', mylColor(l));
-    MYL_LOOKS.forEach(k => card.classList.toggle('myl-look-' + k, (l.look || 'cards') === k));
+    const look = mylLook(l);
+    MYL_LOOKS.concat(Object.keys(MYL_LOOK_OLD)).forEach(k => card.classList.toggle('myl-look-' + k, look === k));
     const title = document.getElementById('myl-title');
     if (title) title.innerHTML = `<span class="myl-title-ic" aria-hidden="true">${lnkEsc(l.icon || '📋')}</span> ${lnkEsc(l.name)}`;
     const q = document.getElementById('myl-quick');
     if (q) { q.placeholder = t('mylists_add_ph'); q.setAttribute('aria-label', t('mylists_add_ph')); }
+    // ממוספרת - לפי סדר ההוספה (הראשון = 1); השאר - החדש למעלה. מה שסומן ✓ - בסוף
+    const byDate = (a, b) => look === 'num' ? String(a.created_at || '').localeCompare(String(b.created_at || '')) : String(b.created_at || '').localeCompare(String(a.created_at || ''));
     const items = mylCache.filter(it => lnkW(it).list === l.id)
-        .sort((a, b) => (a.is_completed - b.is_completed) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+        .sort((a, b) => look === 'num' ? byDate(a, b) : ((a.is_completed - b.is_completed) || byDate(a, b)));
     list.innerHTML = '';
     if (!items.length) { const li = document.createElement('li'); li.className = 'lnk-empty'; li.innerHTML = `<span>${lnkEsc(t('mylists_empty'))}</span>`; list.appendChild(li); return; }
-    items.forEach(it => list.appendChild(mylRow(it)));
+    if (look === 'table') {
+        const [c1, c2] = mylCols(l);
+        const th = document.createElement('li');
+        th.className = 'myl-th';
+        th.setAttribute('aria-hidden', 'true');
+        th.innerHTML = `<span class="myl-th-ok">✓</span><span>${lnkEsc(c1)}</span><span>${lnkEsc(c2)}</span><span></span>`;
+        list.appendChild(th);
+    }
+    items.forEach((it, i) => list.appendChild(mylRow(it, look, l, i)));
 }
-function mylRow(it) {
+function mylRow(it, look, l, i) {
     const li = document.createElement('li');
     li.className = 'myl-item' + (it.is_completed ? ' is-done' : '');
     li.dataset.itemId = it.id;
-    li.innerHTML = `<button type="button" class="btn-complete-item${it.is_completed ? ' checked' : ''}" aria-pressed="${!!it.is_completed}" aria-label="✓ ${lnkEsc(it.content)}">${it.is_completed ? '✓' : ''}</button>
-        <button type="button" class="myl-text"></button>
+    const note = String(lnkW(it).note || '');
+    const [, c2] = mylCols(l);
+    li.innerHTML = `${look === 'num' ? `<span class="myl-num" aria-hidden="true">${i + 1}</span>` : ''}<button type="button" class="btn-complete-item${it.is_completed ? ' checked' : ''}" aria-pressed="${!!it.is_completed}" aria-label="✓ ${lnkEsc(it.content)}">${it.is_completed ? '✓' : ''}</button>
+        <button type="button" class="myl-text"><span class="myl-main"></span>${look !== 'table' && note ? '<span class="myl-note"></span>' : ''}</button>
+        ${look === 'table' ? `<button type="button" class="myl-text myl-c2" aria-label="${lnkEsc(c2)}: ${lnkEsc(note || '–')}"></button>` : ''}
         <button type="button" class="btn-delete-item" aria-label="${lnkEsc(t('workout_delete_btn'))}: ${lnkEsc(it.content)}">✕</button>`;
-    li.querySelector('.myl-text').textContent = it.content;
+    li.querySelector('.myl-main').textContent = it.content;
+    const noteEl = li.querySelector('.myl-note, .myl-c2');
+    if (noteEl) noteEl.textContent = note;
     li.querySelector('.btn-complete-item').onclick = () => mylToggleDone(it);
-    li.querySelector('.myl-text').onclick = () => mylEditItem(it);
+    li.querySelectorAll('.myl-text').forEach(b => { b.onclick = () => mylEditItem(it, b.classList.contains('myl-c2')); });
     li.querySelector('.btn-delete-item').onclick = () => { mylCache = mylCache.filter(x => x.id !== it.id); deleteCenterItem(it.id, 'custom'); };
     return li;
+}
+// בטבלה: "פריט | פרטים" (או טאב, או " - ") בשורה אחת = שתי העמודות
+function mylSplitLine(s, look) {
+    if (look !== 'table') return { content: s, note: '' };
+    const m = s.match(/^(.+?)\s*(?:\||\t|\s[-–—]\s)\s*(.+)$/);
+    return m ? { content: m[1].trim(), note: m[2].trim() } : { content: s, note: '' };
 }
 async function mylQuickAdd() {
     const inp = document.getElementById('myl-quick');
@@ -308,7 +387,8 @@ async function mylQuickAdd() {
     if (!lines.length) { inp.focus(); return; }
     // השורה מתרוקנת מיד (כמו בפתקים) - שלא ייראה כאילו לא נוסף ויוסיפו שוב
     inp.value = '';
-    const rows = lines.map(content => ({ user_id: currentUserId, username: currentUsername, task_type: 'custom', content: content.slice(0, 500), is_completed: false, work: { list: l.id } }));
+    const look = mylLook(l);
+    const rows = lines.map(s => { const { content, note } = mylSplitLine(s, look); return { user_id: currentUserId, username: currentUsername, task_type: 'custom', content: content.slice(0, 500), is_completed: false, work: note ? { list: l.id, note: note.slice(0, 300) } : { list: l.id } }; });
     const { data, error } = await supabaseClient.from('my_center_tasks').insert(rows).select();
     if (error || !data) { inp.value = lines.join('\n'); showAppToast(t('nm_save_error'), 'error'); return; }
     mylCache = data.concat(mylCache);
@@ -322,8 +402,12 @@ async function mylToggleDone(it) {
     it.is_completed = v;
     mylRender();
 }
-function mylEditItem(it) {
+// עריכה: הטקסט + "פרטים" (בטבלה - העמודה השנייה, עם השם שלה). toNote = נגעו בעמודה השנייה - מתחילים שם
+function mylEditItem(it, toNote) {
     document.querySelectorAll('.wk2-ov').forEach(x => x.remove());
+    const l = mylGet(mylOpenId);
+    const table = mylLook(l) === 'table';
+    const [c1, c2] = mylCols(l);
     const ov = document.createElement('div');
     ov.className = 'wk2-ov';
     ov.setAttribute('role', 'dialog');
@@ -331,11 +415,16 @@ function mylEditItem(it) {
     ov.setAttribute('aria-label', t('edit_btn'));
     ov.innerHTML = `<div class="wk2-sheet">
         <div class="wk2-sheet-top"><b>${lnkEsc(t('edit_btn'))}</b><button type="button" class="wk2-x" data-e="close" aria-label="${lnkEsc(t('close_btn'))}">✕</button></div>
-        <textarea class="wk2-in" id="myl-e-text" rows="3" maxlength="500" aria-label="${lnkEsc(t('edit_btn'))}"></textarea>
+        ${table ? `<span class="wk2-label">${lnkEsc(c1)}</span>` : ''}
+        <textarea class="wk2-in" id="myl-e-text" rows="3" maxlength="500" aria-label="${lnkEsc(table ? c1 : t('edit_btn'))}"></textarea>
+        <span class="wk2-label">${lnkEsc(table ? c2 : t('mylists_f_note'))}</span>
+        <textarea class="wk2-in" id="myl-e-note" rows="2" maxlength="300" aria-label="${lnkEsc(table ? c2 : t('mylists_f_note'))}"></textarea>
         <div class="action-buttons-wrap"><button type="button" class="btn-primary" data-e="save">${lnkEsc(t('save_generic'))}</button><button type="button" class="btn-clear-specific" data-e="close">${lnkEsc(t('cancel_btn'))}</button></div>
     </div>`;
     const ta = ov.querySelector('#myl-e-text');
+    const noteTa = ov.querySelector('#myl-e-note');
     ta.value = it.content || '';
+    noteTa.value = String(lnkW(it).note || '');
     ov.addEventListener('click', async e => {
         if (e.target === ov) { ov.remove(); return; }
         const b = e.target.closest('button');
@@ -345,7 +434,10 @@ function mylEditItem(it) {
         const content = ta.value.trim().slice(0, 500);
         if (!content) { ta.focus(); return; }
         b.disabled = true;
-        const row = { content, content_updated_at: new Date().toISOString() };
+        const note = noteTa.value.trim().slice(0, 300);
+        const work = { ...lnkW(it) };
+        if (note) work.note = note; else delete work.note;
+        const row = { content, work, content_updated_at: new Date().toISOString() };
         const { error } = await supabaseClient.from('my_center_tasks').update(row).eq('id', it.id).eq('user_id', currentUserId);
         if (error) { b.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
         Object.assign(it, row);
@@ -354,7 +446,7 @@ function mylEditItem(it) {
     });
     ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
-    setTimeout(() => ta.focus(), 60);
+    setTimeout(() => (toNote ? noteTa : ta).focus(), 60);
 }
 
 // בהגדרות: "הרשימות שלי" - כל הרשימות, ＋ רשימה חדשה, ✏️ עריכה (שם, אייקון, צבע, מראה) ו-✕ מחיקה
@@ -398,7 +490,7 @@ function mylOpenListEditor(id, back) {
     document.querySelectorAll('.wk2-ov').forEach(x => x.remove());
     const cur = id ? mylGet(id) : null;
     if (!cur && mylLists().length >= MYL_MAX) { showAppToast(t('mylists_max').replace('{n}', MYL_MAX), 'error'); return; }
-    const d = cur ? { ...cur } : { icon: MYL_ICONS[0], color: 'purple', look: 'cards', name: '' };
+    const d = cur ? { ...cur, look: mylLook(cur), cols: Array.isArray(cur.cols) ? cur.cols.slice(0, 2) : [] } : { icon: MYL_ICONS[0], color: 'purple', look: 'check', name: '', cols: [] };
     const ov = document.createElement('div');
     ov.className = 'wk2-ov';
     ov.setAttribute('role', 'dialog');
@@ -414,11 +506,18 @@ function mylOpenListEditor(id, back) {
             <span class="wk2-label">${lnkEsc(t('mylists_f_color'))}</span>
             <div class="myl-colors">${Object.entries(MYL_COLORS).map(([k, c]) => `<button type="button" class="myl-sw${d.color === k ? ' is-on' : ''}" data-color="${k}" style="--sw:${c}" aria-pressed="${d.color === k}" aria-label="${lnkEsc(t('mylists_f_color'))} ${Object.keys(MYL_COLORS).indexOf(k) + 1}"></button>`).join('')}</div>
             <span class="wk2-label">${lnkEsc(t('mylists_f_look'))}</span>
-            <div class="myl-looks">${MYL_LOOKS.map(k => `<button type="button" class="myl-look${(d.look || 'cards') === k ? ' is-on' : ''}" data-look="${k}" aria-pressed="${(d.look || 'cards') === k}"><span class="myl-look-demo myl-demo-${k}" aria-hidden="true"><i></i><i></i><i></i></span>${lnkEsc(t('mylists_look_' + k))}</button>`).join('')}</div>
+            <div class="myl-looks">${MYL_LOOKS.map(k => `<button type="button" class="myl-look${d.look === k ? ' is-on' : ''}" data-look="${k}" aria-pressed="${d.look === k}">${k === 'check' ? `<span class="myl-look-best">${lnkEsc(t('mylists_look_best'))}</span>` : ''}${mylDemo(k)}<span class="myl-look-name">${lnkEsc(t('mylists_look_' + k))}</span></button>`).join('')}</div>
+            ${d.look === 'table' ? `<span class="wk2-label">${lnkEsc(t('mylists_f_cols'))}</span>
+            <div class="myl-cols"><input type="text" class="wk2-in" id="myl-e-c1" maxlength="30" value="${lnkEsc(d.cols[0] || '')}" placeholder="${lnkEsc(t('mylists_col_item'))}" aria-label="${lnkEsc(t('mylists_f_cols'))} 1"><input type="text" class="wk2-in" id="myl-e-c2" maxlength="30" value="${lnkEsc(d.cols[1] || '')}" placeholder="${lnkEsc(t('mylists_f_note'))}" aria-label="${lnkEsc(t('mylists_f_cols'))} 2"></div>` : ''}
             <div class="action-buttons-wrap"><button type="button" class="btn-primary" data-e="save">${lnkEsc(t('save_generic'))}</button><button type="button" class="btn-clear-specific" data-e="close">${lnkEsc(t('cancel_btn'))}</button></div>
         </div>`;
     };
-    const read = () => { const n = ov.querySelector('#myl-e-name'); if (n) d.name = n.value.trim(); };
+    const read = () => {
+        const n = ov.querySelector('#myl-e-name');
+        if (n) d.name = n.value.trim();
+        const a = ov.querySelector('#myl-e-c1'), b = ov.querySelector('#myl-e-c2');
+        if (a && b) d.cols = [a.value.trim(), b.value.trim()];
+    };
     draw();
     ov.addEventListener('click', e => {
         if (e.target === ov) { ov.remove(); if (back) mylOpenManager(); return; }
@@ -431,7 +530,9 @@ function mylOpenListEditor(id, back) {
         else if (b.dataset.e === 'close') { ov.remove(); if (back) mylOpenManager(); return; }
         else if (b.dataset.e === 'save') {
             if (!d.name) { showAppToast(t('mylists_need_name'), 'error'); ov.querySelector('#myl-e-name')?.focus(); return; }
-            const row = { id: cur ? cur.id : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: d.name.slice(0, 40), icon: MYL_ICONS.includes(d.icon) ? d.icon : MYL_ICONS[0], color: MYL_COLORS[d.color] ? d.color : 'purple', look: MYL_LOOKS.includes(d.look) ? d.look : 'cards' };
+            const row = { id: cur ? cur.id : 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: d.name.slice(0, 40), icon: MYL_ICONS.includes(d.icon) ? d.icon : MYL_ICONS[0], color: MYL_COLORS[d.color] ? d.color : 'purple', look: MYL_LOOKS.includes(d.look) ? d.look : 'check' };
+            const cols = (d.cols || []).slice(0, 2).map(s => String(s || '').trim().slice(0, 30));
+            if (cols.some(Boolean)) row.cols = cols;
             const lists = mylLists();
             mylSaveLists(cur ? lists.map(l => l.id === cur.id ? row : l) : lists.concat(row));
             ov.remove();

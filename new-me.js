@@ -19,6 +19,17 @@ function nmPdfEnabled() { return !nmIsCustomGoal(); }
 const NM_GOAL_MIN = 1200, NM_GOAL_MAX = 4000;
 function nmBasePlan(n) { return Number(n) < 1400 ? 1300 : 1500; }
 function nmGoalOk(n) { n = Number(n); return Number.isFinite(n) && n >= NM_GOAL_MIN && n <= NM_GOAL_MAX; }
+// 🌱 תוכנית 2,400 למי שרוצה לעלות במשקל (בקשתה 2026-12-12): כרטיס מוכן ליד 1,300 / 1,500. בנויה כמו "קלוריות אחרות"
+// (plan 1500 + kcal_goal 2400, והארוחות גדלות בדיוק עד 2,400 - nmBalance), בלי שאלת "חסר / עודף" בסוף התפריט
+const NM_GAIN_KCAL = 2400;
+function nmIsGain(n) { return Number(n) === NM_GAIN_KCAL; }
+function nmGainCardHtml(on, action, withDesc) {
+    return `<button type="button" class="nm-plan-card nm-plan-gain${on ? ' selected' : ''}" aria-pressed="${!!on}" onclick="${action}">
+        <span class="nm-plan-num">${nmFmt(NM_GAIN_KCAL)}</span>
+        <span class="nm-plan-unit">${nmEsc(t('calories_unit'))}</span>
+        ${withDesc ? `<span class="nm-plan-desc">${nmEsc(t('nm_plan_2400_desc'))}</span>` : ''}
+    </button>`;
+}
 function nmIsCustomGoal(p) { p = p === undefined ? (typeof nmProfile !== 'undefined' ? nmProfile : null) : p; return !!(p && p.kcal_goal != null && nmGoalOk(p.kcal_goal) && Number(p.kcal_goal) !== Number(p.plan)); }
 // יעד הקלוריות של היום: המספר שנבחר, או התוכנית
 function nmGoal(p) { p = p === undefined ? (typeof nmProfile !== 'undefined' ? nmProfile : null) : p; if (!p) return 1300; return nmIsCustomGoal(p) ? Number(p.kcal_goal) : (Number(p.plan) || 1300); }
@@ -1501,10 +1512,12 @@ function nmPickSalesPlan(plan) {
     document.querySelectorAll('#new-me-root .nm-buy-btn').forEach(b => { if (!b.disabled) b.textContent = nmBuyLabel(nmSalesPlan); });
 }
 const NEW_ME_SALES_GROUPS = [
-    ['nm_sales_g_menu', ['nm_sales_f1', 'nm_sales_f5', 'nm_sales_f8', 'nm_sales_f6', 'nm_sales_f4']],
+    ['nm_sales_g_menu', ['nm_sales_f1', 'nm_sales_f15', 'nm_sales_f5', 'nm_sales_f8', 'nm_sales_f6', 'nm_sales_f4']],
     ['nm_sales_g_track', ['nm_sales_f2', 'nm_sales_f9', 'nm_sales_f10', 'nm_sales_f11', 'nm_sales_f3']],
-    ['nm_sales_g_journey', ['nm_sales_f12', 'nm_sales_f7', 'nm_sales_f13', 'nm_sales_f14']],
+    ['nm_sales_g_journey', ['nm_sales_f12', 'nm_sales_f16', 'nm_sales_f7', 'nm_sales_f13', 'nm_sales_f14']],
 ];
+// "תפריט גמיש" בולט עם זוהר עדין - כדי שיבינו אותו (בקשתה 2026-12-12: "שיהיה יותר ברור וגם שיהיה זוהר קצת")
+const NEW_ME_SALES_GLOW = ['nm_sales_f8'];
 function nmRenderSales(root) {
     const buy = `<button type="button" class="nm-btn-primary nm-buy-btn" onclick="submitNewMePurchase(this)">${nmEsc(nmBuyLabel(nmSalesPlan))}</button>`;
     root.innerHTML = `
@@ -1525,7 +1538,7 @@ function nmRenderSales(root) {
                 ${NEW_ME_SALES_GROUPS.map(([g, items]) => `
                     <div class="nm-sales-group">
                         <div class="nm-sales-group-title">${nmEsc(t(g))}</div>
-                        <ul class="nm-features">${items.map(k => `<li>${nmEsc(t(k))}</li>`).join('')}</ul>
+                        <ul class="nm-features">${items.map(k => `<li${NEW_ME_SALES_GLOW.includes(k) ? ' class="is-glow"' : ''}>${nmEsc(t(k))}</li>`).join('')}</ul>
                     </div>`).join('')}
             </section>
             <section class="nm-sales-card">
@@ -2017,14 +2030,15 @@ function nmRenderQuiz(root) {
     } else if (id === 'plan') {
         body = `
             <h3 class="nm-step-title">${nmEsc(t('nm_q_plan_title'))}</h3>
-            <div class="nm-plan-cards">
+            <div class="nm-plan-cards is-3">
                 ${[1300, 1500].map(p => `
                     <button type="button" class="nm-plan-card${!q.custom && q.plan === p ? ' selected' : ''}" onclick="nmQuizSetPlan(${p})">
                         <span class="nm-plan-num">${nmFmt(p)}</span>
                         <span class="nm-plan-unit">${nmEsc(t('calories_unit'))}</span>
                         <span class="nm-plan-desc">${nmEsc(t('nm_plan_' + p + '_desc'))}</span>
                     </button>`).join('')}
-                ${nmCustomPlanCardHtml(q.custom, q.kcal, "nmOpenCustomGoal('quiz')")}
+                ${nmGainCardHtml(q.custom && nmIsGain(q.kcal), 'nmQuizSetGain()', true)}
+                ${nmCustomPlanCardHtml(q.custom && !nmIsGain(q.kcal), q.kcal, "nmOpenCustomGoal('quiz')")}
             </div>
             <p class="nm-fine">${nmEsc(t('nm_q_plan_note'))}</p>`;
         canContinue = !q.custom || nmGoalOk(q.kcal);
@@ -2207,6 +2221,13 @@ function nmMaybeAskTimeline() {
 function nmQuizGoal(q) { return q && q.custom && nmGoalOk(q.kcal) ? Number(q.kcal) : (q ? q.plan : 1300); }
 function nmQuizKcalRow(q) { return q.custom && nmGoalOk(q.kcal) && Number(q.kcal) !== Number(q.plan) ? Math.round(Number(q.kcal)) : null; }
 function nmQuizSetPlan(p) { if (!nmQuiz) return; Object.assign(nmQuiz, { plan: p, custom: false, fitAt: null }); nmRenderQuiz(nmRoot()); }
+function nmQuizSetGain() { if (!nmQuiz) return; Object.assign(nmQuiz, { custom: true, kcal: NM_GAIN_KCAL, plan: nmBasePlan(NM_GAIN_KCAL), fitAt: null }); nmRenderQuiz(nmRoot()); }
+// בהגדרות: נשמר ומשם ישר לשלב התפריט (כמו "קלוריות אחרות")
+async function nmSettingsSetGain() {
+    if (nmIsCustomGoal() && nmIsGain(nmProfile.kcal_goal)) return;
+    const saved = await nmChangePlan(nmBasePlan(NM_GAIN_KCAL), NM_GAIN_KCAL);
+    if (saved) nmStartMenuQuiz('settings', true);
+}
 // הכרטיס השלישי, לרוחב, מתחת ל-1,300 / 1,500: "✏️ קלוריות אחרות" - ואחרי שנבחר, גם המספר
 function nmCustomPlanCardHtml(on, n, action) {
     const has = !!on && nmGoalOk(n);
@@ -2264,7 +2285,7 @@ function nmOpenCustomGoal(from) {
 // "שינוי" - המספר = הסך של התפריט; "להוסיף / להוריד" - המספר נשאר, וליד כל ארוחה כתוב כמה (nmBalance). שינוי בבחירות
 // אחר כך (הפרש אחר) - שואלים שוב
 function nmGoalGapHtml(q, menu) {
-    if (!q.custom || !nmGoalOk(q.kcal) || !menu) return '';
+    if (!q.custom || !nmGoalOk(q.kcal) || !menu || nmIsGain(q.kcal)) return '';
     const goal = Number(q.kcal);
     const total = menu.chosen + NEW_ME_DRINKS_KCAL + nmLateKcal(q.late || null);
     const gap = goal - total;
@@ -5665,13 +5686,14 @@ function nmRenderSettings(body) {
         ${nmBillingHtml()}
         <div class="nm-settings-block">
             <div class="nm-slot-name">${nmEsc(t('nm_settings_plan'))}</div>
-            <div class="nm-plan-cards">
+            <div class="nm-plan-cards is-3">
                 ${[1300, 1500].map(p => `
                     <button type="button" class="nm-plan-card${!nmIsCustomGoal() && nmProfile.plan === p ? ' selected' : ''}" onclick="nmChangePlan(${p})">
                         <span class="nm-plan-num">${nmFmt(p)}</span>
                         <span class="nm-plan-unit">${nmEsc(t('calories_unit'))}</span>
                     </button>`).join('')}
-                ${nmCustomPlanCardHtml(nmIsCustomGoal(), nmProfile.kcal_goal, "nmOpenCustomGoal('settings')")}
+                ${nmGainCardHtml(nmIsCustomGoal() && nmIsGain(nmProfile.kcal_goal), 'nmSettingsSetGain()')}
+                ${nmCustomPlanCardHtml(nmIsCustomGoal() && !nmIsGain(nmProfile.kcal_goal), nmProfile.kcal_goal, "nmOpenCustomGoal('settings')")}
             </div>
             <p class="nm-fine">${nmEsc(t('nm_q_plan_note'))}</p>
         </div>

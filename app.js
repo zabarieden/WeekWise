@@ -2461,7 +2461,7 @@ const APP_TOUR_STEPS = [
     { id: 'r_month', ch: 'routine', ctx: 'routine', icon: '📅', target: '#daily-board-overview-btn', titleKey: 'habits_overview_btn_title', text: 'apptour_r_month_text' },
     { id: 'r_settings', ch: 'routine', ctx: 'routine', icon: '⚙️', target: '#daily-board-settings-btn', titleKey: 'apptour_r_settings_title', text: 'apptour_r_settings_text' },
     // 🗣️ שיחת סוף שבוע - גם בסיורים הראשונים, רק למי שעוד לא פגש אותה (בקשתה 2026-12-05)
-    { id: 'r_talk', ch: 'routine', ctx: 'routine', icon: '🗣️', target: () => appTourVisible('#daily-board-body .rp-talk-card') || appTourVisible('#daily-board-body'), titleKey: 'rp_talk_title', text: 'apptour_r_talk_text', when: () => typeof rpTalkUsed !== 'function' || !rpTalkUsed() },
+    { id: 'r_talk', ch: 'routine', ctx: 'routine', icon: '🗣️', target: () => appTourVisible('#daily-board-body .rp-talk-card') || appTourVisible('#daily-board-body'), titleKey: 'rp_talk_title', text: 'apptour_r_talk_text', talkPick: true, when: () => typeof rpTalkUsed !== 'function' || !rpTalkUsed() },
     { id: 'r_ai', ch: 'routine', ctx: 'routine', icon: SPARK_SVG, target: '#daily-board-ai-btn', titleKey: 'routine_ai_title', text: 'apptour_r_ai_text' },
     { id: 'r_add', ch: 'routine', ctx: 'routine', icon: '➕', target: '#daily-board-add-btn', titleKey: 'daily_board_add_tab_title', text: 'apptour_r_add_text' },
     // 🎒 התיק שלי: הפריט בתפריט, ואז התיק עצמו (הכיסים)
@@ -2475,7 +2475,8 @@ const APP_TOUR_STEPS = [
     // הסדר בתפריט מ-2026-12-12: משימות לעבודה - קישורים - פתקים - רשימת קניות (והרשימות שלי אחריה)
     { id: 'm_work', ch: 'menu', ctx: 'menu', target: '[data-tour="m-work"]', text: 'apptour_m_work_text' },
     // 🔗 קישורים (lists.js, 2026-12-12)
-    { id: 'm_links', ch: 'menu', ctx: 'menu', target: '[data-tour="m-links"]', text: 'apptour_m_links_text' },
+    // כבויים בהתחלה (בקשתה 2026-12-12): בשלב הזה מדליקים / מכבים, ואז הסיור מראה את הקישורים בתפריט
+    { id: 'm_links', ch: 'menu', ctx: 'menu', icon: '🔗', titleKey: 'links_title', target: '[data-tour="m-links"]', text: 'apptour_m_links_text', linksPick: true },
     { id: 'm_notes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-notes"]', text: 'apptour_m_notes_text' },
     { id: 'm_shopping', ch: 'menu', ctx: 'menu', target: '[data-tour="m-shopping"]', text: 'apptour_m_shopping_text', link: 'apptour_m_shopping_link' },
     { id: 'm_recipes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-recipes"]', text: 'apptour_m_recipes_text', link: 'apptour_m_recipes_link' },
@@ -3298,7 +3299,13 @@ function appTourRender(step) {
     // 🧭 השאלות בתחילת הסיור הראשון: כמה תחומים (ענן של כפתורים), או בחירה אחת (שורות)
     const askEl = layer.querySelector('.app-tour-ask');
     askEl.innerHTML = step.ask ? appTourAskHtml(step) : '';
-    askEl.classList.toggle('hidden', !step.ask);
+    // ⚙️ הגדרות שנשאלות בתוך הסיור (הכלל שלה 2026-12-12): שיחת סוף שבוע - יום ושעה (routine-plan.js);
+    // קישורים - להציג בתפריט או לא (lists.js)
+    const mountFn = step.talkPick && typeof rpTalkPickMount === 'function' ? box => rpTalkPickMount(box, 'tour')
+        : step.linksPick && typeof lnkTourMount === 'function' ? lnkTourMount : null;
+    askEl.onclick = null;
+    if (mountFn) mountFn(askEl);
+    askEl.classList.toggle('hidden', !step.ask && !mountFn);
     askEl.classList.toggle('is-single', step.ask === 'style');
     if (step.ask) askEl.setAttribute('aria-label', title);
     else askEl.removeAttribute('aria-label');
@@ -5158,6 +5165,7 @@ const CAT_MIRROR_STATE = {
     'goals-peek-toggle': () => typeof gpPrefs === 'function' && !!gpPrefs().on,
     'home-work-toggle': () => typeof isHomeWorkShortcutOn === 'function' && isHomeWorkShortcutOn(),
     'ai-budget-toggle': () => aiBudgetOn(),
+    'links-on-toggle': () => typeof lnkIsOn === 'function' && lnkIsOn(),
 };
 // 💰 "התקציב שלי" בעוזר ה-AI - רק למי שרוצה (בקשתה 2026-12-05: "ומי שרוצה להשתמש בו שיהיה להוסיף מתג... אבל בדיפלוט שלא
 // יהיה שם"): כבוי עד שמדליקים - בהגדרות או במתג שבתחתית דף התקציב. נשמר בחשבון (calPrefs.aiBudget), זהה בכל המכשירים.
@@ -5204,6 +5212,7 @@ const CAT_MIRROR_ACTION = {
     'goals-peek-toggle': 'toggleGoalsPeekSetting',
     'home-work-toggle': 'toggleHomeWorkShortcut',
     'ai-budget-toggle': 'toggleAiBudget',
+    'links-on-toggle': 'toggleLinksOn',
 };
 
 function closeSubView(sectionId) {
@@ -12932,10 +12941,9 @@ function updateHomeSkyDayNight() {
     strip.classList.toggle('sky-night', !isDay);
 }
 
-// 6 הראשונות בגריד הבחירה חינמיות: מנטה (ברירת המחדל, נוספה לפי בקשה מפורשת - "הוא יפה"),
-// 4 הרקעים הניטרליים וברירת המחדל הוורודה הישנה ("5 הראשונים... זה מספיק"). שאר הערכות
-// הצבעוניות/המיוחדות נשארות פרימיום בלבד
-const FREE_COLOR_THEMES = ['mint_fresh', 'default', 'bg_white', 'bg_black', 'bg_beige', 'bg_dark_grey'];
+// 6 הצבעים הראשונים בגריד חינמיים, כל השאר עם מנעול (בקשתה 2026-12-12: "רק שה 6 הראשונים יהיו ללא מנעול כל השאר כן"):
+// פריחת הדובדבן, מנטה, שחור, כחול וטורקיז, לבן ובז'. מי שכבר בחרה ערכה אחרת לפני כן - נשארת איתה
+const FREE_COLOR_THEMES = ['cherry_blossom', 'mint_fresh', 'bg_black', 'blue_teal', 'bg_white', 'bg_beige'];
 // ערכות שהוצאו בסבב 2 (דומות מדי לאחרות - "פחות, רק היפות", לפי בקשה מפורשת): מי שבחרה אחת מהן עוברת
 // לבד לקרובה ביותר. אותה מפה בדיוק גם בסקריפט המוקדם בראש index.html
 const COLOR_THEME_ALIASES = {
@@ -13066,7 +13074,7 @@ function magicBefore() {
         try { const o = JSON.parse(raw); theme = o.theme; light = typeof o.light === 'boolean' ? o.light : null; } catch { theme = null; }
     }
     theme = theme ? normalizeColorTheme(theme) : null;
-    if (!theme || isMagicColorTheme(theme) || !(FREE_COLOR_THEMES.includes(theme) || isPremiumUser)) return { theme: 'default', light: true };
+    if (!theme || isMagicColorTheme(theme) || !(FREE_COLOR_THEMES.includes(theme) || isPremiumUser)) return { theme: FREE_COLOR_THEMES[0], light: true };
     return { theme, light: light === null ? !DARK_FIRST_THEMES.includes(theme) : light };
 }
 function magicFallbackTheme() { return magicBefore().theme; }
@@ -20885,12 +20893,23 @@ const DAILY_BOARD_BUCKET_RANGES = {
     afternoon: [16],
     evening: [17, 18, 19, 20, 21, 22, 23],
 };
+// פחות שורות ריקות (בקשתה 2026-12-12: "תוריד קצת מהשעות נגיד 11 15 ו21")
 const DAILY_BOARD_DEFAULT_HOURS = {
-    morning: [7, 8, 10, 11],
-    noon: [12, 14, 15],
+    morning: [7, 8, 10],
+    noon: [12, 14],
     afternoon: [16],
-    evening: [17, 19, 20, 21, 22],
+    evening: [17, 19, 20, 22],
 };
+// 📚 טאב "לימודים" (בקשתה 2026-12-12: "לימודים תעשה טאב של לימודים אחר... עם ממש קצת שעות בלי שעות ריקות"): דוגמה
+// משלו - 3 שורות מתוך "יום לימודים" (למידה, תרגול שאלות, חזרה על החומר), והשורות של הטאב הן רק השעות שלהן.
+// "שגרה יומית" נשארת עם "התחלה פשוטה"
+const ROUTINE_STUDY_PICK = [1, 4, 6];
+function routineStudyItems() { return parseRoutineTemplateItems(t('routine_tpl_study_items')).filter((it, i) => ROUTINE_STUDY_PICK.includes(i) && it.time); }
+function routineIsStudyTab(tab) {
+    if (!tab || tab.day_off) return false;
+    const n = String(tab.name || '').trim();
+    return !!n && (n === t('daily_board_default_tab_study') || n === 'לימודים' || n === 'Study');
+}
 // שעה בשגרה: מספר = שעה עגולה (8 → 08:00), או "HH:MM" = שעה מדויקת. לפי בקשה מפורשת (2026-10-10): "אם רושמים
 // שעה מסויימת שירשום את השעה ולא שעה עגולה" - 16:10 נשאר 16:10. שעה מדויקת לא נשמרת ב-custom_hours: היא מופיעה
 // בלוח בזכות הפריט עצמו (ר' renderDailyBoard - השורות הן השעות של הטאב + כל שעה שיש בה פריט)
@@ -20924,6 +20943,7 @@ let dailyBoardItemsCache = [];   // הפריטים של הטאב הפעיל (מ�
 function getDailyBoardCustomHours(tabId) {
     const tab = tabId ? dailyBoardTabs.find(t => t.id === tabId) : null;
     const saved = tab && tab.custom_hours && typeof tab.custom_hours === 'object' ? tab.custom_hours : null;
+    if (!saved && routineIsStudyTab(tab)) return routineHoursForItems(routineStudyItems());
     if (!saved) return { morning: [...DAILY_BOARD_DEFAULT_HOURS.morning], noon: [...DAILY_BOARD_DEFAULT_HOURS.noon], afternoon: [...DAILY_BOARD_DEFAULT_HOURS.afternoon], evening: [...DAILY_BOARD_DEFAULT_HOURS.evening] };
     return {
         morning: Array.isArray(saved.morning) ? saved.morning : [...DAILY_BOARD_DEFAULT_HOURS.morning],
@@ -21891,11 +21911,15 @@ async function createRoutineWithAI() {
 }
 
 // 🌱 טאב ריק מציע את "התחלה פשוטה" - נגיעה אחת ממלאת אותו (פריטים רגילים, אפשר לערוך הכל)
+// (בטאב "לימודים" - דוגמת הלימודים, ר' routineStudyItems)
+function routineStarterItems(tab) { return routineIsStudyTab(tab) ? routineStudyItems() : parseRoutineTemplateItems(t('routine_tpl_starter_items')); }
 function routineStarterCard() {
     const card = document.createElement('div');
     card.className = 'routine-starter';
-    const items = parseRoutineTemplateItems(t('routine_tpl_starter_items'));
-    card.innerHTML = `<div class="routine-starter-head"><span aria-hidden="true">🌱</span>${escapeHtmlForReport(t('routine_tpl_starter'))}</div>
+    const tab = dailyBoardTabs.find(tb => tb.id === activeDailyBoardTabId);
+    const study = routineIsStudyTab(tab);
+    const items = routineStarterItems(tab);
+    card.innerHTML = `<div class="routine-starter-head"><span aria-hidden="true">${study ? '📚' : '🌱'}</span>${escapeHtmlForReport(t(study ? 'routine_tpl_study' : 'routine_tpl_starter'))}</div>
         <ul class="routine-starter-list">${items.map(it => `<li><span class="routine-starter-time">${it.time}</span><span>${escapeHtmlForReport(it.title)}</span></li>`).join('')}</ul>
         <button type="button" class="btn-primary routine-starter-btn" onclick="routineAddStarterToTab()">${escapeHtmlForReport(t('routine_starter_add'))}</button>`;
     return card;
@@ -21903,7 +21927,7 @@ function routineStarterCard() {
 async function routineAddStarterToTab() {
     const tab = dailyBoardTabs.find(tb => tb.id === activeDailyBoardTabId);
     if (!tab || !supabaseClient || !currentUserId) return;
-    const items = parseRoutineTemplateItems(t('routine_tpl_starter_items')).filter(it => routineBucketOfHour(it.hour));
+    const items = routineStarterItems(tab).filter(it => routineBucketOfHour(it.hour));
     if (!items.length) return;
     try {
         await routineAddAiItems(tab, items);

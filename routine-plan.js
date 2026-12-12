@@ -335,7 +335,17 @@ async function rpSave(btn) {
 // ב-⚙️ של "השגרה שלי" בוחרים את היום: חמישי / שישי / שבת / ראשון, או כבוי (בקשתה 2026-12-07: "תוסיף שבת וראשון שתהיה
 // בחירה", "ואולי חמישי")
 // =====================================================================================================================
-const RP_TALK_DAYS = [4, 5, 6, 0];
+// ⏰ מאז 2026-12-12 (בקשתה: "שכבר יבחרו איזה יום ובאיזה שעה יש להם כמה דק בנחת לענות על השבוע של עצמם ולשפר"): כל יום
+// בשבוע, ושעה (calPrefs.weekTalkTime 'HH:MM'; ריק = מתחילת היום). הכרטיס מופיע מהשעה שנבחרה ונשאר 24 שעות. בוחרים גם בסיור,
+// בשלב של השיחה (rpTalkPickMount), וגם ב-⚙️
+function rpTalkDaysOrdered() {
+    const f = Number(typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.firstDay : 0) || 0;
+    return Array.from({ length: 7 }, (_, i) => (f + i) % 7);
+}
+function rpTalkTime() {
+    const v = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.weekTalkTime : '';
+    return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') ? v : '';
+}
 // מדינות שסוף השבוע בהן מתחיל ביום שישי; בכל השאר - שבת
 const RP_WEEKEND_FRI = ['il', 'ps', 'sa', 'bh', 'kw', 'qa', 'om', 'jo', 'eg', 'iq', 'sy', 'ye', 'ly', 'dz', 'sd', 'bd', 'mv', 'ir', 'af', 'so', 'dj'];
 function rpWeekendStart() {
@@ -358,8 +368,16 @@ function rpTalkUsed() { return rpTalkOff() || !!(typeof calPrefs !== 'undefined'
 // השבוע ביומן (למשל ראשון, כשהשבוע מתחיל בראשון) - השבוע שנגמר: 7 הימים עד אתמול
 function rpTalkWeek() {
     const day = rpTalkDay();
-    if (day < 0 || new Date().getDay() !== day) return null;
-    const ref = getLocalDateString();
+    if (day < 0) return null;
+    // ⏰ עם שעה: מהשעה ביום שנבחר ועד אותה שעה למחרת
+    const now = new Date();
+    const tm = rpTalkTime();
+    const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const today = getLocalDateString();
+    let ref = null;
+    if (now.getDay() === day && (!tm || hm >= tm)) ref = today;
+    else if (tm && (now.getDay() + 6) % 7 === day && hm < tm) ref = addDaysToDateStr(today, -1);
+    if (!ref) return null;
     const first = Number(calPrefs.firstDay) || 0;
     const [y, m, d] = ref.split('-').map(Number);
     const back = (new Date(y, m - 1, d).getDay() - first + 7) % 7;
@@ -399,6 +417,47 @@ function rpTalkCard() {
     card.querySelector('.rp-talk-go').onclick = () => rpOpenTalk();
     card.querySelector('.rp-talk-x').onclick = () => { const wk = rpTalkWeek(); if (wk && typeof calSavePrefs === 'function') calSavePrefs({ weekTalkDone: wk.start }); card.remove(); };
     return card;
+}
+// הכרטיס בראש השגרה בלי לבנות את כל הלוח מחדש (אחרי בחירת יום/שעה)
+function rpTalkRefreshCard() {
+    const body = document.getElementById('daily-board-body');
+    if (!body) return;
+    const has = body.querySelector('.rp-talk-card');
+    const due = rpTalkDue() && (dailyBoardItemsCache || []).length;
+    if (due && !has) body.prepend(rpTalkCard());
+    if (!due && has) has.remove();
+}
+// בחירת היום והשעה - בשלב של הסיור (where = 'tour') וב-⚙️ (where = 'settings'). יום נשמר ומצייר מחדש את הבחירה; שעה רק
+// נשמרת (הבורר נשאר פתוח עד שבוחרים דקות)
+function rpTalkPickMount(box, where) {
+    if (!box) return;
+    const tour = where === 'tour';
+    const cur = rpTalkDay();
+    const tm = rpTalkTime();
+    const cls = tour ? 'app-tour-opt rp-talk-day' : 'board-hour-chip';
+    const on = tour ? ' is-on' : ' active';
+    const chip = (val, label) => `<button type="button" class="${cls}${cur === val ? on : ''}" aria-pressed="${cur === val}" data-talk-day="${val}">${rpEsc(label)}</button>`;
+    const days = rpTalkDaysOrdered().map(d => chip(d, tour ? rpDayShort(d) : t(dayNameKeys[d]))).join('') + chip(-1, t('rp_talk_off'));
+    const time = cur < 0 || typeof nmTimeBtnHtml !== 'function' ? ''
+        : `<div class="rp-talk-time-row"><span class="rp-talk-time-label">${rpEsc(t('nm_time_hour'))}</span>${nmTimeBtnHtml('rp-talk-at-' + where, tm || t('rp_talk_any_time'), t('nm_time_hour'), v => {
+            calSavePrefs({ weekTalkTime: v });
+            rpTalkRefreshCard();
+        })}</div>`;
+    box.innerHTML = `<div class="rp-talk-pick${tour ? ' is-tour' : ''}"><div class="${tour ? 'rp-talk-days' : 'daily-board-hours-chips'}" role="group" aria-label="${rpEsc(t('rp_talk_title'))}">${days}</div>${time}</div>`;
+    // בסיור: בורר השעה מגדיל את הכרטיס - הכרטיס מתמקם מחדש
+    if (tour) box.onclick = () => setTimeout(() => { if (typeof appTourActive !== 'undefined' && appTourActive && typeof appTourPosition === 'function') appTourPosition(); }, 30);
+    box.querySelectorAll('[data-talk-day]').forEach(b => b.onclick = async () => {
+        if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
+        calSavePrefs({ weekTalkDay: Number(b.dataset.talkDay) });
+        if (tour) {
+            rpTalkPickMount(box, where);
+            rpTalkRefreshCard();
+            if (typeof appTourPosition === 'function') appTourPosition();
+        } else {
+            renderDailyBoardHourSettings();
+            renderDailyBoard();
+        }
+    });
 }
 if (typeof renderDailyBoard === 'function') {
     const rpOrigRenderBoard = renderDailyBoard;
@@ -496,16 +555,8 @@ if (typeof renderDailyBoardHourSettings === 'function') {
                 box.id = 'board-week-talk';
                 group.after(box);
             }
-            const cur = rpTalkDay();
-            const chip = (val, label) => `<button type="button" class="board-hour-chip${cur === val ? ' active' : ''}" aria-pressed="${cur === val}" data-talk-day="${val}">${rpEsc(label)}</button>`;
-            box.innerHTML = `<span class="daily-board-hours-settings-group-label">🗣️ ${rpEsc(t('rp_talk_title'))}</span>
-                <div class="daily-board-hours-chips" role="group" aria-label="${rpEsc(t('rp_talk_title'))}">${RP_TALK_DAYS.map(d => chip(d, t(dayNameKeys[d]))).join('')}${chip(-1, t('rp_talk_off'))}</div>`;
-            box.querySelectorAll('[data-talk-day]').forEach(b => b.onclick = async () => {
-                if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
-                calSavePrefs({ weekTalkDay: Number(b.dataset.talkDay) });
-                renderDailyBoardHourSettings();
-                renderDailyBoard();
-            });
+            box.innerHTML = `<span class="daily-board-hours-settings-group-label">🗣️ ${rpEsc(t('rp_talk_title'))}</span><div class="rp-talk-pick-host"></div>`;
+            rpTalkPickMount(box.querySelector('.rp-talk-pick-host'), 'settings');
         }
         return r;
     };

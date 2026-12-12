@@ -178,7 +178,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=787" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=788" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -316,7 +316,7 @@
                         <!-- 💻 משימות לעבודה - רק למי שמדליק את המתג (בקשתה 2026-12-05; work.js: workHomeRenderBtn) -->
                         <button type="button" role="menuitem" class="home-lists-pick hidden" id="home-lists-work" onclick="openHomeList('work')" data-i18n-aria-label="work_title" data-i18n-title="work_title" aria-label="Work tasks" title="Work tasks"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4.6" y="4.8" width="14.8" height="10.2" rx="1.8"/><path d="M3.2 15h17.6l1.3 3a.9.9 0 0 1-.8 1.3H2.7a.9.9 0 0 1-.8-1.3z"/><path d="M10.4 17.2h3.2"/></svg></button>
                         <!-- 🔗 קישורים (2026-12-12) - אחרי משימות לעבודה, לפני הפתקים -->
-                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('links')" data-i18n-aria-label="links_title" data-i18n-title="links_title" aria-label="Links" title="Links"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.2 13.8a4 4 0 0 0 5.66 0l3.3-3.3a4 4 0 0 0-5.66-5.66l-1.4 1.4"/><path d="M13.8 10.2a4 4 0 0 0-5.66 0l-3.3 3.3a4 4 0 0 0 5.66 5.66l1.4-1.4"/></svg></button>
+                        <button type="button" role="menuitem" class="home-lists-pick hidden" id="home-lists-links" onclick="openHomeList('links')" data-i18n-aria-label="links_title" data-i18n-title="links_title" aria-label="Links" title="Links"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.2 13.8a4 4 0 0 0 5.66 0l3.3-3.3a4 4 0 0 0-5.66-5.66l-1.4 1.4"/><path d="M13.8 10.2a4 4 0 0 0-5.66 0l-3.3 3.3a4 4 0 0 0 5.66 5.66l1.4-1.4"/></svg></button>
                         <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('notes')" data-i18n-aria-label="notes_title" data-i18n-title="notes_title" aria-label="Notes" title="Notes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3" width="12.5" height="17.5" rx="2.4"/><path d="M6.8 8h6M6.8 11.5h6M6.8 15h3.4"/><path d="M19.6 8.6a1.5 1.5 0 0 1 2.1 2.1l-6.3 6.3-2.9.8.8-2.9z"/><path d="M8 3V1.8M11.5 3V1.8"/></svg></button>
                         <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('shopping')" data-i18n-aria-label="general_title" data-i18n-title="general_title" aria-label="Shopping List" title="Shopping List"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4h2.4l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6"/><path d="M10 11.2c.6-1.4 2.6-1.3 2.6.1 0-1.4 2-1.5 2.6-.1.5 1.3-1.4 2.6-2.6 3.3-1.2-.7-3.1-2-2.6-3.3z"/><circle cx="9.6" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg></button>
                     </div>
@@ -1734,7 +1734,7 @@
                         <span class="hamburger-drawer-item-title" data-i18n="work_title">Work tasks</span>
                     </button>
                     <!-- 🔗 קישורים (בקשתה 2026-12-12: "מקום לקישורים ולפי קטגוריות וגם חיפוש"; הסדר: עבודה - קישורים - פתקים - קניות), lists.js -->
-                    <button type="button" data-tour="m-links" class="hamburger-drawer-item" onclick="navigateFromMenu('my-center-section', 'links')">
+                    <button type="button" data-tour="m-links" class="hamburger-drawer-item hidden" onclick="navigateFromMenu('my-center-section', 'links')">
                         <span class="hamburger-drawer-item-icon"><svg class="ic-work ic-link" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.2 13.8a4 4 0 0 0 5.66 0l3.3-3.3a4 4 0 0 0-5.66-5.66l-1.4 1.4"/><path d="M13.8 10.2a4 4 0 0 0-5.66 0l-3.3 3.3a4 4 0 0 0 5.66 5.66l1.4-1.4"/></svg></span>
                         <span class="hamburger-drawer-item-title" data-i18n="links_title">Links</span>
                     </button>
@@ -3219,14 +3219,14 @@
                              (לפי בקשה מפורשת, 2026-11-07: "התכלת שיש עכשיו יהיה שני - ולאחריו ורוד ואז כל הסדר שיש"). מי חינמית ומי פרימיום - FREE_COLOR_THEMES ב-app.js -->
                         <!-- 🌸 מאז 2026-12-03 (בקשתה: "שהצבע הורוד יהיה ראשון וברירת מחדל"): פריחת הדובדבן ראשונה, ואחריה מנטה והכחול -->
                         <!-- ⚫ מאז 2026-12-12 (בקשתה: "שיהיה שלישי בתור הצבע השחור"): השחור שלישי, לפני הכחול -->
-                        <button type="button" class="theme-swatch theme-swatch-cherry" data-theme="cherry_blossom" onclick="selectColorTheme('cherry_blossom')" data-i18n-title="theme_name_cherry_blossom" data-i18n-aria-label="theme_name_cherry_blossom" title="Cherry Blossom" aria-label="Cherry Blossom"><span class="theme-swatch-lock">🔒</span></button>
+                        <button type="button" class="theme-swatch theme-swatch-cherry" data-theme="cherry_blossom" onclick="selectColorTheme('cherry_blossom')" data-i18n-title="theme_name_cherry_blossom" data-i18n-aria-label="theme_name_cherry_blossom" title="Cherry Blossom" aria-label="Cherry Blossom"></button>
                         <button type="button" class="theme-swatch theme-swatch-mint" data-theme="mint_fresh" onclick="selectColorTheme('mint_fresh')" data-i18n-title="theme_name_mint_fresh" data-i18n-aria-label="theme_name_mint_fresh" title="Mint Fresh" aria-label="Mint Fresh"></button>
                         <button type="button" class="theme-swatch theme-swatch-bg-black" data-theme="bg_black" onclick="selectColorTheme('bg_black')" data-i18n-title="theme_name_bg_black" data-i18n-aria-label="theme_name_bg_black" title="Black" aria-label="Black"></button>
-                        <button type="button" class="theme-swatch theme-swatch-blue" data-theme="blue_teal" onclick="selectColorTheme('blue_teal')" data-i18n-title="theme_name_blue_teal" data-i18n-aria-label="theme_name_blue_teal" title="Blue & Teal" aria-label="Blue & Teal"><span class="theme-swatch-lock">🔒</span></button>
+                        <button type="button" class="theme-swatch theme-swatch-blue" data-theme="blue_teal" onclick="selectColorTheme('blue_teal')" data-i18n-title="theme_name_blue_teal" data-i18n-aria-label="theme_name_blue_teal" title="Blue & Teal" aria-label="Blue & Teal"></button>
                         <button type="button" class="theme-swatch theme-swatch-bg-white" data-theme="bg_white" onclick="selectColorTheme('bg_white')" data-i18n-title="theme_name_bg_white" data-i18n-aria-label="theme_name_bg_white" title="White" aria-label="White"></button>
                         <button type="button" class="theme-swatch theme-swatch-bg-beige" data-theme="bg_beige" onclick="selectColorTheme('bg_beige')" data-i18n-title="theme_name_bg_beige" data-i18n-aria-label="theme_name_bg_beige" title="Beige" aria-label="Beige"></button>
-                        <button type="button" class="theme-swatch theme-swatch-bg-dark-grey" data-theme="bg_dark_grey" onclick="selectColorTheme('bg_dark_grey')" data-i18n-title="theme_name_bg_dark_grey" data-i18n-aria-label="theme_name_bg_dark_grey" title="Dark Grey" aria-label="Dark Grey"></button>
-                        <button type="button" class="theme-swatch theme-swatch-default" data-theme="default" onclick="selectColorTheme('default')" data-i18n-title="theme_name_default" data-i18n-aria-label="theme_name_default" title="Default" aria-label="Default"></button>
+                        <button type="button" class="theme-swatch theme-swatch-bg-dark-grey" data-theme="bg_dark_grey" onclick="selectColorTheme('bg_dark_grey')" data-i18n-title="theme_name_bg_dark_grey" data-i18n-aria-label="theme_name_bg_dark_grey" title="Dark Grey" aria-label="Dark Grey"><span class="theme-swatch-lock">🔒</span></button>
+                        <button type="button" class="theme-swatch theme-swatch-default" data-theme="default" onclick="selectColorTheme('default')" data-i18n-title="theme_name_default" data-i18n-aria-label="theme_name_default" title="Default" aria-label="Default"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-rainbowmist" data-theme="rainbow_mist" onclick="selectColorTheme('rainbow_mist')" data-i18n-title="theme_name_rainbow_mist" data-i18n-aria-label="theme_name_rainbow_mist" title="Rainbow Mist" aria-label="Rainbow Mist"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-cottoncandy" data-theme="cotton_candy" onclick="selectColorTheme('cotton_candy')" data-i18n-title="theme_name_cotton_candy" data-i18n-aria-label="theme_name_cotton_candy" title="Cotton Candy" aria-label="Cotton Candy"><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-swatch-rose" data-theme="rose_gold" onclick="selectColorTheme('rose_gold')" data-i18n-title="theme_name_rose_gold" data-i18n-aria-label="theme_name_rose_gold" title="Rose Gold" aria-label="Rose Gold"><span class="theme-swatch-lock">🔒</span></button>
@@ -3351,6 +3351,13 @@
                 <div id="settings-subscreen-personalization" class="settings-subscreen hidden">
                     <button type="button" class="settings-back-btn" onclick="backToSettingsMain()">🔙 <span data-i18n="settings_back_btn">Back</span></button>
                     <h3 data-i18n="settings_cat_personalization">Personalization &amp; Calendar</h3>
+                    <!-- 📋 הרשימות שלי (בקשתה 2026-12-12, במקום כספת סיסמאות): רשימות כמו פתקים, עם שם, אייקון, צבע ומראה משלהן (lists.js).
+                         הכי למעלה + ⓘ הסבר קטן (בקשתה 2026-12-12: "שיהיה הכי למעלה וגם עם הסבר קטן חדש") -->
+                    <div class="myl-settings-wrap">
+                        <button type="button" class="disc-settings-btn myl-settings-btn" onclick="mylOpenManager()"><span class="myl-settings-ic" aria-hidden="true">📋</span> <span data-i18n="mylists_title">My lists</span> <span class="myl-settings-count" id="myl-settings-count"></span></button>
+                        <button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="mylists-settings-info" data-i18n-aria-label="mylists_info_aria" aria-label="What are my lists?" onclick="toggleSettingsInfo(this)">i</button>
+                    </div>
+                    <p class="settings-info-text hidden" id="mylists-settings-info" data-i18n="mylists_settings_info">Lists for anything – gifts, films, things to pack. Each list has its own name, icon, colour and look, and it shows in the menu after the shopping list.</p>
                     <!-- 📅 הגדרות יומן (calendar-views.js) - אותו חלון כמו ⚙️ ביומן -->
                     <button type="button" class="settings-category-row cal-settings-row" onclick="calOpenSettings()">
                         <span class="settings-category-icon">📅</span>
@@ -3438,8 +3445,6 @@
                         </label>
                     </div>
 
-                    <!-- 🎁 מסע הגילויים (discover.js): הלוח / האלבום של מה שנפתח. בלי מתג - המסע תמיד פועל (בקשתה 2026-12-02) -->
-                    <button type="button" class="disc-settings-btn" onclick="discOpenBoard()"><span class="gift-slot" aria-hidden="true"></span> <span data-i18n="disc_board_title">Discovery journey</span></button>
                     <!-- 🎯 כפתור "היעדים שלי" במבט מהיר במסך הבית (goals-peek.js) - כבוי כברירת מחדל -->
                     <div class="settings-toggle-row">
                         <label class="settings-label" data-i18n="gp_toggle_label" for="goals-peek-toggle">My Goals at a glance on the home screen</label>
@@ -3472,8 +3477,14 @@
                             <span class="switch-slider"></span>
                         </label>
                     </div>
-                    <!-- 📋 הרשימות שלי (בקשתה 2026-12-12, במקום כספת סיסמאות): רשימות כמו פתקים, עם שם, אייקון, צבע ומראה משלהן (lists.js) -->
-                    <button type="button" class="disc-settings-btn myl-settings-btn" onclick="mylOpenManager()"><span class="myl-settings-ic" aria-hidden="true">📋</span> <span data-i18n="mylists_title">My lists</span> <span class="myl-settings-count" id="myl-settings-count"></span></button>
+                    <!-- 🔗 קישורים - כבוי עד שמדליקים (בקשתה 2026-12-12; lists.js: toggleLinksOn) -->
+                    <div class="settings-toggle-row">
+                        <label class="settings-label" data-i18n="links_on_label" for="links-on-toggle">Links in the menu</label>
+                        <label class="switch">
+                            <input type="checkbox" id="links-on-toggle" onchange="toggleLinksOn()">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
                     <!-- 🌦️ מזג אוויר בשמיים - כבוי כברירת מחדל (צריך אישור מיקום; המיקום נשמר רק במכשיר) -->
                     <div class="settings-toggle-row">
                         <label class="settings-label" data-i18n="settings_weather_label" for="home-weather-toggle">Weather in the home screen sky</label>
@@ -3564,6 +3575,9 @@
                         </label>
                     </div>
                     <p class="settings-info-text hidden" id="ai-budget-info" data-i18n="settings_ai_budget_info">When it's on, “💰 My budget” appears in the AI assistant.</p>
+                    <!-- 🎁 מסע הגילויים (discover.js): הלוח / האלבום של מה שנפתח. בלי מתג - המסע תמיד פועל (בקשתה 2026-12-02).
+                         הכי למטה (בקשתה 2026-12-12: "שיהיה הכי למטה") -->
+                    <button type="button" class="disc-settings-btn disc-settings-last" onclick="discOpenBoard()"><span class="gift-slot" aria-hidden="true"></span> <span data-i18n="disc_board_title">Discovery journey</span></button>
 
                 </div>
 
@@ -5330,10 +5344,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=728"></script>
+    <script src="i18n/core.js?v=729"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=31"></script>
-    <script src="app.js?v=796"></script>
+    <script src="nourish-loader.js?v=32"></script>
+    <script src="app.js?v=797"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
@@ -5355,14 +5369,14 @@
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=79"></script>
+    <script src="home.js?v=80"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=1"></script>
     <script src="water.js?v=15"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=4"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
-    <script src="routine-plan.js?v=6"></script>
+    <script src="routine-plan.js?v=7"></script>
     <script src="discover.js?v=22"></script>
     <script src="goals-peek.js?v=5"></script>
     <script src="shop-depts.js?v=2"></script>
@@ -5370,7 +5384,7 @@
     <script src="shop.js?v=11"></script>
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
     <script src="work.js?v=10"></script>
-    <script src="lists.js?v=1"></script>
+    <script src="lists.js?v=2"></script>
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
     <script src="receipts.js?v=11"></script>
     <!-- 🤖 פעולות AI: החלון "נגמרו פעולות ה-AI" עם שתי החבילות והכרטיס בהגדרות (2026-12-08) - אחרי app.js -->
