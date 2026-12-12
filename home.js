@@ -584,8 +584,28 @@ function myDayFormatMinutes(m) {
 }
 
 // מצייר את ציר הזמן ל-#today-tasks-list (המגירה הפתוחה) לפי הסינון שנבחר
+// ◎ הפוקוס עבר ממסך הבית לראש הלשונית "שגרה" (הבחירה שלה 6, 2026-12-12). כשאין לשוניות בכלל (רק סוג אחד של דברים היום) -
+// בראש "היום שלי". נגיעה סוגרת את "היום שלי" ופותחת את הפוקוס
+const MY_DAY_FOCUS_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>';
+function myDayFocusBtnShows(items) {
+    if (!items.length) return false;
+    if (myDayFilter === 'routine') return true;
+    const row = document.getElementById('myday-filters');
+    return myDayFilter === 'all' && (!row || row.classList.contains('hidden'));
+}
+function myDayFocusBtnHtml() {
+    const wrap = document.createElement('div');
+    wrap.className = 'myday-focus-row';
+    wrap.innerHTML = `<button type="button" class="myday-focus-btn" id="myday-focus-btn">${MY_DAY_FOCUS_SVG}<span>${myDayEsc(t('home_focus_label'))}</span></button>`;
+    wrap.firstElementChild.addEventListener('click', () => {
+        if (typeof closeTodayPeekPanel === 'function') closeTodayPeekPanel();
+        toggleHomeFocus(true);
+    });
+    return wrap;
+}
 function renderMyDayTimeline(container, items, focusItems) {
     container.innerHTML = '';
+    if (myDayFocusBtnShows(items)) container.appendChild(myDayFocusBtnHtml());
     if (focusItems && focusItems.length) container.appendChild(buildDailyFocusBanner(focusItems));
     if (!items.length) {
         container.insertAdjacentHTML('beforeend', `<p class="today-tasks-empty">${myDayEsc(t('today_tasks_empty_hint'))}</p>`);
@@ -1070,7 +1090,10 @@ function homeFocusGoalsHtml() {
     // כמה שיותר נקי (לפי בקשה מפורשת, 2026-12-05): בלי אימוג'י ובלי אחוזים, והעיפרון קטן למטה מתחת למטרות
     // בלי הכותרת "המטרות שלי" (לפי בקשה מפורשת, 2026-12-05: "שלא יהיה רשום המטרות שלי שיהיה רק עיפרון קטן")
     const label = myDayEsc(t('home_focus_goals_title'));
-    if (!goals.length) return `<section class="hf-goals is-empty" aria-label="${label}"><div class="hf-goals-head"><button type="button" class="hf-goals-pick" onclick="openHomeFocusGoalPicker()">${myDayEsc(t('home_focus_goals_choose'))}</button></div></section>`;
+    // 🏳️ "כל היעדים" = המבט המהיר שהיה בדגל במסך הבית (הבחירה שלה 13, 2026-12-12: הדגל והפוקוס = כפתור אחד) - רק כשיש יעדים
+    const all = typeof openGoalsPeek === 'function' && homeFocusActiveGoals().length
+        ? `<button type="button" class="hf-all-goals" onclick="openGoalsPeek()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>${myDayEsc(t('hf_all_goals'))}</span></button>` : '';
+    if (!goals.length) return `<section class="hf-goals is-empty" aria-label="${label}"><div class="hf-goals-head"><button type="button" class="hf-goals-pick" onclick="openHomeFocusGoalPicker()">${myDayEsc(t('home_focus_goals_choose'))}</button>${all}</div></section>`;
     const edit = `<button type="button" class="hf-goals-pick hf-goals-edit" onclick="openHomeFocusGoalPicker()" aria-label="${myDayEsc(t('home_focus_goals_change'))}" title="${myDayEsc(t('home_focus_goals_change'))}">${HF_PENCIL}</button>`;
     const rows = goals.map(g => {
         // מטרה שנכתבה ביד: השם וכמה ימים עד סוף השנה; נגיעה פותחת את הבחירה
@@ -1086,7 +1109,7 @@ function homeFocusGoalsHtml() {
             ${meta ? `<span class="hf-goal-meta">${myDayEsc(meta)}</span>` : ''}
         </button>`;
     }).join('');
-    return `<section class="hf-goals" aria-label="${label}">${rows}${edit}</section>`;
+    return `<section class="hf-goals" aria-label="${label}">${rows}${edit}${all}</section>`;
 }
 // ↕️ המטרות למעלה או למטה בפוקוס (לפי בקשה מפורשת, 2026-12-05: "שיהיה בעריכה אפשרות ללמטה או למעלה") - נשמר בחשבון
 // (calendar_prefs.hfGoalsPos) ועותק במכשיר. ברירת המחדל: למטה

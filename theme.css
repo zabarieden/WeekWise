@@ -15691,6 +15691,21 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .myday-bar-check { width: 38px; height: 38px; }
 .myday-bar-when-time { font-size: .84rem; }
 .myday-bar-what { font-size: .86rem; }
+/* ◎ הפוקוס בראש הלשונית "שגרה" ב"היום שלי" (הבחירה שלה 6, 2026-12-12) - במקום הכפתור במסך הבית */
+.myday-focus-row { display: flex; justify-content: flex-start; margin-bottom: 2px; }
+.myday-focus-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; max-width: 100%; padding: 4px 16px 4px 13px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); background: color-mix(in srgb, var(--accent-purple) 13%, transparent); color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease, background .2s ease; }
+.myday-focus-btn svg { flex: none; color: var(--accent-pink-text, var(--accent-pink)); }
+.myday-focus-btn span { min-width: 0; overflow-wrap: break-word; }
+.myday-focus-btn:active { transform: scale(.95); }
+.myday-focus-btn:focus-visible { outline: 2px solid var(--accent-pink-text, var(--accent-pink)); outline-offset: 2px; }
+/* 🏳️ "כל היעדים" בתוך הפוקוס (הבחירה שלה 13: הדגל והפוקוס = כפתור אחד) - פותח את המבט המהיר על היעדים */
+.hf-all-goals { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; max-width: 100%; padding: 4px 13px; border: none; border-radius: 999px; background: color-mix(in srgb, var(--focus-neon) 11%, transparent); color: var(--focus-neon); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hf-all-goals svg { flex: none; }
+.hf-all-goals span { min-width: 0; overflow-wrap: break-word; }
+.hf-all-goals:active { transform: scale(.95); }
+.hf-goals-head .hf-all-goals { align-self: auto; }
+.hf-goals:not(.is-empty):has(> .hf-all-goals) > .hf-goals-edit { top: calc(50% - 21px); }
+html.light-mode .hf-all-goals { color: color-mix(in srgb, var(--accent-purple) 50%, var(--text-primary)); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

@@ -45,7 +45,7 @@ const DISC_STEPS = [
     { id: 'weather', icon: '⛅', title: 'disc_t_weather', kind: 'weather', at: () => discQ('#home-greeting-date'), used: async () => typeof isHomeWeatherOn === 'function' && isHomeWeatherOn() },
     { id: 'water', icon: '💧', title: 'water_title', kind: 'water', at: () => discQ('#myday-water-tile'), used: async () => (typeof waterP === 'function' && !!waterP().invite) || discHas('water_logs') },
     { id: 'routine', icon: '⏰', title: 'daily_board_title', go: () => openDailyBoardModal(), used: () => discHas('routine_items') },
-    { id: 'focus', icon: '◎', title: 'home_focus_label', at: () => discQ('#btn-home-focus'), go: () => { if (typeof toggleHomeFocus === 'function') toggleHomeFocus(true); }, used: discNo },
+    { id: 'focus', icon: '◎', title: 'home_focus_label', at: () => discQ('#myday-bar'), go: () => { if (typeof toggleHomeFocus === 'function') toggleHomeFocus(true); }, used: discNo },
     { id: 'sport', icon: '🏋️', title: 'hamburger_sport_tracking_label', go: () => navigateFromMenu('sport-section'), used: () => discHas('workout_plan') },
     { id: 'goals', icon: '🎯', title: 'vision_board_menu_label', go: () => openGoalsVisionDrawer(), used: () => discHas('vision_goals') },
     { id: 'bag', icon: '🎒', title: 'study_menu_label', kind: 'bag', go: () => openNotebooksSection(), used: () => discHas('project_notebooks') },

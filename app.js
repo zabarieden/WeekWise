@@ -2412,7 +2412,13 @@ const APP_TOUR_RESUME_KEY = 'weekwise_app_tour_resume';
 // ה-AI, כל פריט בתפריט לפי הסדר שלו וההגדרות - עם "דבר בתוך דבר" (פריט בתפריט ואז פנימה: שביל היעדים, התיק,
 // ההתראות). כל שלב קצר; "לדלג על החלק הזה" ומסך הפתיחה עם החלקים שומרים על סיור ארוך נוח
 // שלבי הפוקוס בסיור - רק כשכפתור הפוקוס מוצג במסך הבית
-function appTourFocusAvailable() { const b = document.getElementById('btn-home-focus'); return !!(b && b.offsetParent !== null); }
+// ◎ הפוקוס עבר ל"היום שלי" (הבחירה שלה 6, 2026-12-12) - הסיור מראה את הפס של "היום שלי" ואז פותח את הפוקוס בעצמו
+function appTourFocusAvailable() {
+    if (!document.getElementById('home-focus-layer')) return false;
+    if (document.body.classList.contains('home-focus-on')) return true;
+    const b = document.getElementById('myday-bar');
+    return !!(b && b.offsetParent !== null);
+}
 // ניצוץ סגול קטן מצויר במקום האימוג'י הנוצץ, שלא משתמשים בו באפליקציה בכלל (לפי בקשה מפורשת, 2026-11-15) -
 // SPARK_ICON ב-HTML (theme.css .ic-spark), SPARK_SVG כשצריך svg (אייקון בסיור)
 const SPARK_ICON = '<i class="ic-spark" aria-hidden="true"></i>';
@@ -2429,7 +2435,7 @@ const APP_TOUR_STEPS = [
     { id: 'wx', ch: 'home', ctx: 'home', icon: '⛅', target: '#home-greeting-date', titleKey: 'apptour_wx_title', text: 'apptour_wx_pick_text', optional: true, wxPreview: true, wxPick: true },
     { id: 'wx_menu', ch: 'home', ctx: 'menu', icon: '⛅', target: '#hamburger-drawer-overlay .menu-wx-row', titleKey: 'disc_t_weather', text: 'apptour_wx_menu_text' },
     // opens = 👆 לומדים תוך כדי עשייה (בחירתה 2026-12-05): כשהשלב הבא בתוך מה שהכפתור פותח - נוגעים בכפתור האמיתי כדי להיכנס
-    { id: 'focus', ch: 'home', ctx: 'home', icon: '◎', target: '#btn-home-focus', titleKey: 'home_focus_label', text: 'apptour_focus_text', optional: true, opens: 'focus' },
+    { id: 'focus', ch: 'home', ctx: 'home', icon: '◎', target: '#myday-bar', titleKey: 'home_focus_label', text: 'apptour_focus_text', optional: true },
     // בתוך מצב הפוקוס עצמו (לפי בקשה מפורשת, 2026-11-08: "שהסיור יסביר על הפוקוס"): הכרטיס, פתק באמצע, יציאה
     { id: 'f_card', ch: 'home', ctx: 'focus', icon: '◎', target: '#home-focus-body', titleKey: 'apptour_f_card_title', text: 'apptour_f_card_text', when: appTourFocusAvailable },
     // 🔗 בלוק בפוקוס (2026-11-18: "אני רוצה את הפוקוס גם שתהיה דוגמא וגם את הסיור") - כשאין עוד בלוק, בלוק לדוגמה (homeFocusDemoBlock)
@@ -5296,7 +5302,6 @@ const CAT_MIRROR_STATE = {
     'quick-note-apple-toggle': () => typeof isQuickNoteAppleOn === 'function' && isQuickNoteAppleOn(),
     'home-calorie-badge-toggle': () => typeof isHomeCalorieBadgeOn === 'function' && isHomeCalorieBadgeOn(),
     'myday-water-toggle': () => typeof isMyDayWaterOn === 'function' && isMyDayWaterOn(),
-    'goals-peek-toggle': () => typeof gpPrefs === 'function' && !!gpPrefs().on,
     'home-work-toggle': () => typeof isHomeWorkShortcutOn === 'function' && isHomeWorkShortcutOn(),
     'ai-budget-toggle': () => aiBudgetOn(),
     'links-on-toggle': () => typeof lnkIsOn === 'function' && lnkIsOn(),
@@ -5343,7 +5348,6 @@ const CAT_MIRROR_ACTION = {
     'quick-note-apple-toggle': 'toggleQuickNoteApple',
     'home-calorie-badge-toggle': 'toggleHomeCalorieBadge',
     'myday-water-toggle': 'toggleMyDayWater',
-    'goals-peek-toggle': 'toggleGoalsPeekSetting',
     'home-work-toggle': 'toggleHomeWorkShortcut',
     'ai-budget-toggle': 'toggleAiBudget',
     'links-on-toggle': 'toggleLinksOn',

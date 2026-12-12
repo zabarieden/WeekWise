@@ -1,7 +1,7 @@
 // 🎯 goals-peek.js - "היעדים שלי במבט מהיר" (לפי בקשה מפורשת, 2026-12-02: "שעל המסך יהיה גם היעדים שלי כפתור קטן שפותח אותם כמו
 // מבט מהיר כזה למי שרוצה כמובן ואפשר לבחור יעדים אם יש כמה למרות שמומלץ יעד אחד בכל פעם"):
-// כפתור קטן ליד ◎ במסך הבית - רק למי שמדליק בהגדרות. נגיעה פותחת כרטיס קטן: כל יעד שנבחר הוא צנצנת שמתמלאת (2026-12-06),
-// כמה תחנות / ימים, והצעד הבא. "בחירת יעדים" - אילו יעדים מופיעים (ברירת מחדל: יעד החודש, ואם אין - היעד הראשון). נשמר בחשבון (calendar_prefs.goalsPeek)
+// מאז 2026-12-12 (הבחירה שלה 13: הדגל והפוקוס = כפתור אחד) נפתח מ"כל היעדים" בתוך הפוקוס - בלי כפתור במסך הבית ובלי מתג.
+// כל יעד הוא צנצנת שמתמלאת (2026-12-06), כמה תחנות / ימים, והצעד הבא. "בחירת יעדים" - אילו יעדים מופיעים (ברירת מחדל: כולם). נשמר בחשבון (calendar_prefs.goalsPeek)
 'use strict';
 
 function gpEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -13,8 +13,8 @@ function gpChosen() {
     const all = gpActiveGoals();
     const ids = (gpPrefs().ids || []).filter(id => all.some(g => g.id === id));
     if (ids.length) return ids.map(id => all.find(g => g.id === id));
-    const focus = all.find(g => typeof visionIsFocus === 'function' && visionIsFocus(g));
-    return focus ? [focus] : all.slice(0, 1);
+    // נפתח מ"כל היעדים" בפוקוס (הבחירה שלה 13, 2026-12-12) - בלי בחירה מראים את כל היעדים הפעילים
+    return all;
 }
 function gpRenderBtn() {
     const btn = document.getElementById('btn-home-goals');
