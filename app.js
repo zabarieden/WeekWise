@@ -2471,11 +2471,12 @@ const APP_TOUR_STEPS = [
     { id: 'nb_examples', ch: 'menu', ctx: 'notebooks', icon: '🎁', target: '#bag-content', titleKey: 'apptour_nb_examples_title', text: 'apptour_nb_examples_text' },
     { id: 'nb_search', ch: 'menu', ctx: 'notebooks', icon: '🔍', target: '#notebooks-section .bag-search-btn', titleKey: 'bag_search_title', text: 'apptour_nb_search_text', when: () => !!isPremiumUser },
     { id: 'nb_pocket', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#notebooks-section .bag-new-pocket', titleKey: 'nb_add_shelf_btn', text: 'apptour_nb_pocket_text', when: () => !!isPremiumUser },
-    { id: 'm_notes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-notes"]', text: 'apptour_m_notes_text' },
-    { id: 'm_shopping', ch: 'menu', ctx: 'menu', target: '[data-tour="m-shopping"]', text: 'apptour_m_shopping_text', link: 'apptour_m_shopping_link' },
+    // הסדר בתפריט מ-2026-12-12: משימות לעבודה - קישורים - פתקים - רשימת קניות (והרשימות שלי אחריה)
     { id: 'm_work', ch: 'menu', ctx: 'menu', target: '[data-tour="m-work"]', text: 'apptour_m_work_text' },
     // 🔗 קישורים (lists.js, 2026-12-12)
     { id: 'm_links', ch: 'menu', ctx: 'menu', target: '[data-tour="m-links"]', text: 'apptour_m_links_text' },
+    { id: 'm_notes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-notes"]', text: 'apptour_m_notes_text' },
+    { id: 'm_shopping', ch: 'menu', ctx: 'menu', target: '[data-tour="m-shopping"]', text: 'apptour_m_shopping_text', link: 'apptour_m_shopping_link' },
     { id: 'm_recipes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-recipes"]', text: 'apptour_m_recipes_text', link: 'apptour_m_recipes_link' },
     { id: 'm_presets', ch: 'menu', ctx: 'menu', target: '[data-tour="m-presets"]', text: 'apptour_m_presets_text' },
     { id: 'm_meals', ch: 'menu', ctx: 'menu', target: '[data-tour="m-meals"]', text: 'apptour_m_meals_text', link: 'apptour_m_meals_link' },
@@ -2554,18 +2555,49 @@ const APP_TOUR_ASK_STEPS = [
 ];
 // מה כל תחום מוסיף לסיור הקצר (פריט אחד בתפריט, וביעדים גם השביל לדוגמה) - לפי סדר התפריט
 const APP_TOUR_INT_STEPS = { day: ['m_myweek'], goals: ['m_vision', 'g_demo'], food: ['m_recipes'], sport: ['m_sport'], money: ['m_budget'], lists: ['m_shopping'] };
-// הנושאים בסיור המלא. x_* = השלבים שבפנים מהסיורים הקצרים של הגילויים (DISC_TOUR ב-discover.js)
+// 🌍 כל תכונה - עולם ומלואו (בקשתה 2026-12-12: "אני רוצה שתראה את כל הפיצרים - וכל פיצר זה עולם ומלואו - אנסה אחד אחד... לדוגמא
+// היומן תרחיב עליו יותר חשוב - והקניות והכל הכל"): בכל נושא - העולמות שלו, וכל עולם הוא סיור עמוק של תכונה אחת. נגיעה בנושא
+// פותחת את העולמות שבו (appTourWorldsHtml), ו"להתחיל" = כל הנושא. x_* = השלבים שבפנים (DISC_TOUR ב-discover.js).
+// שלב חדש בתכונה - גם לרשימת ה-ids של העולם שלה
+const APP_TOUR_WORLDS = {
+    homescreen: { icon: '🏠', key: 'apptour_ch_home', ids: ['date', 'wx', 'notedest', 'noteline'] },
+    focus: { icon: '◎', key: 'home_focus_label', ids: ['focus', 'f_card', 'f_block', 'f_note', 'f_exit'] },
+    myday: { icon: '🗓️', key: 'today_tasks_title', ids: ['peek', 'x_myday_tabs', 'x_myday_add', 'x_myday_edit'] },
+    calendar: { icon: '📅', key: 'nav_myweek', ids: ['m_myweek', 'x_cal_views', 'x_cal_grid', 'x_cal_add', 'x_cal_form', 'x_cal_free', 'x_cal_search', 'x_cal_share', 'x_cal_settings', 'x_cal_cals', 'x_cal_more', 'x_cal_week', 'x_cal_all', 'x_cal_meetings', 's_gcal_inside'] },
+    routine: { icon: '⏰', key: 'daily_board_title', ids: ['routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
+    goals: { icon: '🎯', key: 'vision_board_title', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_me', 'g_change', 'x_me_treat', 'x_me_dream', 'g_lib'] },
+    books: { icon: '📚', key: 'books_menu_label', ids: ['m_books', 'x_books_add', 'x_books_tabs', 'x_books_quotes', 'x_books_bag'] },
+    recipes: { icon: '🧑‍🍳', key: 'nav_recipes', ids: ['m_recipes', 'x_rec_add', 'x_rec_search'] },
+    presets: { icon: '⭐', key: 'menu_saved_meals', ids: ['m_presets', 'x_presets_search', 'x_presets_tabs', 'x_presets_add'] },
+    meals: { icon: '🍽️', key: 'nutrition_daily_tracker_title', ids: ['m_meals', 'x_meals_row', 'x_meals_copy', 'x_meals_repeat'] },
+    calories: { icon: '🔥', key: 'calorie_metrics_title', ids: ['m_calories', 'x_kcal_stats', 'x_kcal_goal', 'x_kcal_month', 'x_kcal_weight'] },
+    water: { icon: '💧', key: 'water_title', ids: ['m_water', 'x_water_lake', 'x_water_cups', 'x_water_quiz'] },
+    sport: { icon: '🏋️', key: 'hamburger_sport_tracking_label', ids: ['m_sport', 'x_sport_plan', 'x_sport_log', 'x_sport_add'] },
+    budget: { icon: '💰', key: 'bottom_tab_finance', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_cats', 'x_fin_inst', 'x_fin_standing', 'x_fin_history', 'x_fin_ai'] },
+    receipts: { icon: '🧾', key: 'receipts_entry_title', ids: ['m_receipts', 'x_receipts', 'x_receipts_mail'] },
+    work: { icon: '💻', key: 'work_title', ids: ['m_work', 'x_work_quick', 'x_work_new', 'x_work_week', 'x_work_top', 'x_work_link'] },
+    links: { icon: '🔗', key: 'links_title', ids: ['m_links', 'x_links_add', 'x_links_list'] },
+    notes: { icon: '📝', key: 'notes_title', ids: ['noteline', 'm_notes', 'x_notes_add', 'x_notes_triage', 'x_notes_look'] },
+    shopping: { icon: '🛒', key: 'general_title', ids: ['notedest', 'm_shopping', 'x_shop_add', 'x_shop_list', 'x_shop_basics', 'x_shop_order', 'x_shop_share', 'x_shop_holiday', 'x_shop_again'] },
+    mylists: { icon: '📋', key: 'mylists_title', ids: ['x_myl_settings'] },
+    bag: { icon: '🎒', key: 'study_menu_label', ids: ['m_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
+};
+// הנושאים בסיור המלא: worlds = העולמות שבנושא (more = עוד שלבים רק ב"כל הנושא"), או pick = נושא אחד בלי עולמות
 const APP_TOUR_TOPICS = [
-    { id: 'home', icon: '🏠', key: 'apptour_ch_home', pick: s => s.ch === 'home' && !s.agenda },
+    { id: 'home', icon: '🏠', key: 'apptour_ch_home', worlds: ['homescreen', 'focus', 'myday'] },
     { id: 'ai', icon: '🌟', key: 'ai_brain_fab_title', pick: s => s.ch === 'ai' },
-    { id: 'day', icon: '🗓️', key: 'apptour_int_day', ids: ['m_myweek', 'x_cal_views', 'x_cal_add', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
-    { id: 'goals', icon: '🎯', key: 'apptour_int_goals', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_me', 'g_change', 'g_lib', 'm_books', 'x_books_add', 'x_books_tabs'] },
-    { id: 'food', icon: '🥗', key: 'apptour_int_food', ids: ['m_recipes', 'x_rec_add', 'x_rec_search', 'm_presets', 'm_meals', 'x_meals_row', 'x_meals_copy', 'x_meals_repeat', 'm_calories', 'm_water', 'x_water_lake', 'm_newme'] },
-    { id: 'sport', icon: '🏋️', key: 'apptour_int_sport', ids: ['m_sport', 'x_sport_plan', 'x_sport_log'] },
-    { id: 'money', icon: '💰', key: 'apptour_int_money', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_ai', 'm_receipts', 'x_receipts', 'x_receipts_mail'] },
-    { id: 'lists', icon: '📝', key: 'apptour_int_lists', ids: ['m_notes', 'x_notes_add', 'x_notes_triage', 'm_shopping', 'x_shop_add', 'x_shop_order', 'm_work', 'm_links', 'm_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
+    { id: 'day', icon: '🗓️', key: 'apptour_int_day', worlds: ['calendar', 'routine'] },
+    { id: 'goals', icon: '🎯', key: 'apptour_int_goals', worlds: ['goals', 'books'] },
+    { id: 'food', icon: '🥗', key: 'apptour_int_food', worlds: ['recipes', 'presets', 'meals', 'calories', 'water'], more: ['m_newme'] },
+    { id: 'sport', icon: '🏋️', key: 'apptour_int_sport', worlds: ['sport'] },
+    { id: 'money', icon: '💰', key: 'apptour_int_money', worlds: ['budget', 'receipts'] },
+    { id: 'lists', icon: '📝', key: 'apptour_int_lists', worlds: ['work', 'links', 'notes', 'shopping', 'mylists', 'bag'] },
     { id: 'settings', icon: '⚙️', key: 'settings_title', pick: s => s.ch === 'settings' },
 ];
+// כל השלבים של נושא (בלי כפילויות - פתקים וקניות חולקים את כפתור הפתק המהיר)
+function appTourTopicIds(tp) {
+    return [...new Set((tp.worlds || []).flatMap(w => (APP_TOUR_WORLDS[w] ? APP_TOUR_WORLDS[w].ids : [])).concat(tp.more || []))];
+}
 // פריט בתפריט שהדבר שלו כבר בשימוש = כבר מוכר (אותן בדיקות של מסע הגילויים, DISC_STEPS[].used)
 const APP_TOUR_AREA = { wx: 'weather', m_vision: 'goals', m_books: 'books', m_sport: 'sport', m_myweek: 'calendar', routine: 'routine', m_study: 'bag', m_notes: 'notes', m_shopping: 'shopping', m_recipes: 'recipes', m_meals: 'meals', m_water: 'water', m_budget: 'budget', m_receipts: 'receipts' };
 
@@ -2590,6 +2622,8 @@ let appTourQuick = false;      // הסיור הקצר של הכניסה הראש
 let appTourStartId = null;   // להתחיל משלב מסוים (סיור של New Me שנקטע באמצע - Me1 שואל "נמשיך?")
 const appTourTapped = new Set(); // שלבים של "לגעת באמת" שכבר נגעו בהם בסיור הזה
 let appTourTopic = null;          // 🧭 נושא אחד מתוך הסיור המלא (APP_TOUR_TOPICS)
+let appTourWorld = null;          // 🌍 עולם אחד (תכונה אחת) בתוך הנושא (APP_TOUR_WORLDS)
+let appTourModal = null;          // 🌍 חלון שהסיור פתח בשלב (step.modal) - נסגר כשעוברים לשלב שלא צריך אותו
 let appTourAns = { int: [], style: '' }; // התשובות לשאלות של הסיור הראשון
 let appTourAskOn = false;         // השאלות הן חלק מהסיור הזה
 let appTourOnlyNew = null;        // "רק מה שעוד לא ראיתי": null = לבד (דלוק כשחלק מהסיור כבר מוכר)
@@ -2604,7 +2638,7 @@ function appTourParts() {
     const parts = [];
     appTourPlan.forEach((idx, pos) => {
         const step = appTourSteps[idx];
-        if (!step || step.agenda || step.ask) return;
+        if (!step || step.agenda || step.ask || step.worlds) return;
         const key = appTourPartOf(step);
         const last = parts[parts.length - 1];
         if (last && last.key === key) last.end = pos;
@@ -2617,7 +2651,7 @@ function appTourAgendaOffset() {
     let n = 0;
     while (n < appTourPlan.length) {
         const step = appTourSteps[appTourPlan[n]];
-        if (!step || !(step.agenda || step.ask)) break;
+        if (!step || !(step.agenda || step.ask || step.worlds)) break;
         n++;
     }
     return n;
@@ -2730,26 +2764,60 @@ function appTourStepById(id) {
     return null;
 }
 function appTourTopicSteps(tp, filtered) {
-    const list = (tp.pick ? APP_TOUR_STEPS.filter(tp.pick) : tp.ids.map(appTourStepById).filter(Boolean)).map(s => ({ ...s, chKey: tp.key }));
+    const list = (tp.pick ? APP_TOUR_STEPS.filter(tp.pick) : (tp.ids || appTourTopicIds(tp)).map(appTourStepById).filter(Boolean)).map(s => ({ ...s, chKey: tp.key }));
     if (!filtered) return list;
     return list.filter(s => !(s.optional && (s.ctx === 'home' || s.ctx === 'newme') && !appTourResolveTarget(s))).filter(s => !s.when || s.when());
 }
+// השם של נושא / עולם בלי אימוג'י בהתחלה (יש לו אריח עם אייקון משלו)
+function appTourPlain(s) { return String(s || '').replace(/^[\p{Extended_Pictographic}️\s]+/u, '').trim() || String(s || ''); }
 function appTourPickTopic(id) {
     if (!appTourActive) return;
     const tp = APP_TOUR_TOPICS.find(x => x.id === id);
     if (!tp) return;
     appTourTopic = tp.id;
-    appTourSteps = appTourTopicSteps(tp, false).concat([{ id: 'topic_done', ch: 'summary', ctx: 'home', icon: tp.icon, titleKey: tp.key, text: 'apptour_topic_done_text', moreTopics: true }]);
+    appTourWorld = null;
+    // 🌍 נושא עם כמה עולמות: קודם בוחרים עולם (או "להתחיל" = כל הנושא)
+    const pickWorld = (tp.worlds || []).filter(w => appTourTopicSteps({ key: APP_TOUR_WORLDS[w].key, ids: APP_TOUR_WORLDS[w].ids }, true).length).length > 1;
+    const head = pickWorld ? [{ id: 'worlds', ch: 'summary', ctx: 'home', worlds: tp.id, icon: tp.icon, titleKey: tp.key, text: 'apptour_worlds_text' }] : [];
+    appTourSteps = head.concat(appTourTopicSteps(tp, false), [{ id: 'topic_done', ch: 'summary', ctx: 'home', icon: tp.icon, titleKey: tp.key, text: 'apptour_topic_done_text', moreTopics: true }]);
     appTourBuildPlan();
     appTourPos = 0;
     appTourDir = 1;
     appTourShow();
+}
+// 🌍 עולם אחד: רק השלבים של התכונה, וכרטיס סיום עם "לנושא נוסף". "חזרה" בשלב הראשון - לעולמות של הנושא
+function appTourPickWorld(wid) {
+    if (!appTourActive) return;
+    const w = APP_TOUR_WORLDS[wid];
+    if (!w) return;
+    appTourFlushSeen();
+    appTourWorld = wid;
+    appTourSteps = appTourTopicSteps({ key: w.key, ids: w.ids }, false).concat([{ id: 'topic_done', ch: 'summary', ctx: 'home', icon: w.icon, titleKey: w.key, text: 'apptour_world_done_text', moreTopics: true }]);
+    appTourBuildPlan();
+    appTourPos = 0;
+    appTourDir = 1;
+    appTourShow();
+}
+// אריחי העולמות בכרטיס של נושא (✓ = כל העולם כבר נראה)
+function appTourWorldsHtml(topicId) {
+    const tp = APP_TOUR_TOPICS.find(x => x.id === topicId);
+    if (!tp) return '';
+    const seen = appTourSeenSet();
+    return `<div class="app-tour-topics is-worlds">${(tp.worlds || []).map(wid => {
+        const w = APP_TOUR_WORLDS[wid];
+        const steps = w ? appTourTopicSteps({ key: w.key, ids: w.ids }, true) : [];
+        if (!steps.length) return '';
+        const name = appTourPlain(t(w.key));
+        const done = steps.every(s => seen.has(s.id));
+        return `<button type="button" class="app-tour-topic${done ? ' is-done' : ''}" onclick="appTourPickWorld('${wid}')"${done ? ` aria-label="${appTourEsc(`${name} – ${t('apptour_topic_seen')}`)}"` : ''}><span class="app-tour-topic-icon" aria-hidden="true">${w.icon}</span><span class="app-tour-topic-name">${appTourEsc(name)}</span>${done ? '<span class="app-tour-topic-check" aria-hidden="true">✓</span>' : ''}</button>`;
+    }).join('')}</div>`;
 }
 // "לנושא נוסף" (ו"חזרה" בשלב הראשון של נושא) - חזרה למסך הפתיחה עם הנושאים
 function appTourBackToTopics() {
     if (!appTourActive) return;
     appTourFlushSeen();
     appTourTopic = null;
+    appTourWorld = null;
     appTourSteps = APP_TOUR_STEPS;
     appTourBuildPlan();
     appTourPos = 0;
@@ -2852,6 +2920,8 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     appTourQuick = !!opts.quick;
     appTourNoSeen = !!opts.noSeen;
     appTourTopic = null;
+    appTourWorld = null;
+    appTourModal = null;
     appTourOnlyNew = null;
     appTourUsed = new Set();
     appTourTapped.clear();
@@ -2982,6 +3052,11 @@ async function appTourEnsureContext(step) {
     const goalsOverlay = document.getElementById('vision-drawer-overlay');
     const notebooksSection = document.getElementById('notebooks-section');
     let changed = false;
+    // 🌍 חלון שהשלב הקודם פתח (טופס אירוע, הגדרות יומן) - נסגר כשהשלב הזה לא צריך אותו
+    if (appTourModal && appTourModal !== step.modal) { appTourCloseModal(); changed = true; }
+    // 🗓️ "היום שלי" פתוח רק בשלבים שלו
+    const mydayPanel = document.getElementById('today-peek-content-panel');
+    if (ctx !== 'myday' && appTourCtx === 'myday' && mydayPanel && mydayPanel.classList.contains('open')) { closeTodayPeekPanel(); changed = true; }
     // מצב הפוקוס: פתוח רק בשלבים שלו
     const focusOn = typeof isHomeFocusOn === 'function' && isHomeFocusOn();
     if (ctx !== 'focus' && focusOn) { toggleHomeFocus(false, false); changed = true; }
@@ -3068,6 +3143,17 @@ async function appTourEnsureContext(step) {
             changed = true;
         }
     } else if (appTourCtx === 'section' && activeSec && activeSec.id !== 'notebooks-section' && activeSec.id !== 'new-me-section') { goHome(); changed = true; }
+    if (ctx === 'myday' && mydayPanel && !mydayPanel.classList.contains('open')) { openTodayPeekPanel(); changed = true; }
+    // 🌍 השלב בתוך חלון (step.modal): פותחים אותו מעל המסך של התכונה
+    if (step.modal && step.modalOpen) {
+        const m = document.getElementById(step.modal);
+        if (m && !m.classList.contains('open')) {
+            if (changed) await appTourWait(360);
+            try { step.modalOpen(); } catch (e) { console.error('tour modal', e); }
+            changed = true;
+        }
+        appTourModal = step.modal;
+    }
     const wasCtx = appTourCtx;
     appTourCtx = ctx;
     // בפוקוס בסיור יש בלוק לדוגמה (כשאין בלוק אמיתי) - מציירים מחדש כשנכנסים לשם
@@ -3077,6 +3163,16 @@ async function appTourEnsureContext(step) {
     if (target) { appTourScrollIntoContainer(target); await appTourWait(40); }
 }
 
+// 🌍 סוגרים את החלון שהסיור פתח (הגדרות היומן נסגרות בדרך שלהן - הלוח מתעדכן)
+function appTourCloseModal() {
+    const id = appTourModal;
+    appTourModal = null;
+    if (!id) return;
+    const m = document.getElementById(id);
+    if (!m || !m.classList.contains('open')) return;
+    if (id === 'modal-cal-settings' && typeof calCloseSettings === 'function') calCloseSettings();
+    else closeModal(id);
+}
 // מגלגל רק את מיכל הגלילה הפנימי (המגירה/החלון) כך שהפריט יהיה באמצע - לא את
 // מסגרת האפליקציה (scrollIntoView הזיז בעבר את כל המעטפת, ר' resetShellScroll).
 // "באמצע" = באמצע החלק שמעל הפס הקבוע של הכפתורים, כדי שהפס לא יסתיר את הפריט
@@ -3139,6 +3235,11 @@ async function appTourShow() {
     await appTourEnsureContext(step);
     if (token !== appTourToken || !appTourActive) return;
     appTourTarget = appTourResolveTarget(step);
+    // 🌍 soft: הדבר לא במסך (למשל רשימת קניות ריקה) - ממשיכים לשלב הבא (או לקודם, כשחוזרים אחורה)
+    if (step.soft && !appTourTarget) {
+        const nextPos = appTourPos + (appTourDir < 0 ? -1 : 1);
+        if (nextPos >= 0 && nextPos < appTourPlan.length) { appTourPos = nextPos; appTourShow(); return; }
+    }
     appTourRender(step);
     appTourNoteSeen(step);
     if (appTourSteps !== APP_TOUR_STEPS && !appTourQuick && typeof nmTourTrack === 'function') nmTourTrack(step);
@@ -3151,8 +3252,10 @@ function appTourRender(step) {
     const tapDone = !!step.tap && appTourTapped.has(step.id);
     const dyn = step.dyn ? step.dyn(tapDone) : null;
     const fromTarget = !step.titleKey && appTourTarget ? appTourLabelFromTarget(appTourTarget) : null;
-    const title = dyn ? t(dyn.titleKey) : step.titleKey ? t(step.titleKey) : (fromTarget ? fromTarget.label : '');
+    let title = dyn ? t(dyn.titleKey) : step.titleKey ? t(step.titleKey) : (fromTarget ? fromTarget.label : '');
     const icon = (dyn && dyn.icon) || step.icon || (fromTarget ? fromTarget.icon : '');
+    // כותרת שמתחילה באימוג'י (כמו "⏰ זמן פנוי") ולשלב יש אייקון משלו - בלי האימוג'י הכפול
+    if (icon && step.titleKey) title = appTourPlain(title);
     // 👆 נגיעה בכפתור האמיתי: הירח (tap - עושה ומראה את התוצאה), או כפתור שפותח את השלב הבא (opens - נכנסים פנימה)
     const openTap = !step.tap && appTourOpenTap(step);
     const tapWait = (!!step.tap && !tapDone) || openTap;
@@ -3166,10 +3269,10 @@ function appTourRender(step) {
     hintEl.classList.toggle('hidden', !openTap);
     const isCenter = !appTourTarget;
     // 🎁 סיור קצר של גילוי (discover.js): השם של הגילוי עצמו (chKey)
-    const chapterLabel = t(step.chKey || APP_TOUR_CHAPTERS[step.ch] || 'apptour_ch_home');
+    const chapterLabel = appTourPlain(t(step.chKey || APP_TOUR_CHAPTERS[step.ch] || 'apptour_ch_home'));
     layer.querySelector('.app-tour-chapter').textContent = chapterLabel;
     layer.querySelector('.app-tour-part-icon').innerHTML = appTourPartIcon(appTourPartOf(step));
-    layer.querySelector('.app-tour-chip-wrap').classList.toggle('invisible', !!(step.agenda || step.ask));
+    layer.querySelector('.app-tour-chip-wrap').classList.toggle('invisible', !!(step.agenda || step.ask || step.worlds));
     const skip = layer.querySelector('.app-tour-skip');
     skip.setAttribute('aria-label', t('apptour_skip'));
     skip.title = t('apptour_skip');
@@ -3177,7 +3280,7 @@ function appTourRender(step) {
     const hero = layer.querySelector('.app-tour-hero');
     hero.innerHTML = step.agenda ? '<img src="splash-book.webp?v=3" alt="" width="894" height="761">' : (isCenter ? appTourIconHtml(icon || SPARK_SVG) : '');
     hero.classList.toggle('is-brand', !!step.agenda);
-    hero.classList.toggle('hidden', !isCenter || !!step.demo);
+    hero.classList.toggle('hidden', !isCenter || !!step.demo || !!step.worlds);
     const demoEl = layer.querySelector('.app-tour-demo');
     clearTimeout(appTourDemoTimer);
     demoEl.innerHTML = '';
@@ -3200,8 +3303,8 @@ function appTourRender(step) {
     else askEl.removeAttribute('aria-label');
     askEl.setAttribute('role', 'group');
     const agendaEl = layer.querySelector('.app-tour-agenda');
-    agendaEl.innerHTML = step.agenda ? appTourAgendaHtml() : '';
-    agendaEl.classList.toggle('hidden', !step.agenda);
+    agendaEl.innerHTML = step.agenda ? appTourAgendaHtml() : step.worlds ? appTourWorldsHtml(step.worlds) : '';
+    agendaEl.classList.toggle('hidden', !step.agenda && !step.worlds);
     const linkEl = layer.querySelector('.app-tour-link');
     // משפט אחד מרוכז בכל שלב (בקשתה 2026-12-03: "הסיור קצת ארוך... הסברים מרוכזים של משפט - בכל דבר") - בלי שורת חיבור נוספת
     const linkText = '';
@@ -3218,6 +3321,8 @@ function appTourRender(step) {
     // בלי ה-❓ שבתחילת הטקסט של ההגדרות (בקשתה 2026-12-05: "להוריד את האימוגים פה")
     else if (step.faq) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourOpenFaq()">${appTourEsc(t('settings_help_faq_btn').replace(/^[\p{Extended_Pictographic}️\s]+/u, ''))}</button>`;
     else if (step.fullTour) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourOpenFull()">${appTourEsc(t('apptour_full_btn'))}</button>`;
+    // 🌍 בסוף עולם - חזרה לעולמות של אותו נושא ("לתכונה נוספת"); בסוף נושא - לנושאים
+    else if (step.moreTopics && appTourWorld && appTourTopic) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourPickTopic('${appTourTopic}')">${appTourEsc(t('apptour_more_worlds'))}</button>`;
     else if (step.moreTopics) extraHtml = `<button type="button" class="app-tour-extra-btn" onclick="appTourBackToTopics()">${appTourEsc(t('apptour_more_topics'))}</button>`;
     extraEl.innerHTML = extraHtml;
     extraEl.classList.toggle('hidden', !extraHtml);
@@ -3230,7 +3335,7 @@ function appTourRender(step) {
     }).join('');
     const total = appTourPlan.length;
     const offset = appTourAgendaOffset();
-    layer.querySelector('.app-tour-count').innerHTML = step.agenda || step.ask ? '' : `<bdi dir="ltr">${appTourPos + 1 - offset} / ${total - offset}</bdi>`;
+    layer.querySelector('.app-tour-count').innerHTML = step.agenda || step.ask || step.worlds ? '' : `<bdi dir="ltr">${appTourPos + 1 - offset} / ${total - offset}</bdi>`;
     const backBtn = layer.querySelector('.app-tour-back');
     // 🚪 במסך הפתיחה אין "לא עכשיו" - יוצאים ב-✕ למעלה, וחוזרים לסיור מתי שרוצים מההגדרות (בקשתה 2026-12-07: "להשאיר את
     // הX אבל להוריד את הלא עכשיו... אם רוצים לצאת פשוט עושים X ואז אפשר לחזור לזה אחר כך דרך ההגדרות")
@@ -3240,7 +3345,7 @@ function appTourRender(step) {
     backBtn.classList.remove('is-later');
     const isLast = appTourPos === total - 1;
     const nextBtn = layer.querySelector('.app-tour-next');
-    nextBtn.innerHTML = `<span>${appTourEsc(step.agenda ? t('apptour_start') : isLast ? t('apptour_finish') : t('apptour_next'))}</span>${isLast ? '' : APP_TOUR_CHEVRON_NEXT}`;
+    nextBtn.innerHTML = `<span>${appTourEsc(step.agenda || step.worlds ? t('apptour_start') : isLast ? t('apptour_finish') : t('apptour_next'))}</span>${isLast ? '' : APP_TOUR_CHEVRON_NEXT}`;
     nextBtn.classList.toggle('invisible', tapWait);
     // "לדלג על החלק הזה" - כשנשארו בחלק לפחות עוד שני שלבים ויש חלק אחריו. לא בסיור הקצר (בקשתה 2026-12-05: "רק בסיור
     // הקצר להוריד את הלדלג")
@@ -3249,13 +3354,13 @@ function appTourRender(step) {
     skipPart.textContent = t('apptour_skip_part');
     skipPart.classList.toggle('hidden', appTourQuick || !(current && nextPart && current.end - appTourPos >= 2));
     card.classList.toggle('is-center', isCenter);
-    card.classList.toggle('is-agenda', !!step.agenda);
+    card.classList.toggle('is-agenda', !!(step.agenda || step.worlds));
     // הכרטיס זז למקום החדש, והתוכן נכנס מהכיוון של המעבר
     const body = layer.querySelector('.app-tour-body');
     body.classList.remove('slide-next', 'slide-back', 'fade-in');
     void body.offsetWidth;
     body.classList.add(appTourDir > 0 ? 'slide-next' : appTourDir < 0 ? 'slide-back' : 'fade-in');
-    layer.querySelector('.app-tour-live').textContent = (step.agenda || step.ask ? title : `${chapterLabel}: ${title}`) + (openTap ? ` – ${t('apptour_tap_hint')}` : '');
+    layer.querySelector('.app-tour-live').textContent = (step.agenda || step.ask || step.worlds ? title : `${chapterLabel}: ${title}`) + (openTap ? ` – ${t('apptour_tap_hint')}` : '');
     appTourPosition();
     // מיקום שני אחרי שהפריסה/האנימציות התייצבו
     setTimeout(() => { if (appTourActive) appTourPosition(); }, 260);
@@ -3466,7 +3571,8 @@ function appTourBack() {
     // במסך הפתיחה אין לאן לחזור (ואין "לא עכשיו" - יוצאים רק ב-✕)
     const step = appTourSteps[appTourPlan[appTourPos]];
     if (step && step.agenda) return;
-    if (appTourPos === 0) { if (appTourTopic) appTourBackToTopics(); return; }
+    // 🌍 בשלב הראשון של עולם - חזרה לעולמות של הנושא; בכרטיס העולמות / בשלב הראשון של נושא - לנושאים
+    if (appTourPos === 0) { if (appTourWorld && appTourTopic) appTourPickTopic(appTourTopic); else if (appTourTopic) appTourBackToTopics(); return; }
     appTourDir = -1;
     appTourPos--;
     appTourShow();
@@ -3560,6 +3666,9 @@ function closeAppTour() {
     appTourTarget = null;
     if (layer) { layer.classList.remove('open'); setTimeout(() => layer.remove(), 240); }
     // סוגרים את מה שהסיור פתח וחוזרים למסך הבית
+    appTourCloseModal();
+    appTourWorld = null;
+    if (appTourCtx === 'myday') closeTodayPeekPanel();
     if (appTourCtx === 'ai') closeModal('modal-ai-brain');
     if (appTourCtx === 'settings' || appTourCtx === 'settings_sub') { backToSettingsMain(); closeModal('modal-settings-drawer'); }
     if (appTourCtx === 'menu') closeHamburgerMenu();

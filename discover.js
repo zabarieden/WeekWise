@@ -104,25 +104,75 @@ const DISC_TOUR = {
         { id: 'x_water_quiz', section: 'nutrition-section', sub: 'water', icon: '💧', target: () => discEl('#water-quiz'), titleKey: 'water_quiz_title', text: 'dt_water_quiz_text' }],
     sport: ['m_sport',
         { id: 'x_sport_plan', section: 'sport-section', icon: '📋', target: () => discEl('#workout-plan-card'), titleKey: 'workout_plan_title', text: 'dt_sport_plan_text' },
-        { id: 'x_sport_log', section: 'sport-section', icon: '🏋️', target: () => discEl('#workout-log-card'), titleKey: 'wl_card_title', text: 'dt_sport_log_text' }],
+        { id: 'x_sport_log', section: 'sport-section', icon: '🏋️', target: () => discEl('#workout-log-card'), titleKey: 'wl_card_title', text: 'dt_sport_log_text' },
+        { id: 'x_sport_add', deep: true, section: 'sport-section', icon: '🏃', target: () => discEl(document.getElementById('sport-type-picker')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'sport_add_title', text: 'dt_sport_add_text' }],
     recipes: ['m_recipes',
         { id: 'x_rec_add', section: 'nutrition-section', sub: 'recipes', icon: '➕', target: () => discEl(document.querySelector('#nutrition-section .recipes-top-btn.is-add')?.parentElement), titleKey: 'dt_rec_add_title', text: 'dt_rec_add_text' },
         { id: 'x_rec_search', section: 'nutrition-section', sub: 'recipes', icon: '🔎', target: () => discEl('#recipes-search-input'), titleKey: 'dt_rec_search_title', text: 'dt_rec_search_text' }],
+    // 🌍 deep = שלב של "העולם" של התכונה (בקשתה 2026-12-12: "וכל פיצר זה עולם ומלואו... היומן תרחיב עליו יותר חשוב - והקניות"):
+    // מופיע בסיור של התכונה ובסיור המלא (APP_TOUR_WORLDS ב-app.js), ולא בסיור הקצר של הגילוי היומי. soft = מדלגים כשאין
+    // את הדבר במסך (רשימה ריקה); modal = חלון שהשלב פותח (modalOpen) ונסגר כשעוברים לשלב אחר
     calendar: ['m_myweek',
         { id: 'x_cal_views', section: 'schedule-section', icon: '🗓️', target: () => discEl('#cal-view-chips'), titleKey: 'calv_views_aria', text: 'dt_cal_views_text' },
-        { id: 'x_cal_add', section: 'schedule-section', icon: '➕', target: () => discEl('#schedule-section .monthly-calendar-card .btn-floating-add'), titleKey: 'dt_cal_add_title', text: 'dt_cal_add_text' }],
+        { id: 'x_cal_grid', deep: true, section: 'schedule-section', icon: '👆', target: () => discEl('#monthly-calendar-grid') || discEl('#cal-alt-view'), titleKey: 'dt_cal_grid_title', text: 'dt_cal_grid_text' },
+        { id: 'x_cal_add', section: 'schedule-section', icon: '➕', target: () => discEl('#schedule-section .monthly-calendar-card .btn-floating-add'), titleKey: 'dt_cal_add_title', text: 'dt_cal_add_text' },
+        { id: 'x_cal_form', deep: true, section: 'schedule-section', modal: 'modal-add-calendar-event', modalOpen: () => { if (typeof resetCalendarEventModal === 'function') resetCalendarEventModal(); openModal('modal-add-calendar-event'); if (typeof calxPhotoSync === 'function') calxPhotoSync(); }, icon: '📝', target: () => discEl('#calx-photo-btn') || discEl('#modal-add-calendar-event .modal-sheet'), titleKey: 'dt_cal_form_title', text: 'dt_cal_form_text' },
+        { id: 'x_cal_free', deep: true, section: 'schedule-section', icon: '⏰', target: () => discEl('#schedule-section .cal-tool[onclick^="calOpenFreeTime"]'), titleKey: 'calv_free', text: 'dt_cal_free_text' },
+        { id: 'x_cal_search', deep: true, section: 'schedule-section', icon: '🔎', target: () => discEl('#cal-tool-search'), titleKey: 'calv_search', text: 'dt_cal_search_text' },
+        { id: 'x_cal_share', deep: true, section: 'schedule-section', icon: '📤', target: () => discEl('#schedule-section .cal-tool[onclick^="scShareCalendar"]'), titleKey: 'share_picker_title', text: 'dt_cal_share_text' },
+        { id: 'x_cal_settings', deep: true, section: 'schedule-section', icon: '⚙️', target: () => discEl('#schedule-section .cal-tool[onclick^="calOpenSettings"]'), titleKey: 'calv_settings', text: 'dt_cal_settings_text' },
+        { id: 'x_cal_cals', deep: true, section: 'schedule-section', modal: 'modal-cal-settings', modalOpen: () => calOpenSettings(), icon: '🎨', target: () => discEl('#calx-cals-open-btn') || discEl('#cal-settings-body'), titleKey: 'calx_cals_title', text: 'dt_cal_cals_text' },
+        { id: 'x_cal_more', deep: true, section: 'schedule-section', modal: 'modal-cal-settings', modalOpen: () => calOpenSettings(), icon: '🎂', target: () => discEl('#cal-settings-body .calxt-set') || discEl('#cal-settings-body'), titleKey: 'dt_cal_more_title', text: 'dt_cal_more_text' },
+        { id: 'x_cal_week', deep: true, section: 'schedule-section', icon: '🗓️', target: () => discEl('#weekly-table-card .card-title-row'), titleKey: 'weekly_table_title', text: 'dt_cal_week_text' },
+        { id: 'x_cal_all', deep: true, section: 'schedule-section', icon: '📋', target: () => discEl('#schedule-section .calendar-glance-card .card-title-row'), titleKey: 'calendar_glance_title', text: 'dt_cal_all_text' },
+        { id: 'x_cal_meetings', deep: true, section: 'schedule-section', icon: '🤝', target: () => discEl('#schedule-section .meetings-card .card-title-row'), titleKey: 'meetings_card_title', text: 'dt_cal_meetings_text' }],
     budget: ['m_budget',
         { id: 'x_fin_add', section: 'finance-section', icon: '💸', target: () => discEl('#finance-amount-input', '.card'), titleKey: 'finance_add_title', text: 'dt_fin_add_text' },
         { id: 'x_fin_month', section: 'finance-section', icon: '📊', target: () => discEl('#finance-summary-month-label', '.card'), titleKey: 'finance_summary_title', text: 'dt_fin_month_text' },
+        { id: 'x_fin_cats', deep: true, section: 'finance-section', icon: '🗂️', target: () => discEl(document.getElementById('finance-cat-list')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_cat_budget_title', text: 'dt_fin_cats_text' },
+        { id: 'x_fin_inst', deep: true, section: 'finance-section', target: () => discEl(document.getElementById('recurring-installments-content')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_installments_title', text: 'dt_fin_inst_text' },
+        { id: 'x_fin_standing', deep: true, section: 'finance-section', target: () => discEl(document.getElementById('recurring-standing-content')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_standing_orders_title', text: 'dt_fin_standing_text' },
+        { id: 'x_fin_history', deep: true, section: 'finance-section', icon: '📜', target: () => discEl(document.getElementById('finance-history-list')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_history_title', text: 'dt_fin_history_text' },
         // 💰 המתג "התקציב שלי בעוזר" בתחתית הדף - כבוי כברירת מחדל, רק למי שרוצה (בקשתה 2026-12-05)
         { id: 'x_fin_ai', section: 'finance-section', target: () => discEl('#finance-ai-budget-row'), titleKey: 'ai_chat_tool_money', text: 'dt_fin_ai_text' }],
     books: ['m_books',
         { id: 'x_books_add', section: 'books-section', open: () => openBooksSection(), icon: '📚', target: () => discEl('#books-section .books-add-btn'), titleKey: 'dt_books_add_title', text: 'dt_books_add_text' },
         { id: 'x_books_tabs', section: 'books-section', open: () => openBooksSection(), icon: '📖', target: () => discEl('#books-tabs'), titleKey: 'dt_books_tabs_title', text: 'dt_books_tabs_text' },
+        { id: 'x_books_quotes', deep: true, soft: true, section: 'books-section', open: () => openBooksSection(), icon: '💬', target: () => discEl('#books-section .books-quotes-chip'), titleKey: 'books_quotes_chip', text: 'dt_books_quotes_text' },
         { id: 'x_books_bag', section: 'books-section', open: () => openBooksSection(), icon: '🎒', target: () => discEl('#books-section .brec-bag-btn'), titleKey: 'brec_title', text: 'dt_books_bag_text' }],
     shopping: ['m_shopping',
         { id: 'x_shop_add', section: 'my-center-section', sub: 'shopping', icon: '➕', target: () => discEl('#my-center-section [data-subview="shopping"] .btn-floating-add'), titleKey: 'dt_shop_add_title', text: 'dt_shop_add_text' },
-        { id: 'x_shop_order', section: 'my-center-section', sub: 'shopping', icon: '🚚', target: () => discEl('#shop-btn-order'), titleKey: 'shop_order_btn', text: 'dt_shop_order_text' }],
+        { id: 'x_shop_list', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '🛒', target: () => discEl(document.querySelector('#general-list > li') ? '#general-list' : null), titleKey: 'dt_shop_list_title', text: 'dt_shop_list_text' },
+        { id: 'x_shop_basics', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '🧺', target: () => discEl('#shop-basics'), titleKey: 'shop_basics_title', text: 'dt_shop_basics_text' },
+        { id: 'x_shop_order', section: 'my-center-section', sub: 'shopping', icon: '🚚', target: () => discEl('#shop-btn-order'), titleKey: 'shop_order_btn', text: 'dt_shop_order_text' },
+        { id: 'x_shop_share', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '📤', target: () => discEl('#shop-btn-share'), titleKey: 'shop_share_btn', text: 'dt_shop_share_text' },
+        { id: 'x_shop_holiday', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '🎉', target: () => discEl('#shop-btn-holiday'), titleKey: 'shop_hol_btn', text: 'dt_shop_holiday_text' },
+        { id: 'x_shop_again', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '↺', target: () => discEl('#shop-again-toggle'), titleKey: 'shop_again_title', text: 'dt_shop_again_text' }],
+    // 💻 משימות לעבודה, 🔗 קישורים, 📋 הרשימות שלי, ⭐ ארוחות קבועות, 🔥 מדדי קלוריות, 🗓️ "היום שלי" - רק בעולמות של הסיור (אין להם גילוי)
+    work: ['m_work',
+        { id: 'x_work_quick', section: 'my-center-section', sub: 'work', icon: '✍️', target: () => discEl('#wk2-quick', '.wk2-quick'), titleKey: 'dt_work_quick_title', text: 'dt_work_quick_text' },
+        { id: 'x_work_new', section: 'my-center-section', sub: 'work', icon: '➕', target: () => discEl('#my-center-section [data-subview="work"] .wk2-new-btn'), titleKey: 'work_new_btn', text: 'dt_work_new_text' },
+        { id: 'x_work_week', section: 'my-center-section', sub: 'work', target: () => discEl('#my-center-section [data-subview="work"] .wk2-row'), titleKey: 'work_week_btn', text: 'dt_work_week_text' },
+        { id: 'x_work_top', section: 'my-center-section', sub: 'work', target: () => discEl('#work-list'), titleKey: 'work_sec_top', text: 'dt_work_top_text' },
+        { id: 'x_work_link', soft: true, section: 'my-center-section', sub: 'work', icon: '⏰', target: () => discEl('#my-center-section [data-subview="work"] .wk2-foot'), titleKey: 'work_link_label', text: 'dt_work_link_text' }],
+    links: ['m_links',
+        { id: 'x_links_add', section: 'my-center-section', sub: 'links', icon: '➕', target: () => discEl('#my-center-section [data-subview="links"] .wk2-new-btn'), titleKey: 'links_add', text: 'dt_links_add_text' },
+        { id: 'x_links_list', section: 'my-center-section', sub: 'links', icon: '🔎', target: () => discEl('#my-center-section [data-subview="links"] .card-body'), titleKey: 'dt_links_list_title', text: 'dt_links_list_text' }],
+    mylists: [
+        { id: 'x_myl_settings', ctx: 'settings_sub', sub: 'personalization', icon: '📋', target: () => discEl('#settings-subscreen-personalization .myl-settings-btn'), titleKey: 'mylists_title', text: 'dt_myl_settings_text' }],
+    presets: ['m_presets',
+        { id: 'x_presets_search', section: 'nutrition-section', sub: 'presets', open: () => openSavedMealsPage(), icon: '🔎', target: () => discEl('#nutrition-section .saved-meals-search'), titleKey: 'dt_presets_search_title', text: 'dt_presets_search_text' },
+        { id: 'x_presets_tabs', soft: true, section: 'nutrition-section', sub: 'presets', open: () => openSavedMealsPage(), icon: '🕐', target: () => discEl('#saved-meals-tabs'), titleKey: 'dt_presets_tabs_title', text: 'dt_presets_tabs_text' },
+        { id: 'x_presets_add', section: 'nutrition-section', sub: 'presets', open: () => openSavedMealsPage(), icon: '➕', target: () => discEl('#nutrition-section .saved-meals-add-btn'), titleKey: 'preset_modal_title', text: 'dt_presets_add_text' }],
+    calories: ['m_calories',
+        { id: 'x_kcal_stats', section: 'nutrition-section', sub: 'calories', icon: '📊', target: () => discEl('#nutrition-section [data-subview="calories"] .stats-grid'), titleKey: 'dt_kcal_stats_title', text: 'dt_kcal_stats_text' },
+        { id: 'x_kcal_goal', section: 'nutrition-section', sub: 'calories', icon: '🎯', target: () => discEl(document.getElementById('calorie-daily-goal-input')?.parentElement), titleKey: 'calorie_daily_goal_label', text: 'dt_kcal_goal_text' },
+        { id: 'x_kcal_month', section: 'nutrition-section', sub: 'calories', icon: '📅', target: () => discEl(document.getElementById('calorie-monthly-calendar-grid')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'calorie_monthly_view_title', text: 'dt_kcal_month_text' },
+        { id: 'x_kcal_weight', section: 'nutrition-section', sub: 'calories', icon: '⚖️', target: () => discEl('#nutrition-section [data-subview="calories"] .calories-weight-link'), titleKey: 'weight_title', text: 'dt_kcal_weight_text' }],
+    myday: [
+        { id: 'x_myday_tabs', ctx: 'myday', soft: true, icon: '🗂️', target: () => discEl('#myday-filters'), titleKey: 'dt_myday_tabs_title', text: 'dt_myday_tabs_text' },
+        { id: 'x_myday_add', ctx: 'myday', icon: '➕', target: () => discEl('#today-peek-content-panel .myday-head-btn.is-add'), titleKey: 'myday_add_today_lbl', text: 'dt_myday_add_text' },
+        { id: 'x_myday_edit', ctx: 'myday', icon: '✏️', target: () => discEl('#today-peek-content-panel .myday-head-btn:not(.is-add)'), titleKey: 'myday_edit_routine', text: 'dt_myday_edit_text' }],
     receipts: ['m_receipts',
         { id: 'x_receipts', section: 'receipts-section', top: true, open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, icon: '🧾', target: () => discEl('#receipts-section .sub-tile-grid'), titleKey: 'dt_receipts_title', text: 'dt_receipts_text' },
         // ✉️ חשבוניות מהמייל (בקשתה 2026-12-08: "גם תסביר בסיור סופר חשוב"): הכפתור בראש הרשימה של "מסמכי העסק"
@@ -157,7 +207,8 @@ function discTourSteps(step) {
     if (step.id === 'ai') return pick(s => s.ch === 'ai');
     const plan = DISC_TOUR[step.id];
     if (!plan) return null;
-    const list = plan.map(x => (typeof x === 'string' ? APP_TOUR_STEPS.find(s => s.id === x) : { ctx: 'section', ...x }))
+    // 🌍 שלבי העומק (deep) - רק בסיור של התכונה ובסיור המלא; הגילוי היומי נשאר קצר ובסיסי
+    const list = plan.filter(x => typeof x === 'string' || !x.deep).map(x => (typeof x === 'string' ? APP_TOUR_STEPS.find(s => s.id === x) : { ctx: 'section', ...x }))
         .filter(Boolean).map(s => ({ ...s, ch: 'disc', chKey: step.title }));
     return list.length ? list : null;
 }
