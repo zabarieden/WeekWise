@@ -322,7 +322,7 @@ translations.nl = {
     bag_ex_pg_hotel: "Wat inpakken",
     bag_ex_tb_gifts: "Cadeau-ideeën",
     bag_examples_v2_toast: "🎁 Nieuwe voorbeelden in je tas: cadeau-ideeën, een paklijst voor het hotel en een lijst voor de vlucht",
-    faq_a_bag_examples_list: "Een nieuwe tas komt met voorbeelden die je net als al het andere kunt aanpassen of verwijderen: Thuis (boodschappen, recepten, maaltijden deze week), Gezin (kleine momenten, een lijst voor het verjaardagsfeest, clubjes en activiteiten), Ideeën (ideeën voor het weekend, cadeau-ideeën per categorie, en wat je doet met gespaard geld) en Reizen (plekken waar je heen wilt, paklijst voor de reis, paklijst voor het hotel en een lijst voor vliegen naar het buitenland). Een tas die al bestond krijgt de nieuwste één keer, in zijn eigen vakken.",
+    faq_a_bag_examples_list: "Een nieuwe tas komt met voorbeelden die je net als al het andere kunt aanpassen of verwijderen: Thuis (boodschappen, recepten, maaltijden deze week), Gezin (kleine momenten, een lijst voor het verjaardagsfeest, clubjes en activiteiten), Ideeën (ideeën voor het weekend, cadeau-ideeën per categorie, en wat je doet met gespaard geld) en Reizen (plekken waar je heen wilt, paklijst voor de reis, paklijst voor het hotel en een lijst voor vliegen naar het buitenland). In Reizen staat ook een tabel met goede eetplekken: plek, stad, wat je bestelt, een beoordeling en een link die met één tik opent. Een tas die al bestond krijgt de nieuwste één keer, in zijn eigen vakken.",
     faq_q_bag_examples_list: "Welke voorbeelden zitten er in Mijn tas?",
     faq_a_nm_me1_guide: "Sky – je personage in NOT10 Nourish+, in zijn eerste vorm (Sky 1). De eerste keer, direct na het aanmelden, gaat er een portaal van licht open, met fonkelingen rondom, en vliegt Sky eruit, legt in een paar tikken uit wat er komt en blijft daarna bij elke vraag: terwijl de maaltijden worden gekozen, schrijft hij met je mee in zijn boek, en een tik op zijn tip toont een volgende. Aan het eind viert Sky het met je en neemt je mee op een korte rondleiding – en als de rondleiding voorbij is, heeft hij nog één klein moment met je. Ga je halverwege weg – bij de vragen of tijdens de rondleiding – dan is Sky de volgende keer blij je te zien en vraagt hij of je verder wilt gaan waar je was.",
     faq_q_nm_me1_guide: "Wie begeleidt je bij de start van NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.nl = {
     bag_ex_task_2: "Het oud papier buitenzetten",
     bag_ex_tb_activities: "Clubjes en activiteiten",
     bag_ex_tb_meals: "Maaltijden deze week",
-    bag_ex_tb_packing: "Paklijst voor de reis",
+    bag_ex_tb_packing: "Paklijst voor de reis", bag_ex_tb_food_places: "Goede eetplekken", bag_ex_col_city: "Stad", bag_ex_col_order: "Wat bestellen", bag_ex_col_rating: "Beoordeling", bag_ex_col_link: "Link", bag_ex_opt_must: "Zeker terug", bag_ex_opt_good: "Was goed", bag_ex_opt_try: "Nog proberen", bag_ex_food_1: "De pizzeria waar iedereen het over heeft", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Ontbijt aan zee", bag_ex_food_order_2: "Pannenkoek", bag_ex_food_3: "Een klein sushitentje", bag_ex_food_order_3: "Rolls met zalm", bag_ex_food_4: "IJs om de hoek", bag_ex_food_order_4: "Pistache",
     bag_ex_trips: "Reizen",
     bag_ex_txt_moments: "Kleine dingen die ons deze week blij maakten:\n• Samen een avondwandeling na het eten\n• Een tekening die we cadeau kregen\n• Veel lachen aan tafel",
     bag_ex_txt_recipes: "2 kopjes bloem\n2 eieren\n1½ kopje melk\n1 eetlepel suiker\n\nMeng alles, verhit een pan en bak kleine pannenkoekjes goudbruin.",
@@ -4383,4 +4383,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '726';

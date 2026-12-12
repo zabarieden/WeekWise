@@ -322,7 +322,7 @@ translations.yo = {
     bag_ex_pg_hotel: "Ohun tí a ó kó",
     bag_ex_tb_gifts: "Èrò ẹ̀bùn",
     bag_examples_v2_toast: "🎁 Àwọn àpẹẹrẹ tuntun wà nínú àpò rẹ: èrò ẹ̀bùn, àkójọ fún òtẹ́ẹ̀lì àti àkójọ fún ìrìn ọkọ̀ òfurufú",
-    faq_a_bag_examples_list: "Àpò tuntun máa ń wá pẹ̀lú àwọn àpẹẹrẹ tí o lè yí padà tàbí pa rẹ́ bí ohunkóhun míì: Ilé (rírajà, ìlànà oúnjẹ, oúnjẹ ọ̀sẹ̀ yìí), Ẹbí (àwọn àkókò kékeré, àkójọ fún àríyá ọjọ́ ìbí, àwọn ìgbòkègbodò àti kíláàsì), Èrò (èrò òpin ọ̀sẹ̀, èrò ẹ̀bùn gẹ́gẹ́ bí ìsọ̀rí, àti ohun tí o lè fi owó tí o ti fi pamọ́ ṣe) àti Ìrìn àjò (àwọn ibi tí o fẹ́ lọ, ẹrù ìrìn àjò, ẹrù fún òtẹ́ẹ̀lì àti àkójọ fún ìrìn ọkọ̀ òfurufú lọ sí òkèèrè). Àpò tó ti wà tẹ́lẹ̀ máa ń gba àwọn tuntun jù lọ lẹ́ẹ̀kan, sínú àwọn àpò kékeré tirẹ̀.",
+    faq_a_bag_examples_list: "Àpò tuntun máa ń wá pẹ̀lú àwọn àpẹẹrẹ tí o lè yí padà tàbí pa rẹ́ bí ohunkóhun míì: Ilé (rírajà, ìlànà oúnjẹ, oúnjẹ ọ̀sẹ̀ yìí), Ẹbí (àwọn àkókò kékeré, àkójọ fún àríyá ọjọ́ ìbí, àwọn ìgbòkègbodò àti kíláàsì), Èrò (èrò òpin ọ̀sẹ̀, èrò ẹ̀bùn gẹ́gẹ́ bí ìsọ̀rí, àti ohun tí o lè fi owó tí o ti fi pamọ́ ṣe) àti Ìrìn àjò (àwọn ibi tí o fẹ́ lọ, ẹrù ìrìn àjò, ẹrù fún òtẹ́ẹ̀lì àti àkójọ fún ìrìn ọkọ̀ òfurufú lọ sí òkèèrè). Nínú Ìrìn àjò, tábìlì àwọn ibi oúnjẹ tó yẹ ká lọ tún wà: ibi, ìlú, ohun tí a ó béèrè, ìdíwọ̀n àti ìjápọ̀ tí ń ṣí pẹ̀lú ìfọwọ́kàn kan. Àpò tó ti wà tẹ́lẹ̀ máa ń gba àwọn tuntun jù lọ lẹ́ẹ̀kan, sínú àwọn àpò kékeré tirẹ̀.",
     faq_q_bag_examples_list: "Àwọn àpẹẹrẹ wo ló wà nínú Àpò Mi?",
     faq_a_nm_me1_guide: "Sky – ẹ̀dá-ìtàn rẹ nínú NOT10 Nourish+, ní ìrísí rẹ̀ àkọ́kọ́ (Sky 1). Ní ìgbà àkọ́kọ́, gẹ́rẹ́ lẹ́yìn tí o bá darapọ̀, ẹnu-ọ̀nà ìmọ́lẹ̀ kan á ṣí pẹ̀lú ìtànṣán yíká, Sky á sì fò jáde láti inú rẹ̀, á ṣàlàyé ohun tó ń bọ̀ pẹ̀lú ìfọwọ́kàn díẹ̀, lẹ́yìn náà á dúró ti gbogbo ìbéèrè: nígbà tí a bá ń yan àwọn oúnjẹ, ó ń kọ̀wé pẹ̀lú rẹ nínú ìwé rẹ̀, fífọwọ́kàn ìmọ̀ràn rẹ̀ sì ń fi òmíràn hàn. Ní ìparí, Sky á ṣe àjọyọ̀ pẹ̀lú rẹ, á sì mú ọ lọ fún ìrìn-àjò ìfihàn kúkúrú – nígbà tí ìrìn-àjò ìfihàn náà bá parí, ó ṣì ní àkókò kékeré kan sí i pẹ̀lú rẹ. Tí o bá kúrò ní àárín – nínú àwọn ìbéèrè tàbí ìrìn-àjò ìfihàn náà – nígbà tí o bá tún wá, Sky á yọ̀ láti rí ọ, á sì béèrè bóyá kí ẹ tẹ̀síwájú láti ibi kan náà.",
     faq_q_nm_me1_guide: "Ta ló ń tọ́ ọ sọ́nà wọ inú NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.yo = {
     bag_ex_task_2: "Gbígbé pàǹtírí àtúnlò jáde",
     bag_ex_tb_activities: "Àwọn ìgbòkègbodò àti kíláàsì",
     bag_ex_tb_meals: "Oúnjẹ ọ̀sẹ̀ yìí",
-    bag_ex_tb_packing: "Ẹrù ìrìn àjò",
+    bag_ex_tb_packing: "Ẹrù ìrìn àjò", bag_ex_tb_food_places: "Ibi oúnjẹ tó dára", bag_ex_col_city: "Ìlú", bag_ex_col_order: "Ohun tí a ó béèrè", bag_ex_col_rating: "Ìdíwọ̀n", bag_ex_col_link: "Ìjápọ̀", bag_ex_opt_must: "Gbọ́dọ̀ padà", bag_ex_opt_good: "Ó dára", bag_ex_opt_try: "Láti dán wò", bag_ex_food_1: "Ilé pizza tí gbogbo èèyàn ń sọ̀rọ̀ nípa rẹ̀", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Oúnjẹ àárọ̀ lẹ́gbẹ̀ẹ́ òkun", bag_ex_food_order_2: "Pancake", bag_ex_food_3: "Ibi sushi kékeré kan", bag_ex_food_order_3: "Sushi ẹja salmon", bag_ex_food_4: "Yinyin ipara ní kọ́nà", bag_ex_food_order_4: "Pistachio",
     bag_ex_trips: "Ìrìn àjò",
     bag_ex_txt_moments: "Àwọn nǹkan kékeré tó mú inú wa dùn ní ọ̀sẹ̀ yìí:\n• Ìrìn ìrọ̀lẹ́ papọ̀ lẹ́yìn oúnjẹ alẹ́\n• Àwòrán kan tí wọ́n fún wa lẹ́bùn\n• Ẹ̀rín púpọ̀ níbi oúnjẹ alẹ́",
     bag_ex_txt_recipes: "Ife ìyẹ̀fun 2\nẸyin 2\nIfe wàrà kan àti ààbọ̀\nṢíbí ńlá ṣúgà 1\n\nPò gbogbo rẹ̀, mú àwo ìdáná gbóná, kí o sì din àwọn pancake kékeré títí wọn yóò fi pọ́n bí wúrà.",
@@ -4383,4 +4383,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '726';

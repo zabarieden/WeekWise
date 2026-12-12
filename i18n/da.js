@@ -322,7 +322,7 @@ translations.da = {
     bag_ex_pg_hotel: "Hvad skal med",
     bag_ex_tb_gifts: "Gaveidéer",
     bag_examples_v2_toast: "🎁 Nye eksempler i din taske: gaveidéer, en pakkeliste til hotellet og en til flyveturen",
-    faq_a_bag_examples_list: "En ny taske kommer med eksempler, som du kan rette eller slette som alt andet: Hjem (indkøb, opskrifter, ugens måltider), Familie (små øjeblikke, en liste til fødselsdagsfesten, aktiviteter og hold), Idéer (idéer til weekenden, gaveidéer efter kategori, og hvad du vil gøre med sparede penge) og Ture (steder, du vil hen, pakkeliste til turen, pakkeliste til hotellet og en liste til at flyve til udlandet). En taske, der fandtes i forvejen, får de nyeste én gang, i sine egne lommer.",
+    faq_a_bag_examples_list: "En ny taske kommer med eksempler, som du kan rette eller slette som alt andet: Hjem (indkøb, opskrifter, ugens måltider), Familie (små øjeblikke, en liste til fødselsdagsfesten, aktiviteter og hold), Idéer (idéer til weekenden, gaveidéer efter kategori, og hvad du vil gøre med sparede penge) og Ture (steder, du vil hen, pakkeliste til turen, pakkeliste til hotellet og en liste til at flyve til udlandet). I Ture er der også en tabel med gode spisesteder: sted, by, hvad du skal bestille, bedømmelse og et link, der åbnes med et tryk. En taske, der fandtes i forvejen, får de nyeste én gang, i sine egne lommer.",
     faq_q_bag_examples_list: "Hvilke eksempler er der i Min taske?",
     faq_a_nm_me1_guide: "Sky – din figur i NOT10 Nourish+, i sin første form (Sky 1). Første gang, lige efter at du er blevet medlem, åbner en portal af lys sig med gnister hele vejen rundt, og Sky flyver ud af den, forklarer med et par tryk, hvad der venter, og bliver derefter ved hvert spørgsmål: mens måltiderne vælges, skriver han sammen med dig i sin bog, og et tryk på hans tip viser et nyt. Til sidst fejrer Sky det med dig og tager dig med på en kort rundtur – og når rundturen er slut, har han endnu et lille øjeblik med dig. Hvis du går midt i det – spørgsmålene eller rundturen – bliver Sky glad for at se dig næste gang og spørger, om I skal fortsætte fra samme sted.",
     faq_q_nm_me1_guide: "Hvem viser vej ind i NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.da = {
     bag_ex_task_2: "Tage genbruget ud",
     bag_ex_tb_activities: "Aktiviteter og hold",
     bag_ex_tb_meals: "Ugens måltider",
-    bag_ex_tb_packing: "Pakkeliste til turen",
+    bag_ex_tb_packing: "Pakkeliste til turen", bag_ex_tb_food_places: "Gode spisesteder", bag_ex_col_city: "By", bag_ex_col_order: "Hvad du skal bestille", bag_ex_col_rating: "Bedømmelse", bag_ex_col_link: "Link", bag_ex_opt_must: "Skal tilbage", bag_ex_opt_good: "Det var godt", bag_ex_opt_try: "Skal prøves", bag_ex_food_1: "Pizzeriaet, alle taler om", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Morgenmad ved havet", bag_ex_food_order_2: "Pandekager", bag_ex_food_3: "Et lille sushisted", bag_ex_food_order_3: "Lakseruller", bag_ex_food_4: "Is rundt om hjørnet", bag_ex_food_order_4: "Pistacie",
     bag_ex_trips: "Ture",
     bag_ex_txt_moments: "Små ting, der gjorde os glade i denne uge:\n• En aftentur sammen efter aftensmaden\n• En tegning, vi fik i gave\n• Masser af grin ved aftensmaden",
     bag_ex_txt_recipes: "2 kopper mel\n2 æg\n1½ kop mælk\n1 spsk. sukker\n\nRør det hele sammen, varm en pande og steg små pandekager, til de er gyldne.",
@@ -4383,4 +4383,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '726';

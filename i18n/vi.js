@@ -322,7 +322,7 @@ translations.vi = {
     bag_ex_pg_hotel: "Cần mang gì",
     bag_ex_tb_gifts: "Ý tưởng quà tặng",
     bag_examples_v2_toast: "🎁 Túi của bạn có ví dụ mới: ý tưởng quà tặng, danh sách cho khách sạn và cho chuyến bay",
-    faq_a_bag_examples_list: "Túi mới có sẵn các ví dụ mà bạn có thể sửa hoặc xóa như mọi thứ khác: Nhà (đi chợ, công thức nấu ăn, thực đơn tuần này), Gia đình (khoảnh khắc nhỏ, danh sách cho tiệc sinh nhật, hoạt động và lớp học), Ý tưởng (ý tưởng cuối tuần, ý tưởng quà tặng theo danh mục, và làm gì với số tiền đã tiết kiệm) và Du lịch (những nơi bạn muốn đến, đồ mang theo khi đi chơi, đồ mang đi khách sạn và danh sách bay ra nước ngoài). Túi đã có từ trước sẽ nhận các ví dụ mới nhất một lần, vào chính các ngăn của túi.",
+    faq_a_bag_examples_list: "Túi mới có sẵn các ví dụ mà bạn có thể sửa hoặc xóa như mọi thứ khác: Nhà (đi chợ, công thức nấu ăn, thực đơn tuần này), Gia đình (khoảnh khắc nhỏ, danh sách cho tiệc sinh nhật, hoạt động và lớp học), Ý tưởng (ý tưởng cuối tuần, ý tưởng quà tặng theo danh mục, và làm gì với số tiền đã tiết kiệm) và Du lịch (những nơi bạn muốn đến, đồ mang theo khi đi chơi, đồ mang đi khách sạn và danh sách bay ra nước ngoài). Trong Du lịch còn có bảng những quán ăn đáng ghé: địa điểm, thành phố, nên gọi món gì, đánh giá và một liên kết mở ra chỉ với một chạm. Túi đã có từ trước sẽ nhận các ví dụ mới nhất một lần, vào chính các ngăn của túi.",
     faq_q_bag_examples_list: "Túi của tôi có những ví dụ nào?",
     faq_a_nm_me1_guide: "Sky – nhân vật của bạn trong NOT10 Nourish+, ở hình dạng đầu tiên (Sky 1). Lần đầu tiên, ngay sau khi tham gia, một cánh cổng ánh sáng mở ra giữa muôn tia lấp lánh và Sky bay ra từ đó, giải thích qua vài lần chạm những gì đang chờ phía trước, rồi ở bên cạnh mỗi câu hỏi: khi chọn bữa ăn, Sky cùng bạn viết vào cuốn sách của Sky, và chạm vào lời khuyên sẽ hiện ra một lời khuyên khác. Cuối cùng, Sky ăn mừng cùng bạn và dẫn bạn đi một vòng tham quan ngắn – và khi chuyến tham quan kết thúc, Sky còn một khoảnh khắc nhỏ nữa bên bạn. Nếu bạn rời đi giữa chừng – lúc đang trả lời câu hỏi hay đang tham quan – lần sau Sky sẽ vui mừng gặp lại bạn và hỏi có muốn tiếp tục từ chỗ cũ không.",
     faq_q_nm_me1_guide: "Ai dẫn đường vào NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.vi = {
     bag_ex_task_2: "Mang rác tái chế ra ngoài",
     bag_ex_tb_activities: "Hoạt động và lớp học",
     bag_ex_tb_meals: "Thực đơn tuần này",
-    bag_ex_tb_packing: "Đồ mang theo khi đi chơi",
+    bag_ex_tb_packing: "Đồ mang theo khi đi chơi", bag_ex_tb_food_places: "Quán ăn ngon", bag_ex_col_city: "Thành phố", bag_ex_col_order: "Nên gọi món gì", bag_ex_col_rating: "Đánh giá", bag_ex_col_link: "Liên kết", bag_ex_opt_must: "Nhất định quay lại", bag_ex_opt_good: "Ngon", bag_ex_opt_try: "Để thử", bag_ex_food_1: "Tiệm pizza ai cũng nhắc đến", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Bữa sáng bên biển", bag_ex_food_order_2: "Bánh pancake", bag_ex_food_3: "Một quán sushi nhỏ", bag_ex_food_order_3: "Cuộn cá hồi", bag_ex_food_4: "Kem ở góc phố", bag_ex_food_order_4: "Hạt dẻ cười",
     bag_ex_trips: "Du lịch",
     bag_ex_txt_moments: "Những điều nhỏ làm chúng tôi vui tuần này:\n• Đi dạo buổi tối cùng nhau sau bữa tối\n• Một bức tranh được tặng\n• Cười thật nhiều trong bữa tối",
     bag_ex_txt_recipes: "2 cốc bột mì\n2 quả trứng\n1 cốc rưỡi sữa\n1 thìa canh đường\n\nTrộn đều tất cả, làm nóng chảo và chiên những chiếc bánh kếp nhỏ đến khi vàng.",
@@ -4381,4 +4381,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '726';

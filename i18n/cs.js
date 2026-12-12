@@ -322,7 +322,7 @@ translations.cs = {
     bag_ex_pg_hotel: "Co sbalit",
     bag_ex_tb_gifts: "Nápady na dárky",
     bag_examples_v2_toast: "🎁 Nové příklady ve vaší tašce: nápady na dárky, seznam na hotel a seznam na let",
-    faq_a_bag_examples_list: "Nová taška přichází s příklady, které můžete změnit nebo smazat jako cokoli jiného: Domov (nákup, recepty, jídla na tento týden), Rodina (malé chvíle, seznam na narozeninovou oslavu, kroužky a aktivity), Nápady (nápady na víkend, nápady na dárky podle kategorií a co s ušetřenými penězi) a Výlety (místa, kam chcete jet, co sbalit na výlet, co sbalit na hotel a seznam na let do zahraničí). Taška, která už existovala, dostane jednou ty nejnovější – do svých vlastních kapes.",
+    faq_a_bag_examples_list: "Nová taška přichází s příklady, které můžete změnit nebo smazat jako cokoli jiného: Domov (nákup, recepty, jídla na tento týden), Rodina (malé chvíle, seznam na narozeninovou oslavu, kroužky a aktivity), Nápady (nápady na víkend, nápady na dárky podle kategorií a co s ušetřenými penězi) a Výlety (místa, kam chcete jet, co sbalit na výlet, co sbalit na hotel a seznam na let do zahraničí). Ve Výletech je také tabulka míst, kde se dobře jí: místo, město, co si objednat, hodnocení a odkaz, který se otevře jedním klepnutím. Taška, která už existovala, dostane jednou ty nejnovější – do svých vlastních kapes.",
     faq_q_bag_examples_list: "Jaké příklady obsahuje Moje taška?",
     faq_a_nm_me1_guide: "Sky – vaše postava v NOT10 Nourish+, ve své první podobě (Sky 1). Poprvé, hned po vstupu, se otevře portál ze světla obklopený jiskrami, Sky z něj vyletí, pár klepnutími vysvětlí, co vás čeká, a pak zůstává u každé otázky: během výběru jídel s vámi píše do své knihy a klepnutí na radu ukáže další. Na konci Sky s vámi slaví a vezme vás na krátkou prohlídku – a když prohlídka skončí, má pro vás ještě jednu malou chvilku. Když odejdete v polovině – otázek nebo prohlídky –, příště se Sky zaraduje, že vás vidí, a zeptá se, jestli pokračovat od stejného místa.",
     faq_q_nm_me1_guide: "Kdo vás provází vstupem do NOT10 Nourish+?",
@@ -2186,7 +2186,7 @@ translations.cs = {
     bag_ex_task_2: "Vynést tříděný odpad",
     bag_ex_tb_activities: "Kroužky a aktivity",
     bag_ex_tb_meals: "Jídla na tento týden",
-    bag_ex_tb_packing: "Co sbalit na výlet",
+    bag_ex_tb_packing: "Co sbalit na výlet", bag_ex_tb_food_places: "Místa, kde se dobře jí", bag_ex_col_city: "Město", bag_ex_col_order: "Co si objednat", bag_ex_col_rating: "Hodnocení", bag_ex_col_link: "Odkaz", bag_ex_opt_must: "Určitě znovu", bag_ex_opt_good: "Bylo to dobré", bag_ex_opt_try: "Vyzkoušet", bag_ex_food_1: "Pizzerie, o které všichni mluví", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Snídaně u moře", bag_ex_food_order_2: "Lívance", bag_ex_food_3: "Malé sushi bistro", bag_ex_food_order_3: "Rolky s lososem", bag_ex_food_4: "Zmrzlina za rohem", bag_ex_food_order_4: "Pistácie",
     bag_ex_trips: "Výlety",
     bag_ex_txt_moments: "Drobnosti, které nás tento týden potěšily:\n• Společná večerní procházka po večeři\n• Obrázek, který jsme dostali jako dárek\n• Spousta smíchu u večeře",
     bag_ex_txt_recipes: "2 hrnky mouky\n2 vejce\n1,5 hrnku mléka\n1 lžíce cukru\n\nVše smíchejte, rozehřejte pánev a smažte malé lívance dozlatova.",
@@ -4387,4 +4387,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '726';

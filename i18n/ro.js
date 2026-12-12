@@ -322,7 +322,7 @@ translations.ro = {
     bag_ex_pg_hotel: "Ce trebuie luat",
     bag_ex_tb_gifts: "Idei de cadouri",
     bag_examples_v2_toast: "🎁 Exemple noi în geanta ta: idei de cadouri, o listă pentru hotel și una pentru zbor",
-    faq_a_bag_examples_list: "O geantă nouă vine cu exemple pe care le poți schimba sau șterge ca pe orice altceva: Acasă (cumpărături, rețete, mesele săptămânii), Familie (clipe mici, o listă pentru petrecerea de ziua de naștere, activități și cursuri), Idei (idei de weekend, idei de cadouri pe categorii și ce să faci cu banii economisiți) și Călătorii (locuri unde vrei să mergi, bagajul pentru călătorie, bagajul pentru hotel și o listă pentru zborul în străinătate). O geantă care exista deja primește o singură dată cele mai noi, în propriile buzunare.",
+    faq_a_bag_examples_list: "O geantă nouă vine cu exemple pe care le poți schimba sau șterge ca pe orice altceva: Acasă (cumpărături, rețete, mesele săptămânii), Familie (clipe mici, o listă pentru petrecerea de ziua de naștere, activități și cursuri), Idei (idei de weekend, idei de cadouri pe categorii și ce să faci cu banii economisiți) și Călătorii (locuri unde vrei să mergi, bagajul pentru călătorie, bagajul pentru hotel și o listă pentru zborul în străinătate). În Călătorii există și un tabel cu locuri bune de mâncat: loc, oraș, ce comanzi, o notă și un link care se deschide cu o atingere. O geantă care exista deja primește o singură dată cele mai noi, în propriile buzunare.",
     faq_q_bag_examples_list: "Ce exemple sunt în Geanta mea?",
     faq_a_nm_me1_guide: "Sky – personajul tău în NOT10 Nourish+, în prima formă (Sky 1). Prima dată, imediat după înscriere, se deschide un portal de lumină, cu scântei de jur împrejur, iar Sky iese zburând din el, explică în câteva atingeri ce urmează și apoi rămâne lângă fiecare întrebare: cât timp se aleg mesele, scrie cu tine în cartea sa, iar o atingere pe sfatul său arată altul. La final, Sky sărbătorește cu tine și te ia într-un tur scurt – iar când turul se termină, mai are un mic moment cu tine. Dacă pleci la jumătate – din întrebări sau din tur –, data viitoare Sky se bucură să te vadă și te întreabă dacă vrei să continui din același loc.",
     faq_q_nm_me1_guide: "Cine te însoțește la intrarea în NOT10 Nourish+?",
@@ -2185,7 +2185,7 @@ translations.ro = {
     bag_ex_task_2: "De scos reciclabilele",
     bag_ex_tb_activities: "Activități și cursuri",
     bag_ex_tb_meals: "Mesele săptămânii",
-    bag_ex_tb_packing: "Bagajul pentru călătorie",
+    bag_ex_tb_packing: "Bagajul pentru călătorie", bag_ex_tb_food_places: "Locuri bune de mâncat", bag_ex_col_city: "Oraș", bag_ex_col_order: "Ce comanzi", bag_ex_col_rating: "Notă", bag_ex_col_link: "Link", bag_ex_opt_must: "Merită revenit", bag_ex_opt_good: "A fost bun", bag_ex_opt_try: "De încercat", bag_ex_food_1: "Pizzeria despre care vorbește toată lumea", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Mic dejun lângă mare", bag_ex_food_order_2: "Clătite americane", bag_ex_food_3: "Un mic loc cu sushi", bag_ex_food_order_3: "Rulouri cu somon", bag_ex_food_4: "Înghețată după colț", bag_ex_food_order_4: "Fistic",
     bag_ex_trips: "Călătorii",
     bag_ex_txt_moments: "Lucruri mici care ne-au bucurat săptămâna aceasta:\n• O plimbare de seară împreună după cină\n• Un desen primit cadou\n• Multe râsete la cină",
     bag_ex_txt_recipes: "2 căni de făină\n2 ouă\n1 cană și jumătate de lapte\n1 lingură de zahăr\n\nAmestecă totul, încinge o tigaie și prăjește clătite mici până devin aurii.",
@@ -4386,4 +4386,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '726';

@@ -322,7 +322,7 @@ translations.sv = {
     bag_ex_pg_hotel: "Att packa",
     bag_ex_tb_gifts: "Presentidéer",
     bag_examples_v2_toast: "🎁 Nya exempel i din väska: presentidéer, en packlista för hotellet och en för flyget",
-    faq_a_bag_examples_list: "En ny väska kommer med exempel som du kan ändra eller ta bort precis som allt annat: Hem (inköp, recept, veckans måltider), Familj (små ögonblick, en lista för födelsedagskalaset, aktiviteter och kurser), Idéer (idéer för helgen, presentidéer efter kategori och vad du ska göra med sparade pengar) och Resor (platser du vill åka till, packlista för resan, packlista för hotellet och en lista för att flyga utomlands). En väska som redan fanns får de nyaste en gång, i sina egna fack.",
+    faq_a_bag_examples_list: "En ny väska kommer med exempel som du kan ändra eller ta bort precis som allt annat: Hem (inköp, recept, veckans måltider), Familj (små ögonblick, en lista för födelsedagskalaset, aktiviteter och kurser), Idéer (idéer för helgen, presentidéer efter kategori och vad du ska göra med sparade pengar) och Resor (platser du vill åka till, packlista för resan, packlista för hotellet och en lista för att flyga utomlands). I Resor finns också en tabell med bra matställen: plats, stad, vad du ska beställa, betyg och en länk som öppnas med ett tryck. En väska som redan fanns får de nyaste en gång, i sina egna fack.",
     faq_q_bag_examples_list: "Vilka exempel finns i Min väska?",
     faq_a_nm_me1_guide: "Sky – din karaktär i NOT10 Nourish+, i sin första form (Sky 1). Första gången, direkt efter att du gått med, öppnas en portal av ljus med gnistor runt omkring och Sky flyger ut ur den, förklarar med några tryck vad som väntar och stannar sedan bredvid varje fråga: medan måltiderna väljs skriver han med dig i sin bok, och ett tryck på hans tips visar ett till. I slutet firar Sky med dig och tar med dig på en kort rundtur – och när rundturen är slut har han ett litet ögonblick till med dig. Om du lämnar mitt i – frågorna eller rundturen – blir Sky glad att se dig nästa gång och frågar om ni ska fortsätta från samma ställe.",
     faq_q_nm_me1_guide: "Vem visar vägen in i NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.sv = {
     bag_ex_task_2: "Ta ut återvinningen",
     bag_ex_tb_activities: "Aktiviteter och kurser",
     bag_ex_tb_meals: "Veckans måltider",
-    bag_ex_tb_packing: "Packlista för resan",
+    bag_ex_tb_packing: "Packlista för resan", bag_ex_tb_food_places: "Bra matställen", bag_ex_col_city: "Stad", bag_ex_col_order: "Vad du ska beställa", bag_ex_col_rating: "Betyg", bag_ex_col_link: "Länk", bag_ex_opt_must: "Måste tillbaka", bag_ex_opt_good: "Det var gott", bag_ex_opt_try: "Att testa", bag_ex_food_1: "Pizzerian som alla pratar om", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Frukost vid havet", bag_ex_food_order_2: "Pannkakor", bag_ex_food_3: "Ett litet sushiställe", bag_ex_food_order_3: "Laxrullar", bag_ex_food_4: "Glass runt hörnet", bag_ex_food_order_4: "Pistage",
     bag_ex_trips: "Resor",
     bag_ex_txt_moments: "Små saker som gjorde oss glada den här veckan:\n• En kvällspromenad tillsammans efter middagen\n• En teckning som vi fick i present\n• Mycket skratt vid middagen",
     bag_ex_txt_recipes: "2 koppar mjöl\n2 ägg\n1½ kopp mjölk\n1 msk socker\n\nRör ihop allt, värm en stekpanna och stek små pannkakor tills de är gyllene.",
@@ -4383,4 +4383,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '726';

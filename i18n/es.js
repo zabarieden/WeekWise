@@ -322,7 +322,7 @@ translations.es = {
     bag_ex_pg_hotel: "Qué llevar",
     bag_ex_tb_gifts: "Ideas de regalo",
     bag_examples_v2_toast: "🎁 Nuevos ejemplos en tu bolso: ideas de regalo, una lista para el hotel y otra para el vuelo",
-    faq_a_bag_examples_list: "Un bolso nuevo trae ejemplos que puedes cambiar o eliminar como cualquier otra cosa: Casa (compras, recetas, comidas de la semana), Familia (pequeños momentos, una lista para la fiesta de cumpleaños, actividades y clases), Ideas (ideas para el fin de semana, ideas de regalo por categoría y qué hacer con el dinero ahorrado) y Viajes (lugares a los que quieres ir, equipaje para el viaje, equipaje para el hotel y una lista para el vuelo al extranjero). Un bolso que ya existía recibe una sola vez los más nuevos, en sus propios bolsillos.",
+    faq_a_bag_examples_list: "Un bolso nuevo trae ejemplos que puedes cambiar o eliminar como cualquier otra cosa: Casa (compras, recetas, comidas de la semana), Familia (pequeños momentos, una lista para la fiesta de cumpleaños, actividades y clases), Ideas (ideas para el fin de semana, ideas de regalo por categoría y qué hacer con el dinero ahorrado) y Viajes (lugares a los que quieres ir, equipaje para el viaje, equipaje para el hotel y una lista para el vuelo al extranjero). En Viajes también hay una tabla de buenos sitios para comer: lugar, ciudad, qué pedir, una valoración y un enlace que se abre con un toque. Un bolso que ya existía recibe una sola vez los más nuevos, en sus propios bolsillos.",
     faq_q_bag_examples_list: "¿Qué ejemplos vienen en Mi bolso?",
     faq_a_nm_me1_guide: "Sky, tu personaje en NOT10 Nourish+, en su primera forma (Sky 1). La primera vez, justo después de unirte, se abre un portal de luz con destellos alrededor y Sky sale volando de él, explica en unos pocos toques lo que viene y luego se queda junto a cada pregunta: mientras se eligen las comidas, escribe contigo en su libro, y un toque en su consejo muestra otro. Al final, Sky lo celebra contigo y te lleva a un recorrido corto, y cuando el recorrido termina, todavía tiene un momentito más contigo. Si sales a mitad –de las preguntas o del recorrido–, la próxima vez Sky se alegra de verte y te pregunta si quieres seguir desde el mismo punto.",
     faq_q_nm_me1_guide: "¿Quién te acompaña al entrar en NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.es = {
     bag_ex_task_2: "Sacar el reciclaje",
     bag_ex_tb_activities: "Actividades y clases",
     bag_ex_tb_meals: "Comidas de la semana",
-    bag_ex_tb_packing: "Equipaje para el viaje",
+    bag_ex_tb_packing: "Equipaje para el viaje", bag_ex_tb_food_places: "Buenos sitios para comer", bag_ex_col_city: "Ciudad", bag_ex_col_order: "Qué pedir", bag_ex_col_rating: "Valoración", bag_ex_col_link: "Enlace", bag_ex_opt_must: "Hay que volver", bag_ex_opt_good: "Estuvo bien", bag_ex_opt_try: "Por probar", bag_ex_food_1: "La pizzería de la que todos hablan", bag_ex_food_order_1: "Margarita", bag_ex_food_2: "Desayuno junto al mar", bag_ex_food_order_2: "Tortitas", bag_ex_food_3: "Un pequeño sitio de sushi", bag_ex_food_order_3: "Rollos de salmón", bag_ex_food_4: "Helado a la vuelta de la esquina", bag_ex_food_order_4: "Pistacho",
     bag_ex_trips: "Viajes",
     bag_ex_txt_moments: "Pequeñas cosas que nos alegraron esta semana:\n• Un paseo juntos por la tarde después de cenar\n• Un dibujo que nos regalaron\n• Muchas risas en la cena",
     bag_ex_txt_recipes: "2 tazas de harina\n2 huevos\n1 taza y media de leche\n1 cucharada de azúcar\n\nMezcla todo, calienta una sartén y haz panqueques pequeños hasta que estén dorados.",
@@ -4381,4 +4381,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '726';

@@ -322,7 +322,7 @@ translations.pl = {
     bag_ex_pg_hotel: "Co spakować",
     bag_ex_tb_gifts: "Pomysły na prezent",
     bag_examples_v2_toast: "🎁 Nowe przykłady w twojej torbie: pomysły na prezent, lista do hotelu i lista na lot",
-    faq_a_bag_examples_list: "Nowa torba ma przykłady, które możesz zmienić lub usunąć jak wszystko inne: Dom (zakupy, przepisy, posiłki na ten tydzień), Rodzina (małe chwile, lista na przyjęcie urodzinowe, zajęcia i aktywności), Pomysły (pomysły na weekend, pomysły na prezent według kategorii i co zrobić z zaoszczędzonymi pieniędzmi) i Wyjazdy (miejsca, do których chcesz pojechać, co spakować na jednodniową wycieczkę, lista do hotelu i lista na lot za granicę). Torba, która już istniała, dostaje jednorazowo najnowsze – do własnych kieszeni.",
+    faq_a_bag_examples_list: "Nowa torba ma przykłady, które możesz zmienić lub usunąć jak wszystko inne: Dom (zakupy, przepisy, posiłki na ten tydzień), Rodzina (małe chwile, lista na przyjęcie urodzinowe, zajęcia i aktywności), Pomysły (pomysły na weekend, pomysły na prezent według kategorii i co zrobić z zaoszczędzonymi pieniędzmi) i Wyjazdy (miejsca, do których chcesz pojechać, co spakować na jednodniową wycieczkę, lista do hotelu i lista na lot za granicę). W Wyjazdach jest też tabela miejsc, gdzie warto zjeść: miejsce, miasto, co zamówić, ocena i link, który otwiera się jednym dotknięciem. Torba, która już istniała, dostaje jednorazowo najnowsze – do własnych kieszeni.",
     faq_q_bag_examples_list: "Jakie przykłady są w Mojej torbie?",
     faq_a_nm_me1_guide: "Sky – twoja postać w NOT10 Nourish+, w swojej pierwszej formie (Sky 1). Za pierwszym razem, tuż po dołączeniu, otwiera się portal światła otoczony iskierkami i wylatuje z niego Sky, w kilku dotknięciach wyjaśnia, co cię czeka, a potem zostaje przy każdym pytaniu: podczas wybierania posiłków pisze razem z tobą w swojej księdze, a dotknięcie jego wskazówki pokazuje kolejną. Na koniec Sky świętuje z tobą i zabiera cię na krótką wycieczkę – a gdy wycieczka się kończy, ma dla ciebie jeszcze jedną małą chwilę. Jeśli wyjdziesz w połowie – pytań albo wycieczki – następnym razem Sky cieszy się na twój widok i pyta, czy kontynuować od tego samego miejsca.",
     faq_q_nm_me1_guide: "Kto prowadzi cię przez wejście do NOT10 Nourish+?",
@@ -2186,7 +2186,7 @@ translations.pl = {
     bag_ex_task_2: "Wynieść segregowane śmieci",
     bag_ex_tb_activities: "Zajęcia i aktywności",
     bag_ex_tb_meals: "Posiłki na ten tydzień",
-    bag_ex_tb_packing: "Lista rzeczy na wyjazd",
+    bag_ex_tb_packing: "Lista rzeczy na wyjazd", bag_ex_tb_food_places: "Gdzie warto zjeść", bag_ex_col_city: "Miasto", bag_ex_col_order: "Co zamówić", bag_ex_col_rating: "Ocena", bag_ex_col_link: "Link", bag_ex_opt_must: "Koniecznie wrócić", bag_ex_opt_good: "Było dobrze", bag_ex_opt_try: "Do spróbowania", bag_ex_food_1: "Pizzeria, o której wszyscy mówią", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Śniadanie nad morzem", bag_ex_food_order_2: "Pancakes", bag_ex_food_3: "Mała knajpka z sushi", bag_ex_food_order_3: "Rolki z łososiem", bag_ex_food_4: "Lody za rogiem", bag_ex_food_order_4: "Pistacja",
     bag_ex_trips: "Wyjazdy",
     bag_ex_txt_moments: "Drobiazgi, które ucieszyły nas w tym tygodniu:\n• Wspólny wieczorny spacer po kolacji\n• Rysunek, który dostaliśmy w prezencie\n• Mnóstwo śmiechu przy kolacji",
     bag_ex_txt_recipes: "2 szklanki mąki\n2 jajka\n1,5 szklanki mleka\n1 łyżka cukru\n\nWymieszaj wszystko, rozgrzej patelnię i smaż małe placuszki na złoto.",
@@ -4388,4 +4388,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '726';

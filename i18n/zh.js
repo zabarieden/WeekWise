@@ -322,7 +322,7 @@ translations.zh = {
     bag_ex_pg_hotel: "要带的东西",
     bag_ex_tb_gifts: "礼物点子",
     bag_examples_v2_toast: "🎁 你的包里有新示例了：礼物点子、住酒店清单和坐飞机出国清单",
-    faq_a_bag_examples_list: "新包自带一些示例，和其他内容一样可以修改或删除：家（购物、食谱、本周饭菜）、家人（小确幸、生日派对清单、兴趣班和活动）、点子（周末点子、按类别挑选的礼物点子，以及存下的钱怎么用）和旅行（想去的地方、旅行行李清单、住酒店带什么、坐飞机出国清单）。已经有的包会收到一次最新的示例，放进它自己的口袋里。",
+    faq_a_bag_examples_list: "新包自带一些示例，和其他内容一样可以修改或删除：家（购物、食谱、本周饭菜）、家人（小确幸、生日派对清单、兴趣班和活动）、点子（周末点子、按类别挑选的礼物点子，以及存下的钱怎么用）和旅行（想去的地方、旅行行李清单、住酒店带什么、坐飞机出国清单）。旅行里还有一张值得去的美食地点表：地点、城市、点什么、评分，以及点一下就能打开的链接。已经有的包会收到一次最新的示例，放进它自己的口袋里。",
     faq_q_bag_examples_list: "“我的包”里有哪些示例？",
     faq_a_nm_me1_guide: "Sky——你在 NOT10 Nourish+ 中的角色，这是他的第一种形态（Sky 1）。第一次时，刚一加入，一道光之门就会打开，四周闪闪发光，Sky 从里面飞出来，轻点几下就讲清接下来会有什么，然后陪在每个问题旁边：挑选餐食时，他会和你一起在他的书里写字，点一下他的小贴士就会显示另一条。最后，Sky 会和你一起庆祝，并带你进行一次简短的导览——导览结束后，他还会和你共度一个小小的时刻。如果中途离开——无论是在提问还是导览中——下次 Sky 会很高兴见到你，并问你要不要从同一个地方继续。",
     faq_q_nm_me1_guide: "是谁带你走进 NOT10 Nourish+？",
@@ -2184,7 +2184,7 @@ translations.zh = {
     bag_ex_task_2: "把可回收物拿出去",
     bag_ex_tb_activities: "兴趣班和活动",
     bag_ex_tb_meals: "本周饭菜",
-    bag_ex_tb_packing: "旅行行李清单",
+    bag_ex_tb_packing: "旅行行李清单", bag_ex_tb_food_places: "值得去的美食地点", bag_ex_col_city: "城市", bag_ex_col_order: "点什么", bag_ex_col_rating: "评分", bag_ex_col_link: "链接", bag_ex_opt_must: "一定要再去", bag_ex_opt_good: "还不错", bag_ex_opt_try: "想去试试", bag_ex_food_1: "大家都在说的那家披萨店", bag_ex_food_order_1: "玛格丽特披萨", bag_ex_food_2: "海边的早餐", bag_ex_food_order_2: "松饼", bag_ex_food_3: "一家小寿司店", bag_ex_food_order_3: "三文鱼卷", bag_ex_food_4: "街角的冰淇淋店", bag_ex_food_order_4: "开心果",
     bag_ex_trips: "旅行",
     bag_ex_txt_moments: "这周让我们开心的小事：\n• 晚饭后一起去散步\n• 收到一幅画作礼物\n• 晚餐时笑个不停",
     bag_ex_txt_recipes: "面粉 2 杯\n鸡蛋 2 个\n牛奶 1 杯半\n糖 1 汤匙\n\n全部混合，热好平底锅，把小松饼煎到金黄。",
@@ -4381,4 +4381,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '726';

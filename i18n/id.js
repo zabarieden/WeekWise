@@ -322,7 +322,7 @@ translations.id = {
     bag_ex_pg_hotel: "Yang perlu dibawa",
     bag_ex_tb_gifts: "Ide hadiah",
     bag_examples_v2_toast: "🎁 Contoh baru di tasmu: ide hadiah, daftar bawaan ke hotel, dan daftar terbang ke luar negeri",
-    faq_a_bag_examples_list: "Tas baru dilengkapi contoh yang bisa diubah atau dihapus seperti hal lainnya: Rumah (belanja, resep, menu minggu ini), Keluarga (momen kecil, daftar pesta ulang tahun, kegiatan dan kursus), Ide (ide akhir pekan, ide hadiah per kategori, dan mau diapakan uang yang Anda tabung) dan Perjalanan (tempat yang ingin Anda kunjungi, barang bawaan perjalanan, bawaan ke hotel, dan daftar terbang ke luar negeri). Tas yang sudah ada mendapat contoh terbaru satu kali, ke dalam kantong-kantongnya sendiri.",
+    faq_a_bag_examples_list: "Tas baru dilengkapi contoh yang bisa diubah atau dihapus seperti hal lainnya: Rumah (belanja, resep, menu minggu ini), Keluarga (momen kecil, daftar pesta ulang tahun, kegiatan dan kursus), Ide (ide akhir pekan, ide hadiah per kategori, dan mau diapakan uang yang Anda tabung) dan Perjalanan (tempat yang ingin Anda kunjungi, barang bawaan perjalanan, bawaan ke hotel, dan daftar terbang ke luar negeri). Di Perjalanan juga ada tabel tempat makan yang layak dikunjungi: tempat, kota, apa yang dipesan, penilaian, dan tautan yang terbuka dengan sekali ketuk. Tas yang sudah ada mendapat contoh terbaru satu kali, ke dalam kantong-kantongnya sendiri.",
     faq_q_bag_examples_list: "Contoh apa saja yang ada di Tas Saya?",
     faq_a_nm_me1_guide: "Sky – karaktermu di NOT10 Nourish+, dalam wujud pertamanya (Sky 1). Pertama kali, tepat setelah bergabung, sebuah portal cahaya terbuka dengan kilauan di sekelilingnya dan Sky terbang keluar darinya, menjelaskan dalam beberapa ketukan apa yang menanti, lalu menemani di samping setiap pertanyaan: saat makanan dipilih, ia menulis bersamamu di bukunya, dan ketukan pada tipsnya menampilkan tips lain. Di akhir, Sky merayakan bersamamu dan mengajakmu tur singkat – dan saat tur selesai, ia masih punya satu momen kecil lagi bersamamu. Kalau kamu keluar di tengah jalan – saat pertanyaan atau tur – lain kali Sky senang melihatmu dan bertanya apakah mau melanjutkan dari tempat yang sama.",
     faq_q_nm_me1_guide: "Siapa yang memandu jalan masuk ke NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.id = {
     bag_ex_task_2: "Membuang sampah daur ulang",
     bag_ex_tb_activities: "Kegiatan dan kursus",
     bag_ex_tb_meals: "Menu minggu ini",
-    bag_ex_tb_packing: "Barang bawaan perjalanan",
+    bag_ex_tb_packing: "Barang bawaan perjalanan", bag_ex_tb_food_places: "Tempat makan enak", bag_ex_col_city: "Kota", bag_ex_col_order: "Apa yang dipesan", bag_ex_col_rating: "Penilaian", bag_ex_col_link: "Tautan", bag_ex_opt_must: "Wajib kembali", bag_ex_opt_good: "Enak", bag_ex_opt_try: "Untuk dicoba", bag_ex_food_1: "Kedai pizza yang dibicarakan semua orang", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Sarapan di tepi laut", bag_ex_food_order_2: "Panekuk", bag_ex_food_3: "Tempat sushi kecil", bag_ex_food_order_3: "Gulungan salmon", bag_ex_food_4: "Es krim di ujung jalan", bag_ex_food_order_4: "Pistachio",
     bag_ex_trips: "Perjalanan",
     bag_ex_txt_moments: "Hal-hal kecil yang membuat kami senang minggu ini:\n• Jalan-jalan sore bersama setelah makan malam\n• Gambar yang kami dapat sebagai hadiah\n• Banyak tertawa saat makan malam",
     bag_ex_txt_recipes: "2 cangkir tepung\n2 butir telur\n1½ cangkir susu\n1 sendok makan gula\n\nCampur semuanya, panaskan wajan, lalu masak panekuk kecil sampai keemasan.",
@@ -4381,4 +4381,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '726';

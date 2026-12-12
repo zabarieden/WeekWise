@@ -322,7 +322,7 @@ translations.sw = {
     bag_ex_pg_hotel: "Vitu vya kubeba",
     bag_ex_tb_gifts: "Mawazo ya zawadi",
     bag_examples_v2_toast: "🎁 Mifano mipya kwenye mkoba wako: mawazo ya zawadi, orodha ya hoteli na orodha ya safari ya ndege",
-    faq_a_bag_examples_list: "Mkoba mpya huja na mifano unayoweza kubadilisha au kufuta kama kitu kingine chochote: Nyumbani (manunuzi, mapishi, milo ya wiki hii), Familia (nyakati ndogo, orodha ya sherehe ya kuzaliwa, shughuli na madarasa), Mawazo (mawazo ya wikendi, mawazo ya zawadi kwa kategoria, na nini cha kufanya na pesa ulizoweka akiba) na Safari (mahali unapotaka kwenda, vitu vya safari, vitu vya hotelini na orodha ya safari ya ndege nje ya nchi). Mkoba uliokuwepo tayari hupata mifano mipya zaidi mara moja, ndani ya mifuko yake yenyewe.",
+    faq_a_bag_examples_list: "Mkoba mpya huja na mifano unayoweza kubadilisha au kufuta kama kitu kingine chochote: Nyumbani (manunuzi, mapishi, milo ya wiki hii), Familia (nyakati ndogo, orodha ya sherehe ya kuzaliwa, shughuli na madarasa), Mawazo (mawazo ya wikendi, mawazo ya zawadi kwa kategoria, na nini cha kufanya na pesa ulizoweka akiba) na Safari (mahali unapotaka kwenda, vitu vya safari, vitu vya hotelini na orodha ya safari ya ndege nje ya nchi). Kwenye Safari pia kuna jedwali la mikahawa mizuri: mahali, mji, cha kuagiza, tathmini na kiungo kinachofunguka kwa mguso mmoja. Mkoba uliokuwepo tayari hupata mifano mipya zaidi mara moja, ndani ya mifuko yake yenyewe.",
     faq_q_bag_examples_list: "Mkoba Wangu una mifano gani?",
     faq_a_nm_me1_guide: "Sky – mhusika wako ndani ya NOT10 Nourish+, katika umbo lake la kwanza (Sky 1). Mara ya kwanza, mara tu baada ya kujiunga, lango la mwanga hufunguka likiwa na cheche zinazometa pande zote na Sky huruka kutoka humo, hueleza kwa miguso michache kinachokungoja, kisha hubaki kando ya kila swali: milo inapochaguliwa huandika pamoja nawe katika kitabu chake, na kugusa ushauri wake huonyesha mwingine. Mwishoni Sky husherehekea pamoja nawe na kukupeleka kwenye ziara fupi – na ziara ikiisha, bado ana muda mmoja mdogo zaidi pamoja nawe. Ukiondoka katikati – ya maswali au ya ziara – mara inayofuata Sky hufurahi kukuona na huuliza kama uendelee kutoka pale pale.",
     faq_q_nm_me1_guide: "Nani anaongoza njia ya kuingia NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.sw = {
     bag_ex_task_2: "Kutoa taka za kurejeleza",
     bag_ex_tb_activities: "Shughuli na madarasa",
     bag_ex_tb_meals: "Milo ya wiki hii",
-    bag_ex_tb_packing: "Vitu vya safari",
+    bag_ex_tb_packing: "Vitu vya safari", bag_ex_tb_food_places: "Mikahawa mizuri", bag_ex_col_city: "Mji", bag_ex_col_order: "Cha kuagiza", bag_ex_col_rating: "Tathmini", bag_ex_col_link: "Kiungo", bag_ex_opt_must: "Lazima kurudi", bag_ex_opt_good: "Kilikuwa kizuri", bag_ex_opt_try: "Cha kujaribu", bag_ex_food_1: "Mgahawa wa pizza ambao kila mtu huuzungumzia", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Kifungua kinywa kando ya bahari", bag_ex_food_order_2: "Pancakes", bag_ex_food_3: "Mgahawa mdogo wa sushi", bag_ex_food_order_3: "Roli za samoni", bag_ex_food_4: "Aiskrimu pale kona", bag_ex_food_order_4: "Pistachio",
     bag_ex_trips: "Safari",
     bag_ex_txt_moments: "Mambo madogo yaliyotufurahisha wiki hii:\n• Matembezi ya jioni pamoja baada ya chakula cha jioni\n• Mchoro tuliopewa zawadi\n• Vicheko vingi wakati wa chakula cha jioni",
     bag_ex_txt_recipes: "Vikombe 2 vya unga\nMayai 2\nKikombe 1 na nusu cha maziwa\nKijiko 1 kikubwa cha sukari\n\nChanganya vyote, pasha kikaango na pika pancake ndogo hadi ziwe za dhahabu.",
@@ -4383,4 +4383,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '726';

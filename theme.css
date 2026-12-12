@@ -7825,10 +7825,10 @@ html[dir="rtl"] .bag-chevron { transform: scaleX(-1); }
 .bag-totals { margin: 0; font-size: .84rem; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
 /* מסננים: הכל / מחברות / טבלאות / משימות */
-.bag-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--bg-glass); border: 1px solid var(--border-color); }
+.bag-filters { display: grid; grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--bg-glass); border: 1px solid var(--border-color); }
 .bag-filter { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 50px; padding: 6px 2px; border-radius: 12px; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
 .bag-filter-icon { font-size: 1.05rem; line-height: 1; }
-.bag-filter-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .76rem; font-weight: 700; }
+.bag-filter-label { max-width: 100%; text-align: center; line-height: 1.15; font-size: .76rem; font-weight: 700; }
 .bag-filter.active { background: var(--text-primary); color: var(--bg-sheet); }
 
 .bag-content { display: flex; flex-direction: column; gap: 12px; }
@@ -7860,7 +7860,7 @@ html[dir="rtl"] .bag-chevron { transform: scaleX(-1); }
 /* טבלה קטנה בכיס - דף עם שורות צבעוניות */
 .bag-table-card { flex: 0 0 auto; width: 100px; height: 100px; padding: 9px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; border-radius: 12px; background: #fbfaf7; color: #1f1d1a; font: inherit; text-align: start; cursor: pointer; box-shadow: 0 4px 10px rgba(0, 0, 0, .2); overflow: hidden; transition: transform .2s ease; }
 .bag-table-card:hover, .bag-table-card:focus-visible { transform: translateY(-4px); }
-.bag-table-card-name { flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .7rem; font-weight: 800; line-height: 1.25; word-break: break-word; }
+.bag-table-card-name { flex-shrink: 0; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: .7rem; font-weight: 800; line-height: 1.25; word-break: break-word; }
 .bag-table-card-icon { margin-inline-end: 4px; }
 .bag-table-card-icon .table-note-icon, .bag-item-cover .table-note-icon, .tbl-title-icon .table-note-icon { width: 1.2em; height: 1.2em; vertical-align: -3px; }
 .bag-table-card-lines { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding-top: 5px; border-top: 1px solid #e4e1d8; overflow: hidden; }
@@ -7967,7 +7967,7 @@ html[dir="rtl"] .bag-item-cover { box-shadow: inset -4px 0 0 rgba(0, 0, 0, .14);
 .tbl-crumb { font-size: .74rem; font-weight: 700; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tbl-title { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; font-size: 1.15rem; font-weight: 800; line-height: 1.25; color: var(--text-primary); }
 .tbl-title-icon { flex-shrink: 0; line-height: 1; }
-.tbl-title-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; line-height: 1.2; }
+.tbl-title-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; line-height: 1.2; }
 .tbl-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px calc(24px + env(safe-area-inset-bottom, 0px)); scrollbar-width: none; }
 .tbl-scroll::-webkit-scrollbar { display: none; }
 
@@ -15329,6 +15329,10 @@ html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], [d
 .myl-demo-book { padding-inline-start: 6px; border-inline-start: 2px solid var(--myl); }
 .myl-demo-book i { height: 7px; border-radius: 0; border-bottom: 1px solid color-mix(in srgb, var(--myl) 40%, transparent); }
 .myl-ic:focus-visible, .myl-sw:focus-visible, .myl-look:focus-visible, .myl-mgr-open:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+
+/* 🔗 קישור בתא טקסט של טבלה (2026-12-12, מקומות אוכל שווים): רק שם האתר, נפתח בנגיעה */
+.tbl-link { min-width: 0; color: var(--accent-purple); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; overflow-wrap: break-word; line-height: 1.25; direction: ltr; unicode-bidi: isolate; }
+.tbl-link:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; border-radius: 4px; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

@@ -322,7 +322,7 @@ translations.fi = {
     bag_ex_pg_hotel: "Mitä pakata",
     bag_ex_tb_gifts: "Lahjaideat",
     bag_examples_v2_toast: "🎁 Laukussasi on uusia esimerkkejä: lahjaideat, hotellin pakkauslista ja lista lennolle ulkomaille",
-    faq_a_bag_examples_list: "Uuden laukun mukana tulee esimerkkejä, joita voi muuttaa tai poistaa kuten mitä tahansa muuta: Koti (ostokset, reseptit, viikon ateriat), Perhe (pienet hetket, synttärijuhlien lista, harrastukset ja kerhot), Ideat (viikonloppuideat, lahjaideat kategorioittain ja mitä tehdä säästetyillä rahoilla) ja Matkat (paikat, joihin haluat mennä, matkan pakkauslista, hotellin pakkauslista ja lista lennolle ulkomaille). Jo olemassa olevaan laukkuun tulevat uusimmat kerran, sen omiin taskuihin.",
+    faq_a_bag_examples_list: "Uuden laukun mukana tulee esimerkkejä, joita voi muuttaa tai poistaa kuten mitä tahansa muuta: Koti (ostokset, reseptit, viikon ateriat), Perhe (pienet hetket, synttärijuhlien lista, harrastukset ja kerhot), Ideat (viikonloppuideat, lahjaideat kategorioittain ja mitä tehdä säästetyillä rahoilla) ja Matkat (paikat, joihin haluat mennä, matkan pakkauslista, hotellin pakkauslista ja lista lennolle ulkomaille). Matkoissa on myös taulukko hyvistä ruokapaikoista: paikka, kaupunki, mitä tilata, arvio ja linkki, joka aukeaa yhdellä napautuksella. Jo olemassa olevaan laukkuun tulevat uusimmat kerran, sen omiin taskuihin.",
     faq_q_bag_examples_list: "Mitä esimerkkejä Omassa laukussa on?",
     faq_a_nm_me1_guide: "Sky – hahmosi NOT10 Nourish+ -ohjelmassa, ensimmäisessä muodossaan (Sky 1). Ensimmäisellä kerralla, heti liittymisen jälkeen, avautuu kipinöiden ympäröimä valoportaali, josta Sky lentää ulos, kertoo muutamalla napautuksella, mitä on edessä, ja pysyy sitten jokaisen kysymyksen vierellä: aterioita valitessa hän kirjoittaa kanssasi kirjaansa, ja napautus hänen vinkkiinsä näyttää uuden. Lopuksi Sky juhlii kanssasi ja vie sinut lyhyelle kierrokselle – ja kun kierros päättyy, hänellä on vielä yksi pieni hetki kanssasi. Jos lähdet kesken – kysymysten tai kierroksen aikana – Sky ilahtuu seuraavalla kerralla nähdessään sinut ja kysyy, jatketaanko samasta kohdasta.",
     faq_q_nm_me1_guide: "Kuka opastaa sisään NOT10 Nourish+ -ohjelmaan?",
@@ -2184,7 +2184,7 @@ translations.fi = {
     bag_ex_task_2: "Viedä kierrätys ulos",
     bag_ex_tb_activities: "Harrastukset ja kerhot",
     bag_ex_tb_meals: "Viikon ateriat",
-    bag_ex_tb_packing: "Matkan pakkauslista",
+    bag_ex_tb_packing: "Matkan pakkauslista", bag_ex_tb_food_places: "Hyvät ruokapaikat", bag_ex_col_city: "Kaupunki", bag_ex_col_order: "Mitä tilata", bag_ex_col_rating: "Arvio", bag_ex_col_link: "Linkki", bag_ex_opt_must: "Pakko palata", bag_ex_opt_good: "Oli hyvä", bag_ex_opt_try: "Kokeiltava", bag_ex_food_1: "Pizzeria, josta kaikki puhuvat", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Aamiainen meren rannalla", bag_ex_food_order_2: "Pannukakut", bag_ex_food_3: "Pieni sushipaikka", bag_ex_food_order_3: "Lohirullat", bag_ex_food_4: "Jäätelö kulman takana", bag_ex_food_order_4: "Pistaasi",
     bag_ex_trips: "Matkat",
     bag_ex_txt_moments: "Pieniä asioita, jotka ilahduttivat meitä tällä viikolla:\n• Yhteinen iltakävely päivällisen jälkeen\n• Lahjaksi saatu piirustus\n• Paljon naurua ruokapöydässä",
     bag_ex_txt_recipes: "2 kuppia jauhoja\n2 munaa\n1½ kuppia maitoa\n1 rkl sokeria\n\nSekoita kaikki, kuumenna pannu ja paista pieniä lettuja kullanruskeiksi.",
@@ -4383,4 +4383,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '726';

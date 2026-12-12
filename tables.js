@@ -60,6 +60,13 @@ function tblValueHtml(col, v, opts = {}) {
     }
     const text = tblPlainValue(col, v);
     if (!text) return '<span class="tbl-muted">—</span>';
+    // 🔗 קישור בתא טקסט נפתח בנגיעה (2026-12-12, עמודת "קישור" במקומות אוכל שווים) - מוצג רק שם האתר
+    if (col.type === 'text' && /^(https?:\/\/|www\.)\S+$/i.test(text.trim())) {
+        try {
+            const url = new URL(/^https?:\/\//i.test(text.trim()) ? text.trim() : 'https://' + text.trim());
+            if (/^https?:$/.test(url.protocol)) return `<a class="tbl-link" href="${bagEsc(url.href)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${bagEsc(url.hostname.replace(/^www\./, '')).replace(/\./g, '.<wbr>')}</a>`;
+        } catch { /* לא קישור - טקסט רגיל */ }
+    }
     return `<span class="${col.type === 'number' ? 'tbl-num ' : ''}tbl-td-text">${bagEsc(text)}</span>`;
 }
 

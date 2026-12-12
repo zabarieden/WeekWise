@@ -322,7 +322,7 @@ translations.en = {
     bag_ex_pg_hotel: "What to pack",
     bag_ex_tb_gifts: "Gift ideas",
     bag_examples_v2_toast: "🎁 New examples in your bag: gift ideas, a hotel list and a flight list",
-    faq_a_bag_examples_list: "A new bag comes with examples you can change or delete like anything else: Home (shopping, recipes, the week's meals), Family (little moments, a birthday checklist, activities), Ideas (weekend ideas, gift ideas by category, and what to do with money you saved) and Trips (places you want to go, what to pack for a day trip, a hotel list and a checklist for flying abroad). A bag that already existed gets the newest ones once, into its own pockets.",
+    faq_a_bag_examples_list: "A new bag comes with examples you can change or delete like anything else: Home (shopping, recipes, the week's meals), Family (little moments, a birthday checklist, activities), Ideas (weekend ideas, gift ideas by category, and what to do with money you saved) and Trips (places you want to go, what to pack for a day trip, a hotel list and a checklist for flying abroad). Trips also has a table of great places to eat: place, city, what to order, a rating and a link that opens with a tap. A bag that already existed gets the newest ones once, into its own pockets.",
     faq_q_bag_examples_list: "What examples come in My Bag?",
     faq_a_shop_basics: "When the Shopping List is completely empty – for example at the very beginning – a basic list to start with appears: milk, bread, eggs and more. A tap on an item adds it to the list, and \"Add them all\" adds everything at once. As soon as something is on the list, the basic list disappears.",
     faq_q_shop_basics: "What is the basic list in an empty Shopping List?",
@@ -2185,7 +2185,7 @@ translations.en = {
     bag_ex_task_2: "Take out the recycling",
     bag_ex_tb_activities: "Activities and classes",
     bag_ex_tb_meals: "This week's meals",
-    bag_ex_tb_packing: "Trip packing list",
+    bag_ex_tb_packing: "Trip packing list", bag_ex_tb_food_places: "Great places to eat", bag_ex_col_city: "City", bag_ex_col_order: "What to order", bag_ex_col_rating: "Rating", bag_ex_col_link: "Link", bag_ex_opt_must: "Must go back", bag_ex_opt_good: "It was good", bag_ex_opt_try: "To try", bag_ex_food_1: "The pizza place everyone talks about", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Breakfast by the sea", bag_ex_food_order_2: "Pancakes", bag_ex_food_3: "A little sushi spot", bag_ex_food_order_3: "Salmon rolls", bag_ex_food_4: "Ice cream around the corner", bag_ex_food_order_4: "Pistachio",
     bag_ex_trips: "Trips",
     bag_ex_txt_moments: "Small things that made us happy this week:\n• An evening walk together after dinner\n• A drawing we got as a gift\n• Laughing together at dinner",
     bag_ex_txt_recipes: "2 cups flour\n2 eggs\n1½ cups milk\n1 tablespoon sugar\n\nMix everything, heat a pan and fry small pancakes until golden.",
@@ -4375,4 +4375,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '726';

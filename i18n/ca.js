@@ -322,7 +322,7 @@ translations.ca = {
     bag_ex_pg_hotel: "Què cal portar",
     bag_ex_tb_gifts: "Idees de regal",
     bag_examples_v2_toast: "🎁 Nous exemples a la teva bossa: idees de regal, una llista per a l'hotel i una per al vol",
-    faq_a_bag_examples_list: "Una bossa nova porta exemples que pots canviar o esborrar com qualsevol altra cosa: Casa (compra, receptes, àpats de la setmana), Família (petits moments, una llista per a la festa d'aniversari, activitats i classes), Idees (idees per al cap de setmana, idees de regal per categoria i què fer amb els diners estalviats) i Viatges (llocs on vols anar, equipatge per al viatge, equipatge per a l'hotel i una llista per al vol a l'estranger). Una bossa que ja existia rep una sola vegada els més nous, a les seves pròpies butxaques.",
+    faq_a_bag_examples_list: "Una bossa nova porta exemples que pots canviar o esborrar com qualsevol altra cosa: Casa (compra, receptes, àpats de la setmana), Família (petits moments, una llista per a la festa d'aniversari, activitats i classes), Idees (idees per al cap de setmana, idees de regal per categoria i què fer amb els diners estalviats) i Viatges (llocs on vols anar, equipatge per al viatge, equipatge per a l'hotel i una llista per al vol a l'estranger). A Viatges també hi ha una taula de bons llocs per menjar: lloc, ciutat, què demanar, una valoració i un enllaç que s'obre amb un toc. Una bossa que ja existia rep una sola vegada els més nous, a les seves pròpies butxaques.",
     faq_q_bag_examples_list: "Quins exemples hi ha a La meva bossa?",
     faq_a_nm_me1_guide: "Sky – el teu personatge a NOT10 Nourish+, en la seva primera forma (Sky 1). La primera vegada, just després d'unir-t'hi, s'obre un portal de llum amb espurnes tot al voltant i Sky en surt volant, explica en uns quants tocs què t'espera i després es queda al costat de cada pregunta: mentre es trien els àpats, escriu amb tu al seu llibre, i un toc al seu consell en mostra un altre. Al final, Sky ho celebra amb tu i et porta a fer un tomb curt – i quan el tomb s'acaba, encara té un petit moment més amb tu. Si surts a mitges –de les preguntes o del tomb–, la propera vegada Sky s'alegra de veure't i et pregunta si vols continuar des del mateix punt.",
     faq_q_nm_me1_guide: "Qui t'acompanya a l'entrada de NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.ca = {
     bag_ex_task_2: "Treure el reciclatge",
     bag_ex_tb_activities: "Activitats i classes",
     bag_ex_tb_meals: "Àpats de la setmana",
-    bag_ex_tb_packing: "Equipatge per al viatge",
+    bag_ex_tb_packing: "Equipatge per al viatge", bag_ex_tb_food_places: "Bons llocs per menjar", bag_ex_col_city: "Ciutat", bag_ex_col_order: "Què demanar", bag_ex_col_rating: "Valoració", bag_ex_col_link: "Enllaç", bag_ex_opt_must: "Cal tornar-hi", bag_ex_opt_good: "Va estar bé", bag_ex_opt_try: "Per provar", bag_ex_food_1: "La pizzeria de la qual parla tothom", bag_ex_food_order_1: "Margarida", bag_ex_food_2: "Esmorzar vora el mar", bag_ex_food_order_2: "Creps americanes", bag_ex_food_3: "Un petit lloc de sushi", bag_ex_food_order_3: "Rotlles de salmó", bag_ex_food_4: "Gelat a la cantonada", bag_ex_food_order_4: "Festuc",
     bag_ex_trips: "Viatges",
     bag_ex_txt_moments: "Petites coses que ens han fet feliços aquesta setmana:\n• Un passeig al vespre tots junts després de sopar\n• Un dibuix que ens van regalar\n• Riure molt a l'hora de sopar",
     bag_ex_txt_recipes: "2 tasses de farina\n2 ous\n1 tassa i mitja de llet\n1 cullerada de sucre\n\nBarreja-ho tot, escalfa una paella i fes-hi creps petites fins que siguin daurades.",
@@ -4383,4 +4383,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '726';

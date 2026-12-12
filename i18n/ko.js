@@ -322,7 +322,7 @@ translations.ko = {
     bag_ex_pg_hotel: "챙길 것",
     bag_ex_tb_gifts: "선물 아이디어",
     bag_examples_v2_toast: "🎁 가방에 새 예시가 생겼어요: 선물 아이디어, 호텔 준비물, 해외 출국 준비물",
-    faq_a_bag_examples_list: "새 가방에는 다른 것처럼 바꾸거나 지울 수 있는 예시가 들어 있어요. 집(장보기, 레시피, 이번 주 식단), 가족(작은 순간들, 생일 파티 체크리스트, 학원과 활동), 아이디어(주말 아이디어, 카테고리별 선물 아이디어, 모은 돈으로 할 일), 여행(가고 싶은 곳, 여행 짐 목록, 호텔 준비물, 해외 출국 체크리스트)이에요. 이미 있던 가방에는 최신 예시가 한 번, 그 가방의 주머니 안에 추가돼요.",
+    faq_a_bag_examples_list: "새 가방에는 다른 것처럼 바꾸거나 지울 수 있는 예시가 들어 있어요. 집(장보기, 레시피, 이번 주 식단), 가족(작은 순간들, 생일 파티 체크리스트, 학원과 활동), 아이디어(주말 아이디어, 카테고리별 선물 아이디어, 모은 돈으로 할 일), 여행(가고 싶은 곳, 여행 짐 목록, 호텔 준비물, 해외 출국 체크리스트)이에요. 여행에는 가 볼 만한 맛집 표도 있어요. 장소, 도시, 뭘 주문할지, 평점, 누르면 열리는 링크를 적을 수 있어요. 이미 있던 가방에는 최신 예시가 한 번, 그 가방의 주머니 안에 추가돼요.",
     faq_q_bag_examples_list: "내 가방에는 어떤 예시가 들어 있나요?",
     faq_a_nm_me1_guide: "Sky – NOT10 Nourish+ 속 나의 캐릭터의 첫 번째 모습(Sky 1)이에요. 처음에는 참여하자마자 반짝임에 둘러싸인 빛의 포털이 열리고 Sky가 날아 나와, 몇 번만 누르면 앞으로 무엇이 기다리는지 알려 준 다음 모든 질문 곁에 머물러요: 식사를 고르는 동안에는 자기 책에 함께 글을 쓰고, 팁을 누르면 다른 팁이 나와요. 마지막에는 Sky가 함께 축하하고 짧은 둘러보기로 안내해요 – 둘러보기가 끝나면 함께하는 작은 순간이 하나 더 있어요. 질문이나 둘러보기 도중에 나가더라도, 다음에 Sky가 반갑게 맞이하며 같은 곳에서 이어서 할지 물어봐요.",
     faq_q_nm_me1_guide: "NOT10 Nourish+로 들어가는 길은 누가 안내하나요?",
@@ -2184,7 +2184,7 @@ translations.ko = {
     bag_ex_task_2: "재활용품 내놓기",
     bag_ex_tb_activities: "학원과 활동",
     bag_ex_tb_meals: "이번 주 식단",
-    bag_ex_tb_packing: "여행 짐 목록",
+    bag_ex_tb_packing: "여행 짐 목록", bag_ex_tb_food_places: "가 볼 만한 맛집", bag_ex_col_city: "도시", bag_ex_col_order: "뭘 주문할지", bag_ex_col_rating: "평점", bag_ex_col_link: "링크", bag_ex_opt_must: "꼭 다시 가기", bag_ex_opt_good: "좋았어요", bag_ex_opt_try: "가 볼 곳", bag_ex_food_1: "모두가 얘기하는 피자집", bag_ex_food_order_1: "마르게리타", bag_ex_food_2: "바닷가 아침 식사", bag_ex_food_order_2: "팬케이크", bag_ex_food_3: "작은 초밥집", bag_ex_food_order_3: "연어 롤", bag_ex_food_4: "모퉁이 아이스크림 가게", bag_ex_food_order_4: "피스타치오",
     bag_ex_trips: "여행",
     bag_ex_txt_moments: "이번 주 우리를 기쁘게 한 작은 일들:\n• 저녁 먹고 다 함께 산책\n• 선물로 받은 그림 한 장\n• 저녁 식탁의 웃음꽃",
     bag_ex_txt_recipes: "밀가루 2컵\n달걀 2개\n우유 1컵 반\n설탕 1큰술\n\n모두 섞은 뒤 팬을 달구고 작은 팬케이크를 노릇하게 구워요.",
@@ -4381,4 +4381,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '726';

@@ -322,7 +322,7 @@ translations.tr = {
     bag_ex_pg_hotel: "Neler alınacak",
     bag_ex_tb_gifts: "Hediye fikirleri",
     bag_examples_v2_toast: "🎁 Çantanda yeni örnekler var: hediye fikirleri, otel listesi ve uçuş listesi",
-    faq_a_bag_examples_list: "Yeni bir çanta, diğer her şey gibi değiştirilebilen ya da silinebilen örneklerle gelir: Ev (alışveriş, tarifler, haftanın yemekleri), Aile (küçük anlar, doğum günü partisi listesi, etkinlikler ve kurslar), Fikirler (hafta sonu fikirleri, kategoriye göre hediye fikirleri ve biriktirdiğin parayla ne yapacağın) ve Geziler (gitmek istediğin yerler, gezi için eşya listesi, otel için eşyalar ve yurt dışına uçuş listesi). Zaten var olan bir çanta en yenilerini bir kez, kendi ceplerine alır.",
+    faq_a_bag_examples_list: "Yeni bir çanta, diğer her şey gibi değiştirilebilen ya da silinebilen örneklerle gelir: Ev (alışveriş, tarifler, haftanın yemekleri), Aile (küçük anlar, doğum günü partisi listesi, etkinlikler ve kurslar), Fikirler (hafta sonu fikirleri, kategoriye göre hediye fikirleri ve biriktirdiğin parayla ne yapacağın) ve Geziler (gitmek istediğin yerler, gezi için eşya listesi, otel için eşyalar ve yurt dışına uçuş listesi). Gezilerde ayrıca güzel yemek yerleri tablosu var: yer, şehir, ne sipariş edilir, puan ve dokununca açılan bir bağlantı. Zaten var olan bir çanta en yenilerini bir kez, kendi ceplerine alır.",
     faq_q_bag_examples_list: "Çantam'da hangi örnekler var?",
     faq_a_nm_me1_guide: "Sky – NOT10 Nourish+'taki karakterin, ilk hâliyle (Sky 1). İlk seferde, katılır katılmaz etrafı ışıltılarla dolu bir ışık kapısı açılır ve Sky içinden uçarak çıkar, birkaç dokunuşta seni nelerin beklediğini anlatır, sonra her sorunun yanında kalır: öğünler seçilirken seninle birlikte kendi kitabına yazar, ipucuna dokununca bir başkası çıkar. Sonunda Sky seninle kutlama yapar ve seni kısa bir tura çıkarır – tur bitince de seninle küçük bir an daha paylaşır. Ortada – sorular ya da tur sırasında – çıkarsan, bir dahaki sefere Sky seni gördüğüne sevinir ve aynı yerden devam edip etmeyeceğini sorar.",
     faq_q_nm_me1_guide: "NOT10 Nourish+'a girişte yolu kim gösterir?",
@@ -2184,7 +2184,7 @@ translations.tr = {
     bag_ex_task_2: "Geri dönüşümü çıkarmak",
     bag_ex_tb_activities: "Etkinlikler ve kurslar",
     bag_ex_tb_meals: "Haftanın yemekleri",
-    bag_ex_tb_packing: "Gezi için eşya listesi",
+    bag_ex_tb_packing: "Gezi için eşya listesi", bag_ex_tb_food_places: "Güzel yemek yerleri", bag_ex_col_city: "Şehir", bag_ex_col_order: "Ne sipariş edilir", bag_ex_col_rating: "Puan", bag_ex_col_link: "Bağlantı", bag_ex_opt_must: "Mutlaka tekrar", bag_ex_opt_good: "İyiydi", bag_ex_opt_try: "Denenecek", bag_ex_food_1: "Herkesin konuştuğu pizzacı", bag_ex_food_order_1: "Margarita", bag_ex_food_2: "Deniz kenarında kahvaltı", bag_ex_food_order_2: "Pankek", bag_ex_food_3: "Küçük bir suşi yeri", bag_ex_food_order_3: "Somonlu rulolar", bag_ex_food_4: "Köşedeki dondurmacı", bag_ex_food_order_4: "Fıstıklı",
     bag_ex_trips: "Geziler",
     bag_ex_txt_moments: "Bu hafta bizi mutlu eden küçük şeyler:\n• Akşam yemeğinden sonra birlikte yürüyüş\n• Hediye olarak aldığımız bir resim\n• Akşam yemeğinde bol bol kahkaha",
     bag_ex_txt_recipes: "2 su bardağı un\n2 yumurta\n1,5 su bardağı süt\n1 yemek kaşığı şeker\n\nHepsini karıştırın, bir tavayı ısıtın ve küçük pankekleri altın rengi olana kadar pişirin.",
@@ -4382,4 +4382,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '726';

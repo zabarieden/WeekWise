@@ -322,7 +322,7 @@ translations.pt = {
     bag_ex_pg_hotel: "O que levar",
     bag_ex_tb_gifts: "Ideias de presente",
     bag_examples_v2_toast: "🎁 Novos exemplos na sua bolsa: ideias de presente, uma lista para o hotel e outra para o voo",
-    faq_a_bag_examples_list: "Uma bolsa nova vem com exemplos que você pode alterar ou excluir como qualquer outra coisa: Casa (compras, receitas, refeições da semana), Família (pequenos momentos, uma lista para a festa de aniversário, atividades e aulas), Ideias (ideias para o fim de semana, ideias de presente por categoria e o que fazer com o dinheiro economizado) e Viagens (lugares aonde você quer ir, mala da viagem, mala para o hotel e uma lista para o voo para o exterior). Uma bolsa que já existia recebe uma vez os mais novos, dentro dos próprios bolsos.",
+    faq_a_bag_examples_list: "Uma bolsa nova vem com exemplos que você pode alterar ou excluir como qualquer outra coisa: Casa (compras, receitas, refeições da semana), Família (pequenos momentos, uma lista para a festa de aniversário, atividades e aulas), Ideias (ideias para o fim de semana, ideias de presente por categoria e o que fazer com o dinheiro economizado) e Viagens (lugares aonde você quer ir, mala da viagem, mala para o hotel e uma lista para o voo para o exterior). Em Viagens também há uma tabela de bons lugares para comer: lugar, cidade, o que pedir, uma avaliação e um link que abre com um toque. Uma bolsa que já existia recebe uma vez os mais novos, dentro dos próprios bolsos.",
     faq_q_bag_examples_list: "Quais exemplos vêm em Minha bolsa?",
     faq_a_nm_me1_guide: "O Sky – seu personagem no NOT10 Nourish+, na primeira forma (Sky 1). Na primeira vez, logo depois de entrar, um portal de luz se abre com brilhos por todo lado e o Sky sai voando dele, explica em poucos toques o que vem pela frente e depois fica ao lado de cada pergunta: enquanto as refeições são escolhidas, ele escreve com você no livro dele, e um toque na dica dele mostra outra. No final, o Sky comemora com você e leva você para um tour curto – e quando o tour acaba, ele ainda tem mais um momentinho com você. Se você sair no meio – das perguntas ou do tour –, na próxima vez o Sky fica feliz em ver você e pergunta se é para continuar do mesmo ponto.",
     faq_q_nm_me1_guide: "Quem acompanha você na entrada do NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.pt = {
     bag_ex_task_2: "Levar o lixo reciclável para fora",
     bag_ex_tb_activities: "Atividades e aulas",
     bag_ex_tb_meals: "Refeições da semana",
-    bag_ex_tb_packing: "Mala da viagem",
+    bag_ex_tb_packing: "Mala da viagem", bag_ex_tb_food_places: "Bons lugares para comer", bag_ex_col_city: "Cidade", bag_ex_col_order: "O que pedir", bag_ex_col_rating: "Avaliação", bag_ex_col_link: "Link", bag_ex_opt_must: "Preciso voltar", bag_ex_opt_good: "Foi bom", bag_ex_opt_try: "Para provar", bag_ex_food_1: "A pizzaria de que todo mundo fala", bag_ex_food_order_1: "Marguerita", bag_ex_food_2: "Café da manhã à beira-mar", bag_ex_food_order_2: "Panquecas", bag_ex_food_3: "Um pequeno lugar de sushi", bag_ex_food_order_3: "Rolinhos de salmão", bag_ex_food_4: "Sorvete logo ali na esquina", bag_ex_food_order_4: "Pistache",
     bag_ex_trips: "Viagens",
     bag_ex_txt_moments: "Pequenas coisas que nos deixaram felizes esta semana:\n• Um passeio juntos à noite depois do jantar\n• Um desenho que ganhamos de presente\n• Muitas risadas no jantar",
     bag_ex_txt_recipes: "2 xícaras de farinha\n2 ovos\n1 xícara e meia de leite\n1 colher de sopa de açúcar\n\nMisture tudo, aqueça uma frigideira e frite panquecas pequenas até dourarem.",
@@ -4381,4 +4381,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '726';

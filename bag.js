@@ -1085,10 +1085,24 @@ const BAG_EXAMPLES = [
             key: 'packing', icon: '🧳',
             cols: [{ key: 'item', type: 'text' }, { key: 'type', type: 'select', options: [['clothes', '#22d3ee'], ['gear', '#a855f7'], ['food', '#34d399']] }, { key: 'packed', type: 'checkbox' }],
             rows: () => [[t('bag_ex_pack_1'), 1, true], [t('bag_ex_pack_2'), 0, true], [t('bag_ex_pack_3'), 1, false], [t('bag_ex_pack_4'), 2, false]],
+        }, {
+            // 🍴 מקומות אוכל שווים (לפי בקשה מפורשת, 2026-12-12: "מחברת מקומות האוכל; כן תעשה"): שם, עיר, מה להזמין, דירוג,
+            // קישור (נפתח בנגיעה - ר' tblValueHtml) ו"היינו שם". בלי שמות של מקומות אמיתיים - רק דוגמאות כלליות
+            key: 'food_places', icon: '🍴', v: 6,
+            cols: [
+                { key: 'place', type: 'text' },
+                { key: 'city', type: 'text' },
+                { key: 'order', type: 'text' },
+                { key: 'rating', type: 'select', options: [['must', '#f59e0b'], ['good', '#34d399'], ['try', '#60a5fa']] },
+                { key: 'link', type: 'text' },
+                { key: 'visited', type: 'checkbox' },
+            ],
+            rows: () => Array.from({ length: 4 }, (_, i) => [t(`bag_ex_food_${i + 1}`), '', t(`bag_ex_food_order_${i + 1}`), 2, '', false]),
         }],
     },
 ];
-const BAG_EXAMPLES_VERSION = 5;
+// 6 (2026-12-12) = מקומות אוכל שווים. הסימון של גרסה 6 נשמר בהגדרות החשבון (calPrefs.bagEx6) - בלי עמודה חדשה
+const BAG_EXAMPLES_VERSION = 6;
 // שמות ימים ושעות בפורמט של השפה; בעברית ובערבית השבוע מתחיל ביום ראשון
 function bagExDay(i, fromMonday) {
     const start = !fromMonday && ['he', 'ar'].includes(currentLang) ? 4 : 5; // 4.1.2026 = יום ראשון
@@ -1108,8 +1122,13 @@ async function bagMaybeSeedExamples() {
         const { data, error } = await supabaseClient.from('user_premium').select('bag_examples_seeded, bag_examples_v2, bag_examples_v3, bag_examples_v4, bag_examples_v5').eq('user_id', uid).maybeSingle();
         if (error || uid !== currentUserId) return false;
         bagSeedChecked = true;
-        const level = !(data && data.bag_examples_seeded) ? 0 : data.bag_examples_v5 ? 5 : data.bag_examples_v4 ? 4 : data.bag_examples_v3 ? 3 : data.bag_examples_v2 ? 2 : 1;
+        // גרסה 6 נבדקת בהגדרות החשבון - בלי לדעת מה יש בחשבון (אין חיבור) לא מוסיפים כלום, וננסה שוב בפתיחה הבאה
+        if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
+        if (typeof calServerPrefsOk !== 'undefined' && calServerPrefsOk !== true) { bagSeedChecked = false; return false; }
+        let level = !(data && data.bag_examples_seeded) ? 0 : data.bag_examples_v5 ? 5 : data.bag_examples_v4 ? 4 : data.bag_examples_v3 ? 3 : data.bag_examples_v2 ? 2 : 1;
+        if (level === 5 && typeof calPrefs !== 'undefined' && calPrefs && calPrefs.bagEx6) level = 6;
         if (level >= BAG_EXAMPLES_VERSION) { try { localStorage.setItem(localKey, '1'); } catch { /* פרטי */ } return false; }
+        if (typeof calSavePrefs === 'function') calSavePrefs({ bagEx6: true });
         // קודם הסימון ואז הדוגמאות - כדי ששני מכשירים שנפתחים באותו רגע לא ימלאו את התיק פעמיים
         const { error: flagError } = await supabaseClient.from('user_premium').upsert({ user_id: uid, username: currentUsername, bag_examples_seeded: true, bag_examples_v2: true, bag_examples_v3: true, bag_examples_v4: true, bag_examples_v5: true }, { onConflict: 'user_id' });
         if (flagError) return false;

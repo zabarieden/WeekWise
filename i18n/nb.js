@@ -322,7 +322,7 @@ translations.nb = {
     bag_ex_pg_hotel: "Hva skal med",
     bag_ex_tb_gifts: "Gaveideer",
     bag_examples_v2_toast: "🎁 Nye eksempler i vesken din: gaveideer, en pakkeliste for hotellet og en for flyturen",
-    faq_a_bag_examples_list: "En ny veske kommer med eksempler som du kan endre eller slette som alt annet: Hjem (handleliste, oppskrifter, ukens måltider), Familie (små øyeblikk, en liste til bursdagsfesten, aktiviteter og kurs), Ideer (ideer til helgen, gaveideer etter kategori, og hva du skal gjøre med sparepengene) og Turer (steder du vil dra til, pakkeliste for turen, pakkeliste for hotellet og en liste for å fly til utlandet). En veske som fantes fra før, får de nyeste én gang, i sine egne lommer.",
+    faq_a_bag_examples_list: "En ny veske kommer med eksempler som du kan endre eller slette som alt annet: Hjem (handleliste, oppskrifter, ukens måltider), Familie (små øyeblikk, en liste til bursdagsfesten, aktiviteter og kurs), Ideer (ideer til helgen, gaveideer etter kategori, og hva du skal gjøre med sparepengene) og Turer (steder du vil dra til, pakkeliste for turen, pakkeliste for hotellet og en liste for å fly til utlandet). I Turer finnes det også en tabell med gode spisesteder: sted, by, hva du bør bestille, vurdering og en lenke som åpnes med ett trykk. En veske som fantes fra før, får de nyeste én gang, i sine egne lommer.",
     faq_q_bag_examples_list: "Hvilke eksempler finnes i Min veske?",
     faq_a_nm_me1_guide: "Sky – figuren din i NOT10 Nourish+, i sin første form (Sky 1). Første gang, rett etter at du har blitt med, åpner en portal av lys seg med gnister rundt seg, og Sky flyr ut av den, forklarer med noen få trykk hva som venter, og blir så værende ved hvert spørsmål: mens måltidene velges, skriver han sammen med deg i boken sin, og et trykk på tipset viser et nytt. Til slutt feirer Sky med deg og tar deg med på en kort omvisning – og når omvisningen er over, har han ett lite øyeblikk til med deg. Hvis du går ut midt i – spørsmålene eller omvisningen – blir Sky glad for å se deg neste gang og spør om dere skal fortsette fra samme sted.",
     faq_q_nm_me1_guide: "Hvem viser vei inn i NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.nb = {
     bag_ex_task_2: "Ta ut gjenvinningen",
     bag_ex_tb_activities: "Aktiviteter og kurs",
     bag_ex_tb_meals: "Ukens måltider",
-    bag_ex_tb_packing: "Pakkeliste for turen",
+    bag_ex_tb_packing: "Pakkeliste for turen", bag_ex_tb_food_places: "Gode spisesteder", bag_ex_col_city: "By", bag_ex_col_order: "Hva du bør bestille", bag_ex_col_rating: "Vurdering", bag_ex_col_link: "Lenke", bag_ex_opt_must: "Må tilbake", bag_ex_opt_good: "Det var godt", bag_ex_opt_try: "Å prøve", bag_ex_food_1: "Pizzeriaen alle snakker om", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Frokost ved sjøen", bag_ex_food_order_2: "Pannekaker", bag_ex_food_3: "Et lite sushisted", bag_ex_food_order_3: "Lakseruller", bag_ex_food_4: "Is rundt hjørnet", bag_ex_food_order_4: "Pistasj",
     bag_ex_trips: "Turer",
     bag_ex_txt_moments: "Små ting som gjorde oss glade denne uken:\n• En kveldstur sammen etter middag\n• En tegning vi fikk i gave\n• Mye latter rundt middagsbordet",
     bag_ex_txt_recipes: "2 kopper mel\n2 egg\n1½ kopp melk\n1 ss sukker\n\nRør alt sammen, varm en panne og stek små pannekaker til de er gylne.",
@@ -4383,4 +4383,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '726';

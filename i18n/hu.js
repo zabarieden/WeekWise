@@ -322,7 +322,7 @@ translations.hu = {
     bag_ex_pg_hotel: "Mit vigyünk",
     bag_ex_tb_gifts: "Ajándékötletek",
     bag_examples_v2_toast: "🎁 Új példák a táskádban: ajándékötletek, egy szállodai és egy repülős lista",
-    faq_a_bag_examples_list: "Az új táska példákkal érkezik, amelyeket bármi máshoz hasonlóan módosíthatsz vagy törölhetsz: Otthon (bevásárlás, receptek, a hét ételei), Család (apró pillanatok, lista a szülinapi bulihoz, különórák és programok), Ötletek (hétvégi ötletek, ajándékötletek kategóriák szerint, és hogy mit kezdj a megtakarított pénzzel) és Utazások (helyek, ahová el szeretnél jutni, csomagolási lista az útra, csomagolás szállodába és repülés külföldre). A már meglévő táska egyszer megkapja a legújabbakat, a saját zsebeibe.",
+    faq_a_bag_examples_list: "Az új táska példákkal érkezik, amelyeket bármi máshoz hasonlóan módosíthatsz vagy törölhetsz: Otthon (bevásárlás, receptek, a hét ételei), Család (apró pillanatok, lista a szülinapi bulihoz, különórák és programok), Ötletek (hétvégi ötletek, ajándékötletek kategóriák szerint, és hogy mit kezdj a megtakarított pénzzel) és Utazások (helyek, ahová el szeretnél jutni, csomagolási lista az útra, csomagolás szállodába és repülés külföldre). Az Utazásokban van egy táblázat is a jó evőhelyekről: hely, város, mit rendelj, értékelés és egy link, ami egy koppintással megnyílik. A már meglévő táska egyszer megkapja a legújabbakat, a saját zsebeibe.",
     faq_q_bag_examples_list: "Milyen példák vannak a Táskámban?",
     faq_a_nm_me1_guide: "Sky – a karaktered a NOT10 Nourish+-ban, az első alakjában (Sky 1). Az első alkalommal, rögtön a csatlakozás után kinyílik egy fényportál, körülötte szikrák csillognak, kirepül belőle Sky, néhány koppintással elmondja, mi vár rád, aztán minden kérdés mellett ott marad: az étkezések kiválasztása közben veled együtt ír a könyvébe, és egy koppintás a tippjére egy újabbat mutat. A végén Sky veled ünnepel, és elvisz egy rövid körútra – és amikor a körút véget ér, még van egy kis közös pillanata veled. Ha félúton kilépsz – a kérdéseknél vagy a körút közben –, legközelebb Sky örül, hogy lát, és megkérdezi, folytassátok-e ugyanonnan.",
     faq_q_nm_me1_guide: "Ki kísér be a NOT10 Nourish+-ba?",
@@ -2184,7 +2184,7 @@ translations.hu = {
     bag_ex_task_2: "Kivinni a szelektívet",
     bag_ex_tb_activities: "Különórák és programok",
     bag_ex_tb_meals: "A hét ételei",
-    bag_ex_tb_packing: "Csomagolási lista az útra",
+    bag_ex_tb_packing: "Csomagolási lista az útra", bag_ex_tb_food_places: "Jó evőhelyek", bag_ex_col_city: "Város", bag_ex_col_order: "Mit rendelj", bag_ex_col_rating: "Értékelés", bag_ex_col_link: "Link", bag_ex_opt_must: "Vissza kell menni", bag_ex_opt_good: "Jó volt", bag_ex_opt_try: "Kipróbálni", bag_ex_food_1: "A pizzéria, amiről mindenki beszél", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Reggeli a tengerparton", bag_ex_food_order_2: "Palacsinta", bag_ex_food_3: "Egy kis sushizó", bag_ex_food_order_3: "Lazacos tekercs", bag_ex_food_4: "Fagyi a sarkon", bag_ex_food_order_4: "Pisztácia",
     bag_ex_trips: "Utazások",
     bag_ex_txt_moments: "Apróságok, amik örömet szereztek nekünk ezen a héten:\n• Közös esti séta vacsora után\n• Egy rajz, amit ajándékba kaptunk\n• Sok nevetés a vacsoránál",
     bag_ex_txt_recipes: "2 bögre liszt\n2 tojás\n1,5 bögre tej\n1 evőkanál cukor\n\nKeverj össze mindent, melegíts fel egy serpenyőt, és süss kis palacsintákat aranybarnára.",
@@ -4383,4 +4383,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '726';

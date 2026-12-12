@@ -322,7 +322,7 @@ translations.it = {
     bag_ex_pg_hotel: "Cosa portare",
     bag_ex_tb_gifts: "Idee regalo",
     bag_examples_v2_toast: "🎁 Nuovi esempi nella tua borsa: idee regalo, una lista per l'hotel e una per il volo",
-    faq_a_bag_examples_list: "Una borsa nuova arriva con esempi che puoi modificare o eliminare come tutto il resto: Casa (spesa, ricette, pasti della settimana), Famiglia (piccoli momenti, una lista per la festa di compleanno, attività e corsi), Idee (idee per il weekend, idee regalo per categoria e cosa fare con i soldi risparmiati) e Viaggi (posti dove vuoi andare, valigia per il viaggio, valigia per l'hotel e una lista per il volo all'estero). Una borsa che esisteva già riceve una sola volta i più nuovi, nelle sue tasche.",
+    faq_a_bag_examples_list: "Una borsa nuova arriva con esempi che puoi modificare o eliminare come tutto il resto: Casa (spesa, ricette, pasti della settimana), Famiglia (piccoli momenti, una lista per la festa di compleanno, attività e corsi), Idee (idee per il weekend, idee regalo per categoria e cosa fare con i soldi risparmiati) e Viaggi (posti dove vuoi andare, valigia per il viaggio, valigia per l'hotel e una lista per il volo all'estero). In Viaggi c'è anche una tabella di buoni posti per mangiare: posto, città, cosa ordinare, un voto e un link che si apre con un tocco. Una borsa che esisteva già riceve una sola volta i più nuovi, nelle sue tasche.",
     faq_q_bag_examples_list: "Quali esempi ci sono in La mia borsa?",
     faq_a_nm_me1_guide: "Sky – il tuo personaggio in NOT10 Nourish+, nella sua prima forma (Sky 1). La prima volta, subito dopo l'iscrizione, si apre un portale di luce tra mille scintille e Sky ne esce volando, spiega in pochi tocchi cosa ti aspetta e poi resta accanto a ogni domanda: mentre si scelgono i pasti scrive con te nel suo libro, e un tocco sul suo consiglio ne mostra un altro. Alla fine Sky festeggia con te e ti porta a fare un breve tour – e quando il tour finisce, ha ancora un piccolo momento con te. Se esci a metà – delle domande o del tour – la volta dopo Sky è felice di rivederti e chiede se continuare dallo stesso punto.",
     faq_q_nm_me1_guide: "Chi ti accompagna all'ingresso in NOT10 Nourish+?",
@@ -2184,7 +2184,7 @@ translations.it = {
     bag_ex_task_2: "Portare fuori la differenziata",
     bag_ex_tb_activities: "Attività e corsi",
     bag_ex_tb_meals: "Pasti della settimana",
-    bag_ex_tb_packing: "Valigia per il viaggio",
+    bag_ex_tb_packing: "Valigia per il viaggio", bag_ex_tb_food_places: "Buoni posti per mangiare", bag_ex_col_city: "Città", bag_ex_col_order: "Cosa ordinare", bag_ex_col_rating: "Voto", bag_ex_col_link: "Link", bag_ex_opt_must: "Da rifare", bag_ex_opt_good: "Era buono", bag_ex_opt_try: "Da provare", bag_ex_food_1: "La pizzeria di cui parlano tutti", bag_ex_food_order_1: "Margherita", bag_ex_food_2: "Colazione sul mare", bag_ex_food_order_2: "Pancake", bag_ex_food_3: "Un piccolo posto di sushi", bag_ex_food_order_3: "Roll al salmone", bag_ex_food_4: "Gelato dietro l'angolo", bag_ex_food_order_4: "Pistacchio",
     bag_ex_trips: "Viaggi",
     bag_ex_txt_moments: "Piccole cose che ci hanno resi felici questa settimana:\n• Una passeggiata serale insieme dopo cena\n• Un disegno ricevuto in regalo\n• Tante risate a cena",
     bag_ex_txt_recipes: "2 tazze di farina\n2 uova\n1 tazza e mezza di latte\n1 cucchiaio di zucchero\n\nMescola tutto, scalda una padella e cuoci dei piccoli pancake finché sono dorati.",
@@ -4381,4 +4381,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '725';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '726';
