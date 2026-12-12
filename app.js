@@ -2424,8 +2424,10 @@ const APP_TOUR_STEPS = [
     { id: 'date', ch: 'home', ctx: 'home', icon: '📅', target: '#home-greeting-date', titleKey: 'apptour_date_title', text: 'apptour_date_text', optional: true },
     // ⛅ מזג האוויר - פעם אחת בסיור (בקשתה 2026-12-07: "שמראים בסיור את המזג האוויר כמובן פעם אחת"): בזמן השלב השמיים מראים
     // דוגמה (appTourWxPreview). בחשבון חדש בקשת המיקום מופיעה רק אחרי הסיור (appTourAfter ב-home.js)
-    { id: 'wx', ch: 'home', ctx: 'home', icon: '⛅', target: '#home-greeting-date', titleKey: 'apptour_wx_title', text: 'apptour_wx_text', optional: true, wxPreview: true,
-        dyn: () => (typeof isHomeWeatherOn === 'function' && isHomeWeatherOn() ? null : { titleKey: 'apptour_wx_title', text: 'apptour_wx_ask_text' }) },
+    // 2026-12-12 (בקשתה: "תראה לו עם מזג אוויר ובלי והוא יבחר באותו רגע ותראה לו גם המבורגר"): בוחרים בתוך השלב (wxTourMount),
+    // והשלב הבא פותח את התפריט על המתג. m_weather (בחלק של ההגדרות) לא חוזר באותו סיור (dupOf)
+    { id: 'wx', ch: 'home', ctx: 'home', icon: '⛅', target: '#home-greeting-date', titleKey: 'apptour_wx_title', text: 'apptour_wx_pick_text', optional: true, wxPreview: true, wxPick: true },
+    { id: 'wx_menu', ch: 'home', ctx: 'menu', icon: '⛅', target: '#hamburger-drawer-overlay .menu-wx-row', titleKey: 'disc_t_weather', text: 'apptour_wx_menu_text' },
     // opens = 👆 לומדים תוך כדי עשייה (בחירתה 2026-12-05): כשהשלב הבא בתוך מה שהכפתור פותח - נוגעים בכפתור האמיתי כדי להיכנס
     { id: 'focus', ch: 'home', ctx: 'home', icon: '◎', target: '#btn-home-focus', titleKey: 'home_focus_label', text: 'apptour_focus_text', optional: true, opens: 'focus' },
     // בתוך מצב הפוקוס עצמו (לפי בקשה מפורשת, 2026-11-08: "שהסיור יסביר על הפוקוס"): הכרטיס, פתק באמצע, יציאה
@@ -2528,7 +2530,7 @@ const APP_TOUR_STEPS = [
     // (2026-10-13: "התראות תזכורת אפשר למחוק בסיור") - קבוצת ההתראות עצמה נשארת
     { id: 's_menu', ch: 'settings', ctx: 'menu', target: '[data-tour="m-settings"]', text: 'apptour_s_menu_text' },
     // ⛅ מתג מזג האוויר ממש מתחת להגדרות (2026-12-03)
-    { id: 'm_weather', ch: 'settings', ctx: 'menu', icon: '⛅', target: '#hamburger-drawer-overlay .menu-wx-row', titleKey: 'disc_t_weather', text: 'dt_weather_text' },
+    { id: 'm_weather', ch: 'settings', ctx: 'menu', icon: '⛅', target: '#hamburger-drawer-overlay .menu-wx-row', titleKey: 'disc_t_weather', text: 'dt_weather_text', dupOf: 'wx_menu' },
     { id: 's_appearance', ch: 'settings', ctx: 'settings', target: '[data-tour="s-appearance"]', text: 'apptour_s_appearance_text' },
     { id: 's_personalization', ch: 'settings', ctx: 'settings', target: '[data-tour="s-personalization"]', text: 'apptour_s_personalization_text' },
     { id: 's_notifications', ch: 'settings', ctx: 'settings', target: '[data-tour="s-notifications"]', text: 'apptour_s_notifications_text' },
@@ -2597,7 +2599,7 @@ const APP_TOUR_INT_STEPS = { day: ['m_myweek'], goals: ['m_vision', 'g_demo'], f
 // פותחת את העולמות שבו (appTourWorldsHtml), ו"להתחיל" = כל הנושא. x_* = השלבים שבפנים (DISC_TOUR ב-discover.js).
 // שלב חדש בתכונה - גם לרשימת ה-ids של העולם שלה
 const APP_TOUR_WORLDS = {
-    homescreen: { icon: '🏠', key: 'apptour_ch_home', ids: ['date', 'wx', 'notedest', 'noteline'] },
+    homescreen: { icon: '🏠', key: 'apptour_ch_home', ids: ['date', 'wx', 'wx_menu', 'notedest', 'noteline'] },
     focus: { icon: '◎', key: 'home_focus_label', ids: ['focus', 'f_card', 'f_block', 'f_note', 'f_exit'] },
     myday: { icon: '🗓️', key: 'today_tasks_title', ids: ['peek', 'x_myday_tabs', 'x_myday_add', 'x_myday_edit'] },
     calendar: { icon: '📅', key: 'nav_myweek', ids: ['m_myweek', 'x_cal_views', 'x_cal_grid', 'x_cal_add', 'x_cal_form', 'x_cal_free', 'x_cal_search', 'x_cal_share', 'x_cal_settings', 'x_cal_cals', 'x_cal_more', 'x_cal_week', 'x_cal_all', 'x_cal_meetings', 's_gcal_inside'] },
@@ -2754,7 +2756,9 @@ async function appTourCheckUsed() {
 function appTourBasePlan() {
     return appTourSteps.map((step, index) => ({ step, index }))
         .filter(({ step }) => !(step.optional && (step.ctx === 'home' || step.ctx === 'newme') && !appTourResolveTarget(step)))
-        .filter(({ step }) => !step.when || step.when());
+        .filter(({ step }) => !step.when || step.when())
+        // אותו דבר כבר הוצג קודם באותו סיור (למשל המתג של מזג האוויר בתפריט)
+        .filter(({ step }) => !(step.dupOf && appTourSteps.some(s => s.id === step.dupOf)));
 }
 function appTourNewCounts(base) {
     const seen = appTourSeenSet();
@@ -2809,7 +2813,8 @@ function appTourTopicSteps(tp, filtered) {
         return x;
     });
     if (!filtered) return list;
-    return list.filter(s => !(s.optional && (s.ctx === 'home' || s.ctx === 'newme') && !appTourResolveTarget(s))).filter(s => !s.when || s.when());
+    return list.filter(s => !(s.optional && (s.ctx === 'home' || s.ctx === 'newme') && !appTourResolveTarget(s))).filter(s => !s.when || s.when())
+        .filter(s => !(s.dupOf && list.some(o => o.id === s.dupOf)));
 }
 // השם של נושא / עולם בלי אימוג'י בהתחלה (יש לו אריח עם אייקון משלו)
 function appTourPlain(s) { return String(s || '').replace(/^[\p{Extended_Pictographic}️\s]+/u, '').trim() || String(s || ''); }
@@ -3356,9 +3361,11 @@ function appTourRender(step) {
     // קישורים - להציג בתפריט או לא (lists.js); מעקב הארוחות - יעד הקלוריות והקלוריות ב"היום שלי"
     const mountFn = step.talkPick && typeof rpTalkPickMount === 'function' ? box => rpTalkPickMount(box, 'tour')
         : step.linksPick && typeof lnkTourMount === 'function' ? lnkTourMount
-        : step.kcalPick ? kcalTourMount : null;
+        : step.kcalPick ? kcalTourMount
+        : step.wxPick ? wxTourMount : null;
     askEl.onclick = null;
     delete askEl.dataset.kcalOther;
+    delete askEl.dataset.wxPick;
     if (mountFn) mountFn(askEl);
     askEl.classList.toggle('hidden', !step.ask && !mountFn);
     askEl.classList.toggle('is-single', step.ask === 'style');
@@ -3460,6 +3467,7 @@ function appTourCycleNoteDest(i) {
 // למה שבאמת (כבוי, או מזג האוויר של עכשיו)
 let appTourWxOn = false;
 function appTourWxPreview(on) {
+    clearInterval(appTourWxCycle);
     if (on) {
         if (typeof applyHomeWeather !== 'function') return;
         appTourWxOn = true;
@@ -3469,6 +3477,72 @@ function appTourWxPreview(on) {
     if (!appTourWxOn) return;
     appTourWxOn = false;
     if (typeof refreshHomeWeather === 'function') refreshHomeWeather(false);
+}
+// ⛅ הבחירה בתוך הסיור (בקשתה 2026-12-12: "תראה לו עם מזג אוויר ובלי והוא יבחר באותו רגע", בלי כל ההסבר): שני כפתורים.
+// עד שבוחרים - השמיים מתחלפים לבד בין "עם" ל"בלי". "עם" מבקש את המיקום מיד (מהנגיעה עצמה); בלי אישור - נשאר "בלי" עם הודעה.
+// "בלי" מכבה, ואז גם בקשת המיקום שאחרי הסיור לא מגיעה. השלב הבא (wx_menu) מראה את המתג בתפריט
+let appTourWxCycle = 0;
+function wxTourSyncSwitches() {
+    if (typeof syncMenuWeatherToggle === 'function') syncMenuWeatherToggle();
+    const tg = document.getElementById('home-weather-toggle');
+    if (tg) tg.checked = isHomeWeatherOn();
+}
+function appTourWxShow(on) {
+    if (typeof applyHomeWeather !== 'function') return;
+    appTourWxOn = true;
+    applyHomeWeather(on ? { sky: 'partly', day: true, preview: true } : null);
+}
+function wxTourMount(box) {
+    if (!box || typeof isHomeWeatherOn !== 'function') return;
+    clearInterval(appTourWxCycle);
+    const cur = box.dataset.wxPick || (isHomeWeatherOn() ? 'on' : '');
+    const btn = (k, icon, key) => {
+        const on = cur === k;
+        return `<button type="button" class="app-tour-opt wx-tour-opt${on ? ' is-on' : ''}" aria-pressed="${on}" data-wx-pick="${k}"><span class="app-tour-opt-icon" aria-hidden="true">${icon}</span><span class="app-tour-opt-name">${appTourEsc(t(key))}</span></button>`;
+    };
+    box.innerHTML = `<div class="wx-tour-pick" role="group" aria-label="${appTourEsc(t('apptour_wx_title'))}">${btn('on', '⛅', 'apptour_wx_with')}${btn('off', '🌙', 'apptour_wx_without')}</div>`;
+    if (!cur) {
+        // עוד לא נבחר: "עם" ו"בלי" מתחלפים בשמיים (והכפתור המתאים מסומן קלות), עד הנגיעה הראשונה
+        let showOn = true;
+        const tick = () => {
+            appTourWxShow(showOn);
+            box.querySelectorAll('[data-wx-pick]').forEach(b => b.classList.toggle('is-peek', (b.dataset.wxPick === 'on') === showOn));
+            showOn = !showOn;
+        };
+        tick();
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) appTourWxCycle = setInterval(tick, 1800);
+    } else appTourWxShow(cur === 'on');
+    const markAsked = () => { try { if (currentUserId) localStorage.setItem(`weekwise_weather_asked_${currentUserId}`, '1'); } catch {} };
+    box.querySelectorAll('[data-wx-pick]').forEach(b => b.onclick = async () => {
+        const k = b.dataset.wxPick;
+        clearInterval(appTourWxCycle);
+        box.dataset.wxPick = k;
+        markAsked();
+        if (k === 'off') {
+            if (isHomeWeatherOn()) {
+                try { localStorage.setItem(HOME_WEATHER_KEY, 'false'); localStorage.removeItem(HOME_WEATHER_COORDS_KEY); localStorage.removeItem(HOME_WEATHER_CACHE_KEY); } catch {}
+            }
+            homeWeatherSaveAccount(false);
+            wxTourSyncSwitches();
+            wxTourMount(box);
+            return;
+        }
+        wxTourMount(box);
+        if (isHomeWeatherOn()) return;
+        if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
+        const manual = homeWxManualPlace();
+        const coords = manual ? null : await homeWeatherLocate();
+        if (!coords && !manual) {
+            showAppToast(t('weather_location_denied'), 'error');
+            box.dataset.wxPick = 'off';
+            homeWeatherSaveAccount(false);
+            if (appTourActive) wxTourMount(box);
+            return;
+        }
+        try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); if (coords) localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); localStorage.setItem('weekwise_weather_uid', currentUserId); } catch {}
+        homeWeatherSaveAccount(true);
+        wxTourSyncSwitches();
+    });
 }
 function appTourResetNoteDest() {
     if (!appTourNoteCycled) return;
@@ -3789,7 +3863,7 @@ async function markAppTourSeen() {
 // 🚀 הסיור הקצר: 5 דברים שהכי חשוב להכיר (ירח הלילה עם הנגיעה האמיתית ביניהם), וכרטיס סיום עם "לסיור המלא"
 // + "השגרה שלי" מבפנים, עם הבלוקים (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים והכל")
 // 📝 כפתור הפתקים ראשון - לפני הכול (לפי בקשה מפורשת, 2026-12-05); 🗣️ שיחת סוף שבוע - רק למי שעוד לא פגש אותה
-const APP_TOUR_QUICK_IDS = ['notedest', 'wx', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'];
+const APP_TOUR_QUICK_IDS = ['notedest', 'wx', 'wx_menu', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'];
 // 🧭 לפי התשובות (appTourAns): "לכתוב במילים שלי" / "גם וגם" - גם כלי הלו"ז של העוזר; כל תחום שנבחר - הפריט שלו בתפריט
 // (לפי סדר התפריט: מה שלפני "השגרה שלי" לפניה, והשאר אחרי החלק של השגרה). withAsk - השאלות עצמן בהתחלה.
 // בכרטיס האחרון - המתנה של מסע הגילויים, שמתחיל מחר
