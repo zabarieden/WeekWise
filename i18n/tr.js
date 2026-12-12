@@ -1082,6 +1082,7 @@ translations.tr = {
     room_quote_edit_title: "Alıntıyı düzenle",
     room_quote_ph: "Kitaptaki cümle…",
     room_quotes_add: "+ Alıntı",
+    quote_practice_btn: "Bu hafta çalış", quote_practice_on: "Çalışılıyor · gün {n}/7", quote_practice_stop: "Bu cümleyi çalışmayı bırak", quote_practice_tag: "Çalışılacak cümle · gün {n}/7", quote_practice_toast: "Cümle bir hafta boyunca her gün “Günüm”de görünecek", quote_practice_max: "Aynı anda en fazla 3 cümle çalışabilirsin", quote_photo_none: "Fotoğrafta işaretli bir kısım bulunamadı. Cümleyi işaretle ve fotoğrafı yeniden çek.", feature_name_quote_photo: "Kitap Cümlesi Fotoğrafı", faq_q_quote_practice: "Bir kitaptaki cümleyi nasıl çalışırım?", faq_a_quote_practice: "Alıntılar listesinde bir alıntının altındaki “Bu hafta çalış”a dokun. Bir hafta boyunca cümle her gün “Günüm”de görünür ve okuduktan sonra ✓ koyabilirsin. Alıntının üzerinde 7 günün kaçıncısında olduğun görünür, oraya dokunmak çalışmayı durdurur. Aynı anda en fazla 3 cümle çalışabilirsin.", faq_q_quote_photo: "Bir kitap sayfasının fotoğrafından alıntı ekleyebilir miyim?", faq_a_quote_photo: "Evet. “+ Alıntı”da “Fotoğraftan doldur”a dokun ve cümleyi işaretledikten sonra sayfanın fotoğrafını çek – altını çizerek, fosforlu kalemle, daire içine alarak ya da parmağınla göstererek. Kutuya yalnızca işaretli kısım girer ve kaydetmeden önce gerekmeyeni silebilirsin. Kitabın adı ya da yazarı sayfada basılıysa onlar da doldurulur.",
     room_quotes_empty: "Burada henüz alıntı yok",
     room_quotes_title: "💬 Sevdiğim kitaplardan alıntılar",
     room_shelf_quotes: "Alıntılar",
@@ -4382,4 +4383,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '727';

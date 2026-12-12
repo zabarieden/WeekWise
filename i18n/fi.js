@@ -1082,6 +1082,7 @@ translations.fi = {
     room_quote_edit_title: "Muokkaa lainausta",
     room_quote_ph: "Lause kirjasta…",
     room_quotes_add: "+ Lainaus",
+    quote_practice_btn: "Harjoittele tällä viikolla", quote_practice_on: "Harjoituksessa · päivä {n}/7", quote_practice_stop: "Lopeta tämän lauseen harjoittelu", quote_practice_tag: "Harjoiteltava lause · päivä {n}/7", quote_practice_toast: "Lause näkyy kohdassa ”Päiväni” joka päivä koko viikon ajan", quote_practice_max: "Voit harjoitella enintään 3 lausetta kerrallaan", quote_photo_none: "Kuvasta ei löytynyt merkittyä kohtaa. Merkitse lause ja ota kuva uudelleen.", feature_name_quote_photo: "Kuva kirjan lauseesta", faq_q_quote_practice: "Miten harjoittelen lausetta kirjasta?", faq_a_quote_practice: "Napauta lainausten listassa lainauksen alla ”Harjoittele tällä viikolla”. Viikon ajan lause näkyy joka päivä kohdassa ”Päiväni”, ja voit merkitä ✓, kun olet lukenut sen. Lainauksessa näkyy, monesko päivä seitsemästä on menossa, ja napautus siinä lopettaa harjoittelun. Voit harjoitella enintään 3 lausetta kerrallaan.", faq_q_quote_photo: "Voinko lisätä lainauksen kirjan sivun kuvasta?", faq_a_quote_photo: "Voit. Napauta kohdassa ”+ Lainaus” ”Täytä kuvasta” ja kuvaa sivu, kun olet merkinnyt lauseen – alleviivaamalla, korostuskynällä, ympyröimällä tai osoittamalla sormella. Kenttään tulee vain merkitty kohta, ja voit poistaa tarpeettoman ennen tallennusta. Jos kirjan nimi tai kirjoittaja on painettu sivulle, nekin täytetään.",
     room_quotes_empty: "Täällä ei ole vielä lainauksia",
     room_quotes_title: "💬 Lainauksia kirjoista, joita rakastin",
     room_shelf_quotes: "Lainaukset",
@@ -4383,4 +4384,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '727';

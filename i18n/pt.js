@@ -1082,6 +1082,7 @@ translations.pt = {
     room_quote_edit_title: "Editar citação",
     room_quote_ph: "A frase do livro…",
     room_quotes_add: "+ Citação",
+    quote_practice_btn: "Praticar esta semana", quote_practice_on: "Praticando · dia {n} de 7", quote_practice_stop: "Parar de praticar esta frase", quote_practice_tag: "Frase para praticar · dia {n} de 7", quote_practice_toast: "A frase vai aparecer em “Meu Dia” todos os dias durante uma semana inteira", quote_practice_max: "Você pode praticar até 3 frases ao mesmo tempo", quote_photo_none: "Nenhuma parte marcada foi encontrada na foto. Marque a frase e tire a foto de novo.", feature_name_quote_photo: "Foto de Frase de Livro", faq_q_quote_practice: "Como pratico uma frase de um livro?", faq_a_quote_practice: "Na lista de citações, toque em “Praticar esta semana” embaixo de uma citação. Durante uma semana a frase aparece todos os dias em “Meu Dia”, e você pode marcar ✓ depois de lê-la. Na citação você vê em que dia dos 7 está, e um toque ali encerra a prática. Você pode praticar até 3 frases ao mesmo tempo.", faq_q_quote_photo: "Posso adicionar uma citação a partir da foto de uma página de livro?", faq_a_quote_photo: "Sim. Em “+ Citação”, toque em “Preencher a partir de uma foto” e fotografe a página depois de marcar a frase – sublinhada, com marca-texto, circulada ou apontada com o dedo. Só a parte marcada entra na caixa, e você pode apagar o que não precisar antes de salvar. Se o título do livro ou o autor estiverem impressos na página, eles também são preenchidos.",
     room_quotes_empty: "Ainda não há citações aqui",
     room_quotes_title: "💬 Citações de livros que amei",
     room_shelf_quotes: "Citações",
@@ -4381,4 +4382,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '727';

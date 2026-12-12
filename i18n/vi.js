@@ -1082,6 +1082,7 @@ translations.vi = {
     room_quote_edit_title: "Sửa trích dẫn",
     room_quote_ph: "Câu trong sách…",
     room_quotes_add: "+ Trích dẫn",
+    quote_practice_btn: "Luyện trong tuần này", quote_practice_on: "Đang luyện · ngày {n}/7", quote_practice_stop: "Ngừng luyện câu này", quote_practice_tag: "Câu cần luyện · ngày {n}/7", quote_practice_toast: "Câu này sẽ hiện trong “Ngày Của Tôi” mỗi ngày suốt một tuần", quote_practice_max: "Bạn có thể luyện tối đa 3 câu cùng lúc", quote_photo_none: "Không tìm thấy phần được đánh dấu trong ảnh. Hãy đánh dấu câu và chụp lại.", feature_name_quote_photo: "Ảnh câu trong sách", faq_q_quote_practice: "Làm sao để luyện một câu trong sách?", faq_a_quote_practice: "Trong danh sách trích dẫn, chạm “Luyện trong tuần này” bên dưới một trích dẫn. Trong một tuần, câu đó hiện mỗi ngày trong “Ngày Của Tôi”, và bạn có thể đánh ✓ sau khi đọc. Trên trích dẫn có ghi đang ở ngày thứ mấy trong 7 ngày, và chạm vào đó sẽ dừng luyện. Bạn có thể luyện tối đa 3 câu cùng lúc.", faq_q_quote_photo: "Có thể thêm trích dẫn từ ảnh chụp trang sách không?", faq_a_quote_photo: "Có. Trong “+ Trích dẫn”, chạm “Điền từ ảnh” rồi chụp trang sách sau khi đánh dấu câu – gạch chân, tô bút dạ quang, khoanh tròn hoặc chỉ bằng ngón tay. Chỉ phần được đánh dấu được đưa vào ô, và bạn có thể xóa phần không cần trước khi lưu. Nếu tên sách hoặc tác giả được in trên trang, chúng cũng được điền sẵn.",
     room_quotes_empty: "Chưa có trích dẫn nào",
     room_quotes_title: "💬 Trích dẫn từ những cuốn sách tôi yêu thích",
     room_shelf_quotes: "Trích dẫn",
@@ -4381,4 +4382,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '727';

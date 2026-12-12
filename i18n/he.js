@@ -1082,6 +1082,7 @@ translations.he = {
     room_quote_edit_title: "עריכת ציטוט",
     room_quote_ph: "המשפט מהספר…",
     room_quotes_add: "+ ציטוט",
+    quote_practice_btn: "לתרגל השבוע", quote_practice_on: "בתרגול · יום {n} מתוך 7", quote_practice_stop: "להפסיק לתרגל את המשפט", quote_practice_tag: "משפט לתרגול · יום {n} מתוך 7", quote_practice_toast: "המשפט יופיע ב״היום שלי״ כל יום, שבוע שלם", quote_practice_max: "אפשר לתרגל עד 3 משפטים בבת אחת", quote_photo_none: "לא נמצא חלק מסומן בתמונה. אפשר לסמן את המשפט ולצלם שוב.", feature_name_quote_photo: "צילום משפט מספר", faq_q_quote_practice: "איך מתרגלים משפט מספר?", faq_a_quote_practice: "ברשימת הציטוטים נוגעים ב״לתרגל השבוע״ מתחת לציטוט. במשך שבוע המשפט מופיע כל יום ב״היום שלי״, ואפשר לסמן ✓ אחרי שקוראים אותו. על הציטוט רואים באיזה יום מתוך 7 נמצאים, ונגיעה שם מפסיקה את התרגול. אפשר לתרגל עד 3 משפטים בבת אחת.", faq_q_quote_photo: "אפשר להוסיף ציטוט מתמונה של דף בספר?", faq_a_quote_photo: "כן. ב״+ ציטוט״ נוגעים ב״מילוי מתמונה״ ומצלמים את הדף אחרי שמסמנים את המשפט – בקו מתחת, במרקר, בעיגול או עם האצבע. רק החלק המסומן נכנס לתיבה, ואפשר למחוק ממנו מה שלא צריך לפני השמירה. אם שם הספר או מי שכתב מודפסים בדף, גם הם מתמלאים.",
     room_quotes_empty: "עוד אין כאן ציטוטים",
     room_quotes_title: "💬 ציטוטים מספרים שאהבתי",
     room_shelf_quotes: "ציטוטים",
@@ -4375,4 +4376,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '727';

@@ -1082,6 +1082,7 @@ translations.zh = {
     room_quote_edit_title: "编辑摘句",
     room_quote_ph: "书中的句子…",
     room_quotes_add: "+ 摘句",
+    quote_practice_btn: "本周练习", quote_practice_on: "练习中 · 第 {n}/7 天", quote_practice_stop: "停止练习这句话", quote_practice_tag: "要练习的句子 · 第 {n}/7 天", quote_practice_toast: "这句话会连续一周每天出现在“我的一天”里", quote_practice_max: "最多可以同时练习 3 句话", quote_photo_none: "照片里没有找到标记的部分。请把句子标出来后再拍一次。", feature_name_quote_photo: "书中句子照片", faq_q_quote_practice: "怎么练习书里的一句话？", faq_a_quote_practice: "在摘句列表里，点摘句下方的“本周练习”。一周内这句话每天都会出现在“我的一天”里，读完后可以打 ✓。摘句上会显示现在是 7 天中的第几天，点那里就能停止练习。最多可以同时练习 3 句话。", faq_q_quote_photo: "可以从书页照片添加摘句吗？", faq_a_quote_photo: "可以。在“+ 摘句”里点“从照片填写”，先把句子标出来再拍下这一页——划线、荧光笔、圈起来或用手指指着都可以。只有标记的部分会进入输入框，保存前可以删掉不需要的内容。如果书名或作者印在这一页上，也会一起填好。",
     room_quotes_empty: "这里还没有摘句",
     room_quotes_title: "💬 喜欢的书中摘句",
     room_shelf_quotes: "摘句",
@@ -4381,4 +4382,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '727';

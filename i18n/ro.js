@@ -1082,6 +1082,7 @@ translations.ro = {
     room_quote_edit_title: "Modifică citatul",
     room_quote_ph: "Fraza din carte…",
     room_quotes_add: "+ Citat",
+    quote_practice_btn: "Exersează săptămâna asta", quote_practice_on: "În exersare · ziua {n} din 7", quote_practice_stop: "Nu mai exersa această frază", quote_practice_tag: "Frază de exersat · ziua {n} din 7", quote_practice_toast: "Fraza va apărea în „Ziua Mea” în fiecare zi, o săptămână întreagă", quote_practice_max: "Poți exersa cel mult 3 fraze în același timp", quote_photo_none: "Nu s-a găsit nicio parte marcată în fotografie. Marchează fraza și fă din nou fotografia.", feature_name_quote_photo: "Fotografia unei Fraze din Carte", faq_q_quote_practice: "Cum exersez o frază dintr-o carte?", faq_a_quote_practice: "În lista de citate, atinge „Exersează săptămâna asta” sub un citat. Timp de o săptămână fraza apare în fiecare zi în „Ziua Mea”, și poți pune ✓ după ce o citești. Pe citat vezi în a câta zi din 7 ești, iar o atingere acolo oprește exersarea. Poți exersa cel mult 3 fraze în același timp.", faq_q_quote_photo: "Pot adăuga un citat dintr-o fotografie a unei pagini de carte?", faq_a_quote_photo: "Da. În „+ Citat”, atinge „Completează dintr-o fotografie” și fotografiază pagina după ce marchezi fraza – subliniată, cu marker, încercuită sau arătată cu degetul. În casetă intră doar partea marcată, iar înainte de salvare poți șterge ce nu-ți trebuie. Dacă titlul cărții sau autorul sunt tipărite pe pagină, se completează și ele.",
     room_quotes_empty: "Încă nu sunt citate aici",
     room_quotes_title: "💬 Citate din cărți pe care le-am iubit",
     room_shelf_quotes: "Citate",
@@ -4386,4 +4387,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '727';

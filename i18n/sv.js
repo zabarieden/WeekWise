@@ -1082,6 +1082,7 @@ translations.sv = {
     room_quote_edit_title: "Ändra citat",
     room_quote_ph: "Meningen ur boken…",
     room_quotes_add: "+ Citat",
+    quote_practice_btn: "Öva den här veckan", quote_practice_on: "Övas · dag {n} av 7", quote_practice_stop: "Sluta öva på den här meningen", quote_practice_tag: "Mening att öva · dag {n} av 7", quote_practice_toast: "Meningen visas i ”Min Dag” varje dag i en hel vecka", quote_practice_max: "Du kan öva på upp till 3 meningar samtidigt", quote_photo_none: "Ingen markerad del hittades på fotot. Markera meningen och ta fotot igen.", feature_name_quote_photo: "Foto av en Mening ur en Bok", faq_q_quote_practice: "Hur övar jag på en mening ur en bok?", faq_a_quote_practice: "I listan med citat trycker du på ”Öva den här veckan” under ett citat. I en vecka visas meningen varje dag i ”Min Dag”, och du kan bocka av ✓ när du har läst den. På citatet ser du vilken dag av 7 du är på, och ett tryck där avslutar övningen. Du kan öva på upp till 3 meningar samtidigt.", faq_q_quote_photo: "Kan jag lägga till ett citat från ett foto av en boksida?", faq_a_quote_photo: "Ja. I ”+ Citat” trycker du på ”Fyll i från ett foto” och fotograferar sidan när du har markerat meningen – understruken, markerad med överstrykningspenna, inringad eller utpekad med fingret. Bara den markerade delen hamnar i rutan, och du kan ta bort det du inte behöver innan du sparar. Om bokens titel eller författare står tryckt på sidan fylls de också i.",
     room_quotes_empty: "Här finns inga citat än",
     room_quotes_title: "💬 Citat ur böcker jag älskat",
     room_shelf_quotes: "Citat",
@@ -4383,4 +4384,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '727';

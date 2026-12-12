@@ -1082,6 +1082,7 @@ translations.cs = {
     room_quote_edit_title: "Upravit citát",
     room_quote_ph: "Věta z knihy…",
     room_quotes_add: "+ Citát",
+    quote_practice_btn: "Procvičovat tento týden", quote_practice_on: "Procvičuje se · den {n} ze 7", quote_practice_stop: "Přestat procvičovat tuto větu", quote_practice_tag: "Věta k procvičení · den {n} ze 7", quote_practice_toast: "Věta se bude celý týden každý den zobrazovat v „Můj Den“", quote_practice_max: "Najednou můžete procvičovat nejvýše 3 věty", quote_photo_none: "Na fotce se nenašla žádná označená část. Označte větu a vyfoťte ji znovu.", feature_name_quote_photo: "Fotka věty z knihy", faq_q_quote_practice: "Jak procvičovat větu z knihy?", faq_a_quote_practice: "V seznamu citátů klepněte pod citátem na „Procvičovat tento týden“. Po celý týden se věta každý den zobrazuje v „Můj Den“ a po přečtení ji můžete označit ✓. Na citátu vidíte, kolikátý den ze 7 právě je, a klepnutím tam procvičování ukončíte. Najednou můžete procvičovat nejvýše 3 věty.", faq_q_quote_photo: "Můžu přidat citát z fotky stránky knihy?", faq_a_quote_photo: "Ano. V „+ Citát“ klepněte na „Vyplnit z fotky“ a vyfoťte stránku poté, co větu označíte – podtržením, zvýrazňovačem, zakroužkováním nebo ukázáním prstem. Do pole se dostane jen označená část a před uložením můžete smazat, co nepotřebujete. Pokud je na stránce vytištěný název knihy nebo autor, vyplní se také.",
     room_quotes_empty: "Zatím tu nejsou žádné citáty",
     room_quotes_title: "💬 Citáty z mých oblíbených knih",
     room_shelf_quotes: "Citáty",
@@ -4387,4 +4388,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '727';

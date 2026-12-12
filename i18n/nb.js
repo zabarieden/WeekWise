@@ -1082,6 +1082,7 @@ translations.nb = {
     room_quote_edit_title: "Endre sitat",
     room_quote_ph: "Setningen fra boken…",
     room_quotes_add: "+ Sitat",
+    quote_practice_btn: "Øv denne uken", quote_practice_on: "Øves · dag {n} av 7", quote_practice_stop: "Slutt å øve på denne setningen", quote_practice_tag: "Setning å øve på · dag {n} av 7", quote_practice_toast: "Setningen vises i «Min Dag» hver dag i en hel uke", quote_practice_max: "Du kan øve på opptil 3 setninger samtidig", quote_photo_none: "Fant ingen markert del på bildet. Marker setningen og ta bildet på nytt.", feature_name_quote_photo: "Bilde av en Setning fra en Bok", faq_q_quote_practice: "Hvordan øver jeg på en setning fra en bok?", faq_a_quote_practice: "I listen over sitater trykker du på «Øv denne uken» under et sitat. I en uke vises setningen hver dag i «Min Dag», og du kan krysse av ✓ når du har lest den. På sitatet ser du hvilken dag av 7 du er på, og et trykk der stopper øvingen. Du kan øve på opptil 3 setninger samtidig.", faq_q_quote_photo: "Kan jeg legge til et sitat fra et bilde av en bokside?", faq_a_quote_photo: "Ja. I «+ Sitat» trykker du på «Fyll ut fra et bilde» og tar bilde av siden etter at du har markert setningen – understreket, med merkepenn, ringet inn eller pekt på med fingeren. Bare den markerte delen kommer i feltet, og du kan slette det du ikke trenger før du lagrer. Står bokens tittel eller forfatter trykt på siden, fylles de også ut.",
     room_quotes_empty: "Ingen sitater her ennå",
     room_quotes_title: "💬 Sitater fra bøker jeg har elsket",
     room_shelf_quotes: "Sitater",
@@ -4383,4 +4384,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '727';

@@ -1082,6 +1082,7 @@ translations.ja = {
     room_quote_edit_title: "名言を編集",
     room_quote_ph: "本の一節…",
     room_quotes_add: "＋名言",
+    quote_practice_btn: "今週練習する", quote_practice_on: "練習中・{n}/7日目", quote_practice_stop: "この文の練習をやめる", quote_practice_tag: "練習する文・{n}/7日目", quote_practice_toast: "この文が1週間、毎日「わたしの一日」に表示されます", quote_practice_max: "同時に練習できる文は3つまでです", quote_photo_none: "写真の中に印をつけた部分が見つかりませんでした。文に印をつけて、もう一度撮影してください。", feature_name_quote_photo: "本の一文の写真", faq_q_quote_practice: "本の一文を練習するには？", faq_a_quote_practice: "名言の一覧で、名言の下にある「今週練習する」をタップします。1週間、その文が毎日「わたしの一日」に表示され、読んだら✓を付けられます。名言には7日のうち何日目かが表示され、そこをタップすると練習をやめられます。同時に練習できる文は3つまでです。", faq_q_quote_photo: "本のページの写真から名言を追加できますか？", faq_a_quote_photo: "はい。「＋名言」で「写真から入力」をタップし、文に印をつけてからページを撮影します。下線、マーカー、丸で囲む、指で指すなど、どの印でも大丈夫です。印をつけた部分だけが入力欄に入り、保存する前に不要な部分を消せます。本のタイトルや著者名がページに印刷されていれば、それも入力されます。",
     room_quotes_empty: "まだ名言はありません",
     room_quotes_title: "💬 好きな本の名言",
     room_shelf_quotes: "名言",
@@ -4381,4 +4382,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '727';

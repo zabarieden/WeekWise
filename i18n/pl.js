@@ -1082,6 +1082,7 @@ translations.pl = {
     room_quote_edit_title: "Edytuj cytat",
     room_quote_ph: "Zdanie z książki…",
     room_quotes_add: "+ Cytat",
+    quote_practice_btn: "Ćwicz w tym tygodniu", quote_practice_on: "W ćwiczeniu · dzień {n} z 7", quote_practice_stop: "Przestań ćwiczyć to zdanie", quote_practice_tag: "Zdanie do ćwiczenia · dzień {n} z 7", quote_practice_toast: "Zdanie będzie się pojawiać w „Mój Dzień” codziennie przez cały tydzień", quote_practice_max: "Możesz ćwiczyć maksymalnie 3 zdania naraz", quote_photo_none: "Na zdjęciu nie znaleziono zaznaczonej części. Zaznacz zdanie i zrób zdjęcie jeszcze raz.", feature_name_quote_photo: "Zdjęcie zdania z książki", faq_q_quote_practice: "Jak ćwiczyć zdanie z książki?", faq_a_quote_practice: "Na liście cytatów dotknij „Ćwicz w tym tygodniu” pod cytatem. Przez tydzień zdanie codziennie pojawia się w „Mój Dzień”, a po przeczytaniu możesz zaznaczyć ✓. Na cytacie widać, który to dzień z 7, a dotknięcie w tym miejscu kończy ćwiczenie. Możesz ćwiczyć maksymalnie 3 zdania naraz.", faq_q_quote_photo: "Czy mogę dodać cytat ze zdjęcia strony książki?", faq_a_quote_photo: "Tak. W „+ Cytat” dotknij „Wypełnij ze zdjęcia” i sfotografuj stronę po zaznaczeniu zdania – podkreślonego, zakreślonego zakreślaczem, otoczonego kółkiem albo wskazanego palcem. Do pola trafia tylko zaznaczona część, a przed zapisaniem możesz usunąć to, co niepotrzebne. Jeśli tytuł książki lub autor są wydrukowane na stronie, też zostaną wypełnione.",
     room_quotes_empty: "Nie ma tu jeszcze cytatów",
     room_quotes_title: "💬 Cytaty z ukochanych książek",
     room_shelf_quotes: "Cytaty",
@@ -4388,4 +4389,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '727';

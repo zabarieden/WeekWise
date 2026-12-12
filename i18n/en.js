@@ -1082,6 +1082,7 @@ translations.en = {
     room_quote_edit_title: "Edit quote",
     room_quote_ph: "The line from the book…",
     room_quotes_add: "+ Quote",
+    quote_practice_btn: "Practice this week", quote_practice_on: "Practicing · day {n} of 7", quote_practice_stop: "Stop practicing this sentence", quote_practice_tag: "Sentence to practice · day {n} of 7", quote_practice_toast: "The sentence will show in “My Day” every day for a whole week", quote_practice_max: "You can practice up to 3 sentences at a time", quote_photo_none: "No marked part was found in the photo. Mark the sentence and take the photo again.", feature_name_quote_photo: "Book Sentence Photo", faq_q_quote_practice: "How do I practice a sentence from a book?", faq_a_quote_practice: "In the quotes list, tap “Practice this week” under a quote. For a week the sentence shows in “My Day” every day, and you can tick ✓ once you've read it. The quote shows which day of 7 you're on, and a tap there stops the practice. You can practice up to 3 sentences at a time.", faq_q_quote_photo: "Can I add a quote from a photo of a book page?", faq_a_quote_photo: "Yes. In “+ Quote”, tap “Fill from a photo” and take a photo of the page after marking the sentence – underline it, highlight it, circle it or point at it with a finger. Only the marked part goes into the box, and you can delete what you don't need before saving. If the book's title or author is printed on the page, they're filled in too.",
     room_quotes_empty: "No quotes here yet",
     room_quotes_title: "💬 Quotes from books I loved",
     room_shelf_quotes: "Quotes",
@@ -4375,4 +4376,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '727';

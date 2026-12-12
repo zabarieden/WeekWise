@@ -1082,6 +1082,7 @@ translations.id = {
     room_quote_edit_title: "Edit kutipan",
     room_quote_ph: "Kalimat dari buku…",
     room_quotes_add: "+ Kutipan",
+    quote_practice_btn: "Latih minggu ini", quote_practice_on: "Sedang dilatih · hari {n} dari 7", quote_practice_stop: "Berhenti melatih kalimat ini", quote_practice_tag: "Kalimat untuk dilatih · hari {n} dari 7", quote_practice_toast: "Kalimat ini akan muncul di “Hariku” setiap hari selama satu minggu penuh", quote_practice_max: "Anda bisa melatih hingga 3 kalimat sekaligus", quote_photo_none: "Tidak ada bagian bertanda di foto. Tandai kalimatnya lalu ambil foto lagi.", feature_name_quote_photo: "Foto Kalimat Buku", faq_q_quote_practice: "Bagaimana cara melatih kalimat dari buku?", faq_a_quote_practice: "Di daftar kutipan, ketuk “Latih minggu ini” di bawah sebuah kutipan. Selama satu minggu kalimat itu muncul setiap hari di “Hariku”, dan Anda bisa memberi ✓ setelah membacanya. Di kutipan terlihat hari ke berapa dari 7, dan ketukan di sana menghentikan latihan. Anda bisa melatih hingga 3 kalimat sekaligus.", faq_q_quote_photo: "Bisakah menambahkan kutipan dari foto halaman buku?", faq_a_quote_photo: "Bisa. Di “+ Kutipan”, ketuk “Isi dari foto” lalu foto halamannya setelah menandai kalimatnya – digarisbawahi, distabilo, dilingkari, atau ditunjuk dengan jari. Hanya bagian yang ditandai yang masuk ke kotak, dan Anda bisa menghapus yang tidak perlu sebelum menyimpan. Jika judul buku atau penulisnya tercetak di halaman itu, keduanya juga terisi.",
     room_quotes_empty: "Belum ada kutipan di sini",
     room_quotes_title: "💬 Kutipan dari buku yang kusukai",
     room_shelf_quotes: "Kutipan",
@@ -4381,4 +4382,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '727';

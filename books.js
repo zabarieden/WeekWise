@@ -931,7 +931,7 @@ async function selectBooksGoal(goalId) {
 // --- 📖 משימת הקריאה היומית בהצצה להיום (ספר בקריאה עם דד-ליין) ---
 // ✓ מוסיף את העמודים של היום לספר; ביטול ה-✓ מחזיר רק את מה שנוסף מההצצה
 function getPeekBookTaskItems() {
-    return booksCache.filter(b => b.status === 'reading' && b.deadline).map(book => {
+    const items = booksCache.filter(b => b.status === 'reading' && b.deadline).map(book => {
         const pace = bookDailyPace(book);
         if (!pace) return null;
         return {
@@ -940,6 +940,68 @@ function getPeekBookTaskItems() {
             toggle: checked => toggleBookPeekTask(book.id, checked, pace),
         };
     }).filter(Boolean);
+    // 💬 משפט לתרגול השבוע - כל יום משבעת הימים, ✓ = קראתי אותו היום
+    const today = getLocalDateString();
+    quotePracticeActive(today).forEach(p => items.push({
+        icon: '💬', text: p.text, tag: t('quote_practice_tag').replace('{n}', quotePracticeDayOf(p, today)),
+        done: (p.done || []).includes(today),
+        toggle: checked => quotePracticeToggle(p.id, checked),
+    }));
+    return items;
+}
+
+// --- 💬 משפט מספר לתרגול שבוע (החלטתה 2026-12-12: משפט מהספר → ציטוט → "לתרגל השבוע" → "היום שלי" 7 ימים) ---
+// נשמר בהגדרות החשבון (calPrefs.quotePractice - אותו דבר בכל המכשירים, בלי טבלה חדשה): [{ id (של הציטוט), text, book,
+// from (התאריך שהתחיל), done: [תאריכים שסומנו] }]. עד 3 בבת אחת; אחרי 7 ימים הוא יורד לבד (ונמחק בשמירה הבאה)
+const QUOTE_PRACTICE_DAYS = 7;
+const QUOTE_PRACTICE_MAX = 3;
+function quotePracticeDayOf(p, today = getLocalDateString()) {
+    if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(p.from || '')) return 0;
+    return Math.round((new Date(`${today}T12:00:00`) - new Date(`${p.from}T12:00:00`)) / 864e5) + 1;
+}
+function quotePracticeActive(today = getLocalDateString()) {
+    const list = typeof calPrefs !== 'undefined' && calPrefs && Array.isArray(calPrefs.quotePractice) ? calPrefs.quotePractice : [];
+    return list.filter(p => {
+        const n = p && p.id && p.text ? quotePracticeDayOf(p, today) : 0;
+        return n >= 1 && n <= QUOTE_PRACTICE_DAYS;
+    });
+}
+function quotePracticeOf(quoteId) { return quotePracticeActive().find(p => p.id === quoteId) || null; }
+function quotePracticeSave(list) {
+    if (typeof calSavePrefs === 'function') calSavePrefs({ quotePractice: list.map(p => ({ id: p.id, text: p.text, book: p.book || '', from: p.from, done: (p.done || []).slice(-QUOTE_PRACTICE_DAYS) })) });
+    if (typeof loadTodayTasks === 'function') loadTodayTasks();
+}
+function quotePracticeStart(q) {
+    if (!q || !q.id || !String(q.quote || '').trim()) return false;
+    const active = quotePracticeActive();
+    if (active.some(p => p.id === q.id)) return true;
+    if (active.length >= QUOTE_PRACTICE_MAX) { showAppToast(t('quote_practice_max'), 'error'); return false; }
+    quotePracticeSave(active.concat({ id: q.id, text: String(q.quote).trim().slice(0, 1500), book: q.book_title || '', from: getLocalDateString(), done: [] }));
+    showAppToast(t('quote_practice_toast'), 'success');
+    return true;
+}
+function quotePracticeStop(quoteId) {
+    const active = quotePracticeActive();
+    if (active.some(p => p.id === quoteId)) quotePracticeSave(active.filter(p => p.id !== quoteId));
+}
+// עריכת הציטוט מעדכנת גם את המשפט שבתרגול
+function quotePracticeSync(q) {
+    const active = quotePracticeActive();
+    const p = q && active.find(x => x.id === q.id);
+    if (!p) return;
+    p.text = String(q.quote || '').trim().slice(0, 1500) || p.text;
+    p.book = q.book_title || '';
+    quotePracticeSave(active);
+}
+function quotePracticeToggle(quoteId, checked) {
+    const today = getLocalDateString();
+    const active = quotePracticeActive(today);
+    const p = active.find(x => x.id === quoteId);
+    if (!p) return;
+    const done = new Set(Array.isArray(p.done) ? p.done : []);
+    if (checked) done.add(today); else done.delete(today);
+    p.done = [...done].filter(d => d >= p.from && d <= today).sort();
+    quotePracticeSave(active);
 }
 
 async function toggleBookPeekTask(bookId, checked, pace) {

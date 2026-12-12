@@ -1869,8 +1869,9 @@ function srRenderQuotes(wrap, ov) {
         ${looks.length && list.length ? `<div class="sr-quote-looks hidden" role="group" aria-label="${srEsc(t('quotes_look_title'))}">${looks.map(k => `<button type="button" class="sr-quote-look${k === look ? ' selected' : ''}" data-qlook="${k}" aria-pressed="${k === look}">${srEsc(t('quotes_look_' + k))}</button>`).join('')}</div>` : ''}
         <div class="sr-quotes">${list.length ? list.map(q => `
             <figure class="sr-quote">
-                <blockquote>${srEsc(q.quote)}</blockquote>
-                ${q.book_title || q.author ? `<figcaption>${srEsc([q.book_title, q.author].filter(Boolean).join(' · '))}</figcaption>` : ''}
+                <blockquote dir="auto">${srEsc(q.quote)}</blockquote>
+                ${q.book_title || q.author ? `<figcaption dir="auto">${srEsc([q.book_title, q.author].filter(Boolean).join(' · '))}</figcaption>` : ''}
+                ${typeof quotePracticeOf === 'function' ? srQuotePracticeBtn(q) : ''}
                 <div class="sr-quote-tools">${typeof scShareQuote === 'function' ? `<button type="button" class="sr-quote-share" data-qshare="${q.id}" aria-label="${srEsc(t('share_picker_title'))}" title="${srEsc(t('share_picker_title'))}">${typeof SPORT_SHARE_ICON !== 'undefined' ? SPORT_SHARE_ICON : '↗'}</button>` : ''}<button type="button" data-qedit="${q.id}" aria-label="${srEsc(t('edit_btn'))}" title="${srEsc(t('edit_btn'))}">✏️</button><button type="button" data-qdel="${q.id}" aria-label="${srEsc(t('room_quote_delete'))}" title="${srEsc(t('room_quote_delete'))}">${typeof BIN_SVG !== 'undefined' ? BIN_SVG : '✕'}</button></div>
             </figure>`).join('') : `<p class="sr-quotes-empty">${srEsc(t('room_quotes_empty'))}</p>`}</div>
         <button type="button" class="nm-btn-primary" data-qadd>${srEsc(t('room_quotes_add'))}</button>
@@ -1907,6 +1908,13 @@ function srRenderQuotes(wrap, ov) {
         setQuotesLook(b.dataset.qlook);
         if (wrap.isConnected) srRenderQuotes(wrap, ov);
     }));
+    // 💬 "לתרגל השבוע" / "בתרגול · יום 3 מתוך 7" (נגיעה שנייה מפסיקה) - מתעדכן במקום, בלי לצייר מחדש (שהשורה לא תקפוץ להתחלה)
+    wrap.querySelectorAll('[data-qpractice]').forEach(b => b.addEventListener('click', () => {
+        const q = list.find(x => x.id === b.dataset.qpractice);
+        if (!q) return;
+        if (quotePracticeOf(q.id)) quotePracticeStop(q.id); else quotePracticeStart(q);
+        srQuotePracticeSync(b, q);
+    }));
     wrap.querySelector('[data-qadd]').addEventListener('click', () => srQuoteForm(wrap, ov, null));
     wrap.querySelectorAll('[data-qedit]').forEach(b => b.addEventListener('click', () => srQuoteForm(wrap, ov, list.find(q => q.id === b.dataset.qedit))));
     // 🖼️ כרטיס ציטוט כתמונה (share-cards.js, לפי בקשה מפורשת 2026-11-25)
@@ -1918,9 +1926,75 @@ function srRenderQuotes(wrap, ov) {
         showDangerConfirm(t('room_quote_delete_title'), t('room_quote_delete_confirm'), async () => {
             await supabaseClient.from('room_quotes').delete().eq('id', q.id).eq('user_id', currentUserId);
             roomQuotes = (roomQuotes || []).filter(x => x.id !== q.id);
+            if (typeof quotePracticeStop === 'function') quotePracticeStop(q.id);
             if (inShelf) { if (wrap.isConnected) srRenderQuotes(wrap, ov); } else roomOpenQuotes();
         });
     }));
+}
+
+const SR_PRACTICE_SVG = '<svg class="sr-qp-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/><path d="M9 12.5l2 2 4-4.5"/></svg>';
+function srQuotePracticeLabel(q) {
+    const p = quotePracticeOf(q.id);
+    return p ? t('quote_practice_on').replace('{n}', quotePracticeDayOf(p)) : t('quote_practice_btn');
+}
+function srQuotePracticeBtn(q) {
+    const on = !!quotePracticeOf(q.id);
+    return `<button type="button" class="sr-quote-practice${on ? ' on' : ''}" data-qpractice="${srEsc(q.id)}" aria-pressed="${on}"${on ? ` title="${srEsc(t('quote_practice_stop'))}"` : ''}>${SR_PRACTICE_SVG}<span>${srEsc(srQuotePracticeLabel(q))}</span></button>`;
+}
+function srQuotePracticeSync(b, q) {
+    const on = !!quotePracticeOf(q.id);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    if (on) b.title = t('quote_practice_stop'); else b.removeAttribute('title');
+    b.querySelector('span').textContent = srQuotePracticeLabel(q);
+}
+
+// 📷 "מילוי מתמונה" בטופס הציטוט: צילום של דף בספר אחרי שמסמנים את המשפט - רק החלק המסומן נכנס לתיבה, ומקצרים אותו
+// לפני השמירה (scan-book-quote). נדלק אחרי שהפונקציה עולה לשרת (באישורה) - עד אז הכפתור לא מוצג
+let SR_QUOTE_PHOTO_ON = false;
+const SR_CAMERA_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+async function srQuotePhotoRead(file, btn, apply) {
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) { showAppToast(t('calx_photo_not_image'), 'error'); return; }
+    if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
+    const label = btn.querySelector('span');
+    btn.disabled = true;
+    btn.classList.add('is-busy');
+    label.textContent = t('calx_photo_reading');
+    try {
+        const payload = typeof recipeScanFilePayload === 'function' ? await recipeScanFilePayload(file) : await fileToBase64(file);
+        if (!payload || !payload.base64) { showAppToast(t('calx_photo_failed'), 'error'); return; }
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+        if (!token) { showAppToast(t('error_not_connected'), 'error'); return; }
+        const send = () => fetch(`${SUPABASE_URL}/functions/v1/scan-book-quote`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ image: payload.base64, media_type: payload.mediaType || file.type }),
+        });
+        let res = await send().catch(() => null);
+        // תקלה רגעית ברשת או אצל ה-AI - עוד ניסיון אחד
+        if (!res || res.status >= 500) res = await send().catch(() => null);
+        const result = res ? await res.json().catch(() => ({})) : {};
+        if (res && (res.status === 402 || result.error === 'limit_reached')) {
+            if (result.scope === 'free_lifetime') {
+                showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_quote_photo')), 'error');
+                if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal();
+            } else if (typeof openAiTopupSheet === 'function') openAiTopupSheet();
+            else showAppToast(t('ai_monthly_limit_reached'), 'error');
+            return;
+        }
+        if (result.error === 'no_quote') { showAppToast(t('quote_photo_none'), 'error', 5000); return; }
+        if (!res || !res.ok || !result.ok || !Array.isArray(result.parts) || !result.parts.length) { showAppToast(t('calx_photo_failed'), 'error', 5000); return; }
+        if (btn.isConnected) apply(result);
+        if (typeof loadAiUsage === 'function') loadAiUsage();
+    } catch {
+        showAppToast(t('calx_photo_failed'), 'error', 5000);
+    } finally {
+        btn.disabled = false;
+        btn.classList.remove('is-busy');
+        label.textContent = t('calx_photo_btn');
+    }
 }
 
 // הוספה/עריכה: הציטוט, מאיזה ספר (הספרים מפינת הקריאה כצ'יפים + "אחר" להקלדה), ומי כתב (לא חובה)
@@ -1929,6 +2003,7 @@ function srQuoteForm(wrap, ov, q) {
     let selBook = q && q.book_id && books.some(b => b.id === q.book_id) ? q.book_id : (q && q.book_title ? 'other' : null);
     wrap.innerHTML = `
         <h4>${srEsc(t(q ? 'room_quote_edit_title' : 'room_quotes_add'))}</h4>
+        ${SR_QUOTE_PHOTO_ON && !q ? `<button type="button" class="sr-quote-photo" data-qphoto>${SR_CAMERA_SVG}<span>${srEsc(t('calx_photo_btn'))}</span></button><input type="file" accept="image/*" class="hidden" data-qphoto-input aria-hidden="true" tabindex="-1">` : ''}
         <textarea class="sr-quote-input" rows="4" maxlength="1500" placeholder="${srEsc(t('room_quote_ph'))}" aria-label="${srEsc(t('room_quote_ph'))}">${q ? srEsc(q.quote) : ''}</textarea>
         <p class="sr-quote-label">${srEsc(t('room_quote_book'))}</p>
         <div class="sr-quote-books">${books.map(b => `<button type="button" class="sr-qbook" data-book="${b.id}" aria-pressed="false">${srEsc(srClip(b.title, 30))}</button>`).join('')}<button type="button" class="sr-qbook" data-book="other" aria-pressed="false">${srEsc(t('select_other_manual'))}</button></div>
@@ -1984,7 +2059,25 @@ function srQuoteForm(wrap, ov, q) {
         if (selBook === 'other') titleIn.focus();
     }));
     const input = wrap.querySelector('.sr-quote-input');
-    setTimeout(() => input.focus({ preventScroll: true }), 80);
+    const photoBtn = wrap.querySelector('[data-qphoto]');
+    const photoIn = wrap.querySelector('[data-qphoto-input]');
+    if (photoBtn && photoIn) {
+        photoBtn.addEventListener('click', () => { if (!photoBtn.disabled) photoIn.click(); });
+        photoIn.addEventListener('change', () => {
+            const file = photoIn.files && photoIn.files[0];
+            photoIn.value = '';
+            srQuotePhotoRead(file, photoBtn, r => {
+                // החלק המסומן נכנס לתיבה (אחרי מה שכבר נכתב בה); שם הספר ומי שכתב - רק אם הודפסו בדף ועוד לא מולאו
+                const text = r.parts.join('\n');
+                input.value = input.value.trim() ? `${input.value.trim()}\n${text}` : text;
+                if (r.book_title && !selBook) { selBook = 'other'; titleIn.value = r.book_title; syncBooks(); }
+                if (r.author && !authorIn.value.trim()) authorIn.value = r.author;
+                input.focus({ preventScroll: true });
+                input.setSelectionRange(input.value.length, input.value.length);
+            });
+        });
+    }
+    if (!photoBtn) setTimeout(() => input.focus({ preventScroll: true }), 80);
     wrap.querySelector('[data-qback]').addEventListener('click', () => srRenderQuotes(wrap, ov));
     let saving = false;
     wrap.querySelector('[data-qsave]').addEventListener('click', async () => {
@@ -1999,6 +2092,7 @@ function srQuoteForm(wrap, ov, q) {
             : await supabaseClient.from('room_quotes').insert({ user_id: currentUserId, ...fields });
         saving = false;
         if (res.error) { showAppToast(t('error_adding_item') + res.error.message, 'error'); return; }
+        if (q && typeof quotePracticeSync === 'function') quotePracticeSync({ ...q, ...fields });
         await roomFetchQuotes();
         if (wrap.isConnected) srRenderQuotes(wrap, ov);
     });

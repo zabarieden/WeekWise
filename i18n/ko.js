@@ -1082,6 +1082,7 @@ translations.ko = {
     room_quote_edit_title: "문장 수정",
     room_quote_ph: "책 속 한 줄…",
     room_quotes_add: "+ 문장",
+    quote_practice_btn: "이번 주 연습하기", quote_practice_on: "연습 중 · {n}/7일째", quote_practice_stop: "이 문장 연습 그만하기", quote_practice_tag: "연습할 문장 · {n}/7일째", quote_practice_toast: "이 문장이 일주일 동안 매일 '나의 하루'에 나와요", quote_practice_max: "문장은 한 번에 3개까지 연습할 수 있어요", quote_photo_none: "사진에서 표시한 부분을 찾지 못했어요. 문장에 표시하고 다시 찍어 주세요.", feature_name_quote_photo: "책 문장 사진", faq_q_quote_practice: "책 속 문장은 어떻게 연습해요?", faq_a_quote_practice: "문장 목록에서 문장 아래의 '이번 주 연습하기'를 누르세요. 일주일 동안 그 문장이 매일 '나의 하루'에 나오고, 읽은 뒤 ✓를 표시할 수 있어요. 문장에는 7일 중 며칠째인지 나오고, 거기를 누르면 연습이 멈춰요. 문장은 한 번에 3개까지 연습할 수 있어요.", faq_q_quote_photo: "책 페이지 사진으로 문장을 추가할 수 있어요?", faq_a_quote_photo: "네. '+ 문장'에서 '사진으로 채우기'를 누르고, 문장에 표시한 뒤 페이지를 찍으세요. 밑줄, 형광펜, 동그라미, 손가락으로 가리키기 모두 괜찮아요. 표시한 부분만 입력란에 들어가고, 저장하기 전에 필요 없는 부분을 지울 수 있어요. 책 제목이나 저자가 페이지에 인쇄되어 있으면 그것도 채워져요.",
     room_quotes_empty: "아직 문장이 없어요",
     room_quotes_title: "💬 좋아한 책 속 문장",
     room_shelf_quotes: "문장",
@@ -4381,4 +4382,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '727';

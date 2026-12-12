@@ -1082,6 +1082,7 @@ translations.ca = {
     room_quote_edit_title: "Edita la cita",
     room_quote_ph: "La frase del llibre…",
     room_quotes_add: "+ Cita",
+    quote_practice_btn: "Practicar aquesta setmana", quote_practice_on: "Practicant · dia {n} de 7", quote_practice_stop: "Deixar de practicar aquesta frase", quote_practice_tag: "Frase per practicar · dia {n} de 7", quote_practice_toast: "La frase apareixerà a «El Meu Dia» cada dia durant una setmana sencera", quote_practice_max: "Pots practicar fins a 3 frases alhora", quote_photo_none: "No s'ha trobat cap part marcada a la foto. Marca la frase i torna a fer la foto.", feature_name_quote_photo: "Foto d'una Frase d'un Llibre", faq_q_quote_practice: "Com practico una frase d'un llibre?", faq_a_quote_practice: "A la llista de cites, toca «Practicar aquesta setmana» sota una cita. Durant una setmana la frase apareix cada dia a «El Meu Dia», i pots marcar ✓ quan l'hagis llegit. A la cita veus en quin dia dels 7 ets, i un toc allà atura la pràctica. Pots practicar fins a 3 frases alhora.", faq_q_quote_photo: "Puc afegir una cita des de la foto d'una pàgina d'un llibre?", faq_a_quote_photo: "Sí. A «+ Cita», toca «Omple des d’una foto» i fotografia la pàgina després de marcar la frase – subratllada, amb retolador, encerclada o assenyalada amb el dit. Només la part marcada entra al quadre, i abans de desar pots esborrar el que no necessitis. Si el títol del llibre o l'autor estan impresos a la pàgina, també s'omplen.",
     room_quotes_empty: "Encara no hi ha cites",
     room_quotes_title: "💬 Cites de llibres que he estimat",
     room_shelf_quotes: "Cites",
@@ -4383,4 +4384,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '726';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '727';
