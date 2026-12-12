@@ -10593,15 +10593,45 @@ function recipeCategoryColors(key) {
 function recipeServingsLabel(n) {
     return bagPlural('recipe_servings', n);
 }
+// 🧮 כמה יוצא מהמתכון (בקשתה 2026-12-12: "כמה יחידות וכמה סה"כ וכמה חלבון... 18 יחידות אז לפי יחידה וחלבון ליחידה"):
+// recipes.serving_unit = 'servings' (ברירת המחדל, גם כשריק) / 'pieces' / 'slices' / מילה חופשית מ"אחר" ("בורקסים").
+// calories ו-protein_grams הם תמיד של כל המתכון; ליחידה אחת = חלקי servings
+const RECIPE_UNITS = ['servings', 'pieces', 'slices'];
+function recipeUnitOf(recipe) {
+    return String((recipe && recipe.serving_unit) || '').trim() || 'servings';
+}
+// "18 יחידות" / "פרוסה אחת" / "18 בורקסים"
+function recipeUnitCount(recipe, n) {
+    const u = recipeUnitOf(recipe);
+    if (u === 'servings') return recipeServingsLabel(n);
+    if (RECIPE_UNITS.includes(u)) return bagPlural(`recipe_${u}`, n);
+    return `${Number(n).toLocaleString(currentLang)} ${u}`;
+}
+// "קלוריות למנה" / "קלוריות ליחידה" / "קלוריות לפרוסה" (מילה חופשית - כמו יחידה)
+function recipePerUnitLabel(recipe) {
+    const u = recipeUnitOf(recipe);
+    return t(u === 'servings' ? 'recipe_calories_per_serving_unit' : u === 'slices' ? 'recipe_calories_per_slice_unit' : 'recipe_calories_per_piece_unit');
+}
+// "מנה אחת" / "יחידה אחת" / "פרוסה אחת"
+function recipeOneLabel(recipe) {
+    const u = recipeUnitOf(recipe);
+    return u === 'servings' ? t('recipe_portion_one') : bagPlural(u === 'slices' ? 'recipe_slices' : 'recipe_pieces', 1);
+}
+function recipeProteinTotal(recipe) {
+    const p = Number(recipe && recipe.protein_grams);
+    return p > 0 ? p : 0;
+}
+const recipeRound1 = n => Math.round(n * 10) / 10;
+const recipeProteinText = g => t('nm_protein_short').replace('{n}', recipeRound1(g).toLocaleString(currentLang));
 // "310 קלוריות למנה · 350 גר׳" (ובלי גרמים - מספר המנות; וכשאין מספר מנות - סך הקלוריות)
 function recipeMetaLine(recipe) {
     const kcal = Number(recipe.calories) || 0;
     const servings = Number(recipe.servings) || 0;
     const grams = Number(recipe.serving_grams) || 0;
     const parts = [];
-    if (kcal) parts.push(servings > 0 ? `${Math.round(kcal / servings).toLocaleString(currentLang)} ${t('recipe_calories_per_serving_unit')}` : `${kcal.toLocaleString(currentLang)} ${t('calories_unit')}`);
+    if (kcal) parts.push(servings > 0 ? `${Math.round(kcal / servings).toLocaleString(currentLang)} ${recipePerUnitLabel(recipe)}` : `${kcal.toLocaleString(currentLang)} ${t('calories_unit')}`);
     if (grams) parts.push(t('recipe_meta_grams_short').replace('{n}', grams.toLocaleString(currentLang)));
-    else if (servings > 0) parts.push(recipeServingsLabel(servings));
+    else if (servings > 0) parts.push(recipeUnitCount(recipe, servings));
     return parts.join(' · ');
 }
 function recipeMatchesSearch(recipe, query) {
@@ -10777,7 +10807,9 @@ function openAddRecipeForm() {
     document.getElementById('recipe-title-input').value = '';
     setSelectValueWithOther('recipe-category-input', recipesFilterCategory !== 'all' ? recipesFilterCategory : '');
     document.getElementById('recipe-calories-input').value = '';
+    document.getElementById('recipe-protein-input').value = '';
     document.getElementById('recipe-servings-input').value = '';
+    setRecipeFormUnit('servings');
     document.getElementById('recipe-minutes-input').value = '';
     document.getElementById('recipe-grams-input').value = '';
     document.getElementById('recipe-ingredients-input').value = '';
@@ -10786,11 +10818,57 @@ function openAddRecipeForm() {
     resetRecipeScanTray();
     hideRecipeScanFollowup();
     setRecipeCaloriesEstimateHint(false);
-    updateRecipeCaloriesPerServingHint();
     recipeCalReset();
+    updateRecipeCaloriesPerServingHint();
     openModal('modal-add-recipe');
     requestAnimationFrame(fitRecipeTextareas);
 }
+
+// 🧮 מנות / יחידות / פרוסות / ✏️ אחר - ליד "כמה יוצא". "אחר" פותח שדה למילה חופשית ("בורקסים")
+let recipeFormUnit = 'servings';
+function setRecipeFormUnit(unit) {
+    const u = String(unit || '').trim() || 'servings';
+    const custom = document.getElementById('recipe-unit-custom');
+    recipeFormUnit = RECIPE_UNITS.includes(u) ? u : 'other';
+    if (custom) {
+        custom.value = recipeFormUnit === 'other' ? u : '';
+        custom.classList.toggle('hidden', recipeFormUnit !== 'other');
+    }
+    renderRecipeUnitChips();
+}
+function renderRecipeUnitChips() {
+    const box = document.getElementById('recipe-unit-chips');
+    if (!box) return;
+    const keys = { servings: 'recipe_unit_servings', pieces: 'recipe_unit_pieces', slices: 'recipe_unit_slices', other: 'select_other_manual' };
+    box.innerHTML = Object.entries(keys).map(([u, key]) => {
+        const on = recipeFormUnit === u;
+        return `<button type="button" class="recipe-unit-chip${on ? ' is-on' : ''}" role="radio" aria-checked="${on}" data-unit="${u}">${escapeHtmlForReport(t(key))}</button>`;
+    }).join('');
+}
+function pickRecipeFormUnit(u) {
+    if (u === 'other') {
+        const custom = document.getElementById('recipe-unit-custom');
+        recipeFormUnit = 'other';
+        custom.classList.remove('hidden');
+        renderRecipeUnitChips();
+        custom.focus();
+    } else {
+        setRecipeFormUnit(u);
+    }
+    updateRecipeCaloriesPerServingHint();
+}
+// מה ששומרים ב-serving_unit: null למנות (ברירת המחדל), אחר - המילה שנכתבה (בלי מילה - חוזרים למנות)
+function getRecipeFormUnit() {
+    if (recipeFormUnit === 'other') {
+        const w = (document.getElementById('recipe-unit-custom').value || '').trim().slice(0, 24);
+        return w || null;
+    }
+    return recipeFormUnit === 'servings' ? null : recipeFormUnit;
+}
+document.addEventListener('click', e => {
+    const chip = e.target.closest && e.target.closest('#recipe-unit-chips [data-unit]');
+    if (chip) pickRecipeFormUnit(chip.dataset.unit);
+});
 
 function openEditRecipeForm() {
     const recipe = cachedRecipes.find(r => r.id === currentDetailRecipeId);
@@ -10802,7 +10880,9 @@ function openEditRecipeForm() {
     document.getElementById('recipe-title-input').value = recipe.title || '';
     setSelectValueWithOther('recipe-category-input', recipe.category || '');
     document.getElementById('recipe-calories-input').value = recipe.calories || '';
+    document.getElementById('recipe-protein-input').value = recipeProteinTotal(recipe) ? recipeRound1(recipeProteinTotal(recipe)) : '';
     document.getElementById('recipe-servings-input').value = recipe.servings || '';
+    setRecipeFormUnit(recipe.serving_unit);
     document.getElementById('recipe-minutes-input').value = recipe.prep_minutes || '';
     document.getElementById('recipe-grams-input').value = recipe.serving_grams || '';
     document.getElementById('recipe-ingredients-input').value = recipe.ingredients || '';
@@ -10810,12 +10890,15 @@ function openEditRecipeForm() {
     setRecipeImagePreview(recipe.image_url || '');
     hideRecipeScanFollowup();
     setRecipeCaloriesEstimateHint(false);
-    updateRecipeCaloriesPerServingHint();
     recipeCalReset();
-    // 🔄 בעריכה של מתכון שמור - הבדיקה מחדש בפרימיום
-    if (isPremiumUser) recipeCalSetBase();
+    // 🔄 בעריכה של מתכון שמור (בקשתה 2026-12-12: "אחרי עריכה של מתכון שיבדוק שוב קלוריות"): הכפתור תמיד שם, שינוי במצרכים
+    // בודק לבד, ומתכון בלי קלוריות מקבל אותן כבר בפתיחה - לכולם (השרת מחליט, ואם לא - החישוב המקומי)
+    recipeCalEdit = true;
+    recipeCalSetBase();
+    updateRecipeCaloriesPerServingHint();
     openModal('modal-add-recipe');
     requestAnimationFrame(fitRecipeTextareas);
+    if (!(Number(recipe.calories) > 0) && recipeCalIngr()) recipeCalRecheck(true);
 }
 
 // מציגה/מסתירה את אזהרת "קלוריות מוערכות" ליד שדה הקלוריות - רק כשהערך
@@ -10832,8 +10915,11 @@ function setRecipeCaloriesEstimateHint(show) {
 // הבדיקה: קודם בשרת (scan-recipe-image במצב recalc - לא נספרת מתוך 5 הניסיונות), ואם אין - הפרש מקומי לפי השורות שנוספו
 // ונמחקו. שמירה לפני שהבדיקה נגמרה: המתכון נשמר מיד, והקלוריות מתעדכנות בו כשהבדיקה נגמרת. קלוריות שהוקלדו ביד לא
 // מוחלפות לבד - רק בכפתור. בעריכה של מתכון שמור - רק בפרימיום
-let recipeCalBase = null;   // { ingr, kcal }
+// עדכון 2026-12-12: גם החלבון (סך הכל, recipes.protein_grams) נבדק יחד עם הקלוריות; מתכון בלי קלוריות מקבל אותן לבד (יציאה
+// משדה המצרכים, פתיחה לעריכה, שמירה); ובעריכה של מתכון שמור הכפתור תמיד מוצג - לכולם
+let recipeCalBase = null;   // { ingr, kcal, prot }
 let recipeCalManual = false;
+let recipeCalEdit = false;
 let recipeCalJob = null;    // { seq, ingr, promise }
 let recipeCalSeq = 0;
 const RECIPE_CAL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 10.5A7.5 7.5 0 0 0 6.2 6.6L4.5 8.5"/><path d="M4.5 4.5v4h4"/><path d="M4.5 13.5a7.5 7.5 0 0 0 13.3 3.9l1.7-1.9"/><path d="M19.5 19.5v-4h-4"/></g></svg>';
@@ -10842,17 +10928,20 @@ function recipeCalIngr() {
     const el = document.getElementById('recipe-ingredients-input');
     return recipeCalNorm(el ? el.value : '');
 }
+const recipeCalKcalNow = () => parseInt(document.getElementById('recipe-calories-input').value) || 0;
+const recipeCalProtNow = () => parseFloat(document.getElementById('recipe-protein-input').value) || 0;
 function recipeCalReset() {
     recipeCalBase = null;
     recipeCalManual = false;
+    recipeCalEdit = false;
     recipeCalJob = null;
     recipeCalSeq++;
     recipeCalSync();
 }
-// הקלוריות שבשדה עכשיו שייכות למצרכים שבשדה עכשיו
+// הקלוריות והחלבון שבשדות עכשיו שייכים למצרכים שבשדה עכשיו
 function recipeCalSetBase() {
     const ingr = recipeCalIngr();
-    recipeCalBase = ingr ? { ingr, kcal: parseInt(document.getElementById('recipe-calories-input').value) || 0 } : null;
+    recipeCalBase = ingr ? { ingr, kcal: recipeCalKcalNow(), prot: recipeCalProtNow() } : null;
     recipeCalManual = false;
     recipeCalSync();
 }
@@ -10862,22 +10951,44 @@ function recipeCalAfterFill(caloriesWereEmpty) {
     recipeCalSync();
     recipeCalRecheck(true);
 }
-function recipeCalTouched() { if (recipeCalBase) recipeCalManual = true; }
+// מה שהוקלד ביד לא מוחלף לבד (רק בכפתור). שדה קלוריות שהתרוקן - שוב אפשר למלא לבד
+function recipeCalTouched() { recipeCalManual = recipeCalKcalNow() > 0; recipeCalSync(); }
 function recipeCalBusy() { return !!(recipeCalJob && recipeCalJob.seq === recipeCalSeq); }
 function recipeCalSync() {
     const btn = document.getElementById('btn-recipe-cal-recheck');
     if (!btn) return;
     const ingr = recipeCalIngr();
     const busy = recipeCalBusy();
-    btn.classList.toggle('hidden', !(recipeCalBase && ingr && (busy || ingr !== recipeCalBase.ingr)));
+    const changed = !!(recipeCalBase && ingr !== recipeCalBase.ingr);
+    btn.classList.toggle('hidden', !(ingr && (busy || changed || recipeCalEdit || !recipeCalKcalNow())));
     btn.classList.toggle('is-busy', busy);
     btn.disabled = busy;
     btn.innerHTML = `${RECIPE_CAL_ICON}<span>${escapeHtmlForReport(t(busy ? 'recipe_cal_rechecking' : 'recipe_cal_recheck_btn'))}</span>`;
 }
-async function recipeCalCompute(ingr) {
-    const base = recipeCalBase;
-    const title = (document.getElementById('recipe-title-input').value || '').trim();
-    const servings = parseInt(document.getElementById('recipe-servings-input').value) || null;
+// קלוריות + חלבון מקומיים של כמה שורות מצרכים (שורת כותרת כמו "לרוטב:" לא נספרת)
+function recipeLocalMacros(lines) {
+    let kcal = 0, protein = 0;
+    lines.filter(l => l && !/[:：]\s*$/.test(l)).forEach(line => {
+        const m = estimateFreeTextMacros(line);
+        if (m.calories > 0) { kcal += m.calories; protein += m.protein || 0; }
+    });
+    return { kcal: Math.round(kcal), protein };
+}
+// { kcal, protein, source } לכל המתכון. base = { ingr, kcal, prot } - הערכים הקודמים ששייכים ל-base.ingr; meta = { title, servings }
+async function recipeCalCompute(ingr, base, meta) {
+    const after = ingr.split('\n');
+    const before = base && base.ingr ? base.ingr.split('\n') : null;
+    const minus = (a, b) => {
+        const left = new Map();
+        b.forEach(l => left.set(l, (left.get(l) || 0) + 1));
+        return a.filter(l => { const n = left.get(l) || 0; if (n) { left.set(l, n - 1); return false; } return true; });
+    };
+    // חלבון מקומי: הקודם + מה שנוסף - מה שנמחק כשיש קודם, אחרת חישוב מלא
+    const localProt = () => {
+        if (before && base.prot > 0) return Math.max(0, recipeRound1(base.prot + recipeLocalMacros(minus(after, before)).protein - recipeLocalMacros(minus(before, after)).protein));
+        const all = recipeLocalMacros(after).protein;
+        return all > 0 ? recipeRound1(all) : null;
+    };
     try {
         const { data: s } = await supabaseClient.auth.getSession();
         const token = s && s.session ? s.session.access_token : null;
@@ -10885,39 +10996,41 @@ async function recipeCalCompute(ingr) {
             const res = await fetch(`${SUPABASE_URL}/functions/v1/scan-recipe-image`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ recalc: { ingredients: ingr, servings, title } }),
+                body: JSON.stringify({ recalc: { ingredients: ingr, servings: (meta && meta.servings) || null, title: (meta && meta.title) || '' } }),
             });
             const out = await res.json().catch(() => ({}));
             const kcal = Math.round(Number(out && out.calories));
-            if (res.ok && out && out.ok && kcal > 0) return { kcal, source: 'ai' };
+            if (res.ok && out && out.ok && kcal > 0) {
+                const p = Number(out.protein);
+                return { kcal, protein: out.protein != null && Number.isFinite(p) && p >= 0 ? recipeRound1(p) : localProt(), source: 'ai' };
+            }
         }
     } catch { /* נופלים לחישוב המקומי */ }
-    // מקומי: הקלוריות הקודמות + השורות שנוספו - השורות שנמחקו (שורה שתוקנה = נמחקה ונוספה). שורת כותרת ("לרוטב:") לא נספרת
-    const est = lines => estimateRecipeCalories(lines.filter(l => !/[:：]\s*$/.test(l)).join('\n')) || 0;
-    const after = ingr.split('\n');
-    if (!base || !base.kcal) { const all = est(after); return all > 0 ? { kcal: all, source: 'local' } : null; }
-    const before = base.ingr.split('\n');
-    const minus = (a, b) => {
-        const left = new Map();
-        b.forEach(l => left.set(l, (left.get(l) || 0) + 1));
-        return a.filter(l => { const n = left.get(l) || 0; if (n) { left.set(l, n - 1); return false; } return true; });
-    };
-    const added = est(minus(after, before));
-    const removed = est(minus(before, after));
+    // מקומי: הקלוריות הקודמות + השורות שנוספו - השורות שנמחקו (שורה שתוקנה = נמחקה ונוספה)
+    if (!before || !base.kcal) {
+        const all = recipeLocalMacros(after);
+        return all.kcal > 0 ? { kcal: all.kcal, protein: all.protein > 0 ? recipeRound1(all.protein) : null, source: 'local' } : null;
+    }
+    const added = recipeLocalMacros(minus(after, before)).kcal;
+    const removed = recipeLocalMacros(minus(before, after)).kcal;
     if (!added && !removed) return null;
     const kcal = Math.max(0, Math.round(base.kcal + added - removed));
-    return kcal > 0 ? { kcal, source: 'local' } : null;
+    return kcal > 0 ? { kcal, protein: localProt(), source: 'local' } : null;
 }
 function recipeCalStart(ingr) {
-    const job = { seq: ++recipeCalSeq, ingr, promise: recipeCalCompute(ingr) };
+    const meta = { title: (document.getElementById('recipe-title-input').value || '').trim(), servings: parseInt(document.getElementById('recipe-servings-input').value) || null };
+    const job = { seq: ++recipeCalSeq, ingr, promise: recipeCalCompute(ingr, recipeCalBase, meta) };
     recipeCalJob = job;
     return job;
 }
-// auto: true = ברקע (יציאה משדה המצרכים / תמונה נוספת), 'again' = עוד סבב כשהמצרכים השתנו בזמן הבדיקה, false = הכפתור
+// auto: true = ברקע (יציאה משדה המצרכים / תמונה נוספת / פתיחה לעריכה), 'again' = עוד סבב כשהמצרכים השתנו בזמן הבדיקה,
+// false = הכפתור (בודק תמיד, גם בלי שינוי). ברקע: ממלאים כשאין קלוריות, ובודקים מחדש כשהמצרכים השתנו - בלי להחליף מה שהוקלד ביד
 async function recipeCalRecheck(auto = false) {
     const ingr = recipeCalIngr();
-    if (!recipeCalBase || !ingr || ingr === recipeCalBase.ingr) { recipeCalSync(); return; }
-    if ((auto && recipeCalManual) || recipeCalBusy() || !supabaseClient || !currentUserId) return;
+    if (!ingr) { recipeCalSync(); return; }
+    const changed = !recipeCalBase || ingr !== recipeCalBase.ingr;
+    if (auto && (recipeCalManual || (recipeCalKcalNow() > 0 && !(recipeCalBase && changed)))) { recipeCalSync(); return; }
+    if (recipeCalBusy() || !supabaseClient || !currentUserId) return;
     const job = recipeCalStart(ingr);
     recipeCalSync();
     const res = await job.promise;
@@ -10929,27 +11042,32 @@ async function recipeCalRecheck(auto = false) {
         return;
     }
     const cal = document.getElementById('recipe-calories-input');
+    const prot = document.getElementById('recipe-protein-input');
     cal.value = res.kcal;
-    recipeCalBase = { ingr: job.ingr, kcal: res.kcal };
+    if (res.protein != null) prot.value = res.protein;
+    recipeCalBase = { ingr: job.ingr, kcal: res.kcal, prot: recipeCalProtNow() };
     recipeCalManual = false;
     setRecipeCaloriesEstimateHint(res.source === 'local');
     updateRecipeCaloriesPerServingHint();
-    cal.classList.remove('recipe-cal-flash');
-    void cal.offsetWidth;
-    cal.classList.add('recipe-cal-flash');
+    [cal, res.protein != null ? prot : null].filter(Boolean).forEach(el => {
+        el.classList.remove('recipe-cal-flash');
+        void el.offsetWidth;
+        el.classList.add('recipe-cal-flash');
+    });
     showAppToast(t('recipe_cal_updated').replace('{n}', res.kcal.toLocaleString()));
     recipeCalSync();
     const ingrEl = document.getElementById('recipe-ingredients-input');
     if (auto !== 'again' && recipeCalIngr() !== job.ingr && document.activeElement !== ingrEl) recipeCalRecheck('again');
 }
-// המתכון כבר נשמר בזמן שהבדיקה רצה - הקלוריות החדשות נכנסות למתכון השמור
+// המתכון כבר נשמר בזמן שהבדיקה רצה - הקלוריות (והחלבון) החדשים נכנסים למתכון השמור
 async function recipeCalAfterSave(id, job) {
     const res = await job.promise;
     if (!res || !supabaseClient) return;
-    const { error } = await supabaseClient.from('recipes').update({ calories: res.kcal }).eq('id', id);
+    const fields = res.protein != null ? { calories: res.kcal, protein_grams: res.protein } : { calories: res.kcal };
+    const { error } = await supabaseClient.from('recipes').update(fields).eq('id', id);
     if (error) return;
     const recipe = cachedRecipes.find(r => r.id === id);
-    if (recipe) recipe.calories = res.kcal;
+    if (recipe) Object.assign(recipe, fields);
     renderRecipesGallery();
     const view = document.getElementById('recipe-detail-view');
     if (currentDetailRecipeId === id && view && view.classList.contains('open')) openRecipeDetail(id);
@@ -10961,6 +11079,9 @@ async function saveRecipe() {
     const category = getSelectValueWithOther('recipe-category-input');
     const calories = parseInt(document.getElementById('recipe-calories-input').value) || 0;
     const servings = parseInt(document.getElementById('recipe-servings-input').value) || null;
+    const proteinVal = parseFloat(document.getElementById('recipe-protein-input').value);
+    const protein = proteinVal > 0 ? recipeRound1(proteinVal) : null;
+    const servingUnit = getRecipeFormUnit();
     const prepMinutes = parseInt(document.getElementById('recipe-minutes-input').value) || null;
     const servingGrams = parseInt(document.getElementById('recipe-grams-input').value) || null;
     const ingredients = document.getElementById('recipe-ingredients-input').value.trim();
@@ -10970,32 +11091,33 @@ async function saveRecipe() {
     if (!category) { showAppToast(t('recipe_category_required'), 'error'); return; }
     if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
 
-    // 🔄 המצרכים השתנו אחרי מילוי ה-AI ועוד לא נבדקו: שומרים מיד, והקלוריות מתעדכנות במתכון השמור כשהבדיקה נגמרת
+    // 🔄 המצרכים השתנו ועוד לא נבדקו, או שאין קלוריות בכלל: שומרים מיד, והקלוריות והחלבון מתעדכנים במתכון השמור כשהבדיקה
+    // נגמרת (מה שהוקלד ביד לא מוחלף)
     const calIngr = recipeCalNorm(ingredients);
     let calJob = null;
-    if (recipeCalBase && calIngr && calIngr !== recipeCalBase.ingr && !recipeCalManual) {
+    if (calIngr && !recipeCalManual && ((recipeCalBase && calIngr !== recipeCalBase.ingr) || !calories)) {
         calJob = recipeCalBusy() && recipeCalJob.ingr === calIngr ? recipeCalJob : recipeCalStart(calIngr);
     }
 
-    const payload = { title, category, calories, servings, ingredients, instructions, prep_minutes: prepMinutes, serving_grams: servingGrams };
-    const payloadWithImage = imageUrl ? { ...payload, image_url: imageUrl } : payload;
+    const payload = { title, category, calories, protein_grams: protein, servings, serving_unit: servingUnit, ingredients, instructions, prep_minutes: prepMinutes, serving_grams: servingGrams };
     // מתכון חדש עם בדיקת קלוריות שעוד רצה - צריך את ה-id שלו כדי לעדכן אחר כך
     const insertRecipe = row => calJob ? supabaseClient.from('recipes').insert(row).select('id').single() : supabaseClient.from('recipes').insert(row);
-    let error, inserted;
-    if (editingRecipeId) {
-        ({ error } = await supabaseClient.from('recipes').update(payloadWithImage).eq('id', editingRecipeId));
-    } else {
-        ({ data: inserted, error } = await insertRecipe({ username: currentUsername, user_id: currentUserId, ...payloadWithImage }));
+    const writeRecipe = row => editingRecipeId
+        ? supabaseClient.from('recipes').update(row).eq('id', editingRecipeId)
+        : insertRecipe({ username: currentUsername, user_id: currentUserId, ...row });
+    let row = imageUrl ? { ...payload, image_url: imageUrl } : payload;
+    let { data: inserted, error } = await writeRecipe(row);
+    // עמודה שעוד לא קיימת בטבלה (serving_unit / image_url) - שומרים בלעדיה במקום לחסום את כל השמירה
+    // (הכי גרוע שיכול לקרות זה שהיחידה או התמונה לא נשמרות, לא שהמתכון אבד)
+    if (error && /serving_unit/.test(error.message || '')) {
+        const { serving_unit, ...rest } = row;
+        row = rest;
+        ({ data: inserted, error } = await writeRecipe(row));
     }
-    // image_url הוא עמודה חדשה ואופציונלית שדורשת הוספה חד-פעמית ב-DB - אם היא
-    // עדיין לא קיימת בטבלה, שומרים את המתכון בלי התמונה במקום לחסום את כל
-    // השמירה (הכי גרוע שיכול לקרות זה שהתמונה לא נשמרת, לא שהמתכון אבד)
     if (error && imageUrl) {
-        if (editingRecipeId) {
-            ({ error } = await supabaseClient.from('recipes').update(payload).eq('id', editingRecipeId));
-        } else {
-            ({ data: inserted, error } = await insertRecipe({ username: currentUsername, user_id: currentUserId, ...payload }));
-        }
+        const { image_url, ...rest } = row;
+        row = rest;
+        ({ data: inserted, error } = await writeRecipe(row));
     }
     if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
 
@@ -11181,9 +11303,14 @@ function renderRecipeMeta() {
     if (!recipe) return;
     const kcal = Number(recipe.calories) || 0;
     const base = Number(recipe.servings) || 0;
+    const prot = recipeProteinTotal(recipe);
+    // 🔥 ליחידה אחת (או כל המתכון כשאין כמה יוצא) + החלבון שלה
     const kcalEl = document.getElementById('recipe-detail-calories');
-    kcalEl.textContent = kcal ? `🔥 ${(base > 0 ? Math.round(kcal / base) : kcal).toLocaleString(currentLang)} ${t(base > 0 ? 'recipe_calories_per_serving_unit' : 'calories_unit')}` : '';
-    kcalEl.classList.toggle('hidden', !kcal);
+    const kcalParts = [];
+    if (kcal) kcalParts.push(`${(base > 0 ? Math.round(kcal / base) : kcal).toLocaleString(currentLang)} ${base > 0 ? recipePerUnitLabel(recipe) : t('calories_unit')}`);
+    if (prot) kcalParts.push(recipeProteinText(base > 0 ? prot / base : prot));
+    kcalEl.textContent = kcalParts.length ? `🔥 ${kcalParts.join(' · ')}` : '';
+    kcalEl.classList.toggle('hidden', !kcalParts.length);
     // ⚖️ כמה גרם מנה אחת (לפי בקשה מפורשת: "מנה אחת = ככה וככה גרם")
     const grams = Number(recipe.serving_grams) || 0;
     const gramsEl = document.getElementById('recipe-detail-grams');
@@ -11191,7 +11318,7 @@ function renderRecipeMeta() {
     gramsEl.classList.toggle('hidden', !grams);
     const servingsEl = document.getElementById('recipe-servings');
     servingsEl.classList.toggle('hidden', !(base > 0));
-    if (base > 0) document.getElementById('recipe-servings-value').textContent = recipeServingsLabel(recipeViewServings);
+    if (base > 0) document.getElementById('recipe-servings-value').textContent = recipeUnitCount(recipe, recipeViewServings);
 }
 function stepRecipeServings(delta) {
     const recipe = findRecipeById(currentDetailRecipeId);
@@ -11258,7 +11385,8 @@ function renderRecipeIngredients() {
     shopBtn.innerHTML = missing
         ? `<span aria-hidden="true">🛒</span> ${escapeHtmlForReport(t('recipe_to_shopping_btn').replace('{n}', missing.toLocaleString(currentLang)))}`
         : `<span aria-hidden="true">✓</span> ${escapeHtmlForReport(t('recipe_all_at_home'))}`;
-    document.getElementById('recipe-eat-today-btn').classList.toggle('hidden', !(Number(recipe.calories) > 0));
+    // בלי קלוריות אבל עם מצרכים - הקלוריות נבדקות בלחיצה (recipeEnsureMacros)
+    document.getElementById('recipe-eat-today-btn').classList.toggle('hidden', !(Number(recipe.calories) > 0 || (lines.length && !recipe.is_example)));
 }
 
 function renderRecipeInstructions() {
@@ -11288,9 +11416,10 @@ function renderRecipeInstructions() {
     // מהשדות ולא "אפויה" לתוך טקסט ההוראות, כדי שתתעדכן לבד אחרי עריכה
     if (recipe.calories && recipe.servings) {
         const perServing = Math.round(recipe.calories / recipe.servings);
+        const prot = recipeProteinTotal(recipe);
         const p = document.createElement('p');
         p.className = 'recipe-detail-calories-summary';
-        p.textContent = `${t('recipe_total_calories_label')} ${recipe.calories} ${t('calories_unit')} · ${perServing} ${t('recipe_calories_per_serving_unit')}`;
+        p.textContent = `${t('recipe_total_calories_label')} ${Number(recipe.calories).toLocaleString(currentLang)} ${t('calories_unit')}${prot ? ` · ${recipeProteinText(prot)}` : ''} · ${recipeUnitCount(recipe, Number(recipe.servings))} · ${perServing.toLocaleString(currentLang)} ${recipePerUnitLabel(recipe)}`;
         el.appendChild(p);
     }
     document.getElementById('recipe-seg-steps').textContent = recipeLabelNoColon('recipe_instructions_label');
@@ -11324,16 +11453,43 @@ async function sendRecipeMissingToShopping() {
 // 🍽️ לאכול היום: מנה אחת (קלוריות למנה, או הכול כשאין מספר מנות) נכנסת לארוחות של היום - אותה דרך
 // בדיוק כמו ארוחה קבועה מההוספה המהירה
 async function logRecipeEatToday(fraction) {
-    const recipe = findRecipeById(currentDetailRecipeId);
+    let recipe = findRecipeById(currentDetailRecipeId);
     if (!recipe || !supabaseClient || !currentUserId) return;
-    const kcal = Number(recipe.calories) || 0;
+    if (fraction == null) recipe = await recipeEnsureMacros(recipe);
+    const kcal = Number(recipe && recipe.calories) || 0;
     if (!kcal) return;
     if (fraction == null) { openRecipePortionPick('eat'); return; }
     const portion = Math.round(kcal * fraction);
+    const prot = recipeProteinTotal(recipe);
     const name = recipePortionName(recipe, fraction);
-    await addQuickLogEntry(name, portion, RECIPE_TO_PRESET_CATEGORY[recipe.category] || 'noon', null);
+    await addQuickLogEntry(name, portion, RECIPE_TO_PRESET_CATEGORY[recipe.category] || 'noon', prot ? recipeRound1(prot * fraction) : null);
     showAppToast(`${t('quick_add_logged_toast')} ${name} (${portion} ${t('calories_unit')})`);
     refreshTodayNutritionViewIfOpen();
+}
+
+// 🔥 מתכון שנשמר בלי קלוריות (כמו הבורקסים שלה, 2026-12-12 - והארוחה הקבועה יצאה ריקה): לפני "לאכול היום" / "ארוחה
+// קבועה" בודקים קלוריות + חלבון מהמצרכים (השרת, ואם לא - מקומי) ושומרים במתכון. מחזיר את המתכון המעודכן
+let recipeEnsureBusy = false;
+async function recipeEnsureMacros(recipe) {
+    if (!recipe || Number(recipe.calories) > 0 || recipe.is_example || recipeEnsureBusy) return recipe;
+    const ingr = recipeCalNorm(recipe.ingredients);
+    if (!ingr || !supabaseClient || !currentUserId) return recipe;
+    recipeEnsureBusy = true;
+    showAppToast(t('recipe_cal_rechecking'));
+    try {
+        const res = await recipeCalCompute(ingr, null, { title: recipe.title, servings: Number(recipe.servings) || null });
+        if (!res) { showAppToast(t('recipe_cal_recheck_failed'), 'error'); return recipe; }
+        const fields = { calories: res.kcal };
+        if (res.protein != null && !recipeProteinTotal(recipe)) fields.protein_grams = res.protein;
+        const { error } = await supabaseClient.from('recipes').update(fields).eq('id', recipe.id);
+        if (error) return recipe;
+        Object.assign(recipe, fields);
+        renderRecipesGallery();
+        if (currentDetailRecipeId === recipe.id) { renderRecipeMeta(); renderRecipeIngredients(); renderRecipeInstructions(); }
+        return recipe;
+    } finally {
+        recipeEnsureBusy = false;
+    }
 }
 
 // 🍽️ כמה מהמתכון (בקשתה 2026-12-03: "אם יש בשקשוקה 4 ביצים... אם יש מישהו שרוצה ביצה אחת... 1 2 3 4"): רבע / חצי /
@@ -11343,20 +11499,24 @@ const RECIPE_PORTION_GLYPH = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
 function recipePortionOptions(recipe) {
     const servings = Number(recipe.servings) || 0;
     const opts = [[0.25, 'recipe_portion_q1'], [0.5, 'recipe_portion_q2'], [0.75, 'recipe_portion_q3'], [1, 'recipe_portion_all']];
-    if (servings > 1 && !opts.some(([f]) => Math.abs(f - 1 / servings) < 0.001)) opts.unshift([1 / servings, 'recipe_portion_one']);
-    return opts;
+    if (!(servings > 1)) return opts;
+    // "יחידה אחת" / "מנה אחת" ראשונה (במקום הרבע / החצי שהיא שווה לו) - בלשון של המתכון
+    const one = 1 / servings;
+    return [[one, 'one'], ...opts.filter(([f]) => Math.abs(f - one) >= 0.001)];
 }
 function recipePortionName(recipe, fraction) {
     const servings = Number(recipe.servings) || 0;
     if (fraction >= 0.999) return recipe.title;
+    // יחידה אחת קודמת לרבע / חצי (מתכון של 4 = "יחידה אחת", לא "¼")
+    if (servings > 0 && Math.abs(fraction - 1 / servings) < 0.001) return `${recipe.title} · ${recipeOneLabel(recipe)}`;
     const g = RECIPE_PORTION_GLYPH[Math.round(fraction * 100) / 100];
-    if (g) return `${recipe.title} · ${g}`;
-    return servings > 0 && Math.abs(fraction - 1 / servings) < 0.001 ? `${recipe.title} · ${t('recipe_portion_one')}` : recipe.title;
+    return g ? `${recipe.title} · ${g}` : recipe.title;
 }
 function openRecipePortionPick(action) {
     const recipe = findRecipeById(currentDetailRecipeId);
     if (!recipe) return;
     const kcal = Number(recipe.calories) || 0;
+    const prot = recipeProteinTotal(recipe);
     const servings = Number(recipe.servings) || 0;
     const opts = recipePortionOptions(recipe);
     let sel = servings > 0 ? 1 / servings : 0.25;
@@ -11372,7 +11532,9 @@ function openRecipePortionPick(action) {
             <div class="rp-opts" role="radiogroup" aria-labelledby="rp-title">${opts.map(([f, key]) => {
                 const on = Math.abs(f - sel) < 0.001;
                 const g = RECIPE_PORTION_GLYPH[Math.round(f * 100) / 100] || (f >= 0.999 ? '1' : '');
-                return `<button type="button" class="rp-opt${on ? ' is-on' : ''}" role="radio" aria-checked="${on}" data-f="${f}">${g ? `<b class="rp-g" aria-hidden="true">${esc(g)}</b>` : ''}<span class="rp-name">${esc(t(key))}</span>${kcal ? `<span class="rp-kcal"><bdi>${Math.round(kcal * f).toLocaleString(currentLang)}</bdi> ${esc(t('calories_unit'))}</span>` : ''}</button>`;
+                const name = key === 'one' ? recipeOneLabel(recipe) : t(key);
+                const protLine = prot ? `<small class="rp-prot">${esc(recipeProteinText(prot * f))}</small>` : '';
+                return `<button type="button" class="rp-opt${on ? ' is-on' : ''}" role="radio" aria-checked="${on}" data-f="${f}">${g ? `<b class="rp-g" aria-hidden="true">${esc(g)}</b>` : ''}<span class="rp-name">${esc(name)}</span>${kcal ? `<span class="rp-kcal"><bdi>${Math.round(kcal * f).toLocaleString(currentLang)}</bdi> ${esc(t('calories_unit'))}${protLine}</span>` : ''}</button>`;
             }).join('')}</div>
             <div class="action-buttons-wrap is-stacked">
                 <button type="button" class="btn-primary" data-rp="go">${esc(t(action === 'eat' ? 'recipe_eat_today_btn' : 'chg_next'))}</button>
@@ -11397,18 +11559,21 @@ function openRecipePortionPick(action) {
 
 // מחשבת ומציגה חיה "X קלוריות למנה" מתחת לשדה מספר-המנות, בזמן מילוי/עריכת
 // הטופס - לפני השמירה, כדי שהמשתמשת תראה מיד את החלוקה בלי לשמור קודם
+// (עדכון 2026-12-12: גם החלבון ליחידה, ובלשון שנבחרה - "≈95 קלוריות ליחידה · 6 ג׳ חלבון")
 function updateRecipeCaloriesPerServingHint() {
     const hint = document.getElementById('recipe-calories-per-serving-hint');
     if (!hint) return;
     const calories = parseInt(document.getElementById('recipe-calories-input').value) || 0;
+    const protein = parseFloat((document.getElementById('recipe-protein-input') || {}).value) || 0;
     const servings = parseInt(document.getElementById('recipe-servings-input').value) || 0;
-    if (calories > 0 && servings > 0) {
-        hint.textContent = `≈${Math.round(calories / servings)} ${t('recipe_calories_per_serving_unit')}`;
-        hint.classList.remove('hidden');
-    } else {
-        hint.textContent = '';
-        hint.classList.add('hidden');
+    const parts = [];
+    if (servings > 0) {
+        const unitRecipe = { serving_unit: getRecipeFormUnit() };
+        if (calories > 0) parts.push(`≈${Math.round(calories / servings).toLocaleString(currentLang)} ${recipePerUnitLabel(unitRecipe)}`);
+        if (protein > 0) parts.push(recipeProteinText(protein / servings));
     }
+    hint.textContent = parts.join(' · ');
+    hint.classList.toggle('hidden', !parts.length);
 }
 
 function closeRecipeDetail() {
@@ -11420,25 +11585,34 @@ function closeRecipeDetail() {
 
 // ⭐ מתכון → ארוחה קבועה (meal_presets), לפי בקשה מפורשת: פותח את "הוספת ארוחה למאגר" עם השם,
 // הקלוריות למנה (או סך הכל כשאין מספר מנות), המרכיבים כתיאור וקטגוריה מתאימה - הכול ממולא,
-// ואפשר לשנות לפני השמירה. אותה מגבלת חינם כמו כל הוספה למאגר
+// ואפשר לשנות לפני השמירה. אותה מגבלת חינם כמו כל הוספה למאגר.
+// עדכון 2026-12-12 (בקשתה: "גם פה שיהיה נטו ליחידה/למנה לשים לב מה רשום"): נטו לחלק שנבחר - קלוריות + חלבון, השם בלשון
+// של המתכון ("· יחידה אחת"), והתיאור "1 מתוך 18 יחידות" במקום כל המצרכים של כל המתכון. מתכון בלי קלוריות - נבדקות קודם
 const RECIPE_TO_PRESET_CATEGORY = { breakfast: 'morning', meat_mains: 'noon', dairy_mains: 'evening', soups: 'soup', snacks: 'snack', desserts: 'dessert', appetizers: 'noon', sides: 'noon', salads: 'noon', vegan: 'noon' };
-function addRecipeToPresets(fraction) {
-    const recipe = findRecipeById(currentDetailRecipeId);
+async function addRecipeToPresets(fraction) {
+    let recipe = findRecipeById(currentDetailRecipeId);
     if (!recipe) return;
     if (!isPremiumUser && cachedPresets.length >= MEAL_PRESET_FREE_LIMIT) {
         showAppToast(t('preset_limit_desc'), 'error');
         openPremiumUpgradeModal();
         return;
     }
+    if (fraction == null) recipe = await recipeEnsureMacros(recipe);
     const kcal = Number(recipe.calories) || 0;
-    // כמה מהמתכון - נבחר קודם (רק כשיש קלוריות; בלי קלוריות אין מה לחשב)
-    if (fraction == null && kcal) { openRecipePortionPick('preset'); return; }
+    const prot = recipeProteinTotal(recipe);
+    const servings = Number(recipe.servings) || 0;
+    // כמה מהמתכון - נבחר קודם (כשיש קלוריות, או כשהמתכון מחולק ליחידות)
+    if (fraction == null && (kcal || servings > 1)) { openRecipePortionPick('preset'); return; }
     const f = fraction == null ? 1 : fraction;
     cancelPresetEdit();
     document.getElementById('new-preset-name').value = (fraction == null ? recipe.title : recipePortionName(recipe, f)) || '';
     document.getElementById('new-preset-calories').value = kcal ? Math.round(kcal * f) : '';
-    document.getElementById('new-preset-protein').value = '';
-    document.getElementById('new-preset-description').value = (recipe.ingredients || '').split('\n').map(s => s.trim()).filter(Boolean).join(', ').slice(0, 300);
+    document.getElementById('new-preset-protein').value = prot ? recipeRound1(prot * f) : '';
+    let desc;
+    if (servings > 0 && f < 0.999) desc = t('recipe_preset_part_of').replace('{part}', recipeRound1(servings * f).toLocaleString(currentLang)).replace('{total}', recipeUnitCount(recipe, servings));
+    else if (servings > 0) desc = recipeUnitCount(recipe, servings);
+    else desc = (recipe.ingredients || '').split('\n').map(s => s.trim()).filter(Boolean).join(', ');
+    document.getElementById('new-preset-description').value = desc.slice(0, 300);
     setSelectValueWithOther('new-preset-category', RECIPE_TO_PRESET_CATEGORY[recipe.category] || 'noon');
     openModal('modal-add-preset');
     loadPresetManageList();
@@ -11456,7 +11630,9 @@ function shareRecipe() {
     const lines = [`🍽️ ${shareBold(recipe.title)}`];
     if (recipe.calories) {
         let meta = `🔥 ${Number(recipe.calories).toLocaleString()} ${t('calories_unit')}`;
-        if (recipe.servings) meta += ` · ≈${Math.round(recipe.calories / recipe.servings)} ${t('recipe_calories_per_serving_unit')}`;
+        if (recipe.servings) meta += ` · ${recipeUnitCount(recipe, Number(recipe.servings))} · ≈${Math.round(recipe.calories / recipe.servings)} ${recipePerUnitLabel(recipe)}`;
+        const prot = recipeProteinTotal(recipe);
+        if (prot) meta += ` · ${recipeProteinText(recipe.servings ? prot / recipe.servings : prot)}`;
         lines.push(meta);
     }
     const ingredients = listLines(recipe.ingredients);
@@ -12822,7 +12998,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_sets', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
-    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
+    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'sparkle_themes'] },
@@ -16330,6 +16506,10 @@ function mergeRecipeScanIntoForm(r) {
     if (r.category && !getSelectValueWithOther('recipe-category-input')) { setSelectValueWithOther('recipe-category-input', r.category); }
     updateCustomSelectDisplay('recipe-category-input');
     setIfEmpty('recipe-calories-input', r.calories || '');
+    const prot = Number(r.protein_grams);
+    if (prot > 0) setIfEmpty('recipe-protein-input', recipeRound1(prot));
+    // כמה יוצא + מה זה (24 בורקסים = יחידות) - רק כשעוד לא נבחר אחרת
+    if (r.servings && !val('recipe-servings-input') && recipeFormUnit === 'servings' && RECIPE_UNITS.includes(r.serving_unit)) setRecipeFormUnit(r.serving_unit);
     setIfEmpty('recipe-servings-input', r.servings || '');
     setIfEmpty('recipe-minutes-input', r.prep_minutes || '');
     setIfEmpty('recipe-grams-input', r.grams_per_serving || '');

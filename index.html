@@ -183,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=797" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=798" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -5187,9 +5187,16 @@
                         <option value="custom" data-i18n="select_other_manual">✏️ Other</option>
                     </select>
                     <input type="text" id="recipe-category-input-custom" class="hidden" maxlength="40" data-i18n-placeholder="select_other_placeholder" placeholder="Type here...">
-                    <input type="number" id="recipe-calories-input" data-i18n-placeholder="recipe_calories_placeholder" placeholder="Total calories" oninput="updateRecipeCaloriesPerServingHint(); recipeCalTouched()">
+                    <!-- 🧮 כמה יוצא (מספר) + מנות / יחידות / פרוסות / ✏️ אחר, ואז סך הקלוריות וסך החלבון של כל המתכון; מתחת - ליחידה אחת
+                         (setRecipeFormUnit / updateRecipeCaloriesPerServingHint ב-app.js) -->
+                    <div class="recipe-yield-row">
+                        <input type="number" id="recipe-servings-input" min="0" inputmode="numeric" data-i18n-placeholder="recipe_yield_placeholder" placeholder="How many" oninput="updateRecipeCaloriesPerServingHint()">
+                        <div class="recipe-unit-chips" id="recipe-unit-chips" role="radiogroup" data-i18n-aria-label="recipe_yield_placeholder" aria-label="How many"></div>
+                    </div>
+                    <input type="text" id="recipe-unit-custom" class="hidden" maxlength="24" data-i18n-placeholder="select_other_placeholder" placeholder="Type here..." oninput="updateRecipeCaloriesPerServingHint()">
+                    <input type="number" id="recipe-calories-input" min="0" inputmode="numeric" data-i18n-placeholder="recipe_calories_placeholder" placeholder="Total calories" oninput="updateRecipeCaloriesPerServingHint(); recipeCalTouched()">
+                    <input type="number" id="recipe-protein-input" min="0" step="0.1" inputmode="decimal" data-i18n-placeholder="recipe_protein_placeholder" placeholder="Total protein (g)" oninput="updateRecipeCaloriesPerServingHint(); recipeCalTouched()">
                     <p id="recipe-calories-estimate-hint" class="recipe-calories-estimate-hint hidden" data-i18n="recipe_calories_estimated_hint">Estimated calories - please double-check and adjust as needed</p>
-                    <input type="number" id="recipe-servings-input" data-i18n-placeholder="recipe_servings_placeholder" placeholder="Servings (e.g. 10 slices)" oninput="updateRecipeCaloriesPerServingHint()">
                     <p id="recipe-calories-per-serving-hint" class="recipe-calories-estimate-hint hidden"></p>
                     <div class="recipe-form-pair">
                         <input type="number" id="recipe-minutes-input" min="0" inputmode="numeric" data-i18n-placeholder="recipe_minutes_placeholder" placeholder="Prep time (minutes)">
@@ -5369,10 +5376,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=739"></script>
+    <script src="i18n/core.js?v=742"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=805"></script>
+    <script src="app.js?v=806"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
@@ -5389,7 +5396,7 @@
     <script src="workouts.js?v=29"></script>
     <script src="workout-log.js?v=4"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
-    <script src="share-cards.js?v=5"></script>
+    <script src="share-cards.js?v=6"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->

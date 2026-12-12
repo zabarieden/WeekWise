@@ -59,7 +59,9 @@ const EXTRACT_RECIPE_TOOL = {
             estimated_total_calories: { type: ["integer", "null"], description: "Best-effort estimated total calories for the WHOLE recipe as written, summed across all ingredients at their stated quantities - not per serving" },
             ingredients: { type: "string", description: "One ingredient per line, newline-separated. Ingredients only - never include instruction/method text here" },
             instructions: { type: "string", description: "One step per line, newline-separated. Preparation steps only - never repeat the ingredient list here" },
+            estimated_total_protein_grams: { type: ["number", "null"], description: "Best-effort estimated total protein in grams for the WHOLE recipe as written, summed across all ingredients - not per serving" },
             servings: { type: ["integer", "null"], description: "Number of servings/pieces the recipe makes, only when the source states it" },
+            serving_unit: { type: ["string", "null"], description: "Exactly one of 'servings', 'pieces', 'slices' - what one of the servings is: 'pieces' for countable items (bourekas, cookies, muffins, balls), 'slices' for a cake/pie/loaf cut into slices, 'servings' for plates/portions. Null when servings is null" },
             prep_minutes: { type: ["integer", "null"], description: "Preparation (or total) time in minutes, only when the source states it" },
             grams_per_serving: { type: ["integer", "null"], description: "Weight of one serving in grams, only when the source states it" },
         },
@@ -81,7 +83,9 @@ const RECIPE_LIST_RULES =
     "entire recipe/dish as written (not per serving, not per single ingredient) by " +
     "summing standard nutritional values for every listed ingredient at its stated " +
     "quantity. Return your best numeric estimate rather than null whenever the " +
-    "ingredient list is legible enough to estimate from.";
+    "ingredient list is legible enough to estimate from. Do the same for " +
+    "estimated_total_protein_grams (the TOTAL protein of the entire recipe), and when servings " +
+    "is stated, say in serving_unit whether one of them is a piece, a slice or a plate serving.";
 
 const CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
@@ -162,22 +166,23 @@ Deno.serve(async (req) => {
                                 "This is the ingredient list of ONE recipe" + (title ? ` (${title})` : "") +
                                 (servings ? `, which makes ${servings} servings` : "") + ". One ingredient per line:\n\n" +
                                 ingredients + "\n\n" +
-                                "Estimate the TOTAL calories of the entire recipe as written - not per serving, not per single " +
-                                "ingredient - by summing standard nutritional values for every listed ingredient at its stated " +
-                                "quantity. A line that is only a sub-heading (for example 'For the sauce:' or 'לעיטור מעל:') is " +
-                                "not an ingredient. When a quantity is missing, assume the amount typical for this kind of recipe. " +
-                                "Return your best numeric estimate with the recipe_calories tool.",
+                                "Estimate the TOTAL calories and the TOTAL protein (grams) of the entire recipe as written - not " +
+                                "per serving, not per single ingredient - by summing standard nutritional values for every listed " +
+                                "ingredient at its stated quantity. A line that is only a sub-heading (for example 'For the sauce:' or " +
+                                "'לעיטור מעל:') is not an ingredient. When a quantity is missing, assume the amount typical for this " +
+                                "kind of recipe. Return your best numeric estimates with the recipe_calories tool.",
                         }],
                     }],
                     tools: [{
                         name: "recipe_calories",
-                        description: "The estimated total calories of the whole recipe.",
+                        description: "The estimated total calories and total protein of the whole recipe.",
                         input_schema: {
                             type: "object",
                             properties: {
                                 estimated_total_calories: { type: ["integer", "null"], description: "Best-effort total calories for the WHOLE recipe, summed across all ingredients at their stated quantities" },
+                                estimated_total_protein_grams: { type: ["number", "null"], description: "Best-effort total protein in grams for the WHOLE recipe, summed across all ingredients" },
                             },
-                            required: ["estimated_total_calories"],
+                            required: ["estimated_total_calories", "estimated_total_protein_grams"],
                         },
                     }],
                     tool_choice: { type: "tool", name: "recipe_calories" },
@@ -191,7 +196,10 @@ Deno.serve(async (req) => {
             const calBlock = (calJson.content || []).find((b: any) => b.type === "tool_use");
             const kcal = Math.round(Number(calBlock?.input?.estimated_total_calories));
             if (!Number.isFinite(kcal) || kcal <= 0) return jsonResponse({ error: "no_extraction" }, 502);
-            return jsonResponse({ ok: true, calories: kcal });
+            // חלבון (2026-12-12): ריק / לא מספר = null, והלקוח מחשב לבד
+            const protRaw = calBlock?.input?.estimated_total_protein_grams;
+            const prot = protRaw == null ? null : Math.round(Number(protRaw) * 10) / 10;
+            return jsonResponse({ ok: true, calories: kcal, protein: prot != null && Number.isFinite(prot) && prot >= 0 ? prot : null });
         }
 
         // 5 שימושים חינמיים *לכל החיים* (המונה החודשי הישן free_image_scans_month_* כבר לא נקרא), ואז פעולות שנקנו אם יש
@@ -263,7 +271,7 @@ Deno.serve(async (req) => {
                 const block = (linkJson.content || []).find((b: any) => b.type === "tool_use");
                 const input = block?.input;
                 if (input && String(input.ingredients || "").trim()) {
-                    recipe = { ...input, calories: input.estimated_total_calories ?? input.calories ?? null };
+                    recipe = { ...input, calories: input.estimated_total_calories ?? input.calories ?? null, protein_grams: input.estimated_total_protein_grams ?? null };
                 }
             } else {
                 await noteAiProviderError(supabase, "scan-recipe-image", linkRes.clone());
@@ -357,7 +365,7 @@ Deno.serve(async (req) => {
         // ההנחיה למעלה) - ממפים בחזרה ל-calories כאן כדי שהחוזה מול הלקוח
         // (app.js, ששולף recipe.calories) יישאר בלי שינוי
         const toolInput = toolUseBlock.input;
-        const recipe = { ...toolInput, calories: toolInput.estimated_total_calories ?? toolInput.calories ?? null };
+        const recipe = { ...toolInput, calories: toolInput.estimated_total_calories ?? toolInput.calories ?? null, protein_grams: toolInput.estimated_total_protein_grams ?? null };
 
         return jsonResponse({ ok: true, recipe, scansUsed: await countScan() });
     } catch (err) {

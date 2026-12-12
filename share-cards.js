@@ -574,7 +574,7 @@ async function scRecipeImage(recipe) {
     if (photo) { scDrawCover(ctx, photo, SC_PAD, y + 10, SC_W - SC_PAD * 2, 480, 30); y += 520; }
     if (recipe.calories) {
         let meta = `🔥 ${Number(recipe.calories).toLocaleString()} ${t('calories_unit')}`;
-        if (recipe.servings) meta += ` · ≈${Math.round(recipe.calories / recipe.servings)} ${t('recipe_calories_per_serving_unit')}`;
+        if (recipe.servings) meta += ` · ≈${Math.round(recipe.calories / recipe.servings)} ${typeof recipePerUnitLabel === 'function' ? recipePerUnitLabel(recipe) : t('recipe_calories_per_serving_unit')}`;
         ctx.textAlign = 'start';
         ctx.fillStyle = s.sub;
         ctx.font = scF(s, 600, 32);
@@ -613,7 +613,7 @@ function scPrintRecipe(recipe) {
         let meta = '';
         if (recipe.calories) {
             meta = `${Number(recipe.calories).toLocaleString()} ${t('calories_unit')}`;
-            if (recipe.servings) meta += ` · ≈${Math.round(recipe.calories / recipe.servings)} ${t('recipe_calories_per_serving_unit')}`;
+            if (recipe.servings) meta += ` · ≈${Math.round(recipe.calories / recipe.servings)} ${typeof recipePerUnitLabel === 'function' ? recipePerUnitLabel(recipe) : t('recipe_calories_per_serving_unit')}`;
         }
         return {
             title: recipe.title,

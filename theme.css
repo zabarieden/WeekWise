@@ -15629,6 +15629,15 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 [dir="rtl"] .chg-skip-bar i { transform-origin: right; }
 
 .chg-skip-clock { flex: none; font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--chg-soft, var(--text-secondary)); }
+
+/* 🧮 מתכון: כמה יוצא + מנות / יחידות / פרוסות / אחר (2026-12-12) */
+.recipe-yield-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.recipe-form-grid .recipe-yield-row input { flex: 0 0 auto; width: 118px; min-width: 0; }
+.recipe-unit-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 160px; min-width: 0; }
+.recipe-unit-chip { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-glass); color: var(--text-primary); font: inherit; font-size: .84rem; font-weight: 600; line-height: 1.2; cursor: pointer; max-width: 100%; overflow-wrap: anywhere; transition: var(--transition); }
+.recipe-unit-chip.is-on { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 20%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple) 28%, transparent); }
+.recipe-unit-chip:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.rp-kcal .rp-prot { display: block; margin-top: 2px; font-size: .74rem; font-weight: 600; opacity: .85; text-align: end; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
