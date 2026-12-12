@@ -15705,6 +15705,22 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .hf-all-goals:active { transform: scale(.95); }
 .hf-goals-head .hf-all-goals { align-self: auto; }
 .hf-goals:not(.is-empty):has(> .hf-all-goals) > .hf-goals-edit { top: calc(50% - 21px); }
+/* 💬 בועת השאלה של העוזרת (הבחירות שלה 26 + 32, 2026-12-12: "שאנשים יבדילו... בכל ערכת נושא... גם לבהיר וגם לכהה"):
+   כשהשאלה מופיעה עובר עליה גל אור אחד, טבעת דקה בצבע הערכה נושמת לאט עד שמתחילים לכתוב (ai-chat.js aiChatAskCalm),
+   ואחר כך נשאר צל צבעוני עדין. הצבעים מהערכה עצמה - בבהיר ובכהה */
+.ai-chat-msg.is-bot.is-ask, .ai-food-write.is-ask { --ask-c: var(--accent-purple-text, var(--accent-purple)); position: relative; overflow: hidden; isolation: isolate; border-color: color-mix(in srgb, var(--ask-c) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ask-c) 45%, transparent), 0 6px 18px -4px color-mix(in srgb, var(--ask-c) 40%, transparent); }
+.ai-food-write.is-ask { padding: 10px 13px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--ask-c) 60%, transparent); background: color-mix(in srgb, var(--ask-c) 7%, transparent); }
+.is-ask.is-waiting { animation: aiAskBreath 3.2s ease-in-out .9s infinite; }
+@keyframes aiAskBreath {
+    0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ask-c) 45%, transparent), 0 6px 18px -4px color-mix(in srgb, var(--ask-c) 40%, transparent); }
+    50% { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ask-c) 80%, transparent), 0 0 22px 2px color-mix(in srgb, var(--ask-c) 45%, transparent); }
+}
+.is-ask::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .34) 50%, transparent 70%) no-repeat; background-size: 260% 100%; background-position: 150% 0; animation: aiAskWave 1.5s ease-out .2s 1 both; pointer-events: none; }
+html.light-mode .is-ask::after { background-image: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--ask-c) 26%, transparent) 50%, transparent 70%); }
+@keyframes aiAskWave { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+/* אותו צבע כמו הכלי שנבחר וכפתור השליחה; בכהה - תמיד מספיק בהיר כדי לזהור */
+@supports (color: lch(from red l c h)) { html:not(.light-mode) :is(.ai-chat-msg.is-bot.is-ask, .ai-food-write.is-ask) { --ask-c: lch(from var(--accent-purple-text, var(--accent-purple)) max(l, 62) c h); } }
+@media (prefers-reduced-motion: reduce) { .is-ask.is-waiting, .is-ask::after { animation: none; } .is-ask::after { display: none; } }
 html.light-mode .hf-all-goals { color: color-mix(in srgb, var(--accent-purple) 50%, var(--text-primary)); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

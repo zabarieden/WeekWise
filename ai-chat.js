@@ -75,6 +75,7 @@ function openAiChat(tool) {
     // 🎙️ לדבר במקום להקליד (לפי בקשה מפורשת, 2026-10-21) - אותה הכתבה כמו בפתקים, בכל הכלים של העוזר
     wrap.querySelector('.ai-chat-mic').addEventListener('click', e => { if (typeof toggleDictation === 'function') toggleDictation('ai-chat-field', e.currentTarget); });
     wrap.querySelector('#ai-chat-field').addEventListener('input', aiFoodSuggest);
+    wrap.querySelector('#ai-chat-field').addEventListener('input', aiChatAskCalm);
     aiChatHookToasts();
     aiFoodCardEl = null;
     aiChatTool = null;
@@ -103,6 +104,16 @@ function closeAiChat() {
 }
 
 // ---------- בועות וכפתורים ----------
+// 💬 הטבעת של בועת השאלה נושמת רק עד שמתחילים לכתוב (הבחירה שלה 26) - אחר כך נשאר צל צבעוני עדין (32)
+function aiChatAskCalm() {
+    const el = aiChatEl();
+    if (el) el.querySelectorAll('.is-ask.is-waiting').forEach(x => x.classList.remove('is-waiting'));
+}
+// כשכבר כתוב משהו בשדה - בלי נשימה
+function aiChatAskWaitOk() {
+    const i = document.getElementById('ai-chat-field');
+    return !(i && i.value.trim());
+}
 function aiChatBubble(text, who, cls) {
     const b = aiChatBody();
     if (!b) return null;
@@ -467,7 +478,8 @@ function aiChatPickTool(tool) {
         const card = aiFoodCard();
         aiChatAsk = card ? [card] : null;
     } else {
-        const ask = aiChatBubble(t('ai_chat_ask_' + tool), 'bot');
+        // 💬 בועת שאלה בולטת (הבחירות שלה 26 + 32): גל אור אחד, טבעת שנושמת עד שמתחילים לכתוב, ואז צל עדין
+        const ask = aiChatBubble(t('ai_chat_ask_' + tool), 'bot', 'is-ask is-waiting');
         const modes = tool === 'schedule' ? aiChatChips(aiChatModeChips()) : null;
         // 📷 תור / הזמנה מתמונה (בחירתה 2026-12-08): נפתח הטופס של אירוע חדש ובחירת התמונה, והפרטים נשארים שם לבדיקה (calendar-details.js)
         const photo = tool === 'schedule' && typeof calxPhotoFromAssistant === 'function' ? aiChatChips([{ label: t('calx_photo_btn'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest ai-chat-photo-event', onClick: () => calxPhotoFromAssistant() }]) : null;
@@ -750,7 +762,7 @@ function aiFoodShowTab(tab, byUser) {
     aiShop = tab === 'list' ? { step: 'list' } : null;
     aiFoodSuggestHide();
     pane.innerHTML = '';
-    if (tab === 'write') { pane.innerHTML = `<p class="ai-food-write">${aiChatEsc(t('ai_chat_ask_food'))}</p>`; aiFoodSweetBtn(pane); }
+    if (tab === 'write') { pane.innerHTML = `<p class="ai-food-write is-ask${aiChatAskWaitOk() ? ' is-waiting' : ''}">${aiChatEsc(t('ai_chat_ask_food'))}</p>`; aiFoodSweetBtn(pane); }
     else if (tab === 'saved') aiFoodSavedPane(pane);
     else aiFoodListPane(pane);
 }

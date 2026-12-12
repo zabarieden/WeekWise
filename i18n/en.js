@@ -1546,7 +1546,7 @@ translations.en = {
     ai_chat_working_food: "One moment, counting the calories…",
     ai_chat_working_schedule: "One moment, adding it to the calendar…",
     ai_chat_working_table: "One moment, building the table…",
-    faq_a_ai_chat: "Tap the bubble and a chat opens. Choose what to do – something for the calendar, what you ate, add a recipe or a new table – or just write, and the assistant figures it out. You can also tap 🎙️ and speak instead of typing. For the calendar you can choose once, every week or every day. The answer arrives in the chat, and from there you can go on to something else or open the calendar / what you ate. After something with a time goes into the calendar, the assistant asks whether to add a reminder too (10 minutes, half an hour or an hour before), and \"📅 See the calendar\" opens the monthly calendar right on that day.",
+    faq_a_ai_chat: "Tap the bubble and a chat opens. Choose what to do – something for the calendar, what you ate, add a recipe or a new table – or just write, and the assistant figures it out. You can also tap 🎙️ and speak instead of typing. For the calendar you can choose once, every week or every day. The answer arrives in the chat, and from there you can go on to something else or open the calendar / what you ate. After something with a time goes into the calendar, the assistant asks whether to add a reminder too (10 minutes, half an hour or an hour before), and \\\"📅 See the calendar\\\" opens the monthly calendar right on that day. When the assistant asks something, the question bubble glows softly until you start typing – so it's clear what to answer.",
     faq_q_ai_chat: "How do I talk to the assistant?",
     nm_backpack: "The magic bag – all of NOT10 Nourish+",
     nm_door_label: "Door {n}",
@@ -4377,4 +4377,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '746';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '747';
