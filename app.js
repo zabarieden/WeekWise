@@ -13341,7 +13341,8 @@ const MAGIC_THEME_PAINT = {
 };
 function isMagicColorTheme(name) { return MAGIC_COLOR_THEMES.includes(name); }
 function currentColorThemeName() { return document.documentElement.getAttribute('data-color-theme') || 'default'; }
-const DARK_FIRST_THEMES = ['watercolor_wash', 'aurora_borealis', 'barbie_dream', 'gold_sparkle', 'pink_sparkle', 'purple_sparkle', 'turquoise_sparkle', 'bg_black', 'bg_dark_grey', 'mono_bw', ...MAGIC_COLOR_THEMES];
+// ✨🖤🎭 2026-12-13: אפור וזהב (עורקי הזהב שבחרה נראו בכהה) ושלוש הערכות החדשות - גם כהות כשבוחרים
+const DARK_FIRST_THEMES = ['watercolor_wash', 'aurora_borealis', 'barbie_dream', 'gold_sparkle', 'pink_sparkle', 'purple_sparkle', 'turquoise_sparkle', 'bg_black', 'bg_dark_grey', 'mono_bw', 'gray_gold', 'gold_dust', 'black_marble', 'stage_lights', ...MAGIC_COLOR_THEMES];
 async function selectColorTheme(themeName, origin) {
     // ערכה קסומה בלי New Me - פותחים את New Me (שם רואים מה כלול וקונים), לא את חלון הפרימיום
     if (isMagicColorTheme(themeName) && !hasNewMe) {
@@ -13660,6 +13661,10 @@ const SPARKLE_FX_COLORS = {
     star_map: ['#ffd166', '#b5b9ff', '#ffffff', '#7c83fd'],
     botanical_greenhouse: ['#4ade80', '#bbf7d0', '#ffffff', '#16a34a'],
     bull_run: ['#4ade80', '#86efac', '#ffffff', '#facc15'],
+    // ✨🖤🎭 הערכות החדשות מבחירות 2026-12-13
+    gold_dust: ['#f3c25f', '#ffe3a1', '#fff7d6', '#c4912a'],
+    black_marble: ['#ffffff', '#e4e4e7', '#a1a1aa', '#71717a'],
+    stage_lights: ['#ff3fb4', '#22d3ee', '#ffc940', '#a855f7', '#ffffff'],
 };
 let sparkleTrailAt = 0, sparkleTrailX = 0, sparkleTrailY = 0;
 function sparkleFxColors() {

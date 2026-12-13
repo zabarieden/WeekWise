@@ -781,7 +781,7 @@ translations.zh = {
     theme_name_bg_white: "白色",
     theme_name_blue_teal: "蓝与青",
     theme_name_botanical_greenhouse: "植物温室",
-    theme_name_bull_run: "牛市",
+    theme_name_bull_run: "牛市", theme_name_stage_lights: "舞台灯光", theme_name_black_marble: "黑色大理石", theme_name_gold_dust: "金粉",
     theme_name_cherry_blossom: "樱花", theme_name_mono_bw: "黑白", theme_name_gray_gold: "灰金",
     theme_name_citrus_lime: "柑橘青柠",
     theme_name_cotton_candy: "棉花糖",
@@ -1247,7 +1247,7 @@ translations.zh = {
     weather_sky_storm: "雷雨",
     faq_a_ai_icon: "可以——在 设置 > 外观与显示 里。默认是柔和泡泡，开通 Premium 后还可以选漂浮的大脑或机器人。",
     faq_a_new_me_favorites: "可以。在问卷里（以及从设置重新填写时），每餐最多可以选 2 个选项。第一个显示在菜单里，下面有一行“或”显示第二个——点一下就只在今天换成它。如果早餐没按时吃，“⏰ 晚点”会把它挪到今天晚些时候，热量不变。",
-    faq_a_theme_mode: "有些特别主题在深色下最好看——水彩、北极光、芭比和四个闪亮主题——所以选择其中一个会把应用切换到深色模式，选择其他任何主题（包括火箭）则切换到浅色模式。黑色和深灰色保持深色。之后随时可以用菜单里的 🌙 或设置里的“浅色模式”切换。黑白主题同样以深色开始。每种颜色都有浅色和深色两个版本（白色和米色也有），新外观会从你点按的颜色以圆形扩散开来。", faq_q_text_size: "怎样把文字调大或调小？", faq_a_text_size: "在设置 →“外观与显示”→“显示大小”中拖动滑块——从很小的文字到很大的文字。拖动时，下面的方框会显示文字的样子，松手后整个应用都会改变。“↺ 中”恢复为常规大小。所有设备上的大小都一样。",
+    faq_a_theme_mode: "有些特别主题在深色下最好看——水彩、北极光、芭比和四个闪亮主题——所以选择其中一个会把应用切换到深色模式，选择其他任何主题（包括火箭）则切换到浅色模式。黑色和深灰色保持深色。之后随时可以用菜单里的 🌙 或设置里的“浅色模式”切换。黑白、灰金、金粉、黑色大理石和舞台灯光主题同样以深色开始。每种颜色都有浅色和深色两个版本（白色和米色也有），新外观会从你点按的颜色以圆形扩散开来。", faq_q_text_size: "怎样把文字调大或调小？", faq_a_text_size: "在设置 →“外观与显示”→“显示大小”中拖动滑块——从很小的文字到很大的文字。拖动时，下面的方框会显示文字的样子，松手后整个应用都会改变。“↺ 中”恢复为常规大小。所有设备上的大小都一样。",
     faq_a_water_month: "在喝水记录里。今天记录里的每一条都会显示添加的时间，\"月度表\"会打开整个月：每天显示喝了多少升（达到每日目标时有 ✓），点一下某天就能看到那天的记录和时间。",
     faq_q_ai_icon: "可以更换 AI 助手的图标吗？",
     faq_q_new_me_favorites: "在 NOT10 Nourish+ 里，一餐可以选两个最喜欢的选项吗？",
@@ -4383,4 +4383,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '754';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '755';

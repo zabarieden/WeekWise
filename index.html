@@ -183,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=814" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=815" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3263,6 +3263,10 @@
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="star_map" data-color-theme="star_map" onclick="selectColorTheme('star_map')" data-i18n-title="theme_name_star_map" data-i18n-aria-label="theme_name_star_map" title="Star Map" aria-label="Star Map"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="botanical_greenhouse" data-color-theme="botanical_greenhouse" onclick="selectColorTheme('botanical_greenhouse')" data-i18n-title="theme_name_botanical_greenhouse" data-i18n-aria-label="theme_name_botanical_greenhouse" title="Botanical Greenhouse" aria-label="Botanical Greenhouse"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="bull_run" data-color-theme="bull_run" onclick="selectColorTheme('bull_run')" data-i18n-title="theme_name_bull_run" data-i18n-aria-label="theme_name_bull_run" title="Bull Run" aria-label="Bull Run"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
+                        <!-- ✨🖤🎭 מבחירות הערכות שלה (2026-12-13): אבק זהב, שיש שחור ואורות במה - בפרימיום -->
+                        <button type="button" class="theme-swatch theme-preview-tile" data-theme="gold_dust" data-color-theme="gold_dust" onclick="selectColorTheme('gold_dust')" data-i18n-title="theme_name_gold_dust" data-i18n-aria-label="theme_name_gold_dust" title="Gold Dust" aria-label="Gold Dust"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
+                        <button type="button" class="theme-swatch theme-preview-tile" data-theme="black_marble" data-color-theme="black_marble" onclick="selectColorTheme('black_marble')" data-i18n-title="theme_name_black_marble" data-i18n-aria-label="theme_name_black_marble" title="Black Marble" aria-label="Black Marble"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
+                        <button type="button" class="theme-swatch theme-preview-tile" data-theme="stage_lights" data-color-theme="stage_lights" onclick="selectColorTheme('stage_lights')" data-i18n-title="theme_name_stage_lights" data-i18n-aria-label="theme_name_stage_lights" title="Stage Lights" aria-label="Stage Lights"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                     </div>
                     </details>
 
@@ -5382,10 +5386,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=754"></script>
+    <script src="i18n/core.js?v=755"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=818"></script>
+    <script src="app.js?v=819"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
