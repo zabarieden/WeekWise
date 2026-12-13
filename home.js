@@ -603,10 +603,26 @@ function myDayFocusBtnHtml() {
     });
     return wrap;
 }
+// 💜 הכול סומן היום → איזו הודעה (או null). אותו תנאי כמו החגיגה ב-loadTodayTasks (app.js); יום שכולו ארוחות של New Me - שורה שקטה
+function myDayAllDoneKey(items) {
+    const checkable = (items || []).filter(it => it.checkable);
+    if (!checkable.length || !checkable.every(it => it.done)) return null;
+    return checkable.every(it => it.kind === 'newme') ? 'myday_meals_all_done' : 'today_tasks_all_done_message';
+}
 function renderMyDayTimeline(container, items, focusItems) {
     container.innerHTML = '';
     if (myDayFocusBtnShows(items)) container.appendChild(myDayFocusBtnHtml());
     if (focusItems && focusItems.length) container.appendChild(buildDailyFocusBanner(focusItems));
+    // "כל הכבוד, סיימת את כל המשימות להיום" - רק בתוך "היום שלי" הפתוח, באמצע ובראש הרשימה, בכל לשונית (בקשתה 2026-12-13:
+    // "שיראו אותו באמצע אבל רק שפותחים את השגרה - אני מנסה שיהיה מנימליסטי ויעיל המסך"). בפס הסגור בבית - כלום (renderMyDayBar).
+    // כאן ולא ב-loadTodayTasks, כי כל ציור מחדש של הציר (פתיחה, מעבר לשונית) מנקה את הרשימה
+    const doneKey = myDayAllDoneKey(items);
+    if (doneKey) {
+        const msg = document.createElement('p');
+        msg.className = 'today-tasks-celebration is-all-done';
+        msg.innerHTML = withDrawnHeart(myDayEsc(t(doneKey)));
+        container.appendChild(msg);
+    }
     if (!items.length) {
         container.insertAdjacentHTML('beforeend', `<p class="today-tasks-empty">${myDayEsc(t('today_tasks_empty_hint'))}</p>`);
         return;
@@ -867,10 +883,12 @@ function renderMyDayBar(items) {
     const nextEl = document.getElementById('myday-bar-next');
     if (!nextEl) return;
     const pick = myDayPickNow(items);
+    nextEl.classList.remove('hidden');
     if (!pick) {
-        // רק ארוחות של New Me (בלי משימות) - שורה שקטה במקום "כל הכבוד, סיימת את כל המשימות" (ר' loadTodayTasks)
-        const onlyMeals = total > 0 && items.every(it => !it.checkable || it.kind === 'newme');
-        nextEl.innerHTML = `<span class="myday-bar-empty">${withDrawnHeart(myDayEsc(!total ? t('myday_bar_empty') : onlyMeals ? t('myday_meals_all_done') : t('today_tasks_all_done_message')))}</span>`;
+        // הכול סומן היום - הפס הסגור נשאר נקי, בלי שורה בכלל; "כל הכבוד..." מופיע רק בתוך "היום שלי" הפתוח
+        // (בקשתה 2026-12-13: "רק שפותחים את השגרה - אני מנסה שיהיה מנימליסטי"; ר' renderMyDayTimeline)
+        if (total) { nextEl.innerHTML = ''; nextEl.classList.add('hidden'); return; }
+        nextEl.innerHTML = `<span class="myday-bar-empty">${withDrawnHeart(myDayEsc(t('myday_bar_empty')))}</span>`;
         return;
     }
     const label = t(pick.label === 'now' ? 'myday_now' : pick.label === 'next' ? 'myday_next' : pick.label === 'earlier' ? 'myday_earlier' : 'myday_later');
@@ -2322,7 +2340,7 @@ function renderHomeDevWx() {
 function homeDevWxSaved() {
     let theme = null, light = false;
     try { theme = localStorage.getItem(colorThemeKey()); light = localStorage.getItem('weekwise_light_mode') === 'true'; } catch {}
-    return { theme: theme || 'mono_bw', light };
+    return { theme: theme || 'cherry_blossom', light };
 }
 // ערכה או בהיר / כהה הוחלפו מהתצוגה (‹ › / 🌙) ועוד לא הוחזרו
 let homeDevWxTouched = false;

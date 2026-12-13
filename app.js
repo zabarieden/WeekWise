@@ -2149,7 +2149,8 @@ function renderAuthConsent() {
 // הראשונה עד 3 ימים אחריה) הקיצור לארוחות שמורות כבוי; מדליקים בהגדרות. חשבון קיים נשאר כמו שהוא
 function accountDefaultsRow(uid, email, fresh) {
     return {
-        user_id: uid, username: email, light_mode: false, theme: 'mono_bw', ai_fab_compact: true,
+        // 🌸 ברירת המחדל מאז 2026-12-13: הוורוד (פריחת הדובדבן) במצב בהיר - מה שיש לה (בקשתה: "שהורוד יהיה ראשון בדיפולט ... הורוד הבהיר")
+        user_id: uid, username: email, light_mode: true, theme: 'cherry_blossom', ai_fab_compact: true,
         home_calorie_badge_enabled: true, routine_goals_enabled: true, language: currentLang || 'en',
         reminder_chime_id: 'alarm_clock', reminder_ring_mode: 'once', good_things_enabled: false, quotes_look: 'wall',
         ...(fresh ? { quick_note_apple_enabled: false } : {}),
@@ -2464,7 +2465,9 @@ const APP_TOUR_STEPS = [
     { id: 'menu', ch: 'menu', ctx: 'home', icon: '☰', target: () => appTourVisible('#btn-hamburger-menu') || appTourVisible('#btn-categories-menu'), titleKey: 'hamburger_menu_title', text: 'apptour_menu_text', opens: 'menu' },
     // התפריט - כל פריט, לפי הסדר שבו הוא מופיע: למעלה מצב לילה, רשימה/אריחים וחיפוש, ואז הפריטים מלמעלה למטה
     // 🌙 צריך לגעת בכפתור באמת (לפי בקשה מפורשת, 2026-11-17): כל האפליקציה עוברת ללילה (או ליום) בעיגול שמתפשט, ואז הסיור ממשיך
-    { id: 'm_night', ch: 'menu', ctx: 'menu', icon: '🌙', target: '#hamburger-drawer-overlay .js-night-btn', titleKey: 'menu_night_mode', text: 'apptour_night_text',
+    // 🔁 retap (בקשתה 2026-12-13: "בסיור אפשר להראות שיש בהיר וכהה ואפשר להחזיר ואז להמשיך"): אחרי הנגיעה הראשונה אפשר לגעת
+    // שוב ושוב (בהיר ↔ כהה), והסיור לא ממשיך לבד - רק ב"הבא"
+    { id: 'm_night', ch: 'menu', ctx: 'menu', icon: '🌙', target: '#hamburger-drawer-overlay .js-night-btn', titleKey: 'menu_night_mode', text: 'apptour_night_text', retap: true,
         tap: btn => toggleNightFromMenu(btn),
         dyn: done => {
             const night = !document.documentElement.classList.contains('light-mode');
@@ -3695,7 +3698,7 @@ function appTourDoTap() {
         appTourNext(true);
         return;
     }
-    if (!step || !step.tap || appTourTapped.has(step.id)) return;
+    if (!step || !step.tap || (appTourTapped.has(step.id) && !step.retap)) return;
     const token = appTourToken;
     const wasLight = document.documentElement.classList.contains('light-mode');
     step.tap(appTourTarget);
@@ -3709,7 +3712,7 @@ function appTourDoTap() {
         appTourRender(step);
     };
     requestAnimationFrame(settle);
-    setTimeout(() => { if (appTourActive && token === appTourToken) appTourNext(); }, 3600);
+    if (!step.retap) setTimeout(() => { if (appTourActive && token === appTourToken) appTourNext(); }, 3600);
 }
 function appTourBack() {
     if (!appTourActive) return;
@@ -5378,16 +5381,19 @@ function openHamburgerMenu() {
     if (typeof syncMenuWeatherToggle === 'function') syncMenuWeatherToggle();
     menuPremiumStarFit();
 }
-// ⭐ המילה "פרימיום" בתוך כוכב הזהב בראש ☰: אם בשפה מסוימת היא רחבה מהפס האמצעי של הכוכב - הכיתוב קטן עד שהוא נכנס
+// ⭐ כפתור "פרימיום" באמצע השורה של "תפריט" בראש ☰: אם בשפה מסוימת השורה (כותרת + כפתור + ירח + ✕) רחבה מהמגירה -
+// הכיתוב של הכפתור קטן עד שהכול נכנס
 function menuPremiumStarFit() {
-    const star = document.getElementById('menu-premium-card');
-    const txt = star && star.querySelector('.mps-text');
-    if (!txt || star.classList.contains('hidden')) return;
-    txt.style.fontSize = '';
-    const base = parseFloat(getComputedStyle(txt).fontSize) || 11.5;
-    const room = star.clientWidth * 0.64;
-    const w = txt.scrollWidth;
-    if (room > 0 && w > room) txt.style.fontSize = Math.max(8, Math.floor(base * room / w * 10) / 10) + 'px';
+    const pill = document.getElementById('menu-premium-card');
+    const head = pill && pill.parentElement;
+    if (!head || pill.classList.contains('hidden')) return;
+    pill.style.fontSize = '';
+    const over = head.scrollWidth - head.clientWidth;
+    if (over <= 0) return;
+    const base = parseFloat(getComputedStyle(pill).fontSize) || 12.5;
+    const txt = pill.querySelector('.mpp-text');
+    const tw = (txt && txt.scrollWidth) || 1;
+    pill.style.fontSize = Math.max(9, Math.floor(base * Math.max(0, tw - over) / tw * 10) / 10) + 'px';
 }
 
 // ☰ התפריט בקטגוריות שנפתחות (לפי בקשה מפורשת, 2026-11-26: "לצמצם לתפריטים נפתחים שיהיה פחות עמוס, חשוב חשוב"):
@@ -8529,17 +8535,13 @@ async function loadTodayTasks() {
     // יום שיש בו רק ארוחות של New Me (בלי משימות) - לפי בקשה מפורשת (2026-10-18): בלי "כל הכבוד, סיימת את כל
     // המשימות" ובלי נצנצים, רק שורה שקטה שכל הארוחות סומנו
     const onlyMeals = checkableItems.length > 0 && checkableItems.every(item => item.kind === 'newme');
+    // השורה עצמה ("כל הכבוד..." / "כל הארוחות סומנו") מצוירת ב-renderMyDayTimeline (home.js), באמצע ובראש "היום שלי" הפתוח,
+    // כדי שלא תימחק בכל ציור מחדש של הציר (בקשתה 2026-12-13). כאן - רק הנצנצים
     if (allDone && onlyMeals) {
-        const note = document.createElement('p');
-        note.className = 'today-tasks-celebration';
-        note.textContent = t('myday_meals_all_done');
-        container.appendChild(note);
+        // שורה שקטה בלבד, בלי נצנצים
     } else if (allDone) {
         if (checkableItems.length > 0) {
-            const celebration = document.createElement('p');
-            celebration.className = 'today-tasks-celebration';
-            celebration.innerHTML = withDrawnHeart(escapeHtmlForReport(t('today_tasks_all_done_message')));
-            container.appendChild(celebration);
+            const celebration = container.querySelector('.today-tasks-celebration.is-all-done');
             // נצנצים על פני כל האפליקציה לרגע החגיגה. הדגל ב-Supabase (לא
             // localStorage) - דווח שהחגיגה חוזרת שוב במחשב אחרי שכבר נראתה
             // בנייד, אותו דפוס בדיוק כמו checkDailyFocusPrompt/דגל ה-"1" על המוח -
@@ -12811,7 +12813,10 @@ function closePremiumUnlockCeremony() {
 // false במפורש ל-user_premium כבר ברגע ההרשמה - לפי בקשה מפורשת שמשתמשות
 // חדשות יתחילו בערכת הנושא הראשונה על רקע כהה, ואז ישנו איך שבא להן
 function isLightModeOn() {
-    return localStorage.getItem('weekwise_light_mode') === 'true';
+    const v = localStorage.getItem('weekwise_light_mode');
+    // 🌸 מכשיר שעוד לא נשמר בו כלום (פתיחה ראשונה, מסך ההרשמה) - בהיר, כמו ברירת המחדל הוורודה (2026-12-13; כמו ב-index.html)
+    if (v === null) return !localStorage.getItem('weekwise_last_color_theme');
+    return v === 'true';
 }
 
 function applyLightMode(enabled) {
@@ -13039,7 +13044,7 @@ document.addEventListener('pointerdown', e => {
 const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'press_twice', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
-    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'myday_food', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
+    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'myday_all_done', 'myday_food', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'my_lists'] },
@@ -13413,8 +13418,8 @@ async function loadColorTheme() {
         if (data) themeSyncSeen = `${data.theme || ''}|${data.light_mode}`;
     }
     if (!themeName) {
-        // ⚫⚪ ברירת המחדל מאז 2026-12-12 (ערב): שחור-לבן (כהה; לפני כן זהב ורוד) - אותו דבר ב-index.html, ב-accountDefaultsRow וב-home.js
-        themeName = localStorage.getItem(colorThemeKey()) || 'mono_bw';
+        // 🌸 ברירת המחדל מאז 2026-12-13: הוורוד (פריחת הדובדבן) בהיר (לפני כן שחור-לבן כהה) - אותו דבר ב-index.html, ב-accountDefaultsRow וב-home.js
+        themeName = localStorage.getItem(colorThemeKey()) || 'cherry_blossom';
     }
     // ערכה שהוצאה - עוברים לקרובה ושומרים, כדי שגם במכשיר הבא זו תהיה הבחירה
     const mapped = normalizeColorTheme(themeName);

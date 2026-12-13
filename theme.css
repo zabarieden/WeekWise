@@ -4505,6 +4505,8 @@ html[dir="ltr"] .today-peek-content-panel.open { transform: translateX(0); }
     margin: 10px 0 0 0;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
+/* "כל הכבוד, סיימת את כל המשימות להיום" - רק בתוך "היום שלי" הפתוח, באמצע ובראש הרשימה (בקשתה 2026-12-13) */
+.today-tasks-celebration.is-all-done { margin: 2px auto 12px; max-width: 30em; text-wrap: balance; }
 /* נצנצי חגיגה כשמסיימים את כל המשימות של היום - ר' triggerAllDoneSparkles
    ב-app.js. inset:0 בתוך .phone-wrapper (position:relative + overflow:hidden
    כבר קיימים שם) כדי שהנצנצים ייחתכו בדיוק לגבולות "הטלפון" ולא יגלשו
@@ -15680,17 +15682,24 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .rcrop-zoom input { flex: 1; accent-color: var(--accent-purple); }
 .rcrop-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: min(92vw, 520px); }
 .rcrop-actions button { flex: 1 1 140px; min-height: 46px; }
-/* ⭐ פרימיום = כוכב זהב קטן בראש ☰ עם המילה בתוכו (בקשתה 2026-12-13; עד אז כרטיס זהב בתחתית התפריט):
-   אותו זהב חם, הילה שנושמת לאט וברק שעובר בתוך הכוכב פעם בכמה שניות. הכיתוב באמצע הכוכב, בפס הרחב שבין הזרועות */
-.menu-premium-star { position: relative; flex: none; display: grid; place-items: center; width: 84px; height: 81px; margin: -10px 0 -8px; padding: 0; border: 0; background: none; color: #3a2503; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 3px 9px rgba(214, 160, 50, .42)); animation: mpsBreath 3.4s ease-in-out infinite; transition: transform .15s ease; }
-.menu-premium-star .mps-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.menu-premium-star .mps-text { position: relative; margin-top: -3px; max-width: 66%; font-weight: 800; font-size: 11.5px; line-height: 1.1; text-align: center; white-space: nowrap; letter-spacing: .01em; text-shadow: 0 1px 0 rgba(255, 248, 220, .65); pointer-events: none; }
-.menu-premium-star .mps-shine { animation: mpsShine 5.5s ease-in-out infinite; }
-.menu-premium-star:active { transform: scale(.94); }
-.menu-premium-star:focus-visible { outline: 2px solid #fff3c9; outline-offset: 2px; border-radius: 14px; }
-@keyframes mpsShine { 0%, 58% { transform: translateX(0); } 100% { transform: translateX(150px); } }
-@keyframes mpsBreath { 0%, 100% { filter: drop-shadow(0 3px 8px rgba(214, 160, 50, .38)); } 50% { filter: drop-shadow(0 3px 15px rgba(244, 196, 88, .78)); } }
-@media (prefers-reduced-motion: reduce) { .menu-premium-star, .menu-premium-star .mps-shine { animation: none; } }
+/* ⭐ פרימיום = כפתור קטן "⭐ פרימיום" באמצע השורה של "תפריט" בראש ☰ (בחירתה 2026-12-13: אפשרות 2 + "שיהיה זוהר" + "שיהיה יותר
+   ממורכז"; הכוכב הגדול שהיה שם היה "אגרסיבי מידי"). השורה = 3 עמודות: הכותרת בהתחלה, הכפתור בדיוק באמצע, הירח וה-✕ בסוף.
+   מסגרת זהב דקה, הילה רכה שנושמת לאט, כוכב קטן שמנצנץ וברק שעובר פעם בכמה שניות. בלי תנועה למי שביקש פחות תנועה */
+#hamburger-drawer-overlay .hamburger-drawer-header { display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); column-gap: 8px; }
+#hamburger-drawer-overlay .hamburger-drawer-header > h3 { grid-column: 1; justify-self: start; }
+#hamburger-drawer-overlay .hamburger-drawer-header > .hamburger-drawer-header-actions { grid-column: 3; justify-self: end; }
+.menu-premium-pill { grid-column: 2; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding-block: 0; padding-inline: 10px 12px; border: 1px solid rgba(233, 189, 88, .6); border-radius: 999px; background: linear-gradient(135deg, rgba(253, 240, 192, .17), rgba(233, 189, 88, .1) 55%, rgba(196, 139, 43, .16)); color: #f2cf76; font: inherit; font-size: .78rem; font-weight: 700; line-height: 1; white-space: nowrap; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; box-shadow: 0 0 9px rgba(244, 196, 88, .4), inset 0 0 6px rgba(253, 240, 192, .12); animation: mppGlow 3.2s ease-in-out infinite; transition: transform .15s ease; }
+.menu-premium-pill .mpp-star { flex: none; width: 15px; height: 15px; filter: drop-shadow(0 0 3px rgba(255, 214, 120, .85)); animation: mppTwinkle 3.2s ease-in-out infinite; }
+.menu-premium-pill .mpp-text { position: relative; text-shadow: 0 0 8px rgba(255, 214, 120, .45); }
+.menu-premium-pill::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 246, 214, .5), transparent); transform: translateX(-130%); animation: mppShine 6s ease-in-out infinite; pointer-events: none; }
+.menu-premium-pill:active { transform: scale(.95); }
+.menu-premium-pill:focus-visible { outline: 2px solid #fff3c9; outline-offset: 2px; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"]) .menu-premium-pill { color: #8a5a08; border-color: rgba(196, 139, 43, .6); background: linear-gradient(135deg, #fffaea, #fcedc6 60%, #f8e0a4); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"]) .menu-premium-pill .mpp-text { text-shadow: none; }
+@keyframes mppGlow { 0%, 100% { box-shadow: 0 0 6px rgba(244, 196, 88, .28), inset 0 0 5px rgba(253, 240, 192, .08); } 50% { box-shadow: 0 0 15px rgba(244, 196, 88, .62), inset 0 0 8px rgba(253, 240, 192, .2); } }
+@keyframes mppTwinkle { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 214, 120, .6)); } 50% { transform: scale(1.12); filter: drop-shadow(0 0 5px rgba(255, 226, 150, 1)); } }
+@keyframes mppShine { 0%, 62% { transform: translateX(-130%); } 100% { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) { .menu-premium-pill, .menu-premium-pill .mpp-star, .menu-premium-pill::after { animation: none; } .menu-premium-pill::after { display: none; } }
 /* 💧 המים ב"היום שלי" = טיפה קטנה "3/8" (הבחירה שלה 1): כפתור אחד, נגיעה = עוד כוס, נגיעה ארוכה = עמוד המים.
    הטיפה מתמלאת מלמטה (home.js myDayWaterFill) */
 .myday-bar-top .myday-water-tile { height: 32px; gap: 5px; padding-block: 0; padding-inline: 9px 11px; border-radius: 999px; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; transition: transform .12s ease; }
