@@ -13,9 +13,9 @@ const AIQ_MONTHLY = 100;
 const AIQ_FOOD_PREMIUM = 300;
 const AIQ_FOOD_NOURISH = 600;
 const AIQ_DEV_MONTHLY = 1000;
-// החבילה הגדולה מופיעה רק אחרי שהמוצר קיים ב-Lemon Squeezy, הסוד LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000 נשמר,
+// החבילה הגדולה דלוקה מאז 2026-12-13: המוצר ב-Lemon Squeezy קיים, הסוד LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000 נשמר,
 // create-checkout-session + lemonsqueezy-webhook עלו וה-CHECK בטבלה עודכן (supabase/sql/2026-12-12_ai_pack_5000.sql)
-const AIQ_5000_ON = false;
+const AIQ_5000_ON = true;
 const AIQ_PACK_SIZE = { topup_100: 100, topup_1000: 1000, topup_5000: 5000 };
 
 // התוכנית של החשבון - בדיוק כמו aiPlanFor בשרת
