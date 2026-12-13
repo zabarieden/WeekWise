@@ -15817,6 +15817,8 @@ html.light-mode .hf-all-goals { color: color-mix(in srgb, var(--accent-purple) 5
 .wl-scan-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .wl-scan-acts > button { flex: 1 1 140px; min-width: 0; margin: 0 !important; white-space: normal; overflow-wrap: anywhere; }
 .wl-pop-card > .wl-scan-all { width: 100%; margin: 0; white-space: normal; }
+/* 🌦️ הגדרות מנהל: מתג לתצוגה של מזג האוויר והערכות (2026-12-13) - כיבוי מחזיר את האמיתי */
+.home-dev-wx .hdw-switch-row { align-self: stretch; width: 100%; margin: 0; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

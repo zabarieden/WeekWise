@@ -183,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=810" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=811" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3177,21 +3177,7 @@
                     <div id="settings-dev-panel" class="settings-dev-panel hidden"></div>
                     <p class="settings-label admin-sec-label" id="admin-wx-label"></p>
                     <div id="admin-wx-host" class="admin-wx-host"></div>
-                    <!-- 🛠️ תצוגה מקדימה של כל סוגי מזג האוויר בשמיים, בלי מיקום (previewHomeWeather) - עבר לכאן מ"התאמה אישית ויומן" -->
-                    <div class="settings-dev-row hidden" id="weather-dev-preview">
-                        <span class="settings-hint" data-i18n="dev_weather_preview_label">Preview – only on your account:</span>
-                        <div class="dev-weather-btns">
-                            <button type="button" onclick="previewHomeWeather('clear', true)" aria-label="sun">☀️</button>
-                            <button type="button" onclick="previewHomeWeather('clear', false)" aria-label="moon">🌙</button>
-                            <button type="button" onclick="previewHomeWeather('partly')" aria-label="partly cloudy">⛅</button>
-                            <button type="button" onclick="previewHomeWeather('clouds')" aria-label="clouds">☁️</button>
-                            <button type="button" onclick="previewHomeWeather('rain')" aria-label="rain">🌧️</button>
-                            <button type="button" onclick="previewHomeWeather('snow')" aria-label="snow">❄️</button>
-                            <button type="button" onclick="previewHomeWeather('fog')" aria-label="fog">🌫️</button>
-                            <button type="button" onclick="previewHomeWeather('storm')" aria-label="storm">⛈️</button>
-                            <button type="button" onclick="previewHomeWeather(null)" aria-label="stop">✕</button>
-                        </div>
-                    </div>
+                    <!-- 🛠️ השורה הכפולה של מזג האוויר הוסרה 2026-12-13 - הכול במקום אחד עם מתג (renderHomeDevWx ב-home.js) -->
                     <!-- 🧭 מסע הגילויים במתקפל עם חץ (בקשתה 2026-12-12: "בהגדרות מנהל מסע הגילויים תעשה במתקפל כזה") - סגור בהתחלה -->
                     <details class="settings-fold admin-disc-fold">
                     <summary class="settings-fold-head"><span class="settings-fold-dots" aria-hidden="true">🧭</span><span class="settings-fold-title" id="admin-disc-label"></span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
@@ -5421,7 +5407,7 @@
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=84"></script>
+    <script src="home.js?v=85"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=1"></script>
     <script src="water.js?v=16"></script>

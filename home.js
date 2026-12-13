@@ -2230,8 +2230,6 @@ function applyHomeWeather(state) {
     if (scene) scene.classList.toggle('wx-on', !!sky);
     const toggle = document.getElementById('home-weather-toggle');
     if (toggle) toggle.checked = isHomeWeatherOn();
-    const dev = document.getElementById('weather-dev-preview');
-    if (dev) dev.classList.toggle('hidden', !(typeof isDevSuperuserAccount !== 'undefined' && isDevSuperuserAccount));
     renderHomeDevWx();
 }
 
@@ -2256,16 +2254,28 @@ function renderHomeDevWx() {
     const theme = homeDevCurrentTheme();
     const sw = document.querySelector(`.theme-swatch[data-theme="${theme}"]`);
     const night = !document.documentElement.classList.contains('light-mode');
-    bar.classList.toggle('open', homeDevWxOpen);
+    // 🔘 מתג (בקשתה 2026-12-13: "תעשה שיהיה מתג - כי אני לוחצת שם כדי לראות משהו ואז רוצה להחזיר... ואין אפשרות"):
+    // דלוק = הכפתורים של התצוגה; כיבוי מחזיר מיד את מזג האוויר האמיתי (עם המעלות), את הערכה השמורה ואת בהיר / כהה השמור.
+    // דולק לבד כל עוד משהו לתצוגה מוצג - כך שתמיד רואים שיש מה לכבות
+    const on = homeDevWxOpen || !!cur || homeDevWxChanged();
+    const sLabel = currentLang === 'he' ? 'תצוגה מקדימה' : 'Preview';
+    bar.classList.toggle('open', on);
     bar.innerHTML = `
-        <button type="button" class="hdw-toggle" aria-expanded="${homeDevWxOpen}">🌦️<b>PM</b></button>
+        <div class="settings-toggle-row hdw-switch-row">
+            <span class="settings-label">🌦️ ${escapeHtmlForReport(sLabel)}</span>
+            <label class="switch"><input type="checkbox" data-hdw-switch ${on ? 'checked' : ''} aria-label="${escapeHtmlForReport(sLabel)}"><span class="switch-slider"></span></label>
+        </div>
         <div class="hdw-panel">
             <div class="hdw-row">${HOME_DEV_SKIES.map(([sky, icon]) => `<button type="button" data-sky="${sky}" class="${cur && cur.sky === sky ? 'on' : ''}" aria-label="${sky}">${icon}</button>`).join('')}
                 <button type="button" data-daynight aria-label="day / night">${homeDevWxDay ? '🌞' : '🌜'}</button></div>
             <div class="hdw-row"><button type="button" data-theme-step="-1" aria-label="previous theme">‹</button><span class="hdw-theme">${escapeHtmlForReport((sw && sw.getAttribute('title')) || theme)}</span><button type="button" data-theme-step="1" aria-label="next theme">›</button>
                 <button type="button" data-mode aria-label="light / dark">${night ? '🌙' : '☀️'}</button><button type="button" data-reset aria-label="reset">✕</button></div>
         </div>`;
-    bar.querySelector('.hdw-toggle').addEventListener('click', () => { homeDevWxOpen = !homeDevWxOpen; renderHomeDevWx(); });
+    bar.querySelector('[data-hdw-switch]').addEventListener('change', e => {
+        if (e.target.checked) { homeDevWxOpen = true; renderHomeDevWx(); return; }
+        homeDevWxOpen = false;
+        homeDevWxRestore();
+    });
     bar.querySelectorAll('[data-sky]').forEach(b => b.addEventListener('click', () => previewHomeWeather(b.dataset.sky, homeDevWxDay)));
     bar.querySelector('[data-daynight]').addEventListener('click', () => {
         homeDevWxDay = !homeDevWxDay;
@@ -2276,15 +2286,35 @@ function renderHomeDevWx() {
         if (!list.length) return;
         const i = list.indexOf(homeDevCurrentTheme());
         applyColorTheme(list[(i + Number(b.dataset.themeStep) + list.length) % list.length]);
+        homeDevWxTouched = true;
         renderHomeDevWx();
     }));
-    bar.querySelector('[data-mode]').addEventListener('click', () => { applyLightMode(document.documentElement.classList.contains('light-mode') ? false : true); renderHomeDevWx(); });
+    bar.querySelector('[data-mode]').addEventListener('click', () => { applyLightMode(document.documentElement.classList.contains('light-mode') ? false : true); homeDevWxTouched = true; renderHomeDevWx(); });
     bar.querySelector('[data-reset]').addEventListener('click', () => {
-        try { applyColorTheme(localStorage.getItem(colorThemeKey()) || 'mono_bw'); applyLightMode(localStorage.getItem('weekwise_light_mode') === 'true'); } catch {}
-        homeDevWxDay = true;
-        previewHomeWeather(null);
-        renderHomeDevWx();
+        homeDevWxOpen = false;
+        homeDevWxRestore();
     });
+}
+// הערכה ובהיר / כהה השמורים (מה שהתצוגה משנה לא נשמר)
+function homeDevWxSaved() {
+    let theme = null, light = false;
+    try { theme = localStorage.getItem(colorThemeKey()); light = localStorage.getItem('weekwise_light_mode') === 'true'; } catch {}
+    return { theme: theme || 'mono_bw', light };
+}
+// ערכה או בהיר / כהה הוחלפו מהתצוגה (‹ › / 🌙) ועוד לא הוחזרו
+let homeDevWxTouched = false;
+function homeDevWxChanged() { return homeDevWxTouched; }
+// כיבוי המתג / ✕: הכול חוזר לאמיתי - בלי לסגור את ההגדרות (רואים את המתג נכבה)
+function homeDevWxRestore() {
+    if (homeDevWxTouched) {
+        const s = homeDevWxSaved();
+        try { applyColorTheme(s.theme); applyLightMode(s.light); if (typeof magicThemeGuard === 'function') magicThemeGuard(); } catch {}
+    }
+    homeDevWxTouched = false;
+    homeDevWxDay = true;
+    homeWeatherPreview = null;
+    refreshHomeWeather(false);
+    renderHomeDevWx();
 }
 
 // --- 🛠️ למנהלת המוצר בלבד (חשבון הפיתוח): תצוגה מקדימה של כל סוגי מזג האוויר בשמיים, בלי מיקום.
