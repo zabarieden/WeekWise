@@ -2,7 +2,7 @@
 // במקום "המחברות שלי" ו"טבלאות" הנפרדים. כל כיס הוא פרויקט (projects: שם, אייקון וצבע) ובו המחברות שלו
 // (project_notebooks), הטבלאות (custom_tables.project_id) והמשימות (study_tasks.project_id). כיס נפתח
 // כקלסר (#bag-binder): דף אחד עם כל מה שבכיס, וחוצצים צבעוניים בצד למעבר בין הכיסים. טבלה נפתחת במסך
-// מלא (#table-view). כרטיס "✅ משימות" קבוע למעלה (חינם לכולם) פותח את מחברת המשימות. בכניסה הראשונה של
+// מלא (#table-view). כרטיס "✓ משימות" קבוע למעלה (חינם לכולם) פותח את מחברת המשימות. בכניסה הראשונה של
 // מנוי/ת פרימיום התיק מקבל פעם אחת דוגמאות לבית ולמשפחה - לא בית ספר (bag_examples_seeded) ---
 
 const BAG_POCKET_COLORS = ['#ff4f9a', '#a855f7', '#00b4d8', '#f59e0b', '#10b981', '#ef6c57', '#6366f1', '#84cc16'];
@@ -10,7 +10,7 @@ const BAG_FILTERS = [
     { id: 'all', icon: '🎒', key: 'bag_filter_all' },
     { id: 'notebooks', icon: '📓', key: 'bag_filter_notebooks' },
     { id: 'tables', icon: '▦', key: 'bag_filter_tables' },
-    { id: 'tasks', icon: '✅', key: 'bag_filter_tasks' },
+    { id: 'tasks', icon: CHECK_ICON_SVG, key: 'bag_filter_tasks' },
 ];
 const BAG_PLUS_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>';
 const BAG_SEARCH_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>';
@@ -80,13 +80,13 @@ function bagItemsOf(pocketId) {
 function bagLooseTables() { return customTablesCache.filter(x => !bagPocket(x.project_id)); }
 function bagLooseTasks() { return studyTasksCache.filter(x => !bagPocket(x.project_id)); }
 function bagSortTasks(tasks) { return [...tasks.filter(x => !x.is_completed), ...tasks.filter(x => x.is_completed)]; }
-// "📓 2 · ▦ 1 · ✅ 2" - סמלים ומספרים, בלי צורות רבים
+// "📓 2 · ▦ 1 · ✓ 2" - סמלים ומספרים, בלי צורות רבים
 function bagMetaLine(items) {
     const parts = [];
     if (items.notebooks.length) parts.push(`📓 ${bagNum(items.notebooks.length)}`);
     if (items.tables.length) parts.push(`▦ ${bagNum(items.tables.length)}`);
     const open = items.tasks.filter(x => !x.is_completed).length;
-    if (open) parts.push(`✅ ${bagNum(open)}`);
+    if (open) parts.push(`✓ ${bagNum(open)}`);
     return parts.join(' · ');
 }
 
@@ -247,7 +247,7 @@ function bagBuildHero() {
     bagFillTotals(hero);
     return hero;
 }
-// "🗂️ 4 · 📓 5 · ▦ 3 · ✅ 2" מתחת לתיק
+// "🗂️ 4 · 📓 5 · ▦ 3 · ✓ 2" מתחת לתיק
 function bagFillTotals(hero) {
     const parts = [];
     if (isPremiumUser) {
@@ -255,7 +255,7 @@ function bagFillTotals(hero) {
         if (allNotebooksCache.length) parts.push(`📓 ${bagNum(allNotebooksCache.length)}`);
         if (customTablesCache.length) parts.push(`▦ ${bagNum(customTablesCache.length)}`);
         const open = studyTasksCache.filter(x => !x.is_completed).length;
-        if (open) parts.push(`✅ ${bagNum(open)}`);
+        if (open) parts.push(`✓ ${bagNum(open)}`);
     }
     let line = hero.querySelector('.bag-totals');
     if (!parts.length) { if (line) line.remove(); return; }
@@ -344,6 +344,8 @@ function bagBuildPocketCard(p, nbs, tbs, tasks, opts = {}) {
         tbs.forEach(x => row.appendChild(bagBuildTableCard(x)));
         if (opts.addSlot) row.appendChild(bagBuildAddSlot(p.id));
         if (!nbs.length && !tbs.length && opts.emptyHint) row.insertAdjacentHTML('beforeend', `<span class="bag-pocket-empty">${bagEsc(t('bag_pocket_empty'))}</span>`);
+        // בלי חיפוש כל המחברות של הכיס כאן - אפשר לסדר אותן
+        if (opts.addSlot && nbs.length > 1) bagInitNotebookReorder(row, '.nb-cover');
         card.appendChild(row);
     }
     if (tasks.length) card.appendChild(bagBuildTaskList(bagSortTasks(tasks)));
@@ -400,7 +402,7 @@ function bagBuildTasksCard() {
     const lines = open.length
         ? open.slice(0, 2).map(x => `<span class="bag-tasks-line">${bagEsc(x.title)}</span>`).join('')
         : `<span class="bag-tasks-line is-calm">${bagEsc(t(studyTasksCache.length ? 'bag_tasks_all_done' : 'bag_empty_tasks'))}</span>`;
-    btn.innerHTML = `<span class="bag-tasks-icon" aria-hidden="true">✅</span><span class="bag-tasks-body"><span class="bag-tasks-title">${bagEsc(t('nb_tasks_notebook_title'))}</span>${lines}</span>${open.length ? `<span class="bag-tasks-count">${bagNum(open.length)}</span>` : ''}${BAG_CHEVRON_SVG}`;
+    btn.innerHTML = `<span class="bag-tasks-icon" aria-hidden="true">${CHECK_ICON_SVG}</span><span class="bag-tasks-body"><span class="bag-tasks-title">${bagEsc(t('nb_tasks_notebook_title'))}</span>${lines}</span>${open.length ? `<span class="bag-tasks-count">${bagNum(open.length)}</span>` : ''}${BAG_CHEVRON_SVG}`;
     btn.onclick = () => openTasksNotebook();
     return btn;
 }
@@ -564,7 +566,7 @@ function bagBuildEmpty(kind) {
         all: { title: 'bag_empty_title', text: 'bag_empty_text', actions: [['', 'nb_add_shelf_btn', () => openAddShelfModal()]] },
         notebooks: { title: 'bag_empty_notebooks', actions: [['', 'nb_add_notebook_btn', () => openNotebookCoverModal()]] },
         tables: { title: 'bag_empty_tables', actions: [['▦', 'bag_add_table', () => { bagPendingPocketId = null; openAddTableModal(); }], ['🧠', 'bag_add_table_ai', () => { bagPendingPocketId = null; openAiBrainModal('table'); }]] },
-        tasks: { title: 'bag_empty_tasks', actions: [['✅', 'bag_add_task', () => { bagPendingPocketId = null; openAddStudyItemModal(); }]] },
+        tasks: { title: 'bag_empty_tasks', actions: [['✓', 'bag_add_task', () => { bagPendingPocketId = null; openAddStudyItemModal(); }]] },
     }[kind] || { title: 'bag_empty_title', actions: [] };
     box.innerHTML = `<p class="bag-empty-title">${bagEsc(t(conf.title))}</p>${conf.text ? `<p class="bag-empty-text">${bagEsc(t(conf.text))}</p>` : ''}`;
     const row = document.createElement('div');
@@ -670,6 +672,7 @@ function renderBagBinder(opts = {}) {
             list.className = 'bag-page-items';
             items.notebooks.forEach(n => list.appendChild(bagBuildNotebookRow(n)));
             items.tables.forEach(x => list.appendChild(bagBuildTableRow(x)));
+            if (items.notebooks.length > 1) bagInitNotebookReorder(list, '.bag-item[data-notebook-id]', true, scroll);
             scroll.appendChild(list);
         } else {
             scroll.appendChild(bagBuildBinderEmpty(p.id));
@@ -679,6 +682,33 @@ function renderBagBinder(opts = {}) {
         if (!opts.fresh) scroll.scrollTop = top;
     }
     renderBagBinderTabs();
+}
+
+// ↔️ סדר המחברות בכיס: לחיצה ארוכה על מחברת וגרירה (בעכבר - לוחצים וגוררים), בתיק ובכיס הפתוח. הסדר נשמר במחברות עצמן
+// (sort_order) - אותו סדר בכל המכשירים (בקשתה 2026-12-13: "בתיק שלי שיהיה אפשר לסדר מחברות, גם להזיז אותן מי יהיה ראשון")
+function bagInitNotebookReorder(row, sel, vertical, scroller) {
+    if (typeof lpReorderInit !== 'function') return;
+    row.classList.add('bag-nb-reorder');
+    lpReorderInit(row, { sel, vertical: !!vertical, scroller, onEnd: () => bagSaveNotebookOrder([...row.querySelectorAll(sel)].map(el => el.dataset.notebookId)) });
+}
+async function bagSaveNotebookOrder(ids) {
+    if (!supabaseClient || !currentUserId || !ids.length) return;
+    const updates = [];
+    ids.forEach((id, i) => {
+        const n = allNotebooksCache.find(x => x.id === id);
+        if (!n) return;
+        const patch = {};
+        if (n.sort_order !== (i + 1) * 10) patch.sort_order = (i + 1) * 10;
+        // מחברת בלי צבע שמור מקבלת צבע לפי המקום שלה בארון - שומרים אותו, שלא יתחלף כשהיא זזה
+        if (!n.cover_color) patch.cover_color = nbCoverColor(n);
+        if (!Object.keys(patch).length) return;
+        updates.push([n, patch]);
+    });
+    updates.forEach(([n, patch]) => Object.assign(n, patch));
+    allNotebooksCache.sort(nbSortByOrder);
+    if (!updates.length) return;
+    const res = await Promise.all(updates.map(([n, patch]) => supabaseClient.from('project_notebooks').update(patch).eq('id', n.id).eq('user_id', currentUserId)));
+    if (res.some(r => r.error)) showAppToast(t('nm_save_error'), 'error');
 }
 
 function bagBuildNotebookRow(n) {
@@ -730,7 +760,7 @@ function bagBuildBinderEmpty(pocketId) {
 function bagBuildBinderTasks(pocketId, tasks) {
     const box = document.createElement('div');
     box.className = 'bag-page-tasks';
-    box.innerHTML = `<div class="bag-page-tasks-head"><span aria-hidden="true">✅</span> ${bagEsc(t('nb_tasks_notebook_title'))}</div>`;
+    box.innerHTML = `<div class="bag-page-tasks-head"><span aria-hidden="true">${CHECK_ICON_SVG}</span> ${bagEsc(t('nb_tasks_notebook_title'))}</div>`;
     if (tasks.length) box.appendChild(bagBuildTaskList(bagSortTasks(tasks)));
     const form = document.createElement('form');
     form.className = 'bag-task-add';
@@ -842,7 +872,7 @@ function openBagAddMenu(pocketId) {
         { icon: '📓', key: 'bag_add_notebook', desc: 'bag_add_notebook_desc', premium: true, run: () => openNotebookCoverModal(null, bagPendingPocketId) },
         { icon: '▦', key: 'bag_add_table', desc: 'bag_add_table_desc', premium: true, run: () => openAddTableModal() },
         { icon: '🧠', key: 'bag_add_table_ai', desc: 'bag_add_table_ai_desc', premium: true, run: () => openAiBrainModal('table') },
-        { icon: '✅', key: 'bag_add_task', desc: 'bag_add_task_desc', premium: false, run: () => openAddStudyItemModal() },
+        { icon: CHECK_ICON_SVG, key: 'bag_add_task', desc: 'bag_add_task_desc', premium: false, run: () => openAddStudyItemModal() },
     ];
     if (!p) options.push({ icon: '🗂️', key: 'bag_add_pocket', desc: 'bag_add_pocket_desc', premium: true, run: () => openAddShelfModal() });
     options.forEach(o => {

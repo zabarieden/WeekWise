@@ -644,6 +644,9 @@ function onLanguageChanged() {
 
 // --- הודעת מערכת כללית ויפה, במקום alert() הדפדפן ---
 let appToastTimeout = null;
+// ✓ הווי של האפליקציה: עיגול שקוף וקו דק בצבע של ערכת הנושא, במקום ה-✅ הירוק של הטלפון (בקשתה 2026-12-13: "לשנות את הוי
+// הירוק הזה בכל מקום באפליקציה שיהיה וי אחר"). אותו סגנון כמו ה-✕ הרך. בהודעות, בתיק, במשימות ובסיור (.ic-check ב-theme.css)
+const CHECK_ICON_SVG = '<svg class="ic-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8 5.4-5.8"/></svg>';
 // ms - כמה זמן ההודעה נשארת (הודעה ארוכה, כמו "מה שזוהה בתמונה כבר מולא...", צריכה יותר זמן לקריאה)
 function showAppToast(message, type = 'success', ms = 3000) {
     const toast = document.getElementById('app-toast');
@@ -651,7 +654,11 @@ function showAppToast(message, type = 'success', ms = 3000) {
     const icon = document.getElementById('app-toast-icon');
     toast.classList.remove('error');
     if (type === 'error') { toast.classList.add('error'); icon.textContent = '⚠️'; }
-    else { icon.textContent = '✅'; }
+    else {
+        icon.innerHTML = CHECK_ICON_SVG;
+        // הסמל כבר בהודעה - בלי ווי נוסף בתחילת הטקסט או בסופו
+        message = String(message == null ? '' : message).replace(/^\s*[✓✅]️?\s*|\s*[✓✅]️?\s*$/gu, '');
+    }
     document.getElementById('app-toast-text').textContent = message;
     toast.classList.add('show');
     clearTimeout(appToastTimeout);
@@ -1701,8 +1708,47 @@ async function updateQuickLogEntry(entry, calories, proteinGrams) {
     if (error) return false;
     entry.calories = calories;
     entry.protein = proteinGrams;
+    // אחרי "כמה אכלתי?" - הערכים החדשים הם של כל הכמות, אז ליחידה אחת מחלקים בכמות
+    if (entry.qty) {
+        entry.unitCalories = calories / entry.qty;
+        entry.unitProtein = proteinGrams != null ? proteinGrams / entry.qty : null;
+    }
     refreshTodayNutritionViewIfOpen();
     if (typeof updateHomeCalorieBadge === 'function') updateHomeCalorieBadge();
+    return true;
+}
+
+// 🔢 "כמה אכלתי?" בעוזר (בקשתה 2026-12-13: "בעוזר לשאול כמה אכלת? נגיד אם יש יחידה שיהיה אפשר לרשום 4 ואז זה תופס ארוחה
+// אחת בארוחות"): אותה שורה שנרשמה עכשיו מתעדכנת - הכמות כופלת את הקלוריות והחלבון של יחידה אחת, והשם "4 × ביצה". שורה אחת
+// = ארוחה אחת (קודם 4 פעמים "＋" תפסו 4 ארוחות). בצירוף לנשנוש קיים - רק החלק שנוסף משתנה
+async function updateQuickLogEntryQty(entry, qty) {
+    if (!entry || !supabaseClient || !currentUserId || !(qty > 0)) return false;
+    if (entry.unitCalories == null) { entry.unitCalories = entry.calories; entry.unitProtein = entry.protein; }
+    if (entry.label == null) entry.label = entry.text;
+    const { data: row, error: readError } = await supabaseClient.from('calorie_tracker').select('id, food_description, calories, protein_grams').eq('id', entry.id).eq('user_id', currentUserId).maybeSingle();
+    if (readError || !row) return false;
+    const calories = Math.round(entry.unitCalories * qty);
+    const protein = entry.unitProtein != null ? Math.round(entry.unitProtein * qty) : null;
+    const label = qty === 1 ? entry.text : `${qty.toLocaleString(currentLang)} × ${entry.text}`;
+    const desc = String(row.food_description || '');
+    const at = desc.lastIndexOf(entry.label);
+    const fields = { food_description: !entry.merged ? label : at >= 0 ? desc.slice(0, at) + label + desc.slice(at + entry.label.length) : desc };
+    if (entry.merged) {
+        fields.calories = Math.max(0, (Number(row.calories) || 0) - entry.calories + calories);
+        if (entry.protein != null || protein != null) fields.protein_grams = Math.max(0, (Number(row.protein_grams) || 0) - (entry.protein || 0) + (protein || 0));
+    } else {
+        fields.calories = calories;
+        fields.protein_grams = protein;
+    }
+    const { error } = await supabaseClient.from('calorie_tracker').update(fields).eq('id', row.id).eq('user_id', currentUserId);
+    if (error) return false;
+    entry.calories = calories;
+    entry.protein = protein;
+    entry.label = label;
+    entry.qty = qty;
+    refreshTodayNutritionViewIfOpen();
+    if (typeof updateHomeCalorieBadge === 'function') updateHomeCalorieBadge();
+    if (typeof nmAfterTrackerChange === 'function') nmAfterTrackerChange();
     return true;
 }
 
@@ -2480,7 +2526,7 @@ const APP_TOUR_STEPS = [
     // הצעדים הקטנים של היום (כשיש יעדים), והוספת יעד
     { id: 'm_vision', ch: 'menu', ctx: 'menu', target: '[data-tour="m-vision"]', text: 'apptour_m_vision_text', opens: 'goals' },
     { id: 'g_demo', ch: 'goals', ctx: 'goals', icon: '👣', titleKey: 'apptour_g_path_title', text: 'apptour_g_path_text', link: 'apptour_m_vision_link', demo: 'goal' },
-    { id: 'g_today', ch: 'goals', ctx: 'goals', icon: '✅', target: '#gv-today', titleKey: 'gv_today_title', text: 'apptour_g_today_text', when: () => visionGoalsCache.some(g => !g.is_achieved) },
+    { id: 'g_today', ch: 'goals', ctx: 'goals', icon: CHECK_ICON_SVG, target: '#gv-today', titleKey: 'gv_today_title', text: 'apptour_g_today_text', when: () => visionGoalsCache.some(g => !g.is_achieved) },
     { id: 'g_add', ch: 'goals', ctx: 'goals', icon: '➕', target: '#vision-drawer-overlay .gv-add-btn', titleKey: 'apptour_g_add_title', text: 'apptour_g_add_text' },
     // 🌿 "בשבילי" - הלשונית השנייה (רעיון 3 שבחרה, 2026-12-07, במקום "הישגים"): מה מפריע לי, תפריט הפינוקים ויומן החלומות
     { id: 'g_me', ch: 'goals', ctx: 'goals', gvTab: 'me', icon: '🌿', target: '#gv-tabs [data-gv-tab="me"]', titleKey: 'gv_tab_me', text: 'apptour_g_me_text' },
@@ -2570,7 +2616,7 @@ const APP_TOUR_FLOWS = [
     [['📅', 'apptour_flow_calendar'], '<>', ['🗓️', null, 'Google Calendar']],
     [[NM_ICON_SVG, null, NM_NAME], ['📝', 'notes_ai_title'], ['🍽️', 'nutrition_daily_tracker_title'], '>', ['🔥', 'apptour_flow_calories']],
     [['⚖️', 'apptour_flow_weight'], '<>', [NM_ICON_SVG, null, NM_NAME], '<>', ['📈', 'calorie_metrics_title'], '<>', ['🎯', 'vision_board_title']],
-    [['✅', 'daily_board_title'], '>', [SPORT_ICON_SVG, 'hamburger_sport_tracking_label']],
+    [[CHECK_ICON_SVG, 'daily_board_title'], '>', [SPORT_ICON_SVG, 'hamburger_sport_tracking_label']],
     [['🔁', 'apptour_flow_recurring'], '>', ['📊', 'bottom_tab_finance']],
 ];
 
@@ -13048,7 +13094,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'my_lists'] },
-    { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
+    { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'bag_nb_order', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes', 'quote_practice', 'quote_photo'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
@@ -13058,7 +13104,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
-    { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
+    { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_food_qty', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
     { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_custom_kcal', 'new_me_tracking', 'new_me_ai_log', 'new_me_swap', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_month', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link', 'nm_hunger'] },
     { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'new_me_week_challenge', 'new_me_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'new_me_advanced', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar'] },
@@ -14349,7 +14395,7 @@ function buildGoalShareText(goal) {
         if (progress.reached && progress.label) {
             if (type === 'steps') {
                 const total = visionMilestonesCache.filter(m => m.goal_id === goal.id).length;
-                lines.push(`✅ ${t('goal_share_steps_line').replace('{done}', total).replace('{total}', total)}`);
+                lines.push(`✓ ${t('goal_share_steps_line').replace('{done}', total).replace('{total}', total)}`);
             } else {
                 lines.push(`${type === 'days' ? '🔥' : '🔢'} ${progress.label}`);
             }
@@ -20356,11 +20402,28 @@ async function isReminderTaskDone(rem) {
 
 // סבב נודניק שהגיע זמנו: "לוקחים" אותו בעדכון מותנה (next_at עדיין הישן) - אם השרת או מכשיר
 // אחר כבר לקח אותו, העדכון לא תופס כלום ולא מציגים
+// ⏰ "עוד 10 דק׳" חוזר למכשיר שבו לחצו עליו (בקשתה 2026-12-13: "עוד עשר דק של השעון המעורר לא עובד, הוא עובד רק שחוזרים
+// לתוך האפליקציה"): קודם כל מכשיר שהאפליקציה פתוחה בו מול העיניים (למשל המחשב) לקח את הסבב לעצמו, והטלפון שבו לחצו לא
+// צלצל. עכשיו מכשיר לוקח רק נודניק שנלחץ בו; נודניק מכפתור ההתראה או ממכשיר אחר - השרת שולח לטלפון. לכל מכשיר בנפרד (לא מסונכרן)
+function reminderSnoozeMineKey() { return `weekwise_my_snoozes_${currentUserId}`; }
+function reminderSnoozeMineRead() {
+    try { const v = JSON.parse(localStorage.getItem(reminderSnoozeMineKey()) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+function reminderSnoozeMineId(sn) { return `${sn.source_type}:${sn.source_id}:${sn.source_date}`; }
+function reminderSnoozeMarkMine(row) {
+    const mine = reminderSnoozeMineRead();
+    const now = Date.now();
+    Object.keys(mine).forEach(k => { if (!(mine[k] > now)) delete mine[k]; });
+    mine[reminderSnoozeMineId(row)] = now + 24 * 3600000;
+    try { localStorage.setItem(reminderSnoozeMineKey(), JSON.stringify(mine)); } catch {}
+}
 async function claimDueReminderSnoozes(now) {
     const { data: due } = await supabaseClient.from('reminder_snoozes')
         .select('source_type, source_id, source_date, title, body, next_at, remaining')
         .eq('user_id', currentUserId).lte('next_at', now.toISOString()).gt('remaining', 0);
+    const mine = reminderSnoozeMineRead();
     for (const sn of due || []) {
+        if (!(mine[reminderSnoozeMineId(sn)] > now.getTime())) continue;
         const key = { user_id: currentUserId, source_type: sn.source_type, source_id: sn.source_id, source_date: sn.source_date };
         const rem = { taskTitle: sn.title || '', text: sn.body || '', sourceType: sn.source_type, sourceId: sn.source_id, sourceDate: sn.source_date };
         const late = now - new Date(sn.next_at) > REMINDER_LATE_LIMIT_MINUTES * 60000;
@@ -20546,6 +20609,7 @@ async function snoozeReminderPopup(minutes) {
             next_at: new Date(Date.now() + mins * 60000).toISOString(), remaining: REMINDER_SNOOZE_REPEATS,
         };
         const { error } = await supabaseClient.from('reminder_snoozes').upsert(row, { onConflict: 'user_id,source_type,source_id,source_date' });
+        if (!error) reminderSnoozeMarkMine(row);
         recordReminderAnswer(source, 'snooze');
         showAppToast(error ? t('nm_save_error') : t('reminder_snoozed_in').replace('{t}', reminderSnoozeLabel(mins)), error ? 'error' : undefined);
     }

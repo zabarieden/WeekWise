@@ -2485,7 +2485,9 @@ function wkReminderChipsHtml(d) {
 }
 function wkReminderTexts(w) {
     if (wkIsRest(w)) return { reminder_title: null, reminder_text: null };
-    const parts = [w.time || '', w.duration_minutes ? `${w.duration_minutes} ${t('sport_minutes_unit')}` : '', w.place ? wkPlaceLabel(w.place) : ''].filter(Boolean);
+    // "בשעה 20:30 · אורך האימון: 50 דק׳" - קודם היה רק "20:30 · 50 דק׳", ובתזכורת שעה לפני זה נקרא כמו "עוד 50 דקות"
+    // (בקשתה 2026-12-13: "היה רשום עוד 50 דק האימון וזה היה כבר פחות")
+    const parts = [w.time ? t('wk_rem_at').replace('{t}', w.time) : '', w.duration_minutes ? t('wk_rem_len').replace('{d}', `${w.duration_minutes} ${t('sport_minutes_unit')}`) : '', w.place ? wkPlaceLabel(w.place) : ''].filter(Boolean);
     return { reminder_title: `${WK_TEXT_ICON} ${wkName(w)}`, reminder_text: parts.join(' · ') || null };
 }
 // בשפה אחרת (או אחרי שינוי באימון שלא דרך החלון) - הכותרת והטקסט של התזכורת מתעדכנים בשקט

@@ -41,6 +41,14 @@ function aiChatIsOpen() { return !!aiChatEl(); }
 function aiChatEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
 function aiChatBody() { const el = aiChatEl(); return el ? el.querySelector('.ai-chat-body') : null; }
 function aiChatScroll() { const b = aiChatBody(); if (b) b.scrollTop = b.scrollHeight; }
+// ⌨️ בטלפון (מסך מגע) המקלדת לא נפתחת לבד כשפותחים את העוזר או בוחרים כלי - רק כשנוגעים בשורת הכתיבה
+// (בקשתה 2026-12-13: "המקלדת מכסה על כל המסך, אפשר שלא תיפתח עד שהמשתמש ילחץ על לרשום משהו?"). במחשב (עכבר) - כמו קודם
+function aiChatFocusInput() {
+    if (!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
+    const el = aiChatEl();
+    const i = el && el.querySelector('.ai-chat-input input');
+    if (i) i.focus();
+}
 
 function openAiChat(tool) {
     closeAiChat();
@@ -94,7 +102,7 @@ function openAiChat(tool) {
     aiChatSay(t('ai_chat_hi'), aiChatToolChips(), 'is-hello');
     if (tool === 'photo') aiRecipeStart();
     else if (tool) aiChatPickTool(tool);
-    setTimeout(() => { const i = wrap.querySelector('.ai-chat-input input'); if (i) i.focus(); }, 80);
+    setTimeout(aiChatFocusInput, 80);
 }
 
 function closeAiChat() {
@@ -490,8 +498,7 @@ function aiChatPickTool(tool) {
         const photo = tool === 'schedule' && typeof calxPhotoFromAssistant === 'function' ? aiChatChips([{ label: t('calx_photo_btn'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest ai-chat-photo-event', onClick: () => calxPhotoFromAssistant() }]) : null;
         aiChatAsk = [ask, modes, photo].filter(Boolean);
     }
-    const i = aiChatEl().querySelector('.ai-chat-input input');
-    if (i) i.focus();
+    aiChatFocusInput();
 }
 let aiChatReminderAsked = false;
 function aiChatAskReminder(cand) {
@@ -618,7 +625,7 @@ function aiChatOpenPresetSave(entry) {
     const form = document.createElement('form');
     form.className = 'ai-chat-msg is-bot ai-chat-fix ai-chat-preset';
     const summary = `${entry.calories} ${t('calories_unit')}${entry.protein != null ? ` · ${t('nm_protein_short').replace('{n}', Math.round(entry.protein))}` : ''}`;
-    form.innerHTML = `<label class="ai-chat-preset-name"><span>${aiChatEsc(t('preset_name_placeholder'))}</span><input type="text" name="name" maxlength="120" value="${aiChatEsc(entry.text)}"></label>`
+    form.innerHTML = `<label class="ai-chat-preset-name"><span>${aiChatEsc(t('preset_name_placeholder'))}</span><input type="text" name="name" maxlength="120" value="${aiChatEsc(entry.label || entry.text)}"></label>`
         + `<span class="ai-chat-preset-sum">${aiChatEsc(summary)}</span>`
         + `<div class="ai-chat-preset-cats" role="group" aria-label="${aiChatEsc(t('ai_preset_cat_q'))}"><span class="ai-chat-preset-q">${aiChatEsc(t('ai_preset_cat_q'))}</span>`
         + cats.map(k => `<button type="button" class="ai-chat-chip${k === cat ? ' is-on' : ''}" data-cat="${k}" aria-pressed="${k === cat}">${aiChatEsc(t('preset_cat_' + k))}</button>`).join('')
@@ -871,6 +878,12 @@ function aiFoodSavedRowEl(p, done) {
         if (!entry) { aiFoodDone(done, t('nm_save_error'), true); return; }
         const nums = typeof presetNumsText === 'function' ? presetNumsText(p) : aiFoodKcal(p);
         aiFoodDone(done, `${t('quick_add_logged_toast')} ${p.food_name} · ${nums}`);
+        // 🔢 "כמה אכלתי?" מתחת לשורה של מה שנרשם (aiFoodQtyRow)
+        if (done && done.isConnected && entry.id) {
+            const pane = done.parentNode;
+            pane.querySelectorAll(':scope > .ai-food-qty').forEach(el => el.remove());
+            done.after(aiFoodQtyRow(entry));
+        }
     });
     row.appendChild(add);
     return row;
@@ -1294,7 +1307,74 @@ async function aiFoodLogPreset(p, fromText) {
     if (!aiChatIsOpen()) return;
     if (!entry) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
     const nums = typeof presetNumsText === 'function' ? presetNumsText(p) : aiFoodKcal(p);
-    aiChatSay(`${t(fromText ? 'ai_food_from_saved' : 'quick_add_logged_toast')} ${p.food_name} · ${nums}`, aiChatAfterChips('food'), 'is-ok');
+    const msg = aiChatSay(`${t(fromText ? 'ai_food_from_saved' : 'quick_add_logged_toast')} ${p.food_name} · ${nums}`, aiChatAfterChips('food'), 'is-ok');
+    aiFoodQtyMaybe(msg, entry, true);
+}
+// 🔢 "כמה אכלתי?" (בקשתה 2026-12-13: "בעוזר לשאול כמה אכלת? נגיד אם יש יחידה שיהיה אפשר לרשום 4 ואז זה תופס ארוחה אחת
+// בארוחות"): אחרי שנרשם אוכל - ×1 ×2 ×3 ×4 או מספר אחר (גם 1.5). אותה שורה מתעדכנת (updateQuickLogEntryQty ב-app.js), כך
+// שזו נשארת ארוחה אחת. בארוחה קבועה - תמיד; באוכל שנכתב - רק כשאין בו מספר ("2 ביצים" כבר אומר כמה)
+function aiFoodQtyMaybe(host, entry, always) {
+    if (!host || !entry || !entry.id || (!always && /\d/.test(String(entry.text || '')))) return;
+    host.querySelectorAll('.ai-food-qty').forEach(el => el.remove());
+    host.appendChild(aiFoodQtyRow(entry));
+    aiChatScroll();
+}
+function aiFoodQtyRow(entry) {
+    const box = document.createElement('div');
+    box.className = 'ai-food-qty';
+    box.innerHTML = `<span class="ai-food-qty-q">${aiChatEsc(t('ai_food_qty_q'))}</span><div class="ai-food-qty-chips"></div><span class="ai-food-qty-sum" hidden></span>`;
+    const chips = box.querySelector('.ai-food-qty-chips');
+    const sum = box.querySelector('.ai-food-qty-sum');
+    let busy = false;
+    const paint = () => {
+        const cur = entry.qty || 1;
+        chips.querySelectorAll('[data-q]').forEach(b => { const on = Number(b.dataset.q) === cur; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+        const custom = ![1, 2, 3, 4].includes(cur);
+        other.classList.toggle('is-on', custom);
+        other.textContent = custom ? `×${cur.toLocaleString(currentLang)}` : t('select_other_manual');
+    };
+    const set = async q => {
+        if (busy || !(q > 0) || q === (entry.qty || 1)) return;
+        busy = true;
+        box.classList.add('is-busy');
+        const ok = typeof updateQuickLogEntryQty === 'function' && await updateQuickLogEntryQty(entry, q);
+        busy = false;
+        box.classList.remove('is-busy');
+        if (!aiChatIsOpen()) return;
+        paint();
+        if (!ok) { aiChatSay(t('nm_save_error'), null, 'is-error'); return; }
+        sum.hidden = false;
+        sum.textContent = `${entry.label} · ${entry.calories} ${t('calories_unit')}${entry.protein != null ? ` · ${t('nm_protein_short').replace('{n}', entry.protein)}` : ''}`;
+    };
+    [1, 2, 3, 4].forEach(q => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ai-chat-chip';
+        b.dataset.q = String(q);
+        b.textContent = `×${q.toLocaleString(currentLang)}`;
+        b.addEventListener('click', () => set(q));
+        chips.appendChild(b);
+    });
+    const other = document.createElement('button');
+    other.type = 'button';
+    other.className = 'ai-chat-chip';
+    const form = document.createElement('form');
+    form.className = 'ai-food-qty-other';
+    form.hidden = true;
+    form.innerHTML = `<input type="number" inputmode="decimal" min="0.5" max="50" step="0.5" aria-label="${aiChatEsc(t('ai_food_qty_q'))}"><button type="submit" class="ai-chat-chip is-on">${aiChatEsc(t('save_generic'))}</button>`;
+    const input = form.querySelector('input');
+    other.addEventListener('click', () => { form.hidden = false; input.value = String(entry.qty || ''); input.focus(); });
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        const v = Number(String(input.value).replace(',', '.'));
+        if (!(v > 0) || v > 50) { aiChatSay(t('ai_chat_food_invalid'), null, 'is-error'); return; }
+        form.hidden = true;
+        set(Math.round(v * 2) / 2);
+    });
+    chips.appendChild(other);
+    sum.before(form);
+    paint();
+    return box;
 }
 // שם של ארוחה קבועה בתוך מה שנכתב. "מדויק" = חוץ מהשם יש במשפט רק מילים כמו "אכלתי" / "היום" / "לארוחת בוקר"
 // (ובעברית גם ה'/ו'/ב'... שמחוברות לשם). מספר ("2 טוסט") או עוד אוכל ("וסלט") - לא מדויק, ושואלים קודם
@@ -1944,7 +2024,8 @@ function aiChatHookToasts() {
             const fixable = err && aiChatTool === 'food' && aiChatFoodEntry();
             // אוכל שנרשם - גם כאן כתוב שה-AI עלול לטעות (בקשתה 2026-12-02: "שירשום גם שם האיי אי עלול לטעות יש לבדוק תוצאות")
             const note = aiChatTool === 'food' && (!err || fixable) ? '\n' + t('nm_ai_note') : '';
-            aiChatSay(String(msg) + note, err && !fixable ? null : aiChatAfterChips(aiChatTool), err ? 'is-error' : 'is-ok');
+            const said = aiChatSay(String(msg) + note, err && !fixable ? null : aiChatAfterChips(aiChatTool), err ? 'is-error' : 'is-ok');
+            if (aiChatTool === 'food' && (!err || fixable)) aiFoodQtyMaybe(said, aiChatFoodEntry(), false);
             return undefined;
         }
         return orig.call(this, msg, type, ...rest);

@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=819" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=820" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -2195,7 +2195,7 @@
 
         <!-- הודעת מערכת כללית ויפה, במקום alert() הדפדפן -->
         <div id="app-toast" class="app-toast">
-            <span id="app-toast-icon">✅</span>
+            <span id="app-toast-icon"></span>
             <span id="app-toast-text"></span>
         </div>
         <!-- ↩️ "ביטול" אחרי מחיקה ביומן (calendar-views.js: calShowUndo) -->
@@ -4774,7 +4774,7 @@
                 </div>
                 <h3 id="reminder-popup-title"></h3>
                 <p id="reminder-popup-text" class="modal-subtitle"></p>
-                <button id="reminder-popup-done-btn" class="btn-primary btn-premium-cta hidden" style="width:100%; margin-bottom: 8px;" onclick="markReminderPopupDone()" data-i18n="reminder_popup_done_btn">✅ Done, thanks!</button>
+                <button id="reminder-popup-done-btn" class="btn-primary btn-premium-cta hidden" style="width:100%; margin-bottom: 8px;" onclick="markReminderPopupDone()" data-i18n="reminder_popup_done_btn">✓ Done, thanks!</button>
                 <!-- נודניק: להזכיר שוב בעוד 10 דקות / 30 דקות / שעה (לפי בקשה מפורשת, 2026-11-25: "להזכיר עוד עשר דק וכאלה"),
                      וחוזרת עד "בוצע" / "הבנתי" (ר' snoozeReminderPopup) -->
                 <div id="reminder-popup-snooze-btn" class="reminder-snooze-row hidden">
@@ -4842,7 +4842,7 @@
                     <!-- סוג: משימה / אירוע / פגישה - פגישה מוסיפה שעת סיום, עם מי, מקום/קישור והערות,
                          ומופיעה גם בכרטיס "פגישות" (יומן הנייר) במבט ליומן -->
                     <div class="calendar-kind-row" id="calendar-kind-row" role="radiogroup">
-                        <button type="button" class="calendar-kind-chip on" data-kind="task" role="radio" aria-checked="true" onclick="setCalendarEventKind('task')" data-i18n="calendar_kind_task">✅ Task</button>
+                        <button type="button" class="calendar-kind-chip on" data-kind="task" role="radio" aria-checked="true" onclick="setCalendarEventKind('task')" data-i18n="calendar_kind_task">✓ Task</button>
                         <button type="button" class="calendar-kind-chip" data-kind="event" role="radio" aria-checked="false" onclick="setCalendarEventKind('event')" data-i18n="calendar_kind_event">📅 Event</button>
                         <button type="button" class="calendar-kind-chip" data-kind="meeting" role="radio" aria-checked="false" onclick="setCalendarEventKind('meeting')" data-i18n="calendar_kind_meeting">🤝 Meeting</button>
                     </div>
@@ -5395,24 +5395,24 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=760"></script>
+    <script src="i18n/core.js?v=761"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=823"></script>
+    <script src="nourish-loader.js?v=33"></script>
+    <script src="app.js?v=824"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=6"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=6"></script>
     <script src="calendar-extras.js?v=3"></script>
-    <script src="ai-chat.js?v=29"></script>
+    <script src="ai-chat.js?v=30"></script>
     <script src="goals-library.js?v=14"></script>
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=5"></script>
     <script src="change.js?v=13"></script>
-    <script src="bag.js?v=11"></script>
+    <script src="bag.js?v=12"></script>
     <script src="tables.js?v=6"></script>
-    <script src="workouts.js?v=29"></script>
+    <script src="workouts.js?v=30"></script>
     <script src="workout-log.js?v=6"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=6"></script>
@@ -5420,7 +5420,7 @@
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=87"></script>
+    <script src="home.js?v=88"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=1"></script>
     <script src="water.js?v=16"></script>

@@ -4901,7 +4901,7 @@ function nmRenderJourney(body) {
         <div class="nm-stat-grid">
             <div class="nm-stat-box"><span aria-hidden="true">🔥</span><b class="nm-num">${nmFmt(st.current)}</b><span>${nmEsc(t('nm_stat_streak'))}</span></div>
             <div class="nm-stat-box"><span aria-hidden="true">⭐</span><b class="nm-num">${nmFmt(st.best)}</b><span>${nmEsc(t('nm_stat_best'))}</span></div>
-            <div class="nm-stat-box"><span aria-hidden="true">✅</span><b class="nm-num">${nmFmt(st.good)}</b><span>${nmEsc(t('nm_stat_good'))}</span></div>
+            <div class="nm-stat-box"><span aria-hidden="true">${CHECK_ICON_SVG}</span><b class="nm-num">${nmFmt(st.good)}</b><span>${nmEsc(t('nm_stat_good'))}</span></div>
         </div>
         <p class="nm-fine nm-rule">${nmEsc(t('nm_good_day_rule'))}</p>
         ${nmWeightCardHtml()}`;

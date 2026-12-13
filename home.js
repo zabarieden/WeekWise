@@ -590,8 +590,13 @@ const MY_DAY_FOCUS_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="
 function myDayFocusBtnShows(items) {
     if (!items.length) return false;
     if (myDayFilter === 'routine') return true;
+    if (myDayFilter !== 'all') return false;
     const row = document.getElementById('myday-filters');
-    return myDayFilter === 'all' && (!row || row.classList.contains('hidden'));
+    if (!row || row.classList.contains('hidden')) return true;
+    // יום עם לשוניות אבל בלי שגרה (למשל רק יומן ומשימות) - בראש "הכול", אחרת הפוקוס לא היה בשום מקום
+    // (בקשתה 2026-12-13: "לא הבנתי לאן הפוקוס נעלם")
+    const rt = row.querySelector('.myday-filter[data-filter="routine"]');
+    return !rt || rt.classList.contains('hidden');
 }
 function myDayFocusBtnHtml() {
     const wrap = document.createElement('div');
@@ -742,7 +747,8 @@ function saveMyDayTabOrder(row) {
 function lpReorderMove(row, sel, moved, ref) {
     const all = [...row.querySelectorAll(sel)];
     const rest = all.filter(b => b !== moved);
-    const idx = ref ? rest.indexOf(ref) : rest.length;
+    // ref שאינו מהפריטים (למשל טבלה או "＋" אחרי המחברת האחרונה) = לסוף הקבוצה
+    const idx = ref && rest.includes(ref) ? rest.indexOf(ref) : rest.length;
     const want = [...rest.slice(0, idx), moved, ...rest.slice(idx)];
     const others = rest.filter(b => !b.classList.contains('hidden'));
     const before = new Map(others.map(b => [b, b.getBoundingClientRect()]));
@@ -763,7 +769,8 @@ function lpReorderMove(row, sel, moved, ref) {
 function myDayTabsMove(row, moved, ref) { lpReorderMove(row, '.myday-filter', moved, ref); }
 // לחיצה ארוכה (MY_DAY_TAB_HOLD_MS) על פריט ואז גרירה - בטלפון ובמחשב. בעכבר גם בלי לחכות: לוחצים וגוררים מיד (בקשתה 2026-12-13:
 // "אפשר להזיז רק במובייל ולא בדפדפן" - בדפדפן לוחצים וגוררים, לא מחכים). opts.sel = הפריטים שאפשר לגרור, opts.onEnd = שמירת הסדר.
-// בשורה שנגללת הצידה (הצ'יפים של היעדים) - קרוב לקצה השורה היא נגללת לבד
+// בשורה שנגללת הצידה (הצ'יפים של היעדים) - קרוב לקצה השורה היא נגללת לבד. opts.vertical = רשימה לגובה (המחברות בכיס הפתוח),
+// ואז opts.scroller (מה שנגלל) נגלל לבד קרוב למעלה / למטה
 function lpReorderInit(row, opts) {
     const sel = opts.sel;
     let hold = null, drag = null, sx = 0, sy = 0, swallowClick = false, mouseDown = null;
@@ -796,10 +803,15 @@ function lpReorderInit(row, opts) {
         if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancelHold();
         if (!drag || e.pointerId !== drag.pointerId) return;
         e.preventDefault();
-        if (row.scrollWidth > row.clientWidth + 2) {
+        if (!opts.vertical && row.scrollWidth > row.clientWidth + 2) {
             const rr = row.getBoundingClientRect();
             if (e.clientX < rr.left + 34) row.scrollLeft -= 10;
             else if (e.clientX > rr.right - 34) row.scrollLeft += 10;
+        }
+        if (opts.vertical && opts.scroller) {
+            const sr = opts.scroller.getBoundingClientRect();
+            if (e.clientY < sr.top + 40) opts.scroller.scrollTop -= 10;
+            else if (e.clientY > sr.bottom - 40) opts.scroller.scrollTop += 10;
         }
         const over = document.elementsFromPoint(e.clientX, e.clientY)
             .map(el => el.closest(sel))
@@ -807,7 +819,7 @@ function lpReorderInit(row, opts) {
         if (!over) return;
         const r = over.getBoundingClientRect();
         const rtl = getComputedStyle(row).direction === 'rtl';
-        const after = rtl ? e.clientX < r.left + r.width / 2 : e.clientX > r.left + r.width / 2;
+        const after = opts.vertical ? e.clientY > r.top + r.height / 2 : rtl ? e.clientX < r.left + r.width / 2 : e.clientX > r.left + r.width / 2;
         const ref = after ? over.nextElementSibling : over;
         if (ref === drag.btn || ref === drag.btn.nextElementSibling) return;
         lpReorderMove(row, sel, drag.btn, ref);
