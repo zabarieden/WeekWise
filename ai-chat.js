@@ -187,11 +187,12 @@ function aiRecipeStart() {
     aiChatHighlightTool('photo');
     if (aiChatAsk) aiChatAsk.forEach(el => el && el.remove());
     aiRecipe = { step: 'how' };
-    const ask = aiChatBubble(t('ai_recipe_q_how'), 'bot');
+    // 💬 אותה בועת שאלה בולטת כמו בשאר הכלים (בקשתה 2026-12-13: "גם פה תעשה את העיצוב החדש") - הטבעת נושמת עד שבוחרים דרך
+    const ask = aiChatBubble(t('ai_recipe_q_how'), 'bot', 'is-ask is-waiting');
     const row = aiChatChips([
-        { label: t('ai_recipe_by_photo'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest', onClick: () => { aiRecipeEnd(); aiChatPhoto(); } },
-        ...(aiRecipeLinkOn() ? [{ label: t('ai_recipe_by_link'), icon: AI_CHAT_SVG.link, cls: 'ai-chat-dest', onClick: () => aiRecipeAskLink() }] : []),
-        { label: t('ai_recipe_by_text'), icon: AI_CHAT_SVG.text, cls: 'ai-chat-dest', onClick: () => { aiRecipeEnd(); aiRecipeText(); } },
+        { label: t('ai_recipe_by_photo'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest', onClick: () => { aiChatAskCalm(); aiRecipeEnd(); aiChatPhoto(); } },
+        ...(aiRecipeLinkOn() ? [{ label: t('ai_recipe_by_link'), icon: AI_CHAT_SVG.link, cls: 'ai-chat-dest', onClick: () => { aiChatAskCalm(); aiRecipeAskLink(); } }] : []),
+        { label: t('ai_recipe_by_text'), icon: AI_CHAT_SVG.text, cls: 'ai-chat-dest', onClick: () => { aiChatAskCalm(); aiRecipeEnd(); aiRecipeText(); } },
     ]);
     aiChatAsk = [ask, row].filter(Boolean);
 }
