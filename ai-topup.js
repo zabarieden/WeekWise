@@ -17,9 +17,8 @@ const AIQ_DEV_MONTHLY = 1000;
 // החבילה הגדולה דלוקה מאז 2026-12-13: המוצר ב-Lemon Squeezy קיים, הסוד LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000 נשמר,
 // create-checkout-session + lemonsqueezy-webhook עלו וה-CHECK בטבלה עודכן (supabase/sql/2026-12-12_ai_pack_5000.sql)
 const AIQ_5000_ON = true;
-// גם לפרימיום / NOT10 Nourish+ בלי חבילה קודמת (2026-12-13) - כבוי עד שהשינוי ב-create-checkout-session עולה לשרת,
-// אחרת הכפתור היה מופיע והקנייה הייתה נדחית (not_eligible)
-const AIQ_5000_FOR_PAID = false;
+// גם לפרימיום / NOT10 Nourish+ בלי חבילה קודמת (2026-12-13) - דלוק: create-checkout-session עם אותו תנאי עלה לשרת באישורה
+const AIQ_5000_FOR_PAID = true;
 const AIQ_PACK_SIZE = { topup_100: 100, topup_1000: 1000, topup_5000: 5000 };
 
 // התוכנית של החשבון - בדיוק כמו aiPlanFor בשרת
