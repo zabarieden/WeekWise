@@ -160,7 +160,7 @@ function wlRenderCard() {
 // הסטים, החזרות / השניות, המשקל והמנוחה. לפני שמשהו נשמר רואים מה נקרא: משנים שם או מספרים, מורידים תרגיל ב-✕, ואז
 // "להתחיל אימון" או "לשמור כתבנית" (כמה אימונים בדף - כל אחד לחוד, או "לשמור את כולם"). פעולת AI אחת לסריקה
 // (בחינם: 5 ניסיונות לכל החיים). הקבצים עצמם לא נשמרים
-let WL_SCAN_ON = false;   // דולק אחרי שהפונקציה scan-workout-photo בשרת
+let WL_SCAN_ON = true;   // דולק אחרי שהפונקציה scan-workout-photo בשרת
 const WL_SCAN_MAX = 4;
 const WL_SCAN_PDF_MAX = 10 * 1024 * 1024;
 const WL_CAM_SVG = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>';
