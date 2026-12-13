@@ -32,8 +32,8 @@ const SYNC_LS_KEYS = [
     'weekwise_nm_ch_seen_ended', 'weekwise_magic_offered_{u}', 'weekwise_nm_kcal_confirm_{u}',
     // 🏡 החדר הסודי
     'weekwise_room_prefs_{u}', 'weekwise_room_care_{u}',
-    // ↔️ סדר הלשוניות של "היום שלי"
-    'weekwise_myday_tab_order_{u}',
+    // ↔️ סדר הלשוניות של "היום שלי" וסדר הצ'יפים של היעדים
+    'weekwise_myday_tab_order_{u}', 'weekwise_gv_goal_order_{u}',
 ];
 // מה צריך להתעדכן על המסך כשערך הגיע ממכשיר אחר (כל השאר נקרא מחדש בציור הבא)
 const SYNC_LS_REFRESH = {
@@ -47,6 +47,7 @@ const SYNC_LS_REFRESH = {
     'weekwise_meal_count': () => { if (typeof applyMealRowCounts === 'function') applyMealRowCounts(); },
     'weekwise_snack_count': () => { if (typeof applyMealRowCounts === 'function') applyMealRowCounts(); },
     'weekwise_myday_tab_order_{u}': () => { if (typeof applyMyDayTabOrder === 'function') applyMyDayTabOrder(); },
+    'weekwise_gv_goal_order_{u}': () => { if (document.getElementById('vision-drawer-overlay')?.classList.contains('open') && typeof renderVisionGoalsList === 'function') renderVisionGoalsList(); },
 };
 // בכניסה המסך עוד לא צויר (הכול נקרא אחרי הטעינה) - מרעננים רק את מה שכבר הוחל לפני הכניסה
 const SYNC_LS_BOOT_REFRESH = ['weekwise_ui_scale', 'weekwise_high_contrast', 'weekwise_color_filter'];

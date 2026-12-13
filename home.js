@@ -721,10 +721,10 @@ function saveMyDayTabOrder(row) {
     if (!k) return;
     try { localStorage.setItem(k, JSON.stringify([...row.querySelectorAll('.myday-filter')].map(b => b.dataset.filter))); } catch {}
 }
-// מזיזים את הלשוניות האחרות סביב הלשונית שנגררת - היא עצמה לא יוצאת מהדף (אחרת האצבע/העכבר "משחררים" אותה באמצע
-// הגרירה). ומעבר רך של הלשוניות שזזו (FLIP)
-function myDayTabsMove(row, moved, ref) {
-    const all = [...row.querySelectorAll('.myday-filter')];
+// מזיזים את הלשוניות / הצ'יפים האחרים סביב זה שנגרר - הוא עצמו לא יוצא מהדף (אחרת האצבע/העכבר "משחררים" אותו באמצע
+// הגרירה). ומעבר רך של מה שזז (FLIP). משותף ללשוניות של "היום שלי" ולצ'יפים של היעדים
+function lpReorderMove(row, sel, moved, ref) {
+    const all = [...row.querySelectorAll(sel)];
     const rest = all.filter(b => b !== moved);
     const idx = ref ? rest.indexOf(ref) : rest.length;
     const want = [...rest.slice(0, idx), moved, ...rest.slice(idx)];
@@ -744,51 +744,71 @@ function myDayTabsMove(row, moved, ref) {
         requestAnimationFrame(() => { b.style.transition = 'transform 0.18s ease'; b.style.transform = ''; });
     });
 }
-function initMyDayTabReorder(row) {
-    let hold = null, drag = null, sx = 0, sy = 0, swallowClick = false;
+function myDayTabsMove(row, moved, ref) { lpReorderMove(row, '.myday-filter', moved, ref); }
+// לחיצה ארוכה (MY_DAY_TAB_HOLD_MS) על פריט ואז גרירה - בטלפון ובמחשב. בעכבר גם בלי לחכות: לוחצים וגוררים מיד (בקשתה 2026-12-13:
+// "אפשר להזיז רק במובייל ולא בדפדפן" - בדפדפן לוחצים וגוררים, לא מחכים). opts.sel = הפריטים שאפשר לגרור, opts.onEnd = שמירת הסדר.
+// בשורה שנגללת הצידה (הצ'יפים של היעדים) - קרוב לקצה השורה היא נגללת לבד
+function lpReorderInit(row, opts) {
+    const sel = opts.sel;
+    let hold = null, drag = null, sx = 0, sy = 0, swallowClick = false, mouseDown = null;
     const cancelHold = () => { if (hold) { clearTimeout(hold); hold = null; } };
+    const lift = (btn, pointerId) => {
+        drag = { btn, pointerId };
+        try { btn.setPointerCapture(pointerId); } catch {}
+        btn.classList.add('is-lifted');
+        row.classList.add('is-reordering');
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch {}
+    };
     row.addEventListener('pointerdown', e => {
-        const btn = e.target.closest('.myday-filter');
-        if (!btn || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        const btn = e.target.closest(sel);
+        if (!btn || btn.parentNode !== row || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
         sx = e.clientX; sy = e.clientY;
         cancelHold();
         const pointerId = e.pointerId;
-        hold = setTimeout(() => {
-            hold = null;
-            drag = { btn, pointerId };
-            try { btn.setPointerCapture(pointerId); } catch {}
-            btn.classList.add('is-lifted');
-            row.classList.add('is-reordering');
-            try { if (navigator.vibrate) navigator.vibrate(12); } catch {}
-        }, MY_DAY_TAB_HOLD_MS);
+        mouseDown = e.pointerType === 'mouse' ? { btn, pointerId } : null;
+        hold = setTimeout(() => { hold = null; mouseDown = null; lift(btn, pointerId); }, MY_DAY_TAB_HOLD_MS);
     });
     row.addEventListener('pointermove', e => {
-        // תזוזה לפני שהלחיצה הארוכה הבשילה = גלילה רגילה, לא גרירה
+        // עכבר: לוחצים וגוררים - הגרירה מתחילה מיד כשזזים
+        if (mouseDown && !drag && e.pointerId === mouseDown.pointerId && Math.hypot(e.clientX - sx, e.clientY - sy) > 6) {
+            cancelHold();
+            const m = mouseDown;
+            mouseDown = null;
+            lift(m.btn, m.pointerId);
+        }
+        // אצבע: תזוזה לפני שהלחיצה הארוכה הבשילה = גלילה רגילה, לא גרירה
         if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancelHold();
         if (!drag || e.pointerId !== drag.pointerId) return;
         e.preventDefault();
+        if (row.scrollWidth > row.clientWidth + 2) {
+            const rr = row.getBoundingClientRect();
+            if (e.clientX < rr.left + 34) row.scrollLeft -= 10;
+            else if (e.clientX > rr.right - 34) row.scrollLeft += 10;
+        }
         const over = document.elementsFromPoint(e.clientX, e.clientY)
-            .find(el => el !== drag.btn && el.parentNode === row && el.classList.contains('myday-filter') && !el.classList.contains('hidden'));
+            .map(el => el.closest(sel))
+            .find(el => el && el !== drag.btn && el.parentNode === row && !el.classList.contains('hidden'));
         if (!over) return;
         const r = over.getBoundingClientRect();
         const rtl = getComputedStyle(row).direction === 'rtl';
         const after = rtl ? e.clientX < r.left + r.width / 2 : e.clientX > r.left + r.width / 2;
         const ref = after ? over.nextElementSibling : over;
         if (ref === drag.btn || ref === drag.btn.nextElementSibling) return;
-        myDayTabsMove(row, drag.btn, ref);
+        lpReorderMove(row, sel, drag.btn, ref);
     });
     const end = e => {
         cancelHold();
+        mouseDown = null;
         if (!drag || (e && e.pointerId !== drag.pointerId)) return;
         const d = drag;
         drag = null;
         d.btn.classList.remove('is-lifted');
         row.classList.remove('is-reordering');
         try { d.btn.releasePointerCapture(d.pointerId); } catch {}
-        // השחרור אחרי לחיצה ארוכה לא בוחר לשונית
+        // השחרור אחרי לחיצה ארוכה לא בוחר
         swallowClick = true;
         setTimeout(() => { swallowClick = false; }, 450);
-        saveMyDayTabOrder(row);
+        if (opts.onEnd) opts.onEnd(d.btn);
     };
     row.addEventListener('pointerup', end);
     row.addEventListener('pointercancel', end);
@@ -802,6 +822,9 @@ function initMyDayTabReorder(row) {
     row.addEventListener('contextmenu', e => { if (drag || hold) e.preventDefault(); });
     // בזמן גרירה המגירה לא נגללת
     row.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+}
+function initMyDayTabReorder(row) {
+    lpReorderInit(row, { sel: '.myday-filter', onEnd: () => saveMyDayTabOrder(row) });
 }
 function myDayTabsReady() {
     const row = document.getElementById('myday-filters');

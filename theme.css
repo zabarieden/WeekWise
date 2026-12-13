@@ -15154,6 +15154,11 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
 .myday-filters.is-reordering { touch-action: none; }
 .myday-filter.is-lifted { position: relative; z-index: 2; transform: scale(1.08); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); cursor: grabbing; transition: transform 0.15s, box-shadow 0.15s; }
 @media (prefers-reduced-motion: reduce) { .myday-filter.is-lifted { transform: none; transition: none; } }
+/* ↔️ אותה גרירה לצ'יפים של היעדים (בקשתה 2026-12-13) */
+#gv-chips .gv-chip-goal { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#gv-chips.is-reordering { touch-action: none; scroll-behavior: auto; }
+#gv-chips .gv-chip-goal.is-lifted { position: relative; z-index: 2; transform: scale(1.08); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); cursor: grabbing; transition: transform 0.15s, box-shadow 0.15s; }
+@media (prefers-reduced-motion: reduce) { #gv-chips .gv-chip-goal.is-lifted { transform: none; transition: none; } }
 /* 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל (food-day.js; בחירתה 2026-12-08 - אפשרות 3 מלוח העיצוב) */
 .fd-sum { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 0 0 10px; padding: 10px 14px; box-sizing: border-box; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent-pink) 30%, transparent); background: color-mix(in srgb, var(--accent-pink) 10%, var(--bg-sheet)); color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
 .fd-sum-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
