@@ -297,23 +297,9 @@ function mylMenusRender() {
             after = b;
         });
     }
-    const homeShop = document.querySelector('#home-lists-menu [onclick="openHomeList(\'shopping\')"]');
+    // הרשימות שלי לא בבועת הרשימות של מסך הבית (בקשתה 2026-12-13: "את הרשימות שאני מוסיפה אל תשים פה זה לא קשור") -
+    // שם רק פתקים, קניות (ועבודה / קישורים כשהם דלוקים); הרשימות עצמן בתפריט ☰
     document.querySelectorAll('.myl-home-pick').forEach(x => x.remove());
-    if (homeShop) {
-        let after = homeShop;
-        lists.forEach(l => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.setAttribute('role', 'menuitem');
-            b.className = 'home-lists-pick myl-home-pick';
-            b.title = l.name;
-            b.setAttribute('aria-label', l.name);
-            b.innerHTML = `<span class="myl-home-ic" aria-hidden="true">${lnkEsc(l.icon || '📋')}</span>`;
-            b.onclick = () => { if (typeof closeHomeListsMenu === 'function') closeHomeListsMenu(); mylOpenList(l.id); };
-            after.after(b);
-            after = b;
-        });
-    }
     const n = document.getElementById('myl-settings-count');
     if (n) n.textContent = lists.length ? String(lists.length) : '';
 }
