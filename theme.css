@@ -4241,11 +4241,20 @@ html[dir="ltr"] .today-peek-content-panel.open { transform: translateX(0); }
 .vision-goal-image-preview { display: block; width: 100%; max-height: 160px; object-fit: cover; border-radius: 12px; margin: 8px 0; border: 1px solid rgba(168, 85, 247, 0.2); }
 
 .vision-goal-pending-milestones-list { display: flex; flex-direction: column; gap: 6px; }
-.vision-goal-pending-milestone-row { display: flex; align-items: center; gap: 8px; background-color: rgba(255,255,255,0.03); border-radius: 10px; padding: 7px 10px; }
-.vision-goal-pending-milestone-row span { flex: 1 1 auto; min-width: 0; font-size: 0.82rem; word-break: break-word; }
-.vision-goal-pending-milestone-remove { background: transparent; border: none; color: var(--text-secondary); font-size: 0.9rem; cursor: pointer; flex-shrink: 0; padding: 2px; }
-.vision-goal-milestone-add-row { display: flex; gap: 8px; margin-top: 4px; }
+/* ✏️ התחנות בחלון העריכה (2026-12-13): ⠿ לגרירה, מספר, טקסט שאפשר לשנות במקום, ✕ */
+.vision-goal-pending-milestone-row { display: flex; align-items: center; gap: 6px; background-color: color-mix(in srgb, var(--accent-purple) 6%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 14%, transparent); border-radius: 12px; padding: 4px 4px 4px 6px; }
+.vision-goal-ms-grip { flex: none; display: grid; place-items: center; width: 30px; height: 40px; color: var(--text-secondary); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; opacity: .75; }
+.vision-goal-ms-grip:active { cursor: grabbing; }
+.vision-goal-ms-num { flex: none; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; display: grid; place-items: center; border-radius: 999px; background: color-mix(in srgb, var(--accent-purple) 16%, transparent); color: var(--accent-purple-text); font-size: .74rem; font-weight: 800; line-height: 1; }
+.vision-goal-ms-title { flex: 1 1 auto; min-width: 0; box-sizing: border-box; resize: none; overflow: hidden; margin: 0; padding: 7px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--text-primary); font: inherit; font-size: .86rem; line-height: 1.4; overflow-wrap: anywhere; outline: none; }
+.vision-goal-ms-title:hover { border-color: color-mix(in srgb, var(--accent-purple) 22%, transparent); }
+.vision-goal-ms-title:focus { border-color: var(--accent-purple); background: var(--bg-glass); }
+.vision-goal-pending-milestone-remove { background: transparent; border: none; color: var(--text-secondary); font-size: 0.95rem; cursor: pointer; flex-shrink: 0; width: 40px; height: 40px; padding: 0; border-radius: 10px; }
+.vision-goal-milestone-add-row { display: flex; gap: 8px; margin-top: 8px; }
 .vision-goal-milestone-add-row input { flex: 1 1 auto; min-width: 0; }
+/* הכפתור "הוספה" לא תופס את כל השורה (.btn-secondary הוא width: 100%) - שדה הכתיבה רחב, הכפתור בגודל הטקסט שלו */
+.vision-goal-milestone-add-row .btn-secondary { flex: 0 0 auto; width: auto; max-width: 45%; padding: 0 18px; white-space: normal; overflow-wrap: break-word; }
+.gv-plan-title.gv-plan-subtitle { margin-top: 16px; }
 
 
 .premium-drawer-title { margin-top: 18px !important; }

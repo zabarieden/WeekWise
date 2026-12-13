@@ -13038,7 +13038,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_sets', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
-    { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
+    { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
@@ -25430,7 +25430,7 @@ async function loadVisionGoals() {
     visionRoutineLinks = (linksRes.data || []).filter(r => r.vision_milestone_id);
     visionGoalRoutineLinks = (stepLinksRes.data || []).filter(r => r.vision_goal_id);
     visionRoutineTabsCache = tabsRes.data || [];
-    if (visionGoalsCache.some(g => g.track_type === 'weight' && !g.is_achieved)) await refreshVisionLatestWeight();
+    if (visionGoalsCache.some(g => g.track_type === 'weight' && !g.is_achieved)) { await refreshVisionLatestWeight(); await visionFillWeightStarts(); }
     renderVisionGoalsList();
     renderPeekFocusGoal();
     // משימות היעדים (אתגר ימים, תזכורות) מוצגות בהצצה להיום - מתעדכנות כשהיעדים נטענים
@@ -25464,8 +25464,26 @@ function visionStepScheduleLabel(schedule) {
 }
 
 async function refreshVisionLatestWeight() {
-    const { data } = await supabaseClient.from('weight_tracker').select('weight_value').eq('user_id', currentUserId).order('weight_date', { ascending: false }).limit(1).maybeSingle();
+    const { data } = await supabaseClient.from('weight_tracker').select('weight_value').eq('user_id', currentUserId).order('weight_date', { ascending: false }).order('created_at', { ascending: false }).limit(1).maybeSingle();
     visionLatestWeight = data && data.weight_value != null ? Number(data.weight_value) : null;
+}
+// 🌿 יעד משקל שנפתח לפני שהייתה שקילה (בעיה שמצאה 2026-12-13: "בהתקדמות זה לא הוסיף כלום") - בלי נקודת התחלה
+// כל שקילה הייתה גם ההתחלה, אז ההתקדמות נשארה 0% לתמיד. עכשיו: נקודת ההתחלה = השקילה הראשונה מהיום שהיעד נפתח
+async function visionFillWeightStarts() {
+    if (!supabaseClient || !currentUserId) return;
+    const goals = visionGoalsCache.filter(g => g.track_type === 'weight' && !g.is_achieved && visionBodyKind(g) === 'kg' && g.start_value == null);
+    for (const g of goals) {
+        try {
+            const since = String(g.created_at || '').slice(0, 10);
+            let q = supabaseClient.from('weight_tracker').select('weight_value').eq('user_id', currentUserId);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(since)) q = q.gte('weight_date', since);
+            const { data } = await q.order('weight_date', { ascending: true }).order('created_at', { ascending: true }).limit(1).maybeSingle();
+            const v = data && data.weight_value != null ? Number(data.weight_value) : null;
+            if (v == null || !(v > 0)) continue;
+            const { error } = await supabaseClient.from('vision_goals').update({ start_value: v }).eq('id', g.id).eq('user_id', currentUserId).is('start_value', null);
+            if (!error) g.start_value = v;
+        } catch (e) { /* בפעם הבאה */ }
+    }
 }
 
 function visionEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
@@ -26567,8 +26585,10 @@ function visionPathModel(goal, milestones, prog) {
         }
         flag = `${visionFmt(target)}${goal.unit ? ' ' + goal.unit : ''}`;
     } else if (track === 'weight') {
-        // 🌿 בראש השביל - שם היעד, לא מספר
-        stones = Array.from({ length: 6 }, (_, i) => ({ num: null, done: prog.pct >= ((i + 1) / 6) * 100 - 0.01 }));
+        // 🌿 בראש השביל - שם היעד, לא מספר. כתבו תחנות (בקשתה 2026-12-13: "איפה התחנות שרשמתי?") - הן האבנים, עם השם
+        // שלהן, ומסמנים אותן כמו בכל יעד; ההתקדמות של המדידה נשארת באחוז מהשביל מתחת. בלי תחנות - 6 אבנים לפי האחוז
+        if (milestones.length) stones = milestones.map((m, i) => ({ num: i + 1, title: m.title, done: !!m.is_done, milestoneId: m.id }));
+        else stones = Array.from({ length: 6 }, (_, i) => ({ num: null, done: prog.pct >= ((i + 1) / 6) * 100 - 0.01 }));
     }
     if (goal.is_achieved) stones.forEach(s => { s.done = true; });
     return { stones, current: stones.findIndex(s => !s.done), flag, track };
@@ -26583,7 +26603,7 @@ function visionPathBubble(goal, model, milestones, isStart) {
             action: { text: t('gv_add_station_btn'), run: () => { const input = document.querySelector('#gv-goal .gv-plan .gv-add-row input'); if (input) { input.scrollIntoView({ block: 'center', behavior: 'smooth' }); input.focus({ preventScroll: true }); } } },
         };
     }
-    if (model.track === 'steps') {
+    if (model.track === 'steps' || (model.track === 'weight' && milestones.length)) {
         const st = model.stones[model.current];
         if (!st) return null;
         return { label: t('gv_next_station'), text: st.title, sub: step ? `👣 ${step}` : '', action: { text: t('gv_station_done_btn'), run: () => toggleVisionMilestoneDone(st.milestoneId, goal.id, true) } };
@@ -27102,11 +27122,21 @@ function buildGoalPlan(goal, milestones, prog) {
                 const res = await insertWeightRecord(v, getLocalDateString(), '');
                 btn.disabled = false;
                 if (res && res.error) { showAppToast(t('error_adding_item') + res.error.message, 'error'); return; }
+                input.value = '';
                 showAppToast(t('gv_weigh_saved'));
             };
             row.appendChild(input);
             row.appendChild(btn);
             wrap.appendChild(row);
+        }
+        // 🌿 התחנות שכתבו (בקשתה 2026-12-13: "איפה התחנות שרשמתי? איפה הן כתובות?") - כמו בכל יעד: מסמנים, מוסיפים
+        if (milestones.length || !goal.is_achieved) {
+            const st = document.createElement('h4');
+            st.className = 'gv-plan-title gv-plan-subtitle';
+            st.textContent = t('vision_goal_milestones_section_title');
+            wrap.appendChild(st);
+            milestones.forEach(m => wrap.appendChild(buildVisionMilestoneRow(goal.id, goal.title, m)));
+            if (!goal.is_achieved) wrap.appendChild(buildGoalAddRow(t('vision_goal_milestone_input_placeholder'), input => addMilestoneToGoalFromCardBack(goal.id, input)));
         }
     }
     return wrap;
@@ -27314,6 +27344,7 @@ async function toggleVisionFocus(goalId) {
 async function onWeightLoggedForGoals() {
     if (!visionGoalsCache.some(g => g.track_type === 'weight' && !g.is_achieved)) return;
     await refreshVisionLatestWeight();
+    await visionFillWeightStarts();
     renderVisionGoalsList();
     renderPeekFocusGoal();
     visionGoalsCache.filter(g => g.track_type === 'weight' && visionBodyKind(g) === 'kg').forEach(autoCheckGoalReminder);
@@ -28230,6 +28261,10 @@ function removePendingVisionMilestoneRow(index) {
     pendingVisionMilestones.splice(index, 1);
     renderPendingVisionMilestones();
 }
+// ✏️ התחנות בחלון העריכה (בקשתה 2026-12-13: "שיהיה לי אפשרות להוסיף ולגרור למעלה לשנות ולגרור - אם באלי עכשיו תחנה
+// מספר 2... רק בעריכה כמובן"): ⠿ גוררים לשינוי הסדר, נוגעים בטקסט ומשנים אותו, תחנה חדשה נוספת בסוף ואפשר לגרור אותה
+// לכל מקום. המספר ליד כל תחנה מתעדכן, והסדר נשמר ב"שמירה" (sort_order לפי הסדר, ר' saveVisionGoal)
+const VISION_GRIP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
 function renderPendingVisionMilestones() {
     const list = document.getElementById('vision-goal-pending-milestones-list');
     if (!list) return;
@@ -28237,17 +28272,52 @@ function renderPendingVisionMilestones() {
     pendingVisionMilestones.forEach((m, index) => {
         const row = document.createElement('div');
         row.className = 'vision-goal-pending-milestone-row';
-        const span = document.createElement('span');
-        span.textContent = m.title;
+        const grip = document.createElement('span');
+        grip.className = 'vision-goal-ms-grip';
+        grip.innerHTML = VISION_GRIP_SVG;
+        const num = document.createElement('span');
+        num.className = 'vision-goal-ms-num';
+        num.textContent = String(index + 1);
+        const ta = document.createElement('textarea');
+        ta.className = 'vision-goal-ms-title';
+        ta.rows = 1;
+        ta.maxLength = 120;
+        ta.value = m.title;
+        ta.setAttribute('aria-label', `${t('vision_goal_milestones_section_title')} ${index + 1}`);
+        const grow = () => { ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight + ta.offsetHeight - ta.clientHeight}px`; };
+        ta.addEventListener('input', () => { const v = ta.value.replace(/\s*\n\s*/g, ' ').trim(); if (v) m.title = v; grow(); });
+        ta.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ta.blur(); } });
+        ta.addEventListener('blur', () => { const v = ta.value.replace(/\s*\n\s*/g, ' ').trim(); if (v) m.title = v; ta.value = m.title; grow(); });
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'vision-goal-pending-milestone-remove';
         removeBtn.title = t('vision_goal_milestone_remove_title');
+        removeBtn.setAttribute('aria-label', `${t('vision_goal_milestone_remove_title')} ${index + 1}`);
         removeBtn.textContent = '✕';
         removeBtn.onclick = () => removePendingVisionMilestoneRow(index);
-        row.appendChild(span);
-        row.appendChild(removeBtn);
+        row.append(grip, num, ta, removeBtn);
         list.appendChild(row);
+        requestAnimationFrame(grow);
+    });
+    initPendingMilestonesSortable(list);
+}
+function initPendingMilestonesSortable(list) {
+    if (list.dataset.sortable || typeof Sortable === 'undefined') return;
+    list.dataset.sortable = '1';
+    new Sortable(list, {
+        handle: '.vision-goal-ms-grip',
+        animation: 150,
+        forceFallback: true,
+        fallbackOnBody: false,
+        dragoverBubble: false,
+        ghostClass: 'sortable-ghost',
+        chosenClass: 'sortable-chosen',
+        onEnd: (evt) => {
+            if (evt.oldIndex == null || evt.newIndex == null || evt.oldIndex === evt.newIndex) return;
+            const [moved] = pendingVisionMilestones.splice(evt.oldIndex, 1);
+            if (moved) pendingVisionMilestones.splice(evt.newIndex, 0, moved);
+            renderPendingVisionMilestones();
+        },
     });
 }
 
@@ -29356,11 +29426,13 @@ async function insertWeightRecord(value, date, note) {
     const res = await supabaseClient.from('weight_tracker').insert({ username: currentUsername, user_id: currentUserId, weight_date: date, weight_value: value, note: note || null });
     // שקילה חדשה מעדכנת יעדי משקל ב"היעדים שלי" (ויכולה להשלים אותם)
     if (!res.error && typeof onWeightLoggedForGoals === 'function') onWeightLoggedForGoals();
+    // ...וגם את רשימת השקילות ב"תזונה ומדדים" - גם כשהשקילה נרשמה מהיעד (בעיה שמצאה 2026-12-13)
+    if (!res.error && typeof loadWeightHistory === 'function') loadWeightHistory();
     // הערכת השריפה באימונים הבאים לפי המשקל החדש
     if (!res.error) burnWeightKg = null;
     return res;
 }
-async function saveNewWeightRecord() { const w = document.getElementById('new-weight-val').value, d = document.getElementById('new-weight-date').value; const noteInput = document.getElementById('new-weight-note'); const note = noteInput ? noteInput.value.trim() : ''; await insertWeightRecord(w, d, note); if (noteInput) noteInput.value = ''; loadWeightHistory(); }
+async function saveNewWeightRecord() { const w = document.getElementById('new-weight-val').value, d = document.getElementById('new-weight-date').value; const noteInput = document.getElementById('new-weight-note'); const note = noteInput ? noteInput.value.trim() : ''; await insertWeightRecord(w, d, note); if (noteInput) noteInput.value = ''; }
 // note מוצג בצבע ההדגשה של ערכת הנושא (--accent-purple-text, אותו משתנה
 // שכל הדגשה טקסטואלית אחרת באפליקציה משתמשת בו) - לפי בקשה מפורשת
 async function loadWeightHistory() { const { data } = await supabaseClient.from('weight_tracker').select('*').eq('user_id', currentUserId).order('weight_date', { ascending: false }); const list = document.getElementById('weight-history-list'); if (!data) return; list.innerHTML = ''; data.forEach(item => list.innerHTML += `<li>${item.weight_value} ק״ג (${item.weight_date})${item.note ? ` <span class="weight-note-text">${escapeHtmlForReport(item.note)}</span>` : ''} <button onclick="deleteWeightRecord('${item.id}')">✕</button></li>`); }
