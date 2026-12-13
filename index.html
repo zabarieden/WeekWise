@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=818" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=819" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -5257,7 +5257,9 @@
         </div>
 
         <!-- 🤖 פעולות AI (2026-12-08, ai-topup.js): "נגמרו פעולות ה-AI" / "פעולות AI נוספות" - גיליון תחתון עם שתי חבילות,
-             העיצוב שנבחר (אפשרות 1: שני כרטיסים זה לצד זה). נפתח מעל כל חלון אחר בלי לסגור אותו -->
+             העיצוב שנבחר (אפשרות 1: שני כרטיסים זה לצד זה). נפתח מעל כל חלון אחר בלי לסגור אותו.
+             🪙 מאז 2026-12-13 בזהב (בחירתה 1 מתוך 4: "1 אחלה"): +100 שמנת עם מסגרת זהב, +1,000 זהב בהיר וזוהר, +5,000 כהה וזהב
+             כמו כפתור הנוריש (פס אור שזז, הילה, ניצוצות) - ר' "חלון פעולות AI בזהב" ב-theme.css -->
         <div id="modal-ai-topup" class="apple-modal aiq-modal" onclick="if (event.target === this) closeAiTopupSheet()">
             <div class="modal-sheet aiq-sheet" role="dialog" aria-modal="true" aria-labelledby="aiq-title">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
@@ -5284,6 +5286,8 @@
                 </div>
                 <!-- החבילה הגדולה (בחירה 49): רק מהקנייה השנייה, כשהפעולות נגמרו שוב - ר' openAiTopupSheet -->
                 <div id="aiq-big" class="aiq-big hidden">
+                    <svg class="aiq-spark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z" fill="currentColor"/></svg>
+                    <svg class="aiq-spark aiq-spark-2" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z" fill="currentColor"/></svg>
                     <div class="aiq-big-head">
                         <span class="aiq-num" dir="ltr" data-aiq-num="5000">+5,000</span>
                         <span class="aiq-unit" data-i18n="aiq_actions">AI actions</span>
@@ -5391,10 +5395,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=758"></script>
+    <script src="i18n/core.js?v=759"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=822"></script>
+    <script src="app.js?v=823"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=6"></script>
@@ -5436,7 +5440,7 @@
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
     <script src="receipts.js?v=11"></script>
     <!-- 🤖 פעולות AI: החלון "נגמרו פעולות ה-AI" עם שתי החבילות והכרטיס בהגדרות (2026-12-08) - אחרי app.js -->
-    <script src="ai-topup.js?v=3"></script>
+    <script src="ai-topup.js?v=4"></script>
     <script>
         // 🌍 אם הקוד הראשי לא הגיע (רשת חלשה) - טעינה מחדש פעם אחת, במקום מסך תקוע
         (function () {

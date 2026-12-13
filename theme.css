@@ -16020,6 +16020,33 @@ html.light-mode:is([data-color-theme="mono_bw"], [data-color-theme="gray_gold"],
     html[data-color-theme="stage_lights"] .home-sky-scene .home-theme-pattern::after,
     [data-color-theme="stage_lights"] > .home-theme-pattern::after { animation: none; }
 }
+/* 🪙 חלון פעולות AI בזהב (בחירתה 2026-12-13: אפשרות 1 - "1 אחלה"): אותו מבנה, בזהב. הסמל בעיגול זהב; +100 = כרטיס עם
+   מסגרת זהב דקה וכפתור מתאר; +1,000 = זהב בהיר וזוהר עם תג כהה וכפתור זהב; +5,000 = כהה וזהב כמו כפתור הנוריש - פס אור
+   שזז לאט, הילה שנושמת וניצוצות. בבהיר: שמנת וזהב; בכהה: זהב שקוף על הרקע הכהה. בלי תנועה למי שביקש פחות תנועה */
+.aiq-icon { background: radial-gradient(circle at 35% 30%, #fff6d6, #f3c25f 60%, #c48b2b); color: #4a3006; box-shadow: 0 0 22px rgba(243, 194, 95, .55); }
+.aiq-card { background: rgba(255, 236, 190, .05); border: 1px solid rgba(243, 194, 95, .38); }
+.aiq-card .aiq-buy { border-color: rgba(243, 194, 95, .75); color: #ffe39a; }
+.aiq-card-best { background: rgba(255, 226, 150, .1); border: 2px solid #e3b75a; box-shadow: 0 0 0 4px rgba(243, 194, 95, .14), 0 0 24px rgba(243, 194, 95, .3); }
+.aiq-card-best .aiq-num { color: #ffe39a; }
+.aiq-badge { background: linear-gradient(135deg, #fdf0c0, #e9bd58); color: #3a2503; }
+.aiq-buy.aiq-buy-main, .aiq-big .aiq-buy { border: 0; background: linear-gradient(135deg, #fdf0c0, #e9bd58 50%, #c48b2b); color: #3a2503; font-weight: 800; box-shadow: 0 0 16px rgba(243, 194, 95, .45); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"]) .aiq-card { background: #fffaf0; border-color: #ecd9a8; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"]) .aiq-card .aiq-buy { border-color: #d9ad55; color: #6b4a0e; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"]) .aiq-card-best { background: linear-gradient(160deg, #fff3d4, #fbe3a6); border-color: #d9ad55; box-shadow: 0 0 0 4px rgba(243, 194, 95, .18), 0 0 22px rgba(243, 194, 95, .35); }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"]) .aiq-card-best :is(.aiq-num, .aiq-price) { color: #3a2503; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"]) .aiq-card-best :is(.aiq-unit, .aiq-valid) { color: #6e5320; }
+:is(html.light-mode, [data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"]) .aiq-badge { background: #2b2010; color: #f6d27a; }
+.aiq-big { position: relative; overflow: hidden; border: 0; border-radius: 22px; color: #fff; background: linear-gradient(120deg, #1a1309, #2b2010 35%, #76592a 55%, #2b2010 75%, #1a1309); background-size: 260% 100%; box-shadow: inset 0 0 0 1px rgba(243, 194, 95, .55), 0 0 14px -4px rgba(243, 194, 95, .5); animation: aiqBand 6s linear infinite, aiqGlow 3.2s ease-in-out infinite; }
+.aiq-big .aiq-num { color: #ffe39a; text-shadow: 0 0 12px rgba(243, 194, 95, .6); }
+.aiq-big .aiq-unit { color: #f1dfb6; }
+.aiq-big .aiq-price { color: #fff; }
+.aiq-big .aiq-big-line { color: #ecdcb8; }
+.aiq-spark { position: absolute; top: 12px; right: 16px; width: 14px; height: 14px; color: #ffe6a3; pointer-events: none; animation: aiqTw 2.6s ease-in-out infinite; }
+.aiq-spark-2 { top: auto; right: auto; bottom: 62px; left: 20px; width: 10px; height: 10px; animation-delay: 1.1s; }
+@keyframes aiqBand { 0% { background-position: 100% 0; } 100% { background-position: -160% 0; } }
+@keyframes aiqGlow { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(243, 194, 95, .55), 0 0 14px -4px rgba(243, 194, 95, .5); } 50% { box-shadow: inset 0 0 0 1px rgba(243, 194, 95, .85), 0 0 28px -2px rgba(243, 194, 95, .75); } }
+@keyframes aiqTw { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .aiq-big, .aiq-spark { animation: none; } }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

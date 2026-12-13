@@ -3,8 +3,9 @@
 // חודשי נפרד: 300 בפרימיום, 600 ב-NOT10 Nourish+. Nourish+ בתשלום אחד = 2,000 פעולות בלי תפוגה (במקום ה-100
 // החודשיות). כשהפעולות נגמרות: חבילות - +100 ב-$4.99 (בתוקף 12 חודשים) או +1,000 ב-$39.99 (בתוקף 24 חודשים).
 // בלי פרימיום: 5 ניסיונות חינם לכל כלי, כמו קודם.
-// החבילה הגדולה (בחירה 49, 2026-12-12): +5,000 ב-$169.99, בתוקף 24 חודשים, מה שלא נוצל פג. מוצעת רק מהקנייה השנייה:
-// למי שכבר קנה חבילה בעבר ונגמרו לו הפעולות שוב (החלון נפתח מ"נגמרו", לא מההגדרות). השרת בודק את זה שוב בקנייה.
+// החבילה הגדולה (בחירה 49, 2026-12-12): +5,000 ב-$169.99, בתוקף 24 חודשים, מה שלא נוצל פג. מוצעת מהקנייה השנייה:
+// למי שכבר קנה חבילה בעבר, או קנה פרימיום או NOT10 Nourish+ (מאז 2026-12-13), כשהפעולות נגמרו (החלון נפתח מ"נגמרו",
+// לא מההגדרות). השרת בודק את זה שוב בקנייה.
 // בקובץ הזה: החלון "נגמרו פעולות ה-AI" (העיצוב שנבחר - שני כרטיסים זה לצד זה), הכרטיס "פעולות AI" בהגדרות > חשבון,
 // והחזרה מהקנייה (?checkout=ai_success, ר' handleCheckoutReturn ב-app.js). השרת סופר - כאן רק מציגים וקונים
 
@@ -16,6 +17,9 @@ const AIQ_DEV_MONTHLY = 1000;
 // החבילה הגדולה דלוקה מאז 2026-12-13: המוצר ב-Lemon Squeezy קיים, הסוד LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000 נשמר,
 // create-checkout-session + lemonsqueezy-webhook עלו וה-CHECK בטבלה עודכן (supabase/sql/2026-12-12_ai_pack_5000.sql)
 const AIQ_5000_ON = true;
+// גם לפרימיום / NOT10 Nourish+ בלי חבילה קודמת (2026-12-13) - כבוי עד שהשינוי ב-create-checkout-session עולה לשרת,
+// אחרת הכפתור היה מופיע והקנייה הייתה נדחית (not_eligible)
+const AIQ_5000_FOR_PAID = false;
 const AIQ_PACK_SIZE = { topup_100: 100, topup_1000: 1000, topup_5000: 5000 };
 
 // התוכנית של החשבון - בדיוק כמו aiPlanFor בשרת
@@ -97,13 +101,13 @@ function openAiTopupSheet(mode) {
     const wrapper = document.querySelector('.phone-wrapper');
     if (wrapper) wrapper.classList.add('modal-open');
     requestAnimationFrame(() => aiqFit(modal));
-    // החבילה הגדולה: רק כשהפעולות נגמרו (לא מההגדרות) ורק למי שכבר קנה חבילה בעבר
+    // החבילה הגדולה: רק כשהפעולות נגמרו (לא מההגדרות), למי שכבר קנה חבילה בעבר - או שיש לו פרימיום או NOT10 Nourish+
+    // (בקשתה 2026-12-13: "כן למה לא בעצם"; אותו תנאי בשרת, create-checkout-session)
     if (big && AIQ_5000_ON && !more) {
-        aiqLoad().then(st => {
-            if (!st || !st.boughtPack || !modal.classList.contains('open')) return;
-            big.classList.remove('hidden');
-            aiqFit(modal);
-        }).catch(() => {});
+        const paidPlan = AIQ_5000_FOR_PAID && ((typeof isRealPremiumUser !== 'undefined' && !!isRealPremiumUser) || (typeof hasNewMe !== 'undefined' && !!hasNewMe));
+        const show = () => { if (!modal.classList.contains('open')) return; big.classList.remove('hidden'); aiqFit(modal); };
+        if (paidPlan) show();
+        else aiqLoad().then(st => { if (st && st.boughtPack) show(); }).catch(() => {});
     }
 }
 function closeAiTopupSheet() {

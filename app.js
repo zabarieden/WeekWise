@@ -2127,7 +2127,7 @@ function updateAuthUI() {
 
 // הסכמה אקטיבית להרשמה (clickwrap): תיבה ריקה (אף פעם לא מסומנת מראש) + קישורים
 // חיים לתנאי השימוש ולמדיניות הפרטיות בשפה הנוכחית. מוצגת רק במצב הרשמה
-const TERMS_VERSION = '2026-12-12';
+const TERMS_VERSION = '2026-12-13';
 function renderAuthConsent() {
     const line = document.getElementById('auth-consent-line');
     const text = document.getElementById('auth-consent-text');

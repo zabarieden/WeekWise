@@ -31,7 +31,7 @@ const LEMONSQUEEZY_VARIANT_ID_NEW_ME_MONTHLY = (Deno.env.get("LEMONSQUEEZY_VARIA
 // 🤖 AI action packs (2026-12-08): "ai_100" = +100 actions ($4.99, 12 months), "ai_1000" = +1,000 ($39.99, 24 months)
 const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP") ?? "").trim();
 const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000 = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_1000") ?? "").trim();
-// "ai_5000" = +5,000 actions ($169.99, 24 months, 2026-12-12) - only for accounts that already bought a pack before
+// "ai_5000" = +5,000 actions ($169.99, 24 months, 2026-12-12) - for accounts that already bought a pack, or have Premium / Nourish+
 const LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000 = (Deno.env.get("LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000") ?? "").trim();
 const SITE_URL = Deno.env.get("SITE_URL")!;
 
@@ -69,14 +69,18 @@ Deno.serve(async (req) => {
         if (!TIERS.includes(tier)) {
             return jsonResponse({ error: "invalid_tier" }, 400);
         }
-        // The big pack is offered only from the second purchase: the account must already have bought a pack
-        // (+100 / +1,000 / +5,000) that was not refunded
+        // The big pack is offered from the second purchase: the account already bought a pack (+100 / +1,000 /
+        // +5,000) that was not refunded, OR it has Premium or NOT10 Nourish+ (her decision 2026-12-13: "yes, why not")
         if (tier === "ai_5000") {
-            const { count, error: packErr } = await supabase.from("ai_credit_packs")
-                .select("id", { count: "exact", head: true })
-                .eq("user_id", userId).eq("refunded", false).like("kind", "topup_%");
-            if (packErr) return jsonResponse({ error: "server_error" }, 500);
-            if (!count) return jsonResponse({ error: "not_eligible" }, 403);
+            const [packs, plan] = await Promise.all([
+                supabase.from("ai_credit_packs")
+                    .select("id", { count: "exact", head: true })
+                    .eq("user_id", userId).eq("refunded", false).like("kind", "topup_%"),
+                supabase.from("user_premium").select("is_premium, new_me_purchased").eq("user_id", userId).maybeSingle(),
+            ]);
+            if (packs.error) return jsonResponse({ error: "server_error" }, 500);
+            const paidPlan = !!plan.data?.is_premium || !!plan.data?.new_me_purchased;
+            if (!packs.count && !paidPlan) return jsonResponse({ error: "not_eligible" }, 403);
         }
         // "new_me" = the New Me program for life (one-time order), "new_me_monthly" = New Me
         // as a monthly subscription. Neither touches is_premium - see lemonsqueezy-webhook.
