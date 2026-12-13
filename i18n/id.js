@@ -4141,7 +4141,7 @@ translations.id = {
     language_picker_title: "Pilih Bahasa", language_search_placeholder: "Cari bahasa...", language_no_results: "Bahasa tidak ditemukan",
     country_search_placeholder: "Cari negara...",
     settings_premium_title: "Upgrade Premium",
-    settings_go_premium_btn: "⭐ Beralih ke Premium", menu_premium_card: "Premium – semua pilihan",
+    settings_go_premium_btn: "⭐ Beralih ke Premium", menu_premium_card: "Premium – semua pilihan", menu_premium_star: "Premium",
     settings_upgrade_btn: "Upgrade — Segera Hadir",
     settings_upgrade_toast: "Selamat datang di Premium! Nikmati semua fiturnya.", settings_billing_error_toast: "Tidak dapat terhubung ke sistem pembayaran saat ini - silakan coba lagi sebentar lagi.",
     settings_user_management_title: "Manajemen Pengguna",
@@ -4383,4 +4383,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '756';

@@ -4144,7 +4144,7 @@ translations.ro = {
     language_picker_title: "Selectează Limba", language_search_placeholder: "Caută limbă...", language_no_results: "Nu s-au găsit limbi",
     country_search_placeholder: "Caută țară...",
     settings_premium_title: "Treci la Premium",
-    settings_go_premium_btn: "⭐ Treci la Premium", menu_premium_card: "Premium – toate opțiunile",
+    settings_go_premium_btn: "⭐ Treci la Premium", menu_premium_card: "Premium – toate opțiunile", menu_premium_star: "Premium",
     settings_upgrade_btn: "Upgrade — În Curând",
     settings_upgrade_toast: "Bine ai venit la Premium! Bucură-te de toate funcțiile.", settings_billing_error_toast: "Nu s-a putut realiza conexiunea cu sistemul de plată acum - te rugăm să încerci din nou peste puțin timp.",
     settings_user_management_title: "Gestionare Utilizator",
@@ -4388,4 +4388,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '756';

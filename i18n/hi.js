@@ -4141,7 +4141,7 @@ translations.hi = {
     language_picker_title: "भाषा चुनें", language_search_placeholder: "भाषा खोजें...", language_no_results: "कोई भाषा नहीं मिली",
     country_search_placeholder: "देश खोजें...",
     settings_premium_title: "प्रीमियम अपग्रेड",
-    settings_go_premium_btn: "⭐ प्रीमियम लें", menu_premium_card: "प्रीमियम – सारे विकल्प",
+    settings_go_premium_btn: "⭐ प्रीमियम लें", menu_premium_card: "प्रीमियम – सारे विकल्प", menu_premium_star: "प्रीमियम",
     settings_upgrade_btn: "अपग्रेड करें — जल्द आ रहा है",
     settings_upgrade_toast: "प्रीमियम में आपका स्वागत है! हर फ़ीचर का आनंद लें।", settings_billing_error_toast: "अभी भुगतान प्रणाली से कनेक्ट नहीं हो सका - कृपया थोड़ी देर बाद फिर से प्रयास करें।",
     settings_user_management_title: "उपयोगकर्ता प्रबंधन",
@@ -4383,4 +4383,4 @@ translations.hi = {
     faq_q_contact_support: "मैं सहायता से कैसे संपर्क करूं, और जवाब मिलने में कितना समय लगेगा?", faq_a_contact_support: "सेटिंग्स में वही 📬 हमसे संपर्क करें बटन भी सहायता तक पहुंचने का तरीका है - यह ऐप एक सहायता टीम द्वारा नहीं, बल्कि एक अकेली डेवलपर द्वारा बनाया और बनाए रखा जाता है, इसलिए हर संदेश व्यक्तिगत रूप से पढ़ा जाता है। कोई निश्चित गारंटीकृत प्रतिक्रिया समय नहीं है, लेकिन वास्तविक मुद्दों को गंभीरता से लिया जाता है और जल्द से जल्द देखा जाता है।",
     faq_q_delete_account: "अपना खाता हमेशा के लिए कैसे हटाएं?", faq_a_delete_account: "सेटिंग्स > खाता और सुरक्षा में सबसे नीचे खाता हटाएं का विकल्प है - यह अंतिम है और वापस नहीं लिया जा सकता, इसलिए पुष्टि के लिए 'हटाएं' टाइप करना होगा। इसमें सब कुछ हट जाता है, अपलोड की गई तस्वीरें भी। अगर Google Calendar जुड़ा है, तो ऐप पहले उसे डिस्कनेक्ट करता है – आपके Google Calendar से कुछ भी नहीं हटता।",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hi = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hi = '756';

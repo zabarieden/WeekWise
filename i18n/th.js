@@ -4141,7 +4141,7 @@ translations.th = {
     language_picker_title: "เลือกภาษา", language_search_placeholder: "ค้นหาภาษา...", language_no_results: "ไม่พบภาษา",
     country_search_placeholder: "ค้นหาประเทศ...",
     settings_premium_title: "การอัปเกรดพรีเมียม",
-    settings_go_premium_btn: "⭐ อัปเกรดเป็นพรีเมียม", menu_premium_card: "พรีเมียม – ทุกตัวเลือก",
+    settings_go_premium_btn: "⭐ อัปเกรดเป็นพรีเมียม", menu_premium_card: "พรีเมียม – ทุกตัวเลือก", menu_premium_star: "พรีเมียม",
     settings_upgrade_btn: "อัปเกรด — เร็วๆ นี้",
     settings_upgrade_toast: "ยินดีต้อนรับสู่ Premium! เพลิดเพลินกับทุกฟีเจอร์ได้เลย", settings_billing_error_toast: "ขณะนี้ไม่สามารถเชื่อมต่อกับระบบชำระเงินได้ - กรุณาลองใหม่อีกครั้งในอีกสักครู่",
     settings_user_management_title: "การจัดการผู้ใช้",
@@ -4385,4 +4385,4 @@ translations.th = {
     faq_q_contact_support: "ฉันจะติดต่อฝ่ายสนับสนุนได้อย่างไร และใช้เวลานานแค่ไหนกว่าจะได้รับคำตอบ?", faq_a_contact_support: "ปุ่ม 📬 ติดต่อเรา เดียวกันในการตั้งค่ายังเป็นวิธีติดต่อฝ่ายสนับสนุนด้วย - แอปนี้สร้างและดูแลโดยนักพัฒนาคนเดียว ไม่ใช่ทีมสนับสนุน ดังนั้นทุกข้อความจะถูกอ่านเป็นการส่วนตัว ไม่มีเวลาตอบกลับที่รับประกันแน่นอน แต่ปัญหาจริงจะถูกพิจารณาอย่างจริงจังและตรวจสอบโดยเร็วที่สุด",
     faq_q_delete_account: "จะลบบัญชีถาวรได้อย่างไร?", faq_a_delete_account: "ที่ด้านล่างของการตั้งค่า > บัญชีและความปลอดภัย มีตัวเลือก ลบบัญชี - การกระทำนี้เป็นการถาวรและย้อนกลับไม่ได้ จึงต้องพิมพ์ 'ลบ' เพื่อยืนยัน ทุกอย่างจะถูกลบ รวมถึงรูปภาพที่อัปโหลดไว้ หากเชื่อมต่อ Google Calendar อยู่ แอปจะยกเลิกการเชื่อมต่อก่อน – จะไม่มีอะไรถูกลบออกจาก Google Calendar เอง",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.th = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.th = '756';

@@ -4131,7 +4131,7 @@ translations.he = {
     language_picker_title: "בחירת שפה", language_search_placeholder: "חיפוש שפה...", language_no_results: "לא נמצאו שפות",
     country_search_placeholder: "חיפוש מדינה...",
     settings_premium_title: "פרימיום",
-    settings_go_premium_btn: "⭐ שדרוג לפרימיום", menu_premium_card: "פרימיום – כל האפשרויות",
+    settings_go_premium_btn: "⭐ שדרוג לפרימיום", menu_premium_card: "פרימיום – כל האפשרויות", menu_premium_star: "פרימיום",
     settings_upgrade_btn: "שדרוג — בקרוב",
     settings_upgrade_toast: "ברוכים הבאים לפרימיום! כל התכונות פתוחות.", settings_billing_error_toast: "לא הצלחנו להתחבר למערכת התשלומים כרגע – כדאי לנסות שוב בעוד רגע.",
     settings_user_management_title: "ניהול משתמש",
@@ -4377,4 +4377,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '756';

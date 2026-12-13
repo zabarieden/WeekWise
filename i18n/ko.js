@@ -4141,7 +4141,7 @@ translations.ko = {
     language_picker_title: "언어 선택", language_search_placeholder: "언어 검색...", language_no_results: "언어를 찾을 수 없습니다",
     country_search_placeholder: "국가 검색...",
     settings_premium_title: "프리미엄 업그레이드",
-    settings_go_premium_btn: "⭐ 프리미엄 가입", menu_premium_card: "프리미엄 – 모든 기능",
+    settings_go_premium_btn: "⭐ 프리미엄 가입", menu_premium_card: "프리미엄 – 모든 기능", menu_premium_star: "프리미엄",
     settings_upgrade_btn: "업그레이드 — 준비 중",
     settings_upgrade_toast: "프리미엄에 오신 것을 환영합니다! 모든 기능을 마음껏 즐겨보세요.", settings_billing_error_toast: "지금은 결제 시스템에 연결할 수 없습니다 - 잠시 후 다시 시도해 주세요.",
     settings_user_management_title: "사용자 관리",
@@ -4383,4 +4383,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '756';

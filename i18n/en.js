@@ -4131,7 +4131,7 @@ translations.en = {
     language_picker_title: "Choose Language", language_search_placeholder: "Search language...", language_no_results: "No languages found",
     country_search_placeholder: "Search country...",
     settings_premium_title: "Premium",
-    settings_go_premium_btn: "⭐ Go Premium", menu_premium_card: "Premium – all the options",
+    settings_go_premium_btn: "⭐ Go Premium", menu_premium_card: "Premium – all the options", menu_premium_star: "Premium",
     settings_upgrade_btn: "Upgrade — Coming soon",
     settings_upgrade_toast: "Welcome to Premium! Enjoy every feature.", settings_billing_error_toast: "Couldn't connect to billing right now – please try again in a moment.",
     settings_user_management_title: "User Management",
@@ -4377,4 +4377,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '756';

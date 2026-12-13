@@ -4141,7 +4141,7 @@ translations.fr = {
     language_picker_title: "Choisir la Langue", language_search_placeholder: "Rechercher une langue...", language_no_results: "Aucune langue trouvée",
     country_search_placeholder: "Rechercher un pays...",
     settings_premium_title: "Mises à Niveau Premium",
-    settings_go_premium_btn: "⭐ Passer Premium", menu_premium_card: "Premium – toutes les options",
+    settings_go_premium_btn: "⭐ Passer Premium", menu_premium_card: "Premium – toutes les options", menu_premium_star: "Premium",
     settings_upgrade_btn: "Mettre à niveau — Bientôt disponible",
     settings_upgrade_toast: "Bienvenue dans Premium ! Profitez de toutes les fonctionnalités.", settings_billing_error_toast: "Impossible de se connecter au système de paiement pour le moment - veuillez réessayer dans un instant.",
     settings_user_management_title: "Gestion de l'Utilisateur",
@@ -4383,4 +4383,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '756';

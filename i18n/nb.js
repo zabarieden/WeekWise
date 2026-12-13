@@ -4141,7 +4141,7 @@ translations.nb = {
     language_picker_title: "Velg Språk", language_search_placeholder: "Søk språk...", language_no_results: "Ingen språk funnet",
     country_search_placeholder: "Søk land...",
     settings_premium_title: "Premiumoppgraderinger",
-    settings_go_premium_btn: "⭐ Bli Premium", menu_premium_card: "Premium – alle mulighetene",
+    settings_go_premium_btn: "⭐ Bli Premium", menu_premium_card: "Premium – alle mulighetene", menu_premium_star: "Premium",
     settings_upgrade_btn: "Oppgrader — Kommer snart",
     settings_upgrade_toast: "Velkommen til Premium! Nyt alle funksjonene.", settings_billing_error_toast: "Kunne ikke koble til betalingssystemet akkurat nå - prøv igjen om et øyeblikk.",
     settings_user_management_title: "Brukeradministrasjon",
@@ -4385,4 +4385,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '756';

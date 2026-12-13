@@ -4147,7 +4147,7 @@ translations.pl = {
     language_picker_title: "Wybierz Język", language_search_placeholder: "Szukaj języka...", language_no_results: "Nie znaleziono języka",
     country_search_placeholder: "Szukaj kraju...",
     settings_premium_title: "Ulepszenia Premium",
-    settings_go_premium_btn: "⭐ Przejdź na Premium", menu_premium_card: "Premium – wszystkie opcje",
+    settings_go_premium_btn: "⭐ Przejdź na Premium", menu_premium_card: "Premium – wszystkie opcje", menu_premium_star: "Premium",
     settings_upgrade_btn: "Ulepsz — Wkrótce",
     settings_upgrade_toast: "Witamy w Premium! Ciesz się wszystkimi funkcjami.", settings_billing_error_toast: "Nie udało się połączyć z systemem płatności - spróbuj ponownie za chwilę.",
     settings_user_management_title: "Zarządzanie Użytkownikiem",
@@ -4390,4 +4390,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '756';

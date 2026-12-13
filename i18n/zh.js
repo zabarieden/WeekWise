@@ -4141,7 +4141,7 @@ translations.zh = {
     language_picker_title: "选择语言", language_search_placeholder: "搜索语言...", language_no_results: "未找到语言",
     country_search_placeholder: "搜索国家...",
     settings_premium_title: "高级版升级",
-    settings_go_premium_btn: "⭐ 升级到高级版", menu_premium_card: "高级版 – 所有功能",
+    settings_go_premium_btn: "⭐ 升级到高级版", menu_premium_card: "高级版 – 所有功能", menu_premium_star: "高级版",
     settings_upgrade_btn: "升级 — 即将推出",
     settings_upgrade_toast: "欢迎使用高级版！尽享所有功能。", settings_billing_error_toast: "暂时无法连接到支付系统，请稍后重试。",
     settings_user_management_title: "用户管理",
@@ -4383,4 +4383,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '756';

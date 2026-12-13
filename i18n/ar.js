@@ -4146,7 +4146,7 @@ translations.ar = {
     language_picker_title: "اختيار اللغة", language_search_placeholder: "البحث عن لغة...", language_no_results: "لم يتم العثور على لغات",
     country_search_placeholder: "البحث عن دولة...",
     settings_premium_title: "ترقيات مميزة",
-    settings_go_premium_btn: "⭐ الترقية إلى بريميوم", menu_premium_card: "بريميوم – كل الخيارات",
+    settings_go_premium_btn: "⭐ الترقية إلى بريميوم", menu_premium_card: "بريميوم – كل الخيارات", menu_premium_star: "بريميوم",
     settings_upgrade_btn: "ترقية — قريبًا",
     settings_upgrade_toast: "مرحبًا بك في بريميوم! استمتع بكل الميزات.", settings_billing_error_toast: "تعذّر الاتصال بنظام الدفع الآن - يُرجى المحاولة مرة أخرى بعد قليل.",
     settings_user_management_title: "إدارة المستخدم",
@@ -4388,4 +4388,4 @@ translations.ar = {
     faq_q_contact_support: "كيف أتواصل مع الدعم، وكم من الوقت سيستغرق حتى أحصل على رد؟", faq_a_contact_support: "نفس زر 📬 اتصل بنا في الإعدادات هو أيضًا وسيلة التواصل مع الدعم - هذا التطبيق مبني ويُصان من قبل مطورة واحدة، وليس فريق دعم، لذا تُقرأ كل رسالة شخصيًا. لا يوجد وقت استجابة مضمون ثابت، لكن المشكلات الحقيقية تُؤخذ على محمل الجد وتُراجع في أقرب وقت ممكن.",
     faq_q_delete_account: "كيف يمكن حذف الحساب نهائيًا؟", faq_a_delete_account: "في أسفل الإعدادات > الحساب والأمان يوجد خيار حذف الحساب - وهو نهائي ولا رجعة فيه، لذا يجب كتابة 'حذف' لتأكيده. يُحذف كل شيء، بما في ذلك الصور التي تم رفعها. وإذا كان تقويم جوجل متصلًا، يفصله التطبيق أولًا – ولا يُحذف أي شيء من تقويم جوجل نفسه.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ar = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ar = '756';

@@ -4141,7 +4141,7 @@ translations.ur = {
     language_picker_title: "زبان منتخب کریں", language_search_placeholder: "زبان تلاش کریں...", language_no_results: "کوئی زبان نہیں ملی",
     country_search_placeholder: "ملک تلاش کریں...",
     settings_premium_title: "پریمیم اپ گریڈز",
-    settings_go_premium_btn: "⭐ پریمیم بنیں", menu_premium_card: "پریمیم – تمام اختیارات",
+    settings_go_premium_btn: "⭐ پریمیم بنیں", menu_premium_card: "پریمیم – تمام اختیارات", menu_premium_star: "پریمیم",
     settings_upgrade_btn: "اپ گریڈ — جلد آ رہا ہے",
     settings_upgrade_toast: "پریمیم میں خوش آمدید! ہر فیچر سے لطف اندوز ہوں۔", settings_billing_error_toast: "ابھی ادائیگی کے نظام سے رابطہ نہیں ہو سکا - براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں۔",
     settings_user_management_title: "صارف کا انتظام",
@@ -4385,4 +4385,4 @@ translations.ur = {
     faq_q_contact_support: "میں سپورٹ سے کیسے رابطہ کروں، اور جواب ملنے میں کتنا وقت لگے گا؟", faq_a_contact_support: "ترتیبات میں وہی 📬 ہم سے رابطہ کریں بٹن سپورٹ تک پہنچنے کا بھی طریقہ ہے - یہ ایپ سپورٹ ٹیم کی بجائے ایک اکیلی ڈویلپر کے ذریعے بنائی اور برقرار رکھی جاتی ہے، اس لیے ہر پیغام ذاتی طور پر پڑھا جاتا ہے۔ کوئی مقررہ ضمانت شدہ جواب کا وقت نہیں ہے، لیکن حقیقی مسائل کو سنجیدگی سے لیا جاتا ہے اور جلد از جلد جانچا جاتا ہے۔",
     faq_q_delete_account: "میں اپنا اکاؤنٹ مستقل طور پر کیسے حذف کروں؟", faq_a_delete_account: "ترتیبات > اکاؤنٹ اور سیکیورٹی کے سب سے نیچے اکاؤنٹ حذف کریں کا آپشن ہے - یہ حتمی اور ناقابلِ واپسی ہے، اس لیے تصدیق کے لیے 'حذف کریں' لکھنا ہوگا۔ اس میں سب کچھ حذف ہو جاتا ہے، اپ لوڈ کی گئی تصاویر بھی۔ اگر Google Calendar جڑا ہوا ہو تو ایپ پہلے اسے منقطع کرتی ہے – خود Google Calendar سے کچھ بھی حذف نہیں ہوتا۔",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ur = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ur = '756';

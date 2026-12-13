@@ -5376,6 +5376,18 @@ function openHamburgerMenu() {
     try { localStorage.setItem(MENU_OPEN_GROUP_KEY, ''); } catch {}
     menuApplyFold();
     if (typeof syncMenuWeatherToggle === 'function') syncMenuWeatherToggle();
+    menuPremiumStarFit();
+}
+// ⭐ המילה "פרימיום" בתוך כוכב הזהב בראש ☰: אם בשפה מסוימת היא רחבה מהפס האמצעי של הכוכב - הכיתוב קטן עד שהוא נכנס
+function menuPremiumStarFit() {
+    const star = document.getElementById('menu-premium-card');
+    const txt = star && star.querySelector('.mps-text');
+    if (!txt || star.classList.contains('hidden')) return;
+    txt.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(txt).fontSize) || 11.5;
+    const room = star.clientWidth * 0.64;
+    const w = txt.scrollWidth;
+    if (room > 0 && w > room) txt.style.fontSize = Math.max(8, Math.floor(base * room / w * 10) / 10) + 'px';
 }
 
 // ☰ התפריט בקטגוריות שנפתחות (לפי בקשה מפורשת, 2026-11-26: "לצמצם לתפריטים נפתחים שיהיה פחות עמוס, חשוב חשוב"):

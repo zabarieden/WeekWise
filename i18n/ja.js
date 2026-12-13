@@ -4141,7 +4141,7 @@ translations.ja = {
     language_picker_title: "言語を選択", language_search_placeholder: "言語を検索...", language_no_results: "言語が見つかりません",
     country_search_placeholder: "国を検索...",
     settings_premium_title: "プレミアムアップグレード",
-    settings_go_premium_btn: "⭐ プレミアムに登録", menu_premium_card: "プレミアム – すべての機能",
+    settings_go_premium_btn: "⭐ プレミアムに登録", menu_premium_card: "プレミアム – すべての機能", menu_premium_star: "プレミアム",
     settings_upgrade_btn: "アップグレード — 近日公開",
     settings_upgrade_toast: "プレミアムへようこそ！すべての機能をお楽しみください。", settings_billing_error_toast: "現在、決済システムに接続できません。少し経ってからもう一度お試しください。",
     settings_user_management_title: "ユーザー管理",
@@ -4383,4 +4383,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '756';

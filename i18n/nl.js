@@ -4141,7 +4141,7 @@ translations.nl = {
     language_picker_title: "Taal Selecteren", language_search_placeholder: "Zoek taal...", language_no_results: "Geen talen gevonden",
     country_search_placeholder: "Zoek land...",
     settings_premium_title: "Upgraden naar Premium",
-    settings_go_premium_btn: "⭐ Ga naar Premium", menu_premium_card: "Premium – alle opties",
+    settings_go_premium_btn: "⭐ Ga naar Premium", menu_premium_card: "Premium – alle opties", menu_premium_star: "Premium",
     settings_upgrade_btn: "Upgraden — Binnenkort Beschikbaar",
     settings_upgrade_toast: "Welkom bij Premium! Geniet van alle functies.", settings_billing_error_toast: "Kan momenteel geen verbinding maken met het betalingssysteem - probeer het over een moment opnieuw.",
     settings_user_management_title: "Gebruikersbeheer",
@@ -4385,4 +4385,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '756';

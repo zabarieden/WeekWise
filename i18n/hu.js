@@ -4141,7 +4141,7 @@ translations.hu = {
     language_picker_title: "Nyelv Kiválasztása", language_search_placeholder: "Nyelv keresése...", language_no_results: "Nem található nyelv",
     country_search_placeholder: "Ország keresése...",
     settings_premium_title: "Prémium Fejlesztések",
-    settings_go_premium_btn: "⭐ Válts Prémiumra", menu_premium_card: "Prémium – minden lehetőség",
+    settings_go_premium_btn: "⭐ Válts Prémiumra", menu_premium_card: "Prémium – minden lehetőség", menu_premium_star: "Prémium",
     settings_upgrade_btn: "Frissítés — Hamarosan",
     settings_upgrade_toast: "Üdvözlünk a Prémiumban! Élvezd az összes funkciót.", settings_billing_error_toast: "Jelenleg nem sikerült csatlakozni a fizetési rendszerhez – kérjük, próbáld újra egy kicsit később.",
     settings_user_management_title: "Felhasználókezelés",
@@ -4385,4 +4385,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '756';

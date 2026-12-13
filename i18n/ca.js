@@ -4141,7 +4141,7 @@ translations.ca = {
     language_picker_title: "Seleccionar Idioma", language_search_placeholder: "Cercar idioma...", language_no_results: "No s'han trobat idiomes",
     country_search_placeholder: "Cerca país...",
     settings_premium_title: "Actualitzar a Premium",
-    settings_go_premium_btn: "⭐ Passar a Premium", menu_premium_card: "Premium – totes les opcions",
+    settings_go_premium_btn: "⭐ Passar a Premium", menu_premium_card: "Premium – totes les opcions", menu_premium_star: "Premium",
     settings_upgrade_btn: "Actualitzar — Properament",
     settings_upgrade_toast: "Benvingut a Premium! Gaudeix de totes les funcions.", settings_billing_error_toast: "No s'ha pogut connectar amb el sistema de pagament ara mateix - torna-ho a provar d'aquí un moment.",
     settings_user_management_title: "Gestió d'Usuari",
@@ -4385,4 +4385,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '756';

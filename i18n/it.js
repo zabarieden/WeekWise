@@ -4141,7 +4141,7 @@ translations.it = {
     language_picker_title: "Scegli Lingua", language_search_placeholder: "Cerca lingua...", language_no_results: "Nessuna lingua trovata",
     country_search_placeholder: "Cerca paese...",
     settings_premium_title: "Aggiornamenti Premium",
-    settings_go_premium_btn: "⭐ Passa a Premium", menu_premium_card: "Premium – tutte le opzioni",
+    settings_go_premium_btn: "⭐ Passa a Premium", menu_premium_card: "Premium – tutte le opzioni", menu_premium_star: "Premium",
     settings_upgrade_btn: "Aggiorna — Prossimamente",
     settings_upgrade_toast: "Benvenuto in Premium! Goditi tutte le funzionalità.", settings_billing_error_toast: "Al momento non è possibile connettersi al sistema di pagamento - riprova tra un istante.",
     settings_user_management_title: "Gestione Utente",
@@ -4383,4 +4383,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '756';

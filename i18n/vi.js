@@ -4141,7 +4141,7 @@ translations.vi = {
     language_picker_title: "Chọn Ngôn Ngữ", language_search_placeholder: "Tìm ngôn ngữ...", language_no_results: "Không tìm thấy ngôn ngữ",
     country_search_placeholder: "Tìm quốc gia...",
     settings_premium_title: "Nâng Cấp Premium",
-    settings_go_premium_btn: "⭐ Nâng Cấp Premium", menu_premium_card: "Premium – mọi tính năng",
+    settings_go_premium_btn: "⭐ Nâng Cấp Premium", menu_premium_card: "Premium – mọi tính năng", menu_premium_star: "Premium",
     settings_upgrade_btn: "Nâng cấp — Sắp Ra Mắt",
     settings_upgrade_toast: "Chào mừng bạn đến với Premium! Hãy tận hưởng mọi tính năng.", settings_billing_error_toast: "Hiện không thể kết nối đến hệ thống thanh toán - vui lòng thử lại sau giây lát.",
     settings_user_management_title: "Quản Lý Người Dùng",
@@ -4383,4 +4383,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '755';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '756';
