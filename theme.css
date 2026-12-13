@@ -15819,6 +15819,22 @@ html.light-mode .hf-all-goals { color: color-mix(in srgb, var(--accent-purple) 5
 .wl-pop-card > .wl-scan-all { width: 100%; margin: 0; white-space: normal; }
 /* 🌦️ הגדרות מנהל: מתג לתצוגה של מזג האוויר והערכות (2026-12-13) - כיבוי מחזיר את האמיתי */
 .home-dev-wx .hdw-switch-row { align-self: stretch; width: 100%; margin: 0; }
+/* 💎 כפתור NOT10 Nourish+ בתפריט (בקשתה 2026-12-13: "ממש אהבתי את הנראות של הנוריש תעשה ככה בכל ערכה בצבע המתאים לה"):
+   המראה שאהבה בשחור-לבן - כפתור כהה ועמוק, פס אור שזז לאט, הילה זוהרת וניצוצות - עכשיו בכל ערכה: הבסיס כהה מהצבעים של
+   הערכה עצמה, והזוהר בצבע הבהיר שלה (בערכות הניטרליות - זהב) */
+.hamburger-newme-item.is-magic {
+    --hnm-g: var(--hnm-glow, color-mix(in srgb, var(--accent-pink) 64%, #fff));
+    --hnm-b1: color-mix(in srgb, var(--accent-purple) 30%, #08060d);
+    --hnm-b2: color-mix(in srgb, var(--accent-pink) 26%, #08060d);
+    color: #fff;
+    background: linear-gradient(120deg, var(--hnm-b1), var(--hnm-b2) 35%, color-mix(in srgb, var(--hnm-g) 48%, var(--hnm-b2)) 55%, var(--hnm-b2) 75%, var(--hnm-b1));
+    background-size: 260% 100%;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hnm-g) 55%, transparent), 0 0 18px -3px color-mix(in srgb, var(--hnm-g) 55%, transparent), 0 10px 22px -12px color-mix(in srgb, var(--hnm-g) 80%, transparent);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--hnm-g) 45%, transparent), 0 1px 4px rgba(0, 0, 0, .5);
+}
+.hamburger-newme-item.is-magic .nm-icon { color: color-mix(in srgb, var(--hnm-g) 70%, #fff); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hnm-g) 70%, transparent)); }
+.hamburger-newme-item.is-magic .hnm-star { fill: color-mix(in srgb, var(--hnm-g) 55%, #fff); filter: drop-shadow(0 0 3px var(--hnm-g)); }
+[data-color-theme="mono_bw"], [data-color-theme="gray_gold"], [data-color-theme="bg_beige"] { --hnm-glow: #f3c25f; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
