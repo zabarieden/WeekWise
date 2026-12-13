@@ -15787,6 +15787,36 @@ html.light-mode .hf-all-goals { color: color-mix(in srgb, var(--accent-purple) 5
 .aiq-big .aiq-price { margin-top: 0; }
 .aiq-big-line { margin: 0; max-width: 100%; font-size: 0.82rem; line-height: 1.4; color: var(--text-secondary); overflow-wrap: break-word; text-wrap: balance; }
 .aiq-big .aiq-buy { margin-top: 4px; }
+/* 📷 דף אימון מוכן → אימון ("אימון עם תרגילים", 2026-12-13): כפתור בכרטיס, המתנה, ומה נקרא מהדף */
+.wl-scan-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 11px 14px; border-radius: 16px; border: 1px dashed color-mix(in srgb, var(--accent-purple) 50%, transparent); background: color-mix(in srgb, var(--accent-purple) 8%, transparent); color: var(--text-primary); font: inherit; font-size: .92rem; font-weight: 800; line-height: 1.3; text-align: center; cursor: pointer; box-sizing: border-box; overflow-wrap: anywhere; }
+.wl-scan-btn > span { min-width: 0; }
+.wl-scan-btn .ic-spark { flex: none; }
+.wl-scan-wait { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 6px 6px; text-align: center; }
+.wl-scan-wait p { margin: 0; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+.wl-scan-glow { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--accent-purple) 16%, transparent); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-purple) 40%, transparent); animation: wlScanBreathe 1.8s ease-in-out infinite; }
+.wl-scan-glow .wl-ic { width: 30px; height: 30px; }
+@keyframes wlScanBreathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-purple) 35%, transparent); } 50% { transform: scale(1.06); box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent-purple) 0%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .wl-scan-glow { animation: none; } }
+.wl-pop.is-scan .wl-pop-card { height: auto; max-height: 88vh; }
+.wl-scan-body { display: flex; flex-direction: column; gap: 12px; }
+.wl-scan-w { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--text-primary) 4%, transparent); border: 1px solid var(--border-color); }
+.wl-scan-w textarea { display: block; width: 100%; min-width: 0; box-sizing: border-box; margin: 0; resize: none; overflow: hidden; font: inherit; line-height: 1.35; color: var(--text-primary); background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 6px 8px; }
+.wl-scan-w textarea:hover, .wl-scan-w textarea:focus { border-color: var(--border-color); background: var(--bg-row); outline: none; }
+.wl-scan-wname { font-size: 1rem !important; font-weight: 800 !important; }
+.wl-scan-warm { margin: 0; font-size: .84rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.wl-scan-warm span { font-weight: 800; color: var(--accent-purple-light-text, var(--accent-purple)); }
+.wl-scan-list { display: flex; flex-direction: column; gap: 6px; }
+/* השם בשורה אחת עם ✕, והמספרים מתחתיו - כדי שלשם יהיה מקום ולא יישבר באמצע מילה */
+.wl-scan-ex { display: grid; grid-template-columns: 30px minmax(0, 1fr) 36px; grid-template-areas: "ic name x" ". nums ."; align-items: center; gap: 2px 6px; padding: 6px; border-radius: 12px; background: var(--bg-row); }
+.wl-scan-ex > .wl-ex-ic { grid-area: ic; }
+.wl-scan-name { grid-area: name; font-size: .9rem; font-weight: 700; }
+.wl-scan-numwrap { grid-area: nums; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.wl-scan-unit { font-size: .8rem; font-weight: 700; color: var(--text-secondary); }
+.wl-scan-nums { width: 9em; max-width: 100%; min-width: 0; box-sizing: border-box; margin: 0 0 2px !important; padding: 6px 8px !important; border-radius: 10px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: .86rem !important; font-weight: 700; text-align: center; }
+.wl-scan-x { grid-area: x; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: none; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.wl-scan-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.wl-scan-acts > button { flex: 1 1 140px; min-width: 0; margin: 0 !important; white-space: normal; overflow-wrap: anywhere; }
+.wl-pop-card > .wl-scan-all { width: 100%; margin: 0; white-space: normal; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

@@ -107,7 +107,8 @@ const DISC_TOUR = {
         { id: 'x_water_quiz', section: 'nutrition-section', sub: 'water', icon: '💧', target: () => discEl('#water-quiz'), titleKey: 'water_quiz_title', text: 'dt_water_quiz_text' }],
     sport: ['m_sport',
         { id: 'x_sport_plan', section: 'sport-section', icon: '📋', target: () => discEl('#workout-plan-card'), titleKey: 'workout_plan_title', text: 'dt_sport_plan_text' },
-        { id: 'x_sport_log', section: 'sport-section', icon: '🏋️', target: () => discEl('#workout-log-card'), titleKey: 'wl_card_title', text: 'dt_sport_log_text' },
+        // the card is closed by default (her ask 2026-12-13) - the tour opens it so its buttons are seen
+        { id: 'x_sport_log', section: 'sport-section', icon: '🏋️', target: () => { const c = document.getElementById('workout-log-card'); if (c) c.classList.add('expanded'); return discEl(c); }, titleKey: 'wl_card_title', text: 'dt_sport_log_text' },
         { id: 'x_sport_add', deep: true, section: 'sport-section', icon: '🏃', target: () => discEl(document.getElementById('sport-type-picker')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'sport_add_title', text: 'dt_sport_add_text' }],
     recipes: ['m_recipes',
         { id: 'x_rec_add', section: 'nutrition-section', sub: 'recipes', icon: '➕', target: () => discEl(document.querySelector('#nutrition-section .recipes-top-btn.is-add')?.parentElement), titleKey: 'dt_rec_add_title', text: 'dt_rec_add_text' },

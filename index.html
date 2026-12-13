@@ -183,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=809" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=810" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1478,7 +1478,8 @@
                     </div>
 
                     <!-- 🏋️ יומן המתאמנים (workout-log.js): אימון עם תרגילים, סטים, משקל וחזרות - מסך מלא, תבניות, "כמו בפעם הקודמת" -->
-                    <div class="card expanded workout-log-card" id="workout-log-card">
+                    <!-- בעמוד הספורט רק "האימונים שלי" פתוח כברירת מחדל; השאר סגורים ונפתחים בהקשה על הכותרת (בקשתה 2026-12-13) -->
+                    <div class="card workout-log-card" id="workout-log-card">
                         <div class="card-title-row collapsible-header" onclick="toggleCardSection(this)">
                             <h2 data-i18n="wl_card_title">Workout with exercises</h2>
                             <span class="card-toggle-icon">▼</span>
@@ -1486,7 +1487,7 @@
                         <div class="card-body" id="workout-log-card-body"></div>
                     </div>
 
-                    <div class="card expanded">
+                    <div class="card">
                         <div class="card-title-row collapsible-header" onclick="toggleCardSection(this)">
                             <h2 data-i18n="sport_add_title">Log a Workout</h2>
                             <span class="card-toggle-icon">▼</span>
@@ -1534,7 +1535,7 @@
                         </div>
                     </div>
 
-                    <div class="card expanded">
+                    <div class="card">
                         <div class="card-title-row collapsible-header" onclick="toggleCardSection(this)">
                             <h2 data-i18n="sport_summary_title">Monthly Summary</h2>
                             <div class="card-header-actions">
@@ -5395,10 +5396,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=752"></script>
+    <script src="i18n/core.js?v=753"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=816"></script>
+    <script src="app.js?v=817"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>
@@ -5413,7 +5414,7 @@
     <script src="bag.js?v=11"></script>
     <script src="tables.js?v=6"></script>
     <script src="workouts.js?v=29"></script>
-    <script src="workout-log.js?v=4"></script>
+    <script src="workout-log.js?v=5"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=6"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
@@ -5428,7 +5429,7 @@
     <script src="progress.js?v=4"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=8"></script>
-    <script src="discover.js?v=26"></script>
+    <script src="discover.js?v=27"></script>
     <script src="goals-peek.js?v=6"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>
