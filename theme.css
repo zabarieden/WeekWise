@@ -15835,6 +15835,10 @@ html.light-mode .hf-all-goals { color: color-mix(in srgb, var(--accent-purple) 5
 .hamburger-newme-item.is-magic .nm-icon { color: color-mix(in srgb, var(--hnm-g) 70%, #fff); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hnm-g) 70%, transparent)); }
 .hamburger-newme-item.is-magic .hnm-star { fill: color-mix(in srgb, var(--hnm-g) 55%, #fff); filter: drop-shadow(0 0 3px var(--hnm-g)); }
 [data-color-theme="mono_bw"], [data-color-theme="gray_gold"], [data-color-theme="bg_beige"] { --hnm-glow: #f3c25f; }
+/* 🏋️ הסמל בטופס היומן ובבחירת הסמלים ממורכז בדיוק (בקשתה 2026-12-13: "האימוגי שם עקום"): בגופן האימוג'י של המכשיר, לא
+   בגופן הכתב של האפליקציה - שם הסימן הנסתר שאחרי 🏋️ קיבל רוחב והזיז את הציור הצידה */
+.calx-icon-btn, .calx-icon-opt:not(.is-wide) { padding: 0; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif; }
+.calx-icon-btn > span:not(.calx-icon-empty) { display: block; line-height: 1; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
