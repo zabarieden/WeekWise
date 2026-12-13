@@ -15839,6 +15839,16 @@ html.light-mode .hf-all-goals { color: color-mix(in srgb, var(--accent-purple) 5
    בגופן הכתב של האפליקציה - שם הסימן הנסתר שאחרי 🏋️ קיבל רוחב והזיז את הציור הצידה */
 .calx-icon-btn, .calx-icon-opt:not(.is-wide) { padding: 0; line-height: 1; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif; }
 .calx-icon-btn > span:not(.calx-icon-empty) { display: block; line-height: 1; }
+/* ✕ עדין ובצבע הערכה בכל האפליקציה (בקשתה 2026-12-13: "במשקל הX תשנה את העיצוב שלו שיהיה יותר עדין בכללי רוב הX
+   באפליקציה שיהיה עדין ומתאים לערכת נושא"): סימן דק בצבע ההדגשה של הערכה (מעורבב באפור הטקסט המשני), בלי ריבועים ועיגולים
+   אפורים; מה שהיה ממולא - עיגול שקוף עם נגיעת צבע וקו דק; על תמונות - זכוכית. רק המראה משתנה, לא הגודל והמקום */
+html { --x-c: color-mix(in srgb, var(--accent-purple-text, var(--accent-purple)) 72%, var(--text-secondary)); --x-tint: color-mix(in srgb, var(--accent-purple) 11%, transparent); --x-ring: color-mix(in srgb, var(--accent-purple) 30%, transparent); }
+html :is(.btn-delete-slot, .btn-delete-item, .routine-nudge-later, .hamburger-drawer-close, .daily-focus-bubble-close, .nm-ch-x, .calx-rem-x, .wl-warm-x, .water-talk-x, .wl-scan-x, .rp-talk-x, .reminder-toast-close, .nm-nudge-x, .nm-saved-chip-x, .calx-file-x, .aiq-close, .calb-del, .glance-skip-chip button) { color: var(--x-c) !important; font-weight: 400; }
+html :is(.gv-why-pop-x, .daily-board-close-btn, .wxp-x, .water-quiz-x, .water-offer-x, .nm-extra-x, .disc-x, .home-search-close, .ach-x, .x-soft) { color: var(--x-c) !important; background: var(--x-tint) !important; border: 1px solid var(--x-ring) !important; box-shadow: none !important; border-radius: 999px !important; font-weight: 400; }
+html :is(.nm-story-close, .rcv-x) { color: color-mix(in srgb, var(--accent-purple-light, #fff) 70%, #fff) !important; background: color-mix(in srgb, var(--bg-sheet, #111) 55%, transparent) !important; border: 1px solid color-mix(in srgb, var(--accent-purple-light, #fff) 40%, transparent) !important; box-shadow: none !important; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-weight: 400; }
+@media (hover: hover) { html :is(.gv-why-pop-x, .daily-board-close-btn, .wxp-x, .water-quiz-x, .water-offer-x, .nm-extra-x, .disc-x, .home-search-close, .ach-x, .x-soft):hover { background: color-mix(in srgb, var(--accent-purple) 20%, transparent) !important; } }
+.x-soft { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; font-size: .85rem; line-height: 1; cursor: pointer; }
+#weight-history-list li { align-items: center; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
