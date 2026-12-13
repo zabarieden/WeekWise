@@ -183,7 +183,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=807" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=808" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -5165,13 +5165,14 @@
                 <div id="recipe-scan-followup" class="recipe-scan-followup hidden"></div>
                 <div class="recipe-scan-hint" id="recipe-scan-free-hint">5/5 free scans left this month</div>
                 <!-- 🖼️ תמונה למתכון (בקשתה 2026-12-12: "שתהיה פה אפשרות לשים תמונה ורק האמצע של התמונה לבחור... ממש כפתור כזה"):
-                     בוחרים תמונה, גוררים ומגדילים בחלון החיתוך, והחלק שנבחר נשמר (openRecipeCrop ב-app.js). ✕ מוריד את התמונה.
+                     בוחרים תמונה, גוררים ומגדילים בחלון החיתוך, והחלק שנבחר נשמר (openRecipeCrop ב-app.js). "✕ להסיר את התמונה"
+                     (2026-12-13) מוריד אותה - אחרי השמירה אין למתכון תמונה, והקובץ נמחק מהאחסון (removeRecipePhoto).
                      צילום שנסרק בשביל הטקסט כבר לא נהיה לבד תמונת המתכון -->
                 <input type="file" id="recipe-photo-input" accept="image/*" class="hidden" onchange="recipePhotoPicked(event)">
                 <div class="recipe-photo-row">
                     <img id="recipe-image-preview" class="recipe-photo-thumb hidden" alt="">
                     <button type="button" class="recipe-photo-btn" id="recipe-photo-btn" onclick="document.getElementById('recipe-photo-input').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 15.5l-5-5-9 9"/></svg><span id="recipe-photo-btn-label" data-i18n="recipe_photo_add">Recipe photo</span></button>
-                    <button type="button" class="recipe-photo-x hidden" id="recipe-photo-remove" onclick="setRecipeImagePreview('')" data-i18n-aria-label="recipe_photo_remove" aria-label="Remove the photo" data-i18n-title="recipe_photo_remove" title="Remove the photo">✕</button>
+                    <button type="button" class="recipe-photo-x hidden" id="recipe-photo-remove" onclick="removeRecipePhoto()"><span class="recipe-photo-x-icon" aria-hidden="true">✕</span><span data-i18n="recipe_photo_remove">Remove the photo</span></button>
                 </div>
                 <input type="hidden" id="recipe-image-url-input">
                 <div class="recipe-form-grid">
@@ -5394,10 +5395,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=750"></script>
+    <script src="i18n/core.js?v=751"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=32"></script>
-    <script src="app.js?v=814"></script>
+    <script src="app.js?v=815"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=5"></script>

@@ -15652,7 +15652,10 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .recipe-photo-btn svg { flex: none; width: 20px; height: 20px; }
 /* התמונה שנבחרה מוצגת בגודל מלא (16:9 כמו בראש המתכון) והכפתורים מתחתיה */
 .recipe-photo-thumb { flex: 1 1 100%; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; object-fit: cover; border: 1px solid color-mix(in srgb, var(--accent-purple) 30%, transparent); }
-.recipe-photo-x { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-glass); color: var(--text-primary); font: inherit; font-size: 1rem; cursor: pointer; }
+/* "✕ להסיר את התמונה" (2026-12-13) - כפתור עם מילים באותו גודל כמו "להחליף תמונה", שניהם בשורה אחת (ובצר - אחד מתחת לשני) */
+.recipe-photo-x { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 10px 14px; box-sizing: border-box; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-glass); color: var(--text-primary); font: inherit; font-weight: 700; font-size: .9rem; line-height: 1.25; text-align: center; overflow-wrap: break-word; cursor: pointer; }
+.recipe-photo-x.hidden { display: none; }
+.recipe-photo-x-icon { flex: none; font-size: .95rem; line-height: 1; opacity: .8; }
 .recipe-photo-btn:focus-visible, .recipe-photo-x:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
 .rcrop { position: fixed; inset: 0; z-index: 100050; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: max(18px, env(safe-area-inset-top, 0px)) 16px max(18px, env(safe-area-inset-bottom, 0px)); background: rgba(8, 5, 16, .9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .rcrop-title { margin: 0; color: #fff; font-size: 1.02rem; font-weight: 800; text-align: center; }

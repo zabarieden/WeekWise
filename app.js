@@ -10818,7 +10818,7 @@ function openAddRecipeForm() {
     document.getElementById('recipe-grams-input').value = '';
     document.getElementById('recipe-ingredients-input').value = '';
     document.getElementById('recipe-instructions-input').value = '';
-    setRecipeImagePreview('');
+    recipePhotoStart('');
     resetRecipeScanTray();
     hideRecipeScanFollowup();
     setRecipeCaloriesEstimateHint(false);
@@ -10891,7 +10891,7 @@ function openEditRecipeForm() {
     document.getElementById('recipe-grams-input').value = recipe.serving_grams || '';
     document.getElementById('recipe-ingredients-input').value = recipe.ingredients || '';
     document.getElementById('recipe-instructions-input').value = recipe.instructions || '';
-    setRecipeImagePreview(recipe.image_url || '');
+    recipePhotoStart(recipe.image_url || '');
     hideRecipeScanFollowup();
     setRecipeCaloriesEstimateHint(false);
     recipeCalReset();
@@ -11125,6 +11125,8 @@ async function saveRecipe() {
         ({ data: inserted, error } = await writeRecipe(row));
     }
     if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
+    // תמונה שהוסרה או הוחלפה נמחקת גם מהאחסון - רק אחרי שהמתכון נשמר בלעדיה
+    recipePhotoSaved(imageUrl, 'image_url' in row);
 
     const wasEditing = !!editingRecipeId;
     const editedId = editingRecipeId;
@@ -11682,9 +11684,12 @@ function shareRecipe() {
 function deleteRecipe() {
     if (!currentDetailRecipeId) return;
     const idToDelete = currentDetailRecipeId;
+    const gonePhoto = (findRecipeById(idToDelete) || {}).image_url || '';
     showDangerConfirm(t('recipe_delete_title'), t('recipe_delete_confirm'), async () => {
         const { error } = await supabaseClient.from('recipes').delete().eq('id', idToDelete);
         if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
+        // מתכון שנמחק - גם התמונה שלו נמחקת מהאחסון
+        recipePhotoDelete([gonePhoto]);
         saveRecipeHaveSet(idToDelete, new Set());
         closeRecipeDetail();
         showAppToast(t('recipe_deleted_success'));
@@ -16613,6 +16618,52 @@ function setRecipeImagePreview(url) {
     if (lab) lab.textContent = t(url ? 'recipe_photo_change' : 'recipe_photo_add');
 }
 
+// 🗑️ "להסיר את התמונה" (בקשתה 2026-12-13: "אפשרות אם אני רוצה למחוק את התמונה במתכונים שלא יהיה תמונה בכלל ליד
+// הלהעלות"): כפתור עם מילים ליד "להחליף תמונה". אחרי השמירה למתכון אין תמונה, והקובץ עצמו נמחק גם מהאחסון.
+// recipePhotoOrig = התמונה שהייתה למתכון כשהטופס נפתח (נמחקת רק אחרי שמירה בלעדיה);
+// recipePhotoFresh = תמונות שהועלו בטופס הזה ועוד לא נשמרו (מוחלפת/מוסרת = נמחקת מיד, טופס שנסגר בלי שמירה = בפתיחה הבאה)
+let recipePhotoOrig = '';
+const recipePhotoFresh = new Set();
+function recipePhotoPath(url) {
+    const m = /\/storage\/v1\/object\/public\/recipe-photos\/([^?#]+)/.exec(String(url || ''));
+    if (!m || !currentUserId) return null;
+    let p = m[1];
+    try { p = decodeURIComponent(p); } catch (e) { /* כמו שהוא */ }
+    return p.startsWith(`${currentUserId}/`) ? p : null;
+}
+function recipePhotoDelete(urls) {
+    const paths = [...new Set(urls.map(recipePhotoPath).filter(Boolean))];
+    if (!paths.length || typeof supabaseClient === 'undefined' || !supabaseClient) return;
+    try { Promise.resolve(supabaseClient.storage.from('recipe-photos').remove(paths)).catch(() => {}); } catch (e) { /* לא חוסם כלום */ }
+}
+function recipePhotoDropFresh(keep) {
+    const gone = [...recipePhotoFresh].filter(u => u !== keep);
+    gone.forEach(u => recipePhotoFresh.delete(u));
+    recipePhotoDelete(gone);
+}
+function recipePhotoStart(orig) {
+    recipePhotoDropFresh('');
+    recipePhotoOrig = orig || '';
+    setRecipeImagePreview(recipePhotoOrig);
+}
+function recipePhotoSet(url) {
+    recipePhotoDropFresh('');
+    recipePhotoFresh.add(url);
+    setRecipeImagePreview(url);
+}
+function removeRecipePhoto() {
+    recipePhotoDropFresh('');
+    setRecipeImagePreview('');
+}
+// אחרי שמירה מוצלחת. stored = התמונה באמת נשמרה (העמודה קיימת) - רק אז התמונה הקודמת נמחקת
+function recipePhotoSaved(kept, stored) {
+    const keep = kept || '';
+    recipePhotoDropFresh(keep);
+    recipePhotoFresh.clear();
+    if (stored && recipePhotoOrig && recipePhotoOrig !== keep) recipePhotoDelete([recipePhotoOrig]);
+    recipePhotoOrig = '';
+}
+
 // 🖼️ תמונה למתכון עם חיתוך (בקשתה 2026-12-12: "שתהיה פה אפשרות לשים תמונה ורק האמצע של התמונה לבחור ויראו אותה ממש טוב
 // בתור התמונה של המתכון"): החלון נפתח על האמצע של התמונה, בגודל של התמונה בראש המתכון (16:9). גוררים באצבע או בעכבר,
 // מגדילים בשתי אצבעות, בגלגלת או במחוון, ו"שמירה" שומרת רק את החלק שבמסגרת (עד 1280 פיקסלים, JPEG)
@@ -16733,7 +16784,7 @@ async function openRecipeCrop(file) {
         ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
         const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.86));
         const up2 = blob ? await uploadRecipeImage(new File([blob], 'recipe.jpg', { type: 'image/jpeg' })) : null;
-        if (up2) { setRecipeImagePreview(up2); close(); }
+        if (up2) { recipePhotoSet(up2); close(); }
         else { ok.disabled = false; showAppToast(t('sport_photo_upload_failed'), 'error'); }
     });
     ok.focus();
