@@ -42,6 +42,12 @@ function waterClean(p) {
     // 🍶 בקבוק במקום כוסות (בקשה מפורשת 2026-12-01): היעד בבקבוקים בגודל של הבקבוק שלי
     const b = o.bottle && typeof o.bottle === 'object' ? o.bottle : {};
     o.bottle = { on: !!b.on, ml: Math.min(3000, Math.max(100, Math.round(Number(b.ml) || 750))) };
+    // 💧 איך סופרים (בקשתה 2026-12-14: "שיהיה להחליף את הספירה או במל או כוסות או בקבוק"): ml / cups / bottles. מי שעוד לא
+    // בחר - כוסות, או בקבוקים אם הם כבר דלוקים. לכוס יש גודל משלה, כמו לבקבוק; הנגיעה ב"היום שלי" מוסיפה בדיוק אותה
+    o.count = ['ml', 'cups', 'bottles'].includes(o.count) ? o.count : (o.bottle.on ? 'bottles' : 'cups');
+    o.bottle.on = o.count === 'bottles';
+    const cp = o.cup && typeof o.cup === 'object' ? o.cup : {};
+    o.cup = { ml: Math.min(1000, Math.max(30, Math.round(Number(cp.ml) || (o.unit === 'oz' ? 8 * 29.5735 : 250)))) };
     // 💧 "איך הולך?" אחרי שבוע - התשובה והתאריך ("great:2026-12-01"), נשאל פעם אחת
     o.checkin = typeof o.checkin === 'string' ? o.checkin.slice(0, 40) : '';
     // ✦ ה"חדש" של היום השלישי ("yes:2026-12-03" / "no:…" / "had" = כבר רשמו מים) - פעם אחת
@@ -112,16 +118,29 @@ function waterBig(ml) {
     if (waterUnit() === 'oz') return waterFmt(ml);
     try { return new Intl.NumberFormat(currentLang, { style: 'unit', unit: 'liter', unitDisplay: 'short', maximumFractionDigits: 1 }).format(ml / 1000); } catch { return `${Math.round(ml / 100) / 10} L`; }
 }
+// "0.75/2 ל׳" / "24/67 fl oz" - לכפתור הקטן ב"היום שלי"
+function waterPair(a, b) {
+    if (waterUnit() === 'oz') return `${Math.round(a / WATER_OZ)}/${waterFmt(Math.round(b / WATER_OZ) * WATER_OZ)}`;
+    try { return `${(a / 1000).toLocaleString(currentLang, { maximumFractionDigits: 2 })}/${new Intl.NumberFormat(currentLang, { style: 'unit', unit: 'liter', unitDisplay: 'short', maximumFractionDigits: 2 }).format(b / 1000)}`; } catch { return `${a / 1000}/${b / 1000} L`; }
+}
 function waterUnitLabel() { return t(waterUnit() === 'oz' ? 'water_unit_oz_short' : 'water_ml_unit'); }
 function waterToMl(v) { const n = parseFloat(v); if (!(n > 0)) return 0; return Math.round(waterUnit() === 'oz' ? n * WATER_OZ : n); }
 
 // ---------- 1. היעד ----------
 function getWaterDailyGoal() { return waterP().goal; }
+// 💧 מה נספר: הכוס שלי / הבקבוק שלי (גודל וכמה ביום), או null כשסופרים במ״ל
+function waterCount() { return waterP().count; }
+function waterCupMl() { return waterP().cup.ml; }
+function waterOne() { const p = waterP(); return p.count === 'cups' ? p.cup.ml : p.count === 'bottles' ? p.bottle.ml : 0; }
+// כוסות ובקבוקים - היעד הוא תמיד מספר שלם שלהם
+function waterGoalFor(ml) { const one = waterOne(); return one ? Math.max(1, Math.min(Math.floor(10000 / one), Math.round(ml / one))) * one : Math.round(ml); }
+function waterCountGoal() { const one = waterOne(); return one ? Math.max(1, Math.round(getWaterDailyGoal() / one)) : 0; }
+function waterCountOf(ml) { const one = waterOne(); return one ? Math.round(ml / one * 2) / 2 : 0; }
 function saveWaterDailyGoal() {
     const input = document.getElementById('water-daily-goal-input');
     const ml = waterToMl(input && input.value);
     if (!ml) return;
-    waterSavePrefs({ goal: ml }).then(() => { loadWaterData(); if (typeof loadMyDayWater === 'function') loadMyDayWater(); });
+    waterSavePrefs({ goal: ml }).then(() => { input.blur(); loadWaterData(); if (typeof loadMyDayWater === 'function') loadMyDayWater(); });
 }
 
 // ---------- 6. מה שותים ----------
@@ -155,7 +174,10 @@ function waterCups() {
     const list = p.cups.length ? p.cups : [{ n: t('water_cup_glass'), ml: oz ? Math.round(8 * WATER_OZ) : 200, def: true }, { n: t('water_cup_bottle'), ml: oz ? Math.round(16.9 * WATER_OZ) : 500, def: true }];
     // במצב בקבוק - "הבקבוק שלי" ראשון
     const b = waterBottle();
-    return b ? [{ n: t('water_my_bottle'), ml: b.ml, def: true, bottle: true }, ...list.filter(c => c.ml !== b.ml)] : list;
+    if (b) return [{ n: t('water_my_bottle'), ml: b.ml, def: true, bottle: true }, ...list.filter(c => c.ml !== b.ml)];
+    // בכוסות - הכוס בגודל שנבחר ראשונה (במקום כוס ברירת המחדל)
+    if (p.count === 'cups') return [{ n: t('water_cup_glass'), ml: p.cup.ml, def: true }, ...list.filter((c, i) => c.ml !== p.cup.ml && !(c.def && i === 0))];
+    return list;
 }
 // ---------- 🍶 בקבוק במקום כוסות ----------
 const WATER_BOTTLE_SIZES = [500, 750, 1000, 1500];
@@ -168,16 +190,21 @@ function waterBottleSvg(fill, cls) {
     const shape = 'M6 1.5h4v3.5l3 3v16.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8l3-3z';
     return `<svg class="water-bottle-ic${cls ? ' ' + cls : ''}" viewBox="0 0 16 28" aria-hidden="true"><defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs><rect x="0" y="${(26.5 - 21 * f).toFixed(2)}" width="16" height="${(21 * f + 1).toFixed(2)}" fill="#38bdf8" clip-path="url(#${id})"/><path d="${shape}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
 }
+function waterCupSvg(fill) {
+    const id = 'wcclip' + (++waterBottleSeq);
+    const f = Math.max(0, Math.min(1, fill || 0));
+    const shape = 'M2.6 2h14.8l-1.5 18.2a2 2 0 0 1-2 1.8H6.1a2 2 0 0 1-2-1.8z';
+    return `<svg class="water-cup-ic" viewBox="0 0 20 24" aria-hidden="true"><defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs><rect x="0" y="${(22 - 17.5 * f).toFixed(2)}" width="20" height="${(17.5 * f + 1).toFixed(2)}" fill="#38bdf8" clip-path="url(#${id})"/><path d="${shape}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+}
 function waterBottleCount(ml) { const b = waterBottle(); return b ? Math.round(ml / b.ml * 2) / 2 : 0; }
-function waterBottleGoal() { const b = waterBottle(); return b ? Math.max(1, Math.round(getWaterDailyGoal() / b.ml)) : 0; }
-// שורת הבקבוקים מתחת לאגם: כל בקבוק מתמלא לפי מה ששתיתי
+function waterBottleGoal() { return waterBottle() ? waterCountGoal() : 0; }
+// שורת הכוסות / הבקבוקים מתחת לים: כל אחד מתמלא לפי מה ששתיתי (המספר עצמו כתוב בתוך הים)
 function waterBottlesRowHtml(total) {
-    const b = waterBottle();
-    if (!b) return '';
-    const n = waterBottleGoal();
-    const done = total / b.ml;
-    const icons = Array.from({ length: Math.min(n, 12) }, (_, i) => waterBottleSvg(done - i)).join('');
-    return `<div class="water-bottles" role="img" aria-label="${waterEsc(t('water_bottles_of').replace('{n}', waterBottleCount(total).toLocaleString(currentLang)).replace('{goal}', n))}">${icons}<span><bdi>${waterEsc(waterBottleCount(total).toLocaleString(currentLang))} / ${n}</bdi></span></div>`;
+    const one = waterOne();
+    if (!one) return '';
+    const n = waterCountGoal(), done = total / one, cups = waterCount() === 'cups';
+    const icons = Array.from({ length: Math.min(n, cups ? 20 : 12) }, (_, i) => (cups ? waterCupSvg : waterBottleSvg)(done - i)).join('');
+    return `<div class="water-bottles${cups ? ' is-cups' : ''}" aria-hidden="true">${icons}</div>`;
 }
 function waterCupsHtml(closeId) {
     return waterCups().map((c, i) => `<button type="button" class="ai-brain-tab water-cup-btn" data-water-cup="${i}"${closeId ? ` data-close-modal="${closeId}"` : ''}><span aria-hidden="true">${waterDrinkInfo(waterDrink).ic}</span> +${waterEsc(waterNum(c.ml))}<small>${waterEsc(c.n)}</small></button>`).join('')
@@ -286,86 +313,137 @@ function waterRenderControls() {
     ['water-drinks', 'water-fab-drinks'].forEach(id => { const box = document.getElementById(id); if (box) { box.innerHTML = waterDrinksHtml(id); waterBindDrinks(box); } });
     const ph = t('water_custom_ph_unit').replace('{unit}', waterUnitLabel());
     ['water-custom-amount-input', 'water-quick-add-custom-input'].forEach(id => { const i = document.getElementById(id); if (i) i.placeholder = ph; });
-    const goalLabel = document.getElementById('water-goal-label');
-    if (goalLabel) goalLabel.textContent = t('water_goal_label_unit').replace('{unit}', waterUnitLabel());
     waterRenderSettings();
 }
+// ⚙️ הכול בכרטיס אחד (בקשתה 2026-12-14: "תשים את כל זה באיזור אחד... והכל שזה יהיה בתוך זה"): איך סופרים (מ״ל / כוסות /
+// בקבוקים), היעד (או גודל וכמה ביום), היעד המומלץ, יחידות, תזכורת, והמים ב"היום שלי"
+const WATER_CUP_SIZES = { ml: [200, 250, 300], oz: [8, 10, 12].map(n => Math.round(n * WATER_OZ)) };
 function waterRenderSettings() {
     const box = document.getElementById('water-settings');
     if (!box) return;
+    // באמצע הקלדה בכרטיס (סכום, שעה) - לא מציירים מחדש מתחת לידיים
+    const act = document.activeElement;
+    if (act && box.contains(act) && /^(number|time|text)$/.test(act.type || '')) return;
     const p = waterP();
-    // 💧 "להציג מים ב'היום שלי'" גם כאן, מתחת ליעד (בקשה מפורשת 2026-12-03: "לא כולם הולכים או חושבים ללכת להגדרות") -
+    // 💧 "להציג מים ב'היום שלי'" גם כאן (בקשה מפורשת 2026-12-03: "לא כולם הולכים או חושבים ללכת להגדרות") -
     // אותו מתג כמו בהגדרות (toggleMyDayWater ב-home.js), והשניים תמיד מסונכרנים
     const mydayOn = typeof isMyDayWaterOn === 'function' ? isMyDayWaterOn() : true;
+    const cups = p.count === 'cups', one = waterOne();
+    const sizes = cups ? WATER_CUP_SIZES[p.unit] : WATER_BOTTLE_SIZES;
+    const sizeLbl = t(cups ? 'water_cup_size' : 'water_bottle_size'), dayLbl = t(cups ? 'water_cup_per_day' : 'water_bottle_per_day');
+    const own = one && !sizes.includes(one);
+    const seg = (name, list, on) => list.map(([v, lbl]) => `<button type="button" role="radio" aria-checked="${v === on}" class="${v === on ? 'on' : ''}" ${name}="${v}">${waterEsc(lbl)}</button>`).join('');
     box.innerHTML = `
-        <label class="water-set-row" for="water-myday-on"><span>${waterEsc(t('myday_water_toggle_label'))}</span><span class="switch"><input type="checkbox" id="water-myday-on" ${mydayOn ? 'checked' : ''}><span class="switch-slider"></span></span></label>
-        <div class="water-set-row" role="radiogroup" aria-label="${waterEsc(t('water_unit_title'))}"><span>${waterEsc(t('water_unit_title'))}</span>
-            <span class="water-seg">${['ml', 'oz'].map(u => `<button type="button" role="radio" aria-checked="${p.unit === u}" class="${p.unit === u ? 'on' : ''}" data-water-unit="${u}">${waterEsc(t(u === 'oz' ? 'water_unit_oz' : 'water_ml_unit'))}</button>`).join('')}</span></div>
+        <h3 class="water-set-title">${waterEsc(t('water_set_title'))}</h3>
+        <div class="water-set-block"><span class="water-bottle-lbl">${waterEsc(t('water_count_title'))}</span>
+            <div class="water-seg is-wide" role="radiogroup" aria-label="${waterEsc(t('water_count_title'))}">${seg('data-water-count', [['ml', waterUnitLabel()], ['cups', t('water_count_cups')], ['bottles', t('water_count_bottles')]], p.count)}</div></div>
+        ${one ? `<div class="water-set-block">
+            <span class="water-bottle-lbl">${waterEsc(sizeLbl)}</span>
+            <div class="water-seg water-bottle-sizes">${sizes.map(ml => `<button type="button" class="${one === ml ? 'on' : ''}" data-one-ml="${ml}"><bdi>${waterEsc(waterFmt(ml))}</bdi></button>`).join('')}<button type="button" class="${own ? 'on' : ''}" data-one-ml="other">${waterEsc(t('calv_other'))}</button></div>
+            <input type="number" min="1" inputmode="decimal" id="water-one-other" class="${own ? '' : 'hidden'}" value="${own ? waterEsc(waterNum(one)) : ''}" placeholder="${waterEsc(t('water_cup_amount_ph').replace('{unit}', waterUnitLabel()))}" aria-label="${waterEsc(sizeLbl)}">
+            <span class="water-bottle-lbl">${waterEsc(dayLbl)}</span>
+            <div class="water-bottle-step"><button type="button" data-one-step="-1" aria-label="−">−</button><b><bdi>${waterCountGoal()}</bdi></b><button type="button" data-one-step="1" aria-label="+">+</button><small><bdi>= ${waterEsc(waterFmt(waterCountGoal() * one))}</bdi></small></div>
+        </div>` : `<div class="water-set-block"><label class="water-bottle-lbl" for="water-daily-goal-input">${waterEsc(t('water_goal_label_unit').replace('{unit}', waterUnitLabel()))}</label>
+            <input type="number" id="water-daily-goal-input" inputmode="decimal" value="${p.unit === 'oz' ? Math.round(p.goal / WATER_OZ * 10) / 10 : p.goal}"></div>`}
+        <div class="water-suggest" id="water-suggest"></div>
+        <div class="water-set-row"><span>${waterEsc(t('water_unit_title'))}</span>
+            <span class="water-seg" role="radiogroup" aria-label="${waterEsc(t('water_unit_title'))}">${seg('data-water-unit', [['ml', t('water_ml_unit')], ['oz', t('water_unit_oz')]], p.unit)}</span></div>
         <label class="water-set-row" for="water-remind-on"><span>${waterEsc(t('water_remind_label'))}</span><span class="switch"><input type="checkbox" id="water-remind-on" ${p.remind.on ? 'checked' : ''}><span class="switch-slider"></span></span></label>
         <div class="water-set-times${p.remind.on ? '' : ' hidden'}"><label>${waterEsc(t('water_remind_from'))} <input type="time" id="water-remind-from" value="${p.remind.from}"></label><label>${waterEsc(t('water_remind_to'))} <input type="time" id="water-remind-to" value="${p.remind.to}"></label></div>
-        <label class="water-set-row" for="water-bottle-on"><span>${waterBottleSvg(0.6, 'is-inline')} ${waterEsc(t('water_bottle_toggle'))}</span><span class="switch"><input type="checkbox" id="water-bottle-on" ${p.bottle.on ? 'checked' : ''}><span class="switch-slider"></span></span></label>
-        ${p.bottle.on ? `<div class="water-bottle-set">
-            <span class="water-bottle-lbl">${waterEsc(t('water_bottle_size'))}</span>
-            <div class="water-seg water-bottle-sizes">${WATER_BOTTLE_SIZES.map(ml => `<button type="button" class="${p.bottle.ml === ml ? 'on' : ''}" data-bottle-ml="${ml}"><bdi>${waterEsc(waterFmt(ml))}</bdi></button>`).join('')}<button type="button" class="${WATER_BOTTLE_SIZES.includes(p.bottle.ml) ? '' : 'on'}" data-bottle-ml="other">${waterEsc(t('calv_other'))}</button></div>
-            <input type="number" min="1" inputmode="decimal" id="water-bottle-other" class="${WATER_BOTTLE_SIZES.includes(p.bottle.ml) ? 'hidden' : ''}" value="${WATER_BOTTLE_SIZES.includes(p.bottle.ml) ? '' : waterEsc(waterNum(p.bottle.ml))}" placeholder="${waterEsc(t('water_cup_amount_ph').replace('{unit}', waterUnitLabel()))}" aria-label="${waterEsc(t('water_bottle_size'))}">
-            <span class="water-bottle-lbl">${waterEsc(t('water_bottle_per_day'))}</span>
-            <div class="water-bottle-step"><button type="button" data-bottle-step="-1" aria-label="−">−</button><b><bdi>${waterBottleGoal()}</bdi></b><button type="button" data-bottle-step="1" aria-label="+">+</button><small><bdi>= ${waterEsc(waterFmt(waterBottleGoal() * p.bottle.ml))}</bdi></small></div>
-        </div>` : ''}`;
+        <label class="water-set-row" for="water-myday-on"><span>${waterEsc(t('myday_water_toggle_label'))}</span><span class="switch"><input type="checkbox" id="water-myday-on" ${mydayOn ? 'checked' : ''}><span class="switch-slider"></span></span></label>`;
+    const after = async patch => {
+        if (box.contains(document.activeElement)) document.activeElement.blur();
+        await waterSavePrefs(patch);
+        waterRenderControls();
+        loadWaterData();
+        if (typeof loadMyDayWater === 'function') loadMyDayWater();
+    };
+    box.querySelectorAll('[data-water-count]').forEach(b => b.addEventListener('click', async () => {
+        if (b.dataset.waterCount === waterP().count) return;
+        // היעד מתעגל לכוסות / בקבוקים שלמים; במ״ל הוא נשאר כמו שהוא
+        waterPrefs = waterClean({ ...waterP(), count: b.dataset.waterCount });
+        await after({ goal: waterGoalFor(getWaterDailyGoal()) });
+    }));
+    const setOne = async ml => {
+        const n = waterCountGoal(), cupsNow = waterCount() === 'cups';
+        waterPrefs = waterClean({ ...waterP(), ...(cupsNow ? { cup: { ml } } : { bottle: { on: true, ml } }) });
+        await after({ goal: waterGoalFor(n * waterOne()) });
+    };
+    box.querySelectorAll('[data-one-ml]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.oneMl === 'other') { const inp = box.querySelector('#water-one-other'); inp.classList.remove('hidden'); inp.focus(); return; }
+        setOne(Number(b.dataset.oneMl));
+    }));
+    box.querySelector('#water-one-other')?.addEventListener('change', e => { const ml = waterToMl(e.target.value); if (ml >= (waterCount() === 'cups' ? 30 : 100)) setOne(ml); });
+    box.querySelectorAll('[data-one-step]').forEach(b => b.addEventListener('click', () => {
+        const n = Math.max(1, Math.min(waterCount() === 'cups' ? 20 : 12, waterCountGoal() + Number(b.dataset.oneStep)));
+        after({ goal: waterGoalFor(n * waterOne()) });
+    }));
+    box.querySelector('#water-daily-goal-input')?.addEventListener('change', saveWaterDailyGoal);
+    box.querySelectorAll('[data-water-unit]').forEach(b => b.addEventListener('click', async () => {
+        const u = b.dataset.waterUnit, pp = waterP();
+        if (u === pp.unit) return;
+        // כוס בגודל רגיל (200 / 250 / 300) עוברת לגודל הרגיל של היחידה השנייה (8 / 10 / 12 אונקיות), והמספר ביום נשאר
+        const i = WATER_CUP_SIZES[pp.unit].indexOf(pp.cup.ml), n = waterCountGoal();
+        waterPrefs = waterClean({ ...pp, unit: u, ...(i >= 0 ? { cup: { ml: WATER_CUP_SIZES[u][i] } } : {}) });
+        await after({ goal: waterCount() === 'cups' ? waterGoalFor(n * waterOne()) : pp.goal });
+    }));
     box.querySelector('#water-myday-on')?.addEventListener('change', e => {
         const tg = document.getElementById('myday-water-toggle');
         if (tg) tg.checked = e.target.checked;
         if (typeof toggleMyDayWater === 'function') toggleMyDayWater();
     });
-    // 🍶 בקבוק: הדלקה (היעד מתעגל לבקבוקים שלמים), גודל (או "אחר"), וכמה בקבוקים ביום - היעד = בקבוקים × גודל
-    const afterBottle = async patch => { await waterSavePrefs(patch); loadWaterData(); if (typeof loadMyDayWater === 'function') loadMyDayWater(); };
-    box.querySelector('#water-bottle-on')?.addEventListener('change', async e => {
-        const ml = waterP().bottle.ml;
-        const count = Math.max(1, Math.round(getWaterDailyGoal() / ml));
-        await afterBottle(e.target.checked ? { bottle: { on: true, ml }, goal: count * ml } : { bottle: { ...waterP().bottle, on: false } });
-    });
-    box.querySelectorAll('[data-bottle-ml]').forEach(b => b.addEventListener('click', async () => {
-        if (b.dataset.bottleMl === 'other') { const inp = box.querySelector('#water-bottle-other'); inp.classList.remove('hidden'); inp.focus(); return; }
-        const ml = Number(b.dataset.bottleMl);
-        await afterBottle({ bottle: { on: true, ml }, goal: waterBottleGoal() * ml });
-    }));
-    box.querySelector('#water-bottle-other')?.addEventListener('change', async e => {
-        const ml = waterToMl(e.target.value);
-        if (ml >= 100) await afterBottle({ bottle: { on: true, ml }, goal: waterBottleGoal() * ml });
-    });
-    box.querySelectorAll('[data-bottle-step]').forEach(b => b.addEventListener('click', async () => {
-        const n = Math.max(1, Math.min(12, waterBottleGoal() + Number(b.dataset.bottleStep)));
-        await afterBottle({ goal: n * waterP().bottle.ml });
-    }));
-    box.querySelectorAll('[data-water-unit]').forEach(b => b.addEventListener('click', async () => { await waterSavePrefs({ unit: b.dataset.waterUnit }); waterRenderControls(); loadWaterData(); }));
     const on = box.querySelector('#water-remind-on');
     on.addEventListener('change', async () => {
         await waterSavePrefs({ remind: { ...waterP().remind, on: on.checked } });
-        waterRenderSettings();
+        waterRenderSettings(); waterRenderSuggest(getWaterDailyGoal());
         if (on.checked && typeof Notification !== 'undefined' && Notification.permission !== 'granted' && typeof requestNotificationPermissionFromSettings === 'function') requestNotificationPermissionFromSettings();
     });
     ['from', 'to'].forEach(k => box.querySelector(`#water-remind-${k}`)?.addEventListener('change', e => { if (/^\d{2}:\d{2}$/.test(e.target.value)) waterSavePrefs({ remind: { ...waterP().remind, [k]: e.target.value } }); }));
 }
 
-// 8. האגם (בחירתה 9): מבט מלמעלה, אדוות, והאגם גדל עם כל כוס עד היעד
+// 8. הים (בקשתה 2026-12-14: "בעיגול של המים שלא יהיו קווים מקווקווים, לעשות במקום גלים של ים או משהו מגניב"): עיגול של ים
+// שעולה עם כל כוס עד היעד - שלוש שכבות של גלים, סירת נייר שמתנדנדת עליהם, ושמש (במראה כהה - ירח וכוכבים)
+let waterSeaLast = null;
 function waterLakeHtml(total, goal) {
     const p = goal > 0 ? Math.min(1, total / goal) : 0;
-    const r = (16 + 58 * p).toFixed(1);
-    return `<svg class="water-lake-svg" viewBox="0 0 160 160" role="img" aria-label="${waterEsc(`${waterFmt(total)} / ${waterFmt(goal)}`)}">
-        <defs><radialGradient id="waterLakeG"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#14b8a6"/></radialGradient></defs>
-        <circle cx="80" cy="80" r="76" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-dasharray="4 6"/>
-        <circle class="water-lake-fill" cx="80" cy="80" r="${r}" fill="url(#waterLakeG)"/>
-        <circle class="water-ripple" cx="80" cy="80" r="14" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/>
-        <circle class="water-ripple" cx="80" cy="80" r="14" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" style="animation-delay:1s"/>
-        <circle class="water-ripple" cx="80" cy="80" r="14" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" style="animation-delay:2s"/>
+    const level = v => 176 - 140 * v;
+    const y = level(p), from = waterSeaLast == null ? level(0) : waterSeaLast;
+    waterSeaLast = y;
+    // הסירה לצד המספר, ותמיד בתוך העיגול
+    const half = Math.sqrt(Math.max(0, 96 * 96 - (y - 100) * (y - 100)));
+    const bx = (100 - Math.min(67, Math.max(0, half - 24))).toFixed(1);
+    const wave = a => `M-120 0 q 15 ${-a} 30 0${' t 30 0'.repeat(13)} V 220 H -120 Z`;
+    const count = waterOne() ? { n: waterCountOf(total), of: waterCountGoal(), lbl: t(waterCount() === 'cups' ? 'water_count_cups' : 'water_count_bottles') } : null;
+    const num = v => v.toLocaleString(currentLang);
+    return `<svg class="water-sea" viewBox="0 0 200 200" role="img" aria-label="${waterEsc(`${count ? `${num(count.n)} / ${num(count.of)} ${count.lbl} · ` : ''}${waterFmt(total)} / ${waterFmt(goal)}`)}" style="--sea-from:${from.toFixed(1)}px;--sea-to:${y.toFixed(1)}px">
+        <defs><clipPath id="waterSeaClip"><circle cx="100" cy="100" r="95"/></clipPath>
+            <linearGradient id="waterSeaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea-1)"/><stop offset="1" style="stop-color:var(--sea-2)"/></linearGradient>
+            <linearGradient id="waterSkyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-1)"/><stop offset="1" style="stop-color:var(--sky-2)"/></linearGradient></defs>
+        <g clip-path="url(#waterSeaClip)">
+            <rect width="200" height="200" fill="url(#waterSkyG)"/>
+            <circle class="water-sea-sun" cx="136" cy="36" r="11"/>
+            <g class="water-sea-night"><path d="M141 25a12 12 0 1 0 7 17 10 10 0 0 1-7-17z"/><circle cx="70" cy="28" r="1.4"/><circle cx="52" cy="48" r="1.1"/><circle cx="104" cy="20" r="1.2"/><circle cx="164" cy="62" r="1.2"/></g>
+            <g class="water-sea-level">
+                <path class="water-sea-wave is-back" d="${wave(9)}"/>
+                <g class="water-sea-boat" transform="translate(${bx} 1)"><g class="water-sea-bob"><path class="water-sea-sail" d="M0 -17 12 -1H-12z"/><path class="water-sea-hull" d="M-19 -5 0 -1 19 -5 11 6H-11z"/></g></g>
+                <path class="water-sea-wave is-mid" d="${wave(7)}" transform="translate(0 5)"/>
+                <path class="water-sea-wave is-front" d="${wave(6)}" transform="translate(0 11)" fill="url(#waterSeaG)"/>
+                <g class="water-sea-bubbles"><circle cx="64" cy="70" r="2.6"/><circle cx="118" cy="84" r="1.9"/><circle cx="142" cy="66" r="2.3"/></g>
+            </g>
+        </g>
+        <circle class="water-sea-ring" cx="100" cy="100" r="97"/>
     </svg>
-    <div class="water-lake-text"><b><bdi>${waterEsc(waterNum(total))}</bdi></b><span><bdi>/ ${waterEsc(waterFmt(goal))}</bdi></span></div>`;
+    <div class="water-lake-text">${count
+        ? `<b><bdi>${waterEsc(num(count.n))} / ${waterEsc(num(count.of))}</bdi></b><span>${waterEsc(count.lbl)}</span><small><bdi>${waterEsc(waterNum(total))} / ${waterEsc(waterFmt(goal))}</bdi></small>`
+        : `<b><bdi>${waterEsc(waterNum(total))}</bdi></b><span><bdi>/ ${waterEsc(waterFmt(goal))}</bdi></span>`}</div>`;
 }
 
 // ---------- 5. יעד מומלץ: לפי המשקל (כ-33 מ״ל לק״ג), ועוד 500 מ״ל ביום אימון ----------
 let waterSuggestCache = null;
 async function waterSuggest() {
-    if (waterSuggestCache && Date.now() - waterSuggestCache.at < 10 * 60000) return waterSuggestCache;
-    const out = { at: Date.now(), ml: 0, why: [] };
+    // נשמר ל-10 דקות לאותו משתמש; בלי משקל עוד לא שומרים - מיד אחרי הרישום הראשון יש המלצה
+    if (waterSuggestCache && waterSuggestCache.ml && waterSuggestCache.uid === currentUserId && Date.now() - waterSuggestCache.at < 10 * 60000) return waterSuggestCache;
+    const out = { at: Date.now(), uid: currentUserId, ml: 0, why: [] };
     try {
         const dayIdx = new Date().getDay();
         const [{ data: w }, { data: plans }] = await Promise.all([
@@ -394,9 +472,9 @@ async function waterRenderSuggest(goal) {
     // 💧 אחרי השאלון - היעד הוא מה שהשאלון קבע, בלי "יעד מומלץ להיום"
     if (waterQuizActive()) { box.innerHTML = ''; return; }
     const s = await waterSuggest();
-    if (!s.ml || Math.abs(s.ml - goal) < 100) { box.innerHTML = ''; return; }
+    if (!s.ml || Math.abs(s.ml - goal) < 100 || waterGoalFor(s.ml) === goal) { box.innerHTML = ''; return; }
     box.innerHTML = `<span>${waterEsc(t('water_suggest').replace('{amount}', waterFmt(s.ml)))}</span><small>${s.why.map(k => waterEsc(t('water_suggest_' + k))).join(' · ')}</small><button type="button" class="water-suggest-use">${waterEsc(t('water_suggest_use'))}</button>`;
-    box.querySelector('.water-suggest-use').addEventListener('click', async () => { await waterSavePrefs({ goal: s.ml }); loadWaterData(); if (typeof loadMyDayWater === 'function') loadMyDayWater(); });
+    box.querySelector('.water-suggest-use').addEventListener('click', async () => { await waterSavePrefs({ goal: waterGoalFor(s.ml) }); loadWaterData(); if (typeof loadMyDayWater === 'function') loadMyDayWater(); });
 }
 
 // ---------- 💧 שאלון קטן ליעד מדויק (בקשה מפורשת 2026-12-02, סעיף 20): ממש למטה במעקב המים, למי שרוצה ----------
@@ -417,7 +495,7 @@ function waterQuizCalc(q) {
     ml += WATER_QUIZ_PREG[q.preg] || 0;
     return Math.min(5000, Math.max(1500, Math.round(ml / 50) * 50));
 }
-function waterQuizActive() { const p = waterP(); return !!(p.quiz && p.quiz.ml === p.goal); }
+function waterQuizActive() { const p = waterP(); return !!(p.quiz && (p.quiz.ml === p.goal || waterGoalFor(p.quiz.ml) === p.goal)); }
 async function waterRenderQuiz() {
     const box = document.getElementById('water-quiz');
     if (!box) return;
@@ -488,7 +566,7 @@ async function waterRenderQuiz() {
         const ml = waterQuizCalc(d);
         if (!ml) return;
         save.disabled = true;
-        await waterSavePrefs({ goal: ml, quiz: { kg: d.kg, move: d.move, heat: !!d.heat, preg: d.preg, ml, at: getLocalDateString() } });
+        await waterSavePrefs({ goal: waterGoalFor(ml), quiz: { kg: d.kg, move: d.move, heat: !!d.heat, preg: d.preg, ml, at: getLocalDateString() } });
         waterQuizOpen = false;
         waterQuizDraft = null;
         showAppToast(t('water_quiz_saved').replace('{amount}', waterFmt(ml)));
@@ -564,8 +642,6 @@ async function loadWaterData() {
     if (!supabaseClient || !currentUserId) return;
     await waterLoadPrefs();
     const goal = getWaterDailyGoal();
-    const goalInput = document.getElementById('water-daily-goal-input');
-    if (goalInput && document.activeElement !== goalInput) goalInput.value = waterUnit() === 'oz' ? Math.round(goal / WATER_OZ * 10) / 10 : goal;
     waterRenderControls();
     const now = new Date();
     const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 8);
@@ -777,8 +853,8 @@ function waterCheckinOpen() {
             const r = typeof shopAddSmart === 'function' ? await shopAddSmart(t('water_ci_shop_item')) : null;
             act.textContent = r ? `✓ ${t('water_ci_shop_added')}` : act.textContent;
         } else if (k === 'count') {
-            const ml = waterP().bottle.ml;
-            await waterSavePrefs({ bottle: { on: true, ml }, goal: Math.max(1, Math.round(getWaterDailyGoal() / ml)) * ml });
+            waterPrefs = waterClean({ ...waterP(), count: 'bottles' });
+            await waterSavePrefs({ goal: waterGoalFor(getWaterDailyGoal()) });
             act.textContent = `✓ ${t('water_bottle_toggle')}`;
         } else if (k === 'remind') {
             await waterSavePrefs({ remind: { ...waterP().remind, on: true } });
@@ -787,7 +863,7 @@ function waterCheckinOpen() {
         } else if (k === 'smaller') {
             const b2 = waterBottle();
             const goal = getWaterDailyGoal();
-            const next = b2 ? Math.max(b2.ml, goal - b2.ml) : Math.max(1000, goal - 500);
+            const next = b2 ? Math.max(b2.ml, goal - b2.ml) : waterGoalFor(Math.max(1000, goal - 500));
             await waterSavePrefs({ goal: next });
             act.textContent = `✓ ${waterFmt(next)}`;
         }
@@ -853,7 +929,8 @@ function waterBottlePickOpen(anchor) {
     // מכבה את הבקבוק, היעד היומי נשאר אותו דבר
     const toCups = async () => {
         done();
-        await waterSavePrefs({ bottle: { ...waterP().bottle, on: false } });
+        waterPrefs = waterClean({ ...waterP(), count: 'cups' });
+        await waterSavePrefs({ goal: waterGoalFor(getWaterDailyGoal()) });
         if (typeof loadMyDayWater === 'function') await loadMyDayWater();
         if (typeof loadWaterData === 'function') loadWaterData();
     };
@@ -921,7 +998,7 @@ function waterInviteOpen(tile) {
     };
     const choose = async ml => {
         if (!(ml >= 250)) return;
-        await waterSavePrefs({ invite: `yes:${getLocalDateString()}`, goal: Math.min(10000, ml) });
+        await waterSavePrefs({ invite: `yes:${getLocalDateString()}`, goal: waterGoalFor(Math.min(10000, ml)) });
         if (typeof loadMyDayWater === 'function') await loadMyDayWater();
         // שלב 2: הבועה עוברת ל-"+" - כאן מוסיפים
         target = tile.querySelector('.myday-water-add') || tile;

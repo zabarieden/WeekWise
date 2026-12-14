@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=826" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=827" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -850,7 +850,7 @@
                             <span class="card-toggle-icon">▼</span>
                         </div>
                         <div class="card-body">
-                            <!-- 💧 סבב 2026-11-26 (water.js): האגם שמתמלא, "המים של החודש", הכוסות שלי וסוגי המשקאות -->
+                            <!-- 💧 סבב 2026-11-26 (water.js): הים שעולה, "המים של החודש", הכוסות שלי וסוגי המשקאות -->
                             <div class="water-lake" id="water-lake"></div>
                             <div class="water-talk hidden" id="water-talk" role="status"></div>
                             <div class="ai-brain-tabs water-cups" id="water-cups"></div>
@@ -863,13 +863,9 @@
                                 <div class="stat-box today"><h3 data-i18n="stat_today">Today</h3><div class="stat-number" id="water-today-total">0</div></div>
                                 <div class="stat-box weekly"><h3 data-i18n="stat_weekly">Weekly</h3><div class="stat-number" id="water-weekly-total">0</div></div>
                             </div>
-                            <div style="margin-top: 12px;">
-                                <label class="settings-label" id="water-goal-label" for="water-daily-goal-input" data-i18n="water_daily_goal_label">Daily goal (ml)</label>
-                                <input type="number" id="water-daily-goal-input" inputmode="decimal" onchange="saveWaterDailyGoal()">
-                                <div class="water-suggest" id="water-suggest"></div>
-                                <div class="water-settings" id="water-settings"></div>
-                            </div>
                             <div class="water-week" id="water-week"></div>
+                            <!-- ⚙️ כל הגדרות המים בכרטיס אחד (water.js, waterRenderSettings) -->
+                            <section class="water-settings" id="water-settings"></section>
                             <div class="preset-category-header" onclick="toggleWaterHistory()">
                                 <span class="preset-category-label" data-i18n="water_history_title">Today's Log</span>
                                 <span class="preset-category-chevron" id="water-history-chevron">▼</span>
@@ -880,12 +876,6 @@
                                 <span class="preset-category-label" data-i18n="water_month_title">Monthly table</span>
                                 <span class="preset-category-chevron" id="water-month-chevron">▶</span>
                             </div>
-                            <!-- 💧 לפי חודשים: כמה שתית בכל חודש, ממוצע ליום ואחוז הימים ביעד -->
-                            <div class="preset-category-header" onclick="toggleWaterMonths()">
-                                <span class="preset-category-label" data-i18n="water_months_title">By month</span>
-                                <span class="preset-category-chevron" id="water-months-chevron">▶</span>
-                            </div>
-                            <div class="water-months hidden" id="water-months"></div>
                             <div id="water-month-body" class="water-month hidden">
                                 <div class="water-month-nav">
                                     <button type="button" class="water-month-arrow" onclick="navigateWaterMonth(-1)" data-i18n-aria-label="monthly_goal_prev_month" aria-label="Previous month">‹</button>
@@ -898,6 +888,12 @@
                                 <!-- 💧 החודש בטיפות כתמונה (share-cards.js) -->
                                 <button type="button" class="water-month-share" onclick="scShareWaterMonth()"><svg class="sport-share-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></g></svg><span data-i18n="workout_share_btn">Share</span></button>
                             </div>
+                            <!-- 💧 לפי חודשים: כמה שתית בכל חודש, ממוצע ליום ואחוז הימים ביעד -->
+                            <div class="preset-category-header" onclick="toggleWaterMonths()">
+                                <span class="preset-category-label" data-i18n="water_months_title">By month</span>
+                                <span class="preset-category-chevron" id="water-months-chevron">▶</span>
+                            </div>
+                            <div class="water-months hidden" id="water-months"></div>
                             <!-- 💧 שאלון קטן ליעד מדויק (water.js, waterRenderQuiz) - ממש למטה, למי שרוצה -->
                             <div class="water-quiz" id="water-quiz"></div>
                             <!-- קונפטי שמופעל כשמגיעים ליעד היומי - אותה טכניקה בדיוק כמו
@@ -5422,7 +5418,7 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=768"></script>
+    <script src="i18n/core.js?v=769"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=34"></script>
     <script src="app.js?v=831"></script>
@@ -5451,10 +5447,10 @@
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=92"></script>
+    <script src="home.js?v=93"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=4"></script>
-    <script src="water.js?v=16"></script>
+    <script src="water.js?v=17"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=4"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->

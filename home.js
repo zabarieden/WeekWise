@@ -1075,11 +1075,13 @@ async function loadMyDayWater() {
     if (!tile || !supabaseClient || !currentUserId) return;
     const { data } = await supabaseClient.from('water_logs').select('amount_ml').eq('user_id', currentUserId).eq('log_date', getLocalDateString());
     const totalMl = (data || []).reduce((sum, r) => sum + (Number(r.amount_ml) || 0), 0);
-    myDayWaterState = { glasses: Math.round(totalMl / MY_DAY_GLASS_ML), goal: Math.max(1, Math.round(getWaterDailyGoal() / MY_DAY_GLASS_ML)) };
+    // כוסות בגודל שנבחר ב"הגדרות המים" (water.js); מי שסופר במ״ל - "0.75/2 ל׳"
+    const cup = typeof waterCupMl === 'function' ? waterCupMl() : MY_DAY_GLASS_ML, goalMl = getWaterDailyGoal();
+    myDayWaterState = { glasses: Math.round(totalMl / cup), goal: Math.max(1, Math.round(goalMl / cup)) };
     const value = document.getElementById('myday-water-value');
-    const count = `${myDayWaterState.glasses}/${myDayWaterState.goal}`;
+    const count = typeof waterCount === 'function' && waterCount() === 'ml' ? waterPair(totalMl, goalMl) : `${myDayWaterState.glasses}/${myDayWaterState.goal}`;
     if (value) value.textContent = count;
-    myDayWaterFill(myDayWaterState.glasses / myDayWaterState.goal);
+    myDayWaterFill(totalMl / goalMl);
     tile.setAttribute('aria-label', t('myday_water_tap_aria').replace('{count}', count));
     myDayWaterBind();
 }
@@ -1166,7 +1168,7 @@ function toggleMyDayWaterInfo(e) {
 }
 async function addMyDayWaterGlass(btn) {
     if (btn) btn.disabled = true;
-    try { await addWaterLog(MY_DAY_GLASS_ML); } finally { if (btn) btn.disabled = false; }
+    try { await addWaterLog(typeof waterCupMl === 'function' ? waterCupMl() : MY_DAY_GLASS_ML); } finally { if (btn) btn.disabled = false; }
     await loadMyDayWater();
 }
 
