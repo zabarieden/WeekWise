@@ -401,11 +401,11 @@ function fdDayNums(shown) {
     return { meals, sessions, burn, eaten, nm, goal, budget: goal + burn };
 }
 
-// --- 💜 ההודעה של היום באוכל, מתחת לסיכום (בקשתה 2026-12-14): הגענו ליעד / עד 100 מעל - "חרגת קצת, איזה יום נפלא" /
-// מעל 100 - "מחר ממשיכים בכל הכוח" / מעל 500 - אותה הודעה ו"איך היה היום?": שאלון קטן ועדין (אירוע, היום החופשי בשבוע,
+// --- 💜 ההודעה של היום באוכל, מתחת לסיכום (בקשתה 2026-12-14): הגענו ליעד / עד 50 מעל - "איזה יום נפלא" /
+// מעל 50 - "חרגת קצת, מחר ממשיכים בכל הכוח" / 300 ומעלה - אותה הודעה ו"איך היה היום?" (הספים והנוסח עודכנו לפי בקשתה): שאלון קטן ועדין (אירוע, היום החופשי בשבוע,
 // היעד לא מספיק, דילגתי על ארוחה, יום לא קל, נרשם משהו שלא נאכל, אחר). בלי לשפוט ובלי לכתוב "אכילה רגשית".
 // התשובות (30 הימים האחרונים) והיום החופשי השבועי נשמרים בחשבון: calPrefs.fdMood = { days: { תאריך: { a, txt } }, free: 0-6 | null }
-const FD_OVER_BIT = 100, FD_OVER_ASK = 500, FD_AGAIN_DAYS = 14, FD_AGAIN_MIN = 3;
+const FD_OVER_BIT = 50, FD_OVER_ASK = 300, FD_AGAIN_DAYS = 14, FD_AGAIN_MIN = 3;
 const FD_GOAL_MIN = 1200, FD_GOAL_MAX = 4000, FD_GOAL_STEP = 50;
 const FD_REASONS = ['party', 'free', 'goal', 'skip', 'hard', 'log', 'other'];
 function fdReasonLabel(a) { return a === 'other' ? t('nm_other') : t('fd_r_' + a); }
@@ -433,7 +433,7 @@ function fdDayMood(n) {
         const { days, free } = fdMoodPrefs();
         const today = days[getLocalDateString()];
         if (today ? today.a === 'free' : free === new Date().getDay()) return 'free';
-        return over <= FD_OVER_BIT ? 'bit' : over <= FD_OVER_ASK ? 'over' : 'ask';
+        return over <= FD_OVER_BIT ? 'bit' : over < FD_OVER_ASK ? 'over' : 'ask';
     }
     if (n.eaten > 0 && n.budget > 0 && (n.eaten >= n.budget * 0.95 || (allDone && n.eaten >= n.budget * 0.85))) return 'goal';
     return allDone ? 'meals' : null;
@@ -447,9 +447,9 @@ function fdMoodNode(n) {
     box.className = 'today-tasks-celebration is-all-done fd-mood';
     const text = fdEsc(t(FD_MOOD_TEXT[mood]));
     box.innerHTML = `<p class="fd-mood-txt">${typeof withDrawnHeart === 'function' ? withDrawnHeart(text) : text}</p>`;
-    // "איך היה היום?" - רק ביום של יותר מ-500 מעל; אחרי תשובה הכפתור הוא התשובה עצמה (נגיעה = לשנות)
+    // "איך היה היום?" - רק ביום של 300 ומעלה מעל היעד; אחרי תשובה הכפתור הוא התשובה עצמה (נגיעה = לשנות)
     const ans = fdMoodPrefs().days[getLocalDateString()];
-    if (n.eaten - n.budget > FD_OVER_ASK || (mood === 'free' && ans)) {
+    if (n.eaten - n.budget >= FD_OVER_ASK || (mood === 'free' && ans)) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'fd-mood-btn' + (ans || mood === 'free' ? ' is-answered' : '');

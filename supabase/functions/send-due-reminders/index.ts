@@ -333,7 +333,7 @@ async function handleRequest(): Promise<Response> {
 
     const [{ data: prefs }, { data: presence }] = await Promise.all([
         supabase.from("user_premium").select("user_id, reminder_all_devices, language, calendar_prefs, water_prefs").in("user_id", userIds),
-        supabase.from("reminder_presence").select("user_id").in("user_id", userIds).gt("visible_until", now.toISOString()),
+        supabase.from("reminder_presence").select("user_id, device_id").in("user_id", userIds).gt("visible_until", now.toISOString()),
     ]);
     const allDevicesUsers = new Set((prefs ?? []).filter((p) => p.reminder_all_devices).map((p) => p.user_id));
     const userLang = new Map((prefs ?? []).map((p) => [p.user_id, String(p.language || "he")]));
@@ -356,6 +356,7 @@ async function handleRequest(): Promise<Response> {
         return (data ?? []).length > 0;
     };
     const appOpenUsers = new Set((presence ?? []).map((p) => p.user_id));
+    const appOpenDevices = new Set((presence ?? []).map((p) => `${p.user_id}|${p.device_id}`));
 
     // "תופסים" את התזכורת: רק מי שמכניס ראשון את השורה מוסר אותה (האפליקציה עושה בדיוק אותו דבר).
     // שגיאה (לא "כבר קיים") - שולחים בכל זאת: עדיף מאשר לאבד תזכורת, ו-last_notified_date עדיין שומר מכפילות
@@ -664,8 +665,9 @@ async function handleRequest(): Promise<Response> {
                 done = !!comp || !sched;
             }
             if (done) { await removeSnooze(); continue; }
-            // האפליקציה פתוחה מול העיניים - היא תיקח את הסבב בעצמה
-            if (appOpen && overdueMs < PRESENCE_WAIT_MINUTES * 60 * 1000) continue;
+            // מחכים רק למכשיר שבו לחצו "עוד 10 דק׳", אם הוא פתוח מול העיניים - הוא ייקח את הסבב בעצמו (2026-12-14).
+            // מכשיר אחר שפתוח לא ייקח אותו בכל מקרה, אז פעם חיכינו לו סתם 2 דקות
+            if (sn.device_id && appOpenDevices.has(`${userId}|${sn.device_id}`) && overdueMs < PRESENCE_WAIT_MINUTES * 60 * 1000) continue;
 
             // לוקחים את הסבב: רק אם next_at עדיין הישן (אחרת מכשיר אחר כבר לקח אותו)
             const remaining = (sn.remaining || 1) - 1;

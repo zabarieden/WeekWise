@@ -20522,11 +20522,12 @@ function reminderSnoozeMarkMine(row) {
 }
 async function claimDueReminderSnoozes(now) {
     const { data: due } = await supabaseClient.from('reminder_snoozes')
-        .select('source_type, source_id, source_date, title, body, next_at, remaining')
+        .select('source_type, source_id, source_date, title, body, next_at, remaining, device_id')
         .eq('user_id', currentUserId).lte('next_at', now.toISOString()).gt('remaining', 0);
     const mine = reminderSnoozeMineRead();
     for (const sn of due || []) {
-        if (!(mine[reminderSnoozeMineId(sn)] > now.getTime())) continue;
+        // device_id (2026-12-14) = המכשיר האחרון שלחצו בו, כך שגם השרת יודע למי לחכות; שורה ישנה בלעדיו - לפי הרישום המקומי
+        if (sn.device_id ? sn.device_id !== getReminderDeviceId() : !(mine[reminderSnoozeMineId(sn)] > now.getTime())) continue;
         const key = { user_id: currentUserId, source_type: sn.source_type, source_id: sn.source_id, source_date: sn.source_date };
         const rem = { taskTitle: sn.title || '', text: sn.body || '', sourceType: sn.source_type, sourceId: sn.source_id, sourceDate: sn.source_date };
         const late = now - new Date(sn.next_at) > REMINDER_LATE_LIMIT_MINUTES * 60000;
@@ -20746,6 +20747,7 @@ async function snoozeReminderPopup(minutes) {
             source_date: source.sourceDate || getLocalDateString(),
             title: String(source.taskTitle || '').slice(0, 200), body: String(source.text || '').slice(0, 500),
             next_at: new Date(Date.now() + mins * 60000).toISOString(), remaining: REMINDER_SNOOZE_REPEATS,
+            device_id: getReminderDeviceId(),
         };
         const { error } = await supabaseClient.from('reminder_snoozes').upsert(row, { onConflict: 'user_id,source_type,source_id,source_date' });
         if (!error) reminderSnoozeMarkMine(row);
