@@ -164,6 +164,9 @@ const DISC_TOUR = {
     links: ['m_links',
         { id: 'x_links_add', section: 'my-center-section', sub: 'links', icon: '➕', target: () => discEl('#my-center-section [data-subview="links"] .wk2-new-btn'), titleKey: 'links_add', text: 'dt_links_add_text' },
         { id: 'x_links_list', section: 'my-center-section', sub: 'links', icon: '🔎', target: () => discEl('#my-center-section [data-subview="links"] .card-body'), titleKey: 'dt_links_list_title', text: 'dt_links_list_text' }],
+    // 💗 אהבתי, שמרתי (keep.js, 2026-12-14)
+    keep: ['m_keep',
+        { id: 'x_keep_add', section: 'my-center-section', sub: 'keep', icon: '📷', target: () => discEl('#my-center-section .keep-cam-wrap:not([hidden]) .keep-cam') || discEl('#my-center-section .keep-first'), titleKey: 'keep_add', text: 'dt_keep_add_text' }],
     mylists: [
         { id: 'x_myl_settings', ctx: 'settings_sub', sub: 'personalization', icon: '📋', target: () => discEl('#settings-subscreen-personalization .myl-settings-btn'), titleKey: 'mylists_title', text: 'dt_myl_settings_text' }],
     presets: ['m_presets',

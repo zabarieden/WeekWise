@@ -1628,6 +1628,8 @@ async function runHomeSearch(raw) {
         // 💼 משימות לעבודה, 🔗 קישורים ו-📋 הרשימות שלי (2026-12-12) - כל אחד בקבוצה משלו, עם השם שלו
         { key: 'work', label: t('work_title'), items: notes.filter(n => n.task_type === 'work').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'work') })) },
         { key: 'links', label: t('links_title'), items: notes.filter(n => n.task_type === 'link').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'links') })) },
+        // 💗 אהבתי, שמרתי - לפי השם וגם לפי המילים שבתמונה (keep.js)
+        { key: 'keep', label: t('keep_title'), items: typeof keepHomeSearch === 'function' ? keepHomeSearch(q) : [] },
         ...(typeof mylLists === 'function' ? mylLists() : []).map(l => ({ key: 'myl', label: l.name, items: notes.filter(n => n.task_type === 'custom' && n.work && n.work.list === l.id).map(n => ({ text: n.content, open: () => mylOpenList(l.id) })) })),
         { key: 'calendar', items: events.filter(e => !hiddenSources.has(e.source)).map(e => ({ text: e.event_title, sub: formatEventDateBadge(e.event_date), open: () => { switchToTab('schedule-section'); selectCalendarDay(e.event_date); } })) },
         { key: 'recipes', items: recipes.map(r => ({ text: r.title, open: () => navigateFromMenu('nutrition-section', 'recipes') })) },
@@ -2711,7 +2713,7 @@ function closeHomeListsMenu() {
 }
 function openHomeList(which) {
     closeHomeListsMenu();
-    navigateFromMenu('my-center-section', ['shopping', 'work', 'links'].includes(which) ? which : 'notes');
+    navigateFromMenu('my-center-section', ['shopping', 'work', 'links', 'keep'].includes(which) ? which : 'notes');
 }
 document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('#home-lists-menu, #btn-home-lists')) closeHomeListsMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHomeListsMenu(); });

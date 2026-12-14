@@ -742,7 +742,8 @@ async function syncShopItemToTable(id, bought) {
 
 function loadAllCenterItems() {
     // 💼 'work' - משימות לעבודה (2026-12-02); 🔗 'link' - קישורים, 📋 'custom' - הרשימות שלי (2026-12-12, lists.js)
-    ['weekly', 'general', 'work', 'link', 'custom'].forEach(type => loadCenterItems(type));
+    // 💗 'photo' - "אהבתי, שמרתי" (2026-12-14, keep.js)
+    ['weekly', 'general', 'work', 'link', 'custom', 'photo'].forEach(type => loadCenterItems(type));
 }
 
 async function loadCenterItems(type) {
@@ -768,7 +769,8 @@ async function loadCenterItems(type) {
         return;
     }
     // 🔗 קישורים / 📋 הרשימות שלי (lists.js, 2026-12-12)
-    if (type === 'link' || type === 'custom') {
+    if (type === 'link' || type === 'custom' || type === 'photo') {
+        if (type === 'photo' && typeof renderKeepList === 'function') renderKeepList(data);
         if (type === 'link' && typeof renderLinksList === 'function') renderLinksList(data);
         if (type === 'custom' && typeof renderMyListItems === 'function') renderMyListItems(data);
         refreshNotesArchiveCount(type);
@@ -2658,6 +2660,8 @@ const APP_TOUR_STEPS = [
     // 🔗 קישורים (lists.js, 2026-12-12)
     // כבויים בהתחלה (בקשתה 2026-12-12): בשלב הזה מדליקים / מכבים, ואז הסיור מראה את הקישורים בתפריט
     { id: 'm_links', ch: 'menu', ctx: 'menu', icon: '🔗', titleKey: 'links_title', target: '[data-tour="m-links"]', text: 'apptour_m_links_text', linksPick: true },
+    // 💗 אהבתי, שמרתי (keep.js, 2026-12-14)
+    { id: 'm_keep', ch: 'menu', ctx: 'menu', icon: '📷', titleKey: 'keep_title', target: '[data-tour="m-keep"]', text: 'apptour_m_keep_text' },
     { id: 'm_notes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-notes"]', text: 'apptour_m_notes_text' },
     { id: 'm_shopping', ch: 'menu', ctx: 'menu', target: '[data-tour="m-shopping"]', text: 'apptour_m_shopping_text', link: 'apptour_m_shopping_link' },
     { id: 'm_recipes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-recipes"]', text: 'apptour_m_recipes_text', link: 'apptour_m_recipes_link' },
@@ -2760,6 +2764,7 @@ const APP_TOUR_WORLDS = {
     receipts: { icon: '🧾', key: 'receipts_entry_title', ids: ['m_receipts', 'x_receipts', 'x_receipts_mail'] },
     work: { icon: '💻', key: 'work_title', ids: ['m_work', 'x_work_quick', 'x_work_new', 'x_work_week', 'x_work_top', 'x_work_link'] },
     links: { icon: '🔗', key: 'links_title', ids: ['m_links', 'x_links_add', 'x_links_list'] },
+    keep: { icon: '📷', key: 'keep_title', ids: ['m_keep', 'x_keep_add'] },
     notes: { icon: '📝', key: 'notes_title', ids: ['noteline', 'm_notes', 'x_notes_add', 'x_notes_triage', 'x_notes_to_today', 'x_notes_to_cal', 'x_notes_look'] },
     shopping: { icon: '🛒', key: 'general_title', ids: ['notedest', 'm_shopping', 'x_shop_add', 'x_shop_list', 'x_shop_basics', 'x_shop_order', 'x_shop_share', 'x_shop_holiday', 'x_shop_again'] },
     mylists: { icon: '📋', key: 'mylists_title', ids: ['x_myl_settings'] },
@@ -2774,7 +2779,7 @@ const APP_TOUR_TOPICS = [
     { id: 'food', icon: '🥗', key: 'apptour_int_food', worlds: ['recipes', 'presets', 'meals', 'calories', 'water'], more: ['m_newme'] },
     { id: 'sport', icon: '🏋️', key: 'apptour_int_sport', worlds: ['sport'] },
     { id: 'money', icon: '💰', key: 'apptour_int_money', worlds: ['budget', 'receipts'] },
-    { id: 'lists', icon: '📝', key: 'apptour_int_lists', worlds: ['work', 'links', 'notes', 'shopping', 'mylists', 'bag'] },
+    { id: 'lists', icon: '📝', key: 'apptour_int_lists', worlds: ['work', 'links', 'keep', 'notes', 'shopping', 'mylists', 'bag'] },
     { id: 'settings', icon: '⚙️', key: 'settings_title', pick: s => s.ch === 'settings' },
 ];
 // כל השלבים של נושא (בלי כפילויות - פתקים וקניות חולקים את כפתור הפתק המהיר)
@@ -9737,6 +9742,8 @@ async function loadCalorieMonthlyCalendar() {
     const todayStr = getLocalDateString();
     const startWeekday = firstDate.getDay();
     const daysInMonth = lastDate.getDate();
+    // 💜 התשובות ל"איך היה היום?" (food-day.js) - לב קטן על היום
+    if (typeof fdMoodReady === 'function') await fdMoodReady();
 
     let html = '';
     for (let i = 0; i < startWeekday; i++) html += `<div class="monthly-calendar-cell empty"></div>`;
@@ -9747,7 +9754,7 @@ async function loadCalorieMonthlyCalendar() {
         const hasData = Object.prototype.hasOwnProperty.call(byDate, dateStr);
         html += `<button type="button" class="monthly-calendar-cell${isToday ? ' today' : ''}${isSelected ? ' selected' : ''}" data-date="${dateStr}" onclick="selectCalorieCalendarDay('${dateStr}')">
             <span class="monthly-calendar-day-num">${day}</span>
-            ${hasData ? '<span class="monthly-calendar-dot"></span>' : ''}
+            ${hasData ? '<span class="monthly-calendar-dot"></span>' : ''}${typeof fdMoodMark === 'function' ? fdMoodMark(dateStr) : ''}
         </button>`;
     }
     grid.innerHTML = html;
@@ -9784,8 +9791,10 @@ async function renderSelectedCalorieDay() {
     const [y, m, d] = selectedCalorieDay.split('-').map(Number);
     const dayLabel = new Date(y, m - 1, d).toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' });
     const { data } = await supabaseClient.from('calorie_tracker').select('*').eq('user_id', currentUserId).eq('date', selectedCalorieDay);
+    const mood = typeof fdMoodRow === 'function' ? fdMoodRow(selectedCalorieDay, loadCalorieMonthlyCalendar) : null;
     if (!data || !data.length) {
         detail.innerHTML = `<div class="monthly-calendar-day-title">${dayLabel}</div><p class="today-tasks-empty">${t('today_tasks_empty_hint')}</p>`;
+        if (mood) { detail.querySelector('p').remove(); detail.appendChild(mood); }
         return;
     }
     const mealOrder = mt => { const i = MEAL_TYPE_ORDER.indexOf(mt); return i < 0 ? 999 : i; };
@@ -9800,6 +9809,7 @@ async function renderSelectedCalorieDay() {
         return `<div class="today-tasks-row"><span class="today-tasks-text"><strong>${escapeHtmlForReport(mealLabel)}:</strong> ${escapeHtmlForReport(item.food_description || '')}</span><span class="today-tasks-time">${Number(item.calories) || 0}${proteinPart}</span></div>`;
     }).join('');
     detail.innerHTML = `<div class="monthly-calendar-day-title">${dayLabel}</div>${rows}<div class="monthly-calendar-day-total">${escapeHtmlForReport(t('calorie_monthly_day_total_label'))} ${dayTotal} · ${escapeHtmlForReport(t('calorie_monthly_day_total_protein_label'))} ${Math.round(dayProteinTotal * 10) / 10}g</div>`;
+    if (mood) detail.appendChild(mood);
 }
 
 // --- 🤝 כרטיס הפגישות: יומן נייר של השבוע (לפי בחירה מפורשת מתוך 4 עיצובים) - דף עם ספירלה,
@@ -13225,7 +13235,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'myday_all_done', 'myday_food', 'fd_mood', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
-    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'my_lists'] },
+    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'keep', 'my_lists'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'bag_nb_order', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes', 'quote_practice', 'quote_photo'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
@@ -21285,6 +21295,7 @@ async function loadNotesArchiveList(type) {
         deleteBtn.className = 'btn-delete-item';
         deleteBtn.textContent = '✕';
         deleteBtn.onclick = () => permanentlyDeleteArchivedNote(item.id, type);
+        if (type === 'photo' && typeof keepArchiveThumb === 'function') keepArchiveThumb(li, item);
         li.appendChild(body);
         li.appendChild(restoreBtn);
         li.appendChild(deleteBtn);
@@ -21445,7 +21456,10 @@ async function renderRoutineGoalsOverview() {
         if (!itemById.has(c.item_id)) return;
         (checkedByDate[c.checkin_date] = checkedByDate[c.checkin_date] || new Set()).add(c.item_id);
     });
-    emptyHint.classList.toggle('hidden', Object.keys(checkedByDate).length > 0);
+    // 💜 "איך היה היום?" מהתזונה - גם כאן, ביום שלו (בקשתה 2026-12-14)
+    const moods = typeof fdMoodReady === 'function' ? await fdMoodReady() : {};
+    if (monthKey !== viewedRoutineGoalsOverviewMonthKey) return;
+    emptyHint.classList.toggle('hidden', Object.keys(checkedByDate).length > 0 || Object.keys(moods).some(d => d >= firstStr && d <= lastStr));
     detail.innerHTML = '';
 
     const todayStr = getLocalDateString();
@@ -21462,21 +21476,24 @@ async function renderRoutineGoalsOverview() {
         const [yy, mm, dd] = dateStr.split('-').map(Number);
         const dayLabel = new Date(yy, mm - 1, dd).toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' });
         detail.innerHTML = `<div class="monthly-calendar-day-title">${escapeHtmlForReport(dayLabel)}</div>`;
-        (items || []).filter(it => checkedByDate[dateStr].has(it.id)).forEach(it => {
+        (items || []).filter(it => checkedByDate[dateStr] && checkedByDate[dateStr].has(it.id)).forEach(it => {
             const row = document.createElement('div');
             row.className = 'routine-overview-done-row';
             row.textContent = `✓ ${(it.time || '').slice(0, 5)} ${it.title}`;
             detail.appendChild(row);
         });
+        const mood = typeof fdMoodRow === 'function' ? fdMoodRow(dateStr, renderRoutineGoalsOverview) : null;
+        if (mood) detail.appendChild(mood);
     };
     let todayCell = null;
     for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${monthKey}-${String(day).padStart(2, '0')}`;
         const count = checkedByDate[dateStr] ? checkedByDate[dateStr].size : 0;
         const cell = document.createElement('div');
-        cell.className = 'monthly-calendar-cell' + (dateStr === todayStr ? ' today' : '') + (count ? ' routine-overview-has-checks' : ' routine-overview-no-checks');
-        cell.innerHTML = `<span class="monthly-calendar-day-num">${day}</span>${count ? `<span class="routine-overview-count">✓${count}</span>` : ''}`;
-        if (count) {
+        const mood = !!moods[dateStr];
+        cell.className = 'monthly-calendar-cell' + (dateStr === todayStr ? ' today' : '') + (count || mood ? ' routine-overview-has-checks' : ' routine-overview-no-checks');
+        cell.innerHTML = `<span class="monthly-calendar-day-num">${day}</span>${count ? `<span class="routine-overview-count">✓${count}</span>` : ''}${mood ? fdMoodMark(dateStr) : ''}`;
+        if (count || mood) {
             cell.onclick = () => showDay(dateStr, cell);
             if (dateStr === todayStr) todayCell = cell;
         }

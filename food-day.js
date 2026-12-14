@@ -45,7 +45,6 @@ async function fdLoadDay(dateStr) {
         if (!fdWeightTried && typeof burnWeightKg !== 'undefined' && burnWeightKg == null && typeof refreshBurnWeight === 'function') { fdWeightTried = true; await refreshBurnWeight(); }
         // ההגדרות מהחשבון (התשובה של היום ל"איך היה היום?" והיום החופשי השבועי) - פעם אחת
         if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
-        if (Object.keys(fdMoodPrefs().days).some(d => d < getLocalDateString(new Date(Date.now() - 30 * 86400000)))) fdMoodSave({}); // תשובות ישנות - נמחקות
         const [tr, ss] = await Promise.all([
             supabaseClient.from('calorie_tracker').select('id, meal_type, food_description, calories, protein_grams, source').eq('user_id', currentUserId).eq('date', dateStr),
             supabaseClient.from('sport_sessions').select('id, sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, source_workout_id, created_at').eq('user_id', currentUserId).eq('session_date', dateStr),
@@ -403,12 +402,15 @@ function fdDayNums(shown) {
 }
 
 // --- 💜 ההודעה של היום באוכל, מתחת לסיכום (בקשתה 2026-12-14): הגענו ליעד / עד 50 מעל - "איזה יום נפלא" /
-// מעל 50 - "חרגת קצת, מחר ממשיכים בכל הכוח" / 300 ומעלה - אותה הודעה ו"איך היה היום?" (הספים והנוסח עודכנו לפי בקשתה): שאלון קטן ועדין (אירוע, היום החופשי בשבוע,
-// היעד לא מספיק, דילגתי על ארוחה, יום לא קל, נרשם משהו שלא נאכל, אחר). בלי לשפוט ובלי לכתוב "אכילה רגשית".
-// התשובות (30 הימים האחרונים) והיום החופשי השבועי נשמרים בחשבון: calPrefs.fdMood = { days: { תאריך: { a, txt } }, free: 0-6 | null }
-const FD_OVER_BIT = 50, FD_OVER_ASK = 300, FD_AGAIN_DAYS = 14, FD_AGAIN_MIN = 3;
+// מעל 50 - "חרגת קצת, מחר ממשיכים בכל הכוח" / 200 ומעלה - אותה הודעה ו"איך היה היום?" (הספים והנוסח עודכנו לפי בקשתה): שאלון קטן ועדין (אירוע, היום החופשי
+// בשבוע, אכלתי בחוץ, היעד לא מספיק, נרשם משהו שלא נאכל, אחר), ומ-500 גם יום לא קל, דילגתי על ארוחה, לא ישנתי טוב ויום עמוס. בלי לשפוט ובלי לכתוב "אכילה רגשית".
+// התשובות והיום החופשי השבועי נשמרים בחשבון: calPrefs.fdMood = { days: { תאריך: { a, txt, e: נאכל, g: היעד של אותו יום } }, free: 0-6 | null }
+// כל התשובות נשארות (בקשתה 2026-12-14: "בשגרה שלי? בהיסטוריה? הכול הכול"), ורואים אותן בלוח החודשי של התזונה, ב-📅 של "השגרה שלי" ובשיחת סוף השבוע
+const FD_OVER_BIT = 50, FD_OVER_ASK = 200, FD_OVER_MORE = 500, FD_AGAIN_DAYS = 14, FD_AGAIN_MIN = 2, FD_MOOD_KEEP = 1500;
 const FD_GOAL_MIN = 1200, FD_GOAL_MAX = 4000, FD_GOAL_STEP = 50;
-const FD_REASONS = ['party', 'free', 'goal', 'skip', 'hard', 'log', 'other'];
+const FD_REASONS = ['party', 'free', 'out', 'goal', 'log', 'other'];
+const FD_REASONS_MORE = ['hard', 'skip', 'sleep', 'busy'];   // רק מ-500 מעל היעד (או כשזו כבר התשובה של היום)
+function fdReasons(n, ans) { return n.eaten - n.budget >= FD_OVER_MORE || (ans && FD_REASONS_MORE.includes(ans.a)) ? [...FD_REASONS_MORE, ...FD_REASONS] : FD_REASONS; }
 function fdReasonLabel(a) { return a === 'other' ? t('nm_other') : t('fd_r_' + a); }
 function fdMoodPrefs() {
     const p = typeof calPrefs !== 'undefined' && calPrefs && calPrefs.fdMood && typeof calPrefs.fdMood === 'object' ? calPrefs.fdMood : {};
@@ -418,13 +420,42 @@ function fdMoodSave(patch) {
     if (typeof calSavePrefs !== 'function') return;
     const cur = fdMoodPrefs();
     const next = { ...cur, ...patch };
-    const from = getLocalDateString(new Date(Date.now() - 30 * 86400000));
-    next.days = Object.fromEntries(Object.entries(next.days).filter(([d]) => d >= from));
+    next.days = Object.fromEntries(Object.entries(next.days).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-FD_MOOD_KEEP));
     calSavePrefs({ fdMood: next });
 }
-function fdMoodAnswer(a, txt) {
+function fdMoodAnswer(a, txt, n) {
     const { days } = fdMoodPrefs();
-    fdMoodSave({ days: { ...days, [getLocalDateString()]: txt ? { a, txt } : { a } } });
+    const row = txt ? { a, txt } : { a };
+    if (n && n.eaten > 0) { row.e = Math.round(n.eaten); row.g = Math.round(n.budget); }
+    fdMoodSave({ days: { ...days, [getLocalDateString()]: row } });
+}
+// --- 📅 התשובות בהיסטוריה ---
+async function fdMoodReady() { if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} } return fdMoodPrefs().days; }
+// לב קטן על היום בלוח
+function fdMoodMark(dateStr) { return fdMoodPrefs().days[dateStr] ? `<span class="fd-cal-mood" aria-hidden="true">${withDrawnHeart('💜')}</span>` : ''; }
+// 🗣️ שיחת סוף השבוע: הימים של השבוע שנענתה בהם התשובה
+function fdMoodWeekHtml(start, end) {
+    const days = fdMoodPrefs().days, rows = [];
+    for (let ds = start; ds <= end; ds = addDaysToDateStr(ds, 1)) if (days[ds] && days[ds].a) rows.push([ds, days[ds]]);
+    if (!rows.length) return '';
+    return `<div class="rp-talk-q">${fdEsc(t('myday_filter_food'))}</div><div class="rp-talk-good">${rows.map(([ds, v]) => `<span dir="auto">${fdEsc(new Date(ds + 'T00:00:00').toLocaleDateString(currentLang, { weekday: 'long' }))}: ${fdEsc(fdMoodText(v))}</span>`).join('')}</div>`;
+}
+function fdMoodText(v) { return v.a === 'other' && v.txt ? v.txt : fdReasonLabel(v.a); }
+// השורה של היום: מה נענה, וכמה נאכל מול היעד של אותו יום. ✕ = למחוק את התשובה (אפשר להחזיר)
+function fdMoodRow(dateStr, refresh) {
+    const v = fdMoodPrefs().days[dateStr];
+    if (!v || !v.a) return null;
+    const row = document.createElement('div');
+    row.className = 'fd-hist-mood';
+    row.innerHTML = `<span class="fd-hist-mood-ic" aria-hidden="true">${withDrawnHeart('💜')}</span><div><small>${fdEsc(t('fd_ask_btn'))}</small><b dir="auto">${fdEsc(fdMoodText(v))}</b>${v.e ? `<em>${fdNum(v.e)} / ${fdNum(v.g)}</em>` : ''}</div><button type="button" class="fd-hist-mood-x" aria-label="${fdEsc(t('workout_delete_btn'))}" title="${fdEsc(t('workout_delete_btn'))}">✕</button>`;
+    row.querySelector('button').onclick = () => {
+        const { [dateStr]: gone, ...rest } = fdMoodPrefs().days;
+        fdMoodSave({ days: rest });
+        const again = () => { if (refresh) refresh(); if (dateStr === getLocalDateString()) fdRefresh(); };
+        again();
+        if (typeof calShowUndo === 'function') calShowUndo(t('calv_deleted'), () => { fdMoodSave({ days: { ...fdMoodPrefs().days, [dateStr]: gone } }); again(); });
+    };
+    return row;
 }
 // איזו הודעה עכשיו: goal / bit / over / ask / free / meals (כל הארוחות סומנו) / null
 function fdDayMood(n) {
@@ -448,7 +479,7 @@ function fdMoodNode(n) {
     box.className = 'today-tasks-celebration is-all-done fd-mood';
     const text = fdEsc(t(FD_MOOD_TEXT[mood]));
     box.innerHTML = `<p class="fd-mood-txt">${typeof withDrawnHeart === 'function' ? withDrawnHeart(text) : text}</p>`;
-    // "איך היה היום?" - רק ביום של 300 ומעלה מעל היעד; אחרי תשובה הכפתור הוא התשובה עצמה (נגיעה = לשנות)
+    // "איך היה היום?" - רק ביום של 200 ומעלה מעל היעד; אחרי תשובה הכפתור הוא התשובה עצמה (נגיעה = לשנות)
     const ans = fdMoodPrefs().days[getLocalDateString()];
     if (n.eaten - n.budget >= FD_OVER_ASK || (mood === 'free' && ans)) {
         const b = document.createElement('button');
@@ -470,7 +501,7 @@ function fdOpenAsk(n) {
     const ans = fdMoodPrefs().days[getLocalDateString()];
     const layer = routineSheet(`
         <h3 class="rdn-title fd-ask-title">${fdEsc(t('fd_ask_btn'))}</h3>
-        <div class="rdn-chips fd-ask-chips">${FD_REASONS.map(a => `<button type="button" class="rdn-chip" data-a="${a}" aria-pressed="false">${fdEsc(fdReasonLabel(a))}</button>`).join('')}</div>
+        <div class="rdn-chips fd-ask-chips">${fdReasons(n, ans).map(a => `<button type="button" class="rdn-chip" data-a="${a}" aria-pressed="false">${fdEsc(fdReasonLabel(a))}</button>`).join('')}</div>
         <div class="fd-ask-reply" aria-live="polite"></div>
         <div class="rdn-actions"><button type="button" class="btn-secondary rdn-close">${fdEsc(t('close_btn'))}</button></div>`, t('fd_ask_btn'));
     const reply = layer.querySelector('.fd-ask-reply');
@@ -488,7 +519,7 @@ function fdOpenAsk(n) {
             btn.disabled = true;
             const ok = await fdSaveGoal(clamp(input.value), n.nm);
             if (!ok) { btn.disabled = false; return; }
-            fdMoodAnswer('goal');
+            fdMoodAnswer('goal', '', n);
             close();
             fdRefresh();
         };
@@ -504,15 +535,15 @@ function fdOpenAsk(n) {
             reply.querySelector('.fd-ask-save').onclick = () => {
                 const v = ta.value.trim();
                 if (!v) { ta.focus(); return; }
-                fdMoodAnswer('other', v);
+                fdMoodAnswer('other', v, n);
                 fdRefresh();
                 done('other');
             };
             ta.focus();
             return;
         }
-        if (a === 'log') { fdMoodAnswer('log'); close(); fdRefresh(); fdOpenTracker(); return; }
-        fdMoodAnswer(a);
+        if (a === 'log') { fdMoodAnswer('log', '', n); close(); fdRefresh(); fdOpenTracker(); return; }
+        fdMoodAnswer(a, '', n);
         fdRefresh();
         done(a);
     };

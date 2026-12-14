@@ -511,6 +511,7 @@ if (typeof renderDailyBoard === 'function') {
 async function rpOpenTalk() {
     const wk = rpTalkWeek() || { start: addDaysToDateStr(getLocalDateString(), -6), end: getLocalDateString() };
     const stats = await rpTalkStats(wk);
+    if (typeof fdMoodReady === 'function') await fdMoodReady();
     const checksOn = typeof isRoutineGoalsOn === 'function' && isRoutineGoalsOn();
     const good = checksOn ? stats.rows.filter(r => r.ratio >= 0.6) : [];
     const weak = checksOn ? stats.rows.filter(r => r.ratio < 0.5) : stats.rows;
@@ -523,6 +524,7 @@ async function rpOpenTalk() {
             <h3>🗣️ ${rpEsc(t('rp_talk_title'))}</h3>
             ${checksOn && stats.total ? `<p class="rp-talk-score">${rpEsc(t('rp_talk_score').replace('{done}', stats.done).replace('{total}', stats.total))}</p>` : ''}
             ${good.length ? `<div class="rp-talk-q">${rpEsc(t('rp_talk_worked'))}</div><div class="rp-talk-good">${good.map(r => `<span>✓ ${rpEsc(r.it.title)}</span>`).join('')}</div>` : ''}
+            ${typeof fdMoodWeekHtml === 'function' ? fdMoodWeekHtml(wk.start, wk.end) : ''}
             <div class="rp-talk-q">${rpEsc(t('rp_talk_not'))}</div>
             ${weak.length ? `<div class="rp-chips">${weak.map(r => `<button type="button" class="calendar-kind-chip rp-chip${picked.has(r.it.id) ? ' on' : ''}" data-talk-pick="${rpEsc(r.it.id)}" aria-pressed="${picked.has(r.it.id)}">${rpEsc(r.it.title)}${checksOn ? ` <small>${r.done}/${r.expected}</small>` : ''}</button>`).join('')}</div>` : `<p class="rp-talk-none">${rpEsc(t('rp_talk_all_good'))}</p>`}
             ${[...picked].map(id => { const r = stats.rows.find(x => x.it.id === id); if (!r) return ''; const days = routineItemDays(r.it); return `<div class="rp-talk-fix" data-fix="${rpEsc(id)}">

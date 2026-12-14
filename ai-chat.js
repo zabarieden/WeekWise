@@ -25,6 +25,7 @@ const AI_CHAT_SVG = {
     food: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8c-3-2-8-1-8 5 0 4 3 8 5 8 1 0 2-.6 3-.6s2 .6 3 .6c2 0 5-4 5-8 0-6-5-7-8-5z"/><path d="M12 8c0-2 1-4 3-5"/></svg>',
     // 🧑‍🍳 "הוספת מתכון" (בקשתה 2026-12-05): כובע שף. בפנים - מצלמה (תמונה או קובץ), שרשרת (קישור), לוח עם שורות (טקסט)
     photo: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 17v-3.6A3.5 3.5 0 0 1 8.2 7.1a4 4 0 0 1 7.6 0 3.5 3.5 0 0 1 .7 6.3V17z"/><path d="M7.5 17h9v2.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1z"/><path d="M10.5 17v-3M13.5 17v-3"/></svg>',
+    keep: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3.4"/><path d="M12 15.9c-2.4-1.6-4.1-3-4.1-4.8a2.1 2.1 0 0 1 4.1-.8 2.1 2.1 0 0 1 4.1.8c0 1.8-1.7 3.2-4.1 4.8z"/></svg>',
     camera: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
     link: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="12.25" width="11" height="5.5" rx="2.75" transform="rotate(-45 9 15)"/><rect x="9.5" y="6.25" width="11" height="5.5" rx="2.75" transform="rotate(-45 15 9)"/></svg>',
     text: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5v-.7A1.3 1.3 0 0 1 10.3 2.5h3.4A1.3 1.3 0 0 1 15 3.8v.7M8.5 10h7M8.5 13.5h7M8.5 17h4.5"/></svg>',
@@ -173,12 +174,12 @@ function aiChatSay(text, chips, cls) {
 // 💰 "התקציב שלי" רק למי שהדליק אותו - בהגדרות או בתחתית דף התקציב (aiBudgetOn ב-app.js, בקשתה 2026-12-05)
 function aiChatBudgetOn() { return typeof aiBudgetOn === 'function' && aiBudgetOn(); }
 function aiChatToolChips() {
-    const tools = [['schedule', 'ai_chat_tool_schedule'], ['food', 'ai_chat_tool_food'], ['photo', 'ai_chat_tool_photo']];
+    const tools = [['schedule', 'ai_chat_tool_schedule'], ['food', 'ai_chat_tool_food'], ['photo', 'ai_chat_tool_photo'], ['keep', 'keep_title']];
     // 🗂️ "טבלה חדשה" רק למי שמדליק בהגדרות (בקשתה 2026-12-14), או כשנכנסים מהתיק שלי. מי שכותב "טבלה" - נבנית גם בלי הכפתור
     if (aiChatFromBag || (typeof aiTableOn === 'function' && aiTableOn())) tools.push(['table', 'ai_chat_tool_table']);
     if (aiChatBudgetOn()) tools.push(['money', 'ai_chat_tool_money']);
     return tools
-        .map(([tool, key]) => ({ label: aiChatPlainLabel(t(key)), icon: AI_CHAT_SVG[tool], tool, cls: 'ai-chat-tool', onClick: () => (tool === 'photo' ? aiRecipeStart() : tool === 'money' ? aiMoneyStart() : aiChatPickTool(tool)) }));
+        .map(([tool, key]) => ({ label: aiChatPlainLabel(t(key)), icon: AI_CHAT_SVG[tool], tool, cls: 'ai-chat-tool', onClick: () => (tool === 'photo' ? aiRecipeStart() : tool === 'keep' ? keepChatStart() : tool === 'money' ? aiMoneyStart() : aiChatPickTool(tool)) }));
 }
 
 // ---------- 🧑‍🍳 הוספת מתכון (בקשתה 2026-12-05: "הוספת מתכון" במקום "סריקת מתכון" - מתמונה, מקישור או מטקסט) ----------
