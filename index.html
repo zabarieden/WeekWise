@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=827" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=828" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -5418,14 +5418,14 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=769"></script>
+    <script src="i18n/core.js?v=770"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=34"></script>
     <script src="app.js?v=831"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=1"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
-    <script src="food-find.js?v=1"></script>
+    <script src="food-find.js?v=2"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=7"></script>
@@ -5447,7 +5447,7 @@
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=93"></script>
+    <script src="home.js?v=94"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=4"></script>
     <script src="water.js?v=17"></script>

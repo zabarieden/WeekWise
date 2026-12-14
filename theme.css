@@ -15787,8 +15787,7 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .myday-focus-btn:focus-visible { outline: 2px solid var(--accent-pink-text, var(--accent-pink)); outline-offset: 2px; }
 /* 🏳️ "כל היעדים" בתוך הפוקוס (הבחירה שלה 13: הדגל והפוקוס = כפתור אחד) - פותח את המבט המהיר על היעדים */
 .hf-all-goals { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; max-width: 100%; padding: 4px 13px; border: none; border-radius: 999px; background: color-mix(in srgb, var(--focus-neon) 11%, transparent); color: var(--focus-neon); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.hf-all-goals svg { flex: none; }
-.hf-all-goals span { min-width: 0; overflow-wrap: break-word; }
+.hf-all-goals svg { flex: none; overflow: visible; }
 .hf-all-goals:active { transform: scale(.95); }
 /* 💬 בועת השאלה של העוזרת (הבחירות שלה 26 + 32, 2026-12-12: "שאנשים יבדילו... בכל ערכת נושא... גם לבהיר וגם לכהה"):
    כשהשאלה מופיעה עובר עליה גל אור אחד, טבעת דקה בצבע הערכה נושמת לאט עד שמתחילים לכתוב (ai-chat.js aiChatAskCalm),
@@ -16226,7 +16225,20 @@ body.home-focus-on:has(> .app-tour-layer) .home-hero-panel:not(.hidden) ~ .ai-br
 .home-focus-layer .home-focus-note svg { width: 31px; height: 31px; }
 .home-focus-layer .home-focus-exit { width: 56px; height: 56px; }
 .home-focus-layer .home-focus-exit svg { width: 31px; height: 31px; }
-.home-focus-layer .hf-all-goals { min-height: 40px; padding: 6px 15px; font-size: .86rem; }
+/* 🫙 "כל היעדים" - צנצנת קטנה וזוהרת באותו גודל ובאותה הילה של ה-◎ והפתק, עם נוזל שעולה לפי ההתקדמות */
+.home-focus-layer .hf-all-goals { width: 56px; height: 56px; min-height: 56px; display: grid; place-items: center; padding: 0; border-radius: 50%; background: none; --hglow: color-mix(in srgb, var(--accent-pink-text) 70%, #fff); color: color-mix(in srgb, var(--accent-pink-text) 35%, #fff); }
+html.light-mode .home-focus-layer .hf-all-goals { --hglow: color-mix(in srgb, var(--accent-purple) 55%, #fff); color: var(--accent-purple); background: none; }
+.hf-all-goals svg { width: 32px; height: 32px; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hglow) 85%, transparent)) drop-shadow(0 0 13px color-mix(in srgb, var(--hglow) 45%, transparent)); transition: filter .25s ease; }
+html.light-mode .hf-all-goals svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 50%, transparent)); }
+.hf-all-goals:is(:hover, :focus-visible) svg { filter: drop-shadow(0 0 6px var(--hglow)) drop-shadow(0 0 18px color-mix(in srgb, var(--hglow) 60%, transparent)); }
+.hf-all-goals:focus-visible { outline: 2px solid color-mix(in srgb, var(--hglow) 70%, transparent); outline-offset: 2px; }
+.hf-jar-liq { fill: var(--hglow); opacity: .72; animation: hfJarWave 6s linear infinite; }
+html.light-mode .hf-jar-liq { fill: var(--accent-purple); opacity: .48; }
+.hf-jar-bub { fill: #fff; opacity: .8; animation: hfJarBub 4s ease-in-out infinite; }
+.hf-jar-bub.is-2 { animation-delay: -2.1s; }
+@keyframes hfJarWave { to { transform: translateX(12px); } }
+@keyframes hfJarBub { 0% { transform: translateY(1px); opacity: 0; } 35% { opacity: .85; } 100% { transform: translateY(-4px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hf-jar-liq, .hf-jar-bub { animation: none; } }
 /* הכדור של העוזר בפינה למטה לא מכסה את השורה האחרונה */
 .home-focus-layer .home-focus-body { padding-bottom: 76px; }
 @media (min-width: 700px) {
@@ -16240,6 +16252,8 @@ body.home-focus-on:has(> .app-tour-layer) .home-hero-panel:not(.hidden) ~ .ai-br
     .home-focus-layer .home-focus-note svg { width: 36px; height: 36px; }
     .home-focus-layer .home-focus-exit { width: 64px; height: 64px; }
     .home-focus-layer .home-focus-exit svg { width: 36px; height: 36px; }
+    .home-focus-layer .hf-all-goals { width: 64px; height: 64px; }
+    .hf-all-goals svg { width: 38px; height: 38px; }
 }
 
 /* ============ 🔎 "לא מצאנו התאמה מדויקת" - הצעות, הזנה ידנית והמאכלים שלי (food-find.js, 2026-12-14) ============ */

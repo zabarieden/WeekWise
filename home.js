@@ -1246,6 +1246,14 @@ function homeFocusDaysTo(dateStr) {
     now.setHours(0, 0, 0, 0);
     return Math.max(0, Math.round((end - now) / 86400000));
 }
+function homeFocusJarSvg() {
+    const list = homeFocusActiveGoals();
+    const avg = list.length && typeof visionGoalProgress === 'function'
+        ? list.reduce((n, g) => n + Math.max(0, Math.min(100, Number(visionGoalProgress(g).pct) || 0)), 0) / list.length : 0;
+    const top = 20.6 - 11.6 * Math.max(.12, Math.min(1, avg / 100)); // תמיד יש קצת בתחתית, שתיראה כמו צנצנת ולא כמו קופסה
+    const body = 'M8.1 6v.9c0 .8-.4 1.4-1.1 2C5.7 10 5 11.1 5 12.7v5.2a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-5.2c0-1.6-.7-2.7-2-3.8-.7-.6-1.1-1.2-1.1-2V6';
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false"><defs><clipPath id="hf-jar-clip"><path d="${body}z"/></clipPath></defs><g clip-path="url(#hf-jar-clip)"><g transform="translate(0 ${top.toFixed(2)})"><path class="hf-jar-liq" d="M-12 .5q3-1.5 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0V24H-12z"/></g><circle class="hf-jar-bub" cx="9.6" cy="18.6" r=".75"/><circle class="hf-jar-bub is-2" cx="13.8" cy="19.2" r=".55"/></g><path d="${body}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="6.9" y="2.9" width="10.2" height="3.1" rx="1.2" stroke="currentColor" stroke-width="1.8"/></svg>`;
+}
 function homeFocusGoalsHtml() {
     const goals = homeFocusGoals();
     const yearEnd = `${new Date().getFullYear()}-12-31`;
@@ -1253,11 +1261,12 @@ function homeFocusGoalsHtml() {
     // כמה שיותר נקי (לפי בקשה מפורשת, 2026-12-05): בלי אימוג'י ובלי אחוזים, והעיפרון קטן למטה מתחת למטרות
     // בלי הכותרת "המטרות שלי" (לפי בקשה מפורשת, 2026-12-05: "שלא יהיה רשום המטרות שלי שיהיה רק עיפרון קטן")
     const label = myDayEsc(t('home_focus_goals_title'));
-    // 🏳️ "כל היעדים" = המבט המהיר שהיה בדגל במסך הבית (הבחירה שלה 13, 2026-12-12: הדגל והפוקוס = כפתור אחד) - רק כשיש יעדים
+    // 🫙 "כל היעדים" = המבט המהיר (הבחירה שלה 13, 2026-12-12) - רק כשיש יעדים. בלי מילים: צנצנת קטנה וזוהרת כמו ה-◎ והפתק,
+    // שמתמלאת לפי ההתקדמות הממוצעת ביעדים - אותן צנצנות שנפתחות ממנה (הבחירה שלה 2026-12-14: "צנצנת שמתמלאת")
     const allBox = document.getElementById('home-focus-all');
     const all = typeof openGoalsPeek === 'function' && homeFocusActiveGoals().length
-        ? `<button type="button" class="hf-all-goals" onclick="openGoalsPeek()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>${myDayEsc(t('hf_all_goals'))}</span></button>` : '';
-    if (allBox) allBox.innerHTML = all; // ליד ה-◎ ולא בתוך הרשימה (בקשתה 2026-12-14)
+        ? `<button type="button" class="hf-all-goals" onclick="openGoalsPeek()" aria-label="${myDayEsc(t('hf_all_goals'))}" title="${myDayEsc(t('hf_all_goals'))}">${homeFocusJarSvg()}</button>` : '';
+    if (allBox && allBox.innerHTML !== all) allBox.innerHTML = all; // ליד ה-◎ ולא בתוך הרשימה (בקשתה 2026-12-14)
     if (!goals.length) return `<section class="hf-goals is-empty" aria-label="${label}"><div class="hf-goals-head"><button type="button" class="hf-goals-pick" onclick="openHomeFocusGoalPicker()">${myDayEsc(t('home_focus_goals_choose'))}</button></div></section>`;
     const edit = `<button type="button" class="hf-goals-pick hf-goals-edit" onclick="openHomeFocusGoalPicker()" aria-label="${myDayEsc(t('home_focus_goals_change'))}" title="${myDayEsc(t('home_focus_goals_change'))}">${HF_PENCIL}</button>`;
     const rows = goals.map(g => {

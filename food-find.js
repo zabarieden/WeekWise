@@ -1,8 +1,8 @@
 // 🔎 "לא מצאנו התאמה מדויקת" (2026-12-14, לפי בקשה מפורשת: "בלי להמציא קלוריות"). מאכל שלא זוהה לא נרשם עם מספר
 // מנוחש: מציעים עד 5 מאכלים דומים, ואם אף אחד לא מתאים - טופס קצר להזנה ידנית. כל מאכל שנבחר או הוזן נשמר אצל
 // המשתמש, ובפעם הבאה מזוהה לבד. food-calc.js עושה את החישוב; כאן רק המסך, השמירה והחיפוש החיצוני
-let FF_DB = false;        // הטבלה user_foods (כל המכשירים של אותו חשבון)
-let FF_LOOKUP = false;  // הפונקציה food-lookup: מאגרי מוצרים וברקוד, ואחריהם חיפוש ברשת
+let FF_DB = true;        // הטבלה user_foods (כל המכשירים של אותו חשבון)
+let FF_LOOKUP = true;  // הפונקציה food-lookup: מאגרי מוצרים וברקוד, ואחריהם חיפוש ברשת
 const ffEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ffNum = v => { if (v == null || String(v).trim() === '') return null; const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? n : null; };
 const ffR1 = n => Math.round(n * 10) / 10;
