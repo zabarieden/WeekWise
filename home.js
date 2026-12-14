@@ -622,8 +622,10 @@ function renderMyDayTimeline(container, items, focusItems) {
     if (focusItems && focusItems.length && myDayFilter !== 'food') container.appendChild(buildDailyFocusBanner(focusItems));
     // "כל הכבוד, סיימת את כל המשימות להיום" - רק בתוך "היום שלי" הפתוח, באמצע ובראש הרשימה, בכל לשונית (בקשתה 2026-12-13:
     // "שיראו אותו באמצע אבל רק שפותחים את השגרה - אני מנסה שיהיה מנימליסטי ויעיל המסך"). בפס הסגור בבית - כלום (renderMyDayBar).
-    // כאן ולא ב-loadTodayTasks, כי כל ציור מחדש של הציר (פתיחה, מעבר לשונית) מנקה את הרשימה
-    const doneKey = myDayAllDoneKey(items);
+    // כאן ולא ב-loadTodayTasks, כי כל ציור מחדש של הציר (פתיחה, מעבר לשונית) מנקה את הרשימה.
+    // רק ב"הכול" (בקשתה 2026-12-14: "שיהיה רק בהכל"); ב"תזונה" יש הודעה משלה על היום באוכל (fdDayMood ב-food-day.js),
+    // וביום שכולו אוכל ("הכול" = הציר של האוכל) - ההודעה של האוכל, ולא שתיהן
+    const doneKey = myDayFilter === 'all' && !(typeof fdMoodNow === 'function' && items.length && items.every(it => it.group === 'food') && fdMoodNow(items)) ? myDayAllDoneKey(items) : null;
     if (doneKey) {
         const msg = document.createElement('p');
         msg.className = 'today-tasks-celebration is-all-done';
