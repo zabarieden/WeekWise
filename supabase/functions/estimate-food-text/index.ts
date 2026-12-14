@@ -145,18 +145,19 @@ async function lookupOpenFoodFacts(text: string): Promise<string | null> {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 4000);
         const res = await fetch(
-            `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(text)}&search_simple=1&action=process&json=1&page_size=3`,
+            // הכתובת הקודמת (cgi/search.pl) מחזירה 503 מאז דצמבר 2026 - זו כתובת החיפוש החדשה של אותו מאגר
+            `https://search.openfoodfacts.org/search?q=${encodeURIComponent(text)}&langs=he,en&page_size=8&fields=product_name,product_name_he,brands,nutriments`,
             { headers: { "User-Agent": "NOT10ai/1.0 (contact: not10.ai.00@gmail.com)" }, signal: controller.signal },
         );
         clearTimeout(timeout);
         if (!res.ok) return null;
         const data = await res.json();
-        const products = (data?.products || [])
+        const products = (data?.hits || data?.products || [])
             .filter((p: any) => p?.nutriments?.["energy-kcal_100g"] != null)
             .slice(0, 3);
         if (!products.length) return null;
         return products
-            .map((p: any) => `"${p.product_name || p.product_name_he || "?"}" (brand: ${p.brands || "unknown"}): ${Math.round(p.nutriments["energy-kcal_100g"])} kcal/100g${p.nutriments.proteins_100g != null ? `, ${Math.round(p.nutriments.proteins_100g * 10) / 10}g protein/100g` : ""}`)
+            .map((p: any) => `"${p.product_name || p.product_name_he || "?"}" (brand: ${String((Array.isArray(p.brands) ? p.brands[0] : p.brands) || "unknown").replace(/^[a-z]{2}:/, "")}): ${Math.round(p.nutriments["energy-kcal_100g"])} kcal/100g${p.nutriments.proteins_100g != null ? `, ${Math.round(p.nutriments.proteins_100g * 10) / 10}g protein/100g` : ""}`)
             .join("; ");
     } catch {
         return null; // תקלת רשת/timeout - נופלים בשקט, בלי שינוי התנהגות
