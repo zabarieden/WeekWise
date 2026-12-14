@@ -14333,12 +14333,12 @@ html.light-mode .wxp-card { background: var(--card-bg, #fff); }
 body.home-focus-on .home-treat-ticket { display: none; }
 html.light-mode .home-top-tools .home-tool-btn svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 50%, transparent)); }
 /* ◎ בפוקוס - אותם אייקונים עדינים כמו בפינה של מסך הבית: רק הסמל הזוהר, בלי עיגול ומסגרת (בקשתה 2026-12-05) */
-.home-focus-foot :is(.home-focus-note, .home-focus-exit) { --hglow: color-mix(in srgb, var(--accent-pink-text) 70%, #fff); border: none; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: color-mix(in srgb, var(--accent-pink-text) 35%, #fff); }
-.home-focus-foot :is(.home-focus-note, .home-focus-exit) svg { overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hglow) 85%, transparent)) drop-shadow(0 0 13px color-mix(in srgb, var(--hglow) 45%, transparent)); transition: filter .25s ease; }
-.home-focus-foot :is(.home-focus-note, .home-focus-exit):is(:hover, :focus-visible) svg { filter: drop-shadow(0 0 6px var(--hglow)) drop-shadow(0 0 18px color-mix(in srgb, var(--hglow) 60%, transparent)); }
-.home-focus-foot :is(.home-focus-note, .home-focus-exit):focus-visible { outline: 2px solid color-mix(in srgb, var(--hglow) 70%, transparent); outline-offset: 2px; border-radius: 50%; }
-html.light-mode .home-focus-foot :is(.home-focus-note, .home-focus-exit) { --hglow: color-mix(in srgb, var(--accent-purple) 55%, #fff); color: var(--accent-purple); }
-html.light-mode .home-focus-foot :is(.home-focus-note, .home-focus-exit) svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 50%, transparent)); }
+.home-focus-layer :is(.home-focus-note, .home-focus-exit) { --hglow: color-mix(in srgb, var(--accent-pink-text) 70%, #fff); border: none; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: color-mix(in srgb, var(--accent-pink-text) 35%, #fff); }
+.home-focus-layer :is(.home-focus-note, .home-focus-exit) svg { overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hglow) 85%, transparent)) drop-shadow(0 0 13px color-mix(in srgb, var(--hglow) 45%, transparent)); transition: filter .25s ease; }
+.home-focus-layer :is(.home-focus-note, .home-focus-exit):is(:hover, :focus-visible) svg { filter: drop-shadow(0 0 6px var(--hglow)) drop-shadow(0 0 18px color-mix(in srgb, var(--hglow) 60%, transparent)); }
+.home-focus-layer :is(.home-focus-note, .home-focus-exit):focus-visible { outline: 2px solid color-mix(in srgb, var(--hglow) 70%, transparent); outline-offset: 2px; border-radius: 50%; }
+html.light-mode .home-focus-layer :is(.home-focus-note, .home-focus-exit) { --hglow: color-mix(in srgb, var(--accent-purple) 55%, #fff); color: var(--accent-purple); }
+html.light-mode .home-focus-layer :is(.home-focus-note, .home-focus-exit) svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 50%, transparent)); }
 /* 💼 מתג הכניסה המהירה למשימות לעבודה, מתחת ל"לחבר להשגרה שלי" (2026-12-05) */
 .wk2-home-row { margin: 10px 0 4px; }
 /* 🌡️ המעלות ליד התאריך, באותה שורה - מימין או משמאל לו לפי ההגדרות (בקשתה 2026-12-05: "תשים ליד התאריך שיהיה יפה";
@@ -16060,8 +16060,32 @@ html.light-mode:is([data-color-theme="mono_bw"], [data-color-theme="gray_gold"],
 /* ↔️ גרירת מחברות בתיק ובכיס הפתוח (bagInitNotebookReorder ב-bag.js, 2026-12-13): המחברת שנגררת מתרוממת, ובזמן הגרירה הדף לא נגלל */
 .bag-nb-reorder :is(.nb-cover, .bag-item[data-notebook-id]) { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .bag-nb-reorder.is-reordering { touch-action: none; scroll-behavior: auto; }
-.bag-nb-reorder .is-lifted { position: relative; z-index: 2; transform: scale(1.06); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3); cursor: grabbing; transition: transform 0.15s, box-shadow 0.15s; }
-@media (prefers-reduced-motion: reduce) { .bag-nb-reorder .is-lifted { transform: none; transition: none; } }
+.bag-nb-reorder .is-lifted, .bag-nb-reorder .nb-cover.is-lifted:hover { position: relative; z-index: 30; transform: scale(1.06); box-shadow: 0 14px 26px rgba(0, 0, 0, 0.38); cursor: grabbing; transition: transform 0.15s, box-shadow 0.15s; }
+/* המחברת נעה עם האצבע (opts.follow ב-home.js, 2026-12-14): המסגרת המקווקוות = המקום שאליו היא תיכנס */
+.bag-nb-reorder.lp-follow { position: relative; }
+.bag-pocket-row.lp-follow { padding-block: 12px; margin-block: -6px; }
+.lp-slot { position: absolute; z-index: 0; box-sizing: border-box; border-radius: 10px; border: 2px dashed color-mix(in srgb, var(--pocket, var(--accent-purple)) 75%, var(--text-primary)); background: color-mix(in srgb, var(--pocket, var(--accent-purple)) 14%, transparent); pointer-events: none; }
+.bag-binder .lp-slot { border-radius: 14px; border-color: color-mix(in srgb, var(--pocket, #8b5cf6) 70%, #1f1d1a); }
+/* ✏️↔️ מצב סידור (לחיצה ארוכה): המחברות מתנדנדות קלות, לכל אחת עיפרון (נגיעה = עריכה), ו"סיום" למטה. rotate ולא transform -
+   כי transform משמש להחלקה של המחברות שמפנות מקום */
+@keyframes lpSway { from { rotate: -1.1deg; } to { rotate: 1.1deg; } }
+@keyframes lpSwayRow { from { rotate: -.35deg; } to { rotate: .35deg; } }
+.bag-nb-reorder.is-arranging :is(.nb-cover, .bag-item[data-notebook-id]) { touch-action: none; cursor: grab; animation: lpSway .26s ease-in-out infinite alternate; }
+.bag-nb-reorder.is-arranging .bag-item[data-notebook-id] { animation-name: lpSwayRow; }
+.bag-nb-reorder.is-arranging :is(.nb-cover, .bag-item[data-notebook-id]):nth-child(2n) { animation-delay: -.13s; animation-direction: alternate-reverse; }
+.bag-nb-reorder.is-arranging .nb-cover:is(:hover, :focus-visible):not(.is-lifted) { transform: none; }
+.bag-nb-reorder.is-arranging > .is-lifted[data-notebook-id] { animation: none; cursor: grabbing; }
+.lp-pen { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: #4c1d95; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); }
+.lp-pen .btn-edit-icon { width: 15px; height: 15px; }
+.nb-cover .lp-pen { position: absolute; top: 5px; inset-inline-end: 5px; }
+.bag-item .lp-pen { margin-inline-start: auto; background: #f1ecfb; box-shadow: none; }
+.bag-nb-reorder.is-arranging .bag-item[data-notebook-id] > svg { display: none; }
+.lp-done { position: absolute; inset-inline: 0; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 1890; width: fit-content; max-width: calc(100% - 48px); margin-inline: auto; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 8px 26px; box-sizing: border-box; border: none; border-radius: 999px; background: var(--accent-purple); color: #fff; font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, .38); animation: fadeIn .18s ease-out; }
+.lp-done svg { width: 22px; height: 22px; }
+.lp-done .ic-check circle { fill: none; stroke: rgba(255, 255, 255, .55); }
+.lp-done .ic-check path { stroke: #fff; }
+.lp-done:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .bag-nb-reorder .is-lifted { transform: none; transition: none; } .bag-nb-reorder.is-arranging :is(.nb-cover, .bag-item[data-notebook-id]) { animation: none; outline: 2px dashed color-mix(in srgb, var(--accent-purple) 70%, transparent); outline-offset: 1px; } }
 /* 🔢 "כמה אכלתי?" בעוזר (aiFoodQtyRow ב-ai-chat.js, 2026-12-13): ×1 ×2 ×3 ×4 או מספר - אותה ארוחה מתעדכנת */
 .ai-food-qty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 8px; white-space: normal; }
 .ai-food-qty-q { font-size: .78rem; font-weight: 700; color: var(--text-secondary); }
@@ -16079,7 +16103,10 @@ body.home-focus-on .home-hero-panel:not(.hidden) ~ .ai-brain-fab { z-index: 3610
 body.home-focus-on .home-hero-panel:not(.hidden) ~ .ai-brain-fab .ai-orb { width: 46px; }
 body.home-focus-on .home-hero-panel:not(.hidden) ~ .ai-brain-fab .ai-brain-icon { font-size: 2.2rem; }
 body.home-focus-on .phone-wrapper:has(#home-focus-layer .hf-pick) .ai-brain-fab { visibility: hidden; }
-/* בסיור פס הכפתורים יושב בתחתית - הפתק, ה-◎ והעוזר של הפוקוס עולים מעליו כדי שיראו אותם שלמים */
+/* ◎ היציאה מהפוקוס למעלה בצד (שמאל בעברית), באותו מקום של האייקונים במסך הבית (בקשתה 2026-12-14: "את האייקון הקטן תשים
+   למעלה מצד שמאל"). חלון המטרות של הפוקוס (.hf-pick, z 30) מעליו */
+.home-focus-layer > .home-focus-exit { position: absolute; top: max(18px, env(safe-area-inset-top, 0px)); inset-inline-end: 16px; z-index: 5; }
+/* בסיור פס הכפתורים יושב בתחתית - הפתק והעוזר של הפוקוס עולים מעליו כדי שיראו אותם שלמים */
 body:has(> .app-tour-layer) .home-focus-layer { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
 body.home-focus-on:has(> .app-tour-layer) .home-hero-panel:not(.hidden) ~ .ai-brain-fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); transition: none; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.

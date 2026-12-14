@@ -588,7 +588,8 @@ function myDayFormatMinutes(m) {
 // בראש "היום שלי". נגיעה סוגרת את "היום שלי" ופותחת את הפוקוס
 const MY_DAY_FOCUS_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>';
 function myDayFocusBtnShows(items) {
-    if (!items.length) return false;
+    // בסיור הפוקוס מראים את הכפתור גם ביום ריק (appTourFocusBtn ב-app.js)
+    if (!items.length) return typeof appTourFocusDemo !== 'undefined' && appTourFocusDemo;
     if (myDayFilter === 'routine') return true;
     if (myDayFilter !== 'all') return false;
     const row = document.getElementById('myday-filters');
@@ -770,26 +771,125 @@ function myDayTabsMove(row, moved, ref) { lpReorderMove(row, '.myday-filter', mo
 // לחיצה ארוכה (MY_DAY_TAB_HOLD_MS) על פריט ואז גרירה - בטלפון ובמחשב. בעכבר גם בלי לחכות: לוחצים וגוררים מיד (בקשתה 2026-12-13:
 // "אפשר להזיז רק במובייל ולא בדפדפן" - בדפדפן לוחצים וגוררים, לא מחכים). opts.sel = הפריטים שאפשר לגרור, opts.onEnd = שמירת הסדר.
 // בשורה שנגללת הצידה (הצ'יפים של היעדים) - קרוב לקצה השורה היא נגללת לבד. opts.vertical = רשימה לגובה (המחברות בכיס הפתוח),
-// ואז opts.scroller (מה שנגלל) נגלל לבד קרוב למעלה / למטה
+// ואז opts.scroller (מה שנגלל) נגלל לבד קרוב למעלה / למטה.
+// ↔️ opts.follow (המחברות, בקשתה 2026-12-14: "שההחלפה עצמה תהיה ברורה ורואים את הגרירה בפעולה עצמה"): הפריט נדבק לאצבע ונע איתה,
+// במקום שאליו הוא ייכנס מופיעה מסגרת מקווקוות, והאחרים מחליקים ומפנים לו מקום. ההחלפה נקבעת לפי הקצה הקדמי של הפריט הנגרר.
+// opts.arrange ("שלחיצה ארוכה יראה כאילו אפשר לערוך ולהחליף") = { onTap(btn) }: לחיצה ארוכה פותחת מצב סידור שנשאר פתוח -
+// הפריטים מתנדנדים קלות עם עיפרון, גוררים בלי לחכות, נגיעה = עריכה, ו"סיום" / נגיעה בחוץ / Escape סוגרים
 function lpReorderInit(row, opts) {
     const sel = opts.sel;
-    let hold = null, drag = null, sx = 0, sy = 0, swallowClick = false, mouseDown = null;
+    let hold = null, drag = null, sx = 0, sy = 0, swallowClick = false, mouseDown = null, arranging = false;
+    // המקום של הפריט בשורה בלי ההזזה שלו (row הוא ה-offsetParent, ר' .lp-follow ב-theme.css)
+    const homeAt = btn => { const rr = row.getBoundingClientRect(); return { x: rr.left + row.clientLeft + btn.offsetLeft - row.scrollLeft, y: rr.top + row.clientTop + btn.offsetTop - row.scrollTop }; };
+    const slotSync = () => {
+        const b = drag.btn, s = drag.slot;
+        s.style.left = `${b.offsetLeft}px`; s.style.top = `${b.offsetTop}px`; s.style.width = `${b.offsetWidth}px`; s.style.height = `${b.offsetHeight}px`;
+    };
+    const followSync = () => {
+        const h = homeAt(drag.btn);
+        drag.btn.style.translate = `${opts.vertical ? 0 : Math.round(drag.x - drag.gx - h.x)}px ${opts.vertical ? Math.round(drag.y - drag.gy - h.y) : 0}px`;
+    };
+    const followStart = () => {
+        const h = homeAt(drag.btn);
+        drag.gx = drag.x - h.x; drag.gy = drag.y - h.y;
+        row.querySelectorAll('.lp-slot').forEach(s => s.remove());
+        drag.slot = document.createElement('div');
+        drag.slot.className = 'lp-slot';
+        drag.slot.setAttribute('aria-hidden', 'true');
+        row.appendChild(drag.slot);
+        drag.btn.style.transition = '';
+        slotSync();
+        followSync();
+        const d = drag;
+        const tick = () => { if (drag !== d) return; if (followScroll()) followMove(); requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+    };
+    // קרוב לקצה - מה שנגלל ממשיך להיגלל גם כשהאצבע עומדת במקום
+    const followScroll = () => {
+        const el = opts.vertical ? opts.scroller : row;
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const near = opts.vertical ? (drag.y < r.top + 48 ? -7 : drag.y > r.bottom - 48 ? 7 : 0) : (drag.x < r.left + 34 ? -6 : drag.x > r.right - 34 ? 6 : 0);
+        if (!near) return false;
+        const k = opts.vertical ? 'scrollTop' : 'scrollLeft', was = el[k];
+        el[k] += near;
+        return el[k] !== was;
+    };
+    const followMove = () => {
+        const rtl = !opts.vertical && getComputedStyle(row).direction === 'rtl';
+        const mid = el => (opts.vertical ? el.offsetTop + el.offsetHeight / 2 : (el.offsetLeft + el.offsetWidth / 2) * (rtl ? -1 : 1));
+        const h = homeAt(drag.btn);
+        const at = mid(drag.btn) + (opts.vertical ? drag.y - drag.gy - h.y : (drag.x - drag.gx - h.x) * (rtl ? -1 : 1));
+        const all = [...row.querySelectorAll(sel)].filter(b => !b.classList.contains('hidden'));
+        const rest = all.filter(b => b !== drag.btn);
+        // שכן מפנה מקום כשהקצה הקדמי של הנגרר עובר את האמצע שלו (כך גם פריטים בגבהים שונים לא "קופצים" הלוך וחזור)
+        const half = (opts.vertical ? drag.btn.offsetHeight : drag.btn.offsetWidth) / 2, cur = all.indexOf(drag.btn);
+        const idx = rest.filter((b, i) => (i < cur ? at - half >= mid(b) : at + half > mid(b))).length;
+        if (idx !== cur) {
+            lpReorderMove(row, sel, drag.btn, rest[idx] || null);
+            slotSync();
+            try { if (navigator.vibrate) navigator.vibrate(6); } catch {}
+        }
+        followSync();
+    };
+    const followEnd = d => {
+        const btn = d.btn, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        btn.style.transition = calm ? 'none' : 'translate .2s ease, transform .2s ease, box-shadow .2s ease';
+        btn.style.translate = '0px 0px';
+        setTimeout(() => { if (drag && drag.btn === btn) return; btn.style.translate = ''; btn.style.transition = ''; d.slot.remove(); }, calm ? 0 : 210);
+    };
+    // ✏️↔️ מצב הסידור
+    let arrangeOff = null;
+    const arrangeOn = () => {
+        if (arranging || !opts.arrange) return;
+        arranging = true;
+        row.classList.add('is-arranging');
+        row.querySelectorAll(sel).forEach(b => { if (!b.querySelector('.lp-pen')) b.insertAdjacentHTML('beforeend', `<span class="lp-pen" aria-hidden="true">${EDIT_ICON_SVG}</span>`); });
+        document.querySelectorAll('.lp-done').forEach(x => x.remove());
+        const done = document.createElement('button');
+        done.type = 'button';
+        done.className = 'lp-done';
+        done.innerHTML = `${CHECK_ICON_SVG}<span>${myDayEsc(t('shop_again_done'))}</span>`;
+        (document.querySelector('.phone-wrapper') || document.body).appendChild(done);
+        const outside = e => { if (!e.target.closest || (!done.contains(e.target) && !(row.contains(e.target) && e.target.closest(sel)))) off(); };
+        const key = e => { if (e.key === 'Escape') { e.stopPropagation(); off(); } };
+        // המסך צויר מחדש או נסגר (למשל "אחורה" בטלפון) - המצב נסגר איתו
+        const watch = setInterval(() => { if (!row.isConnected || !row.offsetParent) off(); }, 400);
+        const off = () => {
+            if (!arranging) return;
+            arranging = false;
+            clearInterval(watch);
+            document.removeEventListener('pointerdown', outside, true);
+            document.removeEventListener('keydown', key, true);
+            row.classList.remove('is-arranging');
+            row.querySelectorAll('.lp-pen').forEach(x => x.remove());
+            done.remove();
+        };
+        arrangeOff = off;
+        done.addEventListener('click', off);
+        document.addEventListener('pointerdown', outside, true);
+        document.addEventListener('keydown', key, true);
+    };
     const cancelHold = () => { if (hold) { clearTimeout(hold); hold = null; } };
     const lift = (btn, pointerId) => {
-        drag = { btn, pointerId };
+        drag = { btn, pointerId, x: sx, y: sy };
         try { btn.setPointerCapture(pointerId); } catch {}
         btn.classList.add('is-lifted');
         row.classList.add('is-reordering');
+        if (opts.follow) followStart();
         try { if (navigator.vibrate) navigator.vibrate(12); } catch {}
     };
+    if (opts.follow) row.classList.add('lp-follow');
     row.addEventListener('pointerdown', e => {
         const btn = e.target.closest(sel);
         if (!btn || btn.parentNode !== row || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
         sx = e.clientX; sy = e.clientY;
         cancelHold();
         const pointerId = e.pointerId;
-        mouseDown = e.pointerType === 'mouse' ? { btn, pointerId } : null;
-        hold = setTimeout(() => { hold = null; mouseDown = null; lift(btn, pointerId); }, MY_DAY_TAB_HOLD_MS);
+        // במצב סידור - גם באצבע גוררים מיד, בלי לחכות
+        mouseDown = e.pointerType === 'mouse' || arranging ? { btn, pointerId } : null;
+        if (arranging) return;
+        hold = setTimeout(() => { hold = null; mouseDown = null; arrangeOn(); lift(btn, pointerId); }, MY_DAY_TAB_HOLD_MS);
     });
     row.addEventListener('pointermove', e => {
         // עכבר: לוחצים וגוררים - הגרירה מתחילה מיד כשזזים
@@ -803,6 +903,7 @@ function lpReorderInit(row, opts) {
         if (hold && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancelHold();
         if (!drag || e.pointerId !== drag.pointerId) return;
         e.preventDefault();
+        if (opts.follow) { drag.x = e.clientX; drag.y = e.clientY; followMove(); return; }
         if (!opts.vertical && row.scrollWidth > row.clientWidth + 2) {
             const rr = row.getBoundingClientRect();
             if (e.clientX < rr.left + 34) row.scrollLeft -= 10;
@@ -832,6 +933,7 @@ function lpReorderInit(row, opts) {
         drag = null;
         d.btn.classList.remove('is-lifted');
         row.classList.remove('is-reordering');
+        if (opts.follow) followEnd(d);
         try { d.btn.releasePointerCapture(d.pointerId); } catch {}
         // השחרור אחרי לחיצה ארוכה לא בוחר
         swallowClick = true;
@@ -840,14 +942,17 @@ function lpReorderInit(row, opts) {
     };
     row.addEventListener('pointerup', end);
     row.addEventListener('pointercancel', end);
-    row.addEventListener('lostpointercapture', end);
+    // באצבע הדפדפן "תופס" קודם את מה שמתחתיה בתוך הפריט; כשהפריט עצמו תופס אותה במקומו זו לא סוף הגרירה
+    row.addEventListener('lostpointercapture', e => { if (drag && e.target === drag.btn) end(e); });
     row.addEventListener('click', e => {
-        if (!swallowClick) return;
+        const tapped = arranging && !swallowClick ? e.target.closest(sel) : null;
+        if (!swallowClick && !tapped) return;
         swallowClick = false;
         e.stopPropagation();
         e.preventDefault();
+        if (tapped) { arrangeOff(); opts.arrange.onTap(tapped); }
     }, true);
-    row.addEventListener('contextmenu', e => { if (drag || hold) e.preventDefault(); });
+    row.addEventListener('contextmenu', e => { if (drag || hold || arranging) e.preventDefault(); });
     // בזמן גרירה המגירה לא נגללת
     row.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
 }

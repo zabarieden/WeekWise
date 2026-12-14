@@ -2482,7 +2482,10 @@ const APP_TOUR_STEPS = [
     { id: 'wx', ch: 'home', ctx: 'home', icon: '⛅', target: '#home-greeting-date', titleKey: 'apptour_wx_title', text: 'apptour_wx_pick_text', optional: true, wxPreview: true, wxPick: true },
     { id: 'wx_menu', ch: 'home', ctx: 'menu', icon: '⛅', target: '#hamburger-drawer-overlay .menu-wx-row', titleKey: 'disc_t_weather', text: 'apptour_wx_menu_text' },
     // opens = 👆 לומדים תוך כדי עשייה (בחירתה 2026-12-05): כשהשלב הבא בתוך מה שהכפתור פותח - נוגעים בכפתור האמיתי כדי להיכנס
-    { id: 'focus', ch: 'home', ctx: 'home', icon: '◎', target: '#myday-bar', titleKey: 'home_focus_label', text: 'apptour_focus_text', optional: true },
+    // ◎ איך נכנסים ואיך יוצאים (בקשתה 2026-12-14: "תסביר בסיור של הפוקוס איך נכנסים איך יוצאים"): נוגעים בפס של "היום שלי", ואז
+    // בכפתור הפוקוס עצמו (appTourFocusDemo מציג אותו גם ביום ריק), ובסוף ב-◎ שלמעלה
+    { id: 'focus', ch: 'home', ctx: 'home', icon: '◎', target: '#myday-bar', titleKey: 'home_focus_label', text: 'apptour_focus_text', optional: true, opens: 'myday' },
+    { id: 'f_enter', ch: 'home', ctx: 'myday', icon: '◎', target: '#myday-focus-btn', titleKey: 'apptour_f_enter_title', text: 'apptour_f_enter_text', when: appTourFocusAvailable, soft: true, opens: 'focus' },
     // בתוך מצב הפוקוס עצמו (לפי בקשה מפורשת, 2026-11-08: "שהסיור יסביר על הפוקוס"): הכרטיס, פתק באמצע, יציאה
     { id: 'f_card', ch: 'home', ctx: 'focus', icon: '◎', target: '#home-focus-body', titleKey: 'apptour_f_card_title', text: 'apptour_f_card_text', when: appTourFocusAvailable },
     // 🔗 בלוק בפוקוס (2026-11-18: "אני רוצה את הפוקוס גם שתהיה דוגמא וגם את הסיור") - כשאין עוד בלוק, בלוק לדוגמה (homeFocusDemoBlock)
@@ -2490,7 +2493,7 @@ const APP_TOUR_STEPS = [
     { id: 'f_note', ch: 'home', ctx: 'focus', icon: '📝', target: '#home-focus-layer .home-focus-note', titleKey: 'apptour_f_note_title', text: 'apptour_f_note_text', when: appTourFocusAvailable },
     // העוזר גם בתוך הפוקוס (בקשתה 2026-12-14) - אותה בועה בצבעי הערכה, למטה בצד
     { id: 'f_ai', ch: 'home', ctx: 'focus', icon: '🌟', target: '#btn-ai-brain-fab', titleKey: 'ai_brain_fab_title', text: 'apptour_f_ai_text', when: appTourFocusAvailable },
-    { id: 'f_exit', ch: 'home', ctx: 'focus', icon: '◎', target: '#home-focus-layer .home-focus-exit', titleKey: 'home_focus_exit_aria', text: 'apptour_f_exit_text', when: appTourFocusAvailable },
+    { id: 'f_exit', ch: 'home', ctx: 'focus', icon: '◎', target: '#home-focus-layer .home-focus-exit', titleKey: 'home_focus_exit_aria', text: 'apptour_f_exit_text', when: appTourFocusAvailable, opens: 'home' },
     { id: 'noteline', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-line', titleKey: 'notes_ai_title', text: 'apptour_noteline_text', optional: true },
     // 📝 → 🛒 → 🍎 (לפי בקשה מפורשת, 2026-12-05: "הדבר הראשון בסיור - הכפתור של הפתקים עם ההחלפה לרשימת קניות והתפוח"):
     // בזמן השלב הכפתור מתחלף לבד כדי שיראו את שלושת המצבים (appTourCycleNoteDest), וחוזר לפתקים בסוף
@@ -2541,6 +2544,14 @@ const APP_TOUR_STEPS = [
     // 🏋️ מעקב אימונים - מיד אחרי פינת הקריאה, כמו בתפריט (2026-12-01)
     { id: 'm_sport', ch: 'menu', ctx: 'menu', target: '[data-tour="m-sport"]', text: 'apptour_m_sport_text', link: 'apptour_m_sport_link' },
     { id: 'm_myweek', ch: 'menu', ctx: 'menu', target: '[data-tour="m-myweek"]', text: 'apptour_m_myweek_text', link: 'apptour_m_myweek_link' },
+    // 🎒 התיק שלי: הפריט בתפריט, ואז התיק עצמו (הכיסים). לפני "השגרה שלי", כמו בתפריט (בקשתה 2026-12-14)
+    { id: 'm_study', ch: 'menu', ctx: 'menu', target: '[data-tour="m-study"]', text: 'apptour_m_study_text', opens: 'notebooks' },
+    { id: 'nb_inside', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#bag-content', titleKey: 'apptour_nb_inside_title', text: 'apptour_nb_inside_text', link: 'apptour_m_study_link' },
+    // כל מה שיש בתיק (לפי בקשה מפורשת, 2026-11-08: "חשוב להדגיש בסיור שלי את כל מה שיש בתיק שלי"). חיפוש וכיס חדש - רק בפרימיום
+    { id: 'nb_add', ch: 'menu', ctx: 'notebooks', icon: '📓', target: '#notebooks-section .bag-add-btn', titleKey: 'apptour_nb_add_title', text: 'apptour_nb_add_text' },
+    { id: 'nb_examples', ch: 'menu', ctx: 'notebooks', icon: '🎁', target: '#bag-content', titleKey: 'apptour_nb_examples_title', text: 'apptour_nb_examples_text' },
+    { id: 'nb_search', ch: 'menu', ctx: 'notebooks', icon: '🔍', target: '#notebooks-section .bag-search-btn', titleKey: 'bag_search_title', text: 'apptour_nb_search_text', when: () => !!isPremiumUser },
+    { id: 'nb_pocket', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#notebooks-section .bag-new-pocket', titleKey: 'nb_add_shelf_btn', text: 'apptour_nb_pocket_text', when: () => !!isPremiumUser },
     // ⏰ השגרה שלי - הכפתור שלה עבר מהבית לתפריט (וגם "לערוך את השגרה" ב"היום שלי")
     { id: 'routine', ch: 'menu', ctx: 'menu', target: '[data-tour="m-routine"]', text: 'apptour_routine_text', link: 'apptour_routine_link', optional: true, opens: 'routine' },
     // בתוך "השגרה שלי" (לפי בקשה מפורשת, 2026-11-15: "האם יש סיור לשגרה שלי סופר חשוב?"; 2026-12-01: "בכניסה בסיור להסביר על
@@ -2558,14 +2569,6 @@ const APP_TOUR_STEPS = [
     { id: 'r_talk', ch: 'routine', ctx: 'routine', icon: '🗣️', target: () => appTourVisible('#daily-board-body .rp-talk-card') || appTourVisible('#daily-board-body'), titleKey: 'rp_talk_title', text: 'apptour_r_talk_text', talkPick: true, when: () => typeof rpTalkUsed !== 'function' || !rpTalkUsed() },
     { id: 'r_ai', ch: 'routine', ctx: 'routine', icon: SPARK_SVG, target: '#daily-board-ai-btn', titleKey: 'routine_ai_title', text: 'apptour_r_ai_text' },
     { id: 'r_add', ch: 'routine', ctx: 'routine', icon: '➕', target: '#daily-board-add-btn', titleKey: 'daily_board_add_tab_title', text: 'apptour_r_add_text' },
-    // 🎒 התיק שלי: הפריט בתפריט, ואז התיק עצמו (הכיסים)
-    { id: 'm_study', ch: 'menu', ctx: 'menu', target: '[data-tour="m-study"]', text: 'apptour_m_study_text', opens: 'notebooks' },
-    { id: 'nb_inside', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#bag-content', titleKey: 'apptour_nb_inside_title', text: 'apptour_nb_inside_text', link: 'apptour_m_study_link' },
-    // כל מה שיש בתיק (לפי בקשה מפורשת, 2026-11-08: "חשוב להדגיש בסיור שלי את כל מה שיש בתיק שלי"). חיפוש וכיס חדש - רק בפרימיום
-    { id: 'nb_add', ch: 'menu', ctx: 'notebooks', icon: '📓', target: '#notebooks-section .bag-add-btn', titleKey: 'apptour_nb_add_title', text: 'apptour_nb_add_text' },
-    { id: 'nb_examples', ch: 'menu', ctx: 'notebooks', icon: '🎁', target: '#bag-content', titleKey: 'apptour_nb_examples_title', text: 'apptour_nb_examples_text' },
-    { id: 'nb_search', ch: 'menu', ctx: 'notebooks', icon: '🔍', target: '#notebooks-section .bag-search-btn', titleKey: 'bag_search_title', text: 'apptour_nb_search_text', when: () => !!isPremiumUser },
-    { id: 'nb_pocket', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#notebooks-section .bag-new-pocket', titleKey: 'nb_add_shelf_btn', text: 'apptour_nb_pocket_text', when: () => !!isPremiumUser },
     // הסדר בתפריט מ-2026-12-12: משימות לעבודה - קישורים - פתקים - רשימת קניות (והרשימות שלי אחריה)
     { id: 'm_work', ch: 'menu', ctx: 'menu', target: '[data-tour="m-work"]', text: 'apptour_m_work_text' },
     // 🔗 קישורים (lists.js, 2026-12-12)
@@ -2657,7 +2660,7 @@ const APP_TOUR_INT_STEPS = { day: ['m_myweek'], goals: ['m_vision', 'g_demo'], f
 // שלב חדש בתכונה - גם לרשימת ה-ids של העולם שלה
 const APP_TOUR_WORLDS = {
     homescreen: { icon: '🏠', key: 'apptour_ch_home', ids: ['date', 'wx', 'wx_menu', 'notedest', 'noteline'] },
-    focus: { icon: '◎', key: 'home_focus_label', ids: ['focus', 'f_card', 'f_block', 'f_note', 'f_ai', 'f_exit'] },
+    focus: { icon: '◎', key: 'home_focus_label', ids: ['focus', 'f_enter', 'f_card', 'f_block', 'f_note', 'f_ai', 'f_exit'] },
     myday: { icon: '🗓️', key: 'today_tasks_title', ids: ['peek', 'x_myday_tabs', 'x_myday_add', 'x_myday_edit'] },
     calendar: { icon: '📅', key: 'nav_myweek', ids: ['m_myweek', 'x_cal_views', 'x_cal_grid', 'x_cal_add', 'x_cal_form', 'x_cal_free', 'x_cal_search', 'x_cal_share', 'x_cal_settings', 'x_cal_cals', 'x_cal_more', 'x_cal_week', 'x_cal_all', 'x_cal_meetings', 's_gcal_inside'] },
     routine: { icon: '⏰', key: 'daily_board_title', ids: ['routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
@@ -2706,6 +2709,7 @@ let appTourStay = false;
 let appTourPlan = [];
 let appTourPos = 0;
 let appTourCtx = null;
+let appTourFocusDemo = false; // בשלב "כך נכנסים לפוקוס" הכפתור ב"היום שלי" מוצג תמיד, גם ביום ריק (myDayFocusBtnShows)
 let appTourTarget = null;
 let appTourToken = 0;
 let appTourOnFinish = null;
@@ -3248,7 +3252,12 @@ async function appTourEnsureContext(step) {
             changed = true;
         }
     } else if (appTourCtx === 'section' && activeSec && activeSec.id !== 'notebooks-section' && activeSec.id !== 'new-me-section') { goHome(); changed = true; }
+    appTourFocusDemo = step.id === 'f_enter';
     if (ctx === 'myday' && mydayPanel && !mydayPanel.classList.contains('open')) { openTodayPeekPanel(); changed = true; }
+    if (appTourFocusDemo && typeof renderMyDayTimeline === 'function') {
+        const list = document.getElementById('today-tasks-list');
+        if (list) renderMyDayTimeline(list, myDayItems, myDayFocusItems);
+    }
     // 🌍 השלב בתוך חלון (step.modal): פותחים אותו מעל המסך של התכונה
     if (step.modal && step.modalOpen) {
         const m = document.getElementById(step.modal);
@@ -3876,6 +3885,7 @@ function closeAppTour() {
     if (appTourCtx === 'routine' && !appTourKeepScreen) closeModal('modal-daily-board');
     clearTimeout(appTourDemoTimer);
     appTourCtx = null;
+    appTourFocusDemo = false;
     // הסיור של New Me נשאר במסך של New Me (גלילה חזרה למעלה)
     if (appTourKeepScreen) { if (typeof nmScrollTop === 'function') nmScrollTop(); }
     else if (!stayHere) goHome();
@@ -3922,7 +3932,7 @@ async function markAppTourSeen() {
 // 🚀 הסיור הקצר: 5 דברים שהכי חשוב להכיר (ירח הלילה עם הנגיעה האמיתית ביניהם), וכרטיס סיום עם "לסיור המלא"
 // + "השגרה שלי" מבפנים, עם הבלוקים (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים והכל")
 // 📝 כפתור הפתקים ראשון - לפני הכול (לפי בקשה מפורשת, 2026-12-05); 🗣️ שיחת סוף שבוע - רק למי שעוד לא פגש אותה
-const APP_TOUR_QUICK_IDS = ['notedest', 'wx', 'wx_menu', 'focus', 'f_block', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'];
+const APP_TOUR_QUICK_IDS = ['notedest', 'wx', 'wx_menu', 'focus', 'f_enter', 'f_block', 'f_exit', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'];
 // 🧭 לפי התשובות (appTourAns): "לכתוב במילים שלי" / "גם וגם" - גם כלי הלו"ז של העוזר; כל תחום שנבחר - הפריט שלו בתפריט
 // (לפי סדר התפריט: מה שלפני "השגרה שלי" לפניה, והשאר אחרי החלק של השגרה). withAsk - השאלות עצמן בהתחלה.
 // בכרטיס האחרון - המתנה של מסע הגילויים, שמתחיל מחר
@@ -21688,12 +21698,13 @@ const DAILY_BOARD_BUCKET_RANGES = {
     afternoon: [16],
     evening: [17, 18, 19, 20, 21, 22, 23],
 };
-// פחות שורות ריקות (בקשתה 2026-12-12: "תוריד קצת מהשעות נגיד 11 15 ו21")
+// רק השעות של הדוגמה ("התחלה פשוטה": 7, 8, 13, 18, 22) ועוד שעה פנויה אחת, 16:00, להוספה (בקשתה 2026-12-14: "תמחק את רוב
+// השעות תשאיר רק מה שרשום ועוד איזה שעה אחת הגיונית שיהיה להוספה"). שעות נוספות - ב-⚙️ או פשוט כשמוסיפים פריט בשעה שלו
 const DAILY_BOARD_DEFAULT_HOURS = {
-    morning: [7, 8, 10],
-    noon: [12, 14],
+    morning: [7, 8],
+    noon: [13],
     afternoon: [16],
-    evening: [17, 19, 20, 22],
+    evening: [18, 22],
 };
 // 📚 טאב "לימודים" (בקשתה 2026-12-12: "לימודים תעשה טאב של לימודים אחר... עם ממש קצת שעות בלי שעות ריקות"): דוגמה
 // משלו - 3 שורות מתוך "יום לימודים" (למידה, תרגול שאלות, חזרה על החומר), והשורות של הטאב הן רק השעות שלהן.
@@ -27773,7 +27784,8 @@ async function refreshGoalRoutinePicker() {
         tabWrap.appendChild(chip);
     });
     const hoursByBucket = getDailyBoardCustomHours(st.tabId);
-    const hours = [...new Set([...hoursByBucket.morning, ...hoursByBucket.noon, ...hoursByBucket.afternoon, ...hoursByBucket.evening])].sort((a, b) => a - b);
+    // השורות של השגרה מעטות בכוונה (DAILY_BOARD_DEFAULT_HOURS) - כאן בוחרים שעה ליעד, אז תמיד יש גם מבחר רגיל של שעות
+    const hours = [...new Set([...hoursByBucket.morning, ...hoursByBucket.noon, ...hoursByBucket.afternoon, ...hoursByBucket.evening, 7, 8, 10, 12, 14, 16, 17, 19, 20, 22])].sort((a, b) => a - b);
     hourWrap.innerHTML = '';
     let freeCount = 0;
     hours.forEach(hour => {

@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=821" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=822" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -388,11 +388,11 @@
 
             <!-- ◎ מצב פוקוס - רק הדבר האחד של עכשיו (ופתק מהיר); כל השאר מוסתר (home.js) -->
             <div class="home-focus-layer hidden" id="home-focus-layer">
+                <!-- ◎ יציאה מהפוקוס: העיגול הקטן למעלה בצד (בקשתה 2026-12-14) -->
+                <button type="button" class="home-focus-exit" onclick="toggleHomeFocus(false)" data-i18n-aria-label="home_focus_exit_aria" data-i18n-title="home_focus_exit_aria" aria-label="Exit focus mode" title="Exit focus mode"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></button>
                 <div class="home-focus-body" id="home-focus-body"></div>
-                <!-- ◎ יציאה מהפוקוס: עיגול הפוקוס למטה במקום ✕ למעלה (בקשתה 2026-11-24: "שיהיה עיגול של הפוקוס למטה... יותר עדין") -->
                 <div class="home-focus-foot">
                     <button type="button" class="home-focus-note" onclick="setQuickNoteDestination('weekly'); openModal('modal-ai-quick-add');" data-i18n-aria-label="notes_ai_title" data-i18n-title="notes_ai_title" aria-label="Quick Note" title="Quick Note"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v4h4M8 11h8M8 14.5h8"/></svg></button>
-                    <button type="button" class="home-focus-exit" onclick="toggleHomeFocus(false)" data-i18n-aria-label="home_focus_exit_aria" data-i18n-title="home_focus_exit_aria" aria-label="Exit focus mode" title="Exit focus mode"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></button>
                 </div>
             </div>
 
@@ -1729,14 +1729,15 @@
                         <span class="hamburger-drawer-item-icon">🗓️</span>
                         <span class="hamburger-drawer-item-title" data-i18n="nav_myweek">MyWeek</span>
                     </button>
+                    <!-- התיק שלי לפני השגרה שלי (בקשתה 2026-12-14) -->
+                    <button type="button" data-tour="m-study" class="hamburger-drawer-item" onclick="openNotebooksSection()">
+                        <span class="hamburger-drawer-item-icon">🎒</span>
+                        <span class="hamburger-drawer-item-title" data-i18n="study_menu_label">Study</span>
+                    </button>
                     <!-- השגרה שלי - הכפתור שלה עבר מהבית ל"היום שלי"; כאן לעריכה ישירה -->
                     <button type="button" data-tour="m-routine" class="hamburger-drawer-item" onclick="closeHamburgerMenu(); openDailyBoardModal();">
                         <span class="hamburger-drawer-item-icon">⏰</span>
                         <span class="hamburger-drawer-item-title" data-i18n="daily_board_title">My Routine</span>
-                    </button>
-                    <button type="button" data-tour="m-study" class="hamburger-drawer-item" onclick="openNotebooksSection()">
-                        <span class="hamburger-drawer-item-icon">🎒</span>
-                        <span class="hamburger-drawer-item-title" data-i18n="study_menu_label">Study</span>
                     </button>
 
                     <div class="hamburger-drawer-section-title" data-i18n="hamburger_group_notes">Lists</div>
@@ -5395,10 +5396,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=762"></script>
+    <script src="i18n/core.js?v=763"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=33"></script>
-    <script src="app.js?v=825"></script>
+    <script src="app.js?v=826"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=6"></script>
@@ -5410,7 +5411,7 @@
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=5"></script>
     <script src="change.js?v=13"></script>
-    <script src="bag.js?v=12"></script>
+    <script src="bag.js?v=13"></script>
     <script src="tables.js?v=6"></script>
     <script src="workouts.js?v=30"></script>
     <script src="workout-log.js?v=6"></script>
@@ -5420,7 +5421,7 @@
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=88"></script>
+    <script src="home.js?v=89"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=1"></script>
     <script src="water.js?v=16"></script>
@@ -5428,7 +5429,7 @@
     <script src="progress.js?v=4"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=8"></script>
-    <script src="discover.js?v=27"></script>
+    <script src="discover.js?v=28"></script>
     <script src="goals-peek.js?v=6"></script>
     <script src="shop-depts.js?v=2"></script>
     <script src="shop-holidays.js?v=2"></script>

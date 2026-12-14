@@ -684,12 +684,13 @@ function renderBagBinder(opts = {}) {
     renderBagBinderTabs();
 }
 
-// ↔️ סדר המחברות בכיס: לחיצה ארוכה על מחברת וגרירה (בעכבר - לוחצים וגוררים), בתיק ובכיס הפתוח. הסדר נשמר במחברות עצמן
+// ↔️ סדר המחברות בכיס: לחיצה ארוכה על מחברת פותחת מצב סידור (גוררים או נוגעים כדי לערוך, עד "סיום"; בעכבר אפשר גם פשוט
+// לגרור), בתיק ובכיס הפתוח. הסדר נשמר במחברות עצמן
 // (sort_order) - אותו סדר בכל המכשירים (בקשתה 2026-12-13: "בתיק שלי שיהיה אפשר לסדר מחברות, גם להזיז אותן מי יהיה ראשון")
 function bagInitNotebookReorder(row, sel, vertical, scroller) {
     if (typeof lpReorderInit !== 'function') return;
     row.classList.add('bag-nb-reorder');
-    lpReorderInit(row, { sel, vertical: !!vertical, scroller, onEnd: () => bagSaveNotebookOrder([...row.querySelectorAll(sel)].map(el => el.dataset.notebookId)) });
+    lpReorderInit(row, { sel, vertical: !!vertical, scroller, follow: true, arrange: { onTap: el => openEditNotebookModal(el.dataset.notebookId) }, onEnd: () => bagSaveNotebookOrder([...row.querySelectorAll(sel)].map(el => el.dataset.notebookId)) });
 }
 async function bagSaveNotebookOrder(ids) {
     if (!supabaseClient || !currentUserId || !ids.length) return;

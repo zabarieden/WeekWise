@@ -209,7 +209,8 @@ function discTourSteps(step) {
     if (typeof APP_TOUR_STEPS === 'undefined') return null;
     const pick = f => { const list = APP_TOUR_STEPS.filter(f); return list.length ? list : null; };
     if (step.id === 'routine') return pick(s => s.ch === 'routine');
-    if (step.id === 'focus') return pick(s => s.ctx === 'focus');
+    // ◎ קודם איך נכנסים (הפס של "היום שלי" והכפתור עצמו), ואז מה יש בפנים ואיך יוצאים (בקשתה 2026-12-14)
+    if (step.id === 'focus') return pick(s => s.id === 'focus' || s.id === 'f_enter' || s.ctx === 'focus');
     if (step.id === 'goals') return pick(s => s.ch === 'goals');
     if (step.id === 'bag') return pick(s => s.ctx === 'notebooks');
     if (step.id === 'ai') return pick(s => s.ch === 'ai');
