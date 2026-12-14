@@ -294,7 +294,7 @@ function nmCelebrateChallenge(c, opts = {}) {
         ${week ? `<button type="button" class="nm-row-btn" data-keep>📌 ${nmEsc(t('nm_week_keep_btn'))}</button>` : ''}
         <div class="nm-celebrate-actions">
             <button type="button" class="nm-btn-ghost" data-share>${nmEsc(t('nm_share'))}</button>
-            <button type="button" class="nm-btn-primary" data-ok>${nmEsc(all ? t('nm_gift_open') : t('nm_celebrate_ok'))}</button>
+            <button type="button" class="nm-btn-primary" data-ok>${withDrawnHeart(nmEsc(all ? t('nm_gift_open') : t('nm_celebrate_ok')))}</button>
         </div>`, 'nm-celebrate', afterClose);
     const sheet = ov.querySelector('.nm-sheet');
     ov.querySelector('[data-share]').addEventListener('click', () => {

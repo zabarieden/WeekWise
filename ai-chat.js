@@ -5,6 +5,7 @@
 // שהם מציגים בזמן שהשיחה פתוחה מגיעה לשיחה כתשובה של העוזר, במקום טוסט. השיחה לא נשמרת - כל פתיחה מתחילה מחדש.
 // מתחת לשורת הכתיבה: "AI עלול לטעות" (כמו שהיה); אחרי רישום אוכל: ✏️ לתקן קלוריות / חלבון (לפי בקשה מפורשת)
 let aiChatTool = null;        // 'schedule' | 'food' | 'table' | null (= לזהות לבד)
+let aiChatFromBag = false;    // השיחה נפתחה מהתיק שלי ("טבלה עם AI") - הכלי של הטבלה מופיע גם כשהמתג כבוי
 // ללו"ז: 'auto' (ברירת המחדל - ה-AI מבין לבד אם זה פעם אחת, כל שבוע או "2 ימי שלישי") או מה שנבחר בכפתורים:
 // פעם אחת / כל שבוע / כל יום. נגיעה שנייה בכפתור המסומן מחזירה ל-auto (בקשתה 2026-12-05)
 let aiChatMode = 'auto';
@@ -99,6 +100,7 @@ function openAiChat(tool) {
     aiChatChoice = null;
     aiRecipe = null;
     aiShop = null;
+    aiChatFromBag = tool === 'table';
     aiChatSay(t('ai_chat_hi'), aiChatToolChips(), 'is-hello');
     if (tool === 'photo') aiRecipeStart();
     else if (tool) aiChatPickTool(tool);
@@ -171,7 +173,9 @@ function aiChatSay(text, chips, cls) {
 // 💰 "התקציב שלי" רק למי שהדליק אותו - בהגדרות או בתחתית דף התקציב (aiBudgetOn ב-app.js, בקשתה 2026-12-05)
 function aiChatBudgetOn() { return typeof aiBudgetOn === 'function' && aiBudgetOn(); }
 function aiChatToolChips() {
-    const tools = [['schedule', 'ai_chat_tool_schedule'], ['food', 'ai_chat_tool_food'], ['photo', 'ai_chat_tool_photo'], ['table', 'ai_chat_tool_table']];
+    const tools = [['schedule', 'ai_chat_tool_schedule'], ['food', 'ai_chat_tool_food'], ['photo', 'ai_chat_tool_photo']];
+    // 🗂️ "טבלה חדשה" רק למי שמדליק בהגדרות (בקשתה 2026-12-14), או כשנכנסים מהתיק שלי. מי שכותב "טבלה" - נבנית גם בלי הכפתור
+    if (aiChatFromBag || (typeof aiTableOn === 'function' && aiTableOn())) tools.push(['table', 'ai_chat_tool_table']);
     if (aiChatBudgetOn()) tools.push(['money', 'ai_chat_tool_money']);
     return tools
         .map(([tool, key]) => ({ label: aiChatPlainLabel(t(key)), icon: AI_CHAT_SVG[tool], tool, cls: 'ai-chat-tool', onClick: () => (tool === 'photo' ? aiRecipeStart() : tool === 'money' ? aiMoneyStart() : aiChatPickTool(tool)) }));
@@ -2280,6 +2284,13 @@ async function aiChatRun(tool, text) {
     const clarify = document.getElementById('modal-schedule-clarify');
     if (clarify && clarify.classList.contains('open')) { aiChatSay(t('ai_chat_pending')); return; }
     if (!aiChatAnswered) aiChatSay(t('ai_chat_done'), aiChatAfterChips(tool), 'is-ok');
+}
+
+// 🔎 החלון "לא מצאנו התאמה מדויקת" נסגר בלי בחירה (food-find.js): לא נרשם כלום, אז לא אומרים "נרשם"
+function aiChatFoodCancelled() {
+    if (!aiChatIsOpen()) return;
+    aiChatAnswered = true;
+    aiChatSay(t('ff_not_logged'));
 }
 
 // תמונה של מתכון: כמו הלשונית "תמונה" בחלון הקודם - בוחרים תמונה או קובץ, והסריקה ממשיכה בטופס המתכון

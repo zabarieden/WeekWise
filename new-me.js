@@ -292,6 +292,7 @@ function nmOpenPickOther(group, where) {
             const r = await nmEstimateMeal(v, nmPicksKcal(group));
             busy = false;
             if (!ov.isConnected) return;
+            if (!r) { render(); return; }
             kcal = Math.max(1, Math.min(800, Math.round(Number(r.kcal) || 0)));
             protein = Math.round((Number(r.protein) || 0) * 10) / 10;
             render();
@@ -2913,7 +2914,7 @@ function nmCelebrate(keys) {
         ${list.length > 1 ? `<ul class="nm-celebrate-more">${list.slice(1).map(b => `<li><span aria-hidden="true">${b.icon}</span>${nmEsc(nmBadgeTitle(b))}</li>`).join('')}</ul>` : ''}
         <div class="nm-celebrate-actions">
             <button type="button" class="nm-btn-ghost" data-share>${nmEsc(t('nm_share'))}</button>
-            <button type="button" class="nm-btn-primary" data-close>${nmEsc(t('nm_celebrate_ok'))}</button>
+            <button type="button" class="nm-btn-primary" data-close>${withDrawnHeart(nmEsc(t('nm_celebrate_ok')))}</button>
         </div>`, 'nm-celebrate');
     const sheet = ov.querySelector('.nm-sheet');
     ov.querySelector('[data-share]').addEventListener('click', () => {
@@ -3715,8 +3716,10 @@ async function nmCreateCustomMeal(fields) {
 // הערכת ארוחה שנכתבה: AI (פונקציה ייעודית לרוכשי New Me), ואם לא הצליח - הערכה מקומית גסה
 // fit=true (ארוחה משלי): ה-AI משאיר את המאכלים שנכתבו ומתאים את הכמויות כך שהארוחה תהיה בערך budget
 async function nmEstimateMeal(text, budget, fit) {
-    const fallback = () => {
-        const local = typeof estimateFreeTextMacros === 'function' ? estimateFreeTextMacros(text) : { calories: 0, protein: 0 };
+    const fallback = async () => {
+        // מה שלא זוהה: חלון עם הצעות או הזנה ידנית (food-find.js); נסגר בלי בחירה = בלי תוצאה
+        const local = await foodResolve(text);
+        if (!local || !(local.calories > 0)) return null;
         return { name: text.slice(0, 80), description: '', kcal: Math.round(Number(local.calories) || 0), protein: Number(local.protein) || 0, rough: true };
     };
     try {
@@ -3859,6 +3862,7 @@ function nmOpenPartial(slot, onDone) {
             const r = await nmEstimateMeal(text, full);
             busy = false;
             if (!ov.isConnected) return;
+            if (!r) { render(); sheet.querySelector('textarea').value = text; return; }
             minus = Math.min(full, nmRound5(r.kcal)); minusP = Math.min(fullP, Math.round((Number(r.protein) || 0) * 10) / 10); what = text.slice(0, 80);
             render();
             sheet.querySelector('textarea').value = text;
@@ -5000,7 +5004,7 @@ function nmShowBadge(key) {
         <p class="nm-fine">${nmEsc(at ? t('nm_badge_earned_on').replace('{date}', nmLongDate(at.slice(0, 10))) : t('nm_badge_locked'))}</p>
         <div class="nm-celebrate-actions">
             ${at ? `<button type="button" class="nm-btn-ghost" data-share>${nmEsc(t('nm_share'))}</button>` : ''}
-            <button type="button" class="nm-btn-primary" data-close>${nmEsc(t('nm_celebrate_ok'))}</button>
+            <button type="button" class="nm-btn-primary" data-close>${withDrawnHeart(nmEsc(t('nm_celebrate_ok')))}</button>
         </div>`, 'nm-celebrate');
     const sh = ov.querySelector('[data-share]');
     if (sh) sh.addEventListener('click', () => { ov.remove(); openSharePicker(`🏅 ${t('nm_share_badge_text')}\n\n${b.icon} ${nmBadgeTitle(b)}`); });
@@ -5110,7 +5114,7 @@ async function nmAddShopToList(btn) {
         <h3 class="nm-celebrate-title">${nmEsc(t('nm_shop_added_title'))}</h3>
         <p class="nm-celebrate-desc">${nmEsc(t('nm_shop_added_desc').replace('{n}', res.added))}</p>
         <div class="nm-celebrate-actions">
-            <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_celebrate_ok'))}</button>
+            <button type="button" class="nm-btn-ghost" data-close>${withDrawnHeart(nmEsc(t('nm_celebrate_ok')))}</button>
             <button type="button" class="nm-btn-primary" data-open>${nmEsc(t('nm_shop_open_list'))}</button>
         </div>`, 'nm-celebrate');
     ov.querySelector('[data-open]').addEventListener('click', () => { ov.remove(); navigateFromMenu('my-center-section', 'shopping'); });

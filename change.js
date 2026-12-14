@@ -670,6 +670,11 @@ async function chgExtend(goal, len, weeks, btn) {
 // 🕰️ הרגעים הקשים (בקשתה 2026-12-06: "זה נספר בהיסטוריה? ואיפה? וזה רושם מתי ובאיזה שעות?"): כל "עשיתי את זה" / "לא הפעם"
 // נשמר עם היום והשעה (change_plan.uses). בכרטיס של היעד - רשימה סגורה שנפתחת בנגיעה, החדש למעלה, ומעליה השעה שבה זה
 // קורה בדרך כלל (הממוצע בשעה העגולה שחוזרת הכי הרבה, מעוגל ל-5 דקות; מ-3 פעמים עם שעה)
+// מה שנבחר באותו רגע ("פרי במקום"); רישום ישן או "משהו אחר" - "עשיתי את זה"
+function chgUseText(u) {
+    if (u.h && CHG_HELP_G[u.h]) return t('chg_i_' + u.h);
+    return String(u.x || '').trim() || t('chg_pause_did');
+}
 function chgHistHtml(p) {
     const uses = (Array.isArray(p.uses) ? p.uses : []).filter(u => u && /^\d{4}-\d{2}-\d{2}$/.test(u.d || '') && (u.a === 'did' || u.a === 'skip'));
     if (!uses.length) return '';
@@ -678,7 +683,7 @@ function chgHistHtml(p) {
         const day = new Date(`${u.d}T00:00:00`).toLocaleDateString(currentLang, { weekday: 'short', day: 'numeric', month: 'short' });
         // 🕰️ השעה בקטן ליד התאריך (בקשתה 2026-12-07: "ברגעים הקשים תוסיף שעה בקטן ליד התאריך")
         const time = hm(u) ? `<small class="chg-hist-time"><bdi dir="ltr">${hm(u)}</bdi></small>` : '';
-        return `<li class="${u.a === 'did' ? 'is-did' : 'is-skip'}"><span class="chg-hist-when">${chgEsc(day)}${time}</span><span class="chg-hist-a">${u.a === 'did' ? '✓ ' : ''}${chgEsc(t(u.a === 'did' ? 'chg_pause_did' : 'chg_pause_skip'))}</span></li>`;
+        return `<li class="${u.a === 'did' ? 'is-did' : 'is-skip'}"><span class="chg-hist-when">${chgEsc(day)}${time}</span><span class="chg-hist-a">${u.a === 'did' ? '✓ ' : ''}${chgEsc(u.a === 'did' ? chgUseText(u) : t('chg_pause_skip'))}</span></li>`;
     }).join('');
     const byHour = {};
     uses.forEach(u => { const x = hm(u); if (x) (byHour[x.slice(0, 2)] = byHour[x.slice(0, 2)] || []).push(Number(x.slice(3))); });
@@ -793,14 +798,14 @@ async function chgAiBuild(btn) {
 }
 
 // 🫧 הכפתור לרגע הקשה (כיוון 3): כפתור קטן עם ציור של נשימה במסך הבית, לכל תוכנית שהכפתור שלה דלוק.
-// נגיעה: דקה של נשימה (עיגול שגדל ב"שואפים" וקטן ב"נושפים", 4 + 6 שניות), ומתחת - מה שבחרו שיעזור ולמה זה חשוב.
-// "עשיתי את זה" - ✓ להיום ביעד ונספר ב"השבוע זה כבר עבד…"; "עוד דקה" - עוד דקה של נשימה; "לא הפעם" - בלי ציון,
-// ומופיעה הגרסה הקטנה ("ואם בכל זאת?"). כל נגיעה נשמרת ב-change_plan.uses (60 אחרונות)
-// ⏱️ "עוד דקה" מופיע רק כשהדקה נגמרת, ונגיעה בו מתחילה מחדש בצורה שרואים (בקשתה 2026-12-06: "כשאני לוחצת על עוד דקה זה
-// מאפס אבל לא רואים את זה... ושתיגמר הדקה אז תיתן אפשרות"): העיגול קופץ, הטבעות מתרחבות, "עוד דקה" ו-01:00 בתוכו -
-// ואז הנשימה מתחילה מההתחלה
-const CHG_BREATH_SECS = 60, CHG_BREATH_IN = 4, CHG_BREATH_CYCLE = 10, CHG_AGAIN_MS = 1400;
-let chgBreathTimer = 0, chgAgainTimer = 0;
+// 👣 שני צעדים, דבר אחד בכל פעם (בחירתה 2026-12-14: אפשרות 2, "במקום דקה 30 שניות לנשום"). שם הרגע כתוב בגדול בשניהם:
+// 1. רק לנשום - 30 שניות (עיגול שגדל ב"שואפים" וקטן ב"נושפים", 4 + 6 שניות), ולמה זה חשוב. נגמר - עוברים לבד לצעד 2
+//    ("לבחור עכשיו" עובר קודם).
+// 2. לבחור דבר אחד ממה שעוזר (או "משהו אחר עזר לי"). נגיעה בבחירה מסיימת: ✓ להיום ביעד ונספר ב"השבוע זה כבר עבד…".
+//    "עוד 30 שניות לנשום" חוזר לצעד 1; "לא הפעם" - בלי ציון, ומופיעה הגרסה הקטנה ("ואם בכל זאת?").
+// כל נגיעה נשמרת ב-change_plan.uses (60 אחרונות), עם מה שנבחר (h: מזהה, או x: הטקסט)
+const CHG_BREATH_SECS = 30, CHG_BREATH_IN = 4, CHG_BREATH_CYCLE = 10;
+let chgBreathTimer = 0;
 function chgPlanHelpers(goal) {
     const p = goal.change_plan || {};
     const list = Array.isArray(p.helpers) && p.helpers.length ? p.helpers : [{ id: p.instead_id || null, text: p.instead || goal.title }];
@@ -825,7 +830,6 @@ function openChangeMomentFromHome() {
 }
 function chgClosePause() {
     clearInterval(chgBreathTimer);
-    clearTimeout(chgAgainTimer);
     document.querySelectorAll('#chg-pause').forEach(x => x.remove());
 }
 function chgPauseLayer(html) {
@@ -863,87 +867,93 @@ function chgWeekUses(p) {
     const from = getLocalDateString(d);
     return (Array.isArray(p.uses) ? p.uses : []).filter(u => u && u.a === 'did' && u.d >= from).length;
 }
+function chgMomentName(goal) {
+    const p = goal.change_plan || {};
+    const tp = CHG_TOPICS.find(x => x.id === p.topic) || null;
+    return String(goal.title || '').trim() || (tp ? t('chg_t_' + tp.id) : String(p.bother || ''));
+}
 function chgOpenPause(goalId) {
     const goal = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).find(g => g.id === goalId);
     if (!goal || !goal.change_plan) return;
-    const p = goal.change_plan;
-    const tp = CHG_TOPICS.find(x => x.id === p.topic) || null;
-    const helps = chgPlanHelpers(goal);
-    const n = chgWeekUses(p);
-    const why = String(goal.why || '').trim();
     const layer = chgPauseLayer(`
-        <div class="chg-breath" role="timer">
-            <span class="chg-breath-ring r1" aria-hidden="true"></span><span class="chg-breath-ring r2" aria-hidden="true"></span>
-            <span class="chg-breath-core"><span class="chg-breath-word chg-dirt" aria-live="polite"></span><span class="chg-breath-time" dir="ltr"></span></span>
-        </div>
-        ${helps.length ? `<div class="chg-pause-now">${chgEsc(t('chg_pause_now'))}</div>` : ''}
-        ${helps.map((h, i) => `<div class="chg-pause-card${i ? ' is-small' : ''}"><span class="chg-pause-card-ic">${chgSvg(h.id ? (CHG_HELP_G[h.id] || 'spark') : (tp ? chgTopicGlyph(tp.id) : 'spark'))}</span><span class="chg-pause-card-t${i ? '' : ' chg-dirt'}">${chgEsc(h.text)}</span></div>`).join('')}
-        ${why ? `<div class="chg-pause-why">${chgSvg('heart')}<span>${chgEsc(why)}</span></div>` : ''}
-        <div class="chg-pause-gap"></div>
-        ${n ? `<div class="chg-pause-week">${chgSvg('check')}<span>${chgEsc(n === 1 ? t('chg_pause_week_one') : t('chg_pause_week').replace('{n}', n))}</span></div>` : ''}
-        <button type="button" class="chg-next" data-act="did">${chgEsc(t('chg_pause_did'))}</button>
-        <div class="chg-pause-row"><button type="button" data-act="again">${chgEsc(t('chg_pause_more'))}</button><button type="button" data-act="skip">${chgEsc(t('chg_pause_skip'))}</button></div>`);
+        <div class="chg-dots chg-step-dots" aria-hidden="true"><i></i><i></i></div>
+        <h2 class="chg-step-t" tabindex="-1"></h2>
+        <div class="chg-step"></div>`);
     layer.addEventListener('click', e => {
         const b = e.target.closest('[data-act]');
         if (!b) return;
         const a = b.dataset.act;
         if (a === 'close') chgClosePause();
-        else if (a === 'again') chgBreathStart(layer, true);
+        else if (a === 'again') chgStepBreathe(layer, goal);
+        else if (a === 'pick') chgStepPick(layer, goal);
         else if (a === 'did' || a === 'skip') chgPauseDone(goal.id, a, b);
     });
-    chgBreathStart(layer);
+    chgStepBreathe(layer, goal, true);
+}
+function chgStepShow(layer, n, title, html) {
+    clearInterval(chgBreathTimer);
+    layer.querySelectorAll('.chg-step-dots i').forEach((d, i) => { d.className = i === n ? 'on now' : ''; });
+    layer.querySelector('.chg-step-t').innerHTML = title;
+    const step = layer.querySelector('.chg-step');
+    step.className = `chg-step is-${n + 1}`;
+    step.innerHTML = html;
+    layer.querySelector('.chg-pause-in').scrollTop = 0;
+}
+// צעד 1: רק לנשום
+function chgStepBreathe(layer, goal, first) {
+    const why = String(goal.why || '').trim();
+    chgStepShow(layer, 0, chgEsc(chgMomentName(goal)), `
+        <div class="chg-pause-gap"></div>
+        <div class="chg-breath" role="timer">
+            <span class="chg-breath-ring r1" aria-hidden="true"></span><span class="chg-breath-ring r2" aria-hidden="true"></span>
+            <span class="chg-breath-core"><span class="chg-breath-word" aria-live="polite"></span><span class="chg-breath-time" dir="ltr"></span></span>
+        </div>
+        ${why ? `<div class="chg-pause-why">${chgSvg('heart')}<span>${chgEsc(why)}</span></div>` : ''}
+        <div class="chg-pause-gap"></div>
+        <div class="chg-pause-row is-one"><button type="button" data-act="pick">${chgEsc(t('chg_step_now'))}</button></div>`);
+    if (!first) layer.querySelector('.chg-step-t').focus({ preventScroll: true });
+    chgBreathStart(layer, goal);
+}
+// צעד 2: לבחור דבר אחד. נגיעה בבחירה מסיימת
+function chgStepPick(layer, goal) {
+    const p = goal.change_plan;
+    const tp = CHG_TOPICS.find(x => x.id === p.topic) || null;
+    const n = chgWeekUses(p);
+    chgStepShow(layer, 1, `${chgEsc(chgMomentName(goal))}<span>${chgEsc(t('chg_step_pick'))}</span>`, `
+        <div class="chg-pause-gap"></div>
+        ${chgPlanHelpers(goal).map(h => `<button type="button" class="chg-pause-card" data-act="did"${h.id ? ` data-h="${chgEsc(h.id)}"` : ` data-x="${chgEsc(h.text)}"`}><span class="chg-pause-card-ic">${chgSvg(h.id ? (CHG_HELP_G[h.id] || 'spark') : (tp ? chgTopicGlyph(tp.id) : 'spark'))}</span><span class="chg-pause-card-t">${chgEsc(h.text)}</span></button>`).join('')}
+        <button type="button" class="chg-pause-card is-other" data-act="did"><span class="chg-pause-card-ic">${chgSvg('check')}</span><span class="chg-pause-card-t">${chgEsc(t('chg_step_other'))}</span></button>
+        <div class="chg-pause-gap"></div>
+        ${n ? `<div class="chg-pause-week">${chgSvg('check')}<span>${chgEsc(n === 1 ? t('chg_pause_week_one') : t('chg_pause_week').replace('{n}', n))}</span></div>` : ''}
+        <div class="chg-pause-row"><button type="button" data-act="again">${chgEsc(t('chg_pause_more'))}</button><button type="button" data-act="skip">${chgEsc(t('chg_pause_skip'))}</button></div>`);
+    layer.querySelector('.chg-step-t').focus({ preventScroll: true });
 }
 // מילה ארוכה בשפה אחרת (Einatmen, Hengitä sisään…) - קטנה עד שנכנסת לעיגול, בלי לחתוך באמצע מילה. בזמן הנשימה העיגול
-// קטן עד 80% (בסוף הנשיפה) והמילה לא זזה - לכן "שואפים" / "נושפים" נמוכים יותר (עד 2 שורות קטנות), ו"עברה דקה" (העיגול
-// עומד, בגודל מלא) יכול לתפוס יותר
-function chgFitWord(el, done) {
+// קטן עד 80% (בסוף הנשיפה) והמילה לא זזה - לכן היא נמוכה (עד 2 שורות קטנות)
+function chgFitWord(el) {
     el.style.fontSize = '';
     const box = el.parentElement;
     if (!box || !box.clientWidth) return;
-    const maxH = box.clientHeight * (done ? 0.62 : 0.36);
+    const maxH = box.clientHeight * 0.36;
     let size = parseFloat(getComputedStyle(el).fontSize) || 31;
     while (size > 14 && (el.scrollWidth > el.clientWidth || el.offsetHeight > maxH)) { size -= 2; el.style.fontSize = size + 'px'; }
 }
-function chgBreathStart(layer, again) {
+function chgBreathStart(layer, goal) {
     clearInterval(chgBreathTimer);
-    clearTimeout(chgAgainTimer);
     const box = layer.querySelector('.chg-breath');
     const word = layer.querySelector('.chg-breath-word');
     const clock = layer.querySelector('.chg-breath-time');
     if (!box || !word || !clock) return;
-    layer.classList.add('is-breathing');
-    layer.classList.remove('is-breath-done');
-    box.classList.remove('is-running', 'is-done', 'is-again');
-    void box.offsetWidth;
-    if (again) {
-        box.classList.add('is-again');
-        word.textContent = t('chg_pause_more');
-        clock.textContent = '01:00';
-        chgFitWord(word);
-        chgAgainTimer = setTimeout(() => { if (layer.isConnected) { box.classList.remove('is-again'); chgBreathStart(layer); } }, CHG_AGAIN_MS);
-        return;
-    }
     box.classList.add('is-running');
     const start = Date.now();
     let last = '';
     const tick = () => {
         if (!layer.isConnected) { clearInterval(chgBreathTimer); return; }
         const s = (Date.now() - start) / 1000;
-        if (s >= CHG_BREATH_SECS) {
-            clearInterval(chgBreathTimer);
-            box.classList.remove('is-running');
-            box.classList.add('is-done');
-            layer.classList.remove('is-breathing');
-            layer.classList.add('is-breath-done');
-            word.textContent = t('chg_breath_done');
-            clock.textContent = '';
-            chgFitWord(word, true);
-            return;
-        }
+        if (s >= CHG_BREATH_SECS) { chgStepPick(layer, goal); return; }
         const w = (s % CHG_BREATH_CYCLE) < CHG_BREATH_IN ? t('chg_breath_in') : t('chg_breath_out');
         if (w !== last) { word.textContent = w; last = w; chgFitWord(word); }
-        const left = Math.ceil(CHG_BREATH_SECS - s);
-        clock.textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+        clock.textContent = `00:${String(Math.ceil(CHG_BREATH_SECS - s)).padStart(2, '0')}`;
     };
     tick();
     chgBreathTimer = setInterval(tick, 200);
@@ -955,7 +965,10 @@ async function chgPauseDone(goalId, a, btn) {
     const p = { ...goal.change_plan };
     const now = new Date();
     const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    p.uses = (Array.isArray(p.uses) ? p.uses : []).concat([{ d: getLocalDateString(now), t: at, a }]).slice(-60);
+    const use = { d: getLocalDateString(now), t: at, a };
+    if (a === 'did' && btn && btn.dataset.h) use.h = btn.dataset.h;
+    else if (a === 'did' && btn && btn.dataset.x) use.x = btn.dataset.x.slice(0, 80);
+    p.uses = (Array.isArray(p.uses) ? p.uses : []).concat([use]).slice(-60);
     const { error } = await supabaseClient.from('vision_goals').update({ change_plan: p }).eq('id', goal.id).eq('user_id', currentUserId);
     if (error) { if (btn) btn.disabled = false; showAppToast(t('error_not_connected'), 'error'); return; }
     goal.change_plan = p;
@@ -978,7 +991,7 @@ const CHG_SKIP_SECS = 60;
 function chgShowSkipCard(b) {
     const layer = chgPauseLayer(`
         <div class="chg-skip">
-            <div class="chg-pause-card chg-skip-card"><span class="chg-pause-card-ic">${chgSvg('heart')}</span><span class="chg-pause-card-t chg-dirt">${chgEsc(t('chg_pause_skip_b').replace('{b}', b))}</span></div>
+            <div class="chg-pause-card chg-skip-card"><span class="chg-pause-card-ic">${chgSvg('heart')}</span><span class="chg-pause-card-t is-big">${chgEsc(t('chg_pause_skip_b').replace('{b}', b))}</span></div>
             <div class="chg-skip-time" role="timer"><span class="chg-skip-bar" aria-hidden="true"><i></i></span><span class="chg-skip-clock" dir="ltr">01:00</span></div>
         </div>
         <div class="chg-pause-gap"></div>

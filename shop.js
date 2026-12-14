@@ -73,17 +73,51 @@ function shopDeptMatchersFor(lang) {
     shopDeptMatchers[lang] = list;
     return list;
 }
+// 🏠 כלי לבית (SHOP_HOME_WORDS): "קופסה קטנה לבייגלה" היא קופסה, לא בייגלה. 2 = בטוח לבית; 1 = כלי בלי תוכן (מנצח רק כשאין מאכל)
+const shopHomeRes = {};
+function shopHomeResFor(lang) {
+    if (shopHomeRes[lang] !== undefined) return shopHomeRes[lang];
+    const w = typeof SHOP_HOME_WORDS !== 'undefined' ? SHOP_HOME_WORDS[lang] : null;
+    if (!w) return (shopHomeRes[lang] = null);
+    const cjk = ['ja', 'zh', 'ko', 'th'].includes(lang), alt = x => x.replace(/\*/g, '\\p{L}*');
+    const L = cjk ? '' : '(?<![\\p{L}\\p{M}\\p{N}])' + (lang === 'he' ? '[וה]?' : lang === 'ar' ? '(?:و?(?:ال)?)' : ''), R = cjk ? '' : '(?![\\p{L}\\p{M}\\p{N}])';
+    const gap = w.g ? `(?:\\s+(?:${w.g})${R})*` : `(?:\\s+${w.o ? `(?!(?:${w.o})${R})` : ''}[^\\s,+]+){0,2}`;
+    const one = x => { try { return new RegExp(x, 'u'); } catch (e) { return null; } };
+    const box = w.b ? `${L}(?:${alt(w.b)})${R}` : '';
+    return (shopHomeRes[lang] = {
+        sure: one(`${L}(?:${alt(w.a)})${R}`),
+        // בשפות שבהן "בשביל" בא לפני הכלי (הינדי, טורקית, הונגרית...) בודקים גם את הסדר ההפוך
+        boxFor: box ? one(`${box}${gap}\\s+(?:${w.f})`) : null,
+        forBox: box && w.rev ? one(`(?:${w.f})${R}(?:\\s+[^\\s,+]+){0,3}\\s+(?:${alt(w.b)})\\s*(?:$|[,.+])`) : null,
+        box: box ? one(box) : null,
+    });
+}
+function shopHomeScore(text, langs) {
+    let best = 0;
+    langs.forEach(lang => {
+        const r = shopHomeResFor(lang);
+        if (!r) return;
+        const s = shopNormFor(text, lang);
+        if ((r.sure && r.sure.test(s)) || (r.boxFor && r.boxFor.test(s)) || (r.forBox && r.forBox.test(s))) best = 2;
+        else if (!best && r.box && r.box.test(s)) best = 1;
+    });
+    return best;
+}
 // ההתאמה הארוכה ביותר מנצחת; שוויון - המחלקה שקודמת בסדר ההליכה בסופר
 function shopAutoDept(text) {
     if (!shopNorm(text)) return 'other';
     let best = null;
-    [...new Set([typeof currentLang !== 'undefined' ? currentLang : 'he', 'he', 'en'])].forEach(lang => {
+    const langs = [...new Set([typeof currentLang !== 'undefined' ? currentLang : 'he', 'he', 'en'])];
+    // אנגלית נבדקת כאן רק באנגלית ובשפות שלא נכתבות באותיות לטיניות ("pan" בספרדית הוא לחם)
+    const home = shopHomeScore(text, langs.filter(l => l !== 'en' || ['en', 'he', 'ar', 'ru', 'ja', 'zh', 'hi', 'ko', 'th', 'ur', 'bn', 'uk', 'el'].includes(langs[0])));
+    langs.forEach(lang => {
         const s = shopNormFor(text, lang);
         shopDeptMatchersFor(lang).forEach(m => {
             if ((!best || m.len > best.len || (m.len === best.len && m.rank < best.rank)) && m.re.test(s)) best = m;
         });
     });
-    return best ? best.dept : 'other';
+    if (home === 2 && !(best && ['care', 'baby', 'pets'].includes(best.dept))) return 'cleaning';
+    return best ? best.dept : home ? 'cleaning' : 'other';
 }
 function shopDeptOf(it) { return (it.shop_dept && String(it.shop_dept).trim()) || shopAutoDept(it.content); }
 function shopDeptName(key) { return SHOP_DEPTS.includes(key) ? t(`shop_dept_${key}`) : key === 'other' ? t('shop_dept_other_name') : key; }

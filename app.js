@@ -1162,9 +1162,7 @@ async function estimatePresetCaloriesWithAI() {
     btn.disabled = true;
     btn.textContent = t('food_ai_estimating');
     try {
-        const localMacros = estimateFreeTextMacros(text);
-        let estimate = localMacros.calories;
-        let protein = localMacros.protein;
+        let estimate = 0, protein = null, fromAi = false;
         if (canAi) {
             const { data: sessionData } = await supabaseClient.auth.getSession();
             const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
@@ -1178,9 +1176,11 @@ async function estimatePresetCaloriesWithAI() {
                 // אין כאן כרטיס אישור/דחייה (בניגוד להוספה-מהירה) - טופס "הוספת
                 // ארוחה למאגר" הוא כבר בעצמו שדה עריכה שהמשתמשת בודקת/מתקנת
                 // לפני שמירה, לפי ההחלטה בתכנון
-                if (attempt.status === 'estimate' && attempt.calories > 0) { estimate = attempt.calories; protein = attempt.proteinGrams; }
+                if (attempt.status === 'estimate' && attempt.calories > 0) { estimate = attempt.calories; protein = attempt.proteinGrams; fromAi = true; }
             }
         }
+        // בלי AI: סופרים מה שזוהה, ועל מה שלא - שואלים (food-find.js)
+        if (!fromAi) { const r = await foodResolve(presetLocalText()); if (!r) return; estimate = r.calories; protein = r.protein; }
         if (estimate > 0) {
             caloriesInput.value = Math.round(estimate);
             if (protein != null) proteinInput.value = protein;
@@ -1192,20 +1192,28 @@ async function estimatePresetCaloriesWithAI() {
         btn.textContent = originalLabel;
     }
 }
+// מה סופרים בלי AI: המרכיבים. השם ("ארוחת בוקר") הוא לא מאכל כשיש מרכיבים, ולכן לא נספר ולא שואלים עליו;
+// רק כשבמרכיבים לא זוהה כלום והשם עצמו מאכל מוכר - סופרים את השם
+function presetLocalText() {
+    const name = document.getElementById('new-preset-name').value.trim(), desc = document.getElementById('new-preset-description').value.trim();
+    if (!desc) return name;
+    return !foodLookupStatus(desc).items.length && name && foodLookupStatus(name).status === 'ok' ? name : desc;
+}
 // אותו חלון "עוד שאלה קטנה" של ההוספה המהירה. הוא סוגר את טופס הארוחה (openModal), ולכן אחרי התשובה (או ביטול) הטופס
 // נפתח שוב עם מה שכבר נכתב בו, והקלוריות מתמלאות - בלי לשמור לבד
 function presetAskClarify(text, question, isLocal) {
     pendingFoodQuickAddText = text;
     pendingFoodClarifyQuestion = question;
     pendingFoodClarifyIsLocal = isLocal;
-    pendingFoodClarifyDone = (attempt) => {
+    pendingFoodClarifyDone = async (attempt) => {
         openModal('modal-add-preset');
         let cal = 0, protein = null;
         if (attempt && attempt.status === 'estimate' && attempt.calories > 0) { cal = attempt.calories; protein = attempt.proteinGrams; }
         else {
-            showAppToast(t(attempt && attempt.status === 'unknown' ? 'food_ai_unknown_toast' : 'food_ai_fallback_toast'), 'error');
-            const m = estimateFreeTextMacros(text);
-            cal = m.calories; protein = m.protein;
+            const r = await foodResolve(presetLocalText() || text);
+            if (!r) return;
+            if (!r.asked) showAppToast(t(attempt && attempt.status === 'unknown' ? 'food_ai_unknown_toast' : 'food_ai_fallback_toast'), 'error');
+            cal = r.calories; protein = r.protein;
         }
         if (cal > 0) {
             document.getElementById('new-preset-calories').value = Math.round(cal);
@@ -1912,7 +1920,10 @@ async function logFoodQuickAdd() {
     // (3 לחמיות) שהמאגר המקומי מחשב במדויק ל-93 קלוריות. hasUnmatchedFoodText
     // כבר קיימת בדיוק בשביל השיקול ההפוך (ר' autoFillMealCalories) - כאן
     // משתמשים בה כדי לוודא שבאמת *כל* התיאור כוסה, לא רק חלק ממנו.
-    if (isPremiumUser && !hasUnmatchedFoodText(text)) {
+    // ברקוד בלבד: מאגר המוצרים, בלי AI (food-find.js)
+    if (ffBarcode(text)) { await finishFoodLocal(text); return; }
+    // (מ-2026-12-14 גם בלי פרימיום: מאכל שמזוהה במלואו לא מבזבז אחד מ-5 ניסיונות ה-AI החינמיים)
+    if (!hasUnmatchedFoodText(text)) {
         const confidentMacros = estimateFreeTextMacros(text);
         if (confidentMacros.calories > 0) {
             await finishFoodQuickAdd(text, confidentMacros.calories, confidentMacros.protein, t('food_estimate_local_db_reasoning'));
@@ -1925,8 +1936,8 @@ async function logFoodQuickAdd() {
         await logFoodQuickAddViaAI(text);
         return;
     }
-    const localMacros = estimateFreeTextMacros(text);
-    await finishFoodQuickAdd(text, localMacros.calories, localMacros.protein);
+    // מה שלא זוהה לא מקבל מספר מנוחש - נפתח חלון עם הצעות או הזנה ידנית (food-find.js, 2026-12-14)
+    await finishFoodLocal(text);
 }
 
 // נופלת חזרה בשקט לחישוב המקומי החינמי בכל מקרה של תקלה/מכסה חודשית שנגמרה -
@@ -1946,7 +1957,7 @@ async function logFoodQuickAddViaAI(text) {
     try {
         const { data: sessionData } = await supabaseClient.auth.getSession();
         const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
-        if (!token) { const m = estimateFreeTextMacros(text); await finishFoodQuickAdd(text, m.calories, m.protein); return; }
+        if (!token) { await finishFoodLocal(text); return; }
 
         let attempt = await estimateFoodTextViaAI(token, text);
         // רק 'retry' (תקלת רשת/פרסור) מנסה שוב - 'timeout' לא, כדי לא להכפיל
@@ -1954,15 +1965,15 @@ async function logFoodQuickAddViaAI(text) {
         if (attempt.status === 'retry') attempt = await estimateFoodTextViaAI(token, text);
 
         if (attempt.status === 'limit') {
-            if (attempt.scope === 'free_lifetime') {
-                showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_food_text')), 'error');
-                openPremiumUpgradeModal();
-            } else {
-                // 🤖 נגמרו פעולות ה-AI (2026-12-08): החלון עם שתי החבילות (ai-topup.js); האוכל עדיין נרשם בחישוב הבסיסי
-                openAiTopupSheet();
-            }
-            const localLimit = estimateFreeTextMacros(text);
-            await finishFoodQuickAdd(text, localLimit.calories, localLimit.protein, null, true);
+            // האוכל עדיין נרשם בחישוב הבסיסי. כשיש מאכל שלא זוהה - קודם החלון שלו, ורק אחריו ההודעה על הפעולות שנגמרו
+            const tell = () => {
+                if (attempt.scope === 'free_lifetime') {
+                    showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_food_text')), 'error');
+                    openPremiumUpgradeModal();
+                } else openAiTopupSheet(); // 🤖 (2026-12-08): החלון עם שתי החבילות (ai-topup.js)
+            };
+            const known = foodLookupStatus(text).status === 'ok';
+            if (known) { tell(); const m = estimateFreeTextMacros(text); await finishFoodQuickAdd(text, m.calories, m.protein, null, true); } else { await finishFoodLocal(text); tell(); }
             return;
         }
         if (attempt.status === 'clarify') {
@@ -1977,23 +1988,15 @@ async function logFoodQuickAddViaAI(text) {
             return;
         }
         // status "unknown" - ה-AI עצמו אמר בפירוש שהוא לא מזהה את הפריט, לפי
-        // בקשה מפורשת ("אם הוא לא מכיר משהו שיגיד"). עדיין נופלים להערכה
-        // המקומית (לא משאירים בלי לרשום כלום), רק עם הודעה כנה שהמערכת לא
-        // הייתה בטוחה - כדי שהמשתמשת תדע לבדוק/לנסח אחרת אם היא רוצה דיוק
-        if (attempt.status === 'unknown') {
-            showAppToast(t('food_ai_unknown_toast'), 'error');
-            const localUnknown = estimateFreeTextMacros(text);
-            await finishFoodQuickAdd(text, localUnknown.calories, localUnknown.protein, null, true);
-            return;
-        }
+        // בקשה מפורשת ("אם הוא לא מכיר משהו שיגיד"). מה שהמאגר מזהה במלואו נרשם עם
+        // הודעה כנה שזו הערכה; מה שלא - נפתח חלון עם הצעות או הזנה ידנית, בלי מספר מומצא
+        if (attempt.status === 'unknown') { await finishFoodLocal(text, t('food_ai_unknown_toast')); return; }
         // 'premium_required'/'retry' שני פעמים - נופלים לחישוב המקומי. בעבר בלי
         // שום הודעה ("בלי הודעת שגיאה מפחידה"), אבל זה גרם למשתמשת פרימיום
         // לחשוב שקיבלה הערכת AI מדויקת בזמן שבפועל קיבלה את החישוב המקומי הגס
         // (מבוסס-מאגר, בלי הבנת אופן הכנה) בלי שום דרך לדעת את זה - לפי דיווח
         // מפורש על פער של כ-100 קלוריות מול הערכה חיצונית לאותה ארוחה בדיוק
-        showAppToast(t('food_ai_fallback_toast'), 'error');
-        const localFallback = estimateFreeTextMacros(text);
-        await finishFoodQuickAdd(text, localFallback.calories, localFallback.protein, null, true);
+        await finishFoodLocal(text, t('food_ai_fallback_toast'));
     } finally {
         setFoodQuickAddLoading(false);
     }
@@ -2157,33 +2160,25 @@ async function confirmFoodClarify() {
         const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
         const presetDone = pendingFoodClarifyDone;
         pendingFoodClarifyDone = null;
-        if (!token) { closeModal('modal-food-clarify'); if (presetDone) { presetDone(null); return; } const m = estimateFreeTextMacros(text); await finishFoodQuickAdd(text, m.calories, m.protein); return; }
+        if (!token) { closeModal('modal-food-clarify'); if (presetDone) { presetDone(null); return; } await finishFoodLocal(text); return; }
         const attempt = await estimateFoodTextViaAI(token, text, question, answer, isLocalClarify);
         closeModal('modal-food-clarify');
         if (presetDone) { presetDone(attempt); return; }
         if (attempt.status === 'estimate') { await finishFoodQuickAdd(text, attempt.calories, attempt.proteinGrams, attempt.reasoning); return; }
         // status "unknown" - ר' ההערה המקבילה ב-logFoodQuickAddViaAI
-        if (attempt.status === 'unknown') {
-            showAppToast(t('food_ai_unknown_toast'), 'error');
-            const localUnknown2 = estimateFreeTextMacros(text);
-            await finishFoodQuickAdd(text, localUnknown2.calories, localUnknown2.protein, null, true);
-            return;
-        }
+        if (attempt.status === 'unknown') { await finishFoodLocal(text, t('food_ai_unknown_toast')); return; }
         // status "limit" - היה חסר טיפול מפורש כאן (בניגוד ל-logFoodQuickAddViaAI) -
         // נפל בשקט לענף הכללי למטה בלי שום הודעה, ואם גם הגיבוי המקומי לא זיהה
         // כלום (למשל תיקון-טקסט חופשי שהמנוע המקומי לא יודע לפרש כהוראה) -
         // זה נראה כאילו "לא קרה כלום" בלי שום הסבר - לפי דיווח מפורש
         if (attempt.status === 'limit') {
-            if (attempt.scope === 'premium_monthly') openAiTopupSheet();
-            else showAppToast(t('quick_add_ai_limit_toast'), 'error');
-            const localLimit2 = estimateFreeTextMacros(text);
-            await finishFoodQuickAdd(text, localLimit2.calories, localLimit2.protein, null, true);
+            const monthly = attempt.scope === 'premium_monthly';
+            await finishFoodLocal(text, monthly ? null : t('quick_add_ai_limit_toast'));
+            if (monthly) openAiTopupSheet();
             return;
         }
         // תקלה כלשהי בשיחת ההמשך - נופלים לחישוב המקומי במקום להשאיר תקוע בלי לרשום כלום
-        showAppToast(t('food_ai_fallback_toast'), 'error');
-        const localErr = estimateFreeTextMacros(text);
-        await finishFoodQuickAdd(text, localErr.calories, localErr.protein, null, true);
+        await finishFoodLocal(text, t('food_ai_fallback_toast'));
     } finally {
         clearTimeout(loadingTimer);
         hideFoodClarifyLoading();
@@ -2597,7 +2592,8 @@ const APP_TOUR_STEPS = [
     { id: 'ai_food', ch: 'ai', ctx: 'ai', tab: 'food', target: '#ai-chat .ai-chat-tool[data-tool="food"]', titleKey: 'ai_brain_tab_food', text: 'apptour_ai_food_text', link: 'apptour_ai_food_link' },
     // 🧑‍🍳 "הוספת מתכון" (בקשתה 2026-12-05, במקום "סריקת מתכון"): מתמונה, מטקסט - ומקישור כשהוא פעיל
     { id: 'ai_photo', ch: 'ai', ctx: 'ai', tab: 'photo', target: '#ai-chat .ai-chat-tool[data-tool="photo"]', titleKey: 'ai_chat_tool_photo', text: recipeLinkLive() ? 'apptour_ai_photo_text_link' : 'apptour_ai_photo_text', link: 'apptour_ai_photo_link' },
-    { id: 'ai_table', ch: 'ai', ctx: 'ai', tab: 'table', target: '#ai-chat .ai-chat-tool[data-tool="table"]', titleKey: 'ai_brain_tab_table', text: 'apptour_ai_table_text' },
+    // 🗂️ רק למי שהדליק "טבלה חדשה" בהגדרות (2026-12-14) - בתיק שלי היא תמיד
+    { id: 'ai_table', ch: 'ai', ctx: 'ai', tab: 'table', target: '#ai-chat .ai-chat-tool[data-tool="table"]', titleKey: 'ai_brain_tab_table', text: 'apptour_ai_table_text', when: aiTableOn },
     // 💰 "התקציב שלי" רק למי שהדליק (בקשתה 2026-12-05) - כבוי: השלב מראה את שורת הכלים ואומר איפה מדליקים
     { id: 'ai_money', ch: 'ai', ctx: 'ai', tab: 'money', target: () => appTourVisible(aiBudgetOn() ? '#ai-chat .ai-chat-tool[data-tool="money"]' : '#ai-chat .ai-chat-chips.is-tools'), titleKey: 'ai_chat_tool_money', text: 'apptour_ai_money_text',
         dyn: () => (aiBudgetOn() ? null : { titleKey: 'ai_chat_tool_money', text: 'apptour_ai_money_off_text' }) },
@@ -4768,7 +4764,8 @@ function openSettingsDrawer() {
     const dailyFocusPromptToggle = document.getElementById('daily-focus-prompt-toggle');
     if (dailyFocusPromptToggle) dailyFocusPromptToggle.checked = isDailyFocusPromptOn();
     aiBudgetRender();
-    if (typeof calRefreshServerPrefs === 'function') calRefreshServerPrefs().then(aiBudgetRender, () => {});
+    aiTableRender();
+    if (typeof calRefreshServerPrefs === 'function') calRefreshServerPrefs().then(() => { aiBudgetRender(); aiTableRender(); }, () => {});
     refreshGoogleCalendarStatus();
 }
 
@@ -5473,6 +5470,21 @@ async function toggleAiBudget(force) {
     if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
     if (typeof calSavePrefs === 'function') calSavePrefs({ aiBudget: on });
     aiBudgetRender();
+}
+// 🗂️ "טבלה חדשה" בעוזר ה-AI (בקשתה 2026-12-14: "ופה רק בהגדרות, שבהתחלה המתג יהיה סגור"): כבוי עד שמדליקים, נשמר בחשבון
+// (calPrefs.aiTable). "טבלה עם AI" בתיק שלי פועל תמיד, בלי קשר למתג
+function aiTableOn() { return !!(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.aiTable); }
+function aiTableRender() {
+    const tg = document.getElementById('ai-table-toggle');
+    if (tg) tg.checked = aiTableOn();
+}
+async function toggleAiTable() {
+    // קודם קוראים את המתג - טעינת ההגדרות מהחשבון לא נוגעת בו
+    const tg = document.getElementById('ai-table-toggle');
+    const on = !!(tg && tg.checked);
+    if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
+    if (typeof calSavePrefs === 'function') calSavePrefs({ aiTable: on });
+    aiTableRender();
 }
 function catSyncMirrors() {
     document.querySelectorAll('input[data-mirror]').forEach(cb => {
@@ -8757,11 +8769,11 @@ function openGlassAchievement(o) {
             <h3 class="glass-ach-title">${glassAchEsc(o.title)}</h3>
             ${o.desc ? `<p class="glass-ach-desc">${glassAchEsc(o.desc)}</p>` : ''}
             ${o.more && o.more.length ? `<ul class="glass-ach-more">${o.more.map(m => `<li><span aria-hidden="true">${achTrophyHtml('is-mini')}</span>${glassAchEsc(m.title)}</li>`).join('')}</ul>` : ''}
-            <span class="glass-ach-brand">NOT10.ai · ${glassAchEsc(glassAchDate())}</span>
+            <span class="glass-ach-brand"><bdi>NOT10.ai</bdi> · <bdi>${glassAchEsc(glassAchDate())}</bdi></span>
         </div>
         <div class="glass-ach-actions">
             <button type="button" class="glass-ach-btn is-ghost" data-share>${glassAchEsc(o.shareLabel || t('nm_share'))}</button>
-            <button type="button" class="glass-ach-btn" data-close>${glassAchEsc(o.okLabel || t('nm_celebrate_ok'))}</button>
+            <button type="button" class="glass-ach-btn" data-close>${withDrawnHeart(glassAchEsc(o.okLabel || t('nm_celebrate_ok')))}</button>
         </div>
         ${o.note ? `<p class="glass-ach-note">${glassAchEsc(o.note)}</p>` : ''}
     </div>`;
@@ -8894,7 +8906,7 @@ async function drawGlassAchievement(o) {
     }
     g.textBaseline = 'alphabetic';
     g.font = `600 32px ${font}`; g.globalAlpha = 0.7;
-    g.fillText(`NOT10.ai · ${glassAchDate()}`, W / 2, Y + CH - 60);
+    g.fillText(`⁨NOT10.ai⁩ · ⁨${glassAchDate()}⁩`, W / 2, Y + CH - 60);
     g.globalAlpha = 1;
     return c;
 }
@@ -11096,6 +11108,7 @@ function recipeCalIngr() {
 const recipeCalKcalNow = () => parseInt(document.getElementById('recipe-calories-input').value) || 0;
 const recipeCalProtNow = () => parseFloat(document.getElementById('recipe-protein-input').value) || 0;
 function recipeCalReset() {
+    recipeMissingShow([]);
     recipeCalBase = null;
     recipeCalManual = false;
     recipeCalEdit = false;
@@ -11131,13 +11144,30 @@ function recipeCalSync() {
     btn.innerHTML = `${RECIPE_CAL_ICON}<span>${escapeHtmlForReport(t(busy ? 'recipe_cal_rechecking' : 'recipe_cal_recheck_btn'))}</span>`;
 }
 // קלוריות + חלבון מקומיים של כמה שורות מצרכים (שורת כותרת כמו "לרוטב:" לא נספרת)
+// missing = שורות שלא זוהו ולכן לא נספרו (מוצגות מתחת למצרכים, ר' recipeMissingShow)
 function recipeLocalMacros(lines) {
     let kcal = 0, protein = 0;
+    const missing = [];
     lines.filter(l => l && !/[:：]\s*$/.test(l)).forEach(line => {
-        const m = estimateFreeTextMacros(line);
+        const m = fcKnownPart(line, { recipe: true });
         if (m.calories > 0) { kcal += m.calories; protein += m.protein || 0; }
+        missing.push(...m.missing);
     });
-    return { kcal: Math.round(kcal), protein };
+    return { kcal: Math.round(kcal), protein, missing };
+}
+// נגיעה בשם פותחת את "לא מצאנו" (food-find.js), והקלוריות שלו מתווספות למתכון
+function recipeMissingShow(missing) {
+    const host = document.getElementById('recipe-food-missing');
+    if (!host) return;
+    const seen = new Set();
+    const list = (missing || []).filter(m => !seen.has(m.name) && seen.add(m.name)).map(m => ({ ...m, suggestions: fcSuggest(m.name) }));
+    ffMissingChips(host, list, r => {
+        const cal = document.getElementById('recipe-calories-input'), prot = document.getElementById('recipe-protein-input');
+        cal.value = Math.round((parseFloat(cal.value) || 0) + r.calories);
+        if (r.protein) prot.value = recipeRound1((parseFloat(prot.value) || 0) + r.protein);
+        recipeCalSetBase();
+        updateRecipeCaloriesPerServingHint();
+    });
 }
 // { kcal, protein, source } לכל המתכון. base = { ingr, kcal, prot } - הערכים הקודמים ששייכים ל-base.ingr; meta = { title, servings }
 async function recipeCalCompute(ingr, base, meta) {
@@ -11174,13 +11204,13 @@ async function recipeCalCompute(ingr, base, meta) {
     // מקומי: הקלוריות הקודמות + השורות שנוספו - השורות שנמחקו (שורה שתוקנה = נמחקה ונוספה)
     if (!before || !base.kcal) {
         const all = recipeLocalMacros(after);
-        return all.kcal > 0 ? { kcal: all.kcal, protein: all.protein > 0 ? recipeRound1(all.protein) : null, source: 'local' } : null;
+        return all.kcal > 0 || all.missing.length ? { kcal: all.kcal, protein: all.protein > 0 ? recipeRound1(all.protein) : null, source: 'local', missing: all.missing } : null;
     }
-    const added = recipeLocalMacros(minus(after, before)).kcal;
+    const plus = recipeLocalMacros(minus(after, before));
     const removed = recipeLocalMacros(minus(before, after)).kcal;
-    if (!added && !removed) return null;
-    const kcal = Math.max(0, Math.round(base.kcal + added - removed));
-    return kcal > 0 ? { kcal, protein: localProt(), source: 'local' } : null;
+    if (!plus.kcal && !removed && !plus.missing.length) return null;
+    const kcal = Math.max(0, Math.round(base.kcal + plus.kcal - removed));
+    return kcal > 0 ? { kcal, protein: localProt(), source: 'local', missing: plus.missing } : null;
 }
 function recipeCalStart(ingr) {
     const meta = { title: (document.getElementById('recipe-title-input').value || '').trim(), servings: parseInt(document.getElementById('recipe-servings-input').value) || null };
@@ -11201,8 +11231,9 @@ async function recipeCalRecheck(auto = false) {
     const res = await job.promise;
     if (job.seq !== recipeCalSeq) return; // החלון נסגר, נשמר או נפתח מחדש בינתיים
     recipeCalJob = null;
-    if (!res) {
-        if (!auto) showAppToast(t('recipe_cal_recheck_failed'), 'error');
+    recipeMissingShow(res && res.missing);
+    if (!res || !res.kcal) {
+        if (!auto && !(res && res.missing.length)) showAppToast(t('recipe_cal_recheck_failed'), 'error');
         recipeCalSync();
         return;
     }
@@ -11227,7 +11258,7 @@ async function recipeCalRecheck(auto = false) {
 // המתכון כבר נשמר בזמן שהבדיקה רצה - הקלוריות (והחלבון) החדשים נכנסים למתכון השמור
 async function recipeCalAfterSave(id, job) {
     const res = await job.promise;
-    if (!res || !supabaseClient) return;
+    if (!res || !res.kcal || !supabaseClient) return;
     const fields = res.protein != null ? { calories: res.kcal, protein_grams: res.protein } : { calories: res.kcal };
     const { error } = await supabaseClient.from('recipes').update(fields).eq('id', id);
     if (error) return;
@@ -13199,8 +13230,8 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes', 'quote_practice', 'quote_photo'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
-    { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
-    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
+    { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_pdf', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
+    { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_not_found', 'food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
@@ -19235,131 +19266,7 @@ const FOOD_CALORIE_DB = [
     // מחרוזת, אבל אלה תבואות/דגני-בוקר, לא דג בכלל)
     { name: "דג", re: /דג(?!ן)/i, kcal100g: 180, unitGrams: 120, protein100g: 22 },
 ];
-// ממירות יחידות נפח/מיכל שכיחות (כף/כפית/כוס/גביע/חופן) לגרם משוער - כדי
-// שאפשר יהיה לחשב גם בלי משקל מדויק בגרם/מ"ל, למשל "2 כפות קוטג'". הרגקס
-// כאן רק מזהה *איזו* יחידה נכתבה - לא מכיל יותר את הספרה בעצמו (הייתה כאן
-// קודם דרישה ל-(\d+...) בתחילת הביטוי, שבגללה "חצי גביע"/"חצי כוס" נכשלו
-// לגמרי כי אין שם ספרה בכלל, רק מילת שבר) - הכמות (ספרה/שבר/ברירת מחדל 1)
-// מחושבת בנפרד ב-parseQuantityCount ומוכפלת ב-gramsPerUnit ב-estimateIngredientLineCalories
-// (?![א-תA-Za-z0-9_]) במקום \b בסוף - \b לא עובד אחרי מילה עברית ב-JS (אותיות
-// עבריות אינן "תו מילה"), אז "כוס"/"כף"/"כפית" עם \b בסופן לא היו תופסים כלום
-// בפועל כשמדובר בעברית (רק cups/tbsp/tsp האנגליים היו עובדים). לוקהד יחיד
-// שעובד לשני הכיוונים: הבא לא יכול להיות לא אות עברית ולא תו-מילה לטיני
-const VOLUME_UNIT_TO_GRAMS = [
-    // cup: מאכל יבש וקל (שיבולת שועל) שוקל בכוס הרבה פחות ממים - item.cupGrams גובר (ר' computeItemMacros)
-    { re: /(?:כוסות|כוס|cups?)(?![א-תA-Za-z0-9_])/i, gramsPerUnit: 240, cup: true },
-    // "גדושה"/"גדושות" (heaping) חייבות לבוא *לפני* כף/כפית הרגילים - כף/כפית
-    // גדושה (נפוץ בממרחים סמיכים כמו שוקולד/חלווה) שוקלת כמעט כפול מהמידה
-    // השטוחה הרגילה, לפי נתון מדויק מהמשתמשת (כפית גדושה~13 גרם, כף גדושה~30 גרם)
-    { re: /כפות גדושות|כף גדושה|heaping tablespoons?|heaped tablespoons?/i, gramsPerUnit: 30 },
-    { re: /כפיות גדושות|כפית גדושה|heaping teaspoons?|heaped teaspoons?/i, gramsPerUnit: 13 },
-    // כף חומוס (ממרח סמיך) שוקלת משמעותית יותר מ-15 גרם - כמו כף גדושה בשורה
-    // שלמעלה, אבל בלי לדרוש "גדושה" מפורשת, כי אפילו כף שטוחה של חומוס סמיך
-    // כבר כבדה מכף של נוזל רגיל - לפי בדיקה בפועל מול גוגל (30 קל' שיצא
-    // מהאפליקציה מול כ-45-55 קל' האמיתיות, שמתאימות ל-30-40 גרם לא 15)
-    { re: /כף חומוס|כפות חומוס|tablespoons? (?:of )?hummus/i, gramsPerUnit: 33 },
-    { re: /(?:כפות|כף|tbsp|tablespoons?)(?![א-תA-Za-z0-9_])/i, gramsPerUnit: 15 },
-    { re: /(?:כפיות|כפית|tsp|teaspoons?)(?![א-תA-Za-z0-9_])/i, gramsPerUnit: 5 },
-    // גביע/קופסה/אריזה - יחידת אריזה נפוצה למוצרי חלב (קוטג'/גבינה לבנה/יוגורט)
-    // וגם למוצרים אחרים (חומוס וכו') - גודל ממוצע גס, לא מדויק לכל מוצר ספציפי
-    { re: /(?:גביעים|גביע|קופסאות|קופסה|אריזות|אריזה|tubs?|containers?)(?![א-תA-Za-z0-9_])/i, gramsPerUnit: 250 },
-    { re: /(?:חופנים|חופן|handfuls?)(?![א-תA-Za-z0-9_])/i, gramsPerUnit: 30 },
-];
-// מזהה כמות גם כשאין מספר בתחילת השורה - מילות שבר כמו "חצי"/"רבע" (למשל
-// "חצי בננה בינונית"), לא רק ספרה מפורשת. ברירת מחדל: יחידה אחת (1) כשלא
-// זוהתה שום כמות - "בננה" סתם = בננה אחת, לא 0
-function parseQuantityCount(line) {
-    // (^|[^א-ת])...(?:$|[^א-ת]) במקום \b סביב המילה העברית - \b לא עובד על
-    // עברית ב-JS (אותיות עבריות אינן "תו מילה"/\w), אז \bחצי\b לא היה תופס
-    // כלום בפועל וחצי בננה חושב כבננה שלמה. \b נשאר על הגרסה האנגלית, שם זה תקין
-    // תווי שבר-יוניקוד בודדים (½¼¾⅓⅔) - נוספו לפי דיווח מפורש: "½ Baked
-    // Potato Patty" חושב כיחידה שלמה (₪80-90 במקום ~49) כי אף אחד מהתבניות
-    // הקודמות (מילה/1\/2) לא תופס תו יחיד כזה - קלט לגיטימי, מקלדות רבות
-    // (כולל iOS) מציעות את התו הזה ישירות בלי שהמשתמשת "בחרה" בכוונה בפורמט הזה
-    // ו' לפני מילת שבר (דווח 2026-12-12: "בסיס מים ורבע כוס..." נספר ככוס שלמה):
-    // "2 וחצי" = 2.5 · "ורבע כוס" בתחילת הקטע (ו' החיבור מהפריט הקודם) = רבע · "כוס וחצי" / "ביצה וחצי" = 1.5
-    const FRACTION_WORD = { 'חצי': 0.5, 'רבע': 0.25, 'שליש': 1 / 3 };
-    const mixed = line.match(/(\d+(?:\.\d+)?)\s*ו(חצי|רבע|שליש)(?:$|[^א-ת])/);
-    if (mixed) return parseFloat(mixed[1]) + FRACTION_WORD[mixed[2]];
-    const lead = line.trim().match(/^ו(חצי|רבע|שליש)(?:$|[^א-ת])/);
-    if (lead) return FRACTION_WORD[lead[1]];
-    const andPart = line.match(/[א-ת]\s+ו(חצי|רבע|שליש)(?:$|[^א-ת])/);
-    if (andPart) return 1 + FRACTION_WORD[andPart[1]];
-    const fractionWords = [
-        { re: /(^|[^א-ת])חצי(?:$|[^א-ת])|\bhalf\b|1\s*\/\s*2|½/i, value: 0.5 },
-        { re: /(^|[^א-ת])רבע(?:$|[^א-ת])|\bquarter\b|1\s*\/\s*4|¼/i, value: 0.25 },
-        { re: /(^|[^א-ת])שליש(?:$|[^א-ת])|\bthird\b|1\s*\/\s*3|⅓/i, value: 1 / 3 },
-        { re: /¾/, value: 0.75 },
-        { re: /⅔/, value: 2 / 3 },
-    ];
-    for (const f of fractionWords) {
-        if (f.re.test(line)) return f.value;
-    }
-    // בלי ^ בהתחלה - מספר יכול לבוא *אחרי* שם המאכל (למשל "שניצל 2 בינוני"),
-    // לא רק לפניו ("2 שניצלים"). (?!\s*(?:%|אחוז)) כדי לא לבלבל בין כמות לאחוז
-    // שומן (למשל "קוטג' 9%" או "גבינה 28 אחוז" - המספר שם הוא אחוז, לא כמות
-    // יחידות) - גם כשהאחוז נכתב במילה ("אחוז"/"אחוזים") ולא בסימן %
-    const numMatch = line.match(/(\d+(?:\.\d+)?)(?!\s*(?:%|אחוז))/);
-    return numMatch ? parseFloat(numMatch[1]) : 1;
-}
-
-// "גדול"/"קטן" (או large/small באנגלית) - מתאם גס על משקל-יחידה ממוצע (unitGrams)
-// כשלא צוין משקל מפורש בגרם - לא מדויק כמו לשקול, אבל עדיף מלהתעלם מזה לגמרי
-function parseSizeMultiplier(line) {
-    if (/(^|[^א-ת])גדול(ה)?(?:$|[^א-ת])|\blarge\b|\bbig\b/i.test(line)) return 1.3;
-    if (/(^|[^א-ת])קטן(ה)?(?:$|[^א-ת])|\bsmall\b/i.test(line)) return 0.7;
-    return 1;
-}
-
-// מוצרי חלב רבים (קוטג'/גבינה לבנה/גבינה/יוגורט) מתויגים על גבי האריזה לפי
-// אחוז שומן, וזה משפיע משמעותית על הקלוריות - אם המשתמש כתב אחוז מפורש
-// (למשל "קוטג' 9%"), מוצאים את האחוז הקרוב ביותר בטבלת המאכל ומשתמשים בערך
-// המדויק יותר שלו במקום ב-kcal100g הכללי (שנשאר ברירת המחדל כשלא צוין אחוז)
-function findFatPercentCalories(line, percentTable) {
-    // תופס גם אחוז שנכתב במילה ("28 אחוז"/"28 אחוזים"), לא רק בסימן % -
-    // בלי זה, "אחוז" לא זוהה בכלל כאחוז, והמספר עצמו נתפס (בטעות) ככמות
-    // ע"י parseQuantityCount במקום כאחוז שומן
-    const m = line.match(/(\d+(?:\.\d+)?)\s*(?:%|אחוזים?)/);
-    if (!m || !percentTable) return null;
-    const pct = parseFloat(m[1]);
-    let closest = null, closestDiff = Infinity;
-    Object.keys(percentTable).forEach(key => {
-        const diff = Math.abs(parseFloat(key) - pct);
-        if (diff < closestDiff) { closestDiff = diff; closest = percentTable[key]; }
-    });
-    return closest;
-}
-
-// "עם סוכר"/"ממותק" מול "ללא סוכר" (שהוא ממילא ברירת המחדל, kcal100g הרגיל)
-// - למשקאות צמחיים (סויה/שקדים/שיבולת שועל) שיש להם גרסה ממותקת שונה
-// משמעותית בקלוריות מהגרסה הרגילה
-function findSweetenedCalories(line, sweetenedKcal100g) {
-    if (sweetenedKcal100g == null) return null;
-    if (/(^|[^א-ת])(עם סוכר|ממותק(ה)?)(?:$|[^א-ת])|\bsweetened\b|\bwith sugar\b/i.test(line)) return sweetenedKcal100g;
-    return null;
-}
-
-// מחשבת קלוריות למאכל *ידוע מראש* (item), לפי טקסט הקשר מקומי (contextText) -
-// רק ממנו נגזרות הכמות/יחידה/אחוז/גודל, לא איזה מאכל זה (זה כבר נקבע קודם).
-// מופרד מהחיפוש-איזה-מאכל-זה (findAllFoodMatches/estimateIngredientLineCalories)
-// כדי שאפשר יהיה להשתמש באותה לוגיקת חישוב גם כשכבר יודעים איזה פריט מתאים
-// (ר' estimateFreeTextCalories) בלי לסכן זיהוי שגוי מחדש על קטע טקסט חלקי
-// מספר קלוריות מפורש שכתוב ליד המאכל (למשל "טונה 50 קלוריות") - לפי בקשה
-// מפורשת ("אם רשום מספר וקלוריות אז זה המספר"). בודקים את זה *לפני* הכל -
-// כשהמשתמשת כבר אמרה בדיוק כמה קלוריות זה, אין טעם לנחש לפי גרם/כמות/משקל-
-// יחידה, ובלי הבדיקה הזו אותו המספר (50) היה נתפס בטעות ע"י parseQuantityCount
-// ככמות-יחידות (50 טונות טונה!) - זו בדיוק התקלה שדווחה בפועל
-const EXPLICIT_CALORIES_RE = /(\d{1,5}(?:\.\d+)?)\s*(kcal\b|cal\b|calories?\b|קלוריות|سعرة)/i;
-
-// quantityScopeEnd (אופציונלי - ברירת מחדל: כל ה-contextText, כמו קודם):
-// גבול חיפוש הכמות/יחידה (גרם/כף/כוס/מספר/חצי) - *לא* חל על אחוז-שומן/
-// המתקה, שכן באים אחרי שם המאכל ("גבינה צהובה 9 אחוז"). בלי הגבלה הזו,
-// כשכמה מאכלים באותו משפט (isMultiFood) והאחרון בהם לא זוהה בכלל (למשל
-// "רסק עגבניות"), ה"חלון" של המאכל *שלפניו* נמתח עד סוף המשפט ובולע יחידה
-// שלא שייכת לו בכלל ("...גבינה צהובה 9 אחוז וכף רסק עגבניות" - ה"כף" תפס
-// את ה"3 פרוסות" של הגבינה והחליף אותו ב-3 כפות!) - לפי דיווח מפורש עם
-// חישוב שיצא כפול מהצפוי. הכמות/יחידה כמעט תמיד *לפני* שם המאכל בעברית,
-// אז מגבילים את החיפוש שלהן לטקסט עד סוף שם המאכל עצמו בלבד
+// 🔢 פירוק הטקסט וחישוב הקלוריות (כמויות, יחידות, צירופים, "לא מצאנו") - food-calc.js, שנטען מיד אחרי הקובץ הזה
 // חלבון לכל 100 גרם עבור פריט שאין לו protein100g/proteinPerUnit מפורש (רוב
 // המסד - רק ~236 פריטים "רלוונטי-חלבון" קיבלו ערך מפורש, ר' ההערות ליד
 // FOOD_CALORIE_DB) - טבלת נפילה-חזרה גסה לפי קטגוריה, מותאמת כנגד שם הפריט
@@ -19381,223 +19288,12 @@ const PROTEIN_CATEGORY_FALLBACK = [
     { re: /ירק|vegetable/i, protein100g: 2 },
     { re: /פרי|fruit/i, protein100g: 0.7 },
 ];
-function resolveProtein100g(item) {
-    if (item.protein100g != null) return item.protein100g;
-    const fallback = PROTEIN_CATEGORY_FALLBACK.find(c => c.re.test(item.name));
-    return fallback ? fallback.protein100g : null;
-}
-
-// גרסה מורחבת של computeItemCalories - מחזירה גם protein (גרם), לא רק
-// calories, לפי אותו חישוב-כמות/יחידה בדיוק. protein: null כשאין שום בסיס
-// לחישוב (לא 0!) - ר' ההערה ב-estimateFreeTextMacros על ההבדל בין "לא ידוע"
-// ל"אפס בפועל"
-function computeItemMacros(item, contextText, isMultiFood, quantityScopeEnd) {
-    const explicitCaloriesMatch = contextText.match(EXPLICIT_CALORIES_RE);
-    // כשהמשתמשת כותבת קלוריות מפורשות (עוקפות את המסד) אין לנו שום בסיס
-    // אמין לחלבון - לא מנחשים, מחזירים null (="לא ידוע", לא "אפס")
-    if (explicitCaloriesMatch) return { calories: parseFloat(explicitCaloriesMatch[1]), protein: null };
-    const quantityText = quantityScopeEnd != null ? contextText.slice(0, quantityScopeEnd) : contextText;
-    let grams = null;
-    const gramsMatch = quantityText.match(/(\d+(?:\.\d+)?)\s*(גרם|ג['׳]|g\b|gram|grams|מ"ל|ml)/i);
-    if (gramsMatch) {
-        grams = parseFloat(gramsMatch[1]);
-    } else {
-        // הכמות (ספרה/מילת שבר כמו "חצי"/ברירת מחדל 1) מחושבת בנפרד מזיהוי
-        // *איזו* יחידה נכתבה (כוס/כף/כפית/גביע/חופן) - כדי ש"חצי גביע"/"חצי
-        // כוס" יעבדו, לא רק "2 כוסות" עם ספרה מפורשת (ר' ההערה על VOLUME_UNIT_TO_GRAMS)
-        for (const unit of VOLUME_UNIT_TO_GRAMS) {
-            if (unit.re.test(quantityText)) { grams = parseQuantityCount(quantityText) * (unit.cup && item.cupGrams ? item.cupGrams : unit.gramsPerUnit); break; }
-        }
-    }
-    const count = parseQuantityCount(quantityText);
-    const pctKcal = item.percentTable ? findFatPercentCalories(contextText, item.percentTable) : null;
-    const sweetKcal = item.sweetenedKcal100g ? findSweetenedCalories(contextText, item.sweetenedKcal100g) : null;
-    const kcal100g = pctKcal != null ? pctKcal : (sweetKcal != null ? sweetKcal : item.kcal100g);
-    const protein100g = resolveProtein100g(item);
-    // מאכלי רשתות מזון - לפעמים יש ערך שונה למדינה (למשל "ביג מק" בישראל מול
-    // ארה"ב) - נבחר לפי הגדרת "מדינה" בהגדרות (לא ניחוש לפי שפה), עם נפילה
-    // חזרה לישראל ואז לכל ערך זמין אחר, כדי שלעולם לא ייצא 0 סתם כי המדינה
-    // שנבחרה עוד לא קיימת בטבלה למאכל הזה
-    if (item.kcalPerUnitByCountry) {
-        const byCountry = item.kcalPerUnitByCountry;
-        const chosen = byCountry[getUserCountry()] ?? byCountry.il ?? Object.values(byCountry)[0];
-        return { calories: count * chosen, protein: item.proteinPerUnit != null ? count * item.proteinPerUnit : null };
-    }
-    if (item.kcalPerUnit != null) {
-        return { calories: count * item.kcalPerUnit, protein: item.proteinPerUnit != null ? count * item.proteinPerUnit : null };
-    }
-    if (grams != null) return { calories: (grams / 100) * kcal100g, protein: protein100g != null ? (grams / 100) * protein100g : null };
-    // בלי גרם/מ"ל/כף/כפית/כוס/גביע/חופן מפורש - אם למאכל יש משקל-יחידה
-    // ממוצע ידוע (פרי/מנה טיפוסית, למשל בננה=118 גרם), מחשבים לפי זה *
-    // הכמות שזוהתה, עם התאמת גדול/קטן אם צוינה. למאכלי-תוספת כמו בצל/שום -
-    // כשהם חלק מרשימה של כמה מאכלים (isMultiFood), משתמשים ב-garnishGrams
-    // (כמות-תוספת קטנה) במקום unitGrams (יחידה שלמה), כי ברוב המקרים "בצל"
-    // ברשימת מאכלים הוא תוספת קצוצה, לא בצל שלם
-    const baseGrams = (isMultiFood && item.garnishGrams != null) ? item.garnishGrams : item.unitGrams;
-    if (baseGrams != null) {
-        const effectiveGrams = count * baseGrams * parseSizeMultiplier(contextText);
-        return { calories: (effectiveGrams / 100) * kcal100g, protein: protein100g != null ? (effectiveGrams / 100) * protein100g : null };
-    }
-    return { calories: 0, protein: null }; // רכיב זוהה אבל בלי כמות מפורשת ובלי משקל-יחידה ידוע - לא מנחשים, מדלגים
-}
-
-// wrapper דק - נשאר בשביל קריאות שרוצות רק קלוריות (רוב המסד)
-function computeItemCalories(item, contextText, isMultiFood, quantityScopeEnd) {
-    return computeItemMacros(item, contextText, isMultiFood, quantityScopeEnd).calories;
-}
-
-function estimateIngredientLineCalories(line) {
-    for (const item of FOOD_CALORIE_DB) {
-        if (item.re.test(line)) return computeItemCalories(item, line);
-    }
-    return 0;
-}
-
-// מוצאת את *כל* המאכלים שמופיעים בשורה (לא רק את הראשון) לפי הסדר שבו הם
-// מופיעים בטקסט, עם המיקום המדויק של כל התאמה. עוברים על FOOD_CALORIE_DB
-// לפי סדר העדיפות הרגיל (ספציפי לפני כללי), ומדלגים על התאמה שחופפת לטווח
-// שכבר תפוס - כדי ש"גבינה לבנה" לא תיספר גם בתור "גבינה" על אותו טקסט ממש
-function findAllFoodMatches(line) {
-    const matches = [];
-    for (const item of FOOD_CALORIE_DB) {
-        const m = item.re.exec(line);
-        if (!m) continue;
-        const start = m.index, end = m.index + m[0].length;
-        const overlaps = matches.some(existing => start < existing.end && end > existing.start);
-        if (!overlaps) matches.push({ item, start, end });
-    }
-    return matches.sort((a, b) => a.start - b.start);
-}
-
-// מילות-יחידה (פרוסה/כוס/כף/וכו') שתמיד מתארות את המאכל שבא *אחריהן* בטקסט
-// ("חצי פרוסת גבינה", "3 כפות פירה") - בניגוד למילות גודל כמו "גדול/קטן"
-// שיכולות לתאר גם את המאכל שבא *לפניהן* ("שניצל 2 בינוני"). ההבחנה הזו קריטית
-// לפיצול פער נכון בין שני מאכלים.
-// גרם/ג'/מ"ל/ml/g/gram/grams חייבים להיות פה גם - בלעדיהם "+ 200 גרם אבטיח"
-// אחרי מאכל אחר (בלי כמות/גרם משלו) פוצל לפי אמצע-המרווח הגס, שהשאיר את ה-
-// "200" הבודד (בלי "גרם") צמוד למאכל ה*קודם* וגרם לו להיחשב כאילו נכתבו 200
-// יחידות ממנו (למשל "טונה"+200 יצא 23,200 קלוריות) - דווח בפועל ואומת בקונסול
-const GAP_UNIT_NOUN_RE = /^(פרוסות|פרוסת|פרוסה|כוסות|כוס|כפות|כף|כפיות|כפית|גביעים|גביע|קופסאות|קופסה|אריזות|אריזה|חופנים|חופן|גרם|גראם|ג['׳]|מ"ל|מ״ל|ml|g|gram|grams)$/i;
-const GAP_QUANTITY_TOKEN_RE = /^ו?(?:\d+(?:\.\d+)?|חצי|רבע|שליש)$/;
-
-// מוצאת את נקודת הפיצול בין שני מאכלים בתוך "הפער" ביניהם (gapStart..gapEnd).
-// קודם בודקים אם בפער יש מילת-יחידה (כמו "פרוסת"/"כפות") - אם כן, כל צירוף
-// הכמות שמוביל אליה (המספר/מילת השבר הצמודים לפניה, כולל "ו" מחבר) שייך
-// כולו למאכל *הבא*, לא מתחלק - כי "בצל וחצי פרוסת גבינה" מתאר חצי פרוסה של
-// הגבינה, לא חצי בצל, למרות שהמילים קרובות יותר (במספר תווים) לבצל.
-// אחר כך, אם יש "+" או "," בפער - אלה גבול-מאכל מפורש וודאי (המשתמשת כותבת
-// אותם בכוונה כדי להפריד בין פריטים, לפי בקשה מפורשת) - הכל אחרי הסימן הזה
-// (כולל כמות צמודה אליו, כמו "3" ב"+ 3 בננות") שייך למאכל הבא בוודאות, בלי
-// להסתמך על ניחוש-אמצע שעלול לטעות. רק אם אין גם מילת-יחידה וגם אין +/,
-// חוזרים לחלוקה הכי קרובה לאמצע הפער - אבל תמיד *על רווח* (לא באמצע מילה),
-// כדי שמילת כמות כמו "חצי" לא תיחתך לשניים (מה שהיה מונע זיהוי שלה בשני הצדדים)
-function findGapSplitPoint(text, gapStart, gapEnd) {
-    if (gapEnd <= gapStart) return gapStart;
-    const gapText = text.slice(gapStart, gapEnd);
-    const tokens = [];
-    const tokenRe = /\S+/g;
-    let tm;
-    while ((tm = tokenRe.exec(gapText))) tokens.push({ text: tm[0].replace(/[,.!?;:]+$/, ''), start: tm.index });
-    const unitTokenIdx = tokens.findIndex(t => GAP_UNIT_NOUN_RE.test(t.text));
-    if (unitTokenIdx !== -1) {
-        let cutTokenIdx = unitTokenIdx;
-        for (let i = unitTokenIdx - 1; i >= 0; i--) {
-            if (GAP_QUANTITY_TOKEN_RE.test(tokens[i].text)) cutTokenIdx = i;
-            else break;
-        }
-        return gapStart + tokens[cutTokenIdx].start;
-    }
-    let lastSepEnd = -1;
-    const sepRe = /[+,]/g;
-    let sm;
-    while ((sm = sepRe.exec(gapText))) lastSepEnd = sm.index + 1;
-    if (lastSepEnd !== -1) return gapStart + lastSepEnd;
-    const rawMid = Math.floor((gapStart + gapEnd) / 2);
-    let best = rawMid, bestDist = Infinity;
-    for (let i = gapStart; i <= gapEnd; i++) {
-        if (text[i] === ' ') {
-            const dist = Math.abs(i - rawMid);
-            if (dist < bestDist) { bestDist = dist; best = i; }
-        }
-    }
-    return best;
-}
-
-// כמו estimateIngredientLineCalories, אבל למשפט חופשי שעשוי לתאר כמה מאכלים
-// יחד - גם עם מילות חיבור ("חצי בננה וכוס יוגורט") וגם סתם ברצף בלי אף מילת
-// חיבור ("ביצה אחת חצי עגבניה בצל גבינה", איך שאנשים בדרך כלל מתארים מה
-// שאכלו). בלי זה, estimateIngredientLineCalories הייתה מזהה רק את המאכל
-// *הראשון* שנמצא (לפי סדר המסד, לא סדר הטקסט), ומתעלמת לגמרי מכל שאר מה
-// שכתוב, ואף גרוע מזה - כמות ששייכת למאכל אחר בהמשך המשפט (כמו "3 כפות")
-// הייתה "נדבקת" בטעות למאכל הראשון שנמצא.
-//
-// הגישה: מוצאים את *מיקום* כל מאכל בטקסט (findAllFoodMatches), ואז לכל מאכל
-// לוקחים "חלון הקשר" מהרווח הכי קרוב לאמצע שבינו לבין המאכל הקודם, עד הרווח
-// הכי קרוב לאמצע שבינו לבין המאכל הבא - כך שמילת כמות שנמצאת *בין* שני
-// מאכלים (כמו "אחת חצי" בין "ביצה" ל"עגבניה") מתחלקת בערך שווה בשווה ביניהם.
-// זה לא מושלם (אין הבנה דקדוקית אמיתית של למי בדיוק שייכת כל מילה), אבל
-// מילת כמות כמעט תמיד צמודה למאכל שהיא מתארת, אז ברוב המקרים זה נופל נכון
-// כמו estimateFreeTextCalories (למטה, wrapper דק סביבה עכשיו), אבל מחזירה
-// גם protein - סיכום פר-פריט (ר' computeItemMacros), לא רק calories. protein
-// נשאר "לא ידוע" (null בכל פריט) לא הופך ל-0 בסכימה - רק פריטים עם בסיס
-// אמיתי לחישוב (protein != null) נכנסים לסכום; matchedAny על calories בלבד
-// (כמו קודם), protein פשוט 0 אם אף פריט לא תרם ערך ידוע
-// תקרת-שפיות פר-פריט בודד - ר' דיווח בפועל: "עד 10 פריכונים" בסוף משפט ארוך
-// (בלי שום מאכל מזוהה אחריו) גרם לחלון-ההקשר של המאכל המזוהה *האחרון* לפני
-// זה (שמשתרע עד סוף המחרוזת, ר' windowEnd) "לבלוע" את ה-10 כאילו הייתה
-// הכמות שלו, וייצר 9,056 קלוריות למנת-בוקר רגילה - אותה משפחת-באג בדיוק כמו
-// "טונה"+200 שתועד למעלה (מספר תועה שנדבק למאכל הלא-נכון ומוכפל בטעות).
-// במקום לנסות לכסות כל תבנית-משפט אפשרית מראש, זו רשת-ביטחון גורפת: פריט
-// בודד שיוצא מעל הסביר בעליל (אפילו מנה גדולה אמיתית לא אמורה לחצות את זה)
-// נזרק בשקט במקום להיכנס לסכום - עדיף לפספס פריט אחד מלתת מספר הזוי פי 5-40
-const MAX_PLAUSIBLE_SINGLE_ITEM_KCAL = 2000;
-
-// 🥛 בתוך משקה (קפה, תה, שייק), "רבע כוס שיבולת שועל" הוא כמעט תמיד חלב שיבולת שועל, לא פתיתים יבשים (389 קל' ל-100 גרם).
-// דווח 2026-12-12: "נס קפה, סוכרזית, בסיס מים ורבע כוס שיבולת שועל" יצא 960. כך גם שקדים וסויה. מי שכתבה דייסה / פתיתים /
-// קערה - נשאר מזון מוצק
-const LOCAL_DRINK_RE = /(קפה|(^|[^א-ת])תה($|[^א-ת])|שייק|לאטה|הפוך|קפוצ|coffee|latte|cappuccino|\btea\b|smoothie)/i;
-const LOCAL_DRINK_MILK_EN = { oat: 'oat milk', oats: 'oat milk', almond: 'almond milk', almonds: 'almond milk', soy: 'soy milk' };
-function localDrinkPlantMilk(text) {
-    if (!LOCAL_DRINK_RE.test(text) || FOOD_CLARIFY_EXPLICIT_SOLID_RE.test(text) || /פתית|דייס|גרנולה|oatmeal|porridge|granola/i.test(text)) return text;
-    return text.replace(/(חלב\s+|משקה\s+)?(שיבולת שועל|שקדים|סויה|\boats?\b|\balmonds?\b|\bsoy\b)(\s*milk)?/gi, (m, pre, what, milk) => {
-        if (pre || milk) return m;
-        return /^[a-z]/i.test(what) ? LOCAL_DRINK_MILK_EN[what.toLowerCase()] || m : 'חלב ' + what;
-    });
-}
-
-function estimateFreeTextMacros(text) {
-    if (!text) return { calories: 0, protein: 0 };
-    text = localDrinkPlantMilk(text);
-    const matches = findAllFoodMatches(text);
-    if (!matches.length) return { calories: 0, protein: 0 };
-    const isMultiFood = matches.length > 1;
-    let totalCalories = 0, totalProtein = 0, matchedAny = false;
-    matches.forEach((match, i) => {
-        // לפני המאכל *הראשון* ואחרי המאכל *האחרון* אין שום מאכל מתחרה על
-        // הטקסט - כל הקידומת/סיומת שייכת במלואה למאכל היחיד הזה, לא צריך
-        // לפצל באמצע. בלי התיקון הזה, "חצי בננה" (בלי מאכל נוסף בטקסט) היה
-        // מפצל את "חצי" באמצע הפער-מתחילת-המחרוזת ולעיתים מאבד אותו לגמרי -
-        // וגם "חצי בננה" וגם "בננה" סתם יצאו באותו מספר (105 קלוריות), בלי
-        // שה"חצי" הועיל בכלל
-        const windowStart = i > 0 ? findGapSplitPoint(text, matches[i - 1].end, match.start) : 0;
-        const windowEnd = i < matches.length - 1 ? findGapSplitPoint(text, match.end, matches[i + 1].start) : text.length;
-        const macros = computeItemMacros(match.item, text.slice(windowStart, windowEnd), isMultiFood, match.end - windowStart);
-        if (macros.calories > 0 && macros.calories <= MAX_PLAUSIBLE_SINGLE_ITEM_KCAL) { totalCalories += macros.calories; matchedAny = true; }
-        if (macros.protein != null && macros.calories <= MAX_PLAUSIBLE_SINGLE_ITEM_KCAL) totalProtein += macros.protein;
-    });
-    return matchedAny ? { calories: totalCalories, protein: Math.round(totalProtein * 10) / 10 } : { calories: 0, protein: 0 };
-}
-
-// wrapper דק - נשאר בשביל ~6 קריאות קיימות שרוצות רק קלוריות
-function estimateFreeTextCalories(text) {
-    return estimateFreeTextMacros(text).calories;
-}
 
 function estimateRecipeCalories(ingredientsText) {
     if (!ingredientsText) return null;
     let total = 0, matchedAny = false;
     ingredientsText.split('\n').map(l => l.trim()).filter(Boolean).forEach(line => {
-        const kcal = estimateFreeTextCalories(line);
+        const kcal = estimateFreeTextMacros(line, { recipe: true }).calories;
         if (kcal > 0) { total += kcal; matchedAny = true; }
     });
     return matchedAny ? Math.round(total) : null;
@@ -19639,18 +19335,19 @@ function autoFillMealCalories(foodInput) {
     // עושים (ר' selectPresetPickerItem/confirmFoodPickerSelection) - לא
     // מריצים את המנוע מחדש על הטקסט המאוחד כולו
     if (prevText && prevCalories > 0 && newText.startsWith(prevText) && newText.length > prevText.length) {
-        const addedText = newText.slice(prevText.length).replace(/^[\s+]+/, '');
-        const addedMacros = estimateFreeTextMacros(addedText);
-        if (addedMacros.calories > 0) {
-            caloriesInput.value = Math.round(prevCalories + addedMacros.calories);
-            if (proteinInput) proteinInput.value = Math.round((prevProtein + (addedMacros.protein || 0)) * 10) / 10;
+        const addedText = newText.slice(prevText.length).replace(/^[\s+,]+/, '');
+        const added = foodLookupStatus(addedText);
+        if (added.calories > 0) {
+            caloriesInput.value = Math.round(prevCalories + added.calories);
+            if (proteinInput) proteinInput.value = Math.round((prevProtein + (added.protein || 0)) * 10) / 10;
+            mealRowMissing(foodInput, added.missing);
             updateLiveCaloriesToday();
             return;
         }
     }
     // ברירת מחדל: טקסט חדש לגמרי, או שהוקטן (הוסר ממנו חלק) - מריצים את
     // המנוע הכללי מחדש על כל הטקסט
-    const macros = estimateFreeTextMacros(newText);
+    const macros = foodLookupStatus(newText);
     caloriesInput.value = macros.calories > 0 ? Math.round(macros.calories) : '';
     if (proteinInput) proteinInput.value = macros.calories > 0 ? Math.round(macros.protein * 10) / 10 : '';
     updateLiveCaloriesToday();
@@ -19659,43 +19356,30 @@ function autoFillMealCalories(foodInput) {
     // AI עם חיפוש אמיתי באינטרנט שמשמש את הוספה-מהירה-עם-AI, בלי לחסום את
     // ההקלדה ובלי לפתוח מודל שאלה שלא התבקשה כאן - לפי בקשה מפורשת
     // ("שגם בשורות האלה יהיה AI שצריך")
-    if (isPremiumUser && newText && hasUnmatchedFoodText(newText)) {
-        escalateMealRowToAI(foodInput, caloriesInput, newText);
-    }
+    const toAi = isPremiumUser && newText && hasUnmatchedFoodText(newText);
+    mealRowMissing(foodInput, toAi ? [] : macros.missing);
+    if (toAi) escalateMealRowToAI(foodInput, caloriesInput, newText, macros.missing);
 }
-
-// מילות/יחידות שכיחות שנשארות "יתומות" אחרי שהמאכל שהן מתארות כבר הוסר
-// מהטקסט (כמות/גודל/מילות חיבור) - לא סימן לפריט לא-מזוהה
-// עוגיה/עוגייה/עוגיית/עוגיות נוספו כאן - בדיוק כמו פרוסה/פרוסת/פרוסות למטה -
-// כדי ש"חצי עוגיית עבאדי" (שם מותג ספציפי שכבר תפוס ע"י ערך משלו במאגר)
-// לא ייחשב "לא מכוסה במלואו" רק בגלל מילת-הסיווג הכללית "עוגיית" שנשארת
-// לא-מסומנת - מונע הסלמה מיותרת ל-AI במקום להשתמש בנתון המקומי המדויק יותר
-// עוגה/עוגת ומאפה/מאפי נוספו כאן באותו טעם בדיוק כמו עוגיה/עוגיית למעלה -
-// לפי בקשה מפורשת להרחיב לאותה משפחת מילים (שם-מאכל-כללי בצורת סמיכות
-// שמופיע לפני שם מותג/סוג ספציפי שכבר תפוס במאגר)
-const FOOD_LEFTOVER_IGNORE_RE = /^(עם|וגם|גם|ו|חצי|רבע|שליש|כפית|כפיות|כף|כפות|כוס|כוסות|גרם|גראם|מ["״]?ל|יחידה|יחידות|קטן|קטנה|גדול|גדולה|בינוני|בינונית|מנה|מנת|פרוסה|פרוסת|פרוסות|עוגיה|עוגייה|עוגיית|עוגיות|עוגה|עוגת|עוגות|מאפה|מאפי|מאפים|של|עוד|קצת|בערך)$/;
-// יש בטקסט מילה משמעותית (2+ תווים, לא מספר/יחידה/מילת-כמות) שלא נתפסה ע"י
-// אף רשומה ב-FOOD_CALORIE_DB - סימן שההערכה המקומית עלולה להיות חסרה (לא
-// בהכרח שגויה - יכול גם להיות תיאור/שם שלא משפיע על הקלוריות, אבל עדיף
-// לבדוק מול AI מאשר לפספס פריט שלם בשקט)
-function hasUnmatchedFoodText(text) {
-    const matches = findAllFoodMatches(text);
-    let leftover = text;
-    [...matches].sort((a, b) => b.start - a.start).forEach(m => {
-        leftover = leftover.slice(0, m.start) + ' ' + leftover.slice(m.end);
+// מאכל שלא זוהה בשורת ארוחה: שמו מופיע מתחת לשורה, ונגיעה פותחת הצעות / הזנה ידנית (food-find.js). לא נפתח חלון לבד
+function mealRowMissing(foodInput, missing) {
+    const row = foodInput.closest('.meal-row');
+    const caloriesInput = row.querySelector('.calories-input'), proteinInput = row.querySelector('.protein-input');
+    ffMissingChips(row, missing, r => {
+        caloriesInput.value = Math.round((parseInt(caloriesInput.value) || 0) + r.calories);
+        if (proteinInput && r.protein) proteinInput.value = Math.round(((parseFloat(proteinInput.value) || 0) + r.protein) * 10) / 10;
+        row.dataset.touched = 'true';
+        updateLiveCaloriesToday();
     });
-    const tokens = leftover.replace(/[,.!?;:+\-"'׳״]+/g, ' ').split(/\s+/).filter(Boolean);
-    return tokens.some(tok => !/^\d+$/.test(tok) && !FOOD_LEFTOVER_IGNORE_RE.test(tok) && tok.length >= 2);
 }
 
 // קריאת AI ברקע לשורת ארוחה רגילה (לא מודל ה-AI הייעודי) - אותה
 // estimateFoodTextViaAI בדיוק כמו בהוספה המהירה, אבל בלי לפתוח שום מודל:
-// 'clarify'/'unknown'/'limit'/כישלון כפול פשוט משאירים את ההערכה המקומית
-// שכבר מולאה, כי זו שדרוג-רקע אופציונלי ולא פעולה שהמשתמשת חיכתה לה
-// במפורש. בודקים בסוף שהטקסט בשדה לא השתנה בינתיים (המשתמשת המשיכה
-// לערוך) - כדי לא לדרוס עריכה חדשה עם תוצאה מאוחרת של הטקסט הישן
-async function escalateMealRowToAI(foodInput, caloriesInput, text) {
+// 'clarify'/'unknown'/'limit'/כישלון כפול משאירים את מה שזוהה במאגר, ומה שלא זוהה
+// מוצג מתחת לשורה (missing). בודקים בסוף שהטקסט בשדה לא השתנה בינתיים (המשתמשת
+// המשיכה לערוך) - כדי לא לדרוס עריכה חדשה עם תוצאה מאוחרת של הטקסט הישן
+async function escalateMealRowToAI(foodInput, caloriesInput, text, missing) {
     caloriesInput.classList.add('ai-estimating');
+    let filled = false;
     try {
         const { data: sessionData } = await supabaseClient.auth.getSession();
         const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
@@ -19704,6 +19388,7 @@ async function escalateMealRowToAI(foodInput, caloriesInput, text) {
         if (attempt.status === 'retry') attempt = await estimateFoodTextViaAI(token, text);
         if (foodInput.value.trim() !== text) return;
         if (attempt.status === 'estimate' && attempt.calories > 0) {
+            filled = true;
             caloriesInput.value = Math.round(attempt.calories);
             const row = foodInput.closest('.meal-row');
             const proteinInput = row && row.querySelector('.protein-input');
@@ -19713,6 +19398,7 @@ async function escalateMealRowToAI(foodInput, caloriesInput, text) {
     } catch (e) {
         // שקט בכוונה - שדרוג-רקע אופציונלי, לא פעולה יזומה של המשתמשת
     } finally {
+        if (!filled && missing && foodInput.value.trim() === text) mealRowMissing(foodInput, missing);
         caloriesInput.classList.remove('ai-estimating');
     }
 }
@@ -19770,8 +19456,7 @@ function openFoodPicker(button) {
     if (search) search.focus();
 }
 
-// גרם/כף/כפית/כוס - אותם יחסי-המרה בדיוק כמו VOLUME_UNIT_TO_GRAMS (המנתח
-// החופשי-מטקסט למעלה), רק כאן כבחירת-כפתור ולא זיהוי-מילה מהטקסט
+// גרם/כף/כפית/כוס - יחסי-המרה קבועים לפי הכפתור שנבחר
 function selectFoodPickerUnit(btn) {
     document.querySelectorAll('.food-picker-unit-btn').forEach(b => b.classList.toggle('active', b === btn));
     foodPickerUnitMultiplier = parseFloat(btn.getAttribute('data-multiplier')) || 1;
@@ -19779,24 +19464,9 @@ function selectFoodPickerUnit(btn) {
     updateFoodPickerCaloriesPreview();
 }
 
-// המאגר נבנה בעברית: בשאר השפות מציגים את הכינוי האנגלי הראשון מתוך ה-re שלו (".*" ו-\s נהיים רווח),
+// המאגר נבנה בעברית: בשאר השפות מציגים את הכינוי האנגלי הראשון של המאכל (fcLatinNames ב-food-calc.js),
 // מחפשים בכל הכינויים הלטיניים, ופריט עברי בלי כינוי כזה לא מוצג שם בכלל
-function foodLatinAliases(item) {
-    if (item._latinAliases) return item._latinAliases;
-    const parts = [];
-    let depth = 0, cur = '';
-    for (const ch of (item.re ? item.re.source : '')) {
-        if (ch === '(') depth++;
-        if (ch === ')') depth--;
-        if (ch === '|' && depth === 0) { parts.push(cur); cur = ''; continue; }
-        cur += ch;
-    }
-    parts.push(cur);
-    item._latinAliases = parts
-        .map(p => p.replace(/\\b/g, '').replace(/\.\*\??|\\s[*+?]?/g, ' ').replace(/\s+/g, ' ').trim())
-        .filter(p => /^[a-z][a-z '\-]*[a-z]$/i.test(p));
-    return item._latinAliases;
-}
+function foodLatinAliases(item) { return fcLatinNames(item); }
 function foodPickerName(item) {
     if (currentLang === 'he' || !/[֐-׿]/.test(item.name)) return item.name;
     const alias = foodLatinAliases(item)[0];
@@ -19807,23 +19477,43 @@ function renderFoodPickerList(filter) {
     const list = document.getElementById('food-picker-list');
     if (!list) return;
     const query = (filter || '').trim().toLowerCase();
+    // המאכלים שלי (שנבחרו או הוזנו ידנית ב-food-find.js) ראשונים, עם עריכה ומחיקה
+    ffReady();
+    const mine = ffRows.filter(r => !r.shared && r.name.toLowerCase().includes(query));
+    const mineHtml = mine.map(r => { const i = ffRows.indexOf(r); return `
+        <div class="ff-mine"><button type="button" class="language-picker-item" onclick="selectFoodPickerItem('u${i}')"><span class="language-picker-name">${escapeHtmlForReport(r.name)}<small>${escapeHtmlForReport(`${r.kcal} ${t('calories_unit')} · ${r.basis === 'unit' ? t('ff_one_unit') : `100 ${t('food_picker_unit_grams')}`}`)}</small></span></button><button type="button" class="ff-mine-btn" onclick="editMyFood(${i})" aria-label="${escapeHtmlForReport(t('edit_btn'))}">${FF_PENCIL_SVG}</button><button type="button" class="ff-mine-btn" onclick="deleteMyFood(${i})" aria-label="${escapeHtmlForReport(t('recipe_delete_btn'))}">✕</button></div>`; }).join('');
     const matches = FOOD_CALORIE_DB
         .map((item, index) => ({ item, index, name: foodPickerName(item) }))
         .filter(({ item, name }) => name && (name.toLowerCase().includes(query)
             || (currentLang !== 'he' && foodLatinAliases(item).some(a => a.toLowerCase().includes(query)))));
-    if (!matches.length) {
-        list.innerHTML = `<p class="language-no-results">${t('help_faq_no_results')}</p>`;
+    // לא נמצא: אפשר להוסיף את המאכל ידנית, עם הערכים שלו
+    if (!matches.length && !mine.length) {
+        list.innerHTML = `<p class="language-no-results">${t('help_faq_no_results')}</p>${query.length > 1 ? `<button type="button" class="btn-secondary ff-picker-add" onclick="addMyFood()">${escapeHtmlForReport(t('ff_manual'))}</button>` : ''}`;
         return;
     }
-    list.innerHTML = matches.map(({ index, name }) => `
+    list.innerHTML = mineHtml + matches.map(({ index, name }) => `
         <button type="button" class="language-picker-item" onclick="selectFoodPickerItem(${index})">
             <span class="language-picker-name">${escapeHtmlForReport(name)}</span>
         </button>
     `).join('');
 }
 
+// "המאכלים שלי" ברשימת המאכלים: הוספה, עריכה ומחיקה (הטופס של food-find.js)
+async function addMyFood() {
+    const q = (document.getElementById('food-picker-search-input').value || '').trim();
+    const saved = await foodManualForm({ name: q });
+    if (saved) { renderFoodPickerList(q); const i = ffRows.findIndex(r => r.name === saved.name); if (i >= 0) selectFoodPickerItem('u' + i); }
+}
+async function editMyFood(i) { if (ffRows[i] && await foodManualForm({ name: ffRows[i].name, row: ffRows[i] })) renderFoodPickerList(document.getElementById('food-picker-search-input').value); }
+function deleteMyFood(i) {
+    const r = ffRows[i]; if (!r) return;
+    ffRemove(r.name);
+    renderFoodPickerList(document.getElementById('food-picker-search-input').value);
+    calShowUndo(t('ff_deleted').replace('{name}', r.name), () => { ffSave(r); renderFoodPickerList(document.getElementById('food-picker-search-input').value); });
+}
 function selectFoodPickerItem(index) {
-    foodPickerSelectedItem = FOOD_CALORIE_DB[index];
+    const mine = /^u(\d+)$/.exec(String(index));
+    foodPickerSelectedItem = mine ? fcUserItems.find(x => x.row === ffRows[Number(mine[1])]) : FOOD_CALORIE_DB[index];
     if (!foodPickerSelectedItem) return;
     const isPerUnit = foodPickerSelectedItem.kcalPerUnit != null;
     document.getElementById('food-picker-selected-name').textContent = foodPickerName(foodPickerSelectedItem) || foodPickerSelectedItem.name;
@@ -19844,10 +19534,10 @@ function computeFoodPickerCalories(qty) {
     if (!foodPickerSelectedItem || !qty) return 0;
     if (foodPickerSelectedItem.kcalPerUnit != null) return qty * foodPickerSelectedItem.kcalPerUnit;
     const grams = qty * foodPickerUnitMultiplier;
-    return (grams / 100) * foodPickerSelectedItem.kcal100g;
+    return (grams / 100) * (foodPickerSelectedItem.kcal100g || 0);
 }
 
-// מחזירה null (לא 0) כשאין שום בסיס לחישוב - ר' ההערה המקבילה ב-computeItemMacros
+// מחזירה null (לא 0) כשאין שום בסיס לחישוב
 function computeFoodPickerProtein(qty) {
     if (!foodPickerSelectedItem || !qty) return null;
     if (foodPickerSelectedItem.kcalPerUnit != null) {

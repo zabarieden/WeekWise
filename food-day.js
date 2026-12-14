@@ -137,10 +137,9 @@ async function fdSaveItem(it, fields) {
     if (board && board.classList.contains('open') && typeof renderDailyBoard === 'function') renderDailyBoard();
     return true;
 }
-// "חישוב": קלוריות וחלבון לטקסט - קודם ההערכה המקומית, ובפרימיום ה-AI (כמו בהוספת ארוחה למאגר)
+// "חישוב": קלוריות וחלבון לטקסט - בפרימיום ה-AI, ובלעדיו המאגר; מה שלא זוהה - חלון עם הצעות או הזנה ידנית (food-find.js)
 async function fdEstimate(text) {
     let kcal = 0, protein = null;
-    try { const m = estimateFreeTextMacros(text); kcal = m.calories; protein = m.protein; } catch {}
     if (typeof isPremiumUser !== 'undefined' && isPremiumUser && supabaseClient && typeof estimateFoodTextViaAI === 'function') {
         try {
             const { data } = await supabaseClient.auth.getSession();
@@ -152,6 +151,7 @@ async function fdEstimate(text) {
             }
         } catch {}
     }
+    if (!kcal) { const r = await foodResolve(text); if (!r) return { cancelled: true }; kcal = r.calories; protein = r.protein; }
     return kcal > 0 ? { kcal: Math.round(kcal), protein: protein != null ? Math.round(Number(protein) * 10) / 10 : null } : null;
 }
 // כפתור "חישוב" ליד שדה טקסט: ממלא את הקלוריות והחלבון שלידו
@@ -166,6 +166,7 @@ function fdWireEstimate(btn, titleEl, kcalEl, proteinEl) {
         try {
             const r = await fdEstimate(text);
             if (!btn.isConnected) return;
+            if (r && r.cancelled) return;
             if (r) { kcalEl.value = r.kcal; if (r.protein != null) proteinEl.value = r.protein; }
             else showAppToast(t('quick_add_cant_estimate'), 'error');
         } finally {
@@ -240,7 +241,7 @@ async function fdOpenInstead(it, st) {
         btn.disabled = true;
         let kcal = fdIntOrNull(kcalEl.value), protein = fdDecOrNull(proteinEl.value);
         // בלי קלוריות - ההערכה המקומית (בלי AI; "חישוב" הוא ה-AI)
-        if (kcal == null) { try { const m = estimateFreeTextMacros(title); if (m.calories > 0) { kcal = Math.round(m.calories); if (protein == null && m.protein != null) protein = fdDecOrNull(m.protein); } } catch {} }
+        if (kcal == null) { try { const m = foodLookupStatus(title); if (m.status === 'ok' && m.calories > 0) { kcal = Math.round(m.calories); if (protein == null && m.protein != null) protein = fdDecOrNull(m.protein); } } catch {} }
         if (layer.querySelector('.fd-w-alt').checked && !(await fdSaveItem(it, { alt_title: title, alt_kcal: kcal, alt_protein: protein }))) { btn.disabled = false; return; }
         if (await fdSaveSwap(it, { title, kcal, protein })) layer.remove();
         else btn.disabled = false;

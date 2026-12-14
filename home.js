@@ -1252,9 +1252,11 @@ function homeFocusGoalsHtml() {
     // בלי הכותרת "המטרות שלי" (לפי בקשה מפורשת, 2026-12-05: "שלא יהיה רשום המטרות שלי שיהיה רק עיפרון קטן")
     const label = myDayEsc(t('home_focus_goals_title'));
     // 🏳️ "כל היעדים" = המבט המהיר שהיה בדגל במסך הבית (הבחירה שלה 13, 2026-12-12: הדגל והפוקוס = כפתור אחד) - רק כשיש יעדים
+    const allBox = document.getElementById('home-focus-all');
     const all = typeof openGoalsPeek === 'function' && homeFocusActiveGoals().length
         ? `<button type="button" class="hf-all-goals" onclick="openGoalsPeek()"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>${myDayEsc(t('hf_all_goals'))}</span></button>` : '';
-    if (!goals.length) return `<section class="hf-goals is-empty" aria-label="${label}"><div class="hf-goals-head"><button type="button" class="hf-goals-pick" onclick="openHomeFocusGoalPicker()">${myDayEsc(t('home_focus_goals_choose'))}</button>${all}</div></section>`;
+    if (allBox) allBox.innerHTML = all; // ליד ה-◎ ולא בתוך הרשימה (בקשתה 2026-12-14)
+    if (!goals.length) return `<section class="hf-goals is-empty" aria-label="${label}"><div class="hf-goals-head"><button type="button" class="hf-goals-pick" onclick="openHomeFocusGoalPicker()">${myDayEsc(t('home_focus_goals_choose'))}</button></div></section>`;
     const edit = `<button type="button" class="hf-goals-pick hf-goals-edit" onclick="openHomeFocusGoalPicker()" aria-label="${myDayEsc(t('home_focus_goals_change'))}" title="${myDayEsc(t('home_focus_goals_change'))}">${HF_PENCIL}</button>`;
     const rows = goals.map(g => {
         // מטרה שנכתבה ביד: השם וכמה ימים עד סוף השנה; נגיעה פותחת את הבחירה
@@ -1270,7 +1272,7 @@ function homeFocusGoalsHtml() {
             ${meta ? `<span class="hf-goal-meta">${myDayEsc(meta)}</span>` : ''}
         </button>`;
     }).join('');
-    return `<section class="hf-goals" aria-label="${label}">${rows}${edit}${all}</section>`;
+    return `<section class="hf-goals" aria-label="${label}">${rows}${edit}</section>`;
 }
 // ↕️ המטרות למעלה או למטה בפוקוס (לפי בקשה מפורשת, 2026-12-05: "שיהיה בעריכה אפשרות ללמטה או למעלה") - נשמר בחשבון
 // (calendar_prefs.hfGoalsPos) ועותק במכשיר. ברירת המחדל: למטה

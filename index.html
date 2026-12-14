@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=824" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=826" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -388,12 +388,13 @@
 
             <!-- ◎ מצב פוקוס - רק הדבר האחד של עכשיו (ופתק מהיר); כל השאר מוסתר (home.js) -->
             <div class="home-focus-layer hidden" id="home-focus-layer">
-                <!-- ◎ יציאה מהפוקוס: העיגול הקטן למעלה בצד (בקשתה 2026-12-14) -->
-                <button type="button" class="home-focus-exit" onclick="toggleHomeFocus(false)" data-i18n-aria-label="home_focus_exit_aria" data-i18n-title="home_focus_exit_aria" aria-label="Exit focus mode" title="Exit focus mode"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></button>
-                <div class="home-focus-body" id="home-focus-body"></div>
-                <div class="home-focus-foot">
+                <!-- ◎ הכפתורים של הפוקוס במקום אחד (בקשתה 2026-12-14): יציאה, "כל היעדים" והפתק. במחשב טור בצד, בטלפון שורה למעלה -->
+                <div class="home-focus-side">
+                    <button type="button" class="home-focus-exit" onclick="toggleHomeFocus(false)" data-i18n-aria-label="home_focus_exit_aria" data-i18n-title="home_focus_exit_aria" aria-label="Exit focus mode" title="Exit focus mode"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+                    <div class="home-focus-all" id="home-focus-all"></div>
                     <button type="button" class="home-focus-note" onclick="setQuickNoteDestination('weekly'); openModal('modal-ai-quick-add');" data-i18n-aria-label="notes_ai_title" data-i18n-title="notes_ai_title" aria-label="Quick Note" title="Quick Note"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M15 3v4h4M8 11h8M8 14.5h8"/></svg></button>
                 </div>
+                <div class="home-focus-body" id="home-focus-body"></div>
             </div>
 
             <!-- 🔍 חיפוש בכל האפליקציה (home.js) -->
@@ -3585,6 +3586,15 @@
                         </label>
                     </div>
                     <p class="settings-info-text hidden" id="ai-budget-info" data-i18n="settings_ai_budget_info">When it's on, “💰 My budget” appears in the AI assistant.</p>
+                    <!-- 🗂️ "טבלה חדשה" בעוזר ה-AI - כבוי כברירת מחדל (בקשתה 2026-12-14); תמיד אפשר גם מהתיק שלי. נשמר בחשבון (toggleAiTable ב-app.js) -->
+                    <div class="settings-toggle-row">
+                        <span class="settings-label-i"><label class="settings-label" data-i18n="settings_ai_table_label" for="ai-table-toggle">🗂️ New table in the AI assistant</label><button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="ai-table-info" data-i18n-aria-label="settings_info_aria" aria-label="What does this switch do?" onclick="toggleSettingsInfo(this)">i</button></span>
+                        <label class="switch">
+                            <input type="checkbox" id="ai-table-toggle" onchange="toggleAiTable()">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <p class="settings-info-text hidden" id="ai-table-info" data-i18n="settings_ai_table_info">When it's on, “New table” appears in the AI assistant.</p>
                     <!-- 🎁 מסע הגילויים (discover.js): הלוח / האלבום של מה שנפתח. בלי מתג - המסע תמיד פועל (בקשתה 2026-12-02).
                          הכי למטה (בקשתה 2026-12-12: "שיהיה הכי למטה") -->
                     <button type="button" class="disc-settings-btn disc-settings-last" onclick="discOpenBoard()"><span class="gift-slot" aria-hidden="true"></span> <span data-i18n="disc_board_title">Discovery journey</span></button>
@@ -5226,6 +5236,7 @@
                     <textarea id="recipe-ingredients-input" rows="4" data-i18n-placeholder="recipe_ingredients_placeholder" placeholder="One ingredient per line"></textarea>
                     <!-- 🔄 אחרי שינוי במצרכים של מתכון שה-AI מילא: בדיקת הקלוריות מחדש (recipeCalSync ב-app.js) -->
                     <button type="button" id="btn-recipe-cal-recheck" class="recipe-cal-recheck hidden" onclick="recipeCalRecheck()"></button>
+                    <div id="recipe-food-missing"></div>
                     <textarea id="recipe-instructions-input" rows="5" data-i18n-placeholder="recipe_instructions_placeholder" placeholder="Step-by-step instructions"></textarea>
                     <div class="action-buttons-wrap">
                         <button onclick="saveRecipe()" class="btn-primary" data-i18n="recipe_save_btn">Save recipe</button>
@@ -5411,34 +5422,38 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=766"></script>
+    <script src="i18n/core.js?v=768"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=33"></script>
-    <script src="app.js?v=829"></script>
+    <script src="nourish-loader.js?v=34"></script>
+    <script src="app.js?v=831"></script>
+    <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
+    <script src="food-calc.js?v=1"></script>
+    <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
+    <script src="food-find.js?v=1"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=7"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=6"></script>
     <script src="calendar-extras.js?v=3"></script>
-    <script src="ai-chat.js?v=30"></script>
+    <script src="ai-chat.js?v=31"></script>
     <script src="goals-library.js?v=14"></script>
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=5"></script>
-    <script src="change.js?v=13"></script>
+    <script src="change.js?v=14"></script>
     <script src="bag.js?v=13"></script>
     <script src="tables.js?v=6"></script>
-    <script src="workouts.js?v=31"></script>
-    <script src="workout-log.js?v=7"></script>
+    <script src="workouts.js?v=32"></script>
+    <script src="workout-log.js?v=8"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=6"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=91"></script>
+    <script src="home.js?v=92"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
-    <script src="food-day.js?v=3"></script>
+    <script src="food-day.js?v=4"></script>
     <script src="water.js?v=16"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=4"></script>
@@ -5446,9 +5461,9 @@
     <script src="routine-plan.js?v=8"></script>
     <script src="discover.js?v=28"></script>
     <script src="goals-peek.js?v=6"></script>
-    <script src="shop-depts.js?v=2"></script>
+    <script src="shop-depts.js?v=3"></script>
     <script src="shop-holidays.js?v=2"></script>
-    <script src="shop.js?v=11"></script>
+    <script src="shop.js?v=12"></script>
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
     <script src="emoji-pick.js?v=1"></script>
     <script src="work.js?v=11"></script>

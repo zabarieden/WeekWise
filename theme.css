@@ -8342,7 +8342,6 @@ html[dir="rtl"] .home-focus-layer { --focus-side: -1; }
 body.home-focus-on .hamburger-fab { visibility: hidden; }
 /* חלונית העציץ / התפריט של הפתק המהיר פתוחים - בועת העוזר לא מסתירה אותם */
 /* ◎ למטה, ליד הפתק המהיר, במקום ✕ למעלה (2026-11-24) - עיגול זכוכית עדין בצבע הפוקוס */
-.home-focus-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; max-width: 100%; }
 .home-focus-exit { flex: 0 0 auto; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--focus-neon) 45%, var(--focus-glass-line)); background: var(--focus-glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--focus-neon); box-shadow: 0 0 18px color-mix(in srgb, var(--focus-neon) 28%, transparent); font: inherit; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
 .home-focus-exit:active { transform: scale(.92); }
 .home-focus-exit:focus-visible { outline: 2px solid var(--focus-neon); outline-offset: 3px; }
@@ -13786,7 +13785,7 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 .wl-graph-list li, .wl-sum-list li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 10px; background: var(--bg-row); font-size: .84rem; }
 .wl-sum-list li span { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
 .wl-sum-list li bdi { color: var(--text-secondary); text-align: end; }
-.wl-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.wl-sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .wl-sum div { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; border-radius: 14px; background: color-mix(in srgb, var(--accent-purple, #a78bfa) 14%, var(--bg-row)); min-width: 0; }
 .wl-sum b { font-size: 1.25rem; }
 .wl-sum span { font-size: .74rem; color: var(--text-secondary); text-align: center; overflow-wrap: anywhere; }
@@ -14554,7 +14553,8 @@ body.home-focus-on .home-shop-star { display: none; }
 .chg-card h4 .chg-ic, .chg-try .chg-ic { color: var(--accent-purple-light-text); }
 .chg-try { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; max-width: 100%; min-height: 44px; box-sizing: border-box; padding: 8px 18px; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--accent-pink) 45%, transparent); background: color-mix(in srgb, var(--accent-pink) 12%, transparent); color: var(--text-primary); font: inherit; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: break-word; }
 .chg-help:focus-visible, .chg-chip:focus-visible, .chg-next:focus-visible, .chg-try:focus-visible, .chg-ai-btn:focus-visible, .chg-pick-btn:focus-visible, .chg-pause-row button:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 2px; }
-/* 🫧 הרגע הקשה: דקה של נשימה (4 שניות שואפים, 6 נושפים - העיגול גדל וקטן), ואז מה שעוזר */
+/* 🫧 הרגע הקשה בשני צעדים (2026-12-14): 30 שניות של נשימה (4 שניות שואפים, 6 נושפים - העיגול גדל וקטן), ואז לבחור דבר אחד.
+   שם הרגע כתוב בגדול בשניהם, ובגופן הרגיל (בלי Rubik Dirt - האותיות המנוקדות נראו כאן כמו תקלה) */
 .chg-pause { position: absolute; inset: 0; z-index: 1965; display: flex; color: var(--text-primary); background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent-pink) 22%, transparent), transparent 60%), var(--bg-main); animation: chgPauseIn .25s ease-out; }
 .chg-pause-in { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px calc(24px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; }
 .chg-pause-top { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
@@ -14565,47 +14565,45 @@ body.home-focus-on .home-shop-star { display: none; }
 .chg-breath-ring.r2 { inset: 10.4%; background: color-mix(in srgb, var(--accent-pink) 11%, transparent); border: 1px solid color-mix(in srgb, var(--accent-pink) 28%, transparent); }
 .chg-breath-core { position: absolute; inset: 20.4%; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--chg-ink); text-align: center; }
 .chg-breath-core::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, var(--accent-purple-light), var(--accent-pink) 70%); box-shadow: 0 0 44px color-mix(in srgb, var(--accent-pink) 55%, transparent); }
-.chg-breath-word { max-width: 66%; font-size: 1.94rem; line-height: 1.05; overflow-wrap: normal; }
+.chg-step-dots { justify-content: center; }
+.chg-step-t { margin: 0; text-align: center; font-size: 1.625rem; line-height: 1.25; font-weight: 800; color: var(--text-primary); text-wrap: balance; overflow-wrap: break-word; hyphens: auto; outline: none; }
+.chg-step-t > span { display: block; font-weight: 600; font-size: 1.1875rem; margin-top: 6px; color: var(--chg-soft); }
+.chg-step { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; animation: chgStepIn .35s ease both; }
+.chg-step.is-2 { gap: 12px; }
+@keyframes chgStepIn { from { opacity: 0; transform: translateY(8px); } }
+.chg-breath-word { max-width: 66%; font-size: 1.75rem; font-weight: 800; line-height: 1.05; overflow-wrap: normal; }
 .chg-breath-time { min-height: 1.2em; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .chg-breath.is-running .chg-breath-core::before { animation: chgBreath 10s ease-in-out infinite; }
 .chg-breath.is-running .chg-breath-ring.r2 { animation: chgBreathRing 10s ease-in-out infinite; }
 @keyframes chgBreath { 0%, 100% { transform: scale(.8); } 40% { transform: scale(1.1); } }
 @keyframes chgBreathRing { 0%, 100% { transform: scale(.94); opacity: .7; } 40% { transform: scale(1.04); opacity: 1; } }
 @keyframes chgPauseIn { from { opacity: 0; } }
-.chg-pause-now { text-align: center; font-size: .9375rem; color: var(--chg-soft); }
 .chg-pause-card { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px 16px; border-radius: 20px; background: var(--bg-row); border: 1.5px solid color-mix(in srgb, var(--accent-pink) 45%, transparent); }
 .chg-pause-card-ic { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--accent-pink) 18%, transparent); color: var(--accent-purple-light-text); }
 .chg-pause-card-ic .chg-ic { width: 26px; height: 26px; }
 .chg-pause-card-t { min-width: 0; font-size: 1rem; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; }
-.chg-pause-card-t.chg-dirt { font-size: 1.375rem; }
-.chg-pause-card.is-small { padding: 10px 14px; border-width: 1px; border-color: color-mix(in srgb, var(--accent-pink) 25%, transparent); }
-.chg-pause-card.is-small .chg-pause-card-ic { width: 36px; height: 36px; }
-.chg-pause-card.is-small .chg-pause-card-ic .chg-ic { width: 20px; height: 20px; }
+.chg-pause-card-t.is-big { font-size: 1.25rem; font-weight: 700; }
+button.chg-pause-card { width: 100%; box-sizing: border-box; min-height: 66px; padding: 9px 14px; color: var(--text-primary); font: inherit; font-weight: 700; text-align: start; cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+button.chg-pause-card:active { border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 16%, var(--bg-row)); }
+button.chg-pause-card:disabled { opacity: .6; }
+button.chg-pause-card:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 2px; }
+.chg-pause-card.is-other { min-height: 56px; border-width: 1px; border-color: color-mix(in srgb, var(--accent-pink) 25%, transparent); background: none; font-weight: 500; }
+.chg-pause-card.is-other .chg-pause-card-ic { width: 36px; height: 36px; margin-inline: 5px; }
+.chg-pause-card.is-other .chg-pause-card-ic .chg-ic { width: 20px; height: 20px; }
 .chg-pause-why { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: 1rem; color: var(--accent-purple-light-text); overflow-wrap: break-word; }
 .chg-pause-why .chg-ic { width: 1.1rem; height: 1.1rem; }
 .chg-pause-gap { flex: 1; min-height: 4px; }
 .chg-pause-week { display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; font-size: .9rem; color: var(--chg-soft); }
 .chg-pause-week .chg-ic { width: 18px; height: 18px; color: var(--accent-pink-text); }
 .chg-pause-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.chg-pause-row.is-one { grid-template-columns: minmax(0, 1fr); }
 .chg-pause-row button { min-height: 46px; box-sizing: border-box; padding: 8px 12px; border-radius: 23px; border: 1px solid color-mix(in srgb, var(--accent-pink) 40%, transparent); background: none; color: var(--text-primary); font: inherit; font-size: 1rem; cursor: pointer; overflow-wrap: break-word; }
 .chg-pick { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .chg-pick-btn { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 12px 16px; border-radius: 20px; background: var(--bg-row); border: 1.5px solid color-mix(in srgb, var(--accent-pink) 35%, transparent); color: var(--text-primary); font: inherit; font-size: 1.05rem; text-align: start; cursor: pointer; }
 .chg-pick-t { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
-@media (prefers-reduced-motion: reduce) { .chg-pause { animation: none; } .chg-breath.is-running .chg-breath-core::before, .chg-breath.is-running .chg-breath-ring.r2 { animation: none; } .chg-dots i, .chg-tile-c { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .chg-pause, .chg-step { animation: none; } .chg-breath.is-running .chg-breath-core::before, .chg-breath.is-running .chg-breath-ring.r2 { animation: none; } .chg-dots i, .chg-tile-c { transition: none; } }
 /* ביפנית אין רווחים בין מילים - שבירת שורה רק בין צירופים (בלי "スクロ / ール") */
-:lang(ja) :is(.chg-title, .chg-sub, .chg-tile-t, .chg-help-t, .chg-chip span, .chg-pick-t, .chg-pause-card-t, .chg-pause-now, .chg-pause-row button, .chg-next, .chg-ai-btn span, .chg-breath-word) { word-break: auto-phrase; overflow-wrap: anywhere; }
-/* ⏱️ "עוד דקה" רק אחרי שהדקה נגמרת (בזמן הנשימה "לא הפעם" לבד ברוחב מלא), ונכנס בקפיצה עם הילה. נגיעה בו - העיגול קופץ,
-   הטבעות מתרחבות ו-01:00 גדל בתוכו, ואז הנשימה מתחילה מחדש (ר' chgBreathStart) */
-.chg-pause.is-breathing .chg-pause-row { grid-template-columns: minmax(0, 1fr); }
-.chg-pause.is-breathing .chg-pause-row [data-act="again"] { display: none; }
-.chg-pause.is-breath-done .chg-pause-row [data-act="again"] { border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 14%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent-pink) 35%, transparent); animation: chgAgainIn .55s cubic-bezier(.2, .9, .3, 1.25) both; }
-@keyframes chgAgainIn { from { opacity: 0; transform: translateY(10px) scale(.85); } }
-.chg-breath.is-again .chg-breath-core::before { animation: chgAgainPulse 1.4s ease-in-out both; }
-.chg-breath.is-again .chg-breath-ring { animation: chgAgainRing 1.4s ease-out both; }
-.chg-breath.is-again .chg-breath-time { animation: chgAgainTime 1.4s ease-out both; }
-@keyframes chgAgainPulse { 0% { transform: scale(1); } 30% { transform: scale(1.14) rotate(-8deg); } 60% { transform: scale(.92) rotate(4deg); } 100% { transform: scale(.8); } }
-@keyframes chgAgainRing { 0% { transform: scale(1); opacity: 1; } 35% { transform: scale(1.12); opacity: .35; } 100% { transform: scale(1); opacity: 1; } }
-@keyframes chgAgainTime { 0% { transform: scale(.6); opacity: 0; } 40% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); } }
+:lang(ja) :is(.chg-title, .chg-sub, .chg-tile-t, .chg-help-t, .chg-chip span, .chg-pick-t, .chg-pause-card-t, .chg-step-t, .chg-pause-row button, .chg-next, .chg-ai-btn span, .chg-breath-word) { word-break: auto-phrase; overflow-wrap: anywhere; }
 /* 🕰️ הרגעים הקשים בכרטיס של היעד - סגור, נפתח בנגיעה: יום · שעה, ו"עשיתי את זה" / "לא הפעם" */
 .chg-hist { border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); }
 .chg-hist > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 14px; cursor: pointer; font-weight: 700; color: var(--text-primary); }
@@ -14621,7 +14619,7 @@ body.home-focus-on .home-shop-star { display: none; }
 .chg-hist-when { min-width: 0; color: var(--text-primary); overflow-wrap: anywhere; }
 .chg-hist-a { min-width: 0; font-weight: 700; color: var(--accent-pink-text); overflow-wrap: anywhere; }
 .chg-hist-list li.is-skip .chg-hist-a { font-weight: 600; color: var(--text-secondary); }
-@media (prefers-reduced-motion: reduce) { .chg-pause.is-breath-done .chg-pause-row [data-act="again"], .chg-breath.is-again .chg-breath-core::before, .chg-breath.is-again .chg-breath-ring, .chg-breath.is-again .chg-breath-time { animation: none; } .chg-hist > summary::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .chg-hist > summary::after { transition: none; } }
 /* הכפתורים העליונים במסך הבית: היעדים (🚩) והרגע הקשה באותו גודל כמו ◎ והרשימות. כשכל החמישה מופיעים (גם 💎 של Nourish+) -
    כולם קטנים מעט, כדי ששום כפתור לא ייכנס מתחת ל-☰ במסך צר */
 #btn-home-goals, #btn-home-moment { width: 54px; height: 54px; }
@@ -15540,7 +15538,7 @@ html:is([data-color-theme="cotton_candy"], [data-color-theme="rainbow_mist"], .l
    כרטיסים כמעט לבנים עם קו וצל בצבע הערכה במקום זכוכית אפורה, הצבע החזק של הערכה (לא הגוון הבהיר שלו), הילה חזקה יותר
    סביב המטרה שנכתבה ביד, ועיפרון ועיגולי ✓ כהים יותר */
 html.light-mode .home-focus-layer { --focus-neon: var(--accent-purple); --focus-glass: color-mix(in srgb, #fff 90%, var(--accent-purple)); --focus-glass-line: color-mix(in srgb, var(--accent-purple) 46%, transparent); }
-html.light-mode .home-focus-layer :is(.hf-goal:not(.is-lantern), .hf-row:not(.is-done):not(.is-plain):not(.is-now), .hf-block:not(.is-now), .home-focus-note) { box-shadow: 0 3px 12px -6px color-mix(in srgb, var(--accent-purple) 45%, transparent); }
+html.light-mode .home-focus-layer :is(.hf-goal:not(.is-lantern), .hf-row:not(.is-done):not(.is-plain):not(.is-now), .hf-block:not(.is-now)) { box-shadow: 0 3px 12px -6px color-mix(in srgb, var(--accent-purple) 45%, transparent); }
 html.light-mode .home-focus-card { box-shadow: 0 18px 36px -22px color-mix(in srgb, var(--accent-purple) 60%, rgba(0, 0, 0, .4)); }
 html.light-mode .home-focus-back { background: color-mix(in srgb, #fff 70%, var(--accent-purple) 8%); border-color: color-mix(in srgb, var(--accent-purple) 26%, transparent); }
 html.light-mode :is(.hf-goal-bar, .hf-bar) { background: color-mix(in srgb, var(--accent-purple) 26%, transparent); }
@@ -15766,8 +15764,6 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
 .hf-all-goals svg { flex: none; }
 .hf-all-goals span { min-width: 0; overflow-wrap: break-word; }
 .hf-all-goals:active { transform: scale(.95); }
-.hf-goals-head .hf-all-goals { align-self: auto; }
-.hf-goals:not(.is-empty):has(> .hf-all-goals) > .hf-goals-edit { top: calc(50% - 21px); }
 /* 💬 בועת השאלה של העוזרת (הבחירות שלה 26 + 32, 2026-12-12: "שאנשים יבדילו... בכל ערכת נושא... גם לבהיר וגם לכהה"):
    כשהשאלה מופיעה עובר עליה גל אור אחד, טבעת דקה בצבע הערכה נושמת לאט עד שמתחילים לכתוב (ai-chat.js aiChatAskCalm),
    ואחר כך נשאר צל צבעוני עדין. הצבעים מהערכה עצמה - בבהיר ובכהה */
@@ -16139,7 +16135,11 @@ body.home-focus-on .home-hero-panel:not(.hidden) ~ .ai-brain-fab .ai-brain-icon 
 body.home-focus-on .phone-wrapper:has(#home-focus-layer .hf-pick) .ai-brain-fab { visibility: hidden; }
 /* ◎ היציאה מהפוקוס למעלה בצד (שמאל בעברית), באותו מקום של האייקונים במסך הבית (בקשתה 2026-12-14: "את האייקון הקטן תשים
    למעלה מצד שמאל"). חלון המטרות של הפוקוס (.hf-pick, z 30) מעליו */
-.home-focus-layer > .home-focus-exit { position: absolute; top: max(18px, env(safe-area-inset-top, 0px)); inset-inline-end: 16px; z-index: 5; }
+.home-focus-side { position: absolute; top: max(18px, env(safe-area-inset-top, 0px)); inset-inline: 16px; z-index: 5; display: flex; flex-direction: row-reverse; align-items: center; gap: 14px; pointer-events: none; }
+.home-focus-side > * { pointer-events: auto; }
+.home-focus-side > .home-focus-note { margin-inline-end: auto; }
+.home-focus-all { min-width: 0; }
+.home-focus-all:empty { display: none; }
 /* בסיור פס הכפתורים יושב בתחתית - הפתק והעוזר של הפוקוס עולים מעליו כדי שיראו אותם שלמים */
 body:has(> .app-tour-layer) .home-focus-layer { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
 body.home-focus-on:has(> .app-tour-layer) .home-hero-panel:not(.hidden) ~ .ai-brain-fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); transition: none; }
@@ -16173,6 +16173,87 @@ body.home-focus-on:has(> .app-tour-layer) .home-hero-panel:not(.hidden) ~ .ai-br
 .preset-scan-portion .wk-fill-chip small { display: block; font-size: .74rem; font-weight: 600; color: var(--text-secondary); }
 .preset-scan-portion .wk-fill-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
 .preset-scan-portion .wk-fill-chip { border-radius: 14px; text-align: center; }
+
+/* ✓ אימון: "לא עשיתי" במקום להימחק, ✓ על חימום ושחרור, היסטוריה של הכל ו-PDF (2026-12-14) */
+.wl-sum-v { min-width: 0; text-align: end; color: var(--text-secondary); overflow-wrap: anywhere; }
+.wl-sum-list li > span:first-child { flex: 0 1 auto; min-width: auto; max-width: 66%; overflow-wrap: break-word; }
+.wl-miss { display: block; font-style: normal; font-size: .78rem; color: color-mix(in srgb, var(--text-secondary) 88%, transparent); }
+.wl-sum-list li.is-miss { opacity: .82; background: none; box-shadow: inset 0 0 0 1px var(--border-color); }
+.wl-warm-ok { flex: none; }
+.wl-warm.is-done .wl-warm-main { opacity: .72; }
+.wl-warm-add, .wk-fill-tool, .wk-fill-chip.is-more { border-style: solid; }
+.wk-fill-chip small { font-size: .74rem; font-weight: 600; color: var(--text-secondary); }
+.wl-hist-foot { display: flex; flex-wrap: wrap; gap: 8px; }
+.wl-hist-foot > button { flex: 1 1 130px; width: auto; min-width: 0; margin: 0; white-space: normal; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.wl-hist-foot .wl-ic { width: 19px; height: 19px; flex: none; }
+.wl-pdf-all { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--bg-row); font-weight: 800; }
+.wl-pdf-opts { display: flex; flex-direction: column; gap: 9px; }
+.wl-pdf-opts.hidden { display: none; }
+.wl-pdf-opts .wl-chip { min-height: 38px; padding: 7px 13px; font-size: .86rem; max-width: 100%; overflow-wrap: anywhere; }
+.wl-pdf-opts .is-sub .wl-chip { background: none; }
+.wl-pdf-opts .is-sub .wl-chip.is-on { background: color-mix(in srgb, var(--accent-purple, #a78bfa) 26%, transparent); }
+.wl-pdf-opts .rcp-field { margin-top: 0; }
+.wl-pdf-n { margin: 0; text-align: center; font-size: .9rem; font-weight: 700; color: var(--text-secondary); }
+
+/* ◎ פוקוס: הפתקים וה-◎ גדולים יותר, ובמחשב גם הרשימה עצמה קצת (בקשתה 2026-12-14) */
+.home-focus-layer .home-focus-note { flex: none; width: 56px; height: 56px; min-height: 56px; justify-content: center; padding: 0; }
+.home-focus-layer .home-focus-note svg { width: 31px; height: 31px; }
+.home-focus-layer .home-focus-exit { width: 56px; height: 56px; }
+.home-focus-layer .home-focus-exit svg { width: 31px; height: 31px; }
+.home-focus-layer .hf-all-goals { min-height: 40px; padding: 6px 15px; font-size: .86rem; }
+/* הכדור של העוזר בפינה למטה לא מכסה את השורה האחרונה */
+.home-focus-layer .home-focus-body { padding-bottom: 76px; }
+@media (min-width: 700px) {
+    .home-focus-layer .home-focus-body { max-width: 440px; }
+    .home-focus-layer .home-focus-body > * { zoom: 1.12; }
+    /* במחשב יש מקום בצד: טור אחד - ◎, מתחתיו "כל היעדים", ומתחתיו הפתק */
+    .home-focus-side { inset-inline: auto 16px; width: 132px; flex-direction: column; align-items: center; gap: 22px; }
+    body.home-focus-on .home-hero-panel:not(.hidden) ~ .ai-brain-fab { inset-inline-end: 46px; }
+    .home-focus-side > .home-focus-note { margin: 0; }
+    .home-focus-layer .home-focus-note { width: 64px; height: 64px; }
+    .home-focus-layer .home-focus-note svg { width: 36px; height: 36px; }
+    .home-focus-layer .home-focus-exit { width: 64px; height: 64px; }
+    .home-focus-layer .home-focus-exit svg { width: 36px; height: 36px; }
+}
+
+/* ============ 🔎 "לא מצאנו התאמה מדויקת" - הצעות, הזנה ידנית והמאכלים שלי (food-find.js, 2026-12-14) ============ */
+.ff-layer { position: absolute; inset: 0; z-index: 100010; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .5); animation: fadeOverlay .2s ease-out; }
+.ff-card { position: relative; width: 100%; max-width: 480px; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 24px 24px 0 0; background: linear-gradient(var(--bg-sheet), var(--bg-sheet)), var(--bg-main); color: var(--text-primary); outline: none; }
+.ff-form { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.ff-x { position: absolute; top: 12px; inset-inline-end: 12px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: none; border-radius: 50%; background: color-mix(in srgb, var(--text-primary) 9%, transparent); color: var(--text-secondary); font: inherit; font-size: .9rem; cursor: pointer; }
+.ff-title { margin: 0; padding-inline-end: 42px; font-size: 1.08rem; line-height: 1.4; overflow-wrap: anywhere; }
+.ff-title small { margin-inline-start: 8px; font-size: .78rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.ff-ask { margin: 0; font-size: .9rem; color: var(--text-secondary); }
+.ff-list { display: flex; flex-direction: column; gap: 8px; }
+.ff-opt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; width: 100%; min-height: 48px; padding: 9px 14px; border: 1px solid color-mix(in srgb, var(--accent-purple) 38%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--accent-purple) 9%, transparent); color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
+.ff-opt:active { transform: scale(.985); }
+.ff-opt-name { flex: 1 1 130px; min-width: 0; font-size: .95rem; font-weight: 700; overflow-wrap: anywhere; }
+.ff-opt-name small { display: block; margin-top: 1px; font-size: .72rem; font-weight: 600; color: var(--text-secondary); }
+.ff-opt-kcal { font-size: .84rem; font-weight: 600; color: var(--text-secondary); }
+.ff-busy { margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: .86rem; color: var(--text-secondary); }
+.ff-more { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ff-skip { padding: 8px; border: none; background: none; color: var(--text-secondary); font: inherit; font-size: .86rem; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; cursor: pointer; }
+.ff-num { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; font-size: .8rem; font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; }
+.ff-num[hidden] { display: none; }
+.ff-num .rdn-input { font-weight: 600; }
+.ff-basis { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: .84rem; font-weight: 700; color: var(--text-secondary); }
+.ff-basis .rdn-chip { min-height: 38px; }
+.ff-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ff-eaten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent-purple) 10%, transparent); font-size: .88rem; font-weight: 700; }
+.ff-eaten .rdn-input { width: 92px; flex: none; }
+.ff-eaten b { font-weight: 600; color: var(--text-secondary); }
+.ff-sum { margin-inline-start: auto; color: var(--accent-purple-light-text, var(--text-primary)); }
+/* מאכלים שלא נספרו, מתחת לשורת ארוחה / למצרכים של מתכון */
+.ff-missing { display: flex; flex-wrap: wrap; gap: 6px; }
+.ff-miss { max-width: 100%; min-height: 34px; padding: 5px 12px; border: 1px solid color-mix(in srgb, var(--accent-purple) 50%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent-purple) 12%, transparent); color: var(--text-primary); font: inherit; font-size: .78rem; font-weight: 700; overflow-wrap: anywhere; cursor: pointer; }
+#recipe-food-missing:not(:empty) { margin: 2px 0 10px; }
+/* "המאכלים שלי" בראש רשימת המאכלים */
+.ff-mine { display: flex; align-items: stretch; gap: 6px; }
+.ff-mine .language-picker-item { flex: 1; min-width: 0; }
+.ff-mine .language-picker-name { overflow-wrap: anywhere; }
+.ff-mine .language-picker-name small { display: block; font-size: .74rem; font-weight: 500; color: var(--text-secondary); }
+.ff-mine-btn { flex: none; width: 42px; display: grid; place-items: center; padding: 0; border: 1px solid color-mix(in srgb, var(--text-primary) 12%, transparent); border-radius: 12px; background: none; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.ff-picker-add { align-self: center; padding-inline: 18px; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

@@ -1767,8 +1767,12 @@ function wkFillPaint() {
     const shown = tpls ? [...tpls.filter(tp => on.has('tpl:' + tp.id)), ...tpls.filter(tp => !on.has('tpl:' + tp.id))].slice(0, Math.max(WK_FILL_SHOW, on.size)) : [];
     const order = tpls ? tpls.filter(tp => shown.includes(tp)) : [];
     const spark = typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : '';
+    // ↺ אימונים קודמים: מה שנעשה בפועל (עם המשקלים של אותו יום); כל שם פעם אחת - האחרון
+    const recent = typeof wlHist !== 'undefined' && wlHist && typeof wlRecentWorkouts === 'function' ? wlRecentWorkouts(4) : [];
     box.innerHTML = `${order.length ? `<span class="wk-fill-label">${wkEsc(t('wk_fill_tpl'))}</span>
         <div class="wk-fill-row">${order.map(tp => `<button type="button" class="wk-fill-chip${on.has('tpl:' + tp.id) ? ' is-on' : ''}" data-fill-tpl="${wkEsc(tp.id)}" aria-pressed="${on.has('tpl:' + tp.id)}">${wkEsc(tp.name)}</button>`).join('')}${tpls.length > order.length ? `<button type="button" class="wk-fill-chip is-more" data-fill="all">${wkEsc(t('wl_pick_all'))} (${tpls.length})</button>` : ''}</div>` : ''}
+        ${recent.length ? `<span class="wk-fill-label">${wkEsc(t('wk_fill_last'))}</span>
+        <div class="wk-fill-row">${recent.map(r => `<button type="button" class="wk-fill-chip is-last${on.has('sess:' + r.id) ? ' is-on' : ''}" data-fill-last="${wkEsc(r.id)}" aria-pressed="${on.has('sess:' + r.id)}">${wkEsc(wlSessName(r))} <small><bdi>${wkEsc(formatSportDayLabel(r.session_date))}</bdi></small></button>`).join('')}</div>` : ''}
         <div class="wk-fill-row is-tools">
             ${typeof WL_SCAN_ON !== 'undefined' && WL_SCAN_ON ? `<button type="button" class="wk-fill-tool" data-fill="scan">${WL_CAM_SVG}<span>${wkEsc(t('wl_scan_btn'))}</span></button>` : ''}
             <button type="button" class="wk-fill-tool${d.fillAi ? ' is-on' : ''}" data-fill="ai" aria-expanded="${!!d.fillAi}">${spark}<span>${wkEsc(t('wk_fill_ai'))}</span></button>
@@ -1780,6 +1784,8 @@ function wkFillPaint() {
     box.onclick = e => {
         const c = e.target.closest('[data-fill-tpl]');
         if (c) { const tp = (tpls || []).find(x => String(x.id) === c.dataset.fillTpl); if (tp) wkFillTemplate(tp); return; }
+        const l = e.target.closest('[data-fill-last]');
+        if (l) { const r = (wlHist || []).find(x => String(x.id) === l.dataset.fillLast); if (r) wkFillToggle('sess:' + r.id, wlSessName(r), r.sets, 'strength'); return; }
         const b = e.target.closest('[data-fill]');
         if (!b) return;
         const a = b.dataset.fill;
@@ -1795,17 +1801,19 @@ function wkFillPaint() {
     }
     // התבניות נטענות פעם אחת, ורק השורה הזו מתעדכנת (בלי לצייר מחדש את מה שכבר נכתב בחלון)
     if (!tpls && typeof wlLoadTpls === 'function') wlLoadTpls().then(list => { if (list && list.length && workoutDraft === d) wkFillPaint(); }).catch(() => {});
+    if (typeof wlHist !== 'undefined' && !wlHist && typeof wlLoadHist === 'function') wlLoadHist().then(list => { if (list && list.length && workoutDraft === d) wkFillPaint(); }).catch(() => {});
     if (typeof wlScanGateLoad === 'function') wlScanGateLoad();
 }
 // תבנית: מכניסה את התרגילים שלה, ואם היא כבר בפנים - מוציאה אותם
-function wkFillTemplate(tp) {
+function wkFillTemplate(tp) { wkFillToggle('tpl:' + tp.id, tp.name, tp.exercises, tp.kind); }
+// תבנית או אימון קודם: נגיעה מכניסה את התרגילים, ונגיעה נוספת מוציאה אותם
+function wkFillToggle(src, name, exercises, kind) {
     const d = workoutDraft;
     if (!d || typeof wlPlanExercises !== 'function') return;
-    const src = 'tpl:' + tp.id;
-    if (!wkFillSrcs(d).has(src)) { wkFillAdd(wlPlanExercises(tp.exercises), src, tp.name, tp.kind); return; }
+    if (!wkFillSrcs(d).has(src)) { wkFillAdd(wlPlanExercises(exercises), src, name, kind); return; }
     wkCaptureDraft();
     d.exercises = d.exercises.filter(e => e._src !== src);
-    wkFillNote(d, tp.name, false);
+    wkFillNote(d, name, false);
     renderWorkoutEditor();
 }
 function wkFillAdd(list, src, name, kind) {

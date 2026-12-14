@@ -51,16 +51,18 @@ function wlIsWarm(e) { return !!(e && (e.wu === 'pre' || e.wu === 'post')); }
 function wlExOnly(list) { return (list || []).filter(e => e && !wlIsWarm(e)); }
 function wlWarmOf(list) {
     const o = {};
-    (list || []).forEach(e => { if (wlIsWarm(e)) o[e.wu] = { act: e.act || 'other', name: e.name || '', min: Math.max(0, Number(e.min) || 0) }; });
+    (list || []).forEach(e => { if (wlIsWarm(e)) o[e.wu] = { act: e.act || 'other', name: e.name || '', min: Math.max(0, Number(e.min) || 0), done: !(e.sets && e.sets[0] && e.sets[0].done === false) }; });
     return o;
 }
+// לאימון חדש (מתבנית / מאימון קודם): אותו חימום ושחרור, עוד בלי ✓
+function wlWarmFresh(list) { const o = wlWarmOf(list); Object.values(o).forEach(w => { w.done = false; }); return o; }
 function wlWarmText(w) {
     if (!w) return '';
     const act = w.act === 'other' ? (w.name || t('nm_other')) : t('wl_act_' + w.act);
     return w.min ? `${act} · ${w.min} ${t('sport_minutes_unit')}` : act;
 }
 function wlWarmRows(warm) {
-    return ['pre', 'post'].filter(k => warm && warm[k]).map(k => ({ wu: k, act: warm[k].act, name: warm[k].act === 'other' ? String(warm[k].name || '').slice(0, 40) : null, min: warm[k].min || null, sets: [{ t: 'n', w: null, r: null, s: (warm[k].min || 0) * 60, done: true }] }));
+    return ['pre', 'post'].filter(k => warm && warm[k]).map(k => ({ wu: k, act: warm[k].act, name: warm[k].act === 'other' ? String(warm[k].name || '').slice(0, 40) : null, min: warm[k].min || null, sets: [{ t: 'n', w: null, r: null, s: (warm[k].min || 0) * 60, done: !!warm[k].done }] }));
 }
 
 // ---------- העדפות (במכשיר): ק״ג / lb ומנוחה אחרי סט ----------
@@ -103,11 +105,11 @@ async function wlLoadTpls(force) {
     wlTpls = data || [];
     return wlTpls;
 }
-// "בפעם הקודמת": הסטים של התרגיל הזה באימון האחרון שבו הוא נעשה
+// "בפעם הקודמת": הסטים של התרגיל הזה באימון האחרון שבו הוא נעשה (מה שנשמר כ"לא עשיתי" - לא נחשב)
 function wlPrevSets(ex) {
     for (const s of wlHist || []) {
-        const hit = wlExOnly(s.sets).find(e => wlSameEx(ex, e));
-        if (hit) return hit.sets || [];
+        const hit = wlExOnly(s.sets).find(e => wlSameEx(ex, e) && wlExDone(e));
+        if (hit) return (hit.sets || []).map(st => (st.done ? st : null));
     }
     return [];
 }
@@ -122,6 +124,7 @@ function wlBest(ex) {
     })));
     return { w, r };
 }
+function wlExDone(e) { return (e.sets || []).some(st => st.done); }
 function wlSetLabel(st, info) {
     if (!st) return '';
     if (info && info.timed) return `${st.s || 0}″`;
@@ -436,7 +439,7 @@ async function wlStart(template) {
     await wlLoadHist();
     if (template) {
         wlNewSession(template.name, wlCopyExercises(template.exercises), template.id, template.kind);
-        wl.warm = wlWarmOf(template.exercises);
+        wl.warm = wlWarmFresh(template.exercises);
         wlSaveDraft();
         supabaseClient.from('workout_templates').update({ last_used_at: new Date().toISOString() }).eq('id', template.id).then(() => {}, () => {});
     } else wlNewSession(null, []);
@@ -449,7 +452,7 @@ async function wlStartLast() {
     const last = hist[0];
     if (wl || wlLoadDraft()) { wl = wl || wlLoadDraft(); wlOpen(); return; }
     wlNewSession(last.custom_type_name || null, wlCopyExercises(last.sets));
-    wl.warm = wlWarmOf(last.sets);
+    wl.warm = wlWarmFresh(last.sets);
     wlSaveDraft();
     wlOpen();
 }
@@ -460,7 +463,7 @@ async function wlAgain(sessionId) {
     if (!row) return;
     if (wl || wlLoadDraft()) { wl = wl || wlLoadDraft(); wlOpen(); showAppToast(t('wl_hist_busy')); return; }
     wlNewSession(row.custom_type_name || null, wlCopyExercises(row.sets));
-    wl.warm = wlWarmOf(row.sets);
+    wl.warm = wlWarmFresh(row.sets);
     wlSaveDraft();
     wlOpen();
 }
@@ -599,7 +602,7 @@ function wlRender() {
     // 🚶 חימום לפני (למעלה) ושחרור אחרי (למטה) - לא חובה: "＋" קטן, ואחרי בחירה שורה עם מה וכמה זמן
     const warm = wl.warm || {};
     const warmRow = k => warm[k]
-        ? `<div class="wl-warm is-set"><button type="button" class="wl-warm-main" data-wl="warm" data-k="${k}"><span class="wl-warm-k">${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}</span><span>${wlEsc(wlWarmText(warm[k]))}</span></button><button type="button" class="wl-warm-x" data-wl="warmdel" data-k="${k}" aria-label="${wlEsc(t('wl_warm_remove'))}" title="${wlEsc(t('wl_warm_remove'))}">✕</button></div>`
+        ? `<div class="wl-warm is-set${warm[k].done ? ' is-done' : ''}"><button type="button" class="wl-warm-main" data-wl="warm" data-k="${k}"><span class="wl-warm-k">${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}</span><span>${wlEsc(wlWarmText(warm[k]))}</span></button><button type="button" class="wl-ok wl-warm-ok" data-wl="warmok" data-k="${k}" aria-pressed="${!!warm[k].done}" aria-label="✓ ${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}">✓</button><button type="button" class="wl-warm-x" data-wl="warmdel" data-k="${k}" aria-label="${wlEsc(t('wl_warm_remove'))}" title="${wlEsc(t('wl_warm_remove'))}">✕</button></div>`
         : `<button type="button" class="wl-warm-add" data-wl="warm" data-k="${k}">＋ ${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}</button>`;
     body.innerHTML = `
         <div class="wl-quick"><input type="text" id="wl-quick" class="wl-quick-in" placeholder="${wlEsc(t('wl_quick_ph'))}" aria-label="${wlEsc(t('wl_quick_ph'))}"><button type="button" class="wl-quick-btn" data-wl="quick">${wlEsc(t('sport_new_type_save_btn'))}</button></div>
@@ -631,6 +634,7 @@ function wlOnClick(e) {
     if (a === 'settings') { wlOpenSettings(); return; }
     if (a === 'addex') { wlOpenPicker(); return; }
     if (a === 'warm') { wlOpenWarm(b.dataset.k); return; }
+    if (a === 'warmok') { const w = wl.warm && wl.warm[b.dataset.k]; if (w) { w.done = !w.done; wlSaveDraft(); wlRender(); } return; }
     if (a === 'warmdel') { if (wl.warm) delete wl.warm[b.dataset.k]; wlSaveDraft(); wlRender(); return; }
     if (a === 'quick') { wlQuickAdd(); return; }
     if (a === 'addset' && ex) {
@@ -677,7 +681,7 @@ function wlOpenWarm(k) {
             if (!minIn.classList.contains('hidden')) min = Math.min(240, Math.max(1, parseInt(minIn.value, 10) || 0)) || null;
             const name = nameIn.value.trim().slice(0, 40);
             if (act === 'other' && !name) { nameIn.focus(); return; }
-            wl.warm = { ...(wl.warm || {}), [k]: { act, name: act === 'other' ? name : '', min: min || 0 } };
+            wl.warm = { ...(wl.warm || {}), [k]: { act, name: act === 'other' ? name : '', min: min || 0, done: !!cur.done } };
             wlSaveDraft();
             pop.remove();
             wlRender();
@@ -892,7 +896,7 @@ function wlOpenPicker() {
         const info = wlExInfo(ex.key);
         // "בפעם הקודמת" - מתחילים מאותם מספרים, אחרת 3 סטים ריקים
         const prev = wlPrevSets(ex);
-        ex.sets = (prev.length ? prev : [{ t: 'n' }, { t: 'n' }, { t: 'n' }]).map(p => ({ t: p.t || 'n', w: info && info.timed ? null : (p.w ?? null), r: p.r ?? null, s: p.s ?? null, done: false }));
+        ex.sets = (prev.length ? prev : [{ t: 'n' }, { t: 'n' }, { t: 'n' }]).map(p => p || { t: 'n' }).map(p => ({ t: p.t || 'n', w: info && info.timed ? null : (p.w ?? null), r: p.r ?? null, s: p.s ?? null, done: false }));
         ex.ss = null; ex.rest = null;
         wlFillMachine(ex);
         wl.exercises.push(ex);
@@ -1007,7 +1011,7 @@ function wlOpenGraph(ex) {
     const info = wlInfoOf(ex);
     const pts = [];
     (wlHist || []).slice().reverse().forEach(s => {
-        const e = s.sets.find(x => wlSameEx(ex, x));
+        const e = wlExOnly(s.sets).find(x => wlSameEx(ex, x) && wlExDone(x));
         if (!e) return;
         const done = (e.sets || []).filter(st => st.done && st.t !== 'w');
         if (!done.length) return;
@@ -1067,6 +1071,16 @@ async function wlOpenTemplates(onPick) {
     search.addEventListener('input', draw);
     draw();
 }
+// ↺ האימונים האחרונים עם תרגילים, אחד מכל שם - ל"אימון חדש" (בקשתה 2026-12-14: "לקחת מהתבנית או מהאימון הקודם")
+function wlRecentWorkouts(max) {
+    const seen = new Set();
+    return (wlHist || []).filter(r => {
+        const n = wlNorm(wlSessName(r));
+        if (seen.has(n) || !wlExOnly(r.sets).length) return false;
+        seen.add(n);
+        return true;
+    }).slice(0, max || 4);
+}
 // 📅 תבנית → אימון קבוע בתוכנית האימונים (עם ימים, ומשם לשגרה ולתזכורות): נפתח "אימון חדש" עם התרגילים
 function wlTemplateToPlan(tp) {
     if (typeof openWorkoutEditor !== 'function') return;
@@ -1085,32 +1099,59 @@ function wlPlanExercises(list) {
 }
 
 // ---------- ✓ סיום: סיכום, שמירה, ותבנית ----------
+// מה שלא סומן ✓ לא נמחק - נשאר בסיכום, בהיסטוריה וב-PDF בתור "לא עשיתי" (בקשתה 2026-12-14). סך הק״ג ירד מכל מקום
 function wlSummary() {
     const done = [];
-    let vol = 0, sets = 0;
+    let sets = 0;
     const prs = [];
     wl.exercises.forEach(ex => {
         const d = ex.sets.filter(s => s.done);
         if (!d.length) return;
         done.push({ ex, d });
-        d.forEach(s => { if (s.t !== 'w') { sets++; vol += (s.w || 0) * (s.r || 0); } if (s.pr) prs.push({ ex, s }); });
+        d.forEach(s => { if (s.t !== 'w') sets++; if (s.pr) prs.push({ ex, s }); });
     });
-    return { done, vol: Math.round(vol), sets, prs, minutes: Math.max(1, Math.round((Date.now() - wl.startedAt) / 60000)) };
+    return { done, sets, prs, minutes: Math.max(1, Math.round((Date.now() - wl.startedAt) / 60000)) };
+}
+// התרגיל בחלקים: מה נעשה (בלי סטים של חימום), ומה לא סומן. סט בלי מספרים נקרא "סט 2"
+function wlExParts(e, label) {
+    const info = wlInfoOf(e), txt = label || (s => wlSetLabel(s, info));
+    const done = [], miss = [];
+    let n = 0;
+    (e.sets || []).forEach(s => {
+        if (s.t === 'w') return;
+        n++;
+        if (s.done) done.push(txt(s));
+        else miss.push(s.w || s.r || s.s ? txt(s) : `${t('wl_col_set')} ${n}`);
+    });
+    // נעשה רק סט חימום
+    if (!done.length && wlExDone(e)) done.push(t('wl_type_w'));
+    return { done, miss };
+}
+const wlBdi = list => list.map(x => `<bdi>${wlEsc(x)}</bdi>`).join(' · ');
+function wlSumLi(e, cls) {
+    const p = wlExParts(e);
+    const val = p.done.length
+        ? `${wlBdi(p.done)}${p.miss.length ? `<small class="wl-miss">${wlEsc(t('wl_not_done'))}: ${wlBdi(p.miss)}</small>` : ''}`
+        : `<em class="wl-miss">${wlEsc(t('wl_not_done'))}</em>`;
+    return `<li class="${cls || ''}${p.done.length ? '' : ' is-miss'}"><span>${wlEsc(wlExName(e))}</span><div class="wl-sum-v">${val}</div></li>`;
+}
+function wlWarmLi(warm, k) {
+    const w = warm && warm[k];
+    return w ? `<li class="is-warm${w.done ? '' : ' is-miss'}"><span>${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}</span><div class="wl-sum-v"><bdi>${wlEsc(wlWarmText(w))}</bdi>${w.done ? '' : `<small class="wl-miss">${wlEsc(t('wl_not_done'))}</small>`}</div></li>` : '';
 }
 function wlFinish() {
     document.querySelectorAll('#wl-body .wl-in').forEach(el => wlOnChange({ target: el }));
     const sum = wlSummary();
-    if (!sum.done.length) { showAppToast(t('wl_finish_empty'), 'error'); return; }
-    const unit = wlUnitLabel();
-    const volShow = wlUnit() === 'lb' ? Math.round(sum.vol / WL_LB) : sum.vol;
+    const warm = wl.warm || {};
+    // גם חימום / שחרור שסומן לבד הוא אימון
+    if (!sum.done.length && !Object.values(warm).some(w => w && w.done)) { showAppToast(t('wl_finish_empty'), 'error'); return; }
     const pop = wlPop(`<h3>${wlEsc(t('wl_sum_title'))}</h3>
         <div class="wl-sum">
             <div><b><bdi>${sum.minutes}</bdi></b><span>${wlEsc(t('sport_minutes_unit'))}</span></div>
             <div><b><bdi>${sum.sets}</bdi></b><span>${wlEsc(t('workout_ex_sets_ph'))}</span></div>
-            <div><b><bdi>${wlFmtNum(volShow)}</bdi></b><span>${wlEsc(unit)}</span></div>
         </div>
         ${sum.prs.length ? `<p class="wl-sum-prs">⭐ ${wlEsc(t('wl_sum_prs'))}: ${sum.prs.map(p => `${wlEsc(wlExName(p.ex))} <bdi>${wlEsc(wlSetLabel(p.s, wlInfoOf(p.ex)))}</bdi>`).join(' · ')}</p>` : ''}
-        <ul class="wl-sum-list">${wlWarmSumLi('pre')}${sum.done.map(({ ex, d }) => `<li><span>${wlEsc(wlExName(ex))}</span><bdi>${wlEsc(d.filter(s => s.t !== 'w').map(s => wlSetLabel(s, wlInfoOf(ex))).join(' · '))}</bdi></li>`).join('')}${wlWarmSumLi('post')}</ul>
+        <ul class="wl-sum-list">${wlWarmLi(warm, 'pre')}${wl.exercises.filter(ex => ex.sets.length).map(ex => wlSumLi(ex)).join('')}${wlWarmLi(warm, 'post')}</ul>
         <div class="action-buttons-wrap is-stacked">
             <button type="button" class="btn-primary" data-sum="save">${wlEsc(t('sport_add_btn'))}</button>
             <button type="button" class="btn-secondary" data-pop-close>${wlEsc(t('wl_keep_going'))}</button>
@@ -1130,7 +1171,7 @@ async function wlSave(sum) {
     if (typeof burnWeightKg !== 'undefined' && burnWeightKg == null && typeof refreshBurnWeight === 'function') await refreshBurnWeight();
     const kgBody = (typeof burnWeightKg !== 'undefined' && burnWeightKg) || 70;
     const sets = wl.exercises.map(ex => ({ key: ex.key || null, name: ex.key ? null : ex.name, ss: ex.ss || null, rest: ex.rest || null, ...wlMachineSave(ex), ...wlTimedSave(ex),
-        sets: ex.sets.map(s => ({ t: s.t, w: s.w ?? null, r: s.r ?? null, s: s.s ?? null, done: !!s.done, pr: !!s.pr })) })).filter(ex => ex.sets.some(s => s.done));
+        sets: ex.sets.map(s => ({ t: s.t, w: s.w ?? null, r: s.r ?? null, s: s.s ?? null, done: !!s.done, pr: !!s.pr })) })).filter(ex => ex.sets.length);
     // 🚶 החימום והשחרור - באותה רשימה, מסומנים wu
     const warmRows = wlWarmRows(wl.warm);
     sets.unshift(...warmRows.filter(r => r.wu === 'pre'));
@@ -1151,8 +1192,15 @@ async function wlSave(sum) {
     if (typeof renderSportSummary === 'function') renderSportSummary();
     return true;
 }
-// אחרי השמירה: לשתף, ולשמור כתבנית / לעדכן את התבנית שממנה התחילו
-function wlAfterSave(sum) {
+// התבנית מול האימון של היום: אותם תרגילים, סטים, מספרים, חימום ושם? (בלי תלות בסדר השדות)
+function wlTplKey(name, list) {
+    const num = v => (v == null || v === '' ? null : Number(v));
+    return JSON.stringify([String(name || '').trim(), (list || []).map(e => (wlIsWarm(e) ? [e.wu, e.act || 'other', e.name || '', num(e.min) || 0]
+        : [e.key || '', e.key ? '' : wlNorm(e.name), e.ss || '', num(e.rest) || 0, e.machine || '', e.spot || '', (e.sets || []).map(s => [s.t || 'n', num(s.w), num(s.r), num(s.s)])]))]);
+}
+// אחרי השמירה: לשתף, ולשמור כתבנית. התחלנו מתבנית - שואלים רק אם משהו השתנה, ובמילים פשוטות: "לשמור את השינויים גם
+// לפעם הבאה?" כן / לא, רק היום (היא שאלה 2026-12-14 "מה זה אומר?" על הניסוח הקודם)
+async function wlAfterSave(sum) {
     const name = wl.name || t('wl_default_name');
     const tplId = wl.templateId;
     const exercises = wl.exercises.map(ex => ({ key: ex.key || null, name: ex.key ? null : ex.name, ss: ex.ss || null, rest: ex.rest || null, ...wlMachineSave(ex), ...wlTimedSave(ex),
@@ -1167,12 +1215,15 @@ function wlAfterSave(sum) {
     wlSaveDraft();
     wlClose();
     if (typeof waterOfferAfterWorkout === 'function') setTimeout(waterOfferAfterWorkout, 1500);
+    const tpl = tplId ? ((await wlLoadTpls()) || []).find(x => x.id === tplId) : null;
+    const same = !!tpl && wlTplKey(tpl.name, tpl.exercises) === wlTplKey(name, exercises);
     const pop = wlPop(`<h3>✓ ${wlEsc(t('sport_add_success'))}</h3>
-        <p class="wl-tpl-q">${wlEsc(t(tplId ? 'wl_tpl_update_q' : 'wl_tpl_save_q').replace('{name}', name))}</p>
+        ${same ? '' : `<p class="wl-tpl-q">${wlEsc(t(tplId ? 'wl_tpl_update_q' : 'wl_tpl_save_q').replace('{name}', (tpl && tpl.name) || name))}</p>`}
         <div class="action-buttons-wrap is-stacked">
-            <button type="button" class="btn-primary" data-after="tpl">${wlEsc(t(tplId ? 'wl_yes_update' : 'wl_yes_save'))}</button>
+            ${same ? '' : `<button type="button" class="btn-primary" data-after="tpl">${wlEsc(t(tplId ? 'wl_yes_update' : 'wl_yes_save'))}</button>`}
+            ${tplId && !same ? `<button type="button" class="btn-secondary" data-pop-close data-tpl-no>${wlEsc(t('wl_tpl_keep'))}</button>` : ''}
             <button type="button" class="btn-secondary" data-after="share">${wlEsc(t('workout_share_btn'))}</button>
-            <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>
+            ${tplId && !same ? '' : `<button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>`}
         </div>`);
     pop.addEventListener('click', async e => {
         const b = e.target.closest('[data-after]');
@@ -1186,18 +1237,18 @@ function wlAfterSave(sum) {
         if (error) { b.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
         wlTpls = null;
         b.textContent = `✓ ${t('wl_tpl_saved')}`;
+        const no = pop.querySelector('[data-tpl-no]');
+        if (no) no.textContent = t('close_btn');
     });
 }
 function wlShareText(sum) {
-    const unit = wlUnitLabel();
-    const volShow = wlUnit() === 'lb' ? Math.round(sum.vol / WL_LB) : sum.vol;
     const lines = [`🏋️ ${typeof shareBold === 'function' ? shareBold(wl.name || t('wl_default_name')) : (wl.name || '')}`,
-        `⏱️ ${sum.minutes} ${t('sport_minutes_unit')} · ${sum.sets} ${t('workout_ex_sets_ph')}${volShow ? ` · ${wlFmtNum(volShow)} ${unit}` : ''}`];
-    if (sum.prs.length) lines.push(`⭐ ${t('wl_sum_prs')}: ${sum.prs.map(p => `${wlExName(p.ex)} ${wlSetLabel(p.s, wlExInfo(p.ex.key))}`).join(', ')}`);
+        `⏱️ ${sum.minutes} ${t('sport_minutes_unit')} · ${sum.sets} ${t('workout_ex_sets_ph')}`];
+    if (sum.prs.length) lines.push(`⭐ ${t('wl_sum_prs')}: ${sum.prs.map(p => `${wlExName(p.ex)} ${wlSetLabel(p.s, wlInfoOf(p.ex))}`).join(', ')}`);
     const warm = wl.warm || {};
-    lines.push('', ...(warm.pre ? [`• ${t('wl_warm_pre')}: ${wlWarmText(warm.pre)}`] : []),
-        ...sum.done.map(({ ex, d }) => `• ${wlExName(ex)}: ${d.filter(s => s.t !== 'w').map(s => wlSetLabel(s, wlExInfo(ex.key))).join(' · ')}`),
-        ...(warm.post ? [`• ${t('wl_warm_post')}: ${wlWarmText(warm.post)}`] : []));
+    lines.push('', ...(warm.pre && warm.pre.done ? [`• ${t('wl_warm_pre')}: ${wlWarmText(warm.pre)}`] : []),
+        ...sum.done.map(({ ex, d }) => `• ${wlExName(ex)}: ${wlExParts({ ...ex, sets: d }).done.join(' · ')}`),
+        ...(warm.post && warm.post.done ? [`• ${t('wl_warm_post')}: ${wlWarmText(warm.post)}`] : []));
     lines.push('', '💪');
     return lines.join('\n');
 }
@@ -1205,11 +1256,8 @@ function wlShareText(sum) {
 // ---------- בהיסטוריה של הספורט: מה נעשה, ו"לעשות שוב" ----------
 function wlHistoryLine(row) {
     if (!row || !Array.isArray(row.sets) || !row.sets.length) return '';
-    let vol = 0;
-    wlExOnly(row.sets).forEach(e => (e.sets || []).forEach(s => { if (s.done && s.t !== 'w') vol += (s.w || 0) * (s.r || 0); }));
-    const unit = wlUnitLabel();
-    const volShow = wlUnit() === 'lb' ? Math.round(vol / WL_LB) : Math.round(vol);
-    return `<span class="finance-history-note wl-hist-line">${wlEsc(t('workout_ex_count').replace('{n}', wlExOnly(row.sets).length))}${volShow ? ` · <bdi>${wlFmtNum(volShow)} ${wlEsc(unit)}</bdi>` : ''}</span>
+    const n = wlExOnly(row.sets).filter(wlExDone).length;
+    return `${n ? `<span class="finance-history-note wl-hist-line">${wlEsc(t('workout_ex_count').replace('{n}', n))}</span>` : ''}
         <button type="button" class="wl-again-btn" onclick="wlAgain('${row.id}')">↺ ${wlEsc(t('wl_again'))}</button>`;
 }
 
@@ -1226,44 +1274,170 @@ function wlHistDayLabel(dateStr) {
     }
     return date;
 }
-function wlWarmSumLi(k) {
-    const w = wl && wl.warm && wl.warm[k];
-    return w ? `<li class="is-warm"><span>${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}</span><bdi>${wlEsc(wlWarmText(w))}</bdi></li>` : '';
+// 📜 כל האימונים (בקשתה 2026-12-14: "שתהיה היסטוריה להכל"): גם ריצה, שחייה וכל אימון שנרשם בלי תרגילים, בלי הגבלת כמות
+async function wlLoadAll() {
+    if (!supabaseClient || !currentUserId) return [];
+    const { data } = await fetchAllRows(supabaseClient.from('sport_sessions').select('id, session_date, created_at, sets, sport_type, custom_type_name, duration_minutes, distance_km, notes')
+        .eq('user_id', currentUserId).order('session_date', { ascending: false }).order('created_at', { ascending: false }));
+    return data || [];
 }
+function wlSessName(r) {
+    const n = typeof sportTypeLabel === 'function' ? sportTypeLabel(r) : (r.custom_type_name || '');
+    return String((typeof splitLeadingEmoji === 'function' ? splitLeadingEmoji(n, '')[1] : n) || n || t('wl_default_name')).trim();
+}
+function wlSessMeta(r) {
+    return [r.duration_minutes ? `${r.duration_minutes} ${t('sport_minutes_unit')}` : '', r.distance_km ? `${wlFmtNum(r.distance_km)} ${t('sport_km_unit')}` : ''].filter(Boolean);
+}
+const WL_HIST_PAGE = 40;
 async function wlOpenHistory() {
     const pop = wlPop(`<h3>${wlEsc(t('wl_hist_title'))}</h3>
         <input type="search" class="wl-pick-search" id="wl-hist-search" placeholder="${wlEsc(t('wl_hist_search_ph'))}" aria-label="${wlEsc(t('wl_hist_search_ph'))}" autocomplete="off">
         <div class="wl-hist-list" id="wl-hist-list"><p class="wl-empty">…</p></div>
-        <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>`, 'is-picker is-hist');
-    const hist = await wlLoadHist(true);
-    const list = pop.querySelector('#wl-hist-list'), search = pop.querySelector('#wl-hist-search');
+        <div class="wl-hist-foot">
+            <button type="button" class="btn-primary" data-hist-pdf disabled>${WL_PDF_SVG}<span>${wlEsc(t('wl_pdf_btn'))}</span></button>
+            <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>
+        </div>`, 'is-picker is-hist');
+    const hist = await wlLoadAll();
+    const list = pop.querySelector('#wl-hist-list'), search = pop.querySelector('#wl-hist-search'), pdfBtn = pop.querySelector('[data-hist-pdf]');
+    pdfBtn.disabled = !hist.length;
+    let shown = WL_HIST_PAGE, total = 0;
     const draw = () => {
         const q = wlNorm(search.value);
-        const rows = hist.filter(r => !q || wlExOnly(r.sets).some(e => wlNorm(wlExName(e)).includes(q)));
-        list.innerHTML = rows.length ? rows.map(r => {
-            const warm = wlWarmOf(r.sets);
-            const exs = wlExOnly(r.sets).map(e => {
-                const info = wlInfoOf(e);
-                const done = (e.sets || []).filter(s => s.done && s.t !== 'w');
-                const hit = q && wlNorm(wlExName(e)).includes(q);
-                return `<li class="${hit ? 'is-hit' : ''}"><span>${wlEsc(wlExName(e))}</span><bdi>${wlEsc(done.map(s => wlSetLabel(s, info)).join(' · ') || '–')}</bdi></li>`;
-            }).join('');
-            const warmLi = k => warm[k] ? `<li class="is-warm"><span>${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}</span><bdi>${wlEsc(wlWarmText(warm[k]))}</bdi></li>` : '';
+        const rows = hist.filter(r => !q || wlNorm(wlSessName(r)).includes(q) || wlExOnly(r.sets).some(e => wlNorm(wlExName(e)).includes(q)));
+        total = rows.length;
+        list.innerHTML = rows.length ? rows.slice(0, shown).map(r => {
+            const warm = wlWarmOf(r.sets), exs = wlExOnly(r.sets);
+            const lis = wlWarmLi(warm, 'pre') + exs.map(e => wlSumLi(e, q && wlNorm(wlExName(e)).includes(q) ? 'is-hit' : '')).join('') + wlWarmLi(warm, 'post');
             return `<section class="wl-hist-card">
-                <div class="wl-hist-head"><b>${wlEsc(r.custom_type_name || t('wl_default_name'))}</b><span>${wlEsc(wlHistDayLabel(r.session_date))}${r.duration_minutes ? ` · <bdi>${r.duration_minutes}</bdi> ${wlEsc(t('sport_minutes_unit'))}` : ''}</span></div>
-                <ul class="wl-sum-list">${warmLi('pre')}${exs}${warmLi('post')}</ul>
-                <button type="button" class="wl-hist-copy" data-copy="${wlEsc(r.id)}">↺ ${wlEsc(t('wl_hist_copy'))}</button>
+                <div class="wl-hist-head"><b>${wlEsc(wlSessName(r))}</b><span>${[wlHistDayLabel(r.session_date), ...wlSessMeta(r)].map(x => `<bdi>${wlEsc(x)}</bdi>`).join(' · ')}</span></div>
+                ${lis ? `<ul class="wl-sum-list">${lis}</ul>` : ''}
+                ${exs.length ? `<button type="button" class="wl-hist-copy" data-copy="${wlEsc(r.id)}">↺ ${wlEsc(t('wl_hist_copy'))}</button>` : ''}
             </section>`;
         }).join('') : `<p class="wl-empty">${wlEsc(t(hist.length ? 'wl_hist_none_found' : 'wl_hist_empty'))}</p>`;
     };
+    // עוד אימונים נטענים לבד כשמגיעים לסוף הרשימה
+    list.addEventListener('scroll', () => { if (shown < total && list.scrollTop + list.clientHeight > list.scrollHeight - 300) { shown += WL_HIST_PAGE; draw(); } }, { passive: true });
     pop.addEventListener('click', e => {
+        if (e.target.closest('[data-hist-pdf]')) { wlOpenPdf(hist); return; }
         const c = e.target.closest('[data-copy]');
         if (!c) return;
         pop.remove();
         wlAgain(c.dataset.copy);
     });
-    search.addEventListener('input', draw);
+    search.addEventListener('input', () => { shown = WL_HIST_PAGE; draw(); });
     draw();
+}
+
+// ---------- 📄 ההיסטוריה כ-PDF (בקשתה 2026-12-14): מתג "הכל" מוריד את הכל; כשהוא כבוי בוחרים שנים / חודשים / מתאריך עד תאריך,
+// ואילו אימונים ----------
+const WL_PDF_SVG = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
+const WL_CAL_SVG = '<svg class="date-picker-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="16" y1="3" x2="16" y2="7"></line></svg>';
+function wlMonthName(m) { return new Date(2026, m - 1, 1).toLocaleDateString(currentLang, { month: 'long' }); }
+function wlOpenPdf(hist) {
+    if (!hist.length) return;
+    const years = [...new Set(hist.map(r => r.session_date.slice(0, 4)))].sort().reverse();
+    const count = new Map();
+    hist.forEach(r => { const n = wlSessName(r); count.set(n, (count.get(n) || 0) + 1); });
+    const names = [...count.keys()].sort((a, b) => count.get(b) - count.get(a) || a.localeCompare(b));
+    const s = { all: true, mode: 'year', years: new Set([years[0]]), my: years[0], months: new Set([hist[0].session_date.slice(0, 7)]),
+        from: hist[hist.length - 1].session_date, to: getLocalDateString(), names: new Set() };
+    const pop = wlPop(`<h3>${wlEsc(t('wl_hist_title'))} · PDF</h3>
+        <label class="settings-toggle-row wl-pdf-all"><span>${wlEsc(t('rcp_f_all'))}</span><span class="switch"><input type="checkbox" id="wl-pdf-all" checked><span class="switch-slider"></span></span></label>
+        <div class="wl-pdf-opts hidden" id="wl-pdf-opts"></div>
+        <p class="wl-pdf-n" id="wl-pdf-n" aria-live="polite"></p>
+        <div class="action-buttons-wrap is-stacked">
+            <button type="button" class="btn-primary" data-pdf-go>${wlEsc(t('wl_pdf_btn'))}</button>
+            <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>
+        </div>`, 'is-scan is-pdf');
+    const box = pop.querySelector('#wl-pdf-opts');
+    const rows = () => hist.filter(r => {
+        if (s.all) return true;
+        const d = r.session_date;
+        const inTime = s.mode === 'year' ? s.years.has(d.slice(0, 4)) : s.mode === 'month' ? s.months.has(d.slice(0, 7)) : (d >= (s.from < s.to ? s.from : s.to) && d <= (s.from < s.to ? s.to : s.from));
+        return inTime && (!s.names.size || s.names.has(wlSessName(r)));
+    });
+    const chip = (attr, val, label, on) => `<button type="button" class="wl-chip${on ? ' is-on' : ''}" data-${attr}="${wlEsc(val)}" aria-pressed="${!!on}"><bdi>${wlEsc(label)}</bdi></button>`;
+    const field = k => `<div class="rcp-field"><span class="rcp-label" id="wl-pdf-${k}-label">${wlEsc(t('rcp_' + k))}</span>
+        <button type="button" class="date-picker-field-trigger" aria-labelledby="wl-pdf-${k}-label wl-pdf-${k}-display" data-date="wl-pdf-${k}">${WL_CAL_SVG}<span id="wl-pdf-${k}-display" data-placeholder=""></span></button>
+        <input type="date" id="wl-pdf-${k}" class="date-picker-hidden-input" value="${wlEsc(s[k])}"></div>`;
+    const draw = () => {
+        box.classList.toggle('hidden', s.all);
+        if (!s.all) {
+            const has = new Set(hist.filter(r => r.session_date.startsWith(s.my)).map(r => Number(r.session_date.slice(5, 7))));
+            box.innerHTML = `<span class="wl-label">${wlEsc(t('rcp_period'))}</span>
+                <div class="wl-seg">${chip('mode', 'year', t('rcp_period_year'), s.mode === 'year')}${chip('mode', 'month', t('calv_view_month'), s.mode === 'month')}${chip('mode', 'range', t('rcp_period_range'), s.mode === 'range')}</div>
+                ${s.mode === 'year' ? `<div class="wl-pick-groups is-sub">${years.map(y => chip('year', y, y, s.years.has(y))).join('')}</div>` : ''}
+                ${s.mode === 'month' ? `${years.length > 1 ? `<div class="wl-pick-groups is-sub">${years.map(y => chip('my', y, y, s.my === y)).join('')}</div>` : ''}
+                    <div class="wl-pick-groups is-sub">${[...has].sort((a, b) => a - b).map(m => { const k = `${s.my}-${String(m).padStart(2, '0')}`; return chip('month', k, wlMonthName(m), s.months.has(k)); }).join('')}</div>` : ''}
+                ${s.mode === 'range' ? `<div class="rcp-two">${field('from')}${field('to')}</div>` : ''}
+                <span class="wl-label">${wlEsc(t('wl_pdf_which'))}</span>
+                <div class="wl-pick-groups">${chip('name', '', t('rcp_f_all'), !s.names.size)}${names.map(n => chip('name', n, n, s.names.has(n))).join('')}</div>`;
+            if (s.mode === 'range') ['from', 'to'].forEach(k => { updateDateFieldDisplay('wl-pdf-' + k); box.querySelector('#wl-pdf-' + k).addEventListener('change', e => { if (e.target.value) s[k] = e.target.value; draw(); }); });
+        }
+        const n = rows().length;
+        pop.querySelector('#wl-pdf-n').textContent = n ? t('wl_pdf_n').replace('{n}', wlFmtNum(n)) : t('wl_pdf_none');
+        pop.querySelector('[data-pdf-go]').disabled = !n;
+    };
+    const flip = (set, v) => { if (set.has(v)) set.delete(v); else set.add(v); };
+    pop.querySelector('#wl-pdf-all').addEventListener('change', e => { s.all = e.target.checked; draw(); });
+    pop.addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const d = b.dataset;
+        if ('mode' in d) s.mode = d.mode;
+        else if ('year' in d) flip(s.years, d.year);
+        else if ('my' in d) s.my = d.my;
+        else if ('month' in d) flip(s.months, d.month);
+        else if ('name' in d) { if (d.name) flip(s.names, d.name); else s.names.clear(); }
+        else if ('date' in d) { openDateFieldPicker(d.date); return; }
+        else if ('pdfGo' in d) { wlPrintHistory(rows(), s); return; }
+        else return;
+        draw();
+    });
+    draw();
+}
+// מה נבחר, במילים - לשורה שמתחת לכותרת של ה-PDF
+function wlPdfPeriod(s, rows) {
+    const long = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd).toLocaleDateString(currentLang, { day: 'numeric', month: 'short', year: 'numeric' }); };
+    if (s.all || s.mode === 'range') {
+        const a = s.all ? rows[rows.length - 1].session_date : (s.from < s.to ? s.from : s.to), b = s.all ? rows[0].session_date : (s.from < s.to ? s.to : s.from);
+        return a === b ? long(a) : `${long(a)} – ${long(b)}`;
+    }
+    if (s.mode === 'year') return [...s.years].sort().join(', ');
+    return [...s.months].sort().map(k => formatMonthLabel(k)).join(', ');
+}
+function wlPrintHistory(rows, s) {
+    if (!rows.length || typeof scPrintPage !== 'function') return;
+    const unit = wlUnitLabel();
+    const bdi = list => list.map(x => `<bdi>${wlEsc(x)}</bdi>`).join(' · ');
+    const not = wlEsc(t('wl_not_done'));
+    const warmTr = (w, k) => (w ? `<tr class="${w.done ? '' : 'miss'}"><td>${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}</td><td><bdi>${wlEsc(wlWarmText(w))}</bdi>${w.done ? '' : ` – ${not}`}</td></tr>` : '');
+    let month = '';
+    const body = rows.map(r => {
+        const mk = r.session_date.slice(0, 7);
+        const head = mk !== month ? `<h2>${wlEsc(formatMonthLabel(mk))}</h2>` : '';
+        month = mk;
+        const [y, m, d] = r.session_date.split('-').map(Number);
+        const date = new Date(y, m - 1, d).toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' });
+        const warm = wlWarmOf(r.sets);
+        const trs = warmTr(warm.pre, 'pre') + wlExOnly(r.sets).map(e => {
+            const info = wlInfoOf(e);
+            const p = wlExParts(e, st => (info && info.timed ? `${st.s || 0}″` : st.w ? `${wlToShow(st.w)} ${unit} × ${st.r || 0}` : String(st.r || 0)));
+            return `<tr class="${p.done.length ? '' : 'miss'}"><td>${wlEsc(wlExName(e))}</td><td>${p.done.length ? bdi(p.done) + (p.miss.length ? `<div class="no">${not}: ${bdi(p.miss)}</div>` : '') : not}</td></tr>`;
+        }).join('') + warmTr(warm.post, 'post');
+        return `${head}<section class="wk"><div class="hd"><b>${wlEsc(wlSessName(r))}</b><span>${bdi([date, ...wlSessMeta(r)])}</span></div>${trs ? `<table>${trs}</table>` : ''}${r.notes ? `<p class="nt">${wlEsc(r.notes)}</p>` : ''}</section>`;
+    }).join('');
+    const which = s.all || !s.names.size ? '' : [...s.names].join(', ');
+    scPrintPage(() => ({
+        title: t('wl_hist_title'),
+        sub: [wlPdfPeriod(s, rows), which, t('wl_pdf_n').replace('{n}', wlFmtNum(rows.length))].filter(Boolean).join(' · '),
+        body,
+        css: `.wk { border: 1px solid #eadff5; border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; break-inside: avoid; }
+            .wk .hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 14px; }
+            .wk .hd b { color: #3a2e4d; overflow-wrap: anywhere; } .wk .hd span { color: #8a8399; font-size: 0.86rem; }
+            .wk table { margin-top: 6px; font-size: 0.9rem; } .wk td { border-bottom: 1px solid #f3ecfa; padding: 5px 4px; overflow-wrap: anywhere; } .wk td:first-child { width: 38%; font-weight: 600; }
+            .wk tr:last-child td { border-bottom: none; } .wk .miss td, .wk .no { color: #a79fb5; font-weight: 400; } .wk .nt { margin: 6px 0 0; color: #6b6478; font-size: 0.86rem; }`,
+    }));
 }
 
 document.addEventListener('DOMContentLoaded', wlRenderCard);
