@@ -2488,6 +2488,8 @@ const APP_TOUR_STEPS = [
     // 🔗 בלוק בפוקוס (2026-11-18: "אני רוצה את הפוקוס גם שתהיה דוגמא וגם את הסיור") - כשאין עוד בלוק, בלוק לדוגמה (homeFocusDemoBlock)
     { id: 'f_block', ch: 'home', ctx: 'focus', icon: '🔗', target: '#home-focus-body .hf-block', titleKey: 'apptour_f_block_title', text: 'apptour_f_block_text', when: appTourFocusAvailable },
     { id: 'f_note', ch: 'home', ctx: 'focus', icon: '📝', target: '#home-focus-layer .home-focus-note', titleKey: 'apptour_f_note_title', text: 'apptour_f_note_text', when: appTourFocusAvailable },
+    // העוזר גם בתוך הפוקוס (בקשתה 2026-12-14) - אותה בועה בצבעי הערכה, למטה בצד
+    { id: 'f_ai', ch: 'home', ctx: 'focus', icon: '🌟', target: '#btn-ai-brain-fab', titleKey: 'ai_brain_fab_title', text: 'apptour_f_ai_text', when: appTourFocusAvailable },
     { id: 'f_exit', ch: 'home', ctx: 'focus', icon: '◎', target: '#home-focus-layer .home-focus-exit', titleKey: 'home_focus_exit_aria', text: 'apptour_f_exit_text', when: appTourFocusAvailable },
     { id: 'noteline', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-line', titleKey: 'notes_ai_title', text: 'apptour_noteline_text', optional: true },
     // 📝 → 🛒 → 🍎 (לפי בקשה מפורשת, 2026-12-05: "הדבר הראשון בסיור - הכפתור של הפתקים עם ההחלפה לרשימת קניות והתפוח"):
@@ -2655,7 +2657,7 @@ const APP_TOUR_INT_STEPS = { day: ['m_myweek'], goals: ['m_vision', 'g_demo'], f
 // שלב חדש בתכונה - גם לרשימת ה-ids של העולם שלה
 const APP_TOUR_WORLDS = {
     homescreen: { icon: '🏠', key: 'apptour_ch_home', ids: ['date', 'wx', 'wx_menu', 'notedest', 'noteline'] },
-    focus: { icon: '◎', key: 'home_focus_label', ids: ['focus', 'f_card', 'f_block', 'f_note', 'f_exit'] },
+    focus: { icon: '◎', key: 'home_focus_label', ids: ['focus', 'f_card', 'f_block', 'f_note', 'f_ai', 'f_exit'] },
     myday: { icon: '🗓️', key: 'today_tasks_title', ids: ['peek', 'x_myday_tabs', 'x_myday_add', 'x_myday_edit'] },
     calendar: { icon: '📅', key: 'nav_myweek', ids: ['m_myweek', 'x_cal_views', 'x_cal_grid', 'x_cal_add', 'x_cal_form', 'x_cal_free', 'x_cal_search', 'x_cal_share', 'x_cal_settings', 'x_cal_cals', 'x_cal_more', 'x_cal_week', 'x_cal_all', 'x_cal_meetings', 's_gcal_inside'] },
     routine: { icon: '⏰', key: 'daily_board_title', ids: ['routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },

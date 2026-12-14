@@ -8339,7 +8339,7 @@ html[dir="rtl"] .myday-now-rule { background: linear-gradient(270deg, transparen
 .home-focus-layer { --focus-neon: var(--accent-purple-light, var(--accent-purple)); --focus-glass: color-mix(in srgb, var(--text-primary) 9%, transparent); --focus-glass-line: color-mix(in srgb, var(--text-primary) 22%, transparent); --focus-side: 1; position: absolute; inset: 0; z-index: 3600; display: flex; flex-direction: column; align-items: center; padding: 22px 24px calc(40px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: var(--bg-main); }
 html[dir="rtl"] .home-focus-layer { --focus-side: -1; }
 .home-focus-layer.hidden, .home-hero-panel.hidden ~ .home-focus-layer { display: none; }
-body.home-focus-on .hamburger-fab, body.home-focus-on .ai-brain-fab { visibility: hidden; }
+body.home-focus-on .hamburger-fab { visibility: hidden; }
 /* חלונית העציץ / התפריט של הפתק המהיר פתוחים - בועת העוזר לא מסתירה אותם */
 /* ◎ למטה, ליד הפתק המהיר, במקום ✕ למעלה (2026-11-24) - עיגול זכוכית עדין בצבע הפוקוס */
 .home-focus-foot { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; max-width: 100%; }
@@ -16073,6 +16073,15 @@ html.light-mode:is([data-color-theme="mono_bw"], [data-color-theme="gray_gold"],
 .ai-food-qty-other input { width: 90px; height: 38px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: 1rem; font-variant-numeric: tabular-nums; }
 .ai-food-qty-sum { font-size: .78rem; color: var(--text-secondary); overflow-wrap: anywhere; }
 .ai-food-qty.is-busy { opacity: .6; pointer-events: none; }
+/* 🌟 העוזר גם במצב פוקוס (בקשתה 2026-12-14: "במצב פוקוס תכניס את העוזר... שיראה כמו הערכה בצד"): אותה בועה בצבעי הערכה
+   כמו במסך הבית, בצד, בגובה הפתק וה-◎ - כך שהיא לא מכסה את הרשימה. כשחלון המטרות של הפוקוס פתוח היא יורדת */
+body.home-focus-on .home-hero-panel:not(.hidden) ~ .ai-brain-fab { z-index: 3610; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); inset-inline-end: 8px; width: 72px; height: 72px; }
+body.home-focus-on .home-hero-panel:not(.hidden) ~ .ai-brain-fab .ai-orb { width: 46px; }
+body.home-focus-on .home-hero-panel:not(.hidden) ~ .ai-brain-fab .ai-brain-icon { font-size: 2.2rem; }
+body.home-focus-on .phone-wrapper:has(#home-focus-layer .hf-pick) .ai-brain-fab { visibility: hidden; }
+/* בסיור פס הכפתורים יושב בתחתית - הפתק, ה-◎ והעוזר של הפוקוס עולים מעליו כדי שיראו אותם שלמים */
+body:has(> .app-tour-layer) .home-focus-layer { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+body.home-focus-on:has(> .app-tour-layer) .home-hero-panel:not(.hidden) ~ .ai-brain-fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); transition: none; }
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
