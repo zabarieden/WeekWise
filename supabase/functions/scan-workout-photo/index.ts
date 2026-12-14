@@ -10,7 +10,7 @@
 //          weight_unit, rest_seconds, superset }] }] }
 //        { error: "no_workout" } when the files have no workout in them (not counted)
 //
-// Limits: 5 free tries for life of its own (user_ai_usage.workout_scan_lifetime_used - "every AI thing gets 5 tries"; the
+// Limits: ONE free scan for life of its own since 2026-12-14 ("ניסיון אחד זה מספיק") (user_ai_usage.workout_scan_lifetime_used - "every AI thing gets 5 tries"; the
 // AI workout plan keeps its own). Premium (or Nourish+) uses one action of the monthly AI allowance shared by every AI tool
 // (_shared/ai-allowance.ts). A try counts only when a workout was read.
 //
@@ -27,7 +27,7 @@ const ANTHROPIC_API_KEY = anthropicKey();
 // the model that reads receipts and appointment photos (printed and handwritten text)
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5";
 
-const FREE_LIFETIME_LIMIT = 5;
+const FREE_LIFETIME_LIMIT = 1;
 const MAX_FILES = 4;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;   // the AI's own limit for one image (the app shrinks photos before sending)
 const MAX_PDF_BYTES = 10 * 1024 * 1024;

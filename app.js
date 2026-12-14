@@ -1103,6 +1103,7 @@ async function addCustomPreset() {
         await supabaseClient.from('meal_presets').insert({ username: currentUsername, user_id: currentUserId, meal_category: category, food_name: name, calories: calories, protein_grams: protein, description: description || null });
         showAppToast(t('preset_added_success'));
     }
+    presetScanReset();
     nameInput.value = '';
     caloriesInput.value = '';
     proteinInput.value = '';
@@ -1115,6 +1116,7 @@ async function addCustomPreset() {
 function editPreset(id) {
     const preset = cachedPresets.find(p => p.id === id);
     if (!preset) return;
+    presetScanReset();
     editingPresetId = id;
     document.getElementById('new-preset-name').value = preset.food_name;
     document.getElementById('new-preset-calories').value = preset.calories;
@@ -1127,6 +1129,7 @@ function editPreset(id) {
 }
 
 function cancelPresetEdit() {
+    presetScanReset();
     editingPresetId = null;
     document.getElementById('new-preset-name').value = '';
     document.getElementById('new-preset-calories').value = '';
@@ -1152,7 +1155,9 @@ async function estimatePresetCaloriesWithAI() {
     const originalLabel = btn.textContent;
     // 🍎 משקה + שיבולת שועל/שקדים/סויה בלי לפרט: שואלים קודם, בדיוק כמו בהוספה המהירה (דווח 2026-12-12: "נס קפה, סוכרזית,
     // בסיס מים ורבע כוס שיבולת שועל" יצא 960 - השאלה של ה-AI נבלעה כאן, והחישוב הגס חישב פתיתים יבשים)
-    const ambiguous = isPremiumUser && supabaseClient ? detectAmbiguousPlantMilk(text) : null;
+    // בלי פרימיום - אותם 5 ניסיונות של "מה אכלתי" (2026-12-14); אחריהם נשאר החישוב הבסיסי
+    const canAi = !!supabaseClient && (isPremiumUser || cachedFoodTextLifetimeUsed < FOOD_TEXT_FREE_LIFETIME_LIMIT);
+    const ambiguous = canAi ? detectAmbiguousPlantMilk(text) : null;
     if (ambiguous) { presetAskClarify(text, t('food_clarify_milk_question').replace('{ingredient}', ambiguous), true); return; }
     btn.disabled = true;
     btn.textContent = t('food_ai_estimating');
@@ -1160,13 +1165,16 @@ async function estimatePresetCaloriesWithAI() {
         const localMacros = estimateFreeTextMacros(text);
         let estimate = localMacros.calories;
         let protein = localMacros.protein;
-        if (isPremiumUser && supabaseClient) {
+        if (canAi) {
             const { data: sessionData } = await supabaseClient.auth.getSession();
             const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
             if (token) {
                 let attempt = await estimateFoodTextViaAI(token, text);
                 if (attempt.status === 'retry') attempt = await estimateFoodTextViaAI(token, text);
+                if (!isPremiumUser) loadAiUsage();
                 if (attempt.status === 'clarify' && attempt.question) { presetAskClarify(text, attempt.question, false); return; }
+                // נגמרו פעולות ה-AI: החלון עם החבילות נפתח מעל הטופס, והחישוב הבסיסי עדיין ממלא
+                if (attempt.status === 'limit' && attempt.scope !== 'free_lifetime' && typeof openAiTopupSheet === 'function') openAiTopupSheet();
                 // אין כאן כרטיס אישור/דחייה (בניגוד להוספה-מהירה) - טופס "הוספת
                 // ארוחה למאגר" הוא כבר בעצמו שדה עריכה שהמשתמשת בודקת/מתקנת
                 // לפני שמירה, לפי ההחלטה בתכנון
@@ -1205,6 +1213,86 @@ function presetAskClarify(text, question, isLocal) {
         }
     };
     openFoodClarifyModal(question);
+}
+
+// 📷 ארוחה קבועה מצילום של מתכון (בקשתה 2026-12-14: "גם הערכה עם AI ואפשר גם צילום תמונה כמובן של מתכון שיהיה קל"):
+// תמונה אחת או כמה (או PDF) → אותה סריקה של המתכונים (scan-recipe-image) → השם, הקלוריות, החלבון, המצרכים והקטגוריה
+// מתמלאים, ולמטה "כמה מהמתכון?" מחשב את החלק שנאכל. כלום לא נשמר עד "הוספה למאגר"
+let presetScanRecipe = null;   // { recipe, kcal, prot, sel, name }
+let presetScanSeq = 0;
+function presetScanReset() {
+    presetScanSeq++;
+    presetScanRecipe = null;
+    presetScanBusy(false);
+    const box = document.getElementById('preset-scan-portion');
+    if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+}
+function presetScanBusy(on) {
+    const btn = document.getElementById('btn-preset-scan');
+    if (!btn) return;
+    btn.disabled = on;
+    btn.classList.toggle('is-busy', on);
+    const label = btn.querySelector('span');
+    if (label) label.textContent = t(on ? 'recipe_scan_in_progress' : 'preset_scan_btn');
+}
+async function presetScanPicked(event) {
+    const input = event.target;
+    const files = Array.from(input.files || []).slice(0, 6);
+    input.value = '';
+    if (!files.length) return;
+    if (files.some(f => !f.type.startsWith('image/') && f.type !== 'application/pdf')) { showAppToast(t('recipe_scan_unsupported_type'), 'error'); return; }
+    if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
+    if (!isPremiumUser && cachedImageScansUsed >= IMAGE_SCAN_FREE_LIMIT) { showAppToast(t('recipe_scan_limit_desc'), 'error'); openPremiumUpgradeModal(); return; }
+    presetScanReset();
+    const seq = presetScanSeq;
+    presetScanBusy(true);
+    let attempt = { status: 'retry' };
+    try {
+        const images = await Promise.all(files.map(async f => { const { mediaType, base64 } = await recipeScanFilePayload(f); return { base64, mediaType, part: 'all' }; }));
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+        if (token) {
+            attempt = await attemptRecipeCloudScan(token, images);
+            if (attempt.status === 'retry') attempt = await attemptRecipeCloudScan(token, images);
+        }
+    } catch { /* נשאר retry */ }
+    if (typeof attempt.scansUsed === 'number') { cachedImageScansUsed = attempt.scansUsed; renderRecipeScanUsageHint(); }
+    if (seq !== presetScanSeq) return;   // החלון נסגר / נפתח מחדש בינתיים
+    presetScanBusy(false);
+    if (attempt.status === 'premium_limit') { openAiTopupSheet(); return; }
+    if (attempt.status === 'limit') { showAppToast(t('recipe_scan_limit_desc'), 'error'); openPremiumUpgradeModal(); return; }
+    const r = attempt.recipe;
+    const title = r ? sanitizeOcrText(r.title || '').replace(/\n+/g, ' ') : '';
+    const ingredients = r ? sanitizeOcrText(r.ingredients || '') : '';
+    if (!r || (!title && !ingredients)) { showAppToast(t('meal_photo_failed'), 'error'); return; }
+    const recipe = { title, category: r.category, calories: Number(r.calories) || 0, protein_grams: Number(r.protein_grams) || 0, servings: Number(r.servings) || 0, serving_unit: r.serving_unit || null, ingredients };
+    presetScanRecipe = { recipe, sel: presetScanDefaultPart(recipe) };
+    document.getElementById('new-preset-description').value = ingredients.split('\n').map(s => s.trim()).filter(Boolean).join(', ').slice(0, 300);
+    if (r.category) setSelectValueWithOther('new-preset-category', RECIPE_TO_PRESET_CATEGORY[r.category] || 'noon');
+    presetScanFill();
+    showAppToast(t('recipe_scan_success'));
+}
+// מה שנאכל בדרך כלל: מנה / יחידה אחת; בלי מספר מנות - הכול, ובמתכון גדול (מעל 900 קלוריות) רבע
+function presetScanDefaultPart(recipe) {
+    if (recipe.servings > 1) return 1 / recipe.servings;
+    return recipe.calories > 900 && !recipe.servings ? 0.25 : 1;
+}
+function presetScanFill() {
+    const st = presetScanRecipe;
+    const box = document.getElementById('preset-scan-portion');
+    if (!st || !box) return;
+    const { recipe, sel } = st;
+    if (recipe.title) document.getElementById('new-preset-name').value = recipePortionName(recipe, sel);
+    if (recipe.calories) document.getElementById('new-preset-calories').value = Math.round(recipe.calories * sel);
+    if (recipe.protein_grams) document.getElementById('new-preset-protein').value = recipeRound1(recipe.protein_grams * sel);
+    const esc = escapeHtmlForReport;
+    box.innerHTML = `<span id="preset-scan-portion-title">${esc(t('recipe_portion_title'))}</span>
+        <div class="wk-fill-row" role="radiogroup" aria-labelledby="preset-scan-portion-title">${recipePortionOptions(recipe).map(([f, key]) => {
+            const on = Math.abs(f - sel) < 0.001;
+            return `<button type="button" class="wk-fill-chip${on ? ' is-on' : ''}" role="radio" aria-checked="${on}" data-preset-part="${f}">${esc(key === 'one' ? recipeOneLabel(recipe) : t(key))}${recipe.calories ? `<small><bdi>${Math.round(recipe.calories * f).toLocaleString(currentLang)}</bdi> ${esc(t('calories_unit'))}</small>` : ''}</button>`;
+        }).join('')}</div>`;
+    box.classList.remove('hidden');
+    box.onclick = e => { const b = e.target.closest('[data-preset-part]'); if (!b) return; st.sel = Number(b.dataset.presetPart); presetScanFill(); box.querySelector('.is-on')?.focus(); };
 }
 
 async function deletePreset(id) {
@@ -2173,7 +2261,7 @@ function updateAuthUI() {
 
 // הסכמה אקטיבית להרשמה (clickwrap): תיבה ריקה (אף פעם לא מסומנת מראש) + קישורים
 // חיים לתנאי השימוש ולמדיניות הפרטיות בשפה הנוכחית. מוצגת רק במצב הרשמה
-const TERMS_VERSION = '2026-12-13';
+const TERMS_VERSION = '2026-12-14';
 function renderAuthConsent() {
     const line = document.getElementById('auth-consent-line');
     const text = document.getElementById('auth-consent-text');
@@ -3386,7 +3474,8 @@ function appTourRender(step) {
     tapEl.classList.toggle('hidden', !(step.tap || openTap) || !appTourTarget);
     tapEl.setAttribute('aria-label', title);
     const hintEl = layer.querySelector('.app-tour-taphint');
-    hintEl.textContent = openTap ? t('apptour_tap_hint') : '';
+    // ביציאה (למשל ממצב פוקוס) לא "נכנסים פנימה" - הרמז אחר
+    hintEl.textContent = openTap ? t(step.id === 'f_exit' ? 'apptour_tap_out_hint' : 'apptour_tap_hint') : '';
     hintEl.classList.toggle('hidden', !openTap);
     const isCenter = !appTourTarget;
     // 🎁 סיור קצר של גילוי (discover.js): השם של הגילוי עצמו (chKey)
@@ -3498,7 +3587,7 @@ function appTourRender(step) {
     body.classList.remove('slide-next', 'slide-back', 'fade-in');
     void body.offsetWidth;
     body.classList.add(appTourDir > 0 ? 'slide-next' : appTourDir < 0 ? 'slide-back' : 'fade-in');
-    layer.querySelector('.app-tour-live').textContent = (step.agenda || step.ask || step.worlds ? title : `${chapterLabel}: ${title}`) + (openTap ? ` – ${t('apptour_tap_hint')}` : '');
+    layer.querySelector('.app-tour-live').textContent = (step.agenda || step.ask || step.worlds ? title : `${chapterLabel}: ${title}`) + (openTap ? ` – ${t(step.id === 'f_exit' ? 'apptour_tap_out_hint' : 'apptour_tap_hint')}` : '');
     appTourPosition();
     // מיקום שני אחרי שהפריסה/האנימציות התייצבו
     setTimeout(() => { if (appTourActive) appTourPosition(); }, 260);
@@ -16375,11 +16464,12 @@ let cachedFoodTextLifetimeUsed = 0;
 let cachedSmartSplitLifetimeUsed = 0;
 let cachedScheduleAiLifetimeUsed = 0;
 let cachedTableAiLifetimeUsed = 0;
+let cachedWorkoutScanLifetimeUsed = 0;   // סריקת דף אימון: ניסיון חינמי אחד (בקשתה 2026-12-14) - ר' workout-log.js
 
 async function loadAiUsage() {
     if (!supabaseClient || !currentUserId) return;
     const { data } = await supabaseClient.from('user_ai_usage')
-        .select('recipe_ai_parses_used, recipe_image_scan_lifetime_used, food_text_lifetime_used, smart_split_lifetime_used, schedule_ai_lifetime_used, table_ai_lifetime_used, routine_ai_lifetime_used, workout_ai_lifetime_used, change_ai_lifetime_used, finance_ai_lifetime_used')
+        .select('recipe_ai_parses_used, recipe_image_scan_lifetime_used, food_text_lifetime_used, smart_split_lifetime_used, schedule_ai_lifetime_used, table_ai_lifetime_used, routine_ai_lifetime_used, workout_ai_lifetime_used, change_ai_lifetime_used, finance_ai_lifetime_used, workout_scan_lifetime_used')
         .eq('user_id', currentUserId).maybeSingle();
     cachedAiUsage = data ? (data.recipe_ai_parses_used || 0) : 0;
     cachedImageScansUsed = data ? (data.recipe_image_scan_lifetime_used || 0) : 0;
@@ -16391,10 +16481,11 @@ async function loadAiUsage() {
     cachedWorkoutAiLifetimeUsed = data ? (data.workout_ai_lifetime_used || 0) : 0;
     cachedChangeAiLifetimeUsed = data ? (data.change_ai_lifetime_used || 0) : 0;
     cachedFinanceAiLifetimeUsed = data ? (data.finance_ai_lifetime_used || 0) : 0;
+    cachedWorkoutScanLifetimeUsed = data ? (data.workout_scan_lifetime_used || 0) : 0;
     // 🔧 חשבון הפיתוח כשהפרימיום "נעול": כמו מי שרק נכנס/ה - עוד לא נעשה שימוש בכלום
     if (devSimFreshAccount()) {
         cachedAiUsage = 0; cachedImageScansUsed = 0; cachedFoodTextLifetimeUsed = 0; cachedSmartSplitLifetimeUsed = 0; cachedScheduleAiLifetimeUsed = 0; cachedTableAiLifetimeUsed = 0;
-        cachedRoutineAiLifetimeUsed = 0; cachedWorkoutAiLifetimeUsed = 0; cachedChangeAiLifetimeUsed = 0; cachedFinanceAiLifetimeUsed = 0;
+        cachedRoutineAiLifetimeUsed = 0; cachedWorkoutAiLifetimeUsed = 0; cachedChangeAiLifetimeUsed = 0; cachedFinanceAiLifetimeUsed = 0; cachedWorkoutScanLifetimeUsed = 0;
     }
     renderRecipeScanUsageHint();
 }
@@ -20559,6 +20650,7 @@ function showReminderPopup(taskTitle, text, source) {
     if (snoozeBtn) snoozeBtn.classList.toggle('hidden', !currentReminderPopupSource);
     // 10 דק׳ / 30 דק׳ / שעה - בשפת הממשק (Intl), בלי טקסט לתרגום
     document.querySelectorAll('#reminder-popup-snooze-btn [data-snooze-min]').forEach(b => { b.textContent = reminderSnoozeLabel(Number(b.dataset.snoozeMin)); });
+    reminderSnoozeFillCustom();
     openModal('modal-reminder-popup');
     const confettiEl = document.getElementById('reminder-popup-confetti');
     if (confettiEl) {
@@ -20584,6 +20676,41 @@ const REMINDER_SNOOZE_REPEATS = 6;
 function reminderSnoozeLabel(min) {
     const unit = min >= 60 && min % 60 === 0 ? ['hour', min / 60] : ['minute', min];
     try { return new Intl.NumberFormat(currentLang, { style: 'unit', unit: unit[0], unitDisplay: unit[0] === 'hour' ? 'long' : 'short' }).format(unit[1]); } catch { return `${min}′`; }
+}
+// ⏰ כל מספר של דקות (בקשתה 2026-12-14: "שיוסיפו זמן לבחירתם, אם זה עוד דקה או עוד 200 דק"): שורה מתחת לשלושת הכפתורים -
+// − מספר + ו"להזכיר". המספר האחרון שנבחר נשמר לפעם הבאה (בכל המכשירים)
+const REMINDER_SNOOZE_MAX = 600;
+const REMINDER_SNOOZE_LS = 'weekwise_snooze_min';
+function reminderSnoozeClamp(v) { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 1 ? Math.min(REMINDER_SNOOZE_MAX, n) : null; }
+function reminderSnoozeFillCustom() {
+    const inp = document.getElementById('reminder-snooze-min');
+    if (!inp) return;
+    let saved = null;
+    try { saved = reminderSnoozeClamp(localStorage.getItem(REMINDER_SNOOZE_LS)); } catch { /* בלי אחסון */ }
+    inp.value = saved || 5;
+    // המילה של היחידה בשפת הממשק ("דק׳")
+    let unit = '′';
+    try { unit = new Intl.NumberFormat(currentLang, { style: 'unit', unit: 'minute', unitDisplay: 'short' }).formatToParts(5).filter(p => p.type === 'unit').map(p => p.value).join(' ').trim() || unit; } catch { /* נשאר ′ */ }
+    const unitEl = document.getElementById('reminder-snooze-unit');
+    if (unitEl) unitEl.textContent = unit;
+    inp.setAttribute('aria-label', `${t('reminder_snooze_label')} (${unit})`);
+    document.querySelectorAll('#reminder-popup-snooze-btn [data-snooze-step]').forEach(b => b.setAttribute('aria-label', `${b.dataset.snoozeStep === '-1' ? '−' : '+'} ${unit}`));
+}
+// קפיצה של דקה עד 10, של 5 עד שעה, ומשם של 10
+function stepReminderSnooze(dir) {
+    const inp = document.getElementById('reminder-snooze-min');
+    if (!inp) return;
+    const n = reminderSnoozeClamp(inp.value) || 5;
+    const step = (dir < 0 ? n <= 10 : n < 10) ? 1 : (dir < 0 ? n <= 60 : n < 60) ? 5 : 10;
+    const next = dir < 0 ? Math.ceil(n / step) * step - step : Math.floor(n / step) * step + step;
+    inp.value = Math.max(1, Math.min(REMINDER_SNOOZE_MAX, next));
+}
+function snoozeReminderCustom() {
+    const inp = document.getElementById('reminder-snooze-min');
+    const n = inp ? reminderSnoozeClamp(inp.value) : null;
+    if (!n) { if (inp) { inp.value = ''; inp.focus(); } return; }
+    try { localStorage.setItem(REMINDER_SNOOZE_LS, String(n)); } catch { /* בלי אחסון */ }
+    snoozeReminderPopup(n);
 }
 
 // "בוצע" / "הבנתי" / "עוד לא" נרשמים בשורת המסירה - כל מכשיר אחר סוגר את התזכורת לפי זה
@@ -20611,7 +20738,7 @@ function closeReminderPopupForAnswer() {
 }
 
 async function snoozeReminderPopup(minutes) {
-    const mins = [10, 30, 60].includes(Number(minutes)) ? Number(minutes) : REMINDER_SNOOZE_MINUTES;
+    const mins = reminderSnoozeClamp(minutes) || REMINDER_SNOOZE_MINUTES;
     const source = closeReminderPopupForAnswer();
     if (source && supabaseClient && currentUserId) {
         const row = {

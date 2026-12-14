@@ -133,6 +133,7 @@ function wlRenderCard() {
     const box = document.getElementById('workout-log-card-body');
     if (!box) return;
     const draft = wl || wlLoadDraft();
+    wlScanGateLoad();
     box.innerHTML = `
         ${draft ? `<button type="button" class="btn-primary wl-big-btn" data-wl-card="resume">${wlEsc(t('wl_resume'))} · ${wlEsc(draft.name || t('wl_default_name'))}</button>` : `<button type="button" class="btn-primary wl-big-btn" data-wl-card="start">${wlEsc(t('wl_start'))}</button>`}
         ${WL_SCAN_ON ? `<button type="button" class="wl-scan-btn" data-wl-card="scan">${WL_CAM_SVG}<span>${wlEsc(t('wl_scan_btn'))}</span>${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''}</button>` : ''}
@@ -158,20 +159,32 @@ function wlRenderCard() {
 // בלי לכתוב הכל בעל פה") ----------
 // מצלמים / בוחרים תמונות או PDF (עד 4 עמודים של אותה תוכנית), ה-AI (scan-workout-photo) קורא כל אימון בדף עם התרגילים,
 // הסטים, החזרות / השניות, המשקל והמנוחה. לפני שמשהו נשמר רואים מה נקרא: משנים שם או מספרים, מורידים תרגיל ב-✕, ואז
-// "להתחיל אימון" או "לשמור כתבנית" (כמה אימונים בדף - כל אחד לחוד, או "לשמור את כולם"). פעולת AI אחת לסריקה
-// (בחינם: 5 ניסיונות לכל החיים). הקבצים עצמם לא נשמרים
+// "להתחיל אימון" או "לשמור כתבנית" (כמה אימונים בדף - כל אחד לחוד, או "לשמור את כולם"). פעולת AI אחת לסריקה.
+// בחינם: סריקה אחת לכל החיים, ומהשנייה פרימיום (בקשתה 2026-12-14: "ניסיון אחד זה מספיק"). הקבצים עצמם לא נשמרים
 let WL_SCAN_ON = true;   // דולק אחרי שהפונקציה scan-workout-photo בשרת
 const WL_SCAN_MAX = 4;
 const WL_SCAN_PDF_MAX = 10 * 1024 * 1024;
 const WL_CAM_SVG = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>';
 let wlScanSeq = 0;
-function wlScanPick() {
+const WL_SCAN_FREE = 1;
+// בלי פרימיום ואחרי הסריקה החינמית: אפשר להמשיך רק עם חבילת פעולות AI שנקנתה. נבדק מראש פעם אחת, כדי שהנגיעה בכפתור
+// תפתח מיד את הבחירה (או את ההסבר) בלי לחכות לרשת
+let wlScanPacks = null;   // null = לא ידוע, אחרת כמה פעולות נשארו בחבילות
+function wlScanFreeUsed() { return typeof isPremiumUser !== 'undefined' && !isPremiumUser && typeof cachedWorkoutScanLifetimeUsed !== 'undefined' && cachedWorkoutScanLifetimeUsed >= WL_SCAN_FREE; }
+function wlScanGateLoad(force) {
+    if (!wlScanFreeUsed() || (wlScanPacks != null && !force) || typeof aiqLoad !== 'function') return;
+    wlScanPacks = 0;
+    aiqLoad().then(st => { wlScanPacks = st ? st.packs.reduce((n, p) => n + p.left, 0) : 0; }).catch(() => {});
+}
+// onAdd: נפתח מתוך "אימון חדש" - אימון מהדף נכנס לתוכו (ר' wkFillPaint ב-workouts.js)
+function wlScanPick(onAdd) {
+    if (wlScanFreeUsed() && !(wlScanPacks > 0)) { wlScanLimitFree(); return; }
     const inp = document.createElement('input');
     inp.type = 'file';
     inp.accept = 'image/*,application/pdf';
     inp.multiple = true;
     inp.style.display = 'none';
-    inp.addEventListener('change', () => { const files = [...(inp.files || [])]; inp.remove(); if (files.length) wlScanRun(files); });
+    inp.addEventListener('change', () => { const files = [...(inp.files || [])]; inp.remove(); if (files.length) wlScanRun(files, onAdd); });
     document.body.appendChild(inp);
     inp.click();
 }
@@ -219,10 +232,11 @@ function wlScanToWorkout(w, seq) {
     return { name: String(w.name || '').slice(0, 60), exercises, warm };
 }
 function wlScanLimitFree() {
-    showAppToast(t('ai_free_lifetime_limit_toast').replace('{limit}', '5').replace('{feature}', t('feature_name_workout_scan')), 'error');
+    if (typeof cachedWorkoutScanLifetimeUsed !== 'undefined') cachedWorkoutScanLifetimeUsed = Math.max(cachedWorkoutScanLifetimeUsed, WL_SCAN_FREE);
+    showAppToast(t('wl_scan_free_used'));
     if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal();
 }
-async function wlScanRun(fileList) {
+async function wlScanRun(fileList, onAdd) {
     if (typeof supabaseClient === 'undefined' || !supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
     let files = fileList.filter(f => f && (/^image\//.test(f.type || '') || f.type === 'application/pdf'));
     if (!files.length) { showAppToast(t('wl_scan_bad_file'), 'error'); return; }
@@ -263,15 +277,16 @@ async function wlScanRun(fileList) {
     if (out.error === 'too_big' || (res && res.status === 413)) { showAppToast(t('wl_scan_too_big'), 'error'); return; }
     if (out.error === 'no_workout') { showAppToast(t('wl_scan_none'), 'error'); return; }
     if (!res || !res.ok || !out.ok) { showAppToast(t('wl_scan_failed'), 'error'); return; }
-    if (typeof loadAiUsage === 'function') loadAiUsage();
+    if (typeof loadAiUsage === 'function') loadAiUsage().then(() => wlScanGateLoad(true)).catch(() => {});
     const workouts = (Array.isArray(out.workouts) ? out.workouts : []).map((w, i) => wlScanToWorkout(w, `${seq}${i}`)).filter(w => w.exercises.length);
     if (!workouts.length) { showAppToast(t('wl_scan_none'), 'error'); return; }
     await wlLoadHist();
     workouts.forEach(w => w.exercises.forEach(wlFillMachine));
-    wlScanReview(workouts);
+    wlScanReview(workouts, onAdd);
 }
 // מה נקרא מהדף: לכל אימון - השם (אפשר לשנות), התרגילים (שם ו"3×10 40" - אפשר לשנות, ✕ מוריד), ולמטה להתחיל / לשמור
-function wlScanReview(workouts) {
+// onAdd: "להוסיף לאימון הזה" במקום "להתחיל אימון". בלי זה - גם "להוסיף לטבלת האימונים"
+function wlScanReview(workouts, onAdd) {
     const unit = wlUnitLabel();
     const ta = (cls, val, aria, ph) => `<textarea class="${cls}" rows="1" maxlength="60" aria-label="${wlEsc(aria)}"${ph ? ` placeholder="${wlEsc(ph)}"` : ''}>${wlEsc(val)}</textarea>`;
     const exRow = (ex, wi, i) => `<div class="wl-scan-ex" data-w="${wi}" data-i="${i}">
@@ -286,8 +301,9 @@ function wlScanReview(workouts) {
             ${warmLine(w)}
             <div class="wl-scan-list">${w.exercises.map((ex, i) => exRow(ex, wi, i)).join('')}</div>
             <div class="wl-scan-acts">
-                <button type="button" class="btn-primary" data-scan="start" data-w="${wi}">${wlEsc(t('wl_start'))}</button>
+                ${onAdd ? `<button type="button" class="btn-primary" data-scan="into" data-w="${wi}">${wlEsc(t('wl_scan_into'))}</button>` : `<button type="button" class="btn-primary" data-scan="start" data-w="${wi}">${wlEsc(t('wl_start'))}</button>`}
                 <button type="button" class="btn-secondary" data-scan="tpl" data-w="${wi}">${wlEsc(t('wl_scan_save_tpl'))}</button>
+                ${onAdd ? '' : `<button type="button" class="btn-secondary" data-scan="plan" data-w="${wi}">${wlEsc(t('wl_tpl_to_plan'))}</button>`}
             </div>
         </section>`;
     const pop = wlPop(`<h3>${wlEsc(t('wl_scan_title'))}</h3>
@@ -354,6 +370,15 @@ function wlScanReview(workouts) {
             else sec.querySelector('.wl-scan-list').innerHTML = workouts[wi].exercises.map((ex, i) => exRow(ex, wi, i)).join('');
             requestAnimationFrame(growAll);
             if (workouts.every(w => w.removed)) pop.remove();
+            return;
+        }
+        if (act === 'into' || act === 'plan') {
+            const wi = +b.dataset.w, w = workouts[wi];
+            // מספר שנכתב ועוד לא יצאו מהשדה שלו
+            pop.querySelectorAll(`.wl-scan-w[data-w="${wi}"] .wl-scan-nums`).forEach(el => wlScanSetNums(w.exercises[+el.closest('.wl-scan-ex').dataset.i], el.value));
+            const one = { name: (w.name || '').trim(), kind: 'strength', exercises: toTemplate(w) };
+            pop.remove();
+            if (act === 'into') onAdd(one); else wlTemplateToPlan(one);
             return;
         }
         if (act === 'start') {
@@ -794,7 +819,8 @@ function wlQuickAdd() {
 function wlPop(html, cls) {
     document.querySelectorAll('.wl-pop').forEach(x => x.remove());
     const pop = document.createElement('div');
-    pop.className = 'wl-pop' + (cls ? ' ' + cls : '');
+    // נפתח מתוך חלון אחר (אימון חדש) - מעליו
+    pop.className = 'wl-pop' + (document.querySelector('.apple-modal.open') ? ' is-top' : '') + (cls ? ' ' + cls : '');
     pop.innerHTML = `<div class="wl-pop-card" role="dialog" aria-modal="true">${html}</div>`;
     pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('[data-pop-close]')) pop.remove(); });
     (document.querySelector('.phone-wrapper') || document.body).appendChild(pop);
@@ -1004,8 +1030,8 @@ function wlOpenGraph(ex) {
         <ul class="wl-graph-list">${pts.slice(-5).reverse().map(p => `<li><span>${wlEsc(fmtD(p.d))}</span><bdi>${wlEsc(wlSetLabel(p.st, info))}</bdi></li>`).join('')}</ul>` : `<p class="wl-empty">${wlEsc(t('wl_graph_empty'))}</p>`}
         <button type="button" class="btn-secondary" data-pop-close>${wlEsc(t('close_btn'))}</button>`);
 }
-// 📋 התבניות: חיפוש לפי שם, להתחיל עותק, להוסיף לתוכנית האימונים, למחוק
-async function wlOpenTemplates() {
+// 📋 התבניות: חיפוש לפי שם, להתחיל עותק, להוסיף לתוכנית האימונים, למחוק. onPick: בחירה של תבנית לתוך "אימון חדש"
+async function wlOpenTemplates(onPick) {
     const tpls = await wlLoadTpls(true);
     const pop = wlPop(`<h3>${wlEsc(t('wl_tpl_title'))}</h3>
         <input type="search" class="wl-pick-search" id="wl-tpl-search" placeholder="${wlEsc(t('wl_tpl_search'))}" aria-label="${wlEsc(t('wl_tpl_search'))}">
@@ -1017,13 +1043,13 @@ async function wlOpenTemplates() {
         const hits = tpls.filter(tp => !q || wlNorm(tp.name).includes(q));
         list.innerHTML = hits.length ? hits.map(tp => `<div class="wl-tpl-row">
             <button type="button" class="wl-pick-item" data-tpl="${tp.id}">${wlIcon('full')}<span><b>${wlEsc(tp.name)}</b><small>${wlEsc(t('workout_ex_count').replace('{n}', wlExOnly(tp.exercises).length))}</small></span></button>
-            <button type="button" class="wl-tpl-act" data-plan="${tp.id}" aria-label="${wlEsc(t('wl_tpl_to_plan'))}" title="${wlEsc(t('wl_tpl_to_plan'))}">📅</button>
-            <button type="button" class="wl-tpl-act" data-del="${tp.id}" aria-label="${wlEsc(t('workout_delete_btn'))}" title="${wlEsc(t('workout_delete_btn'))}">✕</button></div>`).join('')
+            ${onPick ? '' : `<button type="button" class="wl-tpl-act" data-plan="${tp.id}" aria-label="${wlEsc(t('wl_tpl_to_plan'))}" title="${wlEsc(t('wl_tpl_to_plan'))}">📅</button>
+            <button type="button" class="wl-tpl-act" data-del="${tp.id}" aria-label="${wlEsc(t('workout_delete_btn'))}" title="${wlEsc(t('workout_delete_btn'))}">✕</button>`}</div>`).join('')
             : `<p class="wl-empty">${wlEsc(t('wl_tpl_empty'))}</p>`;
     };
     pop.addEventListener('click', async e => {
         const s = e.target.closest('[data-tpl]');
-        if (s) { const tp = tpls.find(x => x.id === s.dataset.tpl); pop.remove(); if (tp) wlStart(tp); return; }
+        if (s) { const tp = tpls.find(x => x.id === s.dataset.tpl); pop.remove(); if (tp) { if (onPick) onPick(tp); else wlStart(tp); } return; }
         const p = e.target.closest('[data-plan]');
         if (p) { const tp = tpls.find(x => x.id === p.dataset.plan); pop.remove(); if (tp) wlTemplateToPlan(tp); return; }
         const d = e.target.closest('[data-del]');
@@ -1046,15 +1072,16 @@ function wlTemplateToPlan(tp) {
     if (typeof openWorkoutEditor !== 'function') return;
     openWorkoutEditor(null);
     if (typeof workoutDraft === 'undefined' || !workoutDraft) return;
-    workoutDraft.kind = tp.kind && tp.kind !== 'custom' ? tp.kind : 'strength';
-    workoutDraft.exercises = wlExOnly(tp.exercises).map(e => {
+    wkFillAdd(wlPlanExercises(tp.exercises), tp.id ? 'tpl:' + tp.id : 'scan', tp.name, tp.kind);
+}
+// תרגילים של תבנית / דף שנסרק → התרגילים של תוכנית האימונים (שם, סטים, חזרות, משקל, מכשיר)
+function wlPlanExercises(list) {
+    return wlExOnly(list).map(e => {
         const work = (e.sets || []).filter(s => s.t !== 'w');
         const w = work.find(s => s.w);
         return { name: e.key ? t('workout_ex_' + e.key) : (e.name || ''), sets: work.length || '', reps: work[0] ? String(work[0].s ? work[0].s + '″' : (work[0].r || '')) : '',
             kg: w ? wlToShow(w.w) : '', machine: e.machine || '', spot: e.spot || '' };
     });
-    workoutDraft.exMore = workoutDraft.exMore || (typeof wkExHasMore === 'function' && wkExHasMore(workoutDraft.exercises));
-    if (typeof renderWorkoutEditor === 'function') renderWorkoutEditor();
 }
 
 // ---------- ✓ סיום: סיכום, שמירה, ותבנית ----------

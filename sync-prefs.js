@@ -32,6 +32,8 @@ const SYNC_LS_KEYS = [
     'weekwise_nm_ch_seen_ended', 'weekwise_magic_offered_{u}', 'weekwise_nm_kcal_confirm_{u}',
     // 🏡 החדר הסודי
     'weekwise_room_prefs_{u}', 'weekwise_room_care_{u}',
+    // ⏰ "תזכיר לי עוד מעט": מספר הדקות האחרון שנבחר
+    'weekwise_snooze_min',
     // ↔️ סדר הלשוניות של "היום שלי" וסדר הצ'יפים של היעדים
     'weekwise_myday_tab_order_{u}', 'weekwise_gv_goal_order_{u}',
 ];

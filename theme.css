@@ -12958,6 +12958,16 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 .reminder-snooze-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .reminder-snooze-chip { min-height: 44px; padding: 8px 6px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent-purple) 40%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 10%, var(--bg-row)); color: var(--text-primary); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 .reminder-snooze-chip:active { transform: scale(0.96); }
+/* כל מספר של דקות: − מספר + ו"להזכיר" (בקשתה 2026-12-14) */
+.reminder-snooze-custom { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.reminder-snooze-pick { flex: 1.6 1 156px; min-width: min-content; display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 3px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent-purple) 40%, var(--border-color)); background: var(--bg-row); box-sizing: border-box; }
+.reminder-snooze-step { flex: none; width: 38px; height: 38px; padding: 0; border: none; border-radius: 50%; background: color-mix(in srgb, var(--accent-purple) 14%, transparent); color: var(--text-primary); font: inherit; font-size: 1.25rem; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.reminder-snooze-step:active { transform: scale(0.92); }
+.reminder-snooze-num { flex: 1 1 auto; min-width: min-content; white-space: nowrap; display: flex; align-items: baseline; justify-content: center; gap: 5px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); cursor: text; }
+.reminder-snooze-num input { width: 3.1ch; flex: none; padding: 6px 0; margin: 0; border: none; background: none; color: var(--text-primary); font: inherit; font-size: 1.15rem; font-weight: 800; text-align: center; outline: none; -moz-appearance: textfield; appearance: textfield; }
+.reminder-snooze-num input::-webkit-inner-spin-button, .reminder-snooze-num input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.reminder-snooze-pick:focus-within { border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 18%, transparent); }
+.reminder-snooze-go { flex: 1 1 88px; min-width: min-content; }
 
 /* קטגוריות השגרות המוכנות + פתק ההחלמה (2026-11-25) */
 .routine-template-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
@@ -13745,6 +13755,7 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 .wl-rest-bar { position: absolute; inset-inline-start: 0; bottom: 0; height: 4px; background: var(--accent-purple, #a78bfa); transition: width .5s linear; }
 .wl-rest-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-sheet); color: var(--text-primary); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
 .wl-pop { position: fixed; inset: 0; z-index: 1600; background: rgba(0, 0, 0, .5); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.wl-pop.is-top { z-index: 2100; }   /* נפתח מתוך חלון אחר (אימון חדש) */
 .wl-pop-card { width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto; overflow-x: hidden; padding: 16px; border-radius: 20px; background: var(--bg-sheet); border: 1px solid var(--border-color); color: var(--text-primary); box-shadow: 0 10px 40px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
 .wl-pop-card h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; overflow-wrap: anywhere; }
 .wl-pop-card > .btn-clear-specific, .wl-pop-card > .btn-secondary { width: 100%; margin: 0; }
@@ -16109,6 +16120,37 @@ body.home-focus-on .phone-wrapper:has(#home-focus-layer .hf-pick) .ai-brain-fab 
 /* בסיור פס הכפתורים יושב בתחתית - הפתק והעוזר של הפוקוס עולים מעליו כדי שיראו אותם שלמים */
 body:has(> .app-tour-layer) .home-focus-layer { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
 body.home-focus-on:has(> .app-tour-layer) .home-hero-panel:not(.hidden) ~ .ai-brain-fab { bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); transition: none; }
+/* 📋 "אימון חדש": התבניות שלי, סריקת דף ותרגילים עם AI - בתוך החלון (2026-12-14) */
+.wk-fill { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.wk-fill-label { font-size: .78rem; font-weight: 700; color: var(--text-secondary); }
+.wk-fill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.wk-fill-chip { max-width: 100%; min-height: 38px; padding: 7px 13px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 38%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 8%, var(--bg-row)); color: var(--text-primary); font: inherit; font-size: .85rem; font-weight: 700; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.wk-fill-chip.is-on { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 26%, var(--bg-row)); box-shadow: 0 0 0 1px var(--accent-purple) inset; }
+.wk-fill-chip.is-on::before { content: '✓ '; }
+.wk-fill-chip.is-more { background: transparent; border-style: dashed; }
+.wk-fill-tool { flex: 1 1 140px; min-width: 0; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 12px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--accent-purple) 50%, transparent); background: transparent; color: var(--text-primary); font: inherit; font-size: .83rem; font-weight: 700; line-height: 1.25; cursor: pointer; }
+.wk-fill-tool > span { min-width: 0; overflow-wrap: anywhere; }
+.wk-fill-tool .wl-ic { width: 19px; height: 19px; flex: none; }
+.wk-fill-tool .ic-spark { flex: none; }
+.wk-fill-tool.is-on { border-style: solid; background: color-mix(in srgb, var(--accent-purple) 12%, transparent); }
+.wk-fill-ai { display: flex; flex-wrap: wrap; gap: 8px; }
+.wk-fill-ai textarea { flex: 1 1 180px; min-width: 0; box-sizing: border-box; min-height: 44px; margin: 0; resize: none; line-height: 1.35; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: 1rem; outline: none; }
+.wk-fill-ai textarea:focus { border-color: var(--accent-purple); }
+.wk-fill-ai .btn-primary { flex: 1 1 120px; width: auto; margin: 0; min-height: 44px; white-space: normal; }
+/* 📷 ארוחה קבועה מצילום של מתכון (2026-12-14) */
+.preset-scan-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; padding: 10px 14px; box-sizing: border-box; border-radius: 16px; border: 1px dashed color-mix(in srgb, var(--accent-purple) 50%, transparent); background: color-mix(in srgb, var(--accent-purple) 8%, transparent); color: var(--text-primary); font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.preset-scan-btn > span { min-width: 0; overflow-wrap: anywhere; }
+.preset-scan-btn .wl-ic { width: 21px; height: 21px; flex: none; }
+.preset-scan-btn.is-busy { border-style: solid; }
+.preset-scan-btn.is-busy .wl-ic { animation: wlScanBreathe 1.6s ease-in-out infinite; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .preset-scan-btn.is-busy .wl-ic { animation: none; } }
+.preset-scan-portion { display: flex; flex-direction: column; gap: 7px; }
+.preset-scan-portion.hidden { display: none; }
+.preset-scan-portion > span { font-size: .8rem; font-weight: 700; color: var(--text-secondary); }
+.preset-scan-portion .wk-fill-chip small { display: block; font-size: .74rem; font-weight: 600; color: var(--text-secondary); }
+.preset-scan-portion .wk-fill-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
+.preset-scan-portion .wk-fill-chip { border-radius: 14px; text-align: center; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

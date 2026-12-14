@@ -1538,6 +1538,7 @@ function openWorkoutEditor(id, dayIdx, focusTime) {
     workoutDraft.block = undefined;
     workoutDraft.blockOther = false;
     workoutDraft.exMore = wkExMorePref() || wkExHasMore(workoutDraft.exercises);
+    workoutDraft.kindAuto = !row;   // באימון חדש עוד לא נבחר סוג - גם אז רואים את "התבניות שלי" (ר' wkFillHtml)
     // שם מותאם שהוא אחד מסוגי הספורט השמורים - הבועה שלו נבחרת
     renderWorkoutEditor();
     openModal('modal-workout-plan');
@@ -1598,6 +1599,7 @@ function renderWorkoutEditor() {
     ].join('');
     const intensities = WORKOUT_INTENSITIES.map(k => `<button type="button" class="color-filter-option wk-int-pick wk-int-${k}${d.intensity === k ? ' active' : ''}" data-wk-int="${k}" aria-pressed="${d.intensity === k}">${wkEsc(t('workout_int_' + k))}</button>`).join('');
     const showEx = !rest && wkHasExercises({ kind: d.kind });
+    const fillOnly = !showEx && !rest && !pv && d.kindAuto;
     // 📅 אימון שחוזר בכמה ימים ונפתח מיום מסוים (בקשה מפורשת 2026-12-01: "למחוק תרגילים ביום אחד בלי למחוק הכל"):
     // כל הימים / רק ביום הזה. ביום אחד - השמירה מפצלת אותו לאימון נפרד ליום הזה, והמחיקה מורידה רק אותו
     const oneDay = d.id && d.fromDay != null && d.scope === 'day';
@@ -1633,6 +1635,7 @@ function renderWorkoutEditor() {
         ${showEx ? `
         <div class="wk-ex-label-row"><span class="wk-label">${wkEsc(t('workout_exercises_label'))}</span>
             <label class="wk-ex-more"><input type="checkbox" id="wk-ex-more"${d.exMore ? ' checked' : ''}><span>${wkEsc(t('workout_ex_more_toggle'))}</span></label></div>
+        <div class="wk-fill" id="wk-fill"></div>
         <div class="wk-ex-edit${d.exMore ? ' is-more' : ''}">${d.exercises.map((e, i) => `
             <div class="wk-ex-item">
             <div class="wk-ex-row" data-i="${i}">
@@ -1649,7 +1652,9 @@ function renderWorkoutEditor() {
             </div>`).join('')}
             <button type="button" class="wk-ex-add" data-wk-ex-add>${wkEsc(t('workout_ex_add'))}</button>
         </div>
-        ${WK_PRO_NOTE()}` : ''}
+        ${WK_PRO_NOTE()}` : fillOnly ? `
+        <span class="wk-label">${wkEsc(t('workout_exercises_label'))}</span>
+        <div class="wk-fill" id="wk-fill"></div>` : ''}
         ${pv ? '' : `<span class="wk-label">${wkEsc(splitLeadingEmoji(t('workout_reminder_label'), '')[1])}</span>
         <div class="color-filter-picker wk-rems">${wkReminderChipsHtml(d)}</div>
         <input type="number" inputmode="numeric" min="1" max="1440" id="wk-rem-custom" class="wk-rem-custom${wkRemIsCustom(d.reminder) ? '' : ' hidden'}" value="${wkRemIsCustom(d.reminder) && d.reminder !== 'custom' ? wkEsc(d.reminder) : ''}" placeholder="${wkEsc(t('reminder_custom_minutes_placeholder'))}" aria-label="${wkEsc(t('reminder_custom_minutes_placeholder'))}">`}
@@ -1675,14 +1680,16 @@ function renderWorkoutEditor() {
             row.appendChild(x);
         }
     };
+    wkFillPaint();
     box.querySelectorAll('[data-wk-kind]').forEach(b => b.addEventListener('click', () => {
         wkCaptureDraft();
         d.kind = b.dataset.wkKind;
+        d.kindAuto = false;
         if (d.kind === 'custom' && isSavedType(d.custom_name)) d.custom_name = '';
         renderWorkoutEditor();
         if (d.kind === 'custom') { const inp = document.getElementById('wk-custom-name'); if (inp) inp.focus(); }
     }));
-    box.querySelectorAll('[data-wk-saved]').forEach(b => b.addEventListener('click', () => { wkCaptureDraft(); d.kind = 'custom'; d.custom_name = b.dataset.wkSaved; renderWorkoutEditor(); }));
+    box.querySelectorAll('[data-wk-saved]').forEach(b => b.addEventListener('click', () => { wkCaptureDraft(); d.kind = 'custom'; d.kindAuto = false; d.custom_name = b.dataset.wkSaved; renderWorkoutEditor(); }));
     box.querySelectorAll('[data-wk-day]').forEach(b => b.addEventListener('click', () => {
         wkCaptureDraft();
         const i = Number(b.dataset.wkDay);
@@ -1745,6 +1752,111 @@ function renderWorkoutEditor() {
         showDangerConfirm(t('workout_delete_title'), t((workoutPlan.find(w => w.id === d.id) || {}).routine_item_id ? 'workout_delete_confirm_routine' : 'workout_delete_confirm'), () => deleteWorkout(d.id));
     });
 }
+// 📋 התרגילים בלי להקליד (בקשתה 2026-12-14: "שיהיה פה תבניות שמורות כבר... וגם פה שיהיה אפשר לעשות עם AI"): התבניות
+// השמורות, סריקה של דף אימון ותרגילים עם AI - בתוך החלון של אימון חדש / עריכה. נגיעה בתבנית מכניסה את התרגילים שלה
+// ונגיעה נוספת מוציאה אותם; מה שנכתב ביד נשאר. כל תרגיל זוכר מאיפה נכנס (_src) רק כל עוד החלון פתוח
+const WK_FILL_SHOW = 5;
+function wkFillSrcs(d) { return new Set(d.exercises.map(e => e._src).filter(Boolean)); }
+function wkFillPaint() {
+    const box = document.getElementById('wk-fill');
+    const d = workoutDraft;
+    if (!box || !d) return;
+    const tpls = typeof wlTpls !== 'undefined' && wlTpls ? wlTpls : null;
+    const on = wkFillSrcs(d);
+    // התבניות שבשימוש תמיד בין המוצגות
+    const shown = tpls ? [...tpls.filter(tp => on.has('tpl:' + tp.id)), ...tpls.filter(tp => !on.has('tpl:' + tp.id))].slice(0, Math.max(WK_FILL_SHOW, on.size)) : [];
+    const order = tpls ? tpls.filter(tp => shown.includes(tp)) : [];
+    const spark = typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : '';
+    box.innerHTML = `${order.length ? `<span class="wk-fill-label">${wkEsc(t('wk_fill_tpl'))}</span>
+        <div class="wk-fill-row">${order.map(tp => `<button type="button" class="wk-fill-chip${on.has('tpl:' + tp.id) ? ' is-on' : ''}" data-fill-tpl="${wkEsc(tp.id)}" aria-pressed="${on.has('tpl:' + tp.id)}">${wkEsc(tp.name)}</button>`).join('')}${tpls.length > order.length ? `<button type="button" class="wk-fill-chip is-more" data-fill="all">${wkEsc(t('wl_pick_all'))} (${tpls.length})</button>` : ''}</div>` : ''}
+        <div class="wk-fill-row is-tools">
+            ${typeof WL_SCAN_ON !== 'undefined' && WL_SCAN_ON ? `<button type="button" class="wk-fill-tool" data-fill="scan">${WL_CAM_SVG}<span>${wkEsc(t('wl_scan_btn'))}</span></button>` : ''}
+            <button type="button" class="wk-fill-tool${d.fillAi ? ' is-on' : ''}" data-fill="ai" aria-expanded="${!!d.fillAi}">${spark}<span>${wkEsc(t('wk_fill_ai'))}</span></button>
+        </div>
+        ${d.fillAi ? `<div class="wk-fill-ai">
+            <textarea id="wk-fill-ai-text" rows="2" maxlength="160" enterkeyhint="go" placeholder="${wkEsc(t('wk_fill_ai_ph'))}" aria-label="${wkEsc(t('wk_fill_ai_ph'))}"${d.fillBusy ? ' disabled' : ''}>${wkEsc(d.fillAiText || '')}</textarea>
+            <button type="button" class="btn-primary" data-fill="ai-go"${d.fillBusy ? ' disabled' : ''}>${wkEsc(t(d.fillBusy ? 'nm_swap_ai_busy' : 'wk_fill_ai_go'))}</button>
+        </div>` : ''}`;
+    box.onclick = e => {
+        const c = e.target.closest('[data-fill-tpl]');
+        if (c) { const tp = (tpls || []).find(x => String(x.id) === c.dataset.fillTpl); if (tp) wkFillTemplate(tp); return; }
+        const b = e.target.closest('[data-fill]');
+        if (!b) return;
+        const a = b.dataset.fill;
+        if (a === 'all') wlOpenTemplates(wkFillTemplate);
+        else if (a === 'scan') wlScanPick(w => wkFillAdd(wlPlanExercises(w.exercises), `scan:${Date.now()}`, w.name, 'strength'));
+        else if (a === 'ai') { d.fillAi = !d.fillAi; wkFillPaint(); if (d.fillAi) document.getElementById('wk-fill-ai-text')?.focus(); }
+        else if (a === 'ai-go') wkFillAiGo();
+    };
+    const inp = document.getElementById('wk-fill-ai-text');
+    if (inp) {
+        inp.oninput = () => { d.fillAiText = inp.value; };
+        inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); wkFillAiGo(); } };
+    }
+    // התבניות נטענות פעם אחת, ורק השורה הזו מתעדכנת (בלי לצייר מחדש את מה שכבר נכתב בחלון)
+    if (!tpls && typeof wlLoadTpls === 'function') wlLoadTpls().then(list => { if (list && list.length && workoutDraft === d) wkFillPaint(); }).catch(() => {});
+    if (typeof wlScanGateLoad === 'function') wlScanGateLoad();
+}
+// תבנית: מכניסה את התרגילים שלה, ואם היא כבר בפנים - מוציאה אותם
+function wkFillTemplate(tp) {
+    const d = workoutDraft;
+    if (!d || typeof wlPlanExercises !== 'function') return;
+    const src = 'tpl:' + tp.id;
+    if (!wkFillSrcs(d).has(src)) { wkFillAdd(wlPlanExercises(tp.exercises), src, tp.name, tp.kind); return; }
+    wkCaptureDraft();
+    d.exercises = d.exercises.filter(e => e._src !== src);
+    wkFillNote(d, tp.name, false);
+    renderWorkoutEditor();
+}
+function wkFillAdd(list, src, name, kind) {
+    const d = workoutDraft;
+    if (!d || !list.length) return;
+    wkCaptureDraft();
+    if (!wkHasExercises({ kind: d.kind })) d.kind = kind && wkHasExercises({ kind }) ? kind : 'strength';
+    d.kindAuto = false;
+    d.exercises = d.exercises.filter(e => e.name || e.sets || e.reps).concat(list.map(e => ({ ...wkExClean(e), _src: src })));
+    if (wkExHasMore(d.exercises)) d.exMore = true;
+    wkFillNote(d, name, true);
+    renderWorkoutEditor();
+}
+// השם של התבנית / הדף נכנס להערות (אחרת לא רואים איזה אימון זה) - רק כשלא נכתב שם משהו אחר
+function wkFillNote(d, name, add) {
+    const nm = String(name || '').trim();
+    const cur = String(d.notes || '').trim();
+    if (!nm || (cur && cur !== (d.fillNames || []).join(' + '))) return;
+    d.fillNames = (d.fillNames || []).filter(x => x !== nm).concat(add ? [nm] : []);
+    d.notes = d.fillNames.join(' + ').slice(0, 300);
+}
+// 🤖 תרגילים עם AI: אותה פונקציה של "תוכנית עם AI", לאימון אחד עם רשימת תרגילים (נספר באותו מונה)
+async function wkFillAiGo() {
+    const d = workoutDraft;
+    if (!d || d.fillBusy) return;
+    const inp = document.getElementById('wk-fill-ai-text');
+    const text = String(inp ? inp.value : d.fillAiText || '').replace(/\s+/g, ' ').trim();
+    if (!text) { if (inp) inp.focus(); return; }
+    if (typeof isPremiumUser !== 'undefined' && !isPremiumUser && typeof cachedWorkoutAiLifetimeUsed !== 'undefined'
+        && typeof WORKOUT_AI_FREE_LIFETIME_LIMIT !== 'undefined' && cachedWorkoutAiLifetimeUsed >= WORKOUT_AI_FREE_LIFETIME_LIMIT) { wkAiLimitFree(); return; }
+    wkCaptureDraft();
+    d.fillAiText = text;
+    d.fillBusy = true;
+    wkFillPaint();
+    const saved = wkAiSavedAnswers();
+    const kind = wkHasExercises({ kind: d.kind }) ? d.kind : 'strength';
+    const minutes = parseInt(d.duration, 10) || 30;
+    const out = await wkAiRequest({
+        per_week: 1, when: '', where: d.place || saved.where || '', level: saved.level || 'beginner',
+        goal: `one ${kind} workout with a list of exercises`,
+        note: `The one workout is of kind ${kind}, about ${minutes} minutes, with its list of exercises. What to train: ${text}`.slice(0, 300),
+    }, []);
+    d.fillBusy = false;
+    if (workoutDraft !== d) return;
+    const w = out && out.workouts.find(x => Array.isArray(x.exercises) && x.exercises.length);
+    if (!w) { if (out) showAppToast(t('workout_ai_failed'), 'error'); wkFillPaint(); return; }
+    d.fillAi = false;
+    d.fillAiText = '';
+    wkFillAdd(w.exercises, `ai:${Date.now()}`, '', w.kind);
+    if (out.note) showAppToast(out.note);
+}
 // מה שהוקלד נשמר בטיוטה לפני כל ציור מחדש של החלון
 function wkCaptureDraft() {
     const d = workoutDraft;
@@ -1767,6 +1879,7 @@ function wkCaptureDraft() {
     const rows = document.querySelectorAll('#workout-editor-body .wk-ex-row');
     if (rows.length) d.exercises = [...rows].map((r, i) => {
         const e = { ...wkExClean(d.exercises[i]), name: r.querySelector('.wk-ex-name').value.trim(), sets: r.querySelector('.wk-ex-sets').value, reps: r.querySelector('.wk-ex-reps').value.trim() };
+        if (d.exercises[i] && d.exercises[i]._src) e._src = d.exercises[i]._src;
         const r2 = r.parentElement && r.parentElement.querySelector('.wk-ex-row2');
         if (r2) { e.kg = r2.querySelector('.wk-ex-kg').value.trim(); e.machine = r2.querySelector('.wk-ex-machine').value.trim(); e.spot = r2.querySelector('.wk-ex-spot').value.trim(); }
         return e;

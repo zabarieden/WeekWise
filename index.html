@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=822" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=823" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -4020,11 +4020,17 @@
                 <h3 id="preset-modal-title" data-i18n="preset_modal_title">Add Meal to Library</h3>
                 <div class="recipe-scan-hint" id="preset-limit-hint"></div>
                 <div class="preset-manager-grid">
+                    <!-- 📷 מתכון מצילום → הארוחה מתמלאת לבד: שם, קלוריות, חלבון ומצרכים (2026-12-14, ר' presetScanPicked) -->
+                    <button type="button" id="btn-preset-scan" class="preset-scan-btn" onclick="document.getElementById('preset-scan-input').click()"><svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg><span data-i18n="preset_scan_btn">From a photo of a recipe</span></button>
+                    <input type="file" id="preset-scan-input" accept="image/*,application/pdf" multiple class="hidden" onchange="presetScanPicked(event)">
+                    <div id="preset-scan-portion" class="preset-scan-portion hidden"></div>
                     <input type="text" id="new-preset-name" data-i18n-placeholder="preset_name_placeholder" placeholder="Meal name">
-                    <input type="number" id="new-preset-calories" data-i18n-placeholder="preset_calories_placeholder" placeholder="Calorie amount">
-                    <input type="number" id="new-preset-protein" data-i18n-placeholder="preset_protein_placeholder" placeholder="Protein (g)">
                     <input type="text" id="new-preset-description" data-i18n-placeholder="preset_description_placeholder" placeholder="Ingredients (optional)">
                     <button type="button" id="btn-estimate-preset-calories" class="btn-secondary" onclick="estimatePresetCaloriesWithAI()" data-i18n="preset_estimate_ai_btn">Estimate calories with AI</button>
+                    <div class="fd-nums">
+                        <label class="fd-num"><span data-i18n="calories_input_placeholder">Calories</span><input type="number" inputmode="numeric" id="new-preset-calories"></label>
+                        <label class="fd-num"><span data-i18n="protein_input_placeholder">Protein (g)</span><input type="number" inputmode="decimal" step="0.1" id="new-preset-protein"></label>
+                    </div>
                     <button type="button" class="language-select custom-select-trigger" onclick="openCustomSelectPicker('new-preset-category')"><span id="new-preset-category-display"></span></button>
                     <select id="new-preset-category" class="hidden">
                         <option value="morning" data-i18n="preset_cat_morning">🌅 Main meals - Breakfast</option><option value="noon" data-i18n="preset_cat_noon">☀️ Main meals - Lunch</option><option value="evening" data-i18n="preset_cat_evening">🌙 Main meals - Dinner</option><option value="soup" data-i18n="preset_cat_soup">🍲 Soups</option><option value="snack" data-i18n="preset_cat_snack">🥕 Low-calorie snacks</option><option value="sweet" data-i18n="preset_cat_sweet">🍬 Sweets</option><option value="dessert" data-i18n="preset_cat_dessert">🍰 Desserts</option><option value="drinks" data-i18n="preset_cat_drinks">🥤 Drinks</option><option value="custom" data-i18n="select_other_manual">✏️ Other</option>
@@ -4785,6 +4791,15 @@
                         <button type="button" class="reminder-snooze-chip" data-snooze-min="30" onclick="snoozeReminderPopup(30)"></button>
                         <button type="button" class="reminder-snooze-chip" data-snooze-min="60" onclick="snoozeReminderPopup(60)"></button>
                     </div>
+                    <!-- כל מספר של דקות, לבחירה (2026-12-14) -->
+                    <div class="reminder-snooze-custom">
+                        <span class="reminder-snooze-pick" dir="ltr">
+                            <button type="button" class="reminder-snooze-step" data-snooze-step="-1" onclick="stepReminderSnooze(-1)">−</button>
+                            <label class="reminder-snooze-num" dir="auto"><input type="number" inputmode="numeric" min="1" max="600" step="1" id="reminder-snooze-min" onfocus="this.select()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); snoozeReminderCustom(); }"><span id="reminder-snooze-unit"></span></label>
+                            <button type="button" class="reminder-snooze-step" data-snooze-step="1" onclick="stepReminderSnooze(1)">+</button>
+                        </span>
+                        <button type="button" class="reminder-snooze-chip reminder-snooze-go" onclick="snoozeReminderCustom()" data-i18n="reminder_snooze_set">Remind me</button>
+                    </div>
                 </div>
                 <button type="button" class="btn-link-subtle" style="padding: 10px; font-size: .9rem;" onclick="dismissReminderPopup()" data-i18n="reminder_popup_close_btn">Got it!</button>
             </div>
@@ -5396,13 +5411,13 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=763"></script>
+    <script src="i18n/core.js?v=764"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=33"></script>
-    <script src="app.js?v=826"></script>
+    <script src="app.js?v=827"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
-    <script src="sync-prefs.js?v=6"></script>
+    <script src="sync-prefs.js?v=7"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=6"></script>
     <script src="calendar-extras.js?v=3"></script>
@@ -5413,15 +5428,15 @@
     <script src="change.js?v=13"></script>
     <script src="bag.js?v=13"></script>
     <script src="tables.js?v=6"></script>
-    <script src="workouts.js?v=30"></script>
-    <script src="workout-log.js?v=6"></script>
+    <script src="workouts.js?v=31"></script>
+    <script src="workout-log.js?v=7"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=6"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=89"></script>
+    <script src="home.js?v=90"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=1"></script>
     <script src="water.js?v=16"></script>
