@@ -89,7 +89,8 @@ async function keepSign(paths) {
             const { data } = await supabaseClient.storage.from(KEEP_BUCKET).createSignedUrls(need.slice(i, i + 100), KEEP_URL_TTL);
             (data || []).forEach(d => { if (d && d.signedUrl) map[d.path] = { u: d.signedUrl, x: now + KEEP_URL_TTL * 1000 }; });
         }
-        const live = new Set(keepCache.flatMap(it => [keepW(it).p, keepW(it).th]).concat(need));
+        const cards = typeof vcItems !== 'undefined' ? vcItems : [];   // 🃏 גם התמונות של "הקלף של היום"
+        const live = new Set(keepCache.concat(cards).flatMap(it => [keepW(it).p, keepW(it).th]).concat(need, paths));
         Object.keys(map).forEach(p => { if (!live.has(p) || map[p].x < now) delete map[p]; });
         localStorage.setItem('weekwise_keep_urls_' + currentUserId, JSON.stringify(map));
     } catch {}
@@ -586,7 +587,7 @@ function keepGoalStrip(goal, panel) {
         f.querySelector('.keep-fig-x').onclick = async () => { const nw = { ...w }; delete nw.goal; if (await keepPatch(it, { work: nw })) keepGoalRefresh(goal.id); else showAppToast(t('nm_save_error'), 'error'); };
         box.appendChild(f);
     });
-    const head = panel.querySelector('.gv-goal-head');
+    const head = panel.querySelector(':scope > .gv-dd') || panel.querySelector('.gv-goal-head');
     if (head) head.after(box); else panel.prepend(box);
     keepFill(box);
 }

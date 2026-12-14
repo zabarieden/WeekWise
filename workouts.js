@@ -2368,7 +2368,7 @@ function printWorkoutWeek() {
     .week { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .day { border: 1px solid #eadff5; border-radius: 14px; padding: 10px 12px; break-inside: avoid; background: linear-gradient(135deg, #fdf8ff, #fff); }
     h3 { margin: 0 0 6px; font-size: 1rem; color: #4c3b63; }
-    .item { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; border-top: 1px dashed #eee5f7; font-size: 0.92rem; }
+    .item { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; border-top: 1px solid #eee5f7; font-size: 0.92rem; }
     .item:first-of-type { border-top: none; }
     .item.rest, .item.empty { color: #9a93a8; }
     .box { flex: none; width: 1.2em; text-align: center; font-weight: 800; color: #7c3aed; }
@@ -2562,7 +2562,7 @@ async function printSportMonth() {
     .notes-lines div { margin: 2px 0; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th { text-align: start; color: #7c3aed; font-weight: 700; border-bottom: 2px solid #efe3fb; padding: 6px 4px; }
-    td { border-bottom: 1px dashed #eee5f7; padding: 6px 4px; vertical-align: top; }
+    td { border-bottom: 1px solid #eee5f7; padding: 6px 4px; vertical-align: top; }
     td.notes { color: #8a8399; }
     tr { break-inside: avoid; }
     footer { margin-top: 18px; text-align: center; color: #b0a8bd; font-size: 0.8rem; }

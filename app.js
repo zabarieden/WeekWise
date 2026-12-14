@@ -265,6 +265,8 @@ const PRESS_GUARD = (() => {
         window.fetch = function (input, init) {
             const p = origFetch.apply(this, arguments);
             try { if (creates(input, init)) track(p); else if (ours(input) && isRead(input, init)) pend(p); } catch { /* השמירה עצמה לא נפגעת */ }
+            // 🏆 נשמר ✓ / אימון / ספר… - ההישגים נבדקים מיד (progOnWrite ב-progress.js)
+            try { if (typeof progOnWrite === 'function' && ours(input) && !isRead(input, init)) progOnWrite(typeof input === 'string' ? input : input && input.url, p); } catch { /* השמירה עצמה לא נפגעת */ }
             return p;
         };
     }
@@ -2752,7 +2754,7 @@ const APP_TOUR_WORLDS = {
     myday: { icon: '🗓️', key: 'today_tasks_title', ids: ['peek', 'x_myday_tabs', 'x_myday_add', 'x_myday_edit'] },
     calendar: { icon: '📅', key: 'nav_myweek', ids: ['m_myweek', 'x_cal_views', 'x_cal_grid', 'x_cal_add', 'x_cal_form', 'x_cal_free', 'x_cal_search', 'x_cal_share', 'x_cal_settings', 'x_cal_cals', 'x_cal_more', 'x_cal_week', 'x_cal_all', 'x_cal_meetings', 's_gcal_inside'] },
     routine: { icon: '⏰', key: 'daily_board_title', ids: ['routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
-    goals: { icon: '🎯', key: 'vision_board_title', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_me', 'g_change', 'x_me_treat', 'x_me_dream', 'g_lib'] },
+    goals: { icon: '🎯', key: 'vision_board_title', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_me', 'x_me_card', 'g_change', 'x_me_treat', 'x_me_dream', 'g_lib'] },
     books: { icon: '📚', key: 'books_menu_label', ids: ['m_books', 'x_books_add', 'x_books_tabs', 'x_books_quotes', 'x_books_bag'] },
     recipes: { icon: '🧑‍🍳', key: 'nav_recipes', ids: ['m_recipes', 'x_rec_add', 'x_rec_search'] },
     presets: { icon: '⭐', key: 'menu_saved_meals', ids: ['m_presets', 'x_presets_search', 'x_presets_tabs', 'x_presets_add'] },
@@ -13243,7 +13245,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_pdf', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['food_not_found', 'food_variety', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
-    { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
+    { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'vision_cards', 'achievements', 'goal_edit', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_food_qty', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
@@ -23003,10 +23005,11 @@ function openGoalsVisionDrawer(goalId) {
     resetShellScroll();
     catSyncMirrors();
     // 🗂️ יעד מסוים - נפתח בלשונית שלו (תוכנית של "מה מפריע לי" - ב"בשבילי", ר' gvRouteSelection); בלי יעד - "יעדים"
+    gvListOpen = false;   // בכל כניסה הרשימה של היעדים סגורה
     if (goalId) { visionSelectedGoalId = goalId; gvSeenSel = null; }
     else {
         gvSetTab('goals');
-        // בכל פתיחה - היעד הראשון בשורה (בקשתה 2026-12-13: "מה שיהיה ראשון הוא תמיד יפתח"), לא זה שנבחר בפעם הקודמת
+        // בכל פתיחה - היעד הראשון ברשימה (בקשתה 2026-12-13: "מה שיהיה ראשון הוא תמיד יפתח"), לא זה שנבחר בפעם הקודמת
         gvGoalId = null;
     }
     visionAnimatePath = true;
@@ -23026,6 +23029,7 @@ function closeGoalsVisionDrawer() {
     if (view) { view.classList.remove('open'); view.setAttribute('aria-hidden', 'true'); }
     // 🌿 המספרים של יעד גוף ובריאות (👁) נסגרים עם היעדים
     visionBodyShownId = null;
+    gvListOpen = false;
     // נכנסו ליעד מתוך הפוקוס - חוזרים לפוקוס (הוא נשאר פתוח עד ✕)
     if (wasOpen && typeof homeFocusRestore === 'function' && !appTourActive) setTimeout(homeFocusRestore, 0);
     // ספריית היעדים נפתחת מעל המסך הזה - נסגרת איתו
@@ -25672,14 +25676,14 @@ function gvGoalOrderSave(row) {
     const k = gvGoalOrderKey();
     if (!k || !row) return;
     // הסדר המלא: היעדים שבשורה לפי הסדר החדש, ואחריהם אלה שלא מוצגים עכשיו (סינון "החודש" / "השנה") במקום שהיה להם
-    const shown = [...row.querySelectorAll('.gv-chip-goal[data-goal]')].map(b => b.dataset.goal);
+    const shown = [...row.querySelectorAll('[data-goal]')].map(b => b.dataset.goal);
     const all = gvOrderGoals(visionSortedActiveGoals().filter(g => !visionIsPlan(g))).map(g => g.id);
     const slots = all.map(id => shown.includes(id));
     let i = 0;
     const next = all.map((id, n) => slots[n] ? shown[i++] : id);
     try { localStorage.setItem(k, JSON.stringify(next)); } catch {}
 }
-// היעדים שהצ'יפים שלהם מוצגים עכשיו, בסדר שלהם (כולל הסינון לפי טווח - כמו ב-renderGoalsHorizons)
+// היעדים שברשימה עכשיו, בסדר שלהם (כולל הסינון לפי טווח - החודש / השנה / לכל החיים)
 function gvVisibleGoals(active) {
     const list = gvOrderGoals(active);
     const present = ['month', 'year', 'life'].filter(h => list.some(g => visionHorizon(g) === h));
@@ -25699,6 +25703,7 @@ function resolveSelectedVisionGoal() {
     return goal;
 }
 function selectVisionGoal(goalId, scrollToPath) {
+    gvListOpen = false;
     visionSelectedGoalId = goalId;
     visionAnimatePath = true;
     const goal = visionGoalsCache.find(g => g.id === goalId);
@@ -25766,7 +25771,6 @@ function renderVisionGoalsList() {
     if (!active.length) renderVisionTemplates();
     renderGoalsTodayStrip(active);
     const regular = resolveSelectedVisionGoal();
-    renderGoalsChips(gvOrderGoals(active), regular);
     // 🔄 התוכניות של "מה מפריע לי": הפעילות (החדשה ראשונה), ואחריהן אלה שהושגו
     const plans = allActive.filter(visionIsPlan).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
         .concat(visionGoalsCache.filter(g => g.is_achieved && visionIsPlan(g)).sort((a, b) => new Date(b.achieved_at) - new Date(a.achieved_at)));
@@ -25776,9 +25780,9 @@ function renderVisionGoalsList() {
     const selected = showPlan ? plan : gvTab === 'goals' ? regular : null;
     visionSelectedGoalId = selected ? selected.id : (gvTab === 'me' ? gvPlanId : gvGoalId);
     gvSeenSel = visionSelectedGoalId;
-    // הפאנל עובר ללשונית שרואים: ב"בשבילי" - בתוך השורה של "מה מפריע לי", ב"יעדים" - אחרי הצ'יפים
+    // הפאנל עובר ללשונית שרואים: ב"בשבילי" - בתוך השורה של "מה מפריע לי", ב"יעדים" - במקום שלו
     const panel = document.getElementById('gv-goal');
-    const slot = showPlan ? document.getElementById('gv-plan-slot') : document.getElementById('gv-chips');
+    const slot = showPlan ? document.getElementById('gv-plan-slot') : document.getElementById('gv-goal-place');
     if (panel && slot) {
         if (showPlan && panel.parentElement !== slot) slot.appendChild(panel);
         else if (!showPlan && panel.previousElementSibling !== slot) slot.after(panel);
@@ -25859,6 +25863,7 @@ function gvRenderMe(plans, plan) {
     }
     gvRenderTreat();
     gvRenderDream();
+    if (typeof vcRow === 'function') vcRow();   // 🃏 "הקלף של היום" (vision-cards.js) - השורה הראשונה
 }
 let gvMeLoading = false;
 async function gvMeLoad() {
@@ -26030,15 +26035,15 @@ function visionHorizon(goal) {
     return 'life';
 }
 function visionHorizonFilter() { try { return localStorage.getItem(VISION_HORIZON_KEY) || 'all'; } catch { return 'all'; } }
-function renderGoalsHorizons(activeGoals, selected) {
-    const row = document.getElementById('gv-horizons');
-    if (!row) return activeGoals;
+// שורת הטווחים בראש הרשימה של היעדים - רק מסננת את הרשימה, היעד שרואים נשאר
+function gvHorizonsRow(activeGoals) {
     const present = ['month', 'year', 'life'].filter(h => activeGoals.some(g => visionHorizon(g) === h));
+    if (activeGoals.length < 3 || present.length < 2) return null;
     let filter = visionHorizonFilter();
     if (filter !== 'all' && !present.includes(filter)) filter = 'all';
-    row.classList.toggle('hidden', activeGoals.length < 3 || present.length < 2);
-    if (activeGoals.length < 3 || present.length < 2) { row.innerHTML = ''; return activeGoals; }
-    row.innerHTML = '';
+    const row = document.createElement('div');
+    row.className = 'gv-horizons';
+    row.setAttribute('role', 'tablist');
     ['all', ...present].forEach(h => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -26049,44 +26054,47 @@ function renderGoalsHorizons(activeGoals, selected) {
         b.textContent = `${t(`gv_horizon_${h}`)} · ${n}`;
         b.onclick = () => {
             try { localStorage.setItem(VISION_HORIZON_KEY, h); } catch {}
-            const list = h === 'all' ? activeGoals : activeGoals.filter(g => visionHorizon(g) === h);
-            if (list.length && !(selected && list.some(g => g.id === selected.id))) selectVisionGoal(list[0].id);
-            else renderVisionGoalsList();
+            gvFillGoalsList(row.parentElement);
         };
         row.appendChild(b);
     });
-    return filter === 'all' ? activeGoals : activeGoals.filter(g => visionHorizon(g) === filter);
+    return row;
 }
 
-// צ'יפ לכל יעד פעיל (רק כשיש יותר מיעד אחד) - בוחרים איזה שביל לראות
-function renderGoalsChips(allActiveGoals, selected) {
-    const wrap = document.getElementById('gv-chips');
-    if (!wrap) return;
-    // ↔️ לחיצה ארוכה על צ'יפ וגרירה = סדר חדש (lpReorderInit ב-home.js, כמו הלשוניות של "היום שלי")
-    if (!wrap.dataset.reorderReady && typeof lpReorderInit === 'function') {
-        wrap.dataset.reorderReady = '1';
-        lpReorderInit(wrap, { sel: '.gv-chip-goal', onEnd: () => gvGoalOrderSave(wrap) });
-    }
-    const activeGoals = renderGoalsHorizons(allActiveGoals, selected);
-    wrap.innerHTML = '';
-    wrap.classList.toggle('hidden', activeGoals.length < 2);
-    if (activeGoals.length < 2) return;
-    activeGoals.forEach(goal => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        const isSel = !!(selected && selected.id === goal.id);
-        chip.className = 'gv-chip-goal' + (isSel ? ' selected' : '');
-        chip.dataset.goal = goal.id;
-        chip.setAttribute('aria-pressed', isSel ? 'true' : 'false');
-        chip.innerHTML = `<span aria-hidden="true">${visionGoalIconHtml(goal)}</span><span class="gv-chip-name">${visionEsc(goal.title)}</span>${visionIsFocus(goal) ? `<span class="gv-chip-focus" aria-hidden="true">${goalGlyphHtml('🎯')}</span>` : ''}`;
-        chip.onclick = () => selectVisionGoal(goal.id);
-        wrap.appendChild(chip);
+// 📋 רשימה שנפתחת משם היעד (הבחירה שלה 30, 2026-12-14, במקום שורת הצ'יפים): רואים יעד אחד; נגיעה בשם שלו פותחת את כל היעדים
+// עם ההתקדמות של כל אחד, נגיעה ביעד מראה את השביל שלו וסוגרת. לחיצה ארוכה וגרירה = סדר חדש (lpReorderInit ב-home.js)
+let gvListOpen = false;
+function gvListGoals() { return gvOrderGoals(visionSortedActiveGoals().filter(g => !visionIsPlan(g))); }
+// יש מה לפתוח רק כשיש עוד יעד חוץ מזה שרואים
+function gvHasList(goal) { return !!goal && !visionIsPlan(goal) && gvListGoals().some(g => g.id !== goal.id); }
+function gvGoalMetaText(goal) {
+    const prog = visionGoalProgress(goal);
+    if ((goal.track_type || 'steps') !== 'steps') return prog.label;
+    const steps = visionMilestonesCache.filter(m => m.goal_id === goal.id);
+    return steps.length ? t('gv_stations_progress').replace('{done}', steps.filter(m => m.is_done).length).replace('{total}', steps.length) : '';
+}
+function gvFillGoalsList(box) {
+    if (!box) return;
+    box.innerHTML = '';
+    const goals = gvListGoals();
+    const horizons = gvHorizonsRow(goals);
+    if (horizons) box.appendChild(horizons);
+    const rows = document.createElement('div');
+    rows.className = 'gv-dd-rows';
+    gvVisibleGoals(goals).forEach(goal => {
+        const isSel = goal.id === visionSelectedGoalId;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gv-dd-row' + (isSel ? ' is-on' : '');
+        b.dataset.goal = goal.id;
+        if (isSel) b.setAttribute('aria-current', 'true');
+        const meta = gvGoalMetaText(goal), pct = visionGoalProgress(goal).pct;
+        b.innerHTML = `<span class="gv-dd-ic" aria-hidden="true">${visionGoalIconHtml(goal)}</span><span class="gv-dd-t"><span class="gv-dd-name">${visionEsc(goal.title)}${visionIsFocus(goal) ? ` <span class="gv-dd-focus" aria-hidden="true">${goalGlyphHtml('🎯')}</span>` : ''}</span>${meta ? `<span class="gv-dd-meta">${visionEsc(meta)}</span>` : ''}<span class="gv-dd-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></span>`;
+        b.onclick = () => { if (isSel) { gvListOpen = false; renderVisionGoalsList(); } else selectVisionGoal(goal.id); };
+        rows.appendChild(b);
     });
-    const sel = wrap.querySelector('.gv-chip-goal.selected');
-    if (sel) {
-        const target = sel.offsetLeft - (wrap.clientWidth - sel.offsetWidth) / 2;
-        wrap.scrollLeft = target;
-    }
+    box.appendChild(rows);
+    if (typeof lpReorderInit === 'function') lpReorderInit(rows, { sel: '.gv-dd-row', vertical: true, follow: true, scroller: document.getElementById('goals-view-scroll'), onEnd: () => gvGoalOrderSave(rows) });
 }
 
 // מצב ריק: אריחי הנושאים של ספריית היעדים (goals-library.js) - לחיצה פותחת את הנושא בספרייה
@@ -26271,7 +26279,6 @@ function renderGoalPanel(goal) {
     panel.classList.toggle('hidden', !goal);
     if (!goal) { visionAnimatePath = false; return; }
     const prog = visionGoalProgress(goal);
-    const track = goal.track_type || 'steps';
     const milestones = visionSortedMilestones(goal.id);
 
     const head = document.createElement('div');
@@ -26284,20 +26291,36 @@ function renderGoalPanel(goal) {
     } else {
         meta1Html = visionEsc(t('gv_journey_day').replace('{n}', visionJourneyDay(goal)));
     }
-    let meta2 = prog.label;
-    if (track === 'steps') meta2 = milestones.length ? t('gv_stations_progress').replace('{done}', milestones.filter(m => m.is_done).length).replace('{total}', milestones.length) : '';
+    const meta2 = gvGoalMetaText(goal);
     // ✏️ עריכה גלויה ליד השם (לפי דיווח מפורש, 2026-11-25: "ביעדים שלי אני לא יודעת איך לשנות או לערוך זה לא מובן") -
-    // עד עכשיו "עריכה" היה רק בתחתית, אחרי השביל והתוכנית. גם נגיעה בשם היעד פותחת את העריכה
+    // עד עכשיו "עריכה" היה רק בתחתית, אחרי השביל והתוכנית. כשיש רק יעד אחד - גם נגיעה בשם פותחת את העריכה; כשיש כמה - נגיעה
+    // בשם פותחת את הרשימה של כולם (הבחירה שלה 30, 2026-12-14)
+    const hasList = gvHasList(goal);
+    if (!hasList) gvListOpen = false;
     head.innerHTML = `
-        <div class="gv-goal-title-row"><span class="gv-goal-icon" aria-hidden="true">${visionGoalIconHtml(goal)}</span><h3 class="gv-goal-title" role="button" tabindex="0">${visionEsc(goal.title)}</h3><button type="button" class="gv-goal-edit-top">${EDIT_ICON_SVG}<span>${visionEsc(t('edit_btn'))}</span></button></div>
+        <div class="gv-goal-title-row"><span class="gv-goal-icon" aria-hidden="true">${visionGoalIconHtml(goal)}</span><h3 class="gv-goal-title" role="button" tabindex="0"${hasList ? ` aria-expanded="${gvListOpen}" aria-controls="gv-goals-list"` : ''}>${visionEsc(goal.title)}${hasList ? '<svg class="gv-goal-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' : ''}</h3><button type="button" class="gv-goal-edit-top">${EDIT_ICON_SVG}<span>${visionEsc(t('edit_btn'))}</span></button></div>
         <div class="gv-meta"><span>${meta1Html}</span>${meta2 ? `<span>${visionEsc(meta2)}</span>` : ''}</div>
         ${visionTagsHtml(goal, prog)}`;
     const openEdit = () => openVisionGoalModal(goal.id);
     head.querySelector('.gv-goal-edit-top').onclick = openEdit;
     const titleEl = head.querySelector('.gv-goal-title');
-    titleEl.onclick = openEdit;
-    titleEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEdit(); } };
     panel.appendChild(head);
+    const list = document.createElement('div');
+    if (hasList) {
+        list.id = 'gv-goals-list';
+        list.className = 'gv-dd' + (gvListOpen ? '' : ' hidden');
+        // בלי תמונה - ממש מתחת לשם; עם תמונה - מתחת לבאנר
+        if (goal.image_url) panel.appendChild(list); else head.querySelector('.gv-goal-title-row').after(list);
+        if (gvListOpen) gvFillGoalsList(list);
+    }
+    const onTitle = hasList ? () => {
+        gvListOpen = !gvListOpen;
+        titleEl.setAttribute('aria-expanded', String(gvListOpen));
+        list.classList.toggle('hidden', !gvListOpen);
+        if (gvListOpen) gvFillGoalsList(list);
+    } : openEdit;
+    titleEl.onclick = onTitle;
+    titleEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTitle(); } };
     // 💭 ה"למה" חוזר ברגע הקשה (כמו Way of Life, רעיון 8 שבחרה): אחרי כמה ימים בלי צעד ליעד הוא עולה לראש היעד
     const whyPop = buildGoalWhyPop(goal);
     if (whyPop) panel.appendChild(whyPop);

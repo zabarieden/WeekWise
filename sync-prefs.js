@@ -18,6 +18,8 @@ const SYNC_LS_KEYS = [
     // 💪 אימונים
     'weekwise_workout_view', 'weekwise_workout_ex_ticks', 'weekwise_workout_ai_answers', 'weekwise_wl_unit_{u}', 'weekwise_wl_rest_{u}',
     'weekwise_wk_exmore_{u}', 'weekwise_sport_last_type_{u}',
+    // 🃏 הנושא של השבוע ב"הקלף של היום"
+    'weekwise_vc_week_{u}',
     // 🎯 יעדים וספרייה; אילו שורות פתוחות ב"בשבילי"
     'weekwise_goals_horizon', 'weekwise_wk_badges_{u}', 'weekwise_glib_book_{u}', 'weekwise_gv_open_{u}',
     // ♿ נגישות

@@ -14,6 +14,8 @@
 // כמו הפח") - אותה זכוכית סגולה כמו הפח (#bin-glass), והמכסה עם הפפיון קופץ בנגיעה (is-pop) ובמעבר עכבר
 const GIFT_SVG = '<svg class="ic-gift" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="gift-body" x="4.6" y="11.2" width="14.8" height="9.6" rx="2"/><path class="gift-rib" d="M12 11.2v9.6"/><path class="gift-shine" d="M6.8 13.4v4.4"/><g class="gift-lid"><rect x="3.4" y="7.7" width="17.2" height="3.9" rx="1.5"/><path d="M12 7.7v3.9"/><path class="gift-bow" d="M12 7.5c-1.5-2.8-5-3.2-5-1.2 0 1.2 1.7 1.4 5 1.2zM12 7.5c1.5-2.8 5-3.2 5-1.2 0 1.2-1.7 1.4-5 1.2z"/></g></svg>';
 // 🎨 פלטה סגולה מצוירת במקום האימוג'י של הערכות (2026-12-05)
+// 🃏 הציור של "הקלף של היום" (אותו ציור כמו בשורה שב"בשבילי") - האימוג'י של קלף הוא ג'וקר
+const DISC_CARD_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="4.5" width="11" height="15" rx="2.8" fill="currentColor" fill-opacity=".2"/><path d="M6.2 7.2 4.3 8A2.4 2.4 0 0 0 3 11.1l3.1 7.4a2.4 2.4 0 0 0 1.7 1.4"/><path d="M14.5 14.8c-1.7-1.2-2.6-2.1-2.6-3.2a1.3 1.3 0 0 1 2.6-.5 1.3 1.3 0 0 1 2.6.5c0 1.1-.9 2-2.6 3.2Z"/></svg>';
 const DISC_PALETTE_SVG = '<svg class="ic-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10" cy="7" r="1.3" fill="currentColor"/><circle cx="14.5" cy="7" r="1.3" fill="currentColor"/><circle cx="17" cy="10.5" r="1.3" fill="currentColor"/></svg>';
 function discGiftPop(root) {
     const ic = root && (root.classList && root.classList.contains('ic-gift') ? root : root.querySelector && root.querySelector('.ic-gift'));
@@ -194,7 +196,9 @@ const DISC_TOUR = {
         // 🔁 "חוזר כל יום" (2026-12-08): הטופס הופך לתפריט הקבוע - נכנס לבלוק האוכל בשגרה ומופיע כל יום בלשונית "תזונה" (food-day.js)
         { id: 'x_meals_repeat', section: 'nutrition-section', sub: 'meals', icon: '🔁', target: () => discEl('#nutrition-section .fd-repeat-row'), titleKey: 'fd_repeat_daily', text: 'dt_meals_repeat_text' }],
     // 🌿 "בשבילי": היעדים בתפריט, הלשונית, ואז כל שורה - מה מפריע לי, תפריט הפינוקים ויומן החלומות. משפט אחד בכל שלב
-    me: ['m_vision', 'g_me', 'g_change',
+    me: ['m_vision', 'g_me',
+        { id: 'x_me_card', ctx: 'goals', gvTab: 'me', icon: DISC_CARD_SVG, target: () => discEl('#gv-pane-me [data-vc-open]'), titleKey: 'vc_title', text: 'dt_me_card_text' },
+        'g_change',
         { id: 'x_me_treat', ctx: 'goals', gvTab: 'me', icon: '☕', target: () => discEl('#gv-pane-me [data-me-toggle="treat"]'), titleKey: 'treat_title', text: 'dt_me_treat_text' },
         { id: 'x_me_dream', ctx: 'goals', gvTab: 'me', icon: '📔', target: () => discEl('#gv-pane-me [data-me-toggle="dream"]'), titleKey: 'dream_title', text: 'dt_me_dream_text' }],
     change: ['g_change'],

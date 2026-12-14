@@ -582,7 +582,7 @@ function srWallBoard(keys) {
         ${notesSvg}
         <!-- המכתב מהעבר לא כאן: הוא יחכה ל"חדר הים" שייפתח אחרי הרבה אתגרים (לפי בקשה מפורשת) -->
         <g class="sr-hot" data-hot="add-challenge" role="button" tabindex="0" aria-label="${srEsc(t('room_board_add'))}" transform="rotate(2 249 420)">
-            <rect x="202" y="390" width="94" height="60" rx="4" fill="rgba(255,255,255,0.12)" stroke="#fff7e6" stroke-width="1.4" stroke-dasharray="4 4"/>
+            <rect x="202" y="390" width="94" height="60" rx="4" fill="rgba(255,255,255,0.12)" stroke="#fff7e6" stroke-opacity="0.75" stroke-width="1.4"/>
             <text x="249" y="424" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff7e6" data-fit="84">${srEsc(t('room_board_add'))}</text>
         </g>`;
 }
@@ -590,14 +590,14 @@ function srWallBoard(keys) {
 function srWallGame(keys) {
     const p = 'srw2';
     const gameOpen = keys >= roomUnlockAt('game');
-    // הפאזל = התמונה הממוסגרת שעל הקיר (99–178 × 328–443): כל מפתח = חתיכה, וחתיכה שעוד חסרה - חור עם קו מקווקו
+    // הפאזל = התמונה הממוסגרת שעל הקיר (99–178 × 328–443): כל מפתח = חתיכה, וחתיכה שעוד חסרה - חור עם קו דק
     const filled = Math.min(ROOM_PUZZLE_PIECES, keys);
     const pw = (178.4 - 99.3) / 4, ph = (442.9 - 328) / 3;
     let holes = '';
     for (let i = filled; i < ROOM_PUZZLE_PIECES; i++) {
         const col = i % 4, row = Math.floor(i / 4);
         const x = 99.3 + col * pw, y = 328 + row * ph;
-        holes += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" fill="#24152f"/><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" fill="none" stroke="#ffd27a" stroke-width="1" stroke-dasharray="3 3" opacity="0.8"/>`;
+        holes += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" fill="#24152f"/><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" fill="none" stroke="#ffd27a" stroke-width="1" opacity="0.55"/>`;
     }
     return `${srArtWall('tree-fun.jpg')}
         <defs>

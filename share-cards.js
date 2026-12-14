@@ -151,7 +151,7 @@ const SC_PRINT_CSS = `
     .sub { color: #8a8399; font-size: 0.95rem; margin-top: 2px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
     th { text-align: start; color: #7c3aed; font-weight: 700; border-bottom: 2px solid #efe3fb; padding: 6px 4px; }
-    td { border-bottom: 1px dashed #eee5f7; padding: 7px 4px; vertical-align: top; }
+    td { border-bottom: 1px solid #eee5f7; padding: 7px 4px; vertical-align: top; }
     tr { break-inside: avoid; }
     .muted { color: #8a8399; }
     .box { display: inline-block; width: 0.95em; height: 0.95em; border: 1.6px solid #b9a6d8; border-radius: 4px; vertical-align: -0.12em; }
@@ -274,11 +274,9 @@ async function scShareGoal(goalId) {
         } else {
             ctx.fillStyle = s.light ? 'rgba(255, 255, 255, 0.85)' : 'rgba(20, 14, 40, 0.85)';
             ctx.fill();
-            ctx.setLineDash([7, 7]);
             ctx.strokeStyle = s.light ? 'rgba(60, 40, 90, 0.45)' : 'rgba(255, 255, 255, 0.5)';
             ctx.lineWidth = 3;
             ctx.stroke();
-            ctx.setLineDash([]);
             if (p.st.num != null) {
                 ctx.fillStyle = s.sub;
                 ctx.font = scF(s, 700, 28);
@@ -907,7 +905,7 @@ function scPrintCalendar() {
             title: t(r.kind === 'month' ? 'monthly_calendar_title' : 'calv_title_week'),
             sub: r.label,
             body: `<table>${rows}</table>`,
-            css: `th.dayh { width: 8em; white-space: nowrap; color: #4c3b63; vertical-align: top; border-bottom: 1px dashed #eee5f7; } .ev { padding: 2px 0; } .ev.done { color: #8a8399; text-decoration: line-through; }`,
+            css: `th.dayh { width: 8em; white-space: nowrap; color: #4c3b63; vertical-align: top; border-bottom: 1px solid #eee5f7; } .ev { padding: 2px 0; } .ev.done { color: #8a8399; text-decoration: line-through; }`,
         };
     });
 }

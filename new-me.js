@@ -69,7 +69,6 @@ const NEW_ME_BADGES = [
     { key: 'first_measure', icon: '📏' },
     { key: 'first_photo', icon: '📸' },
     { key: 'free_meal', icon: '🍕' },
-    { key: 'shopping', icon: '🛒' },
     { key: 'first_swap', icon: '🔄' }
 ];
 // אבני דרך במסע - 7/30/60/90 לפי הבקשה, ואחריהן ממשיכים בלי סוף
@@ -3074,7 +3073,7 @@ function nmhBagFrontSvg(keys) {
     return `
             <svg class="nmh-scene nmh-bag-front" viewBox="0 0 ${NMH_W} ${NMH_H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                 <path d="M238 756 Q240 708 300 706 Q360 708 362 756 Q362 776 352 780 Q300 794 248 780 Q238 776 238 756 Z" fill="#7a4a26"/>
-                <path d="M247 756 Q249 716 300 714 Q351 716 353 756" fill="none" stroke="#e8c48a" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <path d="M247 756 Q249 716 300 714 Q351 716 353 756" fill="none" stroke="#e8c48a" stroke-opacity="0.4" stroke-width="1.2"/>
                 <path d="M284 710 Q300 686 316 710" fill="none" stroke="#5a3418" stroke-width="6" stroke-linecap="round"/>
                 <rect x="266" y="766" width="11" height="44" rx="3" fill="#5a3418"/><rect x="323" y="766" width="11" height="44" rx="3" fill="#5a3418"/>
                 <rect x="264" y="795" width="15" height="11" rx="2" fill="none" stroke="#ffd27a" stroke-width="2.2"/><rect x="321" y="795" width="15" height="11" rx="2" fill="none" stroke="#ffd27a" stroke-width="2.2"/>
@@ -5119,7 +5118,6 @@ async function nmAddShopToList(btn) {
         </div>`, 'nm-celebrate');
     ov.querySelector('[data-open]').addEventListener('click', () => { ov.remove(); navigateFromMenu('my-center-section', 'shopping'); });
     nmRenderShop(document.getElementById('nm-view-body'));
-    nmAwardBadges(['shopping']);
 }
 
 // ---------- מדידות גוף ----------

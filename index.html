@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=829" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=830" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1301,7 +1301,7 @@
                             <circle cx="238" cy="52" r="4" style="fill: var(--accent-gold)" opacity=".55"/>
                             <!-- שטיח -->
                             <ellipse cx="222" cy="180" rx="152" ry="9" fill="currentColor" opacity=".16"/>
-                            <ellipse cx="222" cy="180" rx="134" ry="5.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 4" opacity=".4"/>
+                            <ellipse cx="222" cy="180" rx="134" ry="5.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".28"/>
                             <!-- ספרייה -->
                             <rect x="14" y="40" width="94" height="142" rx="4" fill="currentColor" opacity=".1"/>
                             <rect x="14" y="40" width="94" height="142" rx="4" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".5"/>
@@ -1864,6 +1864,14 @@
                     </div>
                     <!-- 🌿 "בשבילי": שורות סגורות שנפתחות בנגיעה (gvRenderMe). 🟣 data-gglyph = הציור מ-GOAL_GLYPHS (app.js) -->
                     <div id="gv-pane-me" class="gv-pane hidden" role="tabpanel" aria-labelledby="gv-tab-me">
+                        <!-- 🃏 הקלף של היום (2026-12-14, vision-cards.js): נפתח במסך מלא, ולכן חץ קדימה ולא חץ למטה -->
+                        <section class="gv-me-sec" data-me="card">
+                            <button type="button" class="gv-me-head" data-vc-open>
+                                <span class="gv-me-ic is-card" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="4.5" width="11" height="15" rx="2.8"></rect><path d="M6.2 7.2 4.3 8A2.4 2.4 0 0 0 3 11.1l3.1 7.4a2.4 2.4 0 0 0 1.7 1.4"></path><path d="M14.5 14.8c-1.7-1.2-2.6-2.1-2.6-3.2a1.3 1.3 0 0 1 2.6-.5 1.3 1.3 0 0 1 2.6.5c0 1.1-.9 2-2.6 3.2Z"></path></svg></span>
+                                <span class="gv-me-t"><b data-i18n="vc_title">Card of the day</b><small id="gv-me-sub-card" class="gv-me-sub" dir="auto"></small></span>
+                                <svg class="gv-me-chev gv-me-next" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                            </button>
+                        </section>
                         <section class="gv-me-sec" data-me="chg">
                             <button type="button" class="gv-me-head" data-me-toggle="chg" aria-expanded="false" aria-controls="gv-me-body-chg">
                                 <span class="gv-me-ic"><span class="gv-gl" data-gglyph="change" aria-hidden="true"></span></span>
@@ -1904,9 +1912,8 @@
                         </div>
                         <div id="gv-today-list" class="gv-today-list"></div>
                     </section>
-                    <!-- 🗓️ לפי טווח: החודש / השנה / לכל החיים (רעיון 17 שבחרה) -->
-                    <div id="gv-horizons" class="gv-horizons hidden" role="tablist"></div>
-                    <div id="gv-chips" class="gv-chips hidden"></div>
+                    <!-- המקום של היעד שרואים. כל היעדים נפתחים כרשימה מהשם שלו (רעיון 30 שבחרה, 2026-12-14: gvFillGoalsList), עם הטווחים בפנים -->
+                    <span id="gv-goal-place" hidden></span>
                     <div id="gv-goal" class="gv-goal"></div>
                     <!-- מצב ריק: איור שביל, הסבר + הנושאים של ספריית היעדים (goals-library.js) -->
                     <div id="vision-goals-empty" class="gv-empty hidden">
@@ -5414,7 +5421,7 @@
                     <path d="M26 92 h32 v74 l-4 -3.2 l-4 3.2 l-4 -3.2 l-4 3.2 l-4 -3.2 l-4 3.2 l-4 -3.2 l-4 3.2 z" fill="currentColor" opacity=".13"/>
                     <path d="M26 92 h32 v74 l-4 -3.2 l-4 3.2 l-4 -3.2 l-4 3.2 l-4 -3.2 l-4 3.2 l-4 -3.2 l-4 3.2 z" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".42"/>
                     <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".42"><line x1="32" y1="104" x2="52" y2="104"/><line x1="32" y1="113" x2="47" y2="113"/><line x1="32" y1="122" x2="50" y2="122"/><line x1="32" y1="131" x2="44" y2="131"/><line x1="32" y1="146" x2="52" y2="146"/></g>
-                    <line x1="32" y1="140" x2="52" y2="140" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity=".45"/>
+                    <line x1="32" y1="140" x2="52" y2="140" stroke="currentColor" stroke-width="1" opacity=".45"/>
                     <!-- ערימות מטבעות שעולות -->
                     <use href="#money-coin" x="112" y="174"/><use href="#money-coin" x="112" y="168"/>
                     <use href="#money-coin" x="154" y="174"/><use href="#money-coin" x="154" y="168"/><use href="#money-coin" x="154" y="162"/><use href="#money-coin" x="154" y="156"/>
@@ -5422,7 +5429,7 @@
                     <use href="#money-coin" x="238" y="174"/><use href="#money-coin" x="238" y="168"/><use href="#money-coin" x="238" y="162"/><use href="#money-coin" x="238" y="156"/><use href="#money-coin" x="238" y="150"/><use href="#money-coin" x="238" y="144"/><use href="#money-coin" x="238" y="138"/><use href="#money-coin" x="238" y="132"/><use href="#money-coin" x="238" y="126"/>
                     <use href="#money-coin" x="280" y="174"/><use href="#money-coin" x="280" y="168"/><use href="#money-coin" x="280" y="162"/><use href="#money-coin" x="280" y="156"/><use href="#money-coin" x="280" y="150"/><use href="#money-coin" x="280" y="144"/><use href="#money-coin" x="280" y="138"/><use href="#money-coin" x="280" y="132"/><use href="#money-coin" x="280" y="126"/><use href="#money-coin" x="280" y="120"/><use href="#money-coin" x="280" y="114"/><use href="#money-coin" x="280" y="108"/>
                     <!-- חץ מגמה -->
-                    <path d="M96 150 C150 140 210 112 300 50" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="6 5" stroke-linecap="round" opacity=".62"/>
+                    <path d="M96 150 C150 140 210 112 300 50" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".62"/>
                     <path d="M286 49 L302 48 L298 63" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>
                     <use href="#money-sparkle" x="316" y="36" opacity=".9"/>
                     <use href="#money-sparkle" x="330" y="56" opacity=".55"/>
@@ -5439,17 +5446,17 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=771"></script>
+    <script src="i18n/core.js?v=772"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=34"></script>
-    <script src="app.js?v=832"></script>
+    <script src="nourish-loader.js?v=35"></script>
+    <script src="app.js?v=833"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=1"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
     <script src="food-find.js?v=2"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
-    <script src="sync-prefs.js?v=7"></script>
+    <script src="sync-prefs.js?v=8"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=6"></script>
     <script src="calendar-extras.js?v=3"></script>
@@ -5457,26 +5464,26 @@
     <script src="goals-library.js?v=14"></script>
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=5"></script>
-    <script src="change.js?v=14"></script>
+    <script src="change.js?v=15"></script>
     <script src="bag.js?v=13"></script>
     <script src="tables.js?v=6"></script>
-    <script src="workouts.js?v=32"></script>
+    <script src="workouts.js?v=33"></script>
     <script src="workout-log.js?v=8"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
-    <script src="share-cards.js?v=6"></script>
+    <script src="share-cards.js?v=7"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=2"></script>
-    <script src="home.js?v=95"></script>
+    <script src="home.js?v=96"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=5"></script>
     <script src="water.js?v=17"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
-    <script src="progress.js?v=4"></script>
+    <script src="progress.js?v=5"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=9"></script>
-    <script src="discover.js?v=29"></script>
+    <script src="discover.js?v=30"></script>
     <script src="goals-peek.js?v=6"></script>
     <script src="shop-depts.js?v=3"></script>
     <script src="shop-holidays.js?v=2"></script>
@@ -5485,7 +5492,8 @@
     <script src="emoji-pick.js?v=1"></script>
     <script src="work.js?v=11"></script>
     <script src="lists.js?v=4"></script>
-    <script src="keep.js?v=1"></script>
+    <script src="keep.js?v=2"></script>
+    <script src="vision-cards.js?v=1"></script>
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
     <script src="receipts.js?v=11"></script>
     <!-- 🤖 פעולות AI: החלון "נגמרו פעולות ה-AI" עם שתי החבילות והכרטיס בהגדרות (2026-12-08) - אחרי app.js -->

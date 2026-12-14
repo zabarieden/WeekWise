@@ -1630,6 +1630,8 @@ async function runHomeSearch(raw) {
         { key: 'links', label: t('links_title'), items: notes.filter(n => n.task_type === 'link').map(n => ({ text: n.content, open: () => navigateFromMenu('my-center-section', 'links') })) },
         // 💗 אהבתי, שמרתי - לפי השם וגם לפי המילים שבתמונה (keep.js)
         { key: 'keep', label: t('keep_title'), items: typeof keepHomeSearch === 'function' ? keepHomeSearch(q) : [] },
+        // 🃏 הקלפים של "הקלף של היום" (vision-cards.js)
+        { key: 'cards', label: t('vc_title'), items: typeof openVisionCards === 'function' ? notes.filter(n => n.task_type === 'card').map(n => ({ text: n.content, open: () => openVisionCards('deck', n.id) })) : [] },
         ...(typeof mylLists === 'function' ? mylLists() : []).map(l => ({ key: 'myl', label: l.name, items: notes.filter(n => n.task_type === 'custom' && n.work && n.work.list === l.id).map(n => ({ text: n.content, open: () => mylOpenList(l.id) })) })),
         { key: 'calendar', items: events.filter(e => !hiddenSources.has(e.source)).map(e => ({ text: e.event_title, sub: formatEventDateBadge(e.event_date), open: () => { switchToTab('schedule-section'); selectCalendarDay(e.event_date); } })) },
         { key: 'recipes', items: recipes.map(r => ({ text: r.title, open: () => navigateFromMenu('nutrition-section', 'recipes') })) },

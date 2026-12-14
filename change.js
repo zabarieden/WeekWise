@@ -60,7 +60,7 @@ const CHG_G = {
     t_snacking: `<path d="M20.5 12.5A8.5 8.5 0 1 1 11.5 3.5a3 3 0 0 0 4 4 3 3 0 0 0 5 5z"/><path d="M8.5 9.5h.01M8 14.5h.01M12.5 12.5h.01M12 17h.01M16.5 16h.01"${CHG_DOT}/>`,
     t_late_sleep: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a7.5 7.5 0 0 0 10 10z"/><path d="M15 3.5h3.5L15 7.5h3.5"/>',
     t_looks: '<ellipse cx="12" cy="9.5" rx="5.5" ry="7"/><path d="M12 16.5V21M8.5 21h7M9.8 7l1.6-1.6M9.6 9.8l3.6-3.6"/>',
-    t_lonely: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><circle cx="17.6" cy="8.6" r="2.4" stroke-dasharray="1.6 2.2"/><path d="M17.4 14.2c2.3.4 3.6 2.2 3.9 4.8" stroke-dasharray="1.6 2.2"/>',
+    t_lonely: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><circle cx="17.6" cy="8.6" r="2.4" opacity=".4"/><path d="M17.4 14.2c2.3.4 3.6 2.2 3.9 4.8" opacity=".4"/>',
     t_overthinking: '<path d="M10.8 12a1.2 1.2 0 0 1 2.4 0a2.4 2.4 0 0 1-4.8 0a3.6 3.6 0 0 1 7.2 0a4.8 4.8 0 0 1-9.6 0a6 6 0 0 1 12 0"/>',
     t_comparison: '<path d="M12 4v16M8.5 20h7M5 7h14"/><path d="M5 7l-2.5 6M5 7l2.5 6M19 7l-2.5 6M19 7l2.5 6"/><path d="M2.5 13h5a2.5 2.5 0 0 1-5 0zM16.5 13h5a2.5 2.5 0 0 1-5 0z"/>',
     t_self_critic: '<path d="M5 4.5h14a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-7.5L7 20.5V17H5a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z"/><path d="M7.5 11.6l2-2.2 2 2.2 2-2.2 2 2.2 1.4-1.5"/>',

@@ -5,6 +5,9 @@
 // - 9 דרגות לפי סך ימי ההתקדמות (1 · 3 · 7 · 14 · 30 · 60 · 100 · 200 · 365) - חגיגה בכל דרגה חדשה.
 // - 5 תגים שבועיים שחוזרים כל שבוע: יום מלא 3, ימים ליעדים 3, ימי מים 5, ימי תנועה 3 (או לפי תוכנית האימונים),
 //   שבוע של התמדה 6 מתוך 7. כל שבוע שמגיעים - ×1 נוסף (נשמר ב-user_badges כ-wb_<תג>_<תחילת השבוע>), ולא יורד לעולם.
+// - עוד הישגים (הבחירות שלה 38–49, 2026-12-14; progExtras): חזרתי, הרגע הקשה עבר, יעד החודש, מנוחה גם נחשבת, חצי הדרך, אימונים,
+//   ספרים, שבוע של דברים טובים, חודש בתוך התקציב, שנה ביחד. נשמרים ב-user_badges כ-x_<הישג>.
+// כל חגיגה קופצת כשהיא קורית (הבחירה שלה 36): הבדיקה רצה אחרי כל שמירה של ✓ (progOnWrite), ואם קרו כמה - אחת אחרי השנייה.
 // נטען אחרי app.js, home.js, water.js ו-workouts.js - ומחליף את הרמות לפי נקודות (ACH_LEVELS) ואת "ההישגים שלי".
 'use strict';
 
@@ -180,11 +183,159 @@ async function progSyncLevel(total, celebrate) {
     return celebrate ? lvl : 0;
 }
 function progBadgeName(k) { return t(`prog_b_${k}`); }
+// ---------- עוד הישגים ----------
+const PROG_WORKOUTS = [10, 25].concat(Array.from({ length: 100 }, (_, i) => (i + 1) * 50)); // 10, 25, 50, 100, 150 … 5,000
+const PROG_BOOKS = [1, 5, 10];
+const PROG_MOMENTS = [1, 5, 20];
+let progX = null, progXFor = null;      // מה שכבר הושג (x_…), ושל איזה חשבון
+let progXDone = new Set();              // אילו בדיקות כבר רצו בביקור הזה (רצות שוב רק אחרי שמירה חדשה באותה טבלה)
+let progXGoals = null;                  // החשבון שהיעדים שלו כבר נטענו
+async function progExtras(days) {
+    const uid = currentUserId, sb = supabaseClient;
+    if (!progX || progXFor !== uid) {
+        const { data, error } = await sb.from('user_badges').select('badge').eq('user_id', uid).like('badge', 'x_%');
+        if (error) return [];
+        progX = new Set((data || []).map(r => String(r.badge)));
+        progXFor = uid;
+        progXDone = new Set();
+    }
+    const today = getLocalDateString(), out = [];
+    const add = (id, title, desc) => { if (!progX.has(id) && !out.some(x => x.id === id)) out.push({ id, title, desc }); };
+    // כמה דרגות באותו סולם (אימונים, ספרים, רגעים) - כולן נשמרות, חוגגים רק את הגבוהה
+    const ladder = (steps, n, id, title, desc) => { const got = steps.filter(x => x <= n && !progX.has(id(x))); got.forEach((x, i) => out.push({ id: id(x), title: title(x), desc: desc(x), quiet: i < got.length - 1 })); };
+    const once = async (k, fn) => { if (progXDone.has(k)) return; progXDone.add(k); try { await fn(); } catch (e) { progXDone.delete(k); console.warn('achievement', k, e); } };
+
+    // חזרתי: יום ראשון עם ✓ אחרי 3 ימים שקטים לפחות (למי שכבר היו כמה ימים לפני)
+    const has = n => (days.get(addDaysToDateStr(today, -n)) || 0) & PROG_ANY;
+    if (has(0) && !has(1) && !has(2) && !has(3) && progTotal(days) >= 4) add(`x_back_${today}`, t('ach_x_back'), t('ach_x_back_d'));
+
+    // היעדים: חצי הדרך, יעד החודש, והרגע הקשה ("מה מפריע לי")
+    if (typeof visionGoalsCache !== 'undefined') {
+        if (!visionGoalsCache.length && progXGoals !== uid && typeof loadVisionGoals === 'function') await loadVisionGoals();
+        progXGoals = uid;
+        const helped = visionGoalsCache.reduce((n, g) => n + ((g.change_plan && Array.isArray(g.change_plan.uses)) ? g.change_plan.uses.filter(u => u && u.a === 'did').length : 0), 0);
+        ladder(PROG_MOMENTS, helped, x => `x_moment_${x}`, () => t('ach_x_moment'), x => (x === 1 ? t('ach_x_moment_d1') : t('ach_x_moment_dn').replace('{n}', x)));
+        const goals = visionGoalsCache.filter(g => !visionIsPlan(g));
+        const month = today.slice(0, 7);
+        const done = goals.filter(g => g.is_achieved && g.achieved_at && getLocalDateString(new Date(g.achieved_at)).slice(0, 7) === month).sort((a, b) => new Date(b.achieved_at) - new Date(a.achieved_at))[0];
+        if (done) add(`x_month_${month}`, t('ach_x_month'), t('ach_x_month_d').replace('{goal}', done.title));
+        // רק יעד שיש בו ממה לעשות חצי: 4 תחנות / ימים ומעלה. לא היעדים השבועיים הקטנים - יש להם הישגים משלהם
+        goals.filter(g => !g.is_achieved && !visionIsWeekGoal(g)).forEach(g => {
+            const type = g.track_type || 'steps';
+            const size = type === 'steps' ? visionMilestonesCache.filter(m => m.goal_id === g.id).length : type === 'weight' ? 4 : Number(g.target_value) || 0;
+            const pct = size >= 4 ? visionGoalProgress(g).pct : 0;
+            if (pct >= 50 && pct < 100) add(`x_half_${g.id}`, t('ach_x_half'), `${g.title}: ${gvGoalMetaText(g)}`);
+        });
+    }
+    await Promise.all([
+        once('sport_sessions', async () => {
+            const { count, error } = await sb.from('sport_sessions').select('id', { count: 'exact', head: true }).eq('user_id', uid);
+            if (error) throw error;
+            const num = x => Number(x).toLocaleString(currentLang);
+            ladder(PROG_WORKOUTS, count || 0, x => `x_work_${x}`, x => t('ach_x_work').replace('{n}', num(x)), x => t('ach_x_work_d').replace('{n}', num(x)));
+        }),
+        once('books', async () => {
+            const y = today.slice(0, 4);
+            const { data, error } = await sb.from('books').select('id').eq('user_id', uid).eq('status', 'read').gte('finished_at', `${y}-01-01`).limit(10);
+            if (error) throw error;
+            ladder(PROG_BOOKS, (data || []).length, x => `x_book_${y}_${x}`, x => (x === 1 ? t('ach_x_book1') : t('ach_x_books').replace('{n}', x)), x => (x === 1 ? t('ach_x_book1_d') : t('ach_x_books_d').replace('{n}', x)));
+        }),
+        // 7 ימים בסך הכול, לא חייבים ברצף
+        progX.has('x_good_7') ? null : once('good_things', async () => {
+            const { data, error } = await sb.from('good_things').select('items').eq('user_id', uid).limit(60);
+            if (error) throw error;
+            if ((data || []).filter(r => Array.isArray(r.items) && r.items.some(i => String(i || '').trim())).length >= 7) add('x_good_7', t('ach_x_good'), t('ach_x_good_d'));
+        }),
+        // יום חופש (לשונית "יום חופש" בשגרה) שעבר, ובלי ✓ על השגרה הרגילה. נבדק אתמול ושלשום
+        once('rest:' + today, async () => {
+            const { data: tabs, error } = await sb.from('routine_tabs').select('id, weekdays, day_off, created_at').eq('user_id', uid).eq('day_off', true);
+            if (error) throw error;
+            for (const back of [1, 2]) {
+                const d = addDaysToDateStr(today, -back);
+                const tab = (tabs || []).find(tb => routineTabWeekdays(tb).includes(progDow(d)) && String(tb.created_at || '').slice(0, 10) <= d);
+                if (!tab || progX.has(`x_rest_${d}`)) continue;
+                const [ck, it] = await Promise.all([
+                    sb.from('routine_item_checkins').select('item_id').eq('user_id', uid).eq('checkin_date', d),
+                    sb.from('routine_items').select('id').eq('user_id', uid).eq('tab_id', tab.id),
+                ]);
+                if (ck.error || it.error) throw ck.error || it.error;
+                const own = new Set((it.data || []).map(x => x.id));
+                if ((ck.data || []).some(c => !own.has(c.item_id))) continue;
+                const n = [...progX].filter(b => b.startsWith('x_rest_')).length + 1;
+                add(`x_rest_${d}`, t('ach_x_rest') + (n > 1 ? ` ×${n}` : ''), t('ach_x_rest_d'));
+                break;
+            }
+        }),
+        // החודש שנגמר (לפי יום תחילת החודש בתקציב), רק למי שקבע תקציב ורשם הוצאות. עד 10 ימים אחרי שנגמר
+        once('budget:' + today, async () => {
+            const cur = currentFinancePeriodKey(), [y, m] = cur.split('-').map(Number);
+            const key = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+            const { start, end } = getFinancePeriodRange(key);
+            if (progX.has(`x_budget_${key}`) || today > addDaysToDateStr(end, 10)) return;
+            const [target, rows, fixed] = await Promise.all([
+                sb.from('budget_monthly_targets').select('target_amount').eq('user_id', uid).lte('month_key', key).order('month_key', { ascending: false }).limit(1).maybeSingle(),
+                sb.from('budget_tracker').select('entry_type, amount').eq('user_id', uid).gte('entry_date', start).lte('entry_date', end),
+                sb.from('recurring_expenses').select('amount, start_date, end_date, is_paused, installment_current, installment_total').eq('user_id', uid).lte('start_date', end).or(`end_date.is.null,end_date.gte.${start}`),
+            ]);
+            if (target.error || rows.error || fixed.error) throw target.error || rows.error || fixed.error;
+            const limit = Number(target.data && target.data.target_amount) || 0;
+            const spent = (rows.data || []).filter(r => r.entry_type !== 'income');
+            if (limit <= 0 || spent.length < 3) return;
+            const sum = spent.reduce((n, r) => n + (Number(r.amount) || 0), 0) + (fixed.data || []).filter(r => !r.is_paused && !isInstallmentFinished(r, end)).reduce((n, r) => n + (Number(r.amount) || 0), 0);
+            if (sum <= limit) add(`x_budget_${key}`, t('ach_x_budget'), t('ach_x_budget_d').replace('{month}', formatFinancePeriodLabel(key)));
+        }),
+        progX.has('x_year_1') ? null : once('year:' + today, async () => {
+            const { data } = await sb.auth.getSession();
+            const born = data && data.session && data.session.user && data.session.user.created_at;
+            if (!born) return;
+            const at = new Date(born);
+            at.setFullYear(at.getFullYear() + 1);
+            const day = getLocalDateString(at);
+            if (day <= today && today <= addDaysToDateStr(day, 30)) add('x_year_1', t('ach_x_year'), t('ach_x_year_d'));
+        }),
+    ]);
+    // הפעם הראשונה בחשבון: מה שכבר היה נכנס בשקט, בלי לחגוג את העבר
+    const first = !progX.has('x_init');
+    if (!out.length && !first) return [];
+    const rows = out.map(x => ({ user_id: uid, badge: x.id })).concat(first ? [{ user_id: uid, badge: 'x_init' }] : []);
+    // רק מה שבאמת נוסף עכשיו חוזר - כך הישג נחגג פעם אחת גם כשכמה מכשירים פתוחים
+    const { data, error } = await sb.from('user_badges').upsert(rows, { onConflict: 'user_id,badge', ignoreDuplicates: true }).select('badge');
+    if (error) { progX = null; return []; }
+    rows.forEach(r => progX.add(r.badge));
+    const fresh = new Set((data || []).map(r => r.badge));
+    return first || uid !== currentUserId ? [] : out.filter(x => !x.quiet && fresh.has(x.id));
+}
 // 🎉 החגיגות נשארות בלי הלשונית (בקשתה 2026-12-07: "להשאיר בלי הלשוניות וגם לומר אם רוצים לשתף עכשיו בקטן כי זה לא נשמר"):
 // שורה קטנה מתחת לכפתורים - prog_share_now_note
+// כמה חגיגות יחד - אחת אחרי השנייה; ואם פתוח עכשיו חלון אחר (חגיגת יעד, דקה של נשימה, עריכה, סיור) - אחרי שהוא נסגר
+const progQueue = [];
+let progQueueT = 0;
+function progScreenBusy() {
+    if (document.hidden || (typeof appTourActive !== 'undefined' && appTourActive)) return true;
+    return [...document.querySelectorAll('.glass-ach-overlay, .apple-modal.open, [role="dialog"][aria-modal="true"]')].some(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+}
+function progShow(o) {
+    progQueue.push({ o, uid: currentUserId });
+    progShowNext();
+}
+function progShowNext() {
+    if (progQueueT || !progQueue.length) return;
+    progQueueT = setTimeout(() => {
+        progQueueT = 0;
+        if (progQueue[0].uid !== currentUserId) progQueue.length = 0;
+        else if (!progScreenBusy()) openGlassAchievement(progQueue.shift().o);
+        progShowNext();
+    }, 600);
+}
+function progCelebrateExtra(x) {
+    progShow({
+        eyebrow: t('nm_badge_new'), icon: '🏆', title: x.title, desc: x.desc,
+        shareText: `🏅 ${x.title}\n${x.desc}`, file: 'not10-achievement.png', shareLabel: t('nm_share'), note: t('prog_share_now_note'),
+    });
+}
 function progCelebrateBadge(b) {
     const n = (progEarned.get(b.k) || new Set()).size;
-    openGlassAchievement({
+    progShow({
         eyebrow: t('nm_badge_new'), icon: '🏆', title: `${progBadgeName(b.k)} ×${n}`,
         desc: t('prog_badge_new_desc').replace('{name}', progBadgeName(b.k)).replace('{n}', n),
         shareText: `🏅 ${progBadgeName(b.k)} ×${n}`, file: 'not10-badge.png', shareLabel: t('nm_share'), note: t('prog_share_now_note'),
@@ -192,34 +343,50 @@ function progCelebrateBadge(b) {
 }
 function progCelebrateLevel(lvl, total) {
     const name = progLevelName(lvl - 1);
-    openGlassAchievement({
-        eyebrow: t('ach_level_up'), icon: '🏆', title: name, desc: t('prog_level_desc').replace('{n}', total),
+    progShow({
+        eyebrow: t('ach_level_up'), icon: '🏆', title: name, desc: total === 1 ? t('prog_level_desc_one') : t('prog_level_desc').replace('{n}', total),
         shareText: `🏅 ${t('prog_level_share').replace('{name}', name).replace('{n}', total)}`, file: 'not10-level.png', shareLabel: t('nm_share'), note: t('prog_share_now_note'),
     });
 }
 // בדיקה ברקע (מ"היום שלי" ומהיעדים): תג השבוע שהושג עכשיו או דרגה חדשה - כרטיס הזכוכית עם הנצנצים
 let progCheckedAt = 0;
+let progChecking = false;
 async function progBackgroundCheck(force) {
     if (!supabaseClient || !currentUserId) return;
-    if (!force && Date.now() - progCheckedAt < 90000) { renderAchChip(); return; }
+    if (!force && Date.now() - progCheckedAt < 90000) return;
+    if (progChecking) { if (force) progKick(); return; }
+    progChecking = true;
     progCheckedAt = Date.now();
     try {
         const days = await progLoad(true);
         if (!days) return;
         const total = progTotal(days);
-        const [freshBadges, lvl] = await Promise.all([progSyncBadges(days, true), progSyncLevel(total, true)]);
-        renderAchChip();
+        const [freshBadges, lvl, extras] = await Promise.all([progSyncBadges(days, true), progSyncLevel(total, true), progExtras(days)]);
         if (lvl) progCelebrateLevel(lvl, total);
-        else if (freshBadges.length) progCelebrateBadge(freshBadges[0].b);
-    } catch (e) { console.warn('progress check', e); }
+        freshBadges.forEach(f => progCelebrateBadge(f.b));
+        extras.forEach(progCelebrateExtra);
+    } catch (e) { console.warn('progress check', e); } finally { progChecking = false; }
+}
+// אחרי שמירה של ✓, אימון, ספר, מים… (כל בקשה לשרת עוברת ב-fetch של שומר הלחיצות ב-app.js) - בדיקה אחת, קצת אחרי שהאצבע נחה
+const PROG_WRITE_RE = /\/rest\/v1\/(routine_item_checkins|routine_item_day_notes|vision_goal_checkins|vision_goal_milestones|vision_goals|habit_checkins|schedule_completions|sport_sessions|water_logs|new_me_checkins|books|good_things)(?:\?|$)/;
+let progKickT = 0;
+function progKick() {
+    clearTimeout(progKickT);
+    progKickT = setTimeout(() => progBackgroundCheck(true), 1800);
+}
+function progOnWrite(url, promise) {
+    const m = PROG_WRITE_RE.exec(String(url || ''));
+    if (!m) return;
+    promise.then(r => { if (!r || !r.ok) return; progXDone.delete(m[1]); progKick(); }, () => {});
 }
 
 // ---------- מה שמחליפים ב-app.js ----------
 // בלי לשונית ובלי השבב של הדרגה - רק החגיגות
 renderAchChip = function () {};
 checkLevelUp = function (force) { return progBackgroundCheck(force); };
-// "שבוע של התמדה" החד-פעמי הישן - עכשיו תג שבועי שחוזר (week)
-checkPremiumWeekBadge = function () {};
+// "שבוע של התמדה" החד-פעמי הישן - עכשיו תג שבועי שחוזר (week). כש"היום שלי" נטען: בדיקה שקטה, לכל היותר פעם ב-10 דקות
+// (יום חופש שעבר, חודש שנגמר, שנה ביחד - דברים שלא תלויים ב-✓ של עכשיו)
+checkPremiumWeekBadge = function () { if (Date.now() - progCheckedAt > 10 * 60 * 1000) setTimeout(() => progBackgroundCheck(), 3500); };
 // "ההישגים שלי" (קישורים ישנים) - פותח את "היעדים שלי"
 openAchievements = function () {
     if (typeof openGoalsVisionDrawer === 'function') openGoalsVisionDrawer();
