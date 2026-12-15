@@ -13036,8 +13036,22 @@ function toggleNightFromMenu(btn) {
 }
 // 🌓 מעבר יום/לילה כמו בטלגרם (לפי בקשה מפורשת, 2026-11-17): המצב החדש מתפשט בעיגול מהכפתור שנלחץ עד שמכסה את כל המסך.
 // View Transitions - איפה שאין תמיכה (או "פחות תנועה") המעבר מיידי כמו קודם
+// ⚡ נגיעה בעוד ערכה בזמן שהעיגול עוד רץ - בלי עיגול חדש: מסיימים את הקודם ומחליפים מיד. כל עיגול מצלם את כל המסך פעמיים,
+// ובטלפון כמה כאלה ברצף "תוקעים" (בקשתה 2026-12-15: "בערכות צבע... במובייל זה תקוע"). בזמן העיגול המסך נשאר פתוח לנגיעות
+// (::view-transition { pointer-events: none } ב-theme.css)
+let themeSwitchVt = null;
 function animateThemeSwitch(origin, apply) {
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (themeSwitchVt) {
+        const prev = themeSwitchVt;
+        themeSwitchVt = null;
+        try { prev.skipTransition(); } catch {}
+        document.documentElement.classList.remove('theme-switching');
+        apply();
+        // אם השינוי של העיגול הקודם עוד לא רץ - הוא ירוץ עכשיו; אז מחילים שוב, כדי שהנגיעה האחרונה תקבע
+        Promise.resolve(prev.updateCallbackDone).catch(() => {}).finally(() => { if (!themeSwitchVt) apply(); });
+        return;
+    }
     if (!document.startViewTransition || reduce || document.visibilityState !== 'visible') { apply(); return; }
     let el = origin && origin.getBoundingClientRect ? origin : null;
     if (el && el.getBoundingClientRect().width < 2) el = el.parentElement;
@@ -13049,10 +13063,15 @@ function animateThemeSwitch(origin, apply) {
     root.classList.add('theme-switching');
     let vt;
     try { vt = document.startViewTransition(() => apply()); } catch { root.classList.remove('theme-switching'); apply(); return; }
+    themeSwitchVt = vt;
     vt.ready.then(() => {
         root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] }, { duration: 680, easing: 'cubic-bezier(.45, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' });
     }).catch(() => {});
-    vt.finished.finally(() => root.classList.remove('theme-switching'));
+    vt.finished.finally(() => {
+        if (themeSwitchVt !== vt) return;
+        themeSwitchVt = null;
+        root.classList.remove('theme-switching');
+    });
 }
 
 async function loadLightModeSetting() {

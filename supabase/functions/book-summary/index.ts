@@ -78,21 +78,24 @@ Deno.serve(async (req) => {
         const res = await fetch("https://api.anthropic.com/v1/messages", {
             method: "POST",
             headers: { "x-api-key": ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-            body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 600, messages: [{ role: "user", content: promptFor(title, author, lang) }] }),
+            // 2000, not 600: on 2026-12-15 every book came back empty and nothing was saved - the answer was most likely cut
+            // (max_tokens) before the text, in every language
+            body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: 2000, messages: [{ role: "user", content: promptFor(title, author, lang) }] }),
         });
         if (!res.ok) {
             await noteAiProviderError(supabase, "book-summary", res.clone());
             return jsonResponse({ error: "ai_provider_error" }, 502);
         }
         const json = await res.json();
-        if (json?.stop_reason === "refusal") return jsonResponse({ summary: "" });
+        const stop = String(json?.stop_reason || "");
+        // a refusal or an answer that came out cut isn't saved and isn't "no description": the app shows "couldn't load"
+        // and asks again on the next tap
+        if (stop === "refusal" || stop === "max_tokens") return jsonResponse({ error: "no_summary", why: stop }, 502);
         let text = (json?.content || []).filter((b: any) => b?.type === "text").map((b: any) => b.text).join(" ");
         text = clean(text.replace(/^["'“”«»„]+|["'“”«»„]+$/g, "").replace(/[*_#`]/g, ""), 600);
         const summary = /^UNKNOWN\b/i.test(text) || text.length < 40 ? "" : text;
-        // a summary that came out cut (max_tokens) isn't saved - the next tap asks again
-        if (json?.stop_reason === "max_tokens") return jsonResponse({ summary: "" });
-        await supabase.from("book_summaries").upsert({ book_key: key, lang, summary }, { onConflict: "book_key,lang", ignoreDuplicates: true });
-        return jsonResponse({ summary });
+        const { error: saveErr } = await supabase.from("book_summaries").upsert({ book_key: key, lang, summary }, { onConflict: "book_key,lang", ignoreDuplicates: true });
+        return jsonResponse(saveErr ? { summary, why: "not_saved" } : { summary });
     } catch (err) {
         await noteAiCrash(supabase, "book-summary", err);
         return jsonResponse({ error: "server_error", detail: redactKey(String(err)) }, 500);

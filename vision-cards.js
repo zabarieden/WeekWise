@@ -5,6 +5,7 @@
 // שורה ב-my_center_tasks (task_type 'card'): content = המילים (או השאלה, כשיש רק תמונה), work = { c, n, q, i, d, nt, p, th, r, td }
 //   c  הנושא (self / thanks / energy / attract / become / love / own)     n  השם של נושא אחר     q  השאלה כמו שהייתה     i  המספר שלה
 //   d  היום     nt  בלי מילים     p / th / r  התמונה, הקטנה, והיחס (התיקייה הפרטית calendar-files)     td  היום שבו נוסף ל"היום שלי"
+//   tu  היום האחרון שלו ב"היום שלי" (9999-12-31 = עד שמורידים; בלי tu - רק ביום td)
 // ב"היום שלי" הקלף מופיע בלשונית "הכל" כקלף קטן (vcMyDayEl) - לא משימה ביומן (בקשתה 2026-12-15)
 // הנושא של השבוע: weekwise_vc_week_{u} = { w: תחילת השבוע, c, n } - מסונכרן לכל המכשירים (sync-prefs.js)
 // ============================================================================================================
@@ -128,6 +129,7 @@ function vcGo(view, item) {
     s.view = view;
     s.item = view === 'card' ? null : item || null;
     s.busy = false;
+    s.howLong = false; s.forOther = false;
     if (view === 'card') {
         const d = vcDraft, wk = vcWeek();
         s.cat = d ? d.c : wk.c; s.name = d ? d.n : wk.n;
@@ -178,9 +180,9 @@ function vcRender() {
         html = `${title(t('vc_title'))}${vcCardHtml(s.cat, s.name, qs[s.order[s.at]], { pick: true, html: vcWriteHtml(s) }, true)}<span class="vc-gap"></span>
             <button type="button" class="chg-next" data-vc="save">${vcEsc(t('save_generic'))}</button><button type="button" class="vc-soft" data-vc="next">${vcEsc(t('vc_another'))}</button>`;
     } else if (s.view === 'saved') {
-        const it = s.item, w = vcW(it), on = w.td === getLocalDateString();
+        const it = s.item, w = vcW(it);
         html = `${title(s.fresh ? t('vc_saved') : t('vc_title'))}${vcCardHtml(w.c, w.n, w.q, { html: vcShown(it) }, true)}<span class="vc-gap"></span>
-            ${vcText(it) || w.p ? `<button type="button" class="chg-next" data-vc="today"${on ? ' disabled' : ''}>${vcEsc(on ? `✓ ${t('bag_task_today_on')}` : t('bag_task_today_aria'))}</button>` : ''}
+            ${vcTodayHtml(it, s)}
             <div class="vc-acts"><button type="button" class="vc-soft" data-vc="more">${vcEsc(t('vc_more'))}</button>${s.fresh ? `<button type="button" class="vc-soft" data-vc="close">${vcEsc(t('shop_again_done'))}</button>` : ''}</div>`;
         s.fresh = false;
     } else if (s.view === 'deck') {
@@ -194,6 +196,7 @@ function vcRender() {
     } else if (s.view === 'item') {
         const it = s.item, w = vcW(it);
         html = `${title(vcDay(w.d))}${vcCardHtml(w.c, w.n, w.q, { html: vcShown(it) })}<span class="vc-gap"></span>
+            ${vcTodayHtml(it, s)}
             <div class="vc-acts"><button type="button" class="vc-soft" data-vc="edit">${vcEsc(t('edit_btn'))}</button><button type="button" class="vc-soft" data-vc="del">${vcEsc(t('workout_delete_btn'))}</button></div>`;
     } else if (s.view === 'edit') {
         const w = vcW(s.item);
@@ -202,6 +205,13 @@ function vcRender() {
     sheet.innerHTML = top + html;
     const ta = sheet.querySelector('.vc-in');
     if (ta) ta.addEventListener('input', () => { s.txt = ta.value; });
+    const forOwn = sheet.querySelector('.vc-for-own');
+    if (forOwn) forOwn.addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = forOwn.querySelector('input'), n = Math.round(Number(inp.value));
+        if (!(n >= 1 && n <= 365)) { inp.focus(); return; }
+        vcToday(forOwn.querySelector('button'), n);
+    });
     const own = sheet.querySelector('.vc-own');
     if (own) {
         own.addEventListener('submit', e => { e.preventDefault(); const n = own.querySelector('input').value.replace(/\s+/g, ' ').trim(); if (!n) { own.querySelector('input').focus(); return; } vcSetWeek('own', n); vcDraft = null; s.ownOn = false; vcGo('card'); });
@@ -232,7 +242,10 @@ function vcClick(e) {
     else if (a === 'pic') keepPick(f => { if (vcS !== s) return; s.file = f; s.dropPic = false; vcPaintPic(); });
     else if (a === 'nopic') { if (s.file) s.file = null; else s.dropPic = true; vcPaintPic(); }
     else if (a === 'save') vcSave(b);
-    else if (a === 'today') vcToday(b);
+    else if (a === 'today') { s.howLong = true; vcRender(); const f = document.querySelector('#vc-layer .vc-for'); if (f) f.scrollIntoView({ block: 'nearest' }); }
+    else if (a === 'for') vcToday(b, Number(b.dataset.n) || 0);
+    else if (a === 'forother') { s.forOther = !s.forOther; vcRender(); const inp = document.querySelector('#vc-layer .vc-for-own input'); if (inp) { inp.focus(); inp.scrollIntoView({ block: 'nearest' }); } }
+    else if (a === 'off') vcOff(b);
     else if (a === 'del') showDangerConfirm(t('nm_delete_confirm_title'), t('nm_delete_confirm_msg'), () => vcDelete(s.item));
 }
 function vcPaintPic() { const slot = document.querySelector('#vc-layer .vc-pic-slot'); if (slot) { slot.innerHTML = vcPicHtml(vcS); keepFill(slot); } }
@@ -293,16 +306,46 @@ async function vcSave(btn) {
     const deck = document.querySelector('#vc-layer .vc-deck');
     if (deck && typeof spawnGentleConfettiBurst === 'function') spawnGentleConfettiBurst(deck, 26, undefined, undefined, ['#f4c95d', '#ffd1dc', '#c9a2ff', '#ffffff']);
 }
-async function vcToday(btn) {
+// ⏳ כמה זמן הקלף נשאר ב"היום שלי" (בקשתה 2026-12-15: "לכמה זמן או רק להיום? או לשאול את המשתמש"): בנגיעה ב"להוסיף" שואלים -
+// רק היום / שבוע / חודש / עד שאוריד / אחר (מספר ימים). td = היום שבו נוסף, tu = היום האחרון (VC_ALWAYS = עד שמורידים).
+// קלף שנוסף לפני כן (רק td) - רק באותו יום
+const VC_ALWAYS = '9999-12-31';
+const VC_FOR = [[1, 'nm_swap_today'], [7, 'chg_len_1w'], [30, 'chg_len_1m'], [0, 'vc_for_always']];
+const vcUntil = w => (w.td ? w.tu || w.td : '');
+const vcOnToday = w => { const d = getLocalDateString(); return !!w.td && w.td <= d && vcUntil(w) >= d; };
+function vcTodayHtml(it, s) {
+    const w = vcW(it);
+    if (!vcText(it) && !w.p) return '';
+    if (vcOnToday(w)) {
+        const u = vcUntil(w), d = getLocalDateString();
+        const when = u === VC_ALWAYS ? t('vc_for_always') : u === d ? t('nm_swap_today') : t('vc_on_until').replace('{date}', keepDay(u + 'T12:00:00'));
+        return `<div class="vc-on"><span class="vc-on-t"><b>✓ ${vcEsc(t('bag_task_today_on'))}</b><small>${vcEsc(when)}</small></span><button type="button" class="vc-soft vc-off" data-vc="off">${vcEsc(t('vc_off'))}</button></div>`;
+    }
+    if (!s.howLong) return `<button type="button" class="chg-next" data-vc="today">${vcEsc(t('bag_task_today_aria'))}</button>`;
+    return `<div class="vc-for" role="group" aria-label="${vcEsc(t('nm_swap_how_long'))}"><b class="vc-for-q">${vcEsc(t('nm_swap_how_long'))}</b>
+        <div class="wk2-chips vc-for-chips">${VC_FOR.map(([n, k]) => `<button type="button" class="wk2-chip" data-vc="for" data-n="${n}">${vcEsc(t(k))}</button>`).join('')}<button type="button" class="wk2-chip${s.forOther ? ' is-on' : ''}" data-vc="forother" aria-expanded="${!!s.forOther}">${vcEsc(t('nm_other'))}</button></div>
+        ${s.forOther ? `<form class="vc-for-own"><input type="number" class="wk2-in" min="1" max="365" step="1" inputmode="numeric" placeholder="${vcEsc(t('calendar_event_unit_days'))}" aria-label="${vcEsc(t('calendar_event_unit_days'))}"><button type="submit" class="chg-next">${vcEsc(t('save_generic'))}</button></form>` : ''}</div>`;
+}
+async function vcToday(btn, days) {
     const it = vcS.item, s = vcS, d = getLocalDateString();
     btn.disabled = true;
-    const work = { ...vcW(it), td: d };
+    const work = { ...vcW(it), td: d, tu: days > 0 ? addDaysToDateStr(d, days - 1) : VC_ALWAYS };
     const { error } = await supabaseClient.from('my_center_tasks').update({ work }).eq('id', it.id).eq('user_id', currentUserId);
     if (error) { btn.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
     it.work = work;
     if (typeof loadTodayTasks === 'function') loadTodayTasks();
     showAppToast(t('bag_task_today_toast'));
-    if (vcS === s && s.view === 'saved' && s.item === it) vcRender();
+    if (vcS === s && s.item === it) { s.howLong = false; s.forOther = false; vcRender(); }
+}
+async function vcOff(btn) {
+    const it = vcS.item, s = vcS;
+    btn.disabled = true;
+    const { td, tu, ...work } = vcW(it);
+    const { error } = await supabaseClient.from('my_center_tasks').update({ work }).eq('id', it.id).eq('user_id', currentUserId);
+    if (error) { btn.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
+    it.work = work;
+    if (typeof loadTodayTasks === 'function') loadTodayTasks();
+    if (vcS === s && s.item === it) vcRender();
 }
 async function vcDelete(it) {
     const { error } = await supabaseClient.from('my_center_tasks').delete().eq('id', it.id).eq('user_id', currentUserId);
@@ -320,16 +363,20 @@ let vcDayItems = [], vcDayFor = '';
 async function vcLoadDay() {
     if (!supabaseClient || !currentUserId) return;
     const uid = currentUserId, d = getLocalDateString();
-    const { data, error } = await supabaseClient.from('my_center_tasks').select('id, content, created_at, work').eq('user_id', uid).eq('task_type', 'card').eq('is_deleted', false).eq('work->>td', d);
-    if (error || uid !== currentUserId) return;
-    vcDayItems = data || [];
+    // מה שעוד בתוקף היום (tu), וגם קלף ישן שנוסף היום בלי tu
+    const q = () => supabaseClient.from('my_center_tasks').select('id, content, created_at, work').eq('user_id', uid).eq('task_type', 'card').eq('is_deleted', false);
+    const [a, b] = await Promise.all([q().gte('work->>tu', d), q().eq('work->>td', d)]);
+    if (a.error || b.error || uid !== currentUserId) return;
+    const seen = new Set();
+    vcDayItems = [...(a.data || []), ...(b.data || [])].filter(it => !seen.has(it.id) && seen.add(it.id) && vcOnToday(vcW(it)))
+        .sort((x, y) => String(vcW(x).td).localeCompare(String(vcW(y).td)) || String(x.created_at).localeCompare(String(y.created_at)));
     vcDayFor = uid + '|' + d;
 }
-// קלף של היום שנערך / נמחק - "היום שלי" מצטייר מחדש
-function vcDayRefresh(it) { if (vcW(it).td === getLocalDateString() && typeof loadTodayTasks === 'function') loadTodayTasks(); }
+// קלף שנמצא ב"היום שלי" ונערך / נמחק - "היום שלי" מצטייר מחדש
+function vcDayRefresh(it) { if (vcOnToday(vcW(it)) && typeof loadTodayTasks === 'function') loadTodayTasks(); }
 function vcMyDayEl() {
     const d = getLocalDateString();
-    const list = vcDayFor === currentUserId + '|' + d ? vcDayItems.filter(it => vcW(it).td === d) : [];
+    const list = vcDayFor === currentUserId + '|' + d ? vcDayItems.filter(it => vcOnToday(vcW(it))) : [];
     if (!list.length) return null;
     const box = document.createElement('div');
     box.className = 'vc-day-list';

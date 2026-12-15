@@ -45,7 +45,16 @@ function tpvIndex() {
     if (out.length) tpvRules = out;
     return out;
 }
+// ⚡ כל ערכה מחושבת פעם אחת (בקשתה 2026-12-15: "במובייל זה תקוע... גרסה קלה יותר")
+const tpvVarsCache = new Map();
 function tpvVars(theme, light) {
+    const ck = theme + '|' + (light ? 1 : 0);
+    if (tpvVarsCache.has(ck)) return tpvVarsCache.get(ck);
+    const vars = tpvVarsCalc(theme, light);
+    if (tpvRules) tpvVarsCache.set(ck, vars);
+    return vars;
+}
+function tpvVarsCalc(theme, light) {
     const q = `[data-color-theme="${theme}"]`;
     // :root:where([data-color-theme]) - הגליון והזכוכית של כל ערכה כהה מהצבע שלה (בלי משקל, כמו :root)
     // ערכת ברירת המחדל - בלי data-color-theme על ה-html, אז בלי הכללים האלה
@@ -102,17 +111,20 @@ function tpvBuild(fold) {
     });
     return pv;
 }
-function tpvPaint(fold, swap) {
+function tpvPaint(fold) {
     const st = tpvState[fold.dataset.themeFold];
     if (!st) return;
     const pv = tpvBuild(fold);
     const phone = pv.querySelector('.tpv-phone');
-    phone.setAttribute('data-color-theme', st.theme);
-    phone.removeAttribute('style');
-    const vars = tpvVars(st.theme, st.light);
-    Object.entries(vars).forEach(([p, v]) => phone.style.setProperty(p, v));
-    phone.classList.toggle('is-light', st.light);
-    if (swap) { phone.classList.remove('is-swap'); void phone.offsetWidth; phone.classList.add('is-swap'); }
+    // הצבעים מתחלפים רק כשהערכה או המצב באמת השתנו - בלי לחשב ולצבוע שוב על כל נגיעה
+    const was = phone.dataset.pv, now = st.theme + '|' + (st.light ? 1 : 0);
+    if (was !== now) {
+        phone.dataset.pv = now;
+        phone.setAttribute('data-color-theme', st.theme);
+        phone.removeAttribute('style');
+        Object.entries(tpvVars(st.theme, st.light)).forEach(([p, v]) => phone.style.setProperty(p, v));
+        phone.classList.toggle('is-light', st.light);
+    }
     const sw = tpvSwatch(fold, st.theme);
     const nameKey = sw && sw.getAttribute('data-i18n-title');
     const name = pv.querySelector('.tpv-name');
@@ -136,12 +148,17 @@ function tpvPaint(fold, swap) {
 function tpvFit(fold) {
     const pv = fold.querySelector('.tpv');
     if (!pv || !fold.open || typeof longWordNeed !== 'function') return;
-    [pv.querySelector('.tpv-name'), pv.querySelector('.tpv-open')].forEach(el => {
+    const els = [pv.querySelector('.tpv-name'), pv.querySelector('.tpv-open'), ...pv.querySelectorAll('.tpv-m span')];
+    // מודדים רק כשמשהו מהטקסטים או השפה השתנה (המדידה מכריחה את הדפדפן לחשב את המסך)
+    const key = (currentLang || '') + '|' + els.map(el => (el.hidden ? '' : el.textContent)).join('|');
+    if (pv.dataset.fit === key) return;
+    pv.dataset.fit = key;
+    els.forEach(el => {
         el.style.fontSize = '';
         if (el.hidden || FIT_WORDS_SKIP_LANGS.test(currentLang || '')) return;
-        // קצת מרווח (0.95) - בגופן העבה המדידה יוצאת על הגבול, ואז לפעמים המילה עוד נשברת
+        // קצת מרווח (0.9) - בגופן העבה המדידה יוצאת על הגבול, ואז לפעמים המילה עוד נשברת
         const n = longWordNeed(el);
-        if (n > 0.95) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * Math.max(0.7, 0.95 / n)).toFixed(2)}px`;
+        if (n > 0.9) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * Math.max(0.7, 0.9 / n)).toFixed(2)}px`;
     });
 }
 // החלפת שפה כשהמסך פתוח (בחירת השפה נמצאת באותו מסך) - השמות מתחלפים לבד (data-i18n), רק מתאימים שוב את הגודל
@@ -150,8 +167,9 @@ new MutationObserver(() => document.querySelectorAll('.theme-fold[data-theme-fol
 function tpvShow(fold, theme, light) {
     const id = fold.dataset.themeFold;
     const prev = tpvState[id];
+    if (prev && prev.theme === theme && light == null) { tpvPaint(fold); return; }
     tpvState[id] = { theme, light: light == null ? tpvNaturalLight(theme) : light };
-    tpvPaint(fold, !!prev && prev.theme !== theme);
+    tpvPaint(fold);
 }
 // כשקבוצה נפתחת: הערכה הנוכחית אם היא בקבוצה הזו (במצב שבו האפליקציה עכשיו), אחרת הראשונה בקבוצה
 function tpvOpenFold(fold) {

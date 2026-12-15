@@ -381,10 +381,15 @@ function keepForm(o) {
     });
     const read = async () => {
         if (st.read !== 'idle') return;
+        // בזמן הקריאה - בתוך התיבה עצמה, שיראו שה-AI קורא (בקשתה 2026-12-15: "הוא צריך לעשות AI ולקחת את התמונה ולהעביר למילים")
         st.read = 'busy'; msg.textContent = t('calx_photo_reading'); ta.readOnly = true;
+        if (!ta.value.trim()) ta.placeholder = t('calx_photo_reading');
+        words.classList.add('is-reading');
+        words.scrollIntoView({ block: 'nearest' });
         const r = await keepRead(o.file);
-        ta.readOnly = false;
+        ta.readOnly = false; ta.placeholder = ''; words.classList.remove('is-reading');
         if (!el.isConnected) return;
+        if (!r.ok && !r.limit) requestAnimationFrame(() => msg.scrollIntoView({ block: 'nearest' }));
         st.read = r.ok ? 'done' : 'idle';
         msg.textContent = r.ok ? '' : r.limit ? '' : t(r.error === 'no_words' ? 'keep_no_words' : 'keep_read_failed');
         if (r.error === 'no_words') st.read = 'done';

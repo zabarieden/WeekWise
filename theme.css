@@ -12366,6 +12366,8 @@ html[dir="rtl"] .gv-letter { padding: 12px 14px 12px 44px; }
 /* 🌓 מעבר יום/לילה: עיגול שמתפשט מהכפתור (animateThemeSwitch ב-app.js) */
 :root.theme-switching::view-transition-old(root), :root.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 :root.theme-switching::view-transition-new(root) { z-index: 2; }
+/* ⚡ בזמן העיגול המסך נשאר פתוח לנגיעות (אחרת כל נגיעה בזמן המעבר "נבלעת" - בטלפון זה הרגיש תקוע, 2026-12-15) */
+:root.theme-switching::view-transition { pointer-events: none; }
 :root.theme-switching *, :root.theme-switching *::before, :root.theme-switching *::after { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .app-tour-layer.is-tap-wait .app-tour-spot::after, .app-tour-spot.nudge { animation: none; } }
 
@@ -16380,6 +16382,9 @@ html.light-mode .hf-jar-liq { fill: var(--accent-purple); opacity: .48; }
 .keep-form-pic img { display: block; max-width: 100%; max-height: 24vh; margin-inline: auto; border-radius: 16px; }
 .keep-msg { min-height: 1.1em; font-size: .8rem; color: var(--text-secondary); }
 .keep-msg:empty { display: none; }
+/* 📖 ה-AI קורא את המילים: כתוב בתוך התיבה עצמה */
+.keep-f-words.is-reading textarea { border-color: var(--accent-purple); }
+.keep-f-words.is-reading textarea::placeholder { color: var(--accent-purple-text, var(--accent-purple)); font-weight: 700; opacity: 1; }
 .keep-sub { display: flex; flex-direction: column; gap: 9px; padding: 12px; border-radius: 18px; background: color-mix(in srgb, var(--accent-purple) 9%, var(--bg-row)); }
 .keep-sub-t { font-size: .9rem; }
 .keep-slot:empty { display: none; }
@@ -16521,6 +16526,18 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 .vc-own { display: flex; flex-wrap: wrap; gap: 10px; }
 .vc-own .wk2-in { flex: 1 1 180px; min-width: 0; min-height: 48px; box-sizing: border-box; }
 .vc-own .chg-next { flex: 0 1 auto; padding: 10px 22px; }
+/* ⏳ ב"היום שלי" עד מתי, ו"לכמה זמן?" כשמוסיפים */
+.vc-on { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--bg-row); border: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent); }
+.vc-on-t { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.vc-on-t b { font-size: .98rem; line-height: 1.35; color: var(--text-primary); overflow-wrap: anywhere; }
+.vc-on-t small { font-size: .84rem; line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
+.vc-on .vc-off { flex: 0 1 auto; min-height: 44px; font-size: .9rem; }
+.vc-for { flex: none; display: flex; flex-direction: column; gap: 10px; }
+.vc-for-q { font-size: 1rem; line-height: 1.35; color: var(--text-primary); }
+.vc-for-chips { margin: 0; }
+.vc-for-own { display: flex; flex-wrap: wrap; gap: 10px; }
+.vc-for-own .wk2-in { flex: 1 1 120px; min-width: 0; min-height: 48px; box-sizing: border-box; }
+.vc-for-own .chg-next { flex: 0 1 auto; padding: 10px 22px; }
 /* החפיסה שלי */
 .vc-chips .wk2-chip.is-on { color: var(--text-primary); }
 .vc-chips .wk2-chip { max-width: 100%; min-height: 38px; justify-content: center; white-space: normal; overflow-wrap: anywhere; text-align: center; }
@@ -16568,19 +16585,28 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 .tpv-tabs { margin-top: auto; display: flex; justify-content: space-around; padding: 5px 4px 1px; border-top: 1px solid var(--border-color); }
 .tpv-tabs i { width: 9px; height: 9px; border-radius: 3px; background: var(--text-secondary); opacity: .55; }
 .tpv-tabs i.is-on { background: var(--accent-purple); opacity: 1; }
-.tpv-phone.is-swap .tpv-ui { animation: tpvSwap .35s ease; }
-@keyframes tpvSwap { from { opacity: .35; transform: scale(.97); } to { opacity: 1; transform: none; } }
-.tpv-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.tpv-name { font-size: .95rem; line-height: 1.3; color: var(--text-primary); overflow-wrap: break-word; }
-.tpv-mode { align-self: flex-start; display: flex; flex-wrap: wrap; max-width: 100%; padding: 3px; border-radius: 999px; background: var(--bg-row); border: 1px solid var(--border-color); }
-.tpv-m { position: relative; z-index: auto; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 11px; border: none; border-radius: 999px; background: none; color: var(--text-secondary); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
-.tpv-m svg { flex: none; width: 14px; height: 14px; }
+/* ⚡ קל בטלפון (בקשתה 2026-12-15: "במובייל זה תקוע"): הטלפון הקטן מבודד משאר המסך, ובלי מעברים ותנועה בתוכו */
+.tpv-phone { contain: strict; }
+/* טלפון צר: הטלפון הקטן קצת יותר צר והמרווחים קטנים - כדי שלמילים שליד יהיה מקום ולא יקטנו מדי */
+@media (max-width: 420px) {
+    .tpv { gap: 10px; padding: 10px; }
+    .tpv-phone { width: 80px; height: 148px; border-radius: 15px; border-width: 2.5px; }
+    .tpv-ui { gap: 5px; padding: 11px 6px 6px; }
+    .tpv-fab { width: 17px; height: 17px; bottom: 24px; inset-inline-end: 6px; }
+}
+.tpv-phone *, .tpv-phone *::before, .tpv-phone *::after { transition: none !important; animation: none !important; }
+.tpv-side { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+.tpv-name { max-width: 100%; font-size: .95rem; line-height: 1.3; color: var(--text-primary); overflow-wrap: break-word; }
+/* בהיר / כהה - מסגרת אחת נקייה באמצע, שני חצאים שווים: הסמל ומתחתיו המילה (בקשתה 2026-12-15: "במסגרת יותר יפה ונקייה... ממורכז") */
+.tpv-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: 100%; max-width: 176px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--bg-main) 60%, transparent); border: 1px solid var(--border-color); box-sizing: border-box; }
+.tpv-m { position: relative; z-index: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 50px; padding: 6px 4px; border: none; border-radius: 12px; background: none; color: var(--text-secondary); font: inherit; font-size: .78rem; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.tpv-m span { max-width: 100%; overflow-wrap: break-word; }
+.tpv-m svg { flex: none; width: 17px; height: 17px; }
 .tpv-m.is-on { background: var(--accent-purple); color: #fff; box-shadow: 0 2px 8px -2px var(--accent-purple); }
-.tpv-open { position: relative; z-index: auto; align-self: flex-start; max-width: 100%; padding: 7px 14px; border: none; border-radius: 999px; background: linear-gradient(120deg, var(--accent-pink), var(--accent-purple)); color: #fff; font: inherit; font-size: .82rem; font-weight: 800; line-height: 1.3; cursor: pointer; overflow-wrap: break-word; }
+.tpv-open { position: relative; z-index: auto; align-self: center; max-width: 100%; padding: 8px 16px; border: none; border-radius: 999px; background: linear-gradient(120deg, var(--accent-pink), var(--accent-purple)); color: #fff; font: inherit; font-size: .82rem; font-weight: 800; line-height: 1.3; text-align: center; cursor: pointer; overflow-wrap: break-word; }
 .tpv-open[hidden] { display: none; }
 .theme-swatch.is-pv { outline: 2px solid var(--accent-purple-text, var(--accent-purple)); outline-offset: 2px; }
 .tpv-m:focus-visible, .tpv-open:focus-visible { outline: 2px solid var(--accent-purple-text, var(--accent-purple)); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { .tpv-phone.is-swap .tpv-ui { animation: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

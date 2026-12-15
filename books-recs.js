@@ -291,7 +291,9 @@ function brecSums() { try { return JSON.parse(localStorage.getItem(BREC_SUM_KEY)
 async function brecLoadSummary(b) {
     const k = `${currentLang}|${brecKey(b)}`;
     const mine = brecSums();
-    if (typeof mine[k] === 'string') return mine[k];
+    // רק תיאור אמיתי נשמר במכשיר; "אין תיאור" נשאל שוב בפעם הבאה (בשרת זה מהטבלה, בלי AI) - אחרת תשובה ריקה אחת
+    // הייתה נשארת לתמיד (2026-12-15: "לכל הספרים אין בכלל תיאור")
+    if (typeof mine[k] === 'string' && mine[k]) return mine[k];
     if (!supabaseClient || typeof getSupabaseAccessToken !== 'function') return null;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 25000);
@@ -307,6 +309,7 @@ async function brecLoadSummary(b) {
         if (!res.ok) return null;
         const j = await res.json();
         if (typeof j.summary !== 'string') return null;
+        if (!j.summary) return '';
         const all = brecSums();
         if (Object.keys(all).length > 600) Object.keys(all).forEach(x => delete all[x]);
         all[k] = j.summary;

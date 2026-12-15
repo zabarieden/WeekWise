@@ -592,12 +592,8 @@ function myDayFocusBtnShows(items) {
     if (!items.length) return typeof appTourFocusDemo !== 'undefined' && appTourFocusDemo;
     if (myDayFilter === 'routine') return true;
     if (myDayFilter !== 'all') return false;
-    const row = document.getElementById('myday-filters');
-    if (!row || row.classList.contains('hidden')) return true;
-    // יום עם לשוניות אבל בלי שגרה (למשל רק יומן ומשימות) - בראש "הכול", אחרת הפוקוס לא היה בשום מקום
-    // (בקשתה 2026-12-13: "לא הבנתי לאן הפוקוס נעלם")
-    const rt = row.querySelector('.myday-filter[data-filter="routine"]');
-    return !rt || rt.classList.contains('hidden');
+    // יום בלי שגרה - גם בראש "הכול", אחרת הפוקוס לא היה בשום מקום (בקשתה 2026-12-13: "לא הבנתי לאן הפוקוס נעלם")
+    return !myDayGroups.has('routine');
 }
 function myDayFocusBtnHtml() {
     const wrap = document.createElement('div');
@@ -617,12 +613,14 @@ function myDayAllDoneKey(items) {
 }
 function renderMyDayTimeline(container, items, focusItems) {
     container.innerHTML = '';
+    // 🃏 הקלפים שנוספו ל"היום שלי" - רק ב"הכל", הכי למטה, אחרי כל מה שיש היום (בקשתה 2026-12-15: "והקלפים שיהיו הכי למטה")
+    const vcEl = myDayFilter === 'all' && typeof vcMyDayEl === 'function' ? vcMyDayEl() : null;
+    try { renderMyDayTimelineBody(container, items, focusItems); } finally { if (vcEl) container.appendChild(vcEl); }
+}
+function renderMyDayTimelineBody(container, items, focusItems) {
     if (myDayFocusBtnShows(items)) container.appendChild(myDayFocusBtnHtml());
     // "הכיוון של היום" לא מוצג בלשונית "תזונה" (בקשתה 2026-12-14)
     if (focusItems && focusItems.length && myDayFilter !== 'food') container.appendChild(buildDailyFocusBanner(focusItems));
-    // 🃏 הקלף של היום שנוסף ל"היום שלי" - רק ב"הכל", מתחת לכיוון של היום (vision-cards.js)
-    const vcEl = myDayFilter === 'all' && typeof vcMyDayEl === 'function' ? vcMyDayEl() : null;
-    if (vcEl) container.appendChild(vcEl);
     // "כל הכבוד, סיימת את כל המשימות להיום" - רק בתוך "היום שלי" הפתוח, באמצע ובראש הרשימה, בכל לשונית (בקשתה 2026-12-13:
     // "שיראו אותו באמצע אבל רק שפותחים את השגרה - אני מנסה שיהיה מנימליסטי ויעיל המסך"). בפס הסגור בבית - כלום (renderMyDayBar).
     // כאן ולא ב-loadTodayTasks, כי כל ציור מחדש של הציר (פתיחה, מעבר לשונית) מנקה את הרשימה.
@@ -635,8 +633,11 @@ function renderMyDayTimeline(container, items, focusItems) {
         msg.innerHTML = withDrawnHeart(myDayEsc(t(doneKey)));
         container.appendChild(msg);
     }
+    // 🥗 "תזונה" ביום בלי שום דבר של אוכל - הסיכום של האוכל (כמה נאכל מתוך היעד) ו-✎ לתפריט, במקום "אין כאן כלום"
+    const foodEmpty = myDayFilter === 'food' && typeof fdRender === 'function' && !items.some(it => it.group === 'food' || it.alsoGroup === 'food');
+    if (foodEmpty) { fdRender(container, []); return; }
     if (!items.length) {
-        container.insertAdjacentHTML('beforeend', `<p class="today-tasks-empty">${myDayEsc(t('today_tasks_empty_hint'))}</p>`);
+        container.insertAdjacentHTML('beforeend', `<p class="today-tasks-empty">${myDayEsc(t(myDayFilter === 'all' ? 'today_tasks_empty_hint' : 'myday_filter_empty'))}</p>`);
         return;
     }
     const shown = items.filter(it => myDayFilter === 'all' || it.group === myDayFilter || it.alsoGroup === myDayFilter);
@@ -689,33 +690,31 @@ function myDayNowMarker(now) {
     return el;
 }
 
-// סינון שאין בו כלום היום לא מוצג (במקום מסך "אין כאן כלום"); אם הוא היה הבחירה - חוזרים ל"הכול".
-// כשיש רק סוג אחד של דברים היום, כל שורת הסינון מוסתרת
+// 🗂️ כל הלשוניות תמיד מוצגות - גם ביום שיש בו רק סוג אחד של דברים (בקשתה 2026-12-15: "אין את כל הטאבים איפה התזונה והכל",
+// בטלפון ובמחשב). לשונית בלי כלום היום: "תזונה" - הסיכום של האוכל (כמה נאכל מתוך היעד, ✎ לתפריט); האחרות - "אין כאן כלום".
+// בפתיחה (myDayFilterAuto) - הלשונית הראשונה לפי הסדר שיש בה משהו היום, וביום עם סוג אחד בלבד - "הכול"
+let myDayGroups = new Set();
 function syncMyDayFilterChips(items) {
     myDayTabsReady();
     const groups = new Set(items.flatMap(it => [it.group, it.alsoGroup]).filter(Boolean));
-    // יעד החודש של אוכל נמצא ב"תזונה" - אז הלשונית מוצגת גם ביום בלי צעדים של אוכל
+    // יעד החודש של אוכל נמצא ב"תזונה"
     if (myDayFocusGoalIsFood(myDayFocusGoal())) groups.add('food');
-    // 🔁 "שגרה" מוצגת בכל יום שיש בו שגרה - גם כשכל מה שבה הוא אוכל (שנמצא ב"תזונה"). בלי זה, ביום שכולו אוכל לא היו
-    // לשוניות בכלל (בקשתה 2026-12-08: "אין פה שגרה ותזונה במובייל לשנות")
+    // 🔁 "שגרה" נחשבת בכל יום שיש בו שגרה - גם כשכל מה שבה הוא אוכל (שנמצא ב"תזונה")
     if (items.some(it => it.kind === 'routine')) groups.add('routine');
+    myDayGroups = groups;
     let current = myDayFilter;
-    document.querySelectorAll('#myday-filters .myday-filter').forEach(btn => {
-        const f = btn.dataset.filter;
-        const empty = f !== 'all' && !groups.has(f);
-        btn.classList.toggle('hidden', empty);
-        if (empty && f === current) current = 'all';
-    });
+    const btns = [...document.querySelectorAll('#myday-filters .myday-filter')];
+    btns.forEach(btn => btn.classList.remove('hidden'));
     if (myDayFilterAuto) {
-        const first = groups.size < 2 ? null : [...document.querySelectorAll('#myday-filters .myday-filter')].find(b => !b.classList.contains('hidden'));
+        const first = groups.size < 2 ? null : btns.find(b => b.dataset.filter === 'all' || groups.has(b.dataset.filter));
         current = first ? first.dataset.filter : 'all';
     }
     if (current !== myDayFilter) {
         myDayFilter = current;
-        document.querySelectorAll('#myday-filters .myday-filter').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === myDayFilter ? 'true' : 'false'));
+        btns.forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === myDayFilter ? 'true' : 'false'));
     }
     const row = document.getElementById('myday-filters');
-    if (row) row.classList.toggle('hidden', groups.size < 2);
+    if (row) row.classList.remove('hidden');
 }
 
 // ↔️ סדר הלשוניות של "היום שלי": לחיצה ארוכה על לשונית וגרירה - בטלפון ובמחשב (בקשתה 2026-12-08: "בלחיצה ארוכה...
