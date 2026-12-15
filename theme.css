@@ -15785,6 +15785,8 @@ html[dir="rtl"] .rp-talk-pick.is-tour .rp-talk-day { padding: 5px 12px; }
    כשהשאלה מופיעה עובר עליה גל אור אחד, טבעת דקה בצבע הערכה נושמת לאט עד שמתחילים לכתוב (ai-chat.js aiChatAskCalm),
    ואחר כך נשאר צל צבעוני עדין. הצבעים מהערכה עצמה - בבהיר ובכהה */
 .ai-chat-msg.is-bot.is-ask, .ai-food-write.is-ask { --ask-c: var(--accent-purple-text, var(--accent-purple)); position: relative; overflow: hidden; isolation: isolate; border-color: color-mix(in srgb, var(--ask-c) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ask-c) 45%, transparent), 0 6px 18px -4px color-mix(in srgb, var(--ask-c) 40%, transparent); }
+/* ✂️ השיחה נגללת, אז שום בועה לא מתכווצת: בועת שאלה (overflow: hidden) נחתכה כשהשיחה התמלאה (נמצא בבדיקה בגרמנית, 2026-12-15) */
+.ai-chat-body > * { flex-shrink: 0; }
 .ai-food-write.is-ask { padding: 10px 13px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--ask-c) 60%, transparent); background: color-mix(in srgb, var(--ask-c) 7%, transparent); }
 .is-ask.is-waiting { animation: aiAskBreath 3.2s ease-in-out .9s infinite; }
 @keyframes aiAskBreath {
@@ -16366,6 +16368,16 @@ html.light-mode .hf-jar-liq { fill: var(--accent-purple); opacity: .48; }
 .keep-goal-ic svg, .keep-goal-ic img { max-width: 24px; max-height: 24px; }
 /* פריט פתוח */
 .keep-ov { z-index: 2600; }
+/* 📷 "לצלם" במחשב: חלון צילום קטן מעל הכול (בטלפון נפתחת המצלמה של הטלפון, 2026-12-15) */
+.keep-shoot { position: fixed; inset: 0; z-index: 2700; display: grid; place-items: center; padding: 16px; background: rgba(10, 6, 18, .72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); box-sizing: border-box; }
+.keep-shoot-box { width: min(100%, 560px); border-radius: 22px; overflow: hidden; background: #0d0a12; box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.keep-shoot video { display: block; width: 100%; height: auto; min-height: 220px; max-height: 68vh; object-fit: contain; background: #0d0a12; }
+.keep-shoot-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 16px 18px; }
+.keep-shoot-x { justify-self: start; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: none; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; font-size: 1rem; cursor: pointer; }
+.keep-shoot-btn { width: 66px; height: 66px; padding: 0; border-radius: 50%; border: 4px solid #fff; background: radial-gradient(circle, #fff 56%, transparent 59%); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-purple) 45%, transparent); cursor: pointer; transition: transform .12s ease; }
+.keep-shoot-btn:active { transform: scale(.93); }
+.keep-shoot-btn:disabled { opacity: .45; cursor: default; }
+.keep-shoot-x:focus-visible, .keep-shoot-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .keep-note { border-radius: 18px; }
 .keep-note b { font-size: 1.25rem; line-height: 1.35; overflow-wrap: anywhere; }
 .keep-note p { margin: 0; font-size: 1.05rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }

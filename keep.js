@@ -45,11 +45,12 @@ function keepWhen(at) {
 const keepIsPast = at => { const d = new Date(at); return !isNaN(d) && d.getTime() <= Date.now(); };
 
 // ---------- התמונות ----------
-// נבחרת תמונה (בטלפון: מצלמה או גלריה). חייב להיקרא מתוך נגיעה
-function keepPick(cb) {
+// נבחרת תמונה (בטלפון: מצלמה או גלריה; עם cam - ישר המצלמה של הטלפון). חייב להיקרא מתוך נגיעה
+function keepPick(cb, cam) {
     document.querySelectorAll('.keep-file').forEach(x => x.remove());
     const inp = document.createElement('input');
     inp.type = 'file'; inp.accept = 'image/*'; inp.className = 'keep-file'; inp.hidden = true;
+    if (cam) inp.setAttribute('capture', 'environment');
     inp.addEventListener('change', () => {
         const f = inp.files && inp.files[0];
         inp.remove();
@@ -59,6 +60,49 @@ function keepPick(cb) {
     });
     (document.querySelector('.phone-wrapper') || document.body).appendChild(inp);
     inp.click();
+}
+// 📷 "לצלם" - המצלמה נפתחת ישר (בקשתה 2026-12-15: "שיהיה אפשרות מהעוזר גם ישר למצלמה... כמובן לבקש אישור בפעם
+// הראשונה מכל משתמש"). בפעם הראשונה כל משתמש מאשר בתוך השיחה, והאישור נשמר בחשבון (weekwise_cam_ok_{u} ב-sync-prefs).
+// בטלפון נפתחת המצלמה של הטלפון; במחשב - חלון צילום קטן, והדפדפן עצמו שואל פעם אחת אם מותר
+const KEEP_PIC_SVG = '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="9.6" r="1.7"/><path d="M20.5 15.2l-4.6-4.6-9.4 8.9"/></svg>';
+const keepCamKey = () => `weekwise_cam_ok_${currentUserId || 'x'}`;
+function keepCamOk() { try { return localStorage.getItem(keepCamKey()) === '1'; } catch { return false; } }
+function keepCamPhone() { try { return matchMedia('(pointer: coarse)').matches; } catch { return false; } }
+// חייב להיקרא מתוך נגיעה
+function keepShoot(cb) {
+    if (keepCamPhone()) keepPick(cb, true);
+    else keepShootWindow(cb);
+}
+async function keepShootWindow(cb) {
+    document.querySelectorAll('.keep-shoot').forEach(x => x.remove());
+    const ov = document.createElement('div');
+    ov.className = 'keep-shoot';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', t('keep_shoot'));
+    ov.innerHTML = `<div class="keep-shoot-box"><video playsinline muted autoplay></video><div class="keep-shoot-bar"><button type="button" class="keep-shoot-x" aria-label="${keepEsc(t('close_btn'))}">✕</button><button type="button" class="keep-shoot-btn" aria-label="${keepEsc(t('keep_shoot'))}" disabled></button><span class="keep-shoot-sp"></span></div></div>`;
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+    const video = ov.querySelector('video'), shot = ov.querySelector('.keep-shoot-btn');
+    let stream = null;
+    const close = () => { if (stream) stream.getTracks().forEach(tr => tr.stop()); stream = null; ov.remove(); };
+    ov.querySelector('.keep-shoot-x').onclick = close;
+    ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    ov.querySelector('.keep-shoot-x').focus({ preventScroll: true });
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    } catch (e) { close(); showAppToast(t('keep_cam_fail'), 'error'); return; }
+    if (!ov.isConnected) { stream.getTracks().forEach(tr => tr.stop()); stream = null; return; }
+    video.srcObject = stream;
+    try { await video.play(); } catch {}
+    shot.disabled = false;
+    shot.focus({ preventScroll: true });
+    shot.onclick = () => {
+        const w = video.videoWidth, h = video.videoHeight;
+        if (!w || !h) return;
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(video, 0, 0, w, h);
+        close();
+        c.toBlob(b => { if (b) cb(new File([b], 'photo.jpg', { type: 'image/jpeg' })); }, 'image/jpeg', .92);
+    };
 }
 // קידוד מחדש בדפדפן: קובץ קטן, והמיקום ששמור בתוך הצילום לא נשמר
 async function keepShrink(file, max, q) {
@@ -541,7 +585,30 @@ function keepChatStart() {
     aiChatHighlightTool('keep');
     if (aiChatAsk) aiChatAsk.forEach(el => el && el.remove());
     const ask = aiChatBubble(t('keep_empty'), 'bot', 'is-ask is-waiting');
-    const row = aiChatChips([{ label: t('keep_pick'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest', onClick: () => keepPick(keepChatPhoto) }]);
+    const row = aiChatChips(keepChatPickChips());
+    aiChatAsk = [ask, row].filter(Boolean);
+}
+// "לצלם" (ישר המצלמה) ו"לבחור תמונה"
+function keepChatPickChips() {
+    return [
+        { label: t('keep_shoot'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest', onClick: keepChatShoot },
+        { label: t('keep_pick'), icon: KEEP_PIC_SVG, cls: 'ai-chat-dest', onClick: () => keepPick(keepChatPhoto) },
+    ];
+}
+// בפעם הראשונה של כל משתמש - שאלה בשיחה לפני שהמצלמה נפתחת
+function keepChatShoot() {
+    if (keepCamOk()) { keepShoot(keepChatPhoto); return; }
+    if (!aiChatIsOpen()) return;
+    if (aiChatAsk) aiChatAsk.forEach(el => el && el.remove());
+    const ask = aiChatBubble(t('keep_cam_ask'), 'bot', 'is-ask is-waiting keep-cam-ask');
+    const row = aiChatChips([
+        { label: t('keep_cam_yes'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest', onClick: () => {
+            try { localStorage.setItem(keepCamKey(), '1'); } catch {}
+            keepShoot(keepChatPhoto);
+            keepChatStart();
+        } },
+        { label: t('apptour_later'), onClick: keepChatStart },
+    ]);
     aiChatAsk = [ask, row].filter(Boolean);
 }
 function keepChatPhoto(file) {
@@ -565,7 +632,7 @@ function keepChatPhoto(file) {
             aiChatHighlightTool(null);
             aiChatSay(t('keep_saved'), [
                 { label: t('gp_open'), onClick: () => { closeAiChat(); openKeepPage(it.id); } },
-                { label: t('keep_add'), icon: AI_CHAT_SVG.camera, cls: 'ai-chat-dest', onClick: () => keepPick(keepChatPhoto) },
+                ...keepChatPickChips(),
             ], 'is-ok');
         },
     }));

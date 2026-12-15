@@ -20,14 +20,14 @@ const SYNC_LS_KEYS = [
     'weekwise_wk_exmore_{u}', 'weekwise_sport_last_type_{u}',
     // 🃏 הנושא של השבוע ב"הקלף של היום"
     'weekwise_vc_week_{u}',
-    // 🎯 יעדים וספרייה; אילו שורות פתוחות ב"בשבילי"
+    // 🎯 יעדים וספרייה (השורות של "בשבילי" תמיד נפתחות סגורות - לא נשמר, 2026-12-15)
     'weekwise_goals_horizon', 'weekwise_wk_badges_{u}', 'weekwise_glib_book_{u}',
     // ♿ נגישות
     'weekwise_ui_scale', 'weekwise_high_contrast', 'weekwise_color_filter',
     // 🎨 הערכה שהייתה לפני הקסומה
     'weekwise_theme_before_magic_{u}',
     // 🧭 מה שכבר ראו פעם אחת - לא חוזר במכשיר אחר
-    'weekwise_tour_day_{u}', 'weekwise_routine_tour_v1_{u}', 'weekwise_good_things_intro_{u}', 'weekwise_good_things_skip_{u}',
+    'weekwise_tour_day_{u}', 'weekwise_routine_tour_v1_{u}', 'weekwise_cam_ok_{u}', 'weekwise_good_things_intro_{u}', 'weekwise_good_things_skip_{u}',
     'weekwise_premium_seen_{u}', 'weekwise_prog_init_{u}',
     // NOT10 Nourish+
     'weekwise_nm_tour_seen', 'weekwise_nm_tour_at', 'weekwise_nm_me1_intro_seen', 'weekwise_nm_photo_nudge_week', 'weekwise_nm_ch_suggest_hidden',
