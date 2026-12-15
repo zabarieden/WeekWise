@@ -3505,7 +3505,7 @@ translations.zh = {
     books_tab_to_buy: "想买",
     books_add_btn: "+ 添加图书",
     books_menu_label: "阅读角",
-    brec_title: "推荐书单", brec_contents: "目录", brec_added: "✓ 已添加", brec_added_toast: "已加入阅读角的“{tab}”", brec_have: "这本书已经在阅读角里了", brec_sum_none: "这本书这里还没有介绍。", brec_sum_fail: "介绍暂时没有加载出来，请稍后再试。", brec_cat_habits: "习惯", brec_cat_motivation: "动力与成功", brec_cat_confidence: "自信", brec_cat_money: "金钱与投资", brec_cat_couples: "爱情与关系", brec_cat_parenting: "育儿", brec_cat_health: "健康与营养", brec_cat_sleep: "睡眠与精力", brec_cat_calm: "平静与正念", brec_cat_productivity: "时间与效率", brec_cat_career: "职业与领导力", brec_cat_communication: "沟通与影响力", brec_cat_creativity: "创造力", brec_cat_resilience: "心理韧性", brec_cat_happiness: "幸福与快乐", brec_cat_thinking: "思维与学习", brec_cat_startup: "创业", brec_cat_minimalism: "整理与极简", brec_cat_stories: "励志故事", brec_cat_meaning: "人生意义", faq_q_book_recs: "“阅读角”旁边的包是什么?", faq_a_book_recs: "阅读角标题旁边的一个小皮包。点一下会打开推荐书单活页夹:目录页有 20 个主题(习惯、金钱与投资、育儿、睡眠等),每个主题里都是有助于个人成长的畅销书。滑动或用 ‹ › 箭头翻页,在目录页点主题就能直接跳过去。“+ 想买”会把书连同封面放进阅读角的“想买”。",
+    brec_title: "推荐书单", brec_contents: "目录", brec_added: "✓ 已添加", brec_added_toast: "已加入阅读角的“{tab}”", brec_have: "这本书已经在阅读角里了", brec_sum_none: "这本书这里还没有介绍。", brec_sum_fail: "介绍暂时没有加载出来，请稍后再试。", brec_cat_habits: "习惯", brec_cat_motivation: "动力与成功", brec_cat_confidence: "自信", brec_cat_money: "金钱与投资", brec_cat_couples: "爱情与关系", brec_cat_parenting: "育儿", brec_cat_health: "健康与营养", brec_cat_sleep: "睡眠与精力", brec_cat_calm: "平静与正念", brec_cat_productivity: "时间与效率", brec_cat_career: "职业与领导力", brec_cat_communication: "沟通与影响力", brec_cat_creativity: "创造力", brec_cat_resilience: "心理韧性", brec_cat_happiness: "幸福与快乐", brec_cat_thinking: "思维与学习", brec_cat_startup: "创业", brec_cat_minimalism: "整理与极简", brec_cat_stories: "励志故事", brec_cat_meaning: "人生意义", faq_q_book_recs: "“阅读角”旁边的包是什么?", faq_a_book_recs: "阅读角标题旁边的一个小皮包。点一下会打开推荐书单活页夹:目录页有 20 个主题(习惯、金钱与投资、育儿、睡眠等),每个主题里都是有助于个人成长的畅销书。滑动或用 ‹ › 箭头翻页,在目录页点主题就能直接跳过去。“+ 想买”会把书连同封面放进阅读角的“想买”。点一下书，它会翻到背面：书名、作者，以及几句关于这本书讲什么的介绍——用应用的语言显示。介绍由 AI 为每本书写一次，不计入你的 AI 操作次数。",
     faq_a_goal_tasks_peek: "共有三种：进行中的天数挑战的每日任务（例如「不吃碳水」）– 在挑战完成前每天都会出现，在那里打 ✓ 也会在目标中勾选当天（反之亦然）；📅 你安排好的目标里程碑 – 在对应日期出现，也会出现在日历中；👣 其他目标的小小一步 – 在添加或编辑目标时设定（每天，或每周在你选择的某一天）。它们和「我的目标」顶部「今天的小小一步」中的是同样的步伐，每个都带有所属目标的图标。当天记录一次 +1，小小一步就会自动勾选（如果小小一步就是称重本身，记录体重也会自动勾选）。",
     faq_q_goal_tasks_peek: "哪些目标任务会出现在「我的一天」中？",
     vision_reminder_weigh_default: "称重",
@@ -4383,4 +4383,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '776';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '777';
