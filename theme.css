@@ -16615,6 +16615,82 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 .tpv-open[hidden] { display: none; }
 .theme-swatch.is-pv { outline: 2px solid var(--accent-purple-text, var(--accent-purple)); outline-offset: 2px; }
 .tpv-m:focus-visible, .tpv-open:focus-visible { outline: 2px solid var(--accent-purple-text, var(--accent-purple)); outline-offset: 2px; }
+/* 🗺️ "מה מפריע לי": מפת הפתרונות, כמה זה מפריע והניסוי של 3 ימים (2026-12-15) - מה שמפריע בעיגול באמצע, החצים מסביב
+   עם קווים מלאים (SVG), הדולק זוהר והשאר מעומעמים. העיגול בגודל של כמה זה מפריע (--chg-core) */
+.chg-map-head { display: flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 800; color: var(--accent-purple-light-text); overflow-wrap: anywhere; }
+.chg-map-head .chg-ic { width: 1rem; height: 1rem; }
+.chg-map { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px; padding: 4px 0; }
+.chg-map-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.chg-map-ln { fill: none; stroke: color-mix(in srgb, var(--accent-purple-light-text) 42%, transparent); stroke-width: 1.6; stroke-linecap: round; }
+.chg-map-ln.is-on { stroke: var(--accent-pink); stroke-width: 2.4; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent-pink) 70%, transparent)); }
+.chg-mk { fill: color-mix(in srgb, var(--accent-purple-light-text) 42%, transparent); }
+.chg-mk.is-on { fill: var(--accent-pink); }
+.chg-arrow { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; box-sizing: border-box; padding: 10px 12px; border-radius: 16px; background: var(--bg-row); border: 1.5px solid color-mix(in srgb, var(--accent-pink) 26%, transparent); color: var(--text-primary); font: inherit; font-size: .9rem; line-height: 1.3; text-align: start; cursor: pointer; overflow-wrap: break-word; hyphens: auto; opacity: .66; transition: opacity .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease; -webkit-tap-highlight-color: transparent; }
+.chg-arrow.on { opacity: 1; font-weight: 600; border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 16%, var(--bg-row)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-pink) 18%, transparent), 0 0 22px color-mix(in srgb, var(--accent-pink) 42%, transparent); }
+.chg-arrow.is-wide { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+.chg-map.is-done .chg-arrow { opacity: 1; cursor: default; }
+.chg-arrow-ic { display: inline-grid; place-items: center; color: var(--accent-purple-light-text); }
+.chg-arrow-ic .chg-ic { width: 1.4rem; height: 1.4rem; }
+.chg-arrow-t { max-width: 100%; }
+.chg-arrow-tag { max-width: 100%; box-sizing: border-box; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--accent-pink) 18%, transparent); color: var(--accent-pink-text, var(--accent-pink)); font-size: .72rem; font-weight: 800; line-height: 1.35; overflow-wrap: break-word; }
+.chg-arrow-res { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: .75rem; font-weight: 600; color: var(--text-secondary); }
+.chg-arrow-res .chg-ic { width: .9rem; height: .9rem; flex: none; color: var(--accent-pink-text, var(--accent-pink)); }
+.chg-arrow-res > span { min-width: 0; overflow-wrap: break-word; }
+.chg-arrow:focus-visible, .chg-map-core:focus-visible, .chg-map-add:focus-visible, .chg-sev-n:focus-visible, .chg-arr-del:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 2px; }
+.chg-map-core { grid-column: 1 / -1; justify-self: center; position: relative; z-index: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.chg-map-core:disabled { cursor: default; }
+.chg-map-c { width: var(--chg-core, 96px); height: var(--chg-core, 96px); box-sizing: border-box; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: radial-gradient(circle at 32% 28%, color-mix(in srgb, #fff 26%, var(--accent-pink)), var(--accent-pink) 45%, var(--accent-purple)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-pink) 14%, transparent), 0 10px 28px -10px var(--accent-pink); text-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: width .7s cubic-bezier(.3, 1.3, .5, 1), height .7s cubic-bezier(.3, 1.3, .5, 1); }
+.chg-map-c > .chg-ic { width: 42%; height: 42%; stroke-width: 1.6; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3)); }
+.chg-map-v { font-size: calc(var(--chg-core, 96px) * .36); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.chg-map-trend { font-size: .7rem; font-weight: 700; line-height: 1.1; white-space: nowrap; opacity: .92; }
+.chg-map-c.is-pop { animation: chgCorePop .75s ease-in forwards; }
+.chg-spark { position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; color: var(--accent-pink); pointer-events: none; z-index: 2; animation: chgSparkOut .95s ease-out forwards; }
+.chg-spark.is-alt { color: var(--accent-purple-light-text); width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; }
+.chg-spark .chg-ic { width: 100%; height: 100%; fill: currentColor; }
+@keyframes chgCorePop { 0% { transform: scale(1); opacity: 1; } 35% { transform: scale(1.22); opacity: 1; } 100% { transform: scale(.1); opacity: 0; } }
+@keyframes chgSparkOut { from { transform: translate(0, 0) scale(.3) rotate(0deg); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1) rotate(80deg); opacity: 0; } }
+.chg-map-add { align-self: center; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 40px; box-sizing: border-box; padding: 6px 16px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--accent-pink) 40%, transparent); background: none; color: var(--accent-purple-light-text); font: inherit; font-size: .9rem; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: break-word; }
+.chg-map-add > span { min-width: 0; }
+.chg-sev-slot:empty { display: none; }
+.chg-sev { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); }
+.chg-sev > b, .chg-trial-q { overflow-wrap: break-word; }
+.chg-sev-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.chg-sev-n { min-width: 0; min-height: 40px; box-sizing: border-box; padding: 0; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--accent-pink) 25%, transparent); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.chg-sev-n.on { background: color-mix(in srgb, var(--accent-pink) 22%, transparent); border-color: var(--accent-pink); }
+.chg-sev-ends { display: flex; justify-content: space-between; gap: 10px; font-size: .75rem; color: var(--text-secondary); }
+.chg-sev-ends span { min-width: 0; overflow-wrap: break-word; }
+.chg-sev-ends span:last-child { text-align: end; }
+.chg-trial { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); }
+.chg-trial-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.chg-trial-head > b { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: break-word; }
+.chg-trial-head .chg-ic { width: 1.1rem; height: 1.1rem; color: var(--accent-purple-light-text); }
+.chg-trial-dots { display: inline-flex; gap: 6px; flex: none; }
+.chg-trial-dots i { width: 12px; height: 12px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--accent-pink) 45%, transparent); }
+.chg-trial-dots i.now { border-color: var(--accent-pink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-pink) 18%, transparent); }
+.chg-trial-dots i.is-yes { background: var(--accent-pink); border-color: var(--accent-pink); }
+.chg-trial-dots i.is-some { background: color-mix(in srgb, var(--accent-pink) 45%, transparent); border-color: var(--accent-pink); }
+.chg-trial-dots i.is-no { background: color-mix(in srgb, var(--text-secondary) 40%, transparent); border-color: transparent; }
+.chg-trial-day { font-size: .85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.chg-trial-sum { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .9rem; }
+.chg-trial-sum .is-yes { font-weight: 700; color: var(--accent-pink-text, var(--accent-pink)); }
+/* החצים (המסך המלא) */
+.chg-arr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.chg-arr-list li { display: flex; align-items: center; gap: 10px; min-height: 52px; box-sizing: border-box; padding-block: 6px; padding-inline: 12px 4px; border-radius: 16px; background: var(--bg-row); border: 1.5px solid color-mix(in srgb, var(--accent-pink) 22%, transparent); color: var(--text-primary); }
+.chg-arr-list li.on { border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 14%, var(--bg-row)); }
+.chg-arr-t { flex: 1; min-width: 0; overflow-wrap: break-word; hyphens: auto; line-height: 1.3; }
+.chg-arr-del { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text-secondary); opacity: .75; cursor: pointer; }
+.chg-arr-del .chg-ic { width: 18px; height: 18px; }
+.chg-arr-ways .chg-help { min-height: 5.25rem; }
+.chg-arr-form { display: flex; flex-direction: column; gap: 10px; }
+.chg-arr-form > .chg-chip { align-self: flex-start; }
+.chg-arr-q { font-size: 1.05rem; color: var(--text-primary); overflow-wrap: break-word; }
+.chg-arr-ai-in { min-height: 96px; resize: vertical; }
+.chg-arr-note { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: .9rem; color: var(--accent-purple-light-text); overflow-wrap: break-word; }
+.chg-arr-note .chg-ic { width: 1rem; height: 1rem; margin-top: 2px; }
+.chg-other-in { min-height: 110px; font-size: 1.05rem; resize: none; }
+.chg-pause-row button[data-act="other-save"] { background: color-mix(in srgb, var(--accent-pink) 22%, transparent); border-color: var(--accent-pink); font-weight: 700; }
+:lang(ja) :is(.chg-arrow-t, .chg-arrow-tag, .chg-arr-t, .chg-trial-day, .chg-sev-ends span, .chg-map-add span) { word-break: auto-phrase; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .chg-map-c, .chg-arrow { transition: none; } .chg-map-c.is-pop, .chg-spark { animation: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

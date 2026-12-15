@@ -219,6 +219,14 @@ function openChangeFlow(topicId) {
     chg = { step: 'topic', topicId: null, bother: '', more: false, helpers: [], moment: '', momentKey: null, time: '21:00', weekday: new Date().getDay(), instead: '', insteadId: null, why: '', planB: '', routine: true, own: false, timeOn: false, gt: null, len: '3w', lenWeeks: 5 };
     const tp0 = topicId ? CHG_TOPICS.find(x => x.id === topicId) : null;
     if (tp0) { chg.topicId = tp0.id; chg.bother = t('chg_t_' + tp0.id); chg.time = tp0.time; chg.step = 'help'; }
+    chgArr = null;
+    const layer = chgLayerEl();
+    layer.setAttribute('aria-label', t('chg_title'));
+    layer.classList.remove('hidden');
+    chgRender();
+}
+// המסך המלא של "מה מפריע לי" - גם לבנייה וגם לחצים של מפת הפתרונות (openChgArrows)
+function chgLayerEl() {
     let layer = document.getElementById('chg-layer');
     if (!layer) {
         layer = document.createElement('div');
@@ -226,12 +234,10 @@ function openChangeFlow(topicId) {
         layer.className = 'chg-layer';
         layer.setAttribute('role', 'dialog');
         layer.setAttribute('aria-modal', 'true');
-        layer.addEventListener('keydown', e => { if (e.key === 'Escape') closeChangeFlow(); });
+        layer.addEventListener('keydown', e => { if (e.key === 'Escape') { if (chgArr) closeChgArrows(); else closeChangeFlow(); } });
         (document.querySelector('.phone-wrapper') || document.body).appendChild(layer);
     }
-    layer.setAttribute('aria-label', t('chg_title'));
-    layer.classList.remove('hidden');
-    chgRender();
+    return layer;
 }
 function closeChangeFlow() {
     if (typeof nmCloseTimePickers === 'function') nmCloseTimePickers();
@@ -599,6 +605,12 @@ function chgPlanCard(goal, milestones) {
     card.className = 'chg-card';
     const due = !goal.is_achieved && chgDaysSince(p.week_start) >= 7;
     const helps = chgPlanHelpers(goal);
+    // 🗺️ מפת הפתרונות, כמה זה מפריע והניסוי של 3 ימים (2026-12-15, ר' למטה)
+    const arrows = chgArrowsOf(goal);
+    const focus = chgFocusKey(goal, arrows);
+    const sev = chgSevOf(p);
+    const lastSev = sev.length ? sev[sev.length - 1] : null;
+    const sevQ = goal.is_achieved ? null : !lastSev ? 'chg_sev_q_now' : chgDaysSince(lastSev.d) >= 7 ? 'chg_sev_q_week' : null;
     // ⏳ התקופה נגמרה - שום דבר לא נסגר (בקשתה 2026-12-07: "מה קורה ששבוע נגמר וזה נגמר? תהיה אפשרות להמשיך? ... אני לא רוצה
     // שתיסגר"): "להמשיך עוד?" עם כמה זמן, או "זה כבר לא מפריע לי". ותוכנית שסומן שהיא כבר לא מפריעה - "להתחיל שוב?"
     const ended = !goal.is_achieved && !!goal.target_date && getLocalDateString() > String(goal.target_date).slice(0, 10);
@@ -606,8 +618,11 @@ function chgPlanCard(goal, milestones) {
     card.innerHTML = `<h4>${chgSvg('swap')}<span>${chgEsc(t('chg_plan_title'))}</span></h4>
         ${ended ? lenBox('more', t('chg_end_q')) : ''}
         ${goal.is_achieved ? lenBox('restart', t('chg_restart_q')) : ''}
+        ${chgMapHtml(goal, arrows, focus)}
+        <div class="chg-sev-slot" data-chg-sev-slot>${sevQ ? chgSevBoxHtml(t(sevQ), null) : ''}</div>
+        ${goal.is_achieved ? '' : chgTrialHtml(goal, arrows, focus)}
         <div class="chg-ifthen"><span>${chgEsc(t('chg_if'))}</span><b>${chgEsc(p.moment)}${p.time ? ` · <bdi dir="ltr">${chgEsc(p.time)}</bdi>` : ''}</b><span>${chgEsc(t('chg_then'))}</span><b>${chgEsc((helps[0] && helps[0].text) || p.instead || goal.title)}</b></div>
-        ${chgSummaryHtml(p.kind || 'd', p.time, Number.isInteger(p.weekday) ? p.weekday : new Date().getDay(), goal.target_date || null, { planB: p.plan_b || '', help2: helps[1] ? helps[1].text : '' })}
+        ${chgSummaryHtml(p.kind || 'd', p.time, Number.isInteger(p.weekday) ? p.weekday : new Date().getDay(), goal.target_date || null, { planB: p.plan_b || '' })}
         ${!goal.is_achieved && chgIsGratitude(p.instead_id) && p.time ? `<label class="chg-switch"><input type="checkbox" data-chg-gt${p.gt ? ' checked' : ''}><span>${chgEsc(t('chg_gt_link_at').replace('{time}', p.time))}</span></label>` : ''}
         ${goal.is_achieved ? '' : `<label class="chg-switch"><input type="checkbox" data-chg-btn${p.button === true ? ' checked' : ''}><span>${chgEsc(t('chg_home_switch'))}</span></label>
         <button type="button" class="chg-try" data-chg-try>${chgSvg('wind')}<span>${chgEsc(t('chg_pause_try'))}</span></button>`}
@@ -645,7 +660,496 @@ function chgPlanCard(goal, milestones) {
         if (typeof setVisionGoalAchieved === 'function') await setVisionGoalAchieved(goal.id);
         chgRenderHomeBtn();
     };
+    chgWireMap(card, goal, sevQ, lastSev);
     return card;
+}
+
+// 🗺️ מפת הפתרונות, ניסוי של 3 ימים והבעיה שמתכווצת (הבחירה שלה 2026-12-15 מתוך 10 רעיונות ל"מה מפריע לי": 1, 2, 3, 7, 8 -
+// "כן תוסיף ותבנה הכל"):
+// 1. מה שמפריע בעיגול באמצע, ועד 6 חצים יוצאים ממנו - כל חץ פתרון קטן. נגיעה בחץ מדליקה אותו ("בזה מתמקדים עכשיו"), והשאר
+//    מתעמעמים אבל נשארים במקום. החץ הדולק הוא ה"אז…" של התוכנית והראשון בכפתור לרגע הקשה.
+// 2. ניסוי של 3 ימים לכל חץ שנדלק: מ-17:00 "איך זה עבד היום?" - עזר / קצת / לא (וערב שנשכח - "ואיך זה עבד אתמול?" למחרת).
+//    אחרי 3 סימונים - "להמשיך עם זה" או "החץ הבא"; בלי בחירה עד סוף היום שאחרי - החץ הבא נדלק לבד (chgTrialAutoAll).
+// 3. "כמה זה מפריע" מ-1 עד 10: בהתחלה, פעם בשבוע, ובכל זמן בנגיעה בעיגול. העיגול באמת קטן (64 + 6 פיקסלים לכל נקודה),
+//    וכשהוא יורד מ-3 ומעלה ל-2 ומטה - מתפוצץ לנצנצים והתוכנית מסומנת כהושגה (עם הגביע).
+// 7. "עצה לחבר קרוב" - התשובה הופכת לחץ. 8. "העוזר ממלא חצים" - 5 פתרונות קטנים (עד 5 דקות כל אחד), בוחרים אילו נכנסים.
+// change_plan: arrows [{k, id, text, src: list|own|friend|ai|other}], focus (k), trial {k, from, marks [{d, a: yes|some|no}],
+// kept}, trials (ניסויים קודמים, 20 אחרונים), sev [{d, v}] (40 אחרונים, אחד ליום)
+const CHG_ARROWS_MAX = 6, CHG_TRIAL_DAYS = 3, CHG_TRIAL_ASK_HOUR = 17;
+// העוזר ממלא חצים - נדלק אחרי שהעדכון של change-plan-ai (mode: 'arrows') עולה לשרת
+const CHG_ARROWS_AI = false;
+function chgNewKey() { return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function chgSameText(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+// החצים של תוכנית; תוכנית מלפני המפה - מה שבחרו שיעזור (עד 2)
+function chgArrowsOf(goal) {
+    const p = (goal && goal.change_plan) || {};
+    if (Array.isArray(p.arrows) && p.arrows.length) return p.arrows.filter(a => a && a.k && (a.id || a.text)).slice(0, CHG_ARROWS_MAX);
+    const list = Array.isArray(p.helpers) && p.helpers.length ? p.helpers : [{ id: p.instead_id || null, text: p.instead || (goal && goal.title) }];
+    return list.slice(0, 2).map((h, i) => ({ k: h.id || `h${i}`, id: h.id || null, text: h.id ? '' : String(h.text || '').slice(0, 80), src: h.id ? 'list' : 'own' })).filter(a => a.id || a.text);
+}
+function chgArrowText(a) { return a ? (a.id ? t('chg_i_' + a.id) : String(a.text || '')) : ''; }
+function chgArrowGlyph(a) { return a.id ? (CHG_HELP_G[a.id] || 'spark') : ({ friend: 'people', ai: 'spark', other: 'heart' })[a.src] || 'pencil'; }
+function chgFocusKey(goal, arrows) {
+    const list = arrows || chgArrowsOf(goal);
+    const f = goal && goal.change_plan ? goal.change_plan.focus : null;
+    return list.some(a => a.k === f) ? f : (list[0] ? list[0].k : null);
+}
+function chgSevOf(p) { return (Array.isArray(p && p.sev) ? p.sev : []).filter(s => s && /^\d{4}-\d{2}-\d{2}$/.test(s.d || '') && Number(s.v) >= 1 && Number(s.v) <= 10); }
+function chgCoreSize(v) { return v ? 64 + v * 6 : 96; }
+let chgSevAnim = null;   // { id, from } - אחרי סימון העיגול מתכווץ (או גדל) מהגודל הקודם
+let chgSevOpenId = null; // נגיעה בעיגול פתחה את "כמה זה מפריע עכשיו?" (נשאר פתוח גם כשהכרטיס מצויר מחדש)
+// הניסוי של החץ הדולק; חץ שעוד לא התחיל - ניסוי חדש מהיום (נשמר בסימון הראשון)
+function chgTrialOf(goal, focus) {
+    const tr = goal.change_plan && goal.change_plan.trial;
+    if (tr && tr.k === focus && Array.isArray(tr.marks)) return { k: tr.k, from: /^\d{4}-\d{2}-\d{2}$/.test(tr.from || '') ? tr.from : getLocalDateString(), marks: tr.marks.filter(m => m && /^\d{4}-\d{2}-\d{2}$/.test(m.d || '') && ['yes', 'some', 'no'].includes(m.a)).slice(0, CHG_TRIAL_DAYS), kept: !!tr.kept };
+    return { k: focus, from: getLocalDateString(), marks: [], kept: false };
+}
+function chgDayBefore(dateStr) { const d = new Date(`${dateStr}T12:00:00`); d.setDate(d.getDate() - 1); return getLocalDateString(d); }
+// על איזה יום שואלים עכשיו: היום - מ-17:00; אתמול - כשנשכח (ורק אם הניסוי כבר היה אתמול); null - אין שאלה
+function chgTrialAskDay(tr) {
+    if (tr.kept || tr.marks.length >= CHG_TRIAL_DAYS) return null;
+    const today = getLocalDateString();
+    const last = tr.marks.length ? tr.marks[tr.marks.length - 1].d : '';
+    if (new Date().getHours() >= CHG_TRIAL_ASK_HOUR && last < today) return today;
+    const yday = chgDayBefore(today);
+    return tr.from <= yday && last < yday ? yday : null;
+}
+// החץ הבא: הראשון אחרי הדולק שעוד לא נוסה, ואם כולם נוסו - פשוט הבא בתור
+function chgNextArrow(arrows, focus, p) {
+    const i = arrows.findIndex(a => a.k === focus);
+    const order = arrows.slice(i + 1).concat(arrows.slice(0, Math.max(0, i))).filter(a => a.k !== focus);
+    const tried = new Set((Array.isArray(p.trials) ? p.trials : []).map(x => x && x.k));
+    return order.find(a => !tried.has(a.k)) || order[0] || null;
+}
+function chgArchiveTrial(p, tr) {
+    if (!tr || !tr.marks || !tr.marks.length) return;
+    p.trials = (Array.isArray(p.trials) ? p.trials : []).concat([{ k: tr.k, from: tr.from, marks: tr.marks }]).slice(-20);
+}
+// כמה ימים עזר החץ בניסוי השלם האחרון שלו (null - עוד לא נוסה 3 ימים)
+function chgArrowRes(p, k) {
+    const full = x => x && x.k === k && Array.isArray(x.marks) && x.marks.length >= CHG_TRIAL_DAYS;
+    const tr = full(p.trial) ? p.trial : (Array.isArray(p.trials) ? p.trials : []).filter(full).pop();
+    return tr ? tr.marks.filter(m => m.a === 'yes').length : null;
+}
+async function chgSavePlan(goal, p, quiet) {
+    if (!supabaseClient || !currentUserId) { if (!quiet) showAppToast(t('error_not_connected'), 'error'); return false; }
+    const { error } = await supabaseClient.from('vision_goals').update({ change_plan: p }).eq('id', goal.id).eq('user_id', currentUserId);
+    if (error) { if (!quiet) showAppToast(t('error_not_connected'), 'error'); return false; }
+    goal.change_plan = p;
+    const cached = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).find(g => g.id === goal.id);
+    if (cached && cached !== goal) cached.change_plan = p;
+    return true;
+}
+function chgRefreshCard() { if (typeof renderVisionGoalsList === 'function' && typeof isGoalsViewOpen === 'function' && isGoalsViewOpen()) renderVisionGoalsList(); }
+
+// המפה: שני חצים מעל העיגול (כשיש 3 ומעלה), והשאר מתחתיו - שניים בשורה, ואחד לבד באמצע. הקווים - SVG שמצויר לפי המקום
+// האמיתי של כל חץ (chgDrawMap), קו מלא עם ראש חץ
+let chgMapUid = 0;
+function chgMapHtml(goal, arrows, focus) {
+    const p = goal.change_plan;
+    const done = !!goal.is_achieved;
+    const tp = CHG_TOPICS.find(x => x.id === p.topic) || null;
+    const sev = chgSevOf(p);
+    const v = sev.length ? Number(sev[sev.length - 1].v) : null;
+    const v0 = sev.length > 1 ? Number(sev[0].v) : null;
+    const anim = chgSevAnim && chgSevAnim.id === goal.id ? chgSevAnim.from : null;
+    const arrow = (a, wide) => {
+        const on = a.k === focus;
+        const res = chgArrowRes(p, a.k);
+        return `<button type="button" class="chg-arrow${on ? ' on' : ''}${wide ? ' is-wide' : ''}" data-arrow="${chgEsc(a.k)}" aria-pressed="${on}"${done ? ' disabled' : ''}><span class="chg-arrow-ic" aria-hidden="true">${chgSvg(chgArrowGlyph(a))}</span><span class="chg-arrow-t">${chgEsc(chgArrowText(a))}</span>${on && !done ? `<span class="chg-arrow-tag">${chgEsc(t('chg_map_focus'))}</span>` : ''}${res !== null ? `<span class="chg-arrow-res">${chgSvg('check')}<span>${chgEsc(t('chg_trial_res').replace('{n}', res))}</span></span>` : ''}</button>`;
+    };
+    const top = arrows.length >= 3 ? arrows.slice(0, 2) : [];
+    const rest = arrows.slice(top.length);
+    const label = v ? t('chg_sev_aria').replace('{v}', v) : t('chg_sev_q_now');
+    const core = `<button type="button" class="chg-map-core" data-chg-core aria-label="${chgEsc(label)}"${done ? ' disabled' : ''}><span class="chg-map-c" style="--chg-core:${chgCoreSize(anim || v)}px">${v ? `<b class="chg-map-v">${v}</b>${v0 !== null && v0 !== v ? `<small class="chg-map-trend" dir="ltr">${v0} → ${v}</small>` : ''}` : chgSvg(tp ? chgTopicGlyph(tp.id) : 'wind')}</span></button>`;
+    const uid = ++chgMapUid;
+    const mk = (id, cls) => `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="chg-mk${cls}" d="M0 0L10 5L0 10z"/></marker>`;
+    return `<div class="chg-map-head">${chgSvg('spark')}<span>${chgEsc(t('chg_map_title'))}</span></div>
+        <div class="chg-map${done ? ' is-done' : ''}" data-chg-map data-uid="${uid}">
+            <svg class="chg-map-lines" aria-hidden="true" focusable="false"><defs>${mk('chg-mk' + uid, '')}${mk('chg-mk-on' + uid, ' is-on')}</defs><g></g></svg>
+            ${top.map(a => arrow(a)).join('')}${core}${rest.map((a, i) => arrow(a, rest.length % 2 === 1 && i === rest.length - 1)).join('')}
+        </div>
+        ${done ? '' : `<button type="button" class="chg-map-add" data-chg-arrows>${chgSvg(arrows.length < CHG_ARROWS_MAX ? 'plus' : 'pencil')}<span>${chgEsc(t(arrows.length < CHG_ARROWS_MAX ? 'chg_map_add' : 'chg_map_edit'))}</span></button>`}`;
+}
+// הקווים מהעיגול לכל חץ: מהקצה של העיגול עד הקצה של הכרטיס של החץ. במידות של הפריסה (גם כשהפאנל באמצע אנימציה של גודל)
+function chgDrawMap(map) {
+    const svg = map && map.isConnected ? map.querySelector('.chg-map-lines') : null;
+    const g = svg && svg.querySelector('g');
+    const c = map && map.querySelector('.chg-map-c');
+    if (!g || !c || !map.offsetWidth) return;
+    const mr = map.getBoundingClientRect();
+    const sc = mr.width / map.offsetWidth || 1;
+    const box = el => { const r = el.getBoundingClientRect(); return { x: (r.left - mr.left) / sc, y: (r.top - mr.top) / sc, w: r.width / sc, h: r.height / sc }; };
+    const cb = box(c);
+    const cx = cb.x + cb.w / 2, cy = cb.y + cb.h / 2, R = cb.w / 2 + 4;
+    svg.setAttribute('viewBox', `0 0 ${map.offsetWidth} ${map.offsetHeight}`);
+    const uid = map.dataset.uid;
+    g.innerHTML = [...map.querySelectorAll('.chg-arrow')].map(b => {
+        const r = box(b);
+        const bx = r.x + r.w / 2, by = r.y + r.h / 2;
+        const dx = bx - cx, dy = by - cy, len = Math.hypot(dx, dy);
+        if (len < 1) return '';
+        const k = Math.min(Math.abs(dx) > .01 ? (r.w / 2 + 6) / Math.abs(dx) : Infinity, Math.abs(dy) > .01 ? (r.h / 2 + 6) / Math.abs(dy) : Infinity);
+        const ex = bx - dx * k, ey = by - dy * k, sx = cx + dx / len * R, sy = cy + dy / len * R;
+        if ((ex - sx) * dx + (ey - sy) * dy <= 12 * len) return '';
+        const on = b.classList.contains('on');
+        return `<line class="chg-map-ln${on ? ' is-on' : ''}" x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" marker-end="url(#chg-mk${on ? '-on' : ''}${uid})"/>`;
+    }).join('');
+}
+function chgSevBoxHtml(q, cur) {
+    return `<div class="chg-check chg-sev"><b>${chgEsc(q)}</b><div class="chg-sev-grid" role="radiogroup" aria-label="${chgEsc(q)}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button type="button" class="chg-sev-n${cur === n ? ' on' : ''}" role="radio" aria-checked="${cur === n}" data-sev="${n}">${n}</button>`).join('')}</div><div class="chg-sev-ends" aria-hidden="true"><span>1 · ${chgEsc(t('chg_sev_low'))}</span><span>10 · ${chgEsc(t('chg_sev_high'))}</span></div></div>`;
+}
+function chgTrialHtml(goal, arrows, focus) {
+    const p = goal.change_plan;
+    const lit = arrows.find(a => a.k === focus);
+    const tr = chgTrialOf(goal, focus);
+    if (!lit || tr.kept) return '';
+    const n = tr.marks.length;
+    const dots = [0, 1, 2].map(i => `<i class="${tr.marks[i] ? 'is-' + tr.marks[i].a : i === n ? 'now' : ''}"></i>`).join('');
+    const head = `<div class="chg-trial-head"><b>${chgSvg('flag')}<span>${chgEsc(t('chg_trial_title'))}</span></b><span class="chg-trial-dots" aria-hidden="true">${dots}</span></div>`;
+    if (n >= CHG_TRIAL_DAYS) {
+        const cnt = a => tr.marks.filter(m => m.a === a).length;
+        const next = chgNextArrow(arrows, focus, p);
+        return `<div class="chg-check chg-trial is-end">${head}<span class="chg-trial-day">${chgEsc(chgArrowText(lit))}</span><p class="chg-trial-sum">${['yes', 'some', 'no'].map(a => `<span class="is-${a}">${chgEsc(t('chg_trial_' + a))} <bdi>${cnt(a)}</bdi></span>`).join('')}</p><b class="chg-trial-q">${chgEsc(t('chg_trial_end'))}</b><div class="chg-chips"><button type="button" class="chg-chip" data-trial-keep>${chgSvg('check')}<span>${chgEsc(t('chg_trial_keep'))}</span></button>${next ? `<button type="button" class="chg-chip" data-trial-next>${chgSvg('swap')}<span>${chgEsc(t('chg_trial_next'))}</span></button>` : ''}</div></div>`;
+    }
+    const day = chgTrialAskDay(tr);
+    return `<div class="chg-check chg-trial">${head}<span class="chg-trial-day">${chgEsc(t('chg_trial_day').replace('{n}', n + 1))} · ${chgEsc(chgArrowText(lit))}</span>${day ? `<b class="chg-trial-q">${chgEsc(t(day === getLocalDateString() ? 'chg_trial_q_today' : 'chg_trial_q_yday'))}</b><div class="chg-chips">${['yes', 'some', 'no'].map(a => `<button type="button" class="chg-chip" data-trial="${a}" data-day="${day}">${chgEsc(t('chg_trial_' + a))}</button>`).join('')}</div>` : ''}</div>`;
+}
+function chgWireMap(card, goal, sevQ, lastSev) {
+    const map = card.querySelector('[data-chg-map]');
+    if (map) {
+        const draw = () => { if (!map.isConnected && ro) { ro.disconnect(); return; } chgDrawMap(map); };
+        const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(draw) : null;
+        if (ro) { ro.observe(map); const c = map.querySelector('.chg-map-c'); if (c) ro.observe(c); }
+        requestAnimationFrame(draw);
+        // אחרי "כמה זה מפריע" - העיגול עובר מהגודל הקודם לחדש
+        if (chgSevAnim && chgSevAnim.id === goal.id) {
+            const v = chgSevOf(goal.change_plan).pop();
+            chgSevAnim = null;
+            const c = map.querySelector('.chg-map-c');
+            if (c && v) requestAnimationFrame(() => requestAnimationFrame(() => c.style.setProperty('--chg-core', chgCoreSize(Number(v.v)) + 'px')));
+        }
+    }
+    card.querySelectorAll('[data-arrow]').forEach(b => b.onclick = () => chgLightArrow(goal, b.dataset.arrow, b));
+    const slot = card.querySelector('[data-chg-sev-slot]');
+    const wireSev = () => card.querySelectorAll('[data-sev]').forEach(b => b.onclick = () => chgSetSev(goal, Number(b.dataset.sev), b));
+    const core = card.querySelector('[data-chg-core]');
+    const openSev = focusIt => {
+        slot.innerHTML = chgSevBoxHtml(t('chg_sev_q_now'), lastSev ? Number(lastSev.v) : null);
+        wireSev();
+        if (focusIt) (slot.querySelector('.chg-sev-n.on') || slot.querySelector('.chg-sev-n'))?.focus({ preventScroll: true });
+    };
+    if (slot && !sevQ && chgSevOpenId === goal.id) openSev(false);
+    if (core && slot) core.onclick = () => {
+        if (sevQ) { slot.querySelector('.chg-sev-n')?.focus({ preventScroll: true }); return; }
+        if (chgSevOpenId === goal.id) { chgSevOpenId = null; slot.innerHTML = ''; return; }
+        chgSevOpenId = goal.id;
+        openSev(true);
+    };
+    wireSev();
+    card.querySelectorAll('[data-trial]').forEach(b => b.onclick = () => chgTrialMark(goal, b.dataset.day, b.dataset.trial, b));
+    const keep = card.querySelector('[data-trial-keep]');
+    if (keep) keep.onclick = () => chgTrialChoose(goal, true, keep);
+    const next = card.querySelector('[data-trial-next]');
+    if (next) next.onclick = () => chgTrialChoose(goal, false, next);
+    const add = card.querySelector('[data-chg-arrows]');
+    if (add) add.onclick = () => openChgArrows(goal.id);
+}
+function chgLock(btn, sel, on) { const box = btn && btn.closest(sel); if (box) box.querySelectorAll('button').forEach(x => { x.disabled = on; }); }
+// נגיעה בחץ: הוא נדלק ומתחיל ניסוי חדש של 3 ימים (הניסוי של החץ הקודם נשמר בהיסטוריה)
+async function chgLightArrow(goal, k, btn) {
+    if (goal.is_achieved) return;
+    const arrows = chgArrowsOf(goal);
+    const focus = chgFocusKey(goal, arrows);
+    if (!arrows.some(a => a.k === k) || focus === k) return;
+    chgLock(btn, '.chg-map', true);
+    const p = { ...goal.change_plan, arrows };
+    chgArchiveTrial(p, chgTrialOf(goal, focus));
+    p.focus = k;
+    p.trial = { k, from: getLocalDateString(), marks: [] };
+    if (!(await chgSavePlan(goal, p))) { chgLock(btn, '.chg-map', false); return; }
+    showAppToast(t('chg_arrow_lit'));
+    chgRefreshCard();
+}
+async function chgSetSev(goal, v, btn) {
+    if (!(v >= 1 && v <= 10)) return;
+    chgLock(btn, '.chg-sev', true);
+    const p = { ...goal.change_plan };
+    const today = getLocalDateString();
+    const prev = chgSevOf(p);
+    const last = prev.length ? Number(prev[prev.length - 1].v) : null;
+    p.sev = prev.filter(s => s.d !== today).concat([{ d: today, v }]).slice(-40);
+    if (!(await chgSavePlan(goal, p))) { chgLock(btn, '.chg-sev', false); return; }
+    chgSevOpenId = null;
+    if (v <= 2 && last !== null && last > 2 && !goal.is_achieved) { chgSevWin(goal, btn); return; }
+    chgSevAnim = last !== null && last !== v ? { id: goal.id, from: last } : null;
+    showAppToast(t('chg_sev_saved').replace('{v}', v));
+    chgRefreshCard();
+}
+// 🎆 מ-3 ומעלה ל-2 ומטה: העיגול מתפוצץ לנצנצים (ציור, לא אימוג'י), ואז התוכנית מסומנת כהושגה - החגיגה והגביע
+function chgSevWin(goal, btn) {
+    const card = btn && btn.closest('.chg-card');
+    const c = card && card.querySelector('.chg-map-c');
+    if (c && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        c.classList.add('is-pop');
+        for (let i = 0; i < 14; i++) {
+            const s = document.createElement('span');
+            const ang = (i / 14) * Math.PI * 2 + Math.random() * .4, dist = 56 + Math.random() * 52;
+            s.className = 'chg-spark' + (i % 3 ? '' : ' is-alt');
+            s.style.setProperty('--dx', `${(Math.cos(ang) * dist).toFixed(0)}px`);
+            s.style.setProperty('--dy', `${(Math.sin(ang) * dist).toFixed(0)}px`);
+            s.style.animationDelay = `${Math.round(Math.random() * 140)}ms`;
+            s.innerHTML = chgSvg('spark');
+            c.parentElement.appendChild(s);
+        }
+    }
+    showAppToast(t('chg_sev_win'));
+    setTimeout(async () => {
+        if (typeof setVisionGoalAchieved === 'function') await setVisionGoalAchieved(goal.id);
+        chgRenderHomeBtn();
+    }, 1100);
+}
+async function chgTrialMark(goal, d, a, btn) {
+    const arrows = chgArrowsOf(goal);
+    const focus = chgFocusKey(goal, arrows);
+    const tr = chgTrialOf(goal, focus);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || !['yes', 'some', 'no'].includes(a) || tr.marks.length >= CHG_TRIAL_DAYS) return;
+    chgLock(btn, '.chg-trial', true);
+    const marks = tr.marks.filter(m => m.d !== d).concat([{ d, a }]).sort((x, y) => x.d.localeCompare(y.d));
+    const p = { ...goal.change_plan, arrows, focus, trial: { k: focus, from: tr.from, marks } };
+    if (!(await chgSavePlan(goal, p))) { chgLock(btn, '.chg-trial', false); return; }
+    showAppToast(t('chg_trial_saved').replace('{n}', marks.length));
+    chgRefreshCard();
+}
+// אחרי 3 ימים: "להמשיך עם זה" (החץ נשאר דולק, בלי ניסוי) או "החץ הבא" (ניסוי חדש מהיום)
+async function chgTrialChoose(goal, keep, btn) {
+    const arrows = chgArrowsOf(goal);
+    const focus = chgFocusKey(goal, arrows);
+    const tr = chgTrialOf(goal, focus);
+    const p = { ...goal.change_plan, arrows };
+    if (keep) { p.focus = focus; p.trial = { k: focus, from: tr.from, marks: tr.marks, kept: true }; }
+    else {
+        const nx = chgNextArrow(arrows, focus, p);
+        if (!nx) return;
+        chgArchiveTrial(p, tr);
+        p.focus = nx.k;
+        p.trial = { k: nx.k, from: getLocalDateString(), marks: [] };
+    }
+    chgLock(btn, '.chg-trial', true);
+    if (!(await chgSavePlan(goal, p))) { chgLock(btn, '.chg-trial', false); return; }
+    showAppToast(t(keep ? 'chg_trial_kept' : 'chg_arrow_lit'));
+    chgRefreshCard();
+}
+// לא בחרו עד סוף היום שאחרי הסימון השלישי - החץ הבא נדלק לבד (ואם אין עוד חץ - ממשיכים עם זה)
+function chgTrialAutoPlan(goal) {
+    if (!goal || goal.is_achieved || !goal.change_plan || typeof goal.change_plan !== 'object') return null;
+    const arrows = chgArrowsOf(goal);
+    const focus = chgFocusKey(goal, arrows);
+    if (!focus) return null;
+    const tr = chgTrialOf(goal, focus);
+    if (tr.kept || tr.marks.length < CHG_TRIAL_DAYS || chgDaysSince(tr.marks[tr.marks.length - 1].d) < 2) return null;
+    const p = { ...goal.change_plan, arrows };
+    const nx = chgNextArrow(arrows, focus, p);
+    if (nx) { chgArchiveTrial(p, tr); p.focus = nx.k; p.trial = { k: nx.k, from: getLocalDateString(), marks: [] }; }
+    else { p.focus = focus; p.trial = { k: focus, from: tr.from, marks: tr.marks, kept: true }; }
+    return p;
+}
+let chgAutoBusy = false;
+async function chgTrialAutoAll() {
+    if (chgAutoBusy || !supabaseClient || !currentUserId) return;
+    const list = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).map(g => [g, chgTrialAutoPlan(g)]).filter(x => x[1]);
+    if (!list.length) return;
+    chgAutoBusy = true;
+    let changed = false;
+    try { for (const [g, p] of list) if (await chgSavePlan(g, p, true)) changed = true; } catch { /* בפעם הבאה */ } finally { chgAutoBusy = false; }
+    if (changed) chgRefreshCard();
+}
+
+// ➕ החצים: רעיונות מוכנים של הנושא, "לכתוב בעצמי", "עצה לחבר קרוב" ו"העוזר ממלא חצים"; ✕ מוריד חץ (לא את האחרון)
+let chgArr = null;
+function chgArrGoal() { return chgArr ? (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).find(g => g.id === chgArr.goalId) || null : null; }
+function openChgArrows(goalId) {
+    const goal = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).find(g => g.id === goalId);
+    if (!goal || !goal.change_plan) return;
+    chg = null;
+    chgArr = { goalId, mode: null, text: '', ai: null, pick: [], busy: false };
+    const layer = chgLayerEl();
+    layer.setAttribute('aria-label', t('chg_map_title'));
+    layer.classList.remove('hidden');
+    chgArrRender();
+    setTimeout(() => layer.querySelector('[data-act="close"]')?.focus({ preventScroll: true }), 60);
+}
+function closeChgArrows() {
+    const layer = document.getElementById('chg-layer');
+    if (layer) layer.classList.add('hidden');
+    chgArr = null;
+    chgRefreshCard();
+}
+function chgArrRender() {
+    const layer = document.getElementById('chg-layer');
+    const goal = chgArrGoal();
+    if (!layer || !goal) return;
+    const p = goal.change_plan;
+    const tp = CHG_TOPICS.find(x => x.id === p.topic) || null;
+    const arrows = chgArrowsOf(goal);
+    const focus = chgFocusKey(goal, arrows);
+    const full = arrows.length >= CHG_ARROWS_MAX;
+    const ideas = tp ? tp.insteads.filter(it => !arrows.some(a => a.id === it.id || chgSameText(chgArrowText(a), t('chg_i_' + it.id)))) : [];
+    const m = chgArr.mode;
+    const list = `<ul class="chg-arr-list">${arrows.map(a => `<li class="${a.k === focus ? 'on' : ''}"><span class="chg-arrow-ic" aria-hidden="true">${chgSvg(chgArrowGlyph(a))}</span><span class="chg-arr-t">${chgEsc(chgArrowText(a))}</span>${arrows.length > 1 ? `<button type="button" class="chg-arr-del" data-arr-del="${chgEsc(a.k)}" aria-label="${chgEsc(`${t('chg_arr_remove')}: ${chgArrowText(a)}`)}">${chgSvg('x')}</button>` : ''}</li>`).join('')}</ul>`;
+    const ways = [['own', 'pencil', 'chg_arr_own'], ['friend', 'people', 'chg_arr_friend']].concat(CHG_ARROWS_AI ? [['ai', 'spark', 'chg_arr_ai']] : []);
+    let form = '';
+    if (m === 'own' || m === 'friend') {
+        const q = t(m === 'friend' ? 'chg_arr_friend_q' : 'chg_arr_own');
+        form = `<div class="chg-arr-form">${m === 'friend' ? `<b class="chg-arr-q">${chgEsc(q)}</b>` : ''}<textarea class="chg-input chg-grow" id="chg-arr-in" rows="1" maxlength="80" aria-label="${chgEsc(q)}"${m === 'own' ? ` placeholder="${chgEsc(t('chg_instead_ph'))}"` : ''}>${chgEsc(chgArr.text)}</textarea><button type="button" class="chg-chip on" data-arr-save>${chgSvg('plus')}<span>${chgEsc(t('chg_arr_add'))}</span></button></div>`;
+    } else if (m === 'ai') {
+        const ai = chgArr.ai;
+        const lock = (typeof isPremiumUser !== 'undefined' && isPremiumUser) || cachedChangeAiLifetimeUsed < CHANGE_AI_FREE_LIFETIME_LIMIT ? '' : ' 🔒';
+        form = `<div class="chg-arr-form"><b class="chg-arr-q">${chgEsc(t('chg_ai_q'))}</b><textarea class="chg-input chg-arr-ai-in" id="chg-arr-ai" rows="3" maxlength="600" aria-label="${chgEsc(t('chg_ai_q'))}">${chgEsc(chgArr.text)}</textarea>
+            ${ai ? `<div class="chg-helps chg-arr-sugs">${ai.list.map((s, i) => { const on = chgArr.pick.includes(i); return `<button type="button" class="chg-help${on ? ' on' : ''}" data-arr-sug="${i}" aria-pressed="${on}">${chgSvg('spark')}<span class="chg-help-t">${chgEsc(s)}</span></button>`; }).join('')}</div>${ai.note ? `<p class="chg-arr-note">${chgSvg('heart')}<span>${chgEsc(ai.note)}</span></p>` : ''}<button type="button" class="chg-chip on" data-arr-ai-add${chgArr.pick.length ? '' : ' disabled'}>${chgSvg('plus')}<span>${chgEsc(t('chg_arr_ai_add').replace('{n}', chgArr.pick.length))}</span></button>`
+                : `<button type="button" class="chg-ai-btn" data-arr-ai-go>${chgSvg('spark')}<span>${chgEsc(t('chg_arr_ai_go'))}${lock}</span></button>`}</div>`;
+    }
+    const body = `<h1 class="chg-title is-start chg-dirt">${chgEsc(t('chg_map_title'))}</h1>
+        ${list}
+        ${full ? '' : `${ideas.length ? `<div class="chg-label"><span>${chgEsc(t('chg_arr_ideas'))}</span><div class="chg-chips">${ideas.map(it => `<button type="button" class="chg-chip" data-arr-idea="${it.id}">${chgSvg(CHG_HELP_G[it.id] || 'plus')}<span>${chgEsc(t('chg_i_' + it.id))}</span></button>`).join('')}</div></div>` : ''}
+        <div class="chg-helps chg-arr-ways">${ways.map(([k, g, key]) => `<button type="button" class="chg-help${m === k ? ' on' : ''}" data-arr-way="${k}" aria-pressed="${m === k}">${chgSvg(g)}<span class="chg-help-t">${chgEsc(t(key))}</span></button>`).join('')}</div>
+        ${form}`}`;
+    layer.innerHTML = `<div class="chg-sheet"><div class="chg-top"><span></span><span></span><button type="button" class="chg-icon-btn" data-act="close" aria-label="${chgEsc(t('close_btn'))}">${chgSvg('x')}</button></div><div class="chg-body">${body}</div><button type="button" class="chg-next" data-act="close">${chgEsc(t('close_btn'))}</button></div>`;
+    chgArrWire(layer);
+}
+function chgArrWire(layer) {
+    layer.querySelectorAll('[data-act="close"]').forEach(b => b.onclick = closeChgArrows);
+    const readText = () => { const el = layer.querySelector('#chg-arr-in, #chg-arr-ai'); if (el && chgArr) chgArr.text = el.value; };
+    layer.querySelectorAll('[data-arr-way]').forEach(b => b.onclick = () => {
+        readText();
+        const k = b.dataset.arrWay;
+        if (chgArr.mode === k) { chgArr.mode = null; chgArrRender(); return; }
+        if (k === 'ai' && !(typeof isPremiumUser !== 'undefined' && isPremiumUser) && cachedChangeAiLifetimeUsed >= CHANGE_AI_FREE_LIFETIME_LIMIT && !chgArr.ai) { showAiFreeLimitReached('feature_name_change_ai', CHANGE_AI_FREE_LIFETIME_LIMIT); return; }
+        const goal = chgArrGoal();
+        chgArr.text = k === 'ai' ? (chgArr.mode === 'ai' ? chgArr.text : String((goal && (goal.title || goal.change_plan.bother)) || '')) : '';
+        chgArr.mode = k;
+        chgArrRender();
+        setTimeout(() => { const el = layer.querySelector('#chg-arr-in, #chg-arr-ai'); if (el) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); } }, 40);
+    });
+    layer.querySelectorAll('[data-arr-idea]').forEach(b => b.onclick = async () => {
+        readText();
+        b.disabled = true;
+        if (await chgArrAdd([{ id: b.dataset.arrIdea, src: 'list' }])) chgArrRender(); else b.disabled = false;
+    });
+    layer.querySelectorAll('[data-arr-del]').forEach(b => b.onclick = () => { readText(); chgArrDel(b.dataset.arrDel, b); });
+    const save = layer.querySelector('[data-arr-save]');
+    const inp = layer.querySelector('#chg-arr-in');
+    if (save && inp) {
+        const go = async () => {
+            const text = inp.value.trim();
+            if (!text) { inp.focus(); return; }
+            save.disabled = true;
+            if (await chgArrAdd([{ text, src: chgArr.mode === 'friend' ? 'friend' : 'own' }])) { chgArr.text = ''; chgArr.mode = null; chgArrRender(); } else save.disabled = false;
+        };
+        save.onclick = go;
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    }
+    layer.querySelectorAll('.chg-grow').forEach(el => {
+        const fit = () => { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; };
+        fit(); el.addEventListener('input', fit);
+    });
+    const aiGo = layer.querySelector('[data-arr-ai-go]');
+    if (aiGo) aiGo.onclick = () => chgArrAiGo(aiGo);
+    layer.querySelectorAll('[data-arr-sug]').forEach(b => b.onclick = () => {
+        readText();
+        const i = Number(b.dataset.arrSug);
+        const goal = chgArrGoal();
+        const room = CHG_ARROWS_MAX - (goal ? chgArrowsOf(goal).length : 0);
+        if (chgArr.pick.includes(i)) chgArr.pick = chgArr.pick.filter(x => x !== i);
+        else if (chgArr.pick.length >= room) { showAppToast(t('chg_arr_max')); return; }
+        else chgArr.pick.push(i);
+        chgArrRender();
+    });
+    const aiAdd = layer.querySelector('[data-arr-ai-add]');
+    if (aiAdd) aiAdd.onclick = async () => {
+        if (!chgArr.ai || !chgArr.pick.length) return;
+        aiAdd.disabled = true;
+        const items = chgArr.pick.slice().sort((a, b) => a - b).map(i => ({ text: chgArr.ai.list[i], src: 'ai' }));
+        if (await chgArrAdd(items)) { chgArr.mode = null; chgArr.ai = null; chgArr.pick = []; chgArrRender(); } else aiAdd.disabled = false;
+    };
+}
+// מוסיף חצים (בלי כפולים, עד 6). true - נשמר
+async function chgArrAdd(items) {
+    const goal = chgArrGoal();
+    if (!goal || chgArr.busy) return false;
+    const arrows = chgArrowsOf(goal);
+    const room = CHG_ARROWS_MAX - arrows.length;
+    if (room <= 0) { showAppToast(t('chg_arr_max')); return false; }
+    const have = arrows.map(chgArrowText);
+    const add = [];
+    items.forEach(it => {
+        const text = it.id ? '' : String(it.text || '').trim().slice(0, 80);
+        const shown = it.id ? t('chg_i_' + it.id) : text;
+        if (!shown || have.some(h => chgSameText(h, shown))) return;
+        have.push(shown);
+        add.push({ k: chgNewKey(), id: it.id || null, text, src: it.src || 'own' });
+    });
+    if (!add.length) { showAppToast(t('chg_arr_added')); return true; }
+    if (add.length > room) { showAppToast(t('chg_arr_max')); add.length = room; }
+    chgArr.busy = true;
+    const p = { ...goal.change_plan, arrows: arrows.concat(add), focus: chgFocusKey(goal, arrows) };
+    const ok = await chgSavePlan(goal, p);
+    if (chgArr) chgArr.busy = false;
+    if (ok) showAppToast(t('chg_arr_added'));
+    return ok;
+}
+async function chgArrDel(k, btn) {
+    const goal = chgArrGoal();
+    if (!goal || chgArr.busy) return;
+    const arrows = chgArrowsOf(goal);
+    if (arrows.length <= 1 || !arrows.some(a => a.k === k)) return;
+    const left = arrows.filter(a => a.k !== k);
+    const focus = chgFocusKey(goal, arrows);
+    const p = { ...goal.change_plan, arrows: left };
+    if (focus === k) { chgArchiveTrial(p, chgTrialOf(goal, focus)); p.focus = left[0].k; p.trial = { k: left[0].k, from: getLocalDateString(), marks: [] }; }
+    else p.focus = focus;
+    if (btn) btn.disabled = true;
+    chgArr.busy = true;
+    const ok = await chgSavePlan(goal, p);
+    if (chgArr) chgArr.busy = false;
+    if (ok) chgArrRender(); else if (btn) btn.disabled = false;
+}
+// "העוזר ממלא חצים": מה שכתבו → 5 פתרונות קטנים; אותם 5 ניסיונות חינם של "לבנות תוכנית מהמילים שלי", ובפרימיום - המכסה
+async function chgArrAiGo(btn) {
+    if (!CHG_ARROWS_AI) return;
+    if (!(typeof isPremiumUser !== 'undefined' && isPremiumUser) && cachedChangeAiLifetimeUsed >= CHANGE_AI_FREE_LIFETIME_LIMIT) { showAiFreeLimitReached('feature_name_change_ai', CHANGE_AI_FREE_LIFETIME_LIMIT); return; }
+    const goal = chgArrGoal();
+    const inp = document.getElementById('chg-arr-ai');
+    const text = (inp && inp.value || '').trim();
+    if (!goal || !text) { if (inp) inp.focus(); showAppToast(t('chg_need_topic'), 'error'); return; }
+    chgArr.text = text;
+    btn.disabled = true;
+    const span = btn.querySelector('span');
+    const label = span ? span.textContent : '';
+    if (span) span.textContent = t('chg_ai_working');
+    try {
+        const { data: s } = await supabaseClient.auth.getSession();
+        const token = s && s.session ? s.session.access_token : null;
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/change-plan-ai`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ mode: 'arrows', text, lang: currentLang, have: chgArrowsOf(goal).map(chgArrowText) }) });
+        const r = await res.json().catch(() => ({}));
+        if (r.error === 'limit_reached') {
+            if (r.scope === 'free_lifetime') { cachedChangeAiLifetimeUsed = Math.max(cachedChangeAiLifetimeUsed, CHANGE_AI_FREE_LIFETIME_LIMIT); showAiFreeLimitReached('feature_name_change_ai', CHANGE_AI_FREE_LIFETIME_LIMIT); }
+            else if (typeof openAiTopupSheet === 'function') openAiTopupSheet();
+            else showAppToast(t('routine_ai_limit'), 'error');
+            return;
+        }
+        const list = Array.isArray(r.arrows) ? r.arrows.map(x => String(x || '').trim().slice(0, 80)).filter(Boolean).slice(0, 5) : [];
+        if (!res.ok || !list.length) { showAppToast(t('chg_ai_failed'), 'error'); return; }
+        if (!(typeof isPremiumUser !== 'undefined' && isPremiumUser)) cachedChangeAiLifetimeUsed++;
+        if (!chgArr || chgArr.goalId !== goal.id) return;
+        chgArr.ai = { list, note: String(r.note || '').trim().slice(0, 200) };
+        chgArr.pick = [];
+        chgArrRender();
+    } catch {
+        showAppToast(t('chg_ai_failed'), 'error');
+    } finally {
+        if (btn.isConnected) { btn.disabled = false; if (span) span.textContent = label; }
+    }
 }
 // ⏳ "להמשיך עוד" / "להתחיל שוב": תאריך סיום חדש מהיום, והכל נשאר - הסולם, הרגעים הקשים, השם. תוכנית שנסגרה נפתחת שוב
 // עם הכפתור לרגע הקשה במסך הבית, ו"איך הלך השבוע?" בעוד שבוע
@@ -808,10 +1312,12 @@ async function chgAiBuild(btn) {
 // כל נגיעה נשמרת ב-change_plan.uses (60 אחרונות), עם מה שנבחר (h: מזהה, או x: הטקסט)
 const CHG_BREATH_SECS = 30, CHG_BREATH_IN = 4, CHG_BREATH_CYCLE = 10;
 let chgBreathTimer = 0;
+// מה שעוזר = החצים של מפת הפתרונות: הדולק ראשון, ועד 4 (בכפתור לרגע הקשה וב"אז…" של התוכנית)
 function chgPlanHelpers(goal) {
-    const p = goal.change_plan || {};
-    const list = Array.isArray(p.helpers) && p.helpers.length ? p.helpers : [{ id: p.instead_id || null, text: p.instead || goal.title }];
-    return list.slice(0, 2).map(h => ({ id: h.id || null, text: h.id ? t('chg_i_' + h.id) : (h.text || '') })).filter(h => h.text);
+    const arrows = chgArrowsOf(goal);
+    const f = chgFocusKey(goal, arrows);
+    return arrows.filter(a => a.k === f).concat(arrows.filter(a => a.k !== f)).slice(0, 4)
+        .map(a => ({ id: a.id || null, text: chgArrowText(a), g: chgArrowGlyph(a) })).filter(h => h.text);
 }
 function chgButtonGoals() {
     return (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : [])
@@ -888,7 +1394,11 @@ function chgOpenPause(goalId) {
         if (a === 'close') chgClosePause();
         else if (a === 'again') chgStepBreathe(layer, goal);
         else if (a === 'pick') chgStepPick(layer, goal);
-        else if (a === 'did' || a === 'skip') chgPauseDone(goal.id, a, b);
+        else if (a === 'other') chgStepOther(layer, goal);
+        else if (a === 'other-save') {
+            const x = (layer.querySelector('#chg-other-in')?.value || '').trim();
+            chgPauseDone(goal.id, 'did', b, x ? { x, arrow: true } : null);
+        } else if (a === 'did' || a === 'skip') chgPauseDone(goal.id, a, b);
     });
     chgStepBreathe(layer, goal, true);
 }
@@ -923,12 +1433,25 @@ function chgStepPick(layer, goal) {
     const n = chgWeekUses(p);
     chgStepShow(layer, 1, `${chgEsc(chgMomentName(goal))}<span>${chgEsc(t('chg_step_pick'))}</span>`, `
         <div class="chg-pause-gap"></div>
-        ${chgPlanHelpers(goal).map(h => `<button type="button" class="chg-pause-card" data-act="did"${h.id ? ` data-h="${chgEsc(h.id)}"` : ` data-x="${chgEsc(h.text)}"`}><span class="chg-pause-card-ic">${chgSvg(h.id ? (CHG_HELP_G[h.id] || 'spark') : (tp ? chgTopicGlyph(tp.id) : 'spark'))}</span><span class="chg-pause-card-t">${chgEsc(h.text)}</span></button>`).join('')}
-        <button type="button" class="chg-pause-card is-other" data-act="did"><span class="chg-pause-card-ic">${chgSvg('check')}</span><span class="chg-pause-card-t">${chgEsc(t('chg_step_other'))}</span></button>
+        ${chgPlanHelpers(goal).map(h => `<button type="button" class="chg-pause-card" data-act="did"${h.id ? ` data-h="${chgEsc(h.id)}"` : ` data-x="${chgEsc(h.text)}"`}><span class="chg-pause-card-ic">${chgSvg(h.id ? h.g : (h.g === 'pencil' && tp ? chgTopicGlyph(tp.id) : h.g))}</span><span class="chg-pause-card-t">${chgEsc(h.text)}</span></button>`).join('')}
+        <button type="button" class="chg-pause-card is-other" data-act="other"><span class="chg-pause-card-ic">${chgSvg('check')}</span><span class="chg-pause-card-t">${chgEsc(t('chg_step_other'))}</span></button>
         <div class="chg-pause-gap"></div>
         ${n ? `<div class="chg-pause-week">${chgSvg('check')}<span>${chgEsc(n === 1 ? t('chg_pause_week_one') : t('chg_pause_week').replace('{n}', n))}</span></div>` : ''}
         <div class="chg-pause-row"><button type="button" data-act="again">${chgEsc(t('chg_pause_more'))}</button><button type="button" data-act="skip">${chgEsc(t('chg_pause_skip'))}</button></div>`);
     layer.querySelector('.chg-step-t').focus({ preventScroll: true });
+}
+// ✍️ "משהו אחר עזר לי" (בקשתה 2026-12-15: "מה זה משהו אחר עזר לי?" - והסכימה לשדה): "מה עזר?" - נשמר ברגעים הקשים, ונוסף
+// כחץ במפת הפתרונות (אם יש מקום ואם הוא עוד לא שם). "בלי לכתוב" - כמו קודם, רק "עשיתי את זה"
+function chgStepOther(layer, goal) {
+    chgStepShow(layer, 1, `${chgEsc(chgMomentName(goal))}<span>${chgEsc(t('chg_other_q'))}</span>`, `
+        <div class="chg-pause-gap"></div>
+        <textarea class="chg-input chg-other-in" id="chg-other-in" rows="3" maxlength="80" aria-label="${chgEsc(t('chg_other_q'))}"></textarea>
+        <div class="chg-pause-gap"></div>
+        <div class="chg-pause-row"><button type="button" data-act="other-save">${chgEsc(t('vision_goal_save_btn'))}</button><button type="button" data-act="did">${chgEsc(t('chg_other_skip'))}</button></div>`);
+    const inp = layer.querySelector('#chg-other-in');
+    if (!inp) return;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); layer.querySelector('[data-act="other-save"]')?.click(); } });
+    setTimeout(() => inp.focus({ preventScroll: true }), 60);
 }
 // מילה ארוכה בשפה אחרת (Einatmen, Hengitä sisään…) - קטנה עד שנכנסת לעיגול, בלי לחתוך באמצע מילה. בזמן הנשימה העיגול
 // קטן עד 80% (בסוף הנשיפה) והמילה לא זזה - לכן היא נמוכה (עד 2 שורות קטנות)
@@ -960,7 +1483,8 @@ function chgBreathStart(layer, goal) {
     tick();
     chgBreathTimer = setInterval(tick, 200);
 }
-async function chgPauseDone(goalId, a, btn) {
+// extra: { x - מה שכתבו ב"מה עזר?", arrow - להוסיף אותו כחץ במפה }
+async function chgPauseDone(goalId, a, btn, extra) {
     const goal = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).find(g => g.id === goalId);
     if (!goal || !supabaseClient || !currentUserId) { chgClosePause(); return; }
     if (btn) btn.disabled = true;
@@ -968,9 +1492,20 @@ async function chgPauseDone(goalId, a, btn) {
     const now = new Date();
     const at = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const use = { d: getLocalDateString(now), t: at, a };
-    if (a === 'did' && btn && btn.dataset.h) use.h = btn.dataset.h;
+    const x = extra && extra.x ? String(extra.x).trim().slice(0, 80) : '';
+    if (a === 'did' && x) use.x = x;
+    else if (a === 'did' && btn && btn.dataset.h) use.h = btn.dataset.h;
     else if (a === 'did' && btn && btn.dataset.x) use.x = btn.dataset.x.slice(0, 80);
     p.uses = (Array.isArray(p.uses) ? p.uses : []).concat([use]).slice(-60);
+    let added = false;
+    if (a === 'did' && x && extra.arrow) {
+        const arrows = chgArrowsOf(goal);
+        if (arrows.length < CHG_ARROWS_MAX && !arrows.some(r => chgSameText(chgArrowText(r), x))) {
+            p.arrows = arrows.concat([{ k: chgNewKey(), id: null, text: x, src: 'other' }]);
+            p.focus = chgFocusKey(goal, arrows);
+            added = true;
+        }
+    }
     const { error } = await supabaseClient.from('vision_goals').update({ change_plan: p }).eq('id', goal.id).eq('user_id', currentUserId);
     if (error) { if (btn) btn.disabled = false; showAppToast(t('error_not_connected'), 'error'); return; }
     goal.change_plan = p;
@@ -979,7 +1514,7 @@ async function chgPauseDone(goalId, a, btn) {
     if (typeof renderVisionGoalsList === 'function' && typeof isGoalsViewOpen === 'function' && isGoalsViewOpen()) renderVisionGoalsList();
     if (a === 'did') {
         if (typeof visionCheckedToday === 'function' && typeof toggleGoalReminderCheck === 'function' && !visionCheckedToday(goal.id, null)) toggleGoalReminderCheck(goal.id, true);
-        showAppToast(t('chg_pause_did_toast'));
+        showAppToast(t(added ? 'chg_other_added' : 'chg_pause_did_toast'));
     } else {
         const b = String(p.plan_b || '').trim();
         if (b) chgShowSkipCard(b);
@@ -1055,5 +1590,5 @@ async function chgFixIcons() {
 // אחרי שהיעדים נטענים (פתיחת האפליקציה, שינוי ביעד) - הכפתור במסך הבית מתעדכן
 if (typeof loadVisionGoals === 'function') {
     const chgOrigLoadGoals = loadVisionGoals;
-    loadVisionGoals = async function () { const r = await chgOrigLoadGoals.apply(this, arguments); try { chgRenderHomeBtn(); chgFixIcons(); } catch {} return r; };
+    loadVisionGoals = async function () { const r = await chgOrigLoadGoals.apply(this, arguments); try { chgRenderHomeBtn(); chgFixIcons(); chgTrialAutoAll(); } catch {} return r; };
 }
