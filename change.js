@@ -676,8 +676,8 @@ function chgPlanCard(goal, milestones) {
 // change_plan: arrows [{k, id, text, src: list|own|friend|ai|other}], focus (k), trial {k, from, marks [{d, a: yes|some|no}],
 // kept}, trials (ניסויים קודמים, 20 אחרונים), sev [{d, v}] (40 אחרונים, אחד ליום)
 const CHG_ARROWS_MAX = 6, CHG_TRIAL_DAYS = 3, CHG_TRIAL_ASK_HOUR = 17;
-// העוזר ממלא חצים - נדלק אחרי שהעדכון של change-plan-ai (mode: 'arrows') עולה לשרת
-const CHG_ARROWS_AI = false;
+// העוזר ממלא חצים (change-plan-ai, mode: 'arrows')
+const CHG_ARROWS_AI = true;
 function chgNewKey() { return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function chgSameText(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
 // החצים של תוכנית; תוכנית מלפני המפה - מה שבחרו שיעזור (עד 2)
@@ -1139,14 +1139,14 @@ async function chgArrAiGo(btn) {
             return;
         }
         const list = Array.isArray(r.arrows) ? r.arrows.map(x => String(x || '').trim().slice(0, 80)).filter(Boolean).slice(0, 5) : [];
-        if (!res.ok || !list.length) { showAppToast(t('chg_ai_failed'), 'error'); return; }
+        if (!res.ok || !list.length) { showAppToast(t('chg_arr_ai_failed'), 'error'); return; }
         if (!(typeof isPremiumUser !== 'undefined' && isPremiumUser)) cachedChangeAiLifetimeUsed++;
         if (!chgArr || chgArr.goalId !== goal.id) return;
         chgArr.ai = { list, note: String(r.note || '').trim().slice(0, 200) };
         chgArr.pick = [];
         chgArrRender();
     } catch {
-        showAppToast(t('chg_ai_failed'), 'error');
+        showAppToast(t('chg_arr_ai_failed'), 'error');
     } finally {
         if (btn.isConnected) { btn.disabled = false; if (span) span.textContent = label; }
     }
