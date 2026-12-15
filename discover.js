@@ -200,7 +200,7 @@ const DISC_TOUR = {
         { id: 'x_me_card', ctx: 'goals', gvTab: 'me', icon: DISC_CARD_SVG, target: () => discEl('#gv-pane-me [data-vc-open]'), titleKey: 'vc_title', text: 'dt_me_card_text' },
         'g_change',
         { id: 'x_me_treat', ctx: 'goals', gvTab: 'me', icon: '☕', target: () => discEl('#gv-pane-me [data-me-toggle="treat"]'), titleKey: 'treat_title', text: 'dt_me_treat_text' },
-        { id: 'x_me_dream', ctx: 'goals', gvTab: 'me', icon: '📔', target: () => discEl('#gv-pane-me [data-me-toggle="dream"]'), titleKey: 'dream_title', text: 'dt_me_dream_text' }],
+        { id: 'x_me_dream', ctx: 'goals', gvTab: 'me', icon: '📔', target: () => discEl('#gv-pane-me [data-me-go="dream"]'), titleKey: 'dream_title', text: 'dt_me_dream_text' }],
     change: ['g_change'],
     // 🎨 הסיור של הערכות - ארוך יותר (בקשתה 2026-12-05: "הסיור של הערכות המיוחדות היה קצר, ולהחליף את האימוג'י"): מצב בהיר / כהה,
     // הערכות הרגילות, הנוצצות, העולמות המיוחדים, הקסומות של Nourish+ וצבע הטקסט. הקבוצה נפתחת בשלב שלה (discFold), והאייקון - פלטה מצוירת

@@ -16398,19 +16398,39 @@ html.light-mode .hf-jar-liq { fill: var(--accent-purple); opacity: .48; }
 .keep-arch { flex: none; width: 44px; height: 44px; border-radius: 11px; overflow: hidden; }
 .keep-arch img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+/* 🎯 כל היעדים = רשימה שנפתחת מהשם של היעד שרואים (רעיון 30 שבחרה, 2026-12-14): gvFillGoalsList. לחיצה ארוכה וגרירה משנות את הסדר */
+.gv-goal-chev { display: inline-block; vertical-align: -0.18em; margin-inline-start: 6px; opacity: .75; transition: transform .2s ease; }
+.gv-goal-title[aria-expanded="true"] .gv-goal-chev { transform: rotate(180deg); }
+.gv-dd { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--bg-row); }
+.gv-dd.hidden { display: none; }
+.gv-dd .gv-horizons { padding: 2px 2px 0; }
+.gv-dd-rows { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.gv-dd-row { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 10px; border: 1px solid transparent; border-radius: 14px; background: none; color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.gv-dd-row.is-on { background: color-mix(in srgb, var(--accent-purple) 16%, transparent); border-color: color-mix(in srgb, var(--accent-purple) 34%, transparent); }
+.gv-dd-row:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 1px; }
+.gv-dd-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; font-size: 1.1rem; background: color-mix(in srgb, var(--accent-purple) 14%, transparent); }
+.gv-dd-t { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.gv-dd-name { min-width: 0; font-size: .95rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.gv-dd-focus { font-size: .85em; }
+.gv-dd-meta { font-size: .78rem; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.gv-dd-bar { flex: 1 0 100%; height: 4px; margin-top: 3px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--text-primary) 12%, transparent); }
+.gv-dd-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple)); }
+.gv-dd-rows.is-reordering { touch-action: none; }
+.gv-dd-row.is-lifted { z-index: 3; background: var(--bg-sheet); box-shadow: 0 10px 24px rgba(0, 0, 0, .32); cursor: grabbing; }
+.gv-dd-rows .lp-slot { border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { .gv-goal-chev { transition: none; } }
+
 /* 🃏 הקלף של היום (2026-12-14, vision-cards.js): לוח החזון כחפיסת קלפים. הקלפים הם נייר בהיר עם דיו כהה בכל ערכה, גם במצב כהה;
    לכל נושא צבע נייר משלו (--vc). בלי קווים מקווקווים */
 .gv-me-ic.is-card { background: color-mix(in srgb, var(--accent-pink) 22%, transparent); color: var(--accent-purple); }
 .gv-me-ic.is-card svg rect { fill: color-mix(in srgb, var(--accent-purple) 26%, transparent); }
-.gv-me-next { opacity: .7; }
-[dir="rtl"] .gv-me-next { transform: scaleX(-1); }
-.vc-layer [data-c] { --vc: #fff1c9; }
-.vc-layer [data-c="self"] { --vc: #ffe1b5; }
-.vc-layer [data-c="thanks"] { --vc: #dff1e6; }
-.vc-layer [data-c="energy"] { --vc: #fbd0e2; }
-.vc-layer [data-c="attract"] { --vc: #e6dcff; }
-.vc-layer [data-c="become"] { --vc: #cfe8f4; }
-.vc-layer [data-c="love"] { --vc: #ffd2cc; }
+.vc-layer [data-c], .vc-day { --vc: #fff1c9; }
+.vc-layer [data-c="self"], .vc-day[data-c="self"] { --vc: #ffe1b5; }
+.vc-layer [data-c="thanks"], .vc-day[data-c="thanks"] { --vc: #dff1e6; }
+.vc-layer [data-c="energy"], .vc-day[data-c="energy"] { --vc: #fbd0e2; }
+.vc-layer [data-c="attract"], .vc-day[data-c="attract"] { --vc: #e6dcff; }
+.vc-layer [data-c="become"], .vc-day[data-c="become"] { --vc: #cfe8f4; }
+.vc-layer [data-c="love"], .vc-day[data-c="love"] { --vc: #ffd2cc; }
 .vc-sheet { --vc-ink: #33222f; --vc-soft: #6b5566; }
 .vc-title { margin: 0; text-align: center; font-size: 1.5rem; font-weight: 800; line-height: 1.25; color: var(--text-primary); text-wrap: balance; overflow-wrap: anywhere; }
 .vc-deck-btn { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--text-primary) 18%, transparent); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .9rem; font-weight: 700; line-height: 1.25; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
@@ -16469,32 +16489,20 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 .vc-mini b { font-size: .95rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .vc-mini small { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: .78rem; font-weight: 600; line-height: 1.35; color: var(--vc-soft); overflow-wrap: anywhere; }
 .vc-mini small span + span { white-space: nowrap; opacity: .85; }
+/* 🃏 ב"היום שלי" (2026-12-15): קלף קטן בצבע של הנושא, מתחת לכיוון של היום - קלף שני מציץ מאחוריו (צל), השאלה והתשובה */
+.vc-day-list { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 4px 0 16px; padding: 8px 0 6px; }
+.vc-day { --vc-ink: #33222f; --vc-soft: #6b5566; display: flex; align-items: center; gap: 12px; width: min(100% - 34px, 340px); min-height: 80px; box-sizing: border-box; padding: 12px 15px; border: 0; border-radius: 18px; background: linear-gradient(170deg, color-mix(in srgb, var(--vc) 45%, #fffdf9), var(--vc)); box-shadow: 0 5px 10px rgba(20, 8, 24, .16), 6px -5px 0 -1px color-mix(in srgb, var(--vc) 68%, #b9a6b4), inset 0 0 0 1px rgba(255, 255, 255, .55); color: var(--vc-ink); font: inherit; text-align: start; cursor: pointer; transform: rotate(-1.2deg); }
+[dir="rtl"] .vc-day { transform: rotate(1.2deg); box-shadow: 0 5px 10px rgba(20, 8, 24, .16), -6px -5px 0 -1px color-mix(in srgb, var(--vc) 68%, #b9a6b4), inset 0 0 0 1px rgba(255, 255, 255, .55); }
+.vc-day img { flex: none; width: 56px; height: 72px; object-fit: cover; border-radius: 10px; }
+.vc-day img.is-off { display: none; }
+.vc-day-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.vc-day-t small { font-size: .78rem; font-weight: 700; line-height: 1.35; color: var(--vc-soft); overflow-wrap: anywhere; }
+.vc-day-t b { font-size: .98rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.vc-day:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 3px; }
 .vc-empty { margin: 24px 0; text-align: center; color: var(--text-secondary); }
 @media (min-width: 900px) { .vc-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .vc-card.is-out { animation: none; display: none; } }
 /* 🃏 סוף הקלף של היום */
-
-/* 🎯 כל היעדים = רשימה שנפתחת מהשם של היעד שרואים (רעיון 30 שבחרה, 2026-12-14): gvFillGoalsList. לחיצה ארוכה וגרירה משנות את הסדר */
-.gv-goal-chev { display: inline-block; vertical-align: -0.18em; margin-inline-start: 6px; opacity: .75; transition: transform .2s ease; }
-.gv-goal-title[aria-expanded="true"] .gv-goal-chev { transform: rotate(180deg); }
-.gv-dd { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--bg-row); }
-.gv-dd.hidden { display: none; }
-.gv-dd .gv-horizons { padding: 2px 2px 0; }
-.gv-dd-rows { position: relative; display: flex; flex-direction: column; gap: 4px; }
-.gv-dd-row { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 10px; border: 1px solid transparent; border-radius: 14px; background: none; color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
-.gv-dd-row.is-on { background: color-mix(in srgb, var(--accent-purple) 16%, transparent); border-color: color-mix(in srgb, var(--accent-purple) 34%, transparent); }
-.gv-dd-row:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 1px; }
-.gv-dd-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; font-size: 1.1rem; background: color-mix(in srgb, var(--accent-purple) 14%, transparent); }
-.gv-dd-t { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
-.gv-dd-name { min-width: 0; font-size: .95rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
-.gv-dd-focus { font-size: .85em; }
-.gv-dd-meta { font-size: .78rem; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.gv-dd-bar { flex: 1 0 100%; height: 4px; margin-top: 3px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--text-primary) 12%, transparent); }
-.gv-dd-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple)); }
-.gv-dd-rows.is-reordering { touch-action: none; }
-.gv-dd-row.is-lifted { z-index: 3; background: var(--bg-sheet); box-shadow: 0 10px 24px rgba(0, 0, 0, .32); cursor: grabbing; }
-.gv-dd-rows .lp-slot { border-radius: 14px; }
-@media (prefers-reduced-motion: reduce) { .gv-goal-chev { transition: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

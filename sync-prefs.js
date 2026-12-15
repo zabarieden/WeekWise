@@ -21,7 +21,7 @@ const SYNC_LS_KEYS = [
     // 🃏 הנושא של השבוע ב"הקלף של היום"
     'weekwise_vc_week_{u}',
     // 🎯 יעדים וספרייה; אילו שורות פתוחות ב"בשבילי"
-    'weekwise_goals_horizon', 'weekwise_wk_badges_{u}', 'weekwise_glib_book_{u}', 'weekwise_gv_open_{u}',
+    'weekwise_goals_horizon', 'weekwise_wk_badges_{u}', 'weekwise_glib_book_{u}',
     // ♿ נגישות
     'weekwise_ui_scale', 'weekwise_high_contrast', 'weekwise_color_filter',
     // 🎨 הערכה שהייתה לפני הקסומה

@@ -620,6 +620,9 @@ function renderMyDayTimeline(container, items, focusItems) {
     if (myDayFocusBtnShows(items)) container.appendChild(myDayFocusBtnHtml());
     // "הכיוון של היום" לא מוצג בלשונית "תזונה" (בקשתה 2026-12-14)
     if (focusItems && focusItems.length && myDayFilter !== 'food') container.appendChild(buildDailyFocusBanner(focusItems));
+    // 🃏 הקלף של היום שנוסף ל"היום שלי" - רק ב"הכל", מתחת לכיוון של היום (vision-cards.js)
+    const vcEl = myDayFilter === 'all' && typeof vcMyDayEl === 'function' ? vcMyDayEl() : null;
+    if (vcEl) container.appendChild(vcEl);
     // "כל הכבוד, סיימת את כל המשימות להיום" - רק בתוך "היום שלי" הפתוח, באמצע ובראש הרשימה, בכל לשונית (בקשתה 2026-12-13:
     // "שיראו אותו באמצע אבל רק שפותחים את השגרה - אני מנסה שיהיה מנימליסטי ויעיל המסך"). בפס הסגור בבית - כלום (renderMyDayBar).
     // כאן ולא ב-loadTodayTasks, כי כל ציור מחדש של הציר (פתיחה, מעבר לשונית) מנקה את הרשימה.

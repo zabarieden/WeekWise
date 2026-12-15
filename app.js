@@ -8658,6 +8658,8 @@ async function loadTodayTasks() {
         typeof loadMyDayRoutine === 'function' ? loadMyDayRoutine(todayStr) : Promise.resolve({ items: [], doneIds: new Set(), checksOn: false }),
         // 🥗 מה נרשם היום במעקב הארוחות ומה נשרף באימונים - לציר של "תזונה" (food-day.js)
         typeof fdLoadDay === 'function' ? fdLoadDay(todayStr) : Promise.resolve(null),
+        // 🃏 קלף של "הקלף של היום" שנוסף להיום - מופיע ב"הכל" (vcLoadDay / vcMyDayEl ב-vision-cards.js)
+        typeof vcLoadDay === 'function' ? vcLoadDay().catch(() => null) : Promise.resolve(null),
     ]);
     if (error || !data) return;
     const alreadyCelebratedToday = !!(celebratedRows && celebratedRows.length > 0);
@@ -16172,6 +16174,13 @@ function sportTypeLabel(row) {
 // --- 🔥 שריפת קלוריות באימונים (לפי בקשה מפורשת: "אימונים מתחברים לקלוריות של יומן התזונה")
 // הערכה: MET × משקל (ק"ג) × שעות. בריצה ובאופניים ה-MET נגזר מהמהירות כשיש מרחק; בסוג "אחר"
 // לפי מילת מפתח בשם (בכמה שפות). המספר נשמר על האימון (calories_burned) ונכנס לתקציב היומי ---
+// ⚖️ (בקשתה 2026-12-15: "הקלוריות גבוהות מדי, לתקן"): 1. נספר רק מה שהאימון מוסיף מעבר למנוחה (MET פחות 1) - המנוחה כבר
+// בתוך יעד הקלוריות של היום. 2. אימון כוח (גם רישום סטים) - 3.5, כי רוב הזמן הוא מנוחה בין סטים. 3. השריפה מחושבת מחדש מהאימון
+// עצמו בכל פעם (sportSessionKcal), כך שגם אימון שנשמר לפני התיקון מתעדכן
+const SPORT_LOG_MET = 3.5;
+function sportBurnKcal(met, minutes) {
+    return Math.round(Math.max(0, (Number(met) || 0) - 1) * (burnWeightKg || 70) * ((Number(minutes) || 0) / 60));
+}
 const SPORT_CUSTOM_MET = [
     [/walk|הליכ|camin|marche|marcher|spazier|gehen|ходьб|прогулк|مشي|passeggi/i, 3.5],
     [/hik|טיול|טיפוס|sender|randonn|wander|поход|trilha|escursion/i, 6],
@@ -16188,7 +16197,7 @@ const SPORT_CUSTOM_MET = [
     [/basket|כדורסל|baloncesto|баскетбол|السلة|basquete|pallacanestro/i, 6.5],
     [/football|soccer|כדורגל|fútbol|futbol|fußball|футбол|القدم|futebol|calcio/i, 7],
     [/dance|danc|ריקוד|זומבה|zumba|baile|danse|tanz|танц|رقص|dança|danza/i, 5.5],
-    [/gym|weight|strength|כוח|משקולות|חדר כושר|fuerza|pesas|muscul|kraft|силов|тренаж|أثقال|pesi/i, 5],
+    [/gym|weight|strength|כוח|משקולות|חדר כושר|fuerza|pesas|muscul|kraft|силов|тренаж|أثقال|pesi/i, SPORT_LOG_MET],
 ];
 function sportMet(row) {
     const minutes = Number(row.duration_minutes) || 0;
@@ -16216,15 +16225,24 @@ async function refreshBurnWeight() {
 function estimateSportKcal(row) {
     const minutes = Number(row.duration_minutes) || 0;
     if (minutes <= 0) return 0;
-    return Math.round(sportMet(row) * (burnWeightKg || 70) * (minutes / 60));
+    return sportBurnKcal(sportRowMet(row), minutes);
+}
+// ה-MET של אימון שנרשם: מהטבלה של האימונים (הסוג והעצימות שלו), רישום סטים (sets) - כוח, ואחרת לפי הסוג / השם והמהירות
+function sportRowMet(row) {
+    const plan = row.source_workout_id && typeof workoutPlan !== 'undefined' && Array.isArray(workoutPlan) ? workoutPlan.find(w => w.id === row.source_workout_id) : null;
+    const factor = typeof WORKOUT_INTENSITY_FACTOR !== 'undefined' ? WORKOUT_INTENSITY_FACTOR[row.intensity || (plan && plan.intensity)] || 1 : 1;
+    if (plan && typeof workoutMet === 'function') return workoutMet(plan, row.duration_minutes) * factor;
+    if (Array.isArray(row.sets) && row.sets.length) return SPORT_LOG_MET * factor;
+    return sportMet(row) * factor;
 }
 function sportSessionKcal(row) {
-    return row.calories_burned != null ? Number(row.calories_burned) || 0 : estimateSportKcal(row);
+    if ((Number(row.duration_minutes) || 0) > 0) return estimateSportKcal(row);
+    return row.calories_burned != null ? Number(row.calories_burned) || 0 : 0;
 }
 async function loadBurnedKcalForDate(date) {
     if (!supabaseClient || !currentUserId) return 0;
     if (burnWeightKg == null) await refreshBurnWeight();
-    const { data } = await supabaseClient.from('sport_sessions').select('sport_type, custom_type_name, duration_minutes, distance_km, calories_burned').eq('user_id', currentUserId).eq('session_date', date);
+    const { data } = await supabaseClient.from('sport_sessions').select('sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, intensity, source_workout_id, sets').eq('user_id', currentUserId).eq('session_date', date);
     return (data || []).reduce((sum, row) => sum + sportSessionKcal(row), 0);
 }
 // שריפה ביום שמוצג במעקב הארוחות (בדרך כלל היום) - נכנסת לתקציב ולמחוון
@@ -16260,7 +16278,7 @@ async function renderSportSummary() {
     if (nextBtn) nextBtn.disabled = monthKey === currentMonthKey();
     const { firstStr, lastStr } = sportMonthRange(monthKey);
     if (burnWeightKg == null) await refreshBurnWeight();
-    const { data } = await supabaseClient.from('sport_sessions').select('session_date, sport_type, custom_type_name, duration_minutes, distance_km, calories_burned')
+    const { data } = await supabaseClient.from('sport_sessions').select('session_date, sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, intensity, source_workout_id, sets')
         .eq('user_id', currentUserId).gte('session_date', firstStr).lte('session_date', lastStr);
     const rows = data || [];
     let totalMinutes = 0, totalKm = 0, totalKcal = 0;
@@ -23006,6 +23024,7 @@ function openGoalsVisionDrawer(goalId) {
     catSyncMirrors();
     // 🗂️ יעד מסוים - נפתח בלשונית שלו (תוכנית של "מה מפריע לי" - ב"בשבילי", ר' gvRouteSelection); בלי יעד - "יעדים"
     gvListOpen = false;   // בכל כניסה הרשימה של היעדים סגורה
+    gvMeOpenNow = {};     // וגם השורות של "בשבילי"
     if (goalId) { visionSelectedGoalId = goalId; gvSeenSel = null; }
     else {
         gvSetTab('goals');
@@ -23030,6 +23049,7 @@ function closeGoalsVisionDrawer() {
     // 🌿 המספרים של יעד גוף ובריאות (👁) נסגרים עם היעדים
     visionBodyShownId = null;
     gvListOpen = false;
+    gvMeOpenNow = {};
     // נכנסו ליעד מתוך הפוקוס - חוזרים לפוקוס (הוא נשאר פתוח עד ✕)
     if (wasOpen && typeof homeFocusRestore === 'function' && !appTourActive) setTimeout(homeFocusRestore, 0);
     // ספריית היעדים נפתחת מעל המסך הזה - נסגרת איתו
@@ -25723,15 +25743,11 @@ function selectVisionGoal(goalId, scrollToPath) {
 let gvTab = 'goals';
 let gvGoalId = null, gvPlanId = null, gvSeenSel = null;
 function visionIsPlan(g) { return !!(g && g.change_plan && typeof g.change_plan === 'object'); }
-// אילו שורות פתוחות ב"בשבילי" - נקרא כל פעם מחדש (גם כשהגיע ממכשיר אחר דרך sync-prefs.js)
-function gvMeOpenKey() { return `weekwise_gv_open_${currentUserId || 'x'}`; }
-function gvMeOpenMap() {
-    try { const o = JSON.parse(localStorage.getItem(gvMeOpenKey()) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; }
-}
-function gvMeIsOpen(id) { return !!gvMeOpenMap()[id]; }
-function gvMeSetOpen(id, on) {
-    try { localStorage.setItem(gvMeOpenKey(), JSON.stringify({ ...gvMeOpenMap(), [id]: !!on })); } catch {}
-}
+// אילו שורות פתוחות ב"בשבילי" - רק כל עוד המסך פתוח: כל כניסה מתחילה כשכולן סגורות (בקשתה 2026-12-15: "שכל זה תמיד יהיה
+// סגור... פותחים משהו ויוצאים מהחלון - שיסגר ויהיה מקופל לאחר מכן"). מתאפס ב-openGoalsVisionDrawer / closeGoalsVisionDrawer
+let gvMeOpenNow = {};
+function gvMeIsOpen(id) { return !!gvMeOpenNow[id]; }
+function gvMeSetOpen(id, on) { gvMeOpenNow = { ...gvMeOpenNow, [id]: !!on }; }
 // הלשונית שרואים (בלי לצייר - renderVisionGoalsList מצייר)
 function gvSetTab(tab) {
     gvTab = tab === 'me' ? 'me' : 'goals';
@@ -25837,12 +25853,12 @@ function toggleGvAchCube() {
     }
 }
 
-// 🌿 "בשבילי": שלוש שורות סגורות (מה שנפתח נשמר לחשבון - weekwise_gv_open_{u}). השורות עצמן ב-index.html; כאן - הכותרות
-// הקטנות, הצ'יפים של התוכניות ומה שבתוך הפינוקים והחלומות (נטענים רק כשרואים את הלשונית)
+// 🌿 "בשבילי": שורות סגורות בכל כניסה (gvMeOpenNow). השורות עצמן ב-index.html; כאן - הכותרות הקטנות, הצ'יפים של התוכניות ומה
+// שבתוך הפינוקים (נטענים רק כשרואים את הלשונית). הקלף של היום ויומן החלומות נפתחים ישר בנגיעה
 function gvRenderMe(plans, plan) {
     const pane = document.getElementById('gv-pane-me');
     if (!pane) return;
-    ['chg', 'treat', 'dream'].forEach(id => {
+    ['chg', 'treat'].forEach(id => {
         const on = gvMeIsOpen(id);
         const sec = pane.querySelector(`[data-me="${id}"]`);
         if (!sec) return;
@@ -25907,21 +25923,17 @@ async function gvTreatDone(logId, btn) {
     if (typeof treatHomeRender === 'function') treatHomeRender();
     if (typeof glibWeeklyAfterAchieved === 'function') glibWeeklyAfterAchieved();
 }
-// 📔 החלומות: כמה יש וכמה התגשמו, 3 הראשונים, ו"לפתוח את היומן"
+// 📔 יומן החלומות: רק השורה הקטנה מתחת לשם (כמה חלומות, כמה התגשמו) - נגיעה בשורה פותחת את היומן
 function gvRenderDream() {
-    const body = document.getElementById('gv-me-body-dream');
     const sub = document.getElementById('gv-me-sub-dream');
-    if (!body || typeof dreamLoad !== 'function') return;
-    const link = `<button type="button" class="gv-me-link" data-me-go="dream">${visionEsc(t('gv_me_dream_open'))} <span class="gv-me-go" aria-hidden="true">›</span></button>`;
+    if (!sub || typeof dreamLoad !== 'function') return;
     if (dreamLoadedFor !== currentUserId) {
-        if (sub) sub.textContent = '';
-        body.innerHTML = link;
+        sub.textContent = '';
         if (gvTab === 'me') gvMeLoad();
         return;
     }
-    const open = dreamItems.filter(d => !d.done_at), done = dreamItems.filter(d => d.done_at);
-    if (sub) sub.textContent = !dreamItems.length ? '' : done.length ? t('gv_me_dream_sub').replace('{n}', dreamItems.length).replace('{done}', done.length) : t('gv_me_dream_sub0').replace('{n}', dreamItems.length);
-    body.innerHTML = `${open.slice(0, 3).map(d => `<div class="gv-me-item is-dream"><span class="gv-me-item-t">${visionEsc(d.text)}</span></div>`).join('')}${open.length > 3 ? `<span class="gv-me-more"><bdi dir="ltr">+${open.length - 3}</bdi></span>` : ''}${link}`;
+    const done = dreamItems.filter(d => d.done_at);
+    sub.textContent = !dreamItems.length ? '' : done.length ? t('gv_me_dream_sub').replace('{n}', dreamItems.length).replace('{done}', done.length) : t('gv_me_dream_sub0').replace('{n}', dreamItems.length);
 }
 document.getElementById('gv-pane-me')?.addEventListener('click', e => {
     const tg = e.target.closest('[data-me-toggle]');
@@ -27413,6 +27425,9 @@ function getPeekGoalTaskItems() {
     const items = [];
     // אותו סדר כמו הצ'יפים במסך היעדים (יעד החודש ראשון)
     visionSortedActiveGoals().forEach(goal => {
+        // 🫧 תוכנית של "מה מפריע לי" שיש לה כפתור במסך הבית - המקום שלה הוא הכפתור, לא "היום שלי" והפוקוס (בקשתה 2026-12-15:
+        // "ברגע שמתחשק משהו מתוק זה בתוך המסך בית, לא צריך את זה פה בכלל"). הבחירה בכפתור עדיין מסמנת ✓ ביעד
+        if (visionIsPlan(goal) && goal.change_plan.button === true) return;
         const icon = visionGoalIcon(goal);
         if (goal.track_type === 'days') {
             const tasks = visionSortedMilestones(goal.id);

@@ -705,6 +705,8 @@ async function chgSetButton(goal, on, sw) {
     const cached = (typeof visionGoalsCache !== 'undefined' ? visionGoalsCache : []).find(g => g.id === goal.id);
     if (cached && cached !== goal) cached.change_plan = p;
     chgRenderHomeBtn();
+    // תוכנית עם כפתור לא מופיעה ב"היום שלי" (getPeekGoalTaskItems) - מציירים מחדש
+    if (typeof loadTodayTasks === 'function') loadTodayTasks();
 }
 // 🌙 החיבור ל״3 דברים טובים מהיום״: השעה נשמרת בחשבון (calPrefs.gtAt) - מהשעה הזאת החלון של האפליקציה מחכה במסך הבית
 // (ר' goodThingsOpenNow ב-home.js), וכשכותבים את 3 הדברים - ✓ ביעד של היום (chgGratitudeSaved)

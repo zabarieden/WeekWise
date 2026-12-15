@@ -13,8 +13,9 @@ const WORKOUT_KINDS = [
     { k: 'walking', color: '#4ade80', met: 3.5 },
     { k: 'cycling', color: '#fb923c', sport: 'cycling' },
     { k: 'swimming', color: '#60a5fa', sport: 'swimming', exercises: true },
-    { k: 'strength', color: '#a78bfa', exercises: true, met: 5 },
-    { k: 'functional', color: '#818cf8', exercises: true, met: 6 },
+    // ⚖️ כוח 3.5 (רוב הזמן מנוחה בין סטים), פונקציונלי 5 - ר' sportBurnKcal ב-app.js (2026-12-15)
+    { k: 'strength', color: '#a78bfa', exercises: true, met: 3.5 },
+    { k: 'functional', color: '#818cf8', exercises: true, met: 5 },
     { k: 'hiit', color: '#fbbf24', met: 8 },
     { k: 'yoga', color: '#2dd4bf', met: 2.5 },
     { k: 'pilates', color: '#e879f9', met: 3 },
@@ -278,15 +279,15 @@ function wkAskDeleteExtra(id) {
     });
 }
 
-// הערכת שריפה לאימון מהטבלה: MET לפי סוג האימון (ריצה / אופניים / "אחר" - כמו ברישום הרגיל) × עצימות
-function workoutKcal(row, minutes, intensity) {
+// הערכת שריפה לאימון מהטבלה: MET לפי סוג האימון (ריצה / אופניים / "אחר" - כמו ברישום הרגיל) × עצימות, בלי המנוחה (sportBurnKcal)
+function workoutMet(row, minutes) {
     const info = wkKindInfo(row);
-    let met;
-    if (info && info.met) met = info.met;
-    else if (info && info.sport) met = sportMet({ sport_type: info.sport, duration_minutes: minutes, distance_km: null });
-    else met = sportMet({ sport_type: 'custom', custom_type_name: wkName(row) });
-    const factor = WORKOUT_INTENSITY_FACTOR[intensity] || 1;
-    return Math.round(met * factor * (burnWeightKg || 70) * ((Number(minutes) || 0) / 60));
+    if (info && info.met) return info.met;
+    if (info && info.sport) return sportMet({ sport_type: info.sport, duration_minutes: minutes, distance_km: null });
+    return sportMet({ sport_type: 'custom', custom_type_name: wkName(row) });
+}
+function workoutKcal(row, minutes, intensity) {
+    return sportBurnKcal(workoutMet(row, minutes) * (WORKOUT_INTENSITY_FACTOR[intensity] || 1), minutes);
 }
 
 // ---------- טעינה ----------

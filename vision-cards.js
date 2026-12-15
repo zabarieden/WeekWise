@@ -5,6 +5,7 @@
 // שורה ב-my_center_tasks (task_type 'card'): content = המילים (או השאלה, כשיש רק תמונה), work = { c, n, q, i, d, nt, p, th, r, td }
 //   c  הנושא (self / thanks / energy / attract / become / love / own)     n  השם של נושא אחר     q  השאלה כמו שהייתה     i  המספר שלה
 //   d  היום     nt  בלי מילים     p / th / r  התמונה, הקטנה, והיחס (התיקייה הפרטית calendar-files)     td  היום שבו נוסף ל"היום שלי"
+// ב"היום שלי" הקלף מופיע בלשונית "הכל" כקלף קטן (vcMyDayEl) - לא משימה ביומן (בקשתה 2026-12-15)
 // הנושא של השבוע: weekwise_vc_week_{u} = { w: תחילת השבוע, c, n } - מסונכרן לכל המכשירים (sync-prefs.js)
 // ============================================================================================================
 
@@ -177,9 +178,9 @@ function vcRender() {
         html = `${title(t('vc_title'))}${vcCardHtml(s.cat, s.name, qs[s.order[s.at]], { pick: true, html: vcWriteHtml(s) }, true)}<span class="vc-gap"></span>
             <button type="button" class="chg-next" data-vc="save">${vcEsc(t('save_generic'))}</button><button type="button" class="vc-soft" data-vc="next">${vcEsc(t('vc_another'))}</button>`;
     } else if (s.view === 'saved') {
-        const it = s.item, w = vcW(it), on = !!w.td;
+        const it = s.item, w = vcW(it), on = w.td === getLocalDateString();
         html = `${title(s.fresh ? t('vc_saved') : t('vc_title'))}${vcCardHtml(w.c, w.n, w.q, { html: vcShown(it) }, true)}<span class="vc-gap"></span>
-            ${vcText(it) ? `<button type="button" class="chg-next" data-vc="today"${on ? ' disabled' : ''}>${vcEsc(on ? `✓ ${t('bag_task_today_on')}` : t('bag_task_today_aria'))}</button>` : ''}
+            ${vcText(it) || w.p ? `<button type="button" class="chg-next" data-vc="today"${on ? ' disabled' : ''}>${vcEsc(on ? `✓ ${t('bag_task_today_on')}` : t('bag_task_today_aria'))}</button>` : ''}
             <div class="vc-acts"><button type="button" class="vc-soft" data-vc="more">${vcEsc(t('vc_more'))}</button>${s.fresh ? `<button type="button" class="vc-soft" data-vc="close">${vcEsc(t('shop_again_done'))}</button>` : ''}</div>`;
         s.fresh = false;
     } else if (s.view === 'deck') {
@@ -285,7 +286,7 @@ async function vcSave(btn) {
     if (vcS !== s) { if (row && !it) { vcItems.unshift(row); vcDraft = null; } vcRow(); return; }
     s.busy = false; btn.removeAttribute('aria-busy'); btn.classList.remove('is-busy');
     if (!row) { showAppToast(t('nm_save_error'), 'error'); return; }
-    if (it) { Object.assign(it, row); vcGo('item', it); return; }
+    if (it) { Object.assign(it, row); vcGo('item', it); vcDayRefresh(it); return; }
     vcItems.unshift(row);
     vcDraft = null; s.view = ''; s.fresh = true;
     vcGo('saved', row);
@@ -295,10 +296,9 @@ async function vcSave(btn) {
 async function vcToday(btn) {
     const it = vcS.item, s = vcS, d = getLocalDateString();
     btn.disabled = true;
-    const { error } = await supabaseClient.from('calendar_events').insert({ username: currentUsername, user_id: currentUserId, event_title: vcCut(vcText(it), 120), event_date: d, kind: 'task' });
-    if (error) { btn.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
     const work = { ...vcW(it), td: d };
-    await supabaseClient.from('my_center_tasks').update({ work }).eq('id', it.id).eq('user_id', currentUserId);
+    const { error } = await supabaseClient.from('my_center_tasks').update({ work }).eq('id', it.id).eq('user_id', currentUserId);
+    if (error) { btn.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
     it.work = work;
     if (typeof loadTodayTasks === 'function') loadTodayTasks();
     showAppToast(t('bag_task_today_toast'));
@@ -309,6 +309,36 @@ async function vcDelete(it) {
     if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
     vcDropFiles(vcW(it));
     vcItems = vcItems.filter(x => x !== it);
+    vcDayRefresh(it);
     if (vcS) { if (vcS.fromItem === it) { vcS.from = null; vcS.fromItem = null; } vcGo('deck'); }
+}
+// ---------- 🃏 ב"היום שלי" (בקשתה 2026-12-15: "קלף עם השאלה והתשובה בקטן, בצורת קלף, בטאב הכל") ----------
+// הקלפים שנוספו להיום - קלף קטן בצבע של הנושא: השאלה למעלה, ומתחתיה מה שנכתב (או התמונה). לא משימה: בלי ✓ ולא נספר.
+// נגיעה פותחת את הקלף מעל "היום שלי"; ✕ סוגרים וחוזרים לשם. renderMyDayTimeline (home.js) מצייר, loadTodayTasks טוען (vcLoadDay) -
+// בכל טעינה מהחשבון, רק הקלפים של היום, כך שקלף שנוסף במכשיר אחר מופיע גם כאן
+let vcDayItems = [], vcDayFor = '';
+async function vcLoadDay() {
+    if (!supabaseClient || !currentUserId) return;
+    const uid = currentUserId, d = getLocalDateString();
+    const { data, error } = await supabaseClient.from('my_center_tasks').select('id, content, created_at, work').eq('user_id', uid).eq('task_type', 'card').eq('is_deleted', false).eq('work->>td', d);
+    if (error || uid !== currentUserId) return;
+    vcDayItems = data || [];
+    vcDayFor = uid + '|' + d;
+}
+// קלף של היום שנערך / נמחק - "היום שלי" מצטייר מחדש
+function vcDayRefresh(it) { if (vcW(it).td === getLocalDateString() && typeof loadTodayTasks === 'function') loadTodayTasks(); }
+function vcMyDayEl() {
+    const d = getLocalDateString();
+    const list = vcDayFor === currentUserId + '|' + d ? vcDayItems.filter(it => vcW(it).td === d) : [];
+    if (!list.length) return null;
+    const box = document.createElement('div');
+    box.className = 'vc-day-list';
+    box.innerHTML = list.map(it => {
+        const w = vcW(it), txt = vcText(it);
+        return `<button type="button" class="vc-day" data-c="${vcEsc(w.c)}" data-id="${vcEsc(it.id)}">${w.th ? keepImg(w.th, t('vc_title')) : ''}<span class="vc-day-t"><small dir="auto">${vcEsc(w.q)}</small>${txt ? `<b dir="auto">${vcEsc(vcCut(txt, 160))}</b>` : ''}</span></button>`;
+    }).join('');
+    box.addEventListener('click', e => { const b = e.target.closest('.vc-day'); if (b) openVisionCards('deck', b.dataset.id); });
+    keepFill(box);
+    return box;
 }
 document.getElementById('gv-pane-me')?.addEventListener('click', e => { if (e.target.closest('[data-vc-open]')) openVisionCards(); });

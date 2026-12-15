@@ -47,7 +47,7 @@ async function fdLoadDay(dateStr) {
         if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
         const [tr, ss] = await Promise.all([
             supabaseClient.from('calorie_tracker').select('id, meal_type, food_description, calories, protein_grams, source').eq('user_id', currentUserId).eq('date', dateStr),
-            supabaseClient.from('sport_sessions').select('id, sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, source_workout_id, created_at').eq('user_id', currentUserId).eq('session_date', dateStr),
+            supabaseClient.from('sport_sessions').select('id, sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, source_workout_id, intensity, sets, created_at').eq('user_id', currentUserId).eq('session_date', dateStr),
         ]);
         if (!tr.error && !ss.error) fdDay = { date: dateStr, tracker: tr.data || [], sessions: ss.data || [] };
     } catch (e) { console.error('food day failed', e); }

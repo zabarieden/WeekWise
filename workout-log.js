@@ -634,7 +634,7 @@ function wlOnClick(e) {
     if (a === 'settings') { wlOpenSettings(); return; }
     if (a === 'addex') { wlOpenPicker(); return; }
     if (a === 'warm') { wlOpenWarm(b.dataset.k); return; }
-    if (a === 'warmok') { const w = wl.warm && wl.warm[b.dataset.k]; if (w) { w.done = !w.done; wlSaveDraft(); wlRender(); } return; }
+    if (a === 'warmok') { const w = wl.warm && wl.warm[b.dataset.k]; if (w) { w.done = !w.done; if (w.done) wl.lastAt = Date.now(); wlSaveDraft(); wlRender(); } return; }
     if (a === 'warmdel') { if (wl.warm) delete wl.warm[b.dataset.k]; wlSaveDraft(); wlRender(); return; }
     if (a === 'quick') { wlQuickAdd(); return; }
     if (a === 'addset' && ex) {
@@ -719,6 +719,7 @@ function wlToggleSet(i, j) {
     const st = ex.sets[j];
     st.done = !st.done;
     st.pr = false;
+    if (st.done) wl.lastAt = Date.now();   // ⏱️ ה-✓ האחרון - ר' wlSummary
     // ✓ על סט ריק: לוקחים את המספרים מ"בפעם הקודמת", ואם אין - מהסט שלפניו
     if (st.done && st.w == null && st.r == null && st.s == null) {
         const src = wlPrevSets(ex)[j] || ex.sets.slice(0, j).reverse().find(x => x.w != null || x.r != null || x.s != null);
@@ -1110,7 +1111,10 @@ function wlSummary() {
         done.push({ ex, d });
         d.forEach(s => { if (s.t !== 'w') sets++; if (s.pr) prs.push({ ex, s }); });
     });
-    return { done, sets, prs, minutes: Math.max(1, Math.round((Date.now() - wl.startedAt) / 60000)) };
+    // ⏱️ הזמן: עד ה-✓ האחרון ועוד 5 דקות, ולא עד הנגיעה ב"סיום" - אימון שנשאר פתוח אחרי שנגמר לא נספר כאילו נמשך עוד
+    // (בקשתה 2026-12-15: "הקלוריות גבוהות מדי")
+    const end = wl.lastAt ? Math.min(Date.now(), wl.lastAt + 5 * 60000) : Date.now();
+    return { done, sets, prs, minutes: Math.max(1, Math.round((end - wl.startedAt) / 60000)) };
 }
 // התרגיל בחלקים: מה נעשה (בלי סטים של חימום), ומה לא סומן. סט בלי מספרים נקרא "סט 2"
 function wlExParts(e, label) {
@@ -1169,7 +1173,6 @@ function wlFinish() {
 async function wlSave(sum) {
     if (!supabaseClient || !currentUserId) return false;
     if (typeof burnWeightKg !== 'undefined' && burnWeightKg == null && typeof refreshBurnWeight === 'function') await refreshBurnWeight();
-    const kgBody = (typeof burnWeightKg !== 'undefined' && burnWeightKg) || 70;
     const sets = wl.exercises.map(ex => ({ key: ex.key || null, name: ex.key ? null : ex.name, ss: ex.ss || null, rest: ex.rest || null, ...wlMachineSave(ex), ...wlTimedSave(ex),
         sets: ex.sets.map(s => ({ t: s.t, w: s.w ?? null, r: s.r ?? null, s: s.s ?? null, done: !!s.done, pr: !!s.pr })) })).filter(ex => ex.sets.length);
     // 🚶 החימום והשחרור - באותה רשימה, מסומנים wu
@@ -1179,7 +1182,7 @@ async function wlSave(sum) {
     const row = {
         user_id: currentUserId, username: currentUsername, sport_type: 'custom', custom_type_name: (wl.name || t('wl_default_name')).slice(0, 60),
         duration_minutes: sum.minutes, distance_km: null, motivation: null, session_date: getLocalDateString(), notes: null, photo_url: null,
-        calories_burned: Math.round(5 * kgBody * (sum.minutes / 60)), sets,
+        calories_burned: sportBurnKcal(SPORT_LOG_MET, sum.minutes), sets,
     };
     // נפתח מהאימון של היום בטבלה - נרשם כ-✓ שלו
     if (wl.planId) row.source_workout_id = wl.planId;
