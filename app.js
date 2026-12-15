@@ -146,8 +146,9 @@ function initSupabase() {
 function dbWatchFetch(input, init) {
     return fetch(input, init).then(res => {
         try {
-            // 401 בלי משתמש מחובר = עוד לא נכנסו (לא תקלה)
-            if (res.status >= 400 && res.status !== 406 && !(res.status === 401 && !currentUserId) && window.Sentry && Sentry.captureMessage) {
+            // 401 = עוד לא נכנסו, או שהכניסה פגה (מחשב שהתעורר משינה) וחידוש הכניסה מטפל בזה - לא תקלה.
+            // (Sentry 2026-12-15: שורה אחת לכל טבלה ברגע אחד - "401 42501" - כשהכניסה פגה)
+            if (res.status >= 400 && res.status !== 406 && res.status !== 401 && window.Sentry && Sentry.captureMessage) {
                 const url = new URL(typeof input === 'string' ? input : input.url);
                 const path = url.pathname;
                 // פונקציות השרת מחזירות 4xx בכוונה (מכסה של AI, קלט לא תקין) - מהן מדווחים רק תקלות 5xx
@@ -8686,6 +8687,12 @@ async function loadTodayTasks() {
     // של היום וארוחות New Me – בציר זמן אחד. התשובות ל"מה חשוב לך היום" הן בועות תזכורת ולא משימות,
     // ולא נספרות בחגיגת "הכל בוצע" למטה
     const newMeItems = typeof myDayNewMeItems === 'function' ? myDayNewMeItems() : [];
+    // 🐢 חיבור איטי: הנתונים הגיעו לפני ש-home.js נטען (Sentry 2026-12-15: "buildMyDayItems is not defined") -
+    // מציירים שוב כשהדף סיים להיטען, במקום שגיאה
+    if (typeof buildMyDayItems !== 'function' || typeof renderMyDay !== 'function') {
+        if (document.readyState !== 'complete') window.addEventListener('load', () => loadTodayTasks(), { once: true });
+        return;
+    }
     // 🚚 "המשלוח הגיע?" ביום שהמשלוח אמור להגיע (shop.js)
     const dayItems = buildMyDayItems({ todayStr, schedule: populated, completedScheduleIds, events, goalItems, routine, newMeItems }).concat(typeof shopMyDayItems === 'function' ? shopMyDayItems() : [], typeof workMyDayItems === 'function' ? workMyDayItems() : []);
     const checkableItems = dayItems.filter(item => item.checkable);

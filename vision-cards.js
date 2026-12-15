@@ -21,6 +21,9 @@ let vcDraft = null;     // קלף שהתחילו ולא נשמר: נשאר עד 
 
 const vcEsc = s => escapeHtmlForReport(s == null ? '' : String(s));
 const vcW = it => (it && it.work && typeof it.work === 'object' ? it.work : {});
+// התמונות של הקלפים דרך keep.js - אם הקובץ עוד לא נטען (חיבור איטי, Sentry 2026-12-15: "keepFill is not defined") הקלף מופיע בלי התמונה ולא נשבר
+const vcFill = el => { if (typeof keepFill === 'function') keepFill(el); };
+const vcImg = (p, alt) => (typeof keepImg === 'function' ? keepImg(p, alt) : '');
 const vcCatName = (c, n) => (c === 'own' ? String(n || '') : t('vc_c_' + c));
 const vcQuestions = c => t('vc_q_' + c).split('\n').map(s => s.trim()).filter(Boolean);
 const vcText = it => (vcW(it).nt ? '' : String((it && it.content) || ''));
@@ -152,14 +155,14 @@ function vcPicHtml(s) {
     const w = vcW(s.item), old = s.item && w.p && !s.dropPic && !s.file;
     if (s.url) { URL.revokeObjectURL(s.url); s.url = ''; }
     if (s.file) s.url = URL.createObjectURL(s.file);
-    return s.file || old ? `<div class="vc-pic">${s.file ? `<img src="${s.url}" alt="${vcEsc(t('vc_title'))}">` : keepImg(w.p, t('vc_title'))}<button type="button" class="vc-pic-x" data-vc="nopic" aria-label="${vcEsc(t('recipe_scan_remove_photo'))}" title="${vcEsc(t('recipe_scan_remove_photo'))}">${VC_X}</button></div>`
+    return s.file || old ? `<div class="vc-pic">${s.file ? `<img src="${s.url}" alt="${vcEsc(t('vc_title'))}">` : vcImg(w.p, t('vc_title'))}<button type="button" class="vc-pic-x" data-vc="nopic" aria-label="${vcEsc(t('recipe_scan_remove_photo'))}" title="${vcEsc(t('recipe_scan_remove_photo'))}">${VC_X}</button></div>`
         : `<button type="button" class="vc-add-pic" data-vc="pic">${KEEP_CAM_SVG}<span>${vcEsc(t('nm_photo_add'))}</span></button>`;
 }
 const vcWriteHtml = s => `<textarea class="vc-in" rows="3" maxlength="600" dir="auto" placeholder="${vcEsc(t('vc_write'))}" aria-label="${vcEsc(t('vc_write'))}">${vcEsc(s.txt)}</textarea><div class="vc-pic-slot">${vcPicHtml(s)}</div>`;
 // קלף שנשמר: המילים והתמונה שלו
 function vcShown(it) {
     const w = vcW(it);
-    return `${w.p ? `<div class="vc-pic" style="--kr:${Math.min(1.5, Math.max(.4, Number(w.r) || 1))}">${keepImg(w.p, t('vc_title'))}</div>` : ''}${vcText(it) ? `<p class="vc-txt" dir="auto">${vcEsc(vcText(it))}</p>` : ''}`;
+    return `${w.p ? `<div class="vc-pic" style="--kr:${Math.min(1.5, Math.max(.4, Number(w.r) || 1))}">${vcImg(w.p, t('vc_title'))}</div>` : ''}${vcText(it) ? `<p class="vc-txt" dir="auto">${vcEsc(vcText(it))}</p>` : ''}`;
 }
 function vcRender() {
     const sheet = document.querySelector('#vc-layer .vc-sheet'), s = vcS;
@@ -192,7 +195,7 @@ function vcRender() {
         const chip = (k, l) => `<button type="button" class="wk2-chip${s.filter === k ? ' is-on' : ''}" data-vc="filter" data-k="${vcEsc(k)}" aria-pressed="${s.filter === k}"><span dir="auto">${vcEsc(l)}</span></button>`;
         const rows = vcItems.filter(it => { const w = vcW(it); return s.filter === 'all' || s.filter === (w.c === 'own' ? 'own:' + w.n : w.c); });
         html = `${title(t('vc_deck'))}${keys.length > 1 ? `<div class="wk2-chips vc-chips">${chip('all', t('myday_filter_all'))}${keys.map(k => chip(k[0], k[1])).join('')}</div>` : ''}
-            ${rows.length ? `<ul class="vc-list">${rows.map(it => { const w = vcW(it); return `<li><button type="button" class="vc-mini" data-c="${vcEsc(w.c)}" data-vc="item" data-id="${vcEsc(it.id)}">${w.th ? keepImg(w.th, t('vc_title')) : ''}<span class="vc-mini-t"><b dir="auto">${vcEsc(vcCut(vcText(it) || w.q, 110))}</b><small><span dir="auto">${vcEsc(vcCatName(w.c, w.n))}</span><span>${vcEsc(vcDay(w.d))}</span></small></span></button></li>`; }).join('')}</ul>` : `<p class="vc-empty">${vcEsc(t('vc_empty'))}</p>`}`;
+            ${rows.length ? `<ul class="vc-list">${rows.map(it => { const w = vcW(it); return `<li><button type="button" class="vc-mini" data-c="${vcEsc(w.c)}" data-vc="item" data-id="${vcEsc(it.id)}">${w.th ? vcImg(w.th, t('vc_title')) : ''}<span class="vc-mini-t"><b dir="auto">${vcEsc(vcCut(vcText(it) || w.q, 110))}</b><small><span dir="auto">${vcEsc(vcCatName(w.c, w.n))}</span><span>${vcEsc(vcDay(w.d))}</span></small></span></button></li>`; }).join('')}</ul>` : `<p class="vc-empty">${vcEsc(t('vc_empty'))}</p>`}`;
     } else if (s.view === 'item') {
         const it = s.item, w = vcW(it);
         html = `${title(vcDay(w.d))}${vcCardHtml(w.c, w.n, w.q, { html: vcShown(it) })}<span class="vc-gap"></span>
@@ -217,7 +220,7 @@ function vcRender() {
         own.addEventListener('submit', e => { e.preventDefault(); const n = own.querySelector('input').value.replace(/\s+/g, ' ').trim(); if (!n) { own.querySelector('input').focus(); return; } vcSetWeek('own', n); vcDraft = null; s.ownOn = false; vcGo('card'); });
         if (s.ownOn && s.focusOwn) { s.focusOwn = false; own.querySelector('input').focus(); }
     }
-    keepFill(sheet);
+    vcFill(sheet);
 }
 function vcDay(d) {
     const today = getLocalDateString();
@@ -248,7 +251,7 @@ function vcClick(e) {
     else if (a === 'off') vcOff(b);
     else if (a === 'del') showDangerConfirm(t('nm_delete_confirm_title'), t('nm_delete_confirm_msg'), () => vcDelete(s.item));
 }
-function vcPaintPic() { const slot = document.querySelector('#vc-layer .vc-pic-slot'); if (slot) { slot.innerHTML = vcPicHtml(vcS); keepFill(slot); } }
+function vcPaintPic() { const slot = document.querySelector('#vc-layer .vc-pic-slot'); if (slot) { slot.innerHTML = vcPicHtml(vcS); vcFill(slot); } }
 // קלף אחר: הקלף שלמעלה מחליק הצידה, והבא נשאר במקומו. המילים שכבר נכתבו נשארות
 function vcFlip() {
     const card = document.querySelector('#vc-layer .vc-card');
@@ -382,10 +385,10 @@ function vcMyDayEl() {
     box.className = 'vc-day-list';
     box.innerHTML = list.map(it => {
         const w = vcW(it), txt = vcText(it);
-        return `<button type="button" class="vc-day" data-c="${vcEsc(w.c)}" data-id="${vcEsc(it.id)}">${w.th ? keepImg(w.th, t('vc_title')) : ''}<span class="vc-day-t"><small dir="auto">${vcEsc(w.q)}</small>${txt ? `<b dir="auto">${vcEsc(vcCut(txt, 160))}</b>` : ''}</span></button>`;
+        return `<button type="button" class="vc-day" data-c="${vcEsc(w.c)}" data-id="${vcEsc(it.id)}">${w.th ? vcImg(w.th, t('vc_title')) : ''}<span class="vc-day-t"><small dir="auto">${vcEsc(w.q)}</small>${txt ? `<b dir="auto">${vcEsc(vcCut(txt, 160))}</b>` : ''}</span></button>`;
     }).join('');
     box.addEventListener('click', e => { const b = e.target.closest('.vc-day'); if (b) openVisionCards('deck', b.dataset.id); });
-    keepFill(box);
+    vcFill(box);
     return box;
 }
 document.getElementById('gv-pane-me')?.addEventListener('click', e => { if (e.target.closest('[data-vc-open]')) openVisionCards(); });
