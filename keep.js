@@ -44,6 +44,62 @@ function keepWhen(at) {
 }
 const keepIsPast = at => { const d = new Date(at); return !isNaN(d) && d.getTime() <= Date.now(); };
 
+// 🕓 מתי צולם - רק בתוך הפריט (בקשתה 2026-12-15: "שנכנסים לזה ממש בפנים את השעה שזה צולם").
+// work.tk = "YYYY-MM-DDTHH:MM" בשעון המקומי: השעה ששמורה בתוך הצילום עצמו, ואם אין - השעה של הקובץ, ואם גם זה לא - עכשיו.
+// פריטים מלפני כן (בלי tk) - מתי נשמרו
+const keepStamp = d => `${getLocalDateString(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+async function keepExifTime(file) {
+    try {
+        const buf = new DataView(await file.slice(0, 196608).arrayBuffer());
+        if (buf.byteLength < 12 || buf.getUint16(0) !== 0xFFD8) return '';
+        let o = 2;
+        while (o + 10 <= buf.byteLength) {
+            const mk = buf.getUint16(o), len = buf.getUint16(o + 2);
+            if ((mk & 0xFF00) !== 0xFF00 || mk === 0xFFDA) return '';
+            if (mk === 0xFFE1 && buf.getUint32(o + 4) === 0x45786966) {
+                const tf = o + 10, le = buf.getUint16(tf) === 0x4949, end = buf.byteLength;
+                const u16 = p => buf.getUint16(tf + p, le), u32 = p => buf.getUint32(tf + p, le);
+                const ifd = (p, want) => {
+                    const out = {};
+                    if (tf + p + 2 > end) return out;
+                    const n = Math.min(u16(p), 200);
+                    for (let i = 0; i < n; i++) { const e = p + 2 + i * 12; if (tf + e + 12 > end) break; if (want.includes(u16(e))) out[u16(e)] = e; }
+                    return out;
+                };
+                const str = e => {
+                    const cnt = u32(e + 4), off = cnt > 4 ? u32(e + 8) : e + 8;
+                    let s = '';
+                    for (let i = 0; i < Math.min(cnt, 32) && tf + off + i < end; i++) { const c = buf.getUint8(tf + off + i); if (!c) break; s += String.fromCharCode(c); }
+                    return s;
+                };
+                const i0 = ifd(u32(4), [0x8769, 0x0132]);
+                let s = '';
+                if (i0[0x8769] != null) { const ex = ifd(u32(i0[0x8769] + 8), [0x9003, 0x9004]); const e = ex[0x9003] != null ? ex[0x9003] : ex[0x9004]; if (e != null) s = str(e); }
+                if (!s && i0[0x0132] != null) s = str(i0[0x0132]);
+                const m = s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2})/);
+                if (!m) return '';
+                const tk = `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}`, d = new Date(tk);
+                return !isNaN(d) && d.getFullYear() >= 1990 && d.getTime() <= Date.now() + 86400000 ? tk : '';
+            }
+            o += 2 + len;
+        }
+    } catch {}
+    return '';
+}
+async function keepTakenAt(file) {
+    const ex = await keepExifTime(file);
+    if (ex) return ex;
+    const lm = Number(file && file.lastModified), now = Date.now();
+    return keepStamp(new Date(lm > 631152000000 && lm <= now + 60000 ? lm : now));
+}
+function keepTakenText(it) {
+    const tk = keepW(it).tk;
+    let d = tk ? new Date(tk) : new Date(it.created_at);
+    if (isNaN(d)) return '';
+    const hm = keepStamp(d).slice(11);
+    return t('keep_taken_at').replace('{when}', `${keepDay(d.toISOString())}, ${hm}`);
+}
+
 // ---------- התמונות ----------
 // נבחרת תמונה (בטלפון: מצלמה או גלריה; עם cam - ישר המצלמה של הטלפון). חייב להיקרא מתוך נגיעה
 function keepPick(cb, cam) {
@@ -450,7 +506,7 @@ async function keepSaveNew(file, st) {
     const [a, b] = await Promise.all([up(p, big.blob), up(th, small.blob)]);
     if (a.error || b.error) { box.remove([p, th]); return null; }
     const goal = await keepGoalId(st);
-    const work = { k: keepKind(st.k, st.txt), p, th, r: ratio };
+    const work = { k: keepKind(st.k, st.txt), p, th, r: ratio, tk: await keepTakenAt(file) };
     if (st.txt) work.txt = st.txt;
     if (goal) work.goal = goal;
     if (!st.name) work.nn = 1;
@@ -509,11 +565,13 @@ function keepOpenItem(it) {
     const ov = keepOverlay(keepName(it)), sheet = ov.firstChild;
     const tel = keepPhone(all), link = keepLink(all), goal = keepGoalOf(w.goal), due = w.at && keepIsPast(w.at);
     const photo = w.p ? `<div class="keep-big" style="--kr:${Math.min(2.2, Math.max(.4, Number(w.r) || 1))}">${keepImg(w.p, title)}</div>` : '';
+    const taken = w.p ? keepTakenText(it) : '';
+    const takenEl = taken ? `<p class="keep-taken">${keepEsc(taken)}</p>` : '';
     const chip = (a, label, on) => `<button type="button" class="wk2-chip${on ? ' is-on' : ''}" data-a="${a}">${keepEsc(label)}</button>`;
     sheet.innerHTML = `${keepTop(w.k === 'n' ? t('keep_title') : keepName(it))}
-        ${w.k === 'n' ? `<div class="keep-note tint-${keepTint(it)}">${title ? `<b dir="auto">${keepEsc(title)}</b>` : ''}<p dir="auto">${keepEsc(w.txt)}</p></div>
+        ${w.k === 'n' ? `<div class="keep-note tint-${keepTint(it)}">${title ? `<b dir="auto">${keepEsc(title)}</b>` : ''}<p dir="auto">${keepEsc(w.txt)}</p></div>${takenEl}
             ${w.p ? `<button type="button" class="keep-orig" aria-expanded="false">${keepImg(w.th || w.p, '')}<span>${keepEsc(t('keep_original'))}</span></button><div class="keep-orig-big" hidden></div>` : ''}`
-        : `${photo}${title ? `<p class="keep-date">${keepEsc(keepDay(it.created_at))}</p>` : ''}${keepHasWords(it) ? `<p class="keep-words" dir="auto">${keepEsc(w.txt)}</p>` : ''}`}
+        : `${photo}${takenEl}${keepHasWords(it) ? `<p class="keep-words" dir="auto">${keepEsc(w.txt)}</p>` : ''}`}
         ${due ? `<div class="keep-due"><b>${keepEsc(`${t('keep_remind')}: ${keepWhen(w.at)}`)}</b><div class="keep-acts"><button type="button" class="btn-primary" data-a="done">${keepEsc(t('home_focus_done_aria'))}</button><button type="button" class="btn-secondary" data-a="again">${keepEsc(t('keep_again'))}</button></div></div>` : ''}
         <div class="wk2-chips keep-actions">
             ${tel ? `<a class="wk2-chip" href="tel:${keepEsc(tel)}">${keepEsc(t('keep_call'))}</a>` : ''}

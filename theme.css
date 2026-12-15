@@ -16427,6 +16427,8 @@ html.light-mode .hf-jar-liq { fill: var(--accent-purple); opacity: .48; }
 .keep-big { display: flex; justify-content: center; }
 .keep-big img { display: block; max-width: 100%; width: min(100%, calc(56vh / var(--kr, 1))); aspect-ratio: 1 / var(--kr, 1); object-fit: contain; border-radius: 18px; background: color-mix(in srgb, var(--accent-purple) 10%, var(--bg-row)); }
 .keep-date { margin: -4px 0 0; font-size: .82rem; color: var(--text-secondary); }
+/* 🕓 מתי צולם - שורה קטנה מתחת לתמונה / לפתק, רק בתוך הפריט */
+.keep-taken { margin: -4px 0 0; font-size: .82rem; color: var(--text-secondary); overflow-wrap: anywhere; }
 .keep-words { margin: 0; padding: 12px 14px; border-radius: 16px; background: var(--bg-row); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .keep-orig { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .88rem; text-align: start; cursor: pointer; }
 .keep-orig img { width: 46px; height: 46px; border-radius: 11px; object-fit: cover; flex: none; }
