@@ -139,7 +139,7 @@ const FC_ROWS = [
     ['אספרסו כפול', /אספרסו (?:כפול|דאבל)|דאבל אספרסו|דופיו|double espresso|doppio/, 9, 60, 0.1],
     ['לונגו', /אספרסו ארוך|לונגו|lungo/, 5, 60, 0.1],
     ['אספרסו', /אספרסו(?: קצר)?|ריסטרטו|espresso|ristretto/, 9, 30, 0.1],
-    ['קפה', /קפה (?:נטול|ללא|בלי) קפאין|קפה דקף|דקף|(?:נס |קפה )?קפה(?: (?:שחור|נמס|טורקי|בוץ|פילטר|אמריקנו|אמריקאי))?(?![א-ת])|נס ?קפה|אמריקנו|\b(?:black |instant |filter |drip )?coffee\b|americano|decaf(?:feinated)?(?: coffee)?/, 2, 200, 0.2],
+    ['קפה', /קפה (?:נטול|ללא|בלי) קפאין|קפה דקף|דקף|(?:נס |קפה )?קפה(?: (?:שחור|נמס|טורקי|בוץ|פילטר|אמריקנו|אמריקאי))?(?![א-ת])|נס ?קפה|אמריקנו|\b(?:black |instant |filter |drip |brewed |turkish |arabic |greek |hot )?coffee\b|americano|decaf(?:feinated)?(?: coffee)?/, 2, 200, 0.2],
     ['קפה הפוך', /(?:קפה )?הפוך(?: (?:קטן|גדול))?|קפוצ'?ינו|קפה לאטה|לאטה מקיאטו|לאטה|cappuccino|latte macchiato|latte/, 47, 220, 3],
     ['קפה קר', /קפה קר|cold brew|iced coffee/, 45, 300, 1.8], ['אייס קפה', /אייס קפה|קפה ברד|אייס וניל|frapp?(?:e|uccino)|blended coffee/, 80, 300, 2.3],
     ['תה', /תה(?: (?:ירוק|שחור|לבן|צמחים|קמומיל|נענע|רויבוש|אלוביל|לימון))?(?![א-ת])|\b(?:green |black |herbal |white )?tea\b/, 1, 240, 0],
@@ -760,13 +760,29 @@ const FC_BASE = "(?:על(?: בסיס)?|בסיס|מבוסס(?: על)?)";
 const FC_QTY_BEFORE_RE = /(?:\d|רבע|חצי|שליש|כוס|כוסות|ספל|כף|כפות|כפית|כפיות|מעט|קצת|טיפ(?:ה|ת|ות)|שפריץ|נגיעת|מ"ל|מל|גרם|ml|g)\s*$/;
 // בשאר השפות (שמות באנגלית): "coffee with milk" בלי כמות = רבע כוס, כמו בעברית
 const FC_COFFEE_EN_RE = /\b(?:coffee|americano|decaf)\b/i;
-const FC_MILK_EN_RE = /(^|\s)((?:\d+(?:\.\d+)?%\s+)?(?:(?:oat|almond|soy|soya|rice|coconut|cashew|pea|skim|skimmed|whole|full[- ]fat|low[- ]fat|lactose[- ]free|barista)\s+)*milk)\b/i;
+const FC_MILK_EN = '(?:\\d+(?:\\.\\d+)?%\\s+)?(?:(?:oat|almond|soy|soya|rice|coconut|cashew|pea|skim|skimmed|whole|full[- ]fat|low[- ]fat|lactose[- ]free|barista)\\s+)*milk(?:\\s+drink)?';
+const FC_MILK_EN_RE = new RegExp(`(^|\\s)(${FC_MILK_EN})\\b`, 'i');
+const FC_MILK_EN_QTY_AFTER_RE = new RegExp(`(${FC_MILK_EN})\\s*(\\d+(?:\\.\\d+)?\\s*(?:ml|cl|dl|l|g|oz)(?![a-z]))`, 'i');
 const FC_QTY_BEFORE_EN_RE = /(?:\d|quarter|half|third|cups?|mugs?|glass(?:es)?|tbsp|tablespoons?|tsp|teaspoons?|splash|dash|drops?|bit|little|some|ml|g|oz|of)\s*$/i;
+const FC_COFFEE_EN_PHRASE_RE = /\b(?:(?:black|instant|filter|drip|brewed|turkish|arabic|greek|hot)\s+)*(?:coffee|americano|decaf)\b/i;
 function fcCoffeePartEn(s) {
-    if (!FC_COFFEE_EN_RE.test(s) || /latte|cappuccino|mocha|chai|iced|cold|frapp|\b(?:no|without)\s+milk\b|\bblack\b/i.test(s)) return s;
+    if (!FC_COFFEE_EN_RE.test(s)) return s;
+    s = s.replace(/\bcoconut milk\b(?!\s+(?:drink|canned|for cooking))/gi, 'coconut milk drink'); // בקפה זה משקה הקוקוס, לא חלב הקוקוס לבישול
+    if (/latte|cappuccino|mocha|chai|iced|cold|frapp|condensed|evaporated|powder|\b(?:no|without)\s+milk\b|\bblack\b/i.test(s)) return s;
+    // כמות אחרי החלב ("almond milk 100 ml" - יפנית, קוריאנית, תאית): הכמות לפני החלב
+    s = s.replace(FC_MILK_EN_QTY_AFTER_RE, '$2 $1');
+    // החלב לפני הקפה ("milk coffee", "100 ml almond milk with coffee" - סדר המילים ביפנית, טורקית, הינדית, בנגלית…):
+    // הקפה קודם, והחלב (עם הכמות שלו) אחריו
+    const c = s.match(FC_COFFEE_EN_PHRASE_RE);
+    if (c && c.index > 0 && FC_MILK_EN_RE.test(s.slice(0, c.index))) {
+        const before = s.slice(0, c.index).replace(/\s*\b(?:with|and)\s*$/i, '').trim();
+        s = `${c[0]}${s.slice(c.index + c[0].length)} with ${before}`.replace(/\s{2,}/g, ' ').trim();
+    }
     const m = s.match(FC_MILK_EN_RE);
-    if (!m || FC_QTY_BEFORE_EN_RE.test(s.slice(0, m.index + m[1].length))) return s;
-    return s.slice(0, m.index + m[1].length) + '60 ml ' + s.slice(m.index + m[1].length);
+    if (!m) return s;
+    const at = m.index + m[1].length;
+    if (FC_QTY_BEFORE_EN_RE.test(s.slice(0, at)) || /^\s*\d/.test(s.slice(at + m[2].length))) return s; // כמות לפני החלב או מיד אחריו
+    return s.slice(0, at) + '60 ml ' + s.slice(at);
 }
 function fcCoffeePart(s) {
     if (!/[א-ת]/.test(s)) return fcCoffeePartEn(s);
