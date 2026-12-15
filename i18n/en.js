@@ -2654,8 +2654,8 @@ translations.en = {
     gv_here: "Here",
     gv_note_title: "On the way to 10 · keep going",
     gv_back: "Back",
-    faq_a_food_not_fried_default: "No. Unless it's written (fried, schnitzel, breaded, fries…), food is counted as baked, grilled or cooked in a pan with almost no oil. 'In a pan' means a little oil at most – not frying – and mentioning the oven or a pan doesn't change the portion size. Something fried? Just write it (for example 'fried chicken breast').",
-    faq_q_food_not_fried_default: "Does the AI assume food is fried?",
+    faq_a_food_not_fried_default: "No. Unless it's written (fried, schnitzel, breaded, fries…), food is counted as baked, grilled or cooked in a pan with almost no oil. 'In a pan' means a little oil at most – not frying – and mentioning the oven or a pan doesn't change the portion size. Something fried? Just write it (for example 'fried chicken breast').", faq_a_food_coffee: "'coffee with milk' with no amount is counted with a quarter cup of milk (60 ml); 'black coffee' or 'without milk' is counted without milk. Plant milks are on the list too – soy, almond, oat, rice and coconut – and so are 'flat white', 'mocha', 'espresso' and 'soy latte'. A different amount? Just write it (for example 'coffee with half a cup of almond milk').",
+    faq_q_food_not_fried_default: "Does the AI assume food is fried?", faq_q_food_coffee: "How is coffee counted – and plant milk?",
     faq_a_routine_nudge: "When an item hasn't been checked ✓ for more than 3 days (only the days it's due count), a gentle card at the top asks whether it's still part of the routine and whether it works – maybe something should change to move forward:\n• ✓ Yes, keep it – no more questions about it for a week.\n• ✏️ Change – opens the item for editing.\n• 🗑️ Remove – takes it out of the routine.\n• ✕ – not now.\nWhen more than 3 items are waiting (maybe there was a vacation), one card asks about all of them together: continue as usual, or change something – which opens the list of those items, each with ✏️ / 🗑️.\nThe card appears only when ✓ tracking is on and in use. The same item copied to several day tabs counts as one.",
     faq_q_routine_nudge: "Why does My Routine ask me about an item?",
     faq_a_routine_day_tabs: "Yes. In ⚙️ choose 'Days for this tab' – on those days My Routine opens straight on it, and a small dot marks it. A tab named after a day (like 'Sunday') is recognized by itself, and the day templates set the days automatically. When a tab has days, the ✓ question counts only the days its items are due. In My Day all of today's tabs come together – a tab with days on its days, a tab without days every day (each item by its own days) – and items from a tab other than the first one show its name in small print.",
@@ -4377,4 +4377,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '781';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '782';

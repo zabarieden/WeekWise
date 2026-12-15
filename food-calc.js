@@ -121,8 +121,26 @@ const FC_ROWS = [
     ['שתייה דיאט', /(?:קולה|ספרייט|פאנטה|סבן אפ|פפסי|לימונדה|תה קר|אייס טי|טוניק|משקה אנרגיה|רד ?בול|נביעות|xl) (?:זירו|דיאט|ללא סוכר|בלי סוכר|מקס)|(?:דיאט|זירו) (?:קולה|ספרייט|פפסי|פאנטה)|(?:diet|zero|sugar.?free) (?:coke|cola|pepsi|sprite|soda|fanta|tonic|energy drink)|(?:coke|cola|pepsi|sprite|fanta) (?:zero|light|max)/, 1, 330, 0],
     ['קולה', /(?:קוקה )?קולה|פפסי|ספרייט|פאנטה|סבן אפ|\b(?:coke|coca.?cola|cola|pepsi|sprite|fanta|soda|soft drink)\b/, 42, 330, 0],
     ['טוניק', /טוניק|tonic(?: water)?/, 34, 200, 0], ['רד בול', /רד ?בול|red ?bull/, 45, 250, 0],
-    ['קפה', /(?:נס |קפה )?קפה(?: (?:שחור|נמס|טורקי|בוץ|פילטר|אמריקנו|אמריקאי))?(?![א-ת])|נס ?קפה|אספרסו(?: קצר| ארוך| כפול)?|אמריקנו|\b(?:black |instant )?coffee\b|espresso|americano/, 2, 200, 0.2],
-    ['קפה הפוך', /(?:קפה )?הפוך(?: (?:קטן|גדול))?|קפוצ'?ינו|קפה לאטה|לאטה|cappuccino|latte|flat white/, 47, 220, 3],
+    // ☕ כל הקפה (בקשתה 2026-12-15: "תוסיף קפה על בסיס מים וכל מה שמסביב... וכל התחליבי חלב"). הארוכים קודם - בתוך ביטוי
+    // הראשון שמתאים מנצח.
+    // הפוך / לאטה על חלב צמחי = כוס של 220 גרם: כ-180 גרם מהחלב הצמחי ושוט אספרסו. האנגלית קודם - ממנה השם בשאר השפות
+    ['הפוך סויה', /(?:soy|soya) (?:milk )?(?:latte|cappuccino|flat white)|(?:latte|cappuccino|flat white) (?:with |on )?(?:soy|soya)(?: milk)?|(?:קפה )?(?:הפוך|לאטה|קפוצ'?ינו|פלאט ו?וייט)(?: (?:קטן|גדול))? (?:על |עם |ב)?(?:חלב |משקה )?סויה(?: בריסטה)?/, 27.5, 220, 2.7],
+    ['הפוך שקדים', /almond (?:milk )?(?:latte|cappuccino|flat white)|(?:latte|cappuccino|flat white) (?:with |on )?almond(?: milk)?|(?:קפה )?(?:הפוך|לאטה|קפוצ'?ינו|פלאט ו?וייט)(?: (?:קטן|גדול))? (?:על |עם |ב)?(?:חלב |משקה )?שקדים(?: בריסטה)?/, 12, 220, 0.4],
+    ['הפוך שיבולת שועל', /oat (?:milk )?(?:latte|cappuccino|flat white)|(?:latte|cappuccino|flat white) (?:with |on )?oat(?:s| milk)?|(?:קפה )?(?:הפוך|לאטה|קפוצ'?ינו|פלאט ו?וייט)(?: (?:קטן|גדול))? (?:על |עם |ב)?(?:חלב |משקה )?שיבולת שועל(?: בריסטה)?/, 43, 220, 0.9],
+    ['הפוך אורז', /rice milk latte|latte (?:with |on )?rice milk|(?:קפה )?(?:הפוך|לאטה|קפוצ'?ינו)(?: (?:קטן|גדול))? (?:על |עם |ב)?(?:חלב |משקה )?אורז/, 40.5, 220, 0.3],
+    ['הפוך קוקוס', /coconut (?:milk )?latte|latte (?:with |on )?coconut milk|(?:קפה )?(?:הפוך|לאטה|קפוצ'?ינו)(?: (?:קטן|גדול))? (?:על |עם |ב)?(?:חלב |משקה )?קוקוס/, 19, 220, 0.3],
+    ['מוקה', /(?:קפה )?מוקה|מוקצ'?ינו|mocha|mochaccino|caff[eè] mocha/, 53, 250, 2.8],
+    ['צ\'אי לאטה', /צ'?אי לאטה|צ'?אי (?:על|עם) חלב|צ'?אי(?![א-ת])|chai latte|chai tea latte|\bchai\b/, 51, 250, 1.7],
+    ['אייס לאטה', /אייס לאטה|לאטה קר|הפוך קר|iced latte/, 35, 350, 2.3],
+    ['אייס אמריקנו', /אייס אמריקנו|אמריקנו קר|iced americano/, 3, 350, 0.1],
+    ['פלאט וייט', /פלאט ו?וייט|פלט וייט|flat white/, 49, 160, 2.7],
+    ['קורטדו', /קורטדו|cortado/, 35, 60, 1.7],
+    ['מקיאטו', /(?:אספרסו )?מקיאטו|macchiato|espresso macchiato/, 26, 45, 1.1],
+    ['אספרסו כפול', /אספרסו (?:כפול|דאבל)|דאבל אספרסו|דופיו|double espresso|doppio/, 9, 60, 0.1],
+    ['לונגו', /אספרסו ארוך|לונגו|lungo/, 5, 60, 0.1],
+    ['אספרסו', /אספרסו(?: קצר)?|ריסטרטו|espresso|ristretto/, 9, 30, 0.1],
+    ['קפה', /קפה (?:נטול|ללא|בלי) קפאין|קפה דקף|דקף|(?:נס |קפה )?קפה(?: (?:שחור|נמס|טורקי|בוץ|פילטר|אמריקנו|אמריקאי))?(?![א-ת])|נס ?קפה|אמריקנו|\b(?:black |instant |filter |drip )?coffee\b|americano|decaf(?:feinated)?(?: coffee)?/, 2, 200, 0.2],
+    ['קפה הפוך', /(?:קפה )?הפוך(?: (?:קטן|גדול))?|קפוצ'?ינו|קפה לאטה|לאטה מקיאטו|לאטה|cappuccino|latte macchiato|latte/, 47, 220, 3],
     ['קפה קר', /קפה קר|cold brew|iced coffee/, 45, 300, 1.8], ['אייס קפה', /אייס קפה|קפה ברד|אייס וניל|frapp?(?:e|uccino)|blended coffee/, 80, 300, 2.3],
     ['תה', /תה(?: (?:ירוק|שחור|לבן|צמחים|קמומיל|נענע|רויבוש|אלוביל|לימון))?(?![א-ת])|\b(?:green |black |herbal |white )?tea\b/, 1, 240, 0],
     ['שוקו', /שוקו(?: (?:חם|קר))?(?![א-ת])|(?:hot chocolate|chocolate milk)/, 78, 240, 3.2],
@@ -733,6 +751,44 @@ function localDrinkPart(text) {
     });
 }
 
+// ☕ קפה על בסיס מים / על בסיס חלב (בקשתה 2026-12-15: "ונגיד רבע כמות כוס אם זה בסיס מים כוס בסיסית רגילה").
+// כוס רגילה: על בסיס מים (וגם סתם "קפה עם חלב") = רבע כוס מהחלב שכתוב, ואם לא כתוב חלב - חלב רגיל; בלי חלב = שחור.
+// על בסיס חלב = 200 מ"ל מהחלב שכתוב. כמות שכתובה ("חצי כוס חלב", "מעט חלב") נשארת כמו שהיא. הפוך / לאטה - בשורות שלהם
+const FC_COFFEE_RE = /(?:^|\s)(?:נס קפה|קפה|אמריקנו|דקף)(?=\s|$)/;
+const FC_MILK_WORD = "(?:חלב|משקה)(?: (?:שיבולת שועל|שקדים|סויה|אורז|קוקוס|אגוזי לוז|קשיו|אפונה|כוסמין|עיזים|כבשים|ללא לקטוז|נטול לקטוז|דל(?: שומן)?|מלא|בריסטה))*(?: \\d+(?:\\.\\d+)?%)?";
+const FC_BASE = "(?:על(?: בסיס)?|בסיס|מבוסס(?: על)?)";
+const FC_QTY_BEFORE_RE = /(?:\d|רבע|חצי|שליש|כוס|כוסות|ספל|כף|כפות|כפית|כפיות|מעט|קצת|טיפ(?:ה|ת|ות)|שפריץ|נגיעת|מ"ל|מל|גרם|ml|g)\s*$/;
+// בשאר השפות (שמות באנגלית): "coffee with milk" בלי כמות = רבע כוס, כמו בעברית
+const FC_COFFEE_EN_RE = /\b(?:coffee|americano|decaf)\b/i;
+const FC_MILK_EN_RE = /(^|\s)((?:\d+(?:\.\d+)?%\s+)?(?:(?:oat|almond|soy|soya|rice|coconut|cashew|pea|skim|skimmed|whole|full[- ]fat|low[- ]fat|lactose[- ]free|barista)\s+)*milk)\b/i;
+const FC_QTY_BEFORE_EN_RE = /(?:\d|quarter|half|third|cups?|mugs?|glass(?:es)?|tbsp|tablespoons?|tsp|teaspoons?|splash|dash|drops?|bit|little|some|ml|g|oz|of)\s*$/i;
+function fcCoffeePartEn(s) {
+    if (!FC_COFFEE_EN_RE.test(s) || /latte|cappuccino|mocha|chai|iced|cold|frapp|\b(?:no|without)\s+milk\b|\bblack\b/i.test(s)) return s;
+    const m = s.match(FC_MILK_EN_RE);
+    if (!m || FC_QTY_BEFORE_EN_RE.test(s.slice(0, m.index + m[1].length))) return s;
+    return s.slice(0, m.index + m[1].length) + '60 ml ' + s.slice(m.index + m[1].length);
+}
+function fcCoffeePart(s) {
+    if (!/[א-ת]/.test(s)) return fcCoffeePartEn(s);
+    s = s.replace(/(^|\s)נס(?=\s+(?:על|עם|בלי|ללא|חם|מים|חלב|בסיס)(?:\s|$)|\s*$)/g, '$1נס קפה');
+    // "קפה קר על בסיס מים": קפה עם רבע כוס חלב (בלי הגרסה המוקצפת על חלב)
+    if (new RegExp(`\\s${FC_BASE}\\s+מים(?=\\s|$)`).test(s)) s = s.replace(/קפה קר|אייס קפה|ברד קפה|קפה ברד/, 'קפה');
+    if (FC_COFFEE_RE.test(s)) s = s.replace(/חלב קוקוס(?! (?:לבישול|שימורים|מלא))/g, 'משקה קוקוס'); // בקפה זה משקה הקוקוס, לא חלב הקוקוס לבישול
+    if (!FC_COFFEE_RE.test(s) ||/הפוך|לאטה|קפוצ'?ינו|מוקה|צ'?אי|אייס|קר(?:\s|$)/.test(s)) return s;
+    const milkRe = new RegExp(`(^|\\s)(${FC_MILK_WORD})(?=\\s|$)`);
+    let water = false;
+    s = s.replace(new RegExp(`\\s${FC_BASE}\\s+מים(?=\\s|$)`), () => { water = true; return ' '; });
+    s = s.replace(new RegExp(`\\s${FC_BASE}\\s+(${FC_MILK_WORD})(?=\\s|$)`), (m, milk) => ` עם 200 מ"ל ${milk}`);
+    if (/(?:בלי|ללא)\s+(?:חלב|משקה)|(?:^|\s)שחור(?:\s|$)/.test(s)) return s.replace(/\s{2,}/g, ' ').trim();
+    const m = s.match(milkRe);
+    if (m) {
+        const before = s.slice(0, m.index + m[1].length);
+        if (!FC_QTY_BEFORE_RE.test(before)) s = before + 'רבע כוס ' + s.slice(m.index + m[1].length);
+    } else if (water) s = s.trim() + ' עם רבע כוס חלב';
+    return s.replace(/\s{2,}/g, ' ').trim();
+}
+function fcCoffeeText(text) { return String(text).split(/([,+\n&]|\s+ו(?=\s*\d))/).map((s, i) => (i % 2 ? s : fcCoffeePart(s))).join(''); }
+
 function fcSegment(seg, all) {
     const toks = fcQuantities(fcTokens(seg));
     const foods = [], unknown = []; let sure = true;
@@ -855,7 +911,7 @@ function analyzeFoodText(raw) {
     const empty = { items: [], calories: 0, protein: 0, sure: false, unknown: [], segs: [] };
     let text = fcNormalize(raw);
     if (!text) return empty;
-    text = localDrinkPlantMilk(text);
+    text = fcCoffeeText(localDrinkPlantMilk(text));
     const segs = text.split(/[,+\n&]|\s\.\s/).map(s => s.trim()).filter(Boolean);
     const all = { oil: /(?:^|[,+\n&\s\d])שמן(?! קוקוס)/.test(text) && segs.length > 1 };
     const res = { ...empty, sure: true, segs: [] };
