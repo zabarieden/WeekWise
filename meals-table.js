@@ -12,14 +12,15 @@ function mtEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({
 function mtBox() { return document.querySelector('#nutrition-section .meals-container'); }
 function mtMenuMode() { return typeof fdMenuModeActive === 'function' && fdMenuModeActive(); }
 function mtExtraLabel(n) { return t('meal_label_more').replace('{n}', n); }
-// השורות לפי הסדר בדף; שורה שנמצאת עכשיו בחלון נספרת במקום שלה (הסימן שהשאירה). בתפריט הקבוע ("חוזר כל יום") אין שורות נוספות
+// השורות לפי הסדר בדף; שורה שנמצאת עכשיו בחלון נספרת במקום שלה (הסימן שהשאירה). בתפריט הקבוע ("חוזר כל יום") אין שורות נוספות,
+// ו"כמה ארוחות / נשנושים להציג" קובע את השורות שלו. ביום רגיל ("מנה 1, מנה 2…") כל השורות משמשות, גם אלה שההגדרה מסתירה
 function mtList() {
     const box = mtBox();
     if (!box) return [];
     const out = [], menu = mtMenuMode();
     box.childNodes.forEach(n => {
         const r = n === mtMark ? mtEditRow : n;
-        if (r && r.nodeType === 1 && r.classList.contains('meal-row') && !r.classList.contains('hidden') && !(menu && r.dataset.extra)) out.push(r);
+        if (r && r.nodeType === 1 && r.classList.contains('meal-row') && !(menu && (r.dataset.extra || r.classList.contains('hidden')))) out.push(r);
     });
     return out;
 }
@@ -27,6 +28,27 @@ function mtVals(r) {
     const v = sel => ((r.querySelector(sel) || {}).value || '').trim();
     const label = r.dataset.extra ? mtExtraLabel(r.dataset.extra) : ((r.querySelector('.meal-label') || {}).textContent || '').trim();
     return { key: r.dataset.meal, label, food: v('.food-input'), kcal: v('.calories-input'), prot: v('.protein-input'), miss: !!r.querySelector('.ff-missing .ff-miss') };
+}
+function mtFilled(x) { return !!(x.food || x.kcal || x.prot); }
+function mtDishLabel(n) { return typeof mealDishLabel === 'function' ? mealDishLabel(n) : t('meal_label_dish').replace('{n}', n); }
+// 🍽️ בקשתה 2026-12-16: "2 פיתה זה לא נשנוש, למחוק את הארוחות ונשנושים ופשוט לרשום מנה... לפי סדר כרונולוגי שרשמתי" -
+// בטבלה רק השורות שמולאו, לפי הזמן שנרשמו (data-at: created_at מהשמירה, או הרגע שהשורה מולאה כאן), עם "מנה 1, מנה 2…".
+// השורות הריקות לא מוצגות - "הוספת שורה" פותחת את הפנויה הבאה. בתפריט הקבוע ("חוזר כל יום") הכול נשאר לפי הארוחות
+function mtRows() {
+    const items = mtList().map((r, i) => ({ r, i, v: mtVals(r) }));
+    if (mtMenuMode()) return items;
+    const now = Date.now();
+    items.forEach(o => { if (mtFilled(o.v)) { if (!o.r.dataset.at) o.r.dataset.at = String(now); } else delete o.r.dataset.at; });
+    const filled = items.filter(o => mtFilled(o.v)).sort((a, b) => (Number(a.r.dataset.at) || 0) - (Number(b.r.dataset.at) || 0) || a.i - b.i);
+    filled.forEach((o, k) => { o.v.label = mtDishLabel(k + 1); });
+    return filled;
+}
+// התווית של שורה (לכותרת החלון): שורה ממולאת - המקום שלה; שורה ריקה - המנה הבאה
+function mtLabelOf(row) {
+    const rows = mtRows();
+    const hit = rows.find(o => o.r === row);
+    if (hit) return hit.v.label;
+    return mtMenuMode() ? mtVals(row).label : mtDishLabel(rows.length + 1);
 }
 function mtRender(force) {
     const tb = document.getElementById('meals-table');
@@ -37,7 +59,7 @@ function mtRender(force) {
         const extra = [...document.querySelectorAll('.meal-row[data-extra]')].filter(r => r !== mtEditRow);
         if (extra.length) { extra.forEach(r => r.remove()); if (typeof fdUpdateMenuTotal === 'function') fdUpdateMenuTotal(); }
     }
-    const list = mtList().map(mtVals);
+    const list = mtRows().map(o => o.v);
     const sig = (typeof currentLang !== 'undefined' ? currentLang : '') + '|' + menu + '|' + JSON.stringify(list);
     if (!force && sig === mtSig) return;
     mtSig = sig;
@@ -94,6 +116,9 @@ function mtNextExtraKey(used, visibleCount) {
 }
 function mtAddRow() {
     if (mtMenuMode()) return;
+    // קודם שורה פנויה מהשורות שכבר בדף (הן מוסתרות בטבלה כשהן ריקות), ורק אחר כך שורה חדשה
+    const free = mtList().find(r => !mtFilled(mtVals(r)));
+    if (free) { mtOpen(free.dataset.meal); return; }
     if (mtList().length >= MT_MAX_ROWS) { showAppToast(t('meal_tbl_max').replace('{n}', MT_MAX_ROWS), 'error'); return; }
     const max = Math.max(0, ...[...document.querySelectorAll('.meal-row[data-extra]')].map(r => Number(r.dataset.extra) || 0));
     const row = mtMakeRow('add_' + (max + 1));
@@ -103,7 +128,7 @@ function mtAddRow() {
 }
 // 📄 הארוחות של היום כדף PDF (אותו חלון הדפסה כמו שאר הדפים באפליקציה - share-cards.js)
 function mtPdf() {
-    const rows = mtList().map(mtVals).filter(x => x.food || x.kcal || x.prot);
+    const rows = mtRows().map(o => o.v).filter(mtFilled);
     if (!rows.length) { showAppToast(t('meal_tbl_pdf_empty')); return; }
     if (typeof scPrintPage !== 'function') return;
     const dv = (document.getElementById('selected-date') || {}).value || '';
@@ -138,9 +163,11 @@ function mtOpen(key) {
     }
     mtMark = document.createComment('meal-row');
     row.before(mtMark);
+    // שורה שההגדרה "כמה ארוחות להציג" מסתירה - נראית בחלון, והסימון חוזר כשהיא חוזרת למקום
+    if (row.classList.contains('hidden')) { row.classList.remove('hidden'); row.dataset.mtHid = '1'; }
     slot.appendChild(row);
     mtEditRow = row;
-    document.getElementById('meal-edit-title').textContent = mtVals(row).label;
+    document.getElementById('meal-edit-title').textContent = mtLabelOf(row);
     openModal('modal-meal-edit');
     if (!mtVals(row).food) setTimeout(() => { const f = row.querySelector('.food-input'); if (f && mtEditRow === row) f.focus(); }, 280);
 }
@@ -151,6 +178,7 @@ function mtRestore() {
     if (row) {
         if (mark && mark.parentNode) mark.replaceWith(row);
         else { const box = mtBox(); if (box) box.appendChild(row); }
+        if (row.dataset.mtHid) { delete row.dataset.mtHid; row.classList.add('hidden'); }
         // ➕ שורה נוספת שנפתחה ונסגרה ריקה (ועוד לא נשמרה) - לא נשארת בטבלה
         if (row.dataset.extra && !row.dataset.saved && !mtVals(row).food && !mtVals(row).kcal && !mtVals(row).prot) row.remove();
     } else if (mark && mark.parentNode) mark.remove();

@@ -1605,6 +1605,14 @@ const MEAL_TYPE_LABEL_KEYS = { meal_1: 'meal_label_1', meal_2: 'meal_label_2', m
 function mealExtraNum(mt) { const m = /^add_(\d+)$/.exec(String(mt || '')); return m ? Number(m[1]) : 0; }
 function mealTypeOrderIdx(mt) { const i = MEAL_TYPE_ORDER.indexOf(mt); if (i >= 0) return i; const n = mealExtraNum(mt); return n ? 100 + n : 99999; }
 function mealTypeLabel(mt) { const k = MEAL_TYPE_LABEL_KEYS[mt]; if (k) return t(k); const n = mealExtraNum(mt); return n ? t('meal_label_more').replace('{n}', n) : null; }
+// 🍽️ בקשתה 2026-12-16: "2 פיתה זה לא נשנוש, למחוק את הארוחות ונשנושים ופשוט לרשום מנה... לפי סדר כרונולוגי שרשמתי" -
+// הרשומות של יום מוצגות לפי הזמן שנרשמו (created_at) עם התווית "מנה N" (המשבצת meal_1/snack… נשארת רק מפתח פנימי).
+// רשומות מיוחדות (השתייה של NOT10 Nourish+ וכו') שומרות את השם שלהן
+function mealIsDish(mt) { return MEAL_TYPE_ORDER.includes(mt) || !!mealExtraNum(mt); }
+function mealDishLabel(n) { return t('meal_label_dish').replace('{n}', n); }
+function mealDaySorted(items) {
+    return [...(items || [])].sort((a, b) => (Date.parse(a.created_at) || 0) - (Date.parse(b.created_at) || 0) || mealTypeOrderIdx(a.meal_type) - mealTypeOrderIdx(b.meal_type));
+}
 // סדר-תפקיד (לא מפתח ה-DB!) - משבצת ראשונה/שנייה/... מכל סוג, בשימוש
 // לתרגום "כמה ארוחות/נשנושים להציג" (ר' getMealCount/getSnackCount/
 // applyMealRowCounts) להצג/הסתר בפועל. עד 5 מכל סוג, לפי בקשה מפורשת
@@ -9815,13 +9823,13 @@ async function renderSelectedCalorieDay() {
         if (mood) { detail.querySelector('p').remove(); detail.appendChild(mood); }
         return;
     }
-    const sorted = [...data].sort((a, b) => mealTypeOrderIdx(a.meal_type) - mealTypeOrderIdx(b.meal_type));
-    let dayTotal = 0, dayProteinTotal = 0;
+    const sorted = mealDaySorted(data);
+    let dayTotal = 0, dayProteinTotal = 0, dish = 0;
     const rows = sorted.map(item => {
         dayTotal += Number(item.calories) || 0;
         dayProteinTotal += Number(item.protein_grams) || 0;
         const labelKey = String(item.meal_type).startsWith('nm_drink') ? 'nm_slot_drinks' : String(item.meal_type).startsWith('nm_extra') ? 'nm_extra_label' : item.meal_type === 'nm_side' ? 'nm_side_title' : null;
-        const mealLabel = mealTypeLabel(item.meal_type) || (labelKey ? t(labelKey) : item.meal_type);
+        const mealLabel = mealIsDish(item.meal_type) ? mealDishLabel(++dish) : (labelKey ? t(labelKey) : item.meal_type);
         const proteinPart = item.protein_grams != null ? ` · ${Number(item.protein_grams)}g` : '';
         return `<div class="today-tasks-row"><span class="today-tasks-text"><strong>${escapeHtmlForReport(mealLabel)}:</strong> ${escapeHtmlForReport(item.food_description || '')}</span><span class="today-tasks-time">${Number(item.calories) || 0}${proteinPart}</span></div>`;
     }).join('');
@@ -12682,10 +12690,10 @@ async function exportUserDataReport() {
         const calorieHtml = dates.length
             ? dates.map(date => {
                 const dayData = byDate[date];
-                const mealsHtml = dayData.meals
-                    .sort((a, b) => mealTypeOrderIdx(a.meal_type) - mealTypeOrderIdx(b.meal_type))
+                let dish = 0;
+                const mealsHtml = mealDaySorted(dayData.meals)
                     .map(meal => {
-                        const mealLabel = mealTypeLabel(meal.meal_type) || (meal.meal_type || '');
+                        const mealLabel = mealIsDish(meal.meal_type) ? mealDishLabel(++dish) : (mealTypeLabel(meal.meal_type) || (meal.meal_type || ''));
                         const proteinPart = meal.protein_grams != null ? `, ${Number(meal.protein_grams)}g ${escapeHtmlForReport(t('food_picker_protein_label'))}` : '';
                         return `<div class="entry-meal-line">${escapeHtmlForReport(mealLabel)}: ${escapeHtmlForReport(meal.food_description || '')} — ${Number(meal.calories) || 0}${proteinPart}</div>`;
                     }).join('');
@@ -21094,6 +21102,7 @@ async function loadDailyNutrition(date) {
         // הקודמים, לא לתאריך שנטען עכשיו (ר' ה-listener ב-DOMContentLoaded
         // וה-guard ב-saveNutrition)
         delete row.dataset.touched;
+        delete row.dataset.at; // 🍽️ מתי נרשמה (לסדר "מנה 1, מנה 2…" בטבלה - meals-table.js)
     });
     document.getElementById('calories-today').innerText = '0';
     const resetProteinTodayEl = document.getElementById('protein-today');
@@ -21112,6 +21121,8 @@ async function loadDailyNutrition(date) {
                 row.querySelector('.food-input').value = item.food_description;
                 row.querySelector('.calories-input').value = item.calories;
                 row.querySelector('.protein-input').value = item.protein_grams || '';
+                const at = Date.parse(item.created_at);
+                if (at) row.dataset.at = String(at);
             }
         } else {
             // רישום בלי שורה במסך (שתייה של New Me, meal_type=nm_drink_N) - לא מוצג
@@ -21141,7 +21152,8 @@ async function saveNutrition() {
     // 🔁 "חוזר כל יום" דלוק - "שמירת התפריט הקבוע": התפריט נכנס לבלוק האוכל בשגרה (food-day.js), לא נרשם כאכילה של היום
     if (typeof fdMenuModeActive === 'function' && fdMenuModeActive()) { await fdSaveFixedMenu(); return; }
     const date = document.getElementById('selected-date').value;
-    const mealRows = document.querySelectorAll('.meal-row');
+    // 🍽️ שורות חדשות נכתבות לפי הסדר שבו מולאו (data-at), כדי שגם אחרי השמירה "מנה 1, מנה 2…" יישארו בסדר שנרשמו
+    const mealRows = [...document.querySelectorAll('.meal-row')].sort((a, b) => (Number(a.dataset.at) || 0) - (Number(b.dataset.at) || 0));
     // ➕ עד 200 שורות ביום (meals-table.js): קריאה אחת של כל היום במקום קריאה לכל שורה, ושורה שלא השתנתה לא נכתבת שוב.
     // אם הקריאה נכשלה - חוזרים לבדיקה לכל שורה (כמו קודם), כדי לא להכפיל רשומות
     const { data: dayRows, error: dayErr } = await supabaseClient.from('calorie_tracker').select('id, meal_type, food_description, calories, protein_grams').eq('user_id', currentUserId).eq('date', date);
@@ -21191,15 +21203,18 @@ async function copyFromYesterday() {
     const prevDate = getLocalDateString(prevDateObj);
     const { data } = await supabaseClient.from('calorie_tracker').select('*').eq('user_id', currentUserId).eq('date', prevDate);
     if (!data || data.length === 0) { showAppToast(t('nutrition_copy_not_found'), 'error'); return; }
-    data.sort((a, b) => mealTypeOrderIdx(a.meal_type) - mealTypeOrderIdx(b.meal_type)).forEach(item => {
+    const stamp = Date.now();
+    mealDaySorted(data).forEach((item, i) => {
         // ➕ שורה נוספת מאתמול (add_N) - נפתחת גם היום, אם עוד אין כזו
         const row = document.querySelector(`[data-meal="${item.meal_type}"]`) || (mealExtraNum(item.meal_type) && typeof mtMakeRow === 'function' ? mtMakeRow(item.meal_type) : null);
         if (row) {
             row.querySelector('.food-input').value = item.food_description;
             row.querySelector('.calories-input').value = item.calories;
             row.querySelector('.protein-input').value = item.protein_grams || '';
+            if (!row.dataset.at) row.dataset.at = String(stamp + i); // באותו סדר כמו אתמול
         }
     });
+    if (typeof mtRender === 'function') mtRender();
     updateLiveCaloriesToday();
     showAppToast(t('nutrition_copy_success'));
 }
