@@ -11644,12 +11644,15 @@ button.nmg-me-card:active { transform: scale(.97); }
 .srp-genie-haze { position: absolute; left: 14%; right: 14%; top: 12%; bottom: 8%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255, 255, 255, .85), rgba(255, 214, 236, .55) 38%, rgba(167, 243, 208, .3) 62%, transparent 76%); filter: blur(6px); animation: srpGenieHaze 1.6s ease-in-out infinite; }
 @keyframes srpGenieHaze { 0%, 100% { opacity: .75; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.04); } }
 /* 📝🛒 התפריט הקטן ליד הפוקוס: שני כפתורים עגולים קטנים עם ציורים סגולים (כמו היהלום), בלי כיתוב (2026-10-20) */
-.home-lists-menu { flex-direction: row; gap: 8px; min-width: 0; padding: 6px; border-radius: 999px; }
-.home-lists-menu .home-lists-pick { width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06); color: #f5c6ff; }
-.home-lists-menu .home-lists-pick svg { display: block; filter: drop-shadow(0 0 6px rgba(245, 198, 255, .35)); }
+/* 🎨 2026-12-16 (בקשתה: "שהרשימות שפותחים יהיו בצבעים של הערכות נושא"): הציורים, ההילה והמסגרת בצבע הערכה - כמו הכפתורים
+   שמעליהם (.home-top-tools .home-tool-btn), במקום ורוד קבוע */
+.home-lists-menu { flex-direction: row; gap: 8px; min-width: 0; padding: 6px; border-radius: 999px; border-color: color-mix(in srgb, var(--accent-pink-text) 26%, transparent); }
+.home-lists-menu .home-lists-pick { --hglow: color-mix(in srgb, var(--accent-pink-text) 70%, #fff); width: 42px; height: 42px; padding: 0; justify-content: center; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent-pink-text) 24%, transparent); background: color-mix(in srgb, var(--accent-pink-text) 8%, transparent); color: color-mix(in srgb, var(--accent-pink-text) 35%, #fff); }
+.home-lists-menu .home-lists-pick svg { display: block; overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--hglow) 55%, transparent)); }
 .home-lists-menu .home-lists-pick:active { transform: scale(.92); }
 html.light-mode .home-lists-menu .home-lists-pick { color: var(--accent-purple); border-color: color-mix(in srgb, var(--accent-purple) 22%, transparent); background: color-mix(in srgb, var(--accent-purple) 6%, transparent); }
 html.light-mode .home-lists-menu .home-lists-pick svg { filter: none; }
+html.light-mode .home-lists-menu { border-color: color-mix(in srgb, var(--accent-purple) 22%, transparent); }
 /* יצור שהגיע עם מזרון משלו יושב עליו - בלי ריחוף ובלי "נשימה" (שהמזרון לא יזוז) */
 .yg-3d.is-mat, .yg-3d.is-mat .yg-3d-mv { animation: none; }
 /* המורה בעיניים עצומות (תלת־ממד) יושבת על הסלע: נושמת, לא מרחפת - כמו הציור שלה */
@@ -15444,6 +15447,7 @@ html.light-mode .gv-ach-box i { background: color-mix(in srgb, var(--accent-pink
    ועוד קצת יותר כהים. בלי זה הם יצאו כמעט לבנים על הרקע הבהיר (בקשתה 2026-12-12: "במצב לילה לא רואים את כל הסמלים
    למעלה של הפתקים ומה מפריע לי... תעשה את זה יותר כהה") */
 html:is(.light-mode[data-color-theme="cotton_candy"], .light-mode[data-color-theme="rainbow_mist"], .light-mode[data-color-theme="bg_white"], .light-mode[data-color-theme="bg_beige"]) .home-top-tools .home-tool-btn { --hglow: color-mix(in srgb, var(--accent-purple) 45%, #fff); color: color-mix(in srgb, var(--accent-purple) 70%, var(--text-primary)); }
+html:is(.light-mode[data-color-theme="cotton_candy"], .light-mode[data-color-theme="rainbow_mist"], .light-mode[data-color-theme="bg_white"], .light-mode[data-color-theme="bg_beige"]) .home-lists-menu .home-lists-pick { color: color-mix(in srgb, var(--accent-purple) 70%, var(--text-primary)); }
 html:is(.light-mode[data-color-theme="cotton_candy"], .light-mode[data-color-theme="rainbow_mist"], .light-mode[data-color-theme="bg_white"], .light-mode[data-color-theme="bg_beige"]) .home-top-tools .home-tool-btn svg { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 70%, transparent)) drop-shadow(0 1px 8px color-mix(in srgb, var(--hglow) 40%, transparent)); }
 
 /* 🔗 קישורים + 📋 הרשימות שלי (lists.js, 2026-12-12) */

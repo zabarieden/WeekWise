@@ -12047,7 +12047,9 @@ function devRenderSettingsPanel() {
             </label>
         </div>`;
     const retLabel = RETENTION_TEXT[currentLang === 'he' ? 'he' : 'en'].title;
-    box.innerHTML = `<p class="settings-dev-title">🛠 ${esc(t('dev_sim_panel_title'))}</p>${row('premium', 'Premium', !devPremiumLockedPreview())}${row('new_me', NM_NAME, !!hasNewMe)}<button type="button" class="settings-dev-retention" onclick="closeModal('modal-settings-drawer'); openRetentionSheet();">📈 ${esc(retLabel)}</button>`;
+    box.innerHTML = `<p class="settings-dev-title">🛠 ${esc(t('dev_sim_panel_title'))}</p>${row('premium', 'Premium', !devPremiumLockedPreview())}${row('new_me', NM_NAME, !!hasNewMe)}<button type="button" class="settings-dev-retention" onclick="closeModal('modal-settings-drawer'); openRetentionSheet();">📈 ${esc(retLabel)}</button>${typeof brecPrewriteRun === 'function' ? '<button type="button" class="settings-dev-retention" id="settings-dev-brec" onclick="brecPrewriteRun()"></button>' : ''}`;
+    // 📚 כתיבה מראש של תיאורי הספרים (books-recs.js) - הכיתוב וההתקדמות
+    if (typeof brecPreShow === 'function') brecPreShow();
     // 🌦️ מזג האוויר והערכות לתצוגה (עבר לכאן ממסך הבית)
     if (typeof renderHomeDevWx === 'function') renderHomeDevWx();
 }

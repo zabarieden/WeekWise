@@ -326,6 +326,84 @@ async function brecLoadSummary(b) {
         return j.summary;
     } catch { return null; } finally { clearTimeout(timer); }
 }
+// 📚 כתיבה מראש של התיאורים בעברית ובאנגלית (באישורה 2026-12-16: "רק בעברית ובאנגלית"; שאר השפות נכתבות בנגיעה הראשונה
+// ונשמרות לכולם). רק בהגדרות המנהל. book-summary מחזירה מהטבלה בלי AI מה שכבר נכתב ושומרת כל מה שנכתב עכשיו - אז לחיצה
+// נוספת (למשל אחרי שהמסך נכבה) ממשיכה מאיפה שעצרה. קצב: עד 18 קריאות בדקה (בשרת המגבלה 20 בדקה); 429 → מחכים ומנסים שוב
+const BREC_PRE_LANGS = ['he', 'en'];
+let brecPre = null;   // { done, total, fail, running }
+function brecPrewriteLabel() {
+    const he = currentLang === 'he';
+    if (!brecPre) return he ? 'כתיבה מראש של תיאורי הספרים (עברית ואנגלית)' : 'Pre-write the book descriptions (Hebrew and English)';
+    const p = `${brecPre.done}/${brecPre.total}` + (brecPre.fail ? (he ? ` · ${brecPre.fail} לא נכתבו` : ` · ${brecPre.fail} not written`) : '');
+    if (brecPre.running) return (he ? 'כתיבת התיאורים… ' : 'Writing the descriptions… ') + p;
+    return (he ? 'התיאורים מוכנים: ' : 'Descriptions ready: ') + p;
+}
+function brecPreShow() {
+    const b = document.getElementById('settings-dev-brec');
+    if (!b) return;
+    b.textContent = '📚 ' + brecPrewriteLabel();
+    b.disabled = !!(brecPre && brecPre.running);
+}
+async function brecPrewriteRun() {
+    if (typeof isDevSuperuserAccount === 'undefined' || !isDevSuperuserAccount || !supabaseClient || typeof getSupabaseAccessToken !== 'function') return;
+    if (brecPre && brecPre.running) return;
+    const seen = new Set(), books = [];
+    BOOK_RECS.forEach(c => c.books.forEach(b => { const k = brecKey(b); if (!seen.has(k)) { seen.add(k); books.push(b); } }));
+    const jobs = [];
+    BREC_PRE_LANGS.forEach(lang => books.forEach(b => jobs.push([b, lang])));
+    brecPre = { done: 0, total: jobs.length, fail: 0, running: true };
+    brecPreShow();
+    let lock = null;
+    try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch {}
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const hits = [];
+    const slot = async () => {
+        for (;;) {
+            const now = Date.now();
+            while (hits.length && now - hits[0] > 61000) hits.shift();
+            if (hits.length < 18) { hits.push(now); return; }
+            await wait(61000 - (now - hits[0]) + 200);
+        }
+    };
+    const one = async ([b, lang]) => {
+        let errs = 0, busy = 0;
+        while (errs < 2 && busy < 12) {
+            await slot();
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 60000);
+            try {
+                const token = await getSupabaseAccessToken();
+                if (!token) return false;
+                const res = await fetch(`${SUPABASE_URL}/functions/v1/book-summary`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ title: b[0], author: b[1], lang }),
+                    signal: ctrl.signal,
+                });
+                if (res.status === 429) { busy++; await wait(20000); continue; }
+                if (!res.ok) { errs++; await wait(3000); continue; }
+                const j = await res.json();
+                return typeof j.summary === 'string';
+            } catch { errs++; await wait(3000); } finally { clearTimeout(timer); }
+        }
+        return false;
+    };
+    let i = 0;
+    const worker = async () => {
+        while (i < jobs.length) {
+            const job = jobs[i++];
+            const ok = await one(job);
+            brecPre.done++;
+            if (!ok) brecPre.fail++;
+            brecPreShow();
+        }
+    };
+    try { await Promise.all([worker(), worker()]); } finally {
+        brecPre.running = false;
+        brecPreShow();
+        try { if (lock) await lock.release(); } catch {}
+    }
+}
 function brecShowBack(i) {
     const cat = BOOK_RECS[brecCat];
     const b = cat && cat.books[i];
