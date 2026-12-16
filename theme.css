@@ -7742,6 +7742,8 @@ html[dir="rtl"] .gv-back-icon { transform: scaleX(-1); }
 .gv-action-btn.is-focus-on { border-color: color-mix(in srgb, var(--accent-pink) 55%, transparent); color: var(--accent-pink-text); }
 .gv-action-btn.is-achieve { border-color: color-mix(in srgb, var(--accent-green) 50%, transparent); color: var(--accent-green-text); }
 .gv-action-btn.is-delete { width: 40px; padding: 0; justify-content: center; margin-inline-start: auto; }
+.gv-action-btn.is-edit { width: 40px; padding: 0; justify-content: center; }
+.gv-action-btn.is-edit svg { width: 17px; height: 17px; }
 
 /* יעדים שכבשתי */
 .gv-achieved { padding-top: 16px; border-top: 1px solid var(--border-color); }

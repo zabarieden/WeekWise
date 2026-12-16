@@ -26942,7 +26942,7 @@ function buildGoalWeek(goal) {
     row.setAttribute('aria-label', `${t('gv_week_label')}: ${count} / 7`);
     row.innerHTML = `<span class="gv-week-label" aria-hidden="true">${visionEsc(t('gv_week_label'))}</span><span class="gv-week-days" aria-hidden="true">${days.join('')}</span>`;
     wrap.appendChild(row);
-    // 💪 כוח ההרגל (כמו Loop, רעיון 2): עולה לאט עם כל יום שנעשה ויורד רק קצת ביום שלא - אף פעם לא מתאפס
+    // 💪 כוח ההרגל (רעיון 2): עולה לאט עם כל יום שנעשה ויורד רק קצת ביום שלא - אף פעם לא מתאפס
     const strength = visionStrength(goal);
     const s = document.createElement('div');
     s.className = 'gv-strength';
@@ -26950,7 +26950,7 @@ function buildGoalWeek(goal) {
     s.setAttribute('aria-label', `${t('gv_strength_label')}: ${strength}%`);
     s.innerHTML = `<span class="gv-week-label" aria-hidden="true">${visionEsc(t('gv_strength_label'))}</span><span class="gv-strength-bar" aria-hidden="true"><i style="width:${strength}%"></i></span><b aria-hidden="true">${strength}%</b>`;
     wrap.appendChild(s);
-    // 🟪 12 השבועות האחרונים (כמו מפת החום של GitHub, רעיון 18): ריבוע לכל יום, צבוע כשעשו משהו ליעד
+    // 🟪 12 השבועות האחרונים (רעיון 18): ריבוע לכל יום, צבוע כשעשו משהו ליעד
     const heat = document.createElement('div');
     heat.className = 'gv-heat';
     const h = new Date();
@@ -27194,7 +27194,8 @@ function buildGoalActions(goal) {
         b.onclick = onClick;
         row.appendChild(b);
     };
-    add('is-edit', `${EDIT_ICON_SVG}<span>${visionEsc(t('edit_btn'))}</span>`, () => openVisionGoalModal(goal.id));
+    // ✏️ רק העט, בלי המילה (בקשתה 2026-12-16) - המילה נשארת לקורא מסך
+    add('is-edit', EDIT_ICON_SVG, () => openVisionGoalModal(goal.id), t('edit_btn'));
     if (!goal.is_achieved) {
         const focus = visionIsFocus(goal);
         add(focus ? 'is-focus-on' : 'is-focus', `<span aria-hidden="true">${goalGlyphHtml('🎯')}</span><span>${visionEsc(t(focus ? 'vision_focus_unpin_title' : 'vision_focus_pin_title'))}${!focus && !isPremiumUser ? ' ⭐' : ''}</span>`, () => toggleVisionFocus(goal.id));

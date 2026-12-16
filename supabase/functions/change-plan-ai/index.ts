@@ -26,7 +26,7 @@ const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
 
 const SCHEDULE_AI_FREE_LIFETIME_LIMIT = 5;
 // the topics of the flow (change.js CHG_TOPICS) - the model maps the text to one of them, or "other"
-const TOPICS = ["phone_bed", "procrastination", "snacking", "late_sleep", "looks", "lonely", "overthinking", "comparison", "self_critic", "anger", "spending", "not_moving", "sweets", "low_energy", "messy_home", "no_me_time", "late", "bad_dreams", "smoking", "other"];
+const TOPICS = ["phone_bed", "procrastination", "snacking", "late_sleep", "looks", "lonely", "overthinking", "comparison", "self_critic", "anger", "spending", "not_moving", "sweets", "low_energy", "messy_home", "no_me_time", "late", "bad_dreams", "smoking", "night_eating", "hunger", "other"];
 const LANGUAGES: Record<string, string> = {
     he: "Hebrew", en: "English", es: "Spanish", fr: "French", ar: "Arabic", ru: "Russian", de: "German", pt: "Portuguese (Brazil)",
     ja: "Japanese", zh: "Simplified Chinese", hi: "Hindi", ko: "Korean", tr: "Turkish", id: "Indonesian", it: "Italian", vi: "Vietnamese",
