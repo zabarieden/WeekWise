@@ -5386,6 +5386,8 @@ function showTabSection(targetId) {
     const homePanel = document.querySelector('.home-hero-panel');
     if (homePanel) homePanel.classList.add('hidden');
     resetShellScroll();
+    // מילים ארוכות במסך שנפתח עכשיו נכנסות שלמות (fitWordsSoon)
+    fitWordsSoon();
     // לוח הימים כבר לא פעיל כברירת מחדל מרגע הטעינה (המסך הראשי הוא כעת מסך
     // הבית) - הגובה שחושב בזמן ש-schedule-section היה display:none הוא 0,
     // אז מחשבים מחדש בכל פעם שנכנסים אליו בפועל. גם קופצים בכל כניסה
@@ -5470,6 +5472,7 @@ function openSubTile(sectionId, subviewId) {
     if (grid) grid.classList.add('hidden');
     section.querySelectorAll('.subview-panel').forEach(p => p.classList.toggle('open', p.getAttribute('data-subview') === subviewId));
     catSyncMirrors();
+    fitWordsSoon();
 }
 
 // 🔁 מתג בתוך הקטגוריה = אותו מתג שבהגדרות (לפי בקשה מפורשת, 2026-12-05: "כל מתג שיש - שיהיה בתוך הקטגוריה בנוסף, לא כולן
@@ -5779,13 +5782,13 @@ function longWordNeed(el) {
     const spacing = parseFloat(cs.letterSpacing) || 0;
     return Math.max(...el.textContent.split(/\s+|(?<=[-/])/).filter(Boolean).map(w => ctx.measureText(w).width + spacing * w.length)) / (box - 3);
 }
-// מקטינים את הגופן של כל אחד מהם רק כמה שצריך כדי שהמילה הכי ארוכה תיכנס שלמה, לכל היותר עד 72%
-function fitLongWords(elements) {
+// מקטינים את הגופן של כל אחד מהם רק כמה שצריך כדי שהמילה הכי ארוכה תיכנס שלמה, לכל היותר עד 72% (או עד min)
+function fitLongWords(elements, min = 0.72) {
     if (FIT_WORDS_SKIP_LANGS.test(currentLang || '')) return;
     elements.forEach(el => {
         if (!el) return;
         const n = longWordNeed(el);
-        if (n > 1) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * Math.max(0.72, 1 / n)).toFixed(2)}px`;
+        if (n > 1) el.style.fontSize = `${(parseFloat(getComputedStyle(el).fontSize) * Math.max(min, 1 / n)).toFixed(2)}px`;
     });
 }
 function fitTileWords(root) {
@@ -5796,16 +5799,30 @@ function fitTileWords(root) {
     });
     fitLongWords([...root.querySelectorAll('.categories-tile-label'), document.getElementById('categories-menu-title')]);
 }
-// לשוניות של New Me (החלפת ארוחה, וגם הדוגמה בדף המכירה) - מתאימים כשהן נכנסות למסך, בכל מקום שהן נבנות
-const FIT_WORDS_SELECTOR = '.nm-swap-tab';
+// לשוניות של New Me (החלפת ארוחה, וגם הדוגמה בדף המכירה) - מתאימים כשהן נכנסות למסך, בכל מקום שהן נבנות.
+// מ-2026-12-16 (בדיקת השפות): גם שמות מתכונים והקטגוריות שלהם, אריחי מסמכי העסק, ומחברות וטבלאות בתיק - מילה ארוכה
+// ("Rindfleischbällchen", "Husholdningsutgifter", "Geburtstagsfeier") נכנסת שלמה במקום להישבר באמצע. עד 62% מהגודל
+const FIT_WORDS_SELECTOR = '.nm-swap-tab, .recipe-tile-title, .recipe-tile-cat, .sub-tile-title, .nb-cover-label, .bag-table-card-name';
+// (התור נשמר על הפונקציה עצמה - כך אפשר לקרוא לה גם מקוד שרץ לפני השורה הזו)
+function fitWordsSoon() {
+    if (fitWordsSoon.queued) return;
+    fitWordsSoon.queued = true;
+    requestAnimationFrame(() => {
+        fitWordsSoon.queued = false;
+        document.querySelectorAll(FIT_WORDS_SELECTOR).forEach(el => { if (el.clientWidth > 0) fitLongWords([el], el.classList.contains('nm-swap-tab') ? 0.72 : 0.62); });
+    });
+}
 new MutationObserver(records => {
-    for (const r of records) for (const n of r.addedNodes) {
-        if (n.nodeType === 1 && (n.matches(FIT_WORDS_SELECTOR) || n.querySelector(FIT_WORDS_SELECTOR))) {
-            requestAnimationFrame(() => fitLongWords([...document.querySelectorAll(FIT_WORDS_SELECTOR)]));
-            return;
+    for (const r of records) {
+        // טקסט שהתחלף בתוך אחד מהם (למשל החלפת שפה)
+        if (r.target.nodeType === 1 && r.target.closest(FIT_WORDS_SELECTOR)) { fitWordsSoon(); return; }
+        for (const n of r.addedNodes) {
+            if (n.nodeType === 1 && (n.matches(FIT_WORDS_SELECTOR) || n.querySelector(FIT_WORDS_SELECTOR))) { fitWordsSoon(); return; }
         }
     }
 }).observe(document.documentElement, { childList: true, subtree: true });
+// מסך שנפתח עכשיו (עד אז הם היו מוסתרים ובלי רוחב) או מסך שהשתנה בגודלו
+window.addEventListener('resize', fitWordsSoon);
 
 // מהקטגוריות/ההמבורגר - תמיד המסך הראשי של New Me (לא התצוגה האחרונה שהייתה
 // פתוחה); רק הקיצור של New Me (💎) פותח ישר את "התפריט שלי היום" (openNewMeMenuToday)

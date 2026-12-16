@@ -5174,7 +5174,8 @@ html[dir="ltr"] .btn-back-home span[aria-hidden="true"] {
 /* white-space:pre-line - כדי שתשובה ארוכה תוכל להיחלק לכמה פסקאות עם \n\n
    בטקסט (למשל תשובת "סדר היום" המורחבת) בלי לאבד את הגלישה הרגילה */
 .help-faq-answer { max-height: 0; overflow: hidden; color: var(--text-secondary); font-size: 0.8rem; line-height: 1.5; white-space: pre-line; transition: max-height 0.25s ease-out; }
-.help-faq-item.open .help-faq-answer { max-height: 400px; padding-bottom: 12px; }
+/* תשובה פתוחה תמיד במלואה (בדיקת השפות 2026-12-16: תשובות ארוכות נחתכו ב-400px בכל השפות) */
+.help-faq-item.open .help-faq-answer { max-height: none; padding-bottom: 12px; }
 .note-drag-handle:active { cursor: grabbing; }
 .note-triage-hint { font-size: 0.72rem; color: var(--text-secondary); margin: 0 0 8px 0; text-align: center; }
 .note-triage-zones { display: flex; gap: 10px; margin-bottom: 12px; }
@@ -6934,7 +6935,8 @@ html[dir="rtl"] .app-tour-chev { transform: scaleX(-1); }
 html[dir="rtl"] .nb-cover { border-radius: 9px 3px 3px 9px; box-shadow: inset -7px 0 0 rgba(0, 0, 0, .13), 0 4px 10px rgba(0, 0, 0, .2); }
 .nb-cover:hover, .nb-cover:focus-visible { transform: translateY(-4px); }
 .nb-cover-emoji { font-size: 1.55rem; line-height: 1; }
-.nb-cover-label { max-width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, .9); border-radius: 3px; padding: 3px 5px; font-size: .62rem; font-weight: 800; line-height: 1.2; text-align: center; color: #333; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+/* עד 3 שורות (בדיקת השפות 2026-12-16: "Ideen fürs Wochenende" נחתך בשתיים), ומילה ארוכה נשברת עם מקף ולא בורחת לצד */
+.nb-cover-label { max-width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, .9); border-radius: 3px; padding: 3px 4px; font-size: .62rem; font-weight: 800; line-height: 1.2; text-align: center; color: #333; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: break-word; hyphens: auto; }
 .nb-cover-ribbon { position: absolute; top: 0; inset-inline-end: 11px; width: 9px; height: 28px; background: var(--accent-pink); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
 .nb-pat-dots { background-image: radial-gradient(rgba(255, 255, 255, .5) 1.4px, transparent 1.7px); background-size: 9px 9px; }
 .nb-pat-stripes { background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, .3) 0 5px, transparent 5px 11px); }
@@ -8978,7 +8980,8 @@ html.light-mode .wx-stars { display: none; }
 .recipe-tile-art { position: relative; display: grid; place-items: center; height: 84px; overflow: hidden; font-size: 46px; line-height: 1; background: linear-gradient(150deg, var(--ra, #a855f7), var(--rb, #ff4fa3)); }
 .recipe-tile-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .recipe-tile-body { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 12px; }
-.recipe-tile-title { font-size: 0.95rem; font-weight: 800; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }
+/* שם המתכון תמיד במלואו, בלי "…" (בדיקת השפות 2026-12-16: "סלט עדשים שחורות ובטטה…" נחתך בשתי שורות) */
+.recipe-tile-title { font-size: 0.95rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: start; }
 /* ↑ plaintext: שם באנגלית בממשק בעברית נקטע בסוף שלו ("Pasta al pomodoro…") ולא מאבד את האות הראשונה של השורה */
 .recipe-tile-meta { font-size: 0.74rem; color: var(--text-secondary); line-height: 1.35; }
 .recipe-tile-new { align-items: center; justify-content: center; gap: 4px; min-height: 168px; padding: 12px; border: 1.5px solid color-mix(in srgb, var(--text-primary) 22%, transparent); background: transparent; text-align: center; }
@@ -10027,7 +10030,8 @@ html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"], [lang="th"], [lang="
 .recipes-gallery .recipes-grid { align-items: start; }
 .recipes-gallery .recipe-tile { border: 1.5px solid var(--chalk-line); border-radius: 18px; background: transparent; color: var(--chalk); }
 .recipe-tile-band { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 8px 9px; background: linear-gradient(135deg, var(--ra, #a855f7), var(--rb, #ff4fa3)); }
-.recipe-tile-cat { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 0.68rem; font-weight: 800; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); }
+/* שם הקטגוריה נשבר לשורה שנייה במקום "…" (בדיקת השפות 2026-12-16: "Platos de Carne", "Fleischgerichte" נחתכו) */
+.recipe-tile-cat { min-width: 0; overflow-wrap: break-word; hyphens: auto; color: #fff; font-size: 0.68rem; font-weight: 800; line-height: 1.2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22); }
 .recipe-tile-saved { flex: none; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: rgba(255, 255, 255, 0.9); color: var(--chalk-ink); font-size: 0.62rem; font-weight: 900; }
 .recipe-tile-time { flex: none; margin-inline-start: auto; padding: 1px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.2); color: #fff; font-size: 0.66rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .recipe-tile-photo { display: block; height: 92px; overflow: hidden; }
@@ -10035,7 +10039,8 @@ html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"], [lang="th"], [lang="
 .recipes-gallery .recipe-tile-body { padding: 9px 11px 12px; }
 .recipes-gallery .recipe-tile-title { font-family: var(--chalk-font); font-size: calc(1.5rem * var(--chalk-scale)); font-weight: var(--chalk-weight); line-height: var(--chalk-lh); }
 html:is([lang="ar"], [lang="ur"], [lang="hi"], [lang="bn"], [lang="th"], [lang="ja"], [lang="zh"], [lang="ko"], [lang="el"], [lang="yo"], [lang="ru"], [lang="uk"], [lang="vi"]) .recipes-gallery .recipe-tile-title { line-height: 1.3; }
-.recipe-tile-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--chalk-muted); font-size: 0.72rem; line-height: 1.35; }
+/* התיאור: עד 6 שורות (מתכונים לדוגמה נכנסים במלואם בכל 33 השפות, גם בפינית; רק תיאור ארוך שנכתב לבד מתקצר) */
+.recipe-tile-desc { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; color: var(--chalk-muted); font-size: 0.72rem; line-height: 1.35; }
 .recipes-gallery .recipe-tile-meta { color: var(--chalk-muted); }
 .recipes-gallery .recipe-tile-new { border: 1.5px solid var(--chalk-line); background: transparent; color: var(--chalk); }
 .recipes-gallery .recipe-tile-plus { color: var(--chalk-yellow); }
