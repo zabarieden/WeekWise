@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=842" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=843" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -587,6 +587,8 @@
                             <button id="btn-copy-yesterday" class="btn-secondary" style="margin-top: 10px;" data-i18n="nutrition_copy_yesterday_btn">Copy menu from previous day</button>
 
                             <!-- 🍽️ הטבלה (meals-table.js): שורה לכל ארוחה + סכום. ההסבר על פסיק/"+" עבר לשאלות הנפוצות (בלי שורת 💡) -->
+                            <!-- 📄 הארוחות של היום כ-PDF (mtPdf, בקשתה 2026-12-16) -->
+                            <div class="mt-tools"><button type="button" class="mt-pdf-btn" onclick="mtPdf()" data-i18n-aria-label="meal_tbl_pdf" aria-label="Today's meals as PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7.5 10.5 12 15l4.5-4.5"></path><path d="M5 19h14"></path></svg><bdi dir="ltr">PDF</bdi></button></div>
                             <table id="meals-table" class="meals-table"></table>
 
                             <div class="meals-container" style="margin-top: 15px;">
@@ -5470,10 +5472,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=789"></script>
+    <script src="i18n/core.js?v=790"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
-    <script src="app.js?v=841"></script>
+    <script src="app.js?v=842"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5489,7 +5491,7 @@
     <script src="goals-month.js?v=1"></script>
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=5"></script>
-    <script src="change.js?v=20"></script>
+    <script src="change.js?v=21"></script>
     <script src="bag.js?v=13"></script>
     <script src="tables.js?v=6"></script>
     <script src="workouts.js?v=34"></script>
@@ -5503,7 +5505,7 @@
     <script src="home.js?v=98"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=6"></script>
-    <script src="meals-table.js?v=1"></script>
+    <script src="meals-table.js?v=2"></script>
     <script src="water.js?v=17"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=5"></script>

@@ -16756,6 +16756,20 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 .meal-edit-slot .protein-input { grid-column: 2; grid-row: 3; width: 100%; }
 .meal-edit-slot .btn-save-as-preset { grid-row: 3; }
 #modal-meal-edit .action-buttons-wrap { margin-top: 14px; }
+/* ➕ "הוספת שורה" מתחת לשורות + 📄 PDF מעל הטבלה (בקשתה 2026-12-16). תווית קצרה ("ארוחה 2") תמיד בשורה אחת;
+   ארוכה (is-long, מעל 10 תווים) נשברת רק במסך צר */
+.meals-table .mt-lbl { white-space: nowrap; }
+@media (max-width: 479px) { .meals-table .mt-lbl.is-long { white-space: normal; } }
+.meals-table .mt-addrow td { padding: 6px; text-align: center; }
+.meals-table .mt-addrow-btn { width: 100%; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--accent-pink) 9%, transparent); color: var(--accent-pink); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
+.meals-table .mt-addrow-btn:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent-pink) 16%, transparent); }
+.meals-table .mt-addrow-btn:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: -2px; }
+.mt-tools { display: flex; justify-content: flex-end; margin-top: 12px; }
+.mt-tools + .meals-table { margin-top: 8px; }
+.mt-pdf-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-pink) 30%, transparent); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mt-pdf-btn svg { width: 16px; height: 16px; flex: none; color: var(--accent-pink); }
+.mt-pdf-btn:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent-pink) 10%, var(--bg-row)); }
+.fd-menu-mode .mt-tools { display: none; }
 
 /* 📅 לוח חודש גדול לכל יעד (goals-month.js, בחירה 12 שלה 2026-12-16) */
 .gv-month-btn svg { width: 22px; height: 22px; }

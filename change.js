@@ -4,7 +4,7 @@
 // 🫧 העיצוב - כיוון 3 "כפתור לרגע הקשה" (הבחירה שלה 2026-12-06: "מה מפריע לי - אפשרות 3"), עם הגופן Rubik Dirt
 // בכותרות ובשאלות (בחירתה 2026-12-05) וציורים במקום אימוג'י:
 // 1. בחירה - עיגולים עם ציור לכל נושא (10 ראשונים + "עוד 9" + "במילים שלי"), והעוזר שבונה מהמילים שלי.
-// 2. מה יעזור באותו רגע - כרטיסים, עד 2 (1 = העיקרי, והוא ה"במקום" של העץ), ו"אחר".
+// 2. מה יעזור באותו רגע - כרטיסים, עד 6 (עד 2026-12-16 עד 2; 1 = העיקרי, והוא ה"במקום" של העץ), ו"אחר".
 // 3. מתי - רק הרגעים שמתאימים לעיקרי (העץ שאישרה), השעה, למה זה חשוב, "ואם בכל זאת?" והתוכנית - ו"ליצור כפתור לרגע הזה".
 // נוצר יעד רגיל (vision_goals, track 'steps') עם הצעד הקטן היומי, ✓ ב"השגרה שלי" בשעה של הרגע, ו-change_plan
 // (הרגע, השעה, מה עוזר, תוכנית ב׳, השלב בסולם, הבדיקות השבועיות, הכפתור). כל שבוע: "איך הלך השבוע?" - בדיוק → שלב
@@ -351,7 +351,7 @@ function chgRender() {
             <label class="chg-label">${chgEsc(t('chg_why_label'))}<textarea class="chg-input chg-grow" id="chg-why" rows="1" maxlength="120" placeholder="${chgEsc(t('chg_why_ph'))}">${chgEsc(chg.why)}</textarea></label>
             <div class="chg-card-in chg-ifthen"><span>${chgEsc(t('chg_if'))}</span><b>${chgEsc(chg.moment)}${time ? ` · <bdi dir="ltr">${chgEsc(time)}</bdi>` : ''}</b><span>${chgEsc(t('chg_then'))}</span><b>${chgEsc(chg.instead)}</b></div>
             <div class="chg-label chg-len"><span>${chgEsc(t('chg_len_q'))}</span>${chgLenChips('len', chg.len, chg.len === 'own', chg.lenWeeks, t('chg_len_q'))}</div>
-            ${chgSummaryHtml(spec.k, time, chg.weekday, end, { rungs: chgRungs(spec), help2: chgHelpText(chg.helpers[1]) })}
+            ${chgSummaryHtml(spec.k, time, chg.weekday, end, { rungs: chgRungs(spec), help2: chg.helpers.slice(1).map(chgHelpText).filter(Boolean), })}
             <label class="chg-label"><span class="chg-label-ic">${chgSvg('umbrella')}<span>${chgEsc(t('chg_planb_label'))}</span></span><textarea class="chg-input chg-grow" id="chg-planb" rows="1" maxlength="120">${chgEsc(chg.planB)}</textarea></label>
             <label class="chg-switch"><input type="checkbox" id="chg-routine" ${chg.routine ? 'checked' : ''}><span>${chgEsc(routineLabel)}</span></label>
             ${gtSwitch}`;
@@ -418,19 +418,20 @@ function chgWire(layer) {
         chgGo('help');
     });
     const on = (sel, fn) => layer.querySelectorAll(sel).forEach(b => b.onclick = () => { chgReadFields(); fn(b); chgRender(); });
-    // עד 2 דברים שעוזרים; נגיעה במסומן מורידה אותו (והשני נהיה הראשון)
+    // עד 6 דברים שעוזרים (2026-12-16, בקשתה: "ואם בא לי לבחור ביותר מ-2?" - כמו מספר הפתרונות בכרטיס, CHG_ARROWS_MAX);
+    // נגיעה במסומן מורידה אותו (והבאים בתור עולים מקום)
     on('[data-help]', b => {
         const id = b.dataset.help;
         const i = chg.helpers.findIndex(h => h.id === id);
         if (i >= 0) chg.helpers.splice(i, 1);
-        else if (chg.helpers.length < 2) chg.helpers.push({ id, text: '' });
+        else if (chg.helpers.length < CHG_ARROWS_MAX) chg.helpers.push({ id, text: '' });
         else { showAppToast(t('chg_help_max')); return; }
         chgSyncMain();
     });
     on('[data-help-other]', () => {
         const i = chg.helpers.findIndex(h => !h.id);
         if (i >= 0) chg.helpers.splice(i, 1);
-        else if (chg.helpers.length < 2) chg.helpers.push({ id: null, text: '' });
+        else if (chg.helpers.length < CHG_ARROWS_MAX) chg.helpers.push({ id: null, text: '' });
         else { showAppToast(t('chg_help_max')); return; }
         chgSyncMain();
     });
@@ -517,9 +518,10 @@ function chgShowEnd(layer) {
     const el = layer && layer.querySelector('.chg-sum-end .chg-sum-t');
     if (el && chg) el.textContent = t('chg_sum_end').replace('{date}', chgDateText(chgLenEnd(chg.len, chg.lenWeeks)));
 }
-// extra: rungs (הסולם), planB (בכרטיס של היעד), help2 (הדבר השני שעוזר)
+// extra: rungs (הסולם), planB (בכרטיס של היעד), help2 (שאר הדברים שעוזרים - מחרוזת או רשימה; מ-2026-12-16 עד 5)
 function chgSummaryHtml(kind, time, weekday, endDate, extra) {
     const x = extra || {};
+    const help2 = (Array.isArray(x.help2) ? x.help2 : [x.help2]).filter(Boolean);
     const how = chgHowText(kind, weekday);
     const until = endDate ? chgDateText(endDate) : '';
     const row = (g, html, cls) => `<li${cls ? ` class="${cls}"` : ''}><span class="chg-sum-ic" aria-hidden="true">${chgSvg(g)}</span><span class="chg-sum-t">${html}</span></li>`;
@@ -529,7 +531,7 @@ function chgSummaryHtml(kind, time, weekday, endDate, extra) {
         ${row('checkBubble', chgEsc(t('chg_sum_check')))}
         ${x.rungs ? row('stairs', `<b>${chgEsc(t('chg_ladder_title'))}</b><ol class="chg-ladder">${x.rungs.map((r, i) => `<li class="${i === 0 ? 'now' : ''}">${chgEsc(r)}</li>`).join('')}</ol>`) : ''}
         ${x.planB ? row('umbrella', `<b>${chgEsc(t('chg_planb_label'))}</b> ${chgEsc(x.planB)}`) : ''}
-        ${x.help2 ? row('swap', chgEsc(t('chg_also_help').replace('{h}', x.help2))) : ''}
+        ${help2.length ? row('swap', chgEsc(t(help2.length > 1 ? 'chg_also_helps' : 'chg_also_help').replace('{h}', help2.join(' · ')))) : ''}
     </ul>`;
 }
 
@@ -544,7 +546,7 @@ async function chgCreate(btn) {
     const gtOn = !!(chgIsGratitude(chg.insteadId) && time && chg.gt && typeof isPremiumUser !== 'undefined' && isPremiumUser);
     const today = getLocalDateString();
     const end = chgLenEnd(chg.len, chg.lenWeeks, today);
-    const helpers = chg.helpers.slice(0, 2).map(h => ({ id: h.id || null, text: chgHelpText(h) }));
+    const helpers = chg.helpers.slice(0, CHG_ARROWS_MAX).map(h => ({ id: h.id || null, text: chgHelpText(h) }));
     // ic: 1 - הסמל כבר של מה שעוזר, nm: 1 - השם כבר של מה שמפריע (chgFixIcons לא נוגע); mk - הרגע; len / weeks - כמה זמן
     const plan = { v: 3, topic: tp ? tp.id : 'own', instead_id: chg.insteadId || null, kind: spec.k, bother: chg.bother, moment: chg.moment, mk: chg.momentKey || null, time, weekday: spec.k === 'w' ? chg.weekday : null, instead: chg.instead, helpers, plan_b: chg.planB, level: 1, week_start: today, checkins: [], button: true, uses: [], ic: 1, nm: 1, len: chg.len, ...(chg.len === 'own' ? { weeks: chg.lenWeeks } : {}), ...(gtOn ? { gt: true } : {}) };
     // פעם בשבוע - הצעד הקטן ביום שנבחר (או היום), וה-✓ בשגרה רק ביום הזה. השם - מה שמפריע; מה שעוזר - בתזכורת וב-✓
@@ -693,12 +695,12 @@ const CHG_ARROWS_MAX = 6, CHG_TRIAL_DAYS = 3, CHG_TRIAL_ASK_HOUR = 17;
 const CHG_ARROWS_AI = true;
 function chgNewKey() { return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function chgSameText(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
-// החצים של תוכנית; תוכנית מלפני המפה - מה שבחרו שיעזור (עד 2)
+// החצים של תוכנית; תוכנית מלפני המפה - מה שבחרו שיעזור (עד 2 עד 2026-12-16, מאז עד 6)
 function chgArrowsOf(goal) {
     const p = (goal && goal.change_plan) || {};
     if (Array.isArray(p.arrows) && p.arrows.length) return p.arrows.filter(a => a && a.k && (a.id || a.text)).slice(0, CHG_ARROWS_MAX);
     const list = Array.isArray(p.helpers) && p.helpers.length ? p.helpers : [{ id: p.instead_id || null, text: p.instead || (goal && goal.title) }];
-    return list.slice(0, 2).map((h, i) => ({ k: h.id || `h${i}`, id: h.id || null, text: h.id ? '' : String(h.text || '').slice(0, 80), src: h.id ? 'list' : 'own' })).filter(a => a.id || a.text);
+    return list.slice(0, CHG_ARROWS_MAX).map((h, i) => ({ k: h.id || `h${i}`, id: h.id || null, text: h.id ? '' : String(h.text || '').slice(0, 80), src: h.id ? 'list' : 'own' })).filter(a => a.id || a.text);
 }
 function chgArrowText(a) { return a ? (a.id ? t('chg_i_' + a.id) : String(a.text || '')) : ''; }
 function chgArrowGlyph(a) { return a.id ? (CHG_HELP_G[a.id] || 'spark') : ({ friend: 'people', ai: 'spark', other: 'heart' })[a.src] || 'pencil'; }

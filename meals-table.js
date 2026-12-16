@@ -3,38 +3,125 @@
 // שהן (מוסתרות): נגיעה בשורה בטבלה מעבירה את השורה האמיתית לחלון קטן (#modal-meal-edit), וכשהחלון נסגר - בכל דרך
 // (סגירה, שמירה, חלון אחר שנפתח מעליו כמו "ארוחה קבועה" או 🔍) - היא חוזרת בדיוק למקום שלה. כך השמירה, ההשלמה של
 // הקלוריות, הארוחות הקבועות, "שכפול מיום קודם" ו"חוזר כל יום" עובדים על אותן שורות בלי שינוי ---
-let mtEditRow = null, mtMark = null, mtSig = '';
+let mtEditRow = null, mtMark = null, mtSig = '', mtTpl = null;
+// ➕ בקשתה 2026-12-16: "אם אוכלים יותר זה פשוט מוסיף שורה ככה זה יהיה מסודר... עד 200 שורות ביום" - "הוספת שורה" מתחת לטבלה
+// פותחת שורה נוספת (meal_type = add_1, add_2…, התווית "פריט N"). גם הוספה מהירה כשכל השורות מלאות נכנסת לשורה חדשה
+// (getTodayEmptyMealSlot), במקום להתחבר לנשנוש האחרון. + "PDF" מעל הטבלה - הארוחות של היום כדף להדפסה / שמירה
+const MT_MAX_ROWS = 200;
 function mtEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function mtBox() { return document.querySelector('#nutrition-section .meals-container'); }
-// השורות לפי הסדר בדף; שורה שנמצאת עכשיו בחלון נספרת במקום שלה (הסימן שהשאירה)
+function mtMenuMode() { return typeof fdMenuModeActive === 'function' && fdMenuModeActive(); }
+function mtExtraLabel(n) { return t('meal_label_more').replace('{n}', n); }
+// השורות לפי הסדר בדף; שורה שנמצאת עכשיו בחלון נספרת במקום שלה (הסימן שהשאירה). בתפריט הקבוע ("חוזר כל יום") אין שורות נוספות
 function mtList() {
     const box = mtBox();
     if (!box) return [];
-    const out = [];
+    const out = [], menu = mtMenuMode();
     box.childNodes.forEach(n => {
         const r = n === mtMark ? mtEditRow : n;
-        if (r && r.nodeType === 1 && r.classList.contains('meal-row') && !r.classList.contains('hidden')) out.push(r);
+        if (r && r.nodeType === 1 && r.classList.contains('meal-row') && !r.classList.contains('hidden') && !(menu && r.dataset.extra)) out.push(r);
     });
     return out;
 }
 function mtVals(r) {
     const v = sel => ((r.querySelector(sel) || {}).value || '').trim();
-    return { key: r.dataset.meal, label: ((r.querySelector('.meal-label') || {}).textContent || '').trim(), food: v('.food-input'), kcal: v('.calories-input'), prot: v('.protein-input'), miss: !!r.querySelector('.ff-missing .ff-miss') };
+    const label = r.dataset.extra ? mtExtraLabel(r.dataset.extra) : ((r.querySelector('.meal-label') || {}).textContent || '').trim();
+    return { key: r.dataset.meal, label, food: v('.food-input'), kcal: v('.calories-input'), prot: v('.protein-input'), miss: !!r.querySelector('.ff-missing .ff-miss') };
 }
 function mtRender(force) {
     const tb = document.getElementById('meals-table');
     if (!tb) return;
+    const menu = mtMenuMode();
+    // בתפריט הקבוע השורות הנוספות של היום יוצאות מהטופס (כשהוא נסגר - הטעינה של היום מחזירה אותן)
+    if (menu) {
+        const extra = [...document.querySelectorAll('.meal-row[data-extra]')].filter(r => r !== mtEditRow);
+        if (extra.length) { extra.forEach(r => r.remove()); if (typeof fdUpdateMenuTotal === 'function') fdUpdateMenuTotal(); }
+    }
     const list = mtList().map(mtVals);
-    const sig = (typeof currentLang !== 'undefined' ? currentLang : '') + '|' + JSON.stringify(list);
+    const sig = (typeof currentLang !== 'undefined' ? currentLang : '') + '|' + menu + '|' + JSON.stringify(list);
     if (!force && sig === mtSig) return;
     mtSig = sig;
     let k = 0, p = 0;
     list.forEach(x => { k += parseInt(x.kcal, 10) || 0; p += parseFloat(x.prot) || 0; });
     const num = v => v ? `<bdi dir="ltr">${mtEsc(v)}</bdi>` : '<span class="mt-dash" aria-hidden="true">–</span>';
     const fmt = n => Math.round(n).toLocaleString('en-US');
+    // תווית ארוכה (למשל "Snack 4" בשפות עם מילה ארוכה) נשברת רק במסך צר; קצרה - תמיד בשורה אחת
     tb.innerHTML = `<thead><tr><th scope="col" aria-label="${mtEsc(t('meal_tbl_meal'))}"></th><th scope="col">${mtEsc(t('meal_tbl_food'))}</th><th scope="col" class="mt-n">${mtEsc(t('meal_tbl_kcal'))}</th><th scope="col" class="mt-n">${mtEsc(t('meal_tbl_prot'))}</th></tr></thead>`
-        + `<tbody>${list.map(x => `<tr class="mt-row${x.food || x.kcal ? '' : ' is-empty'}" data-mt="${mtEsc(x.key)}" tabindex="0" role="button" aria-label="${mtEsc(x.label + (x.food ? ': ' + x.food : ''))}"><th scope="row" class="mt-lbl">${mtEsc(x.label)}</th><td class="mt-food">${x.food ? mtEsc(x.food) : `<span class="mt-add">＋ ${mtEsc(t('meal_tbl_add'))}</span>`}</td><td class="mt-n">${num(x.kcal)}${x.miss ? '<i class="mt-miss" aria-hidden="true"></i>' : ''}</td><td class="mt-n">${num(x.prot)}</td></tr>`).join('')}</tbody>`
+        + `<tbody>${list.map(x => `<tr class="mt-row${x.food || x.kcal ? '' : ' is-empty'}" data-mt="${mtEsc(x.key)}" tabindex="0" role="button" aria-label="${mtEsc(x.label + (x.food ? ': ' + x.food : ''))}"><th scope="row" class="mt-lbl${x.label.length > 10 ? ' is-long' : ''}">${mtEsc(x.label)}</th><td class="mt-food">${x.food ? mtEsc(x.food) : `<span class="mt-add">＋ ${mtEsc(t('meal_tbl_add'))}</span>`}</td><td class="mt-n">${num(x.kcal)}${x.miss ? '<i class="mt-miss" aria-hidden="true"></i>' : ''}</td><td class="mt-n">${num(x.prot)}</td></tr>`).join('')}`
+        + (menu ? '' : `<tr class="mt-addrow"><td colspan="4"><button type="button" class="mt-addrow-btn" data-mt-add>＋ ${mtEsc(t('meal_tbl_add_row'))}</button></td></tr>`) + `</tbody>`
         + `<tfoot><tr><th scope="row">${mtEsc(t('meal_tbl_total'))}</th><td></td><td class="mt-n"><bdi dir="ltr">${fmt(k)}</bdi></td><td class="mt-n"><bdi dir="ltr">${fmt(p)}</bdi></td></tr></tfoot>`;
+}
+// ➕ שורה נוספת: עותק נקי של שורת נשנוש (נלקח כשהדף נטען, לפני שמשהו מולא) עם אותם שדות וכפתורים
+function mtMakeRow(key) {
+    const n = typeof mealExtraNum === 'function' ? mealExtraNum(key) : 0;
+    const box = mtBox();
+    if (!n || !box || !mtTpl) return null;
+    const had = document.querySelector(`.meal-row[data-meal="${CSS.escape(key)}"]`);
+    if (had) return had;
+    const row = mtTpl.cloneNode(true);
+    row.dataset.meal = key;
+    row.dataset.extra = String(n);
+    const lbl = row.querySelector('.meal-label');
+    if (lbl) { lbl.removeAttribute('data-i18n'); lbl.textContent = mtExtraLabel(n); }
+    const trig = row.querySelector('.preset-select-trigger');
+    if (trig) trig.setAttribute('data-category', 'all');
+    const food = row.querySelector('.food-input'), kc = row.querySelector('.calories-input'), pr = row.querySelector('.protein-input');
+    if (food) { food.setAttribute('data-i18n-placeholder', 'food_input_placeholder'); food.placeholder = t('food_input_placeholder'); }
+    // אותם מאזינים שהשורות הקבועות מקבלות בטעינה: הסכום החי, "נגעו בשורה" (ההגנה בשמירה), והערך לפני עריכה (השלמת הקלוריות)
+    [kc, pr].forEach(i => i && i.addEventListener('input', () => { if (typeof updateLiveCaloriesToday === 'function') updateLiveCaloriesToday(); }));
+    [food, kc, pr].forEach(i => i && i.addEventListener('input', () => { row.dataset.touched = 'true'; }));
+    if (food) food.addEventListener('focus', () => { food.dataset.valueBeforeEdit = food.value.trim(); });
+    // אחרי השורה הנוספת האחרונה לפי המספר (ולא לפני שורה שנמצאת עכשיו בחלון)
+    const after = [...box.querySelectorAll('.meal-row[data-extra]')].filter(r => Number(r.dataset.extra) < n).pop();
+    if (after) after.after(row); else box.appendChild(row);
+    return row;
+}
+// אחרי טעינה של יום: השורות הנוספות נבנות מחדש בדיוק לפי מה שנשמר (שורה שנפתחה ולא נשמרה - נעלמת, כמו כל טופס שנטען מחדש)
+function mtSyncExtraRows(items) {
+    if (mtEditRow && mtEditRow.dataset.extra) { if (typeof closeModal === 'function') closeModal('modal-meal-edit'); mtRestore(); }
+    document.querySelectorAll('.meal-row[data-extra]').forEach(r => r.remove());
+    (items || []).map(it => it.meal_type).filter(mt => typeof mealExtraNum === 'function' && mealExtraNum(mt))
+        .sort((a, b) => mealExtraNum(a) - mealExtraNum(b))
+        .forEach(mt => { const r = mtMakeRow(mt); if (r) r.dataset.saved = '1'; });
+    mtRender(true);
+}
+// הוספה מהירה (העוזר, ארוחה קבועה, צילום) כשכל השורות של היום מלאות: המפתח הבא, עד 200 שורות ביום
+function mtNextExtraKey(used, visibleCount) {
+    let max = 0, cnt = 0;
+    (used || []).forEach(mt => { const n = mealExtraNum(mt); if (n) { cnt++; if (n > max) max = n; } });
+    if ((visibleCount || 0) + cnt >= MT_MAX_ROWS) return null;
+    return 'add_' + (max + 1);
+}
+function mtAddRow() {
+    if (mtMenuMode()) return;
+    if (mtList().length >= MT_MAX_ROWS) { showAppToast(t('meal_tbl_max').replace('{n}', MT_MAX_ROWS), 'error'); return; }
+    const max = Math.max(0, ...[...document.querySelectorAll('.meal-row[data-extra]')].map(r => Number(r.dataset.extra) || 0));
+    const row = mtMakeRow('add_' + (max + 1));
+    if (!row) return;
+    mtRender(true);
+    mtOpen(row.dataset.meal);
+}
+// 📄 הארוחות של היום כדף PDF (אותו חלון הדפסה כמו שאר הדפים באפליקציה - share-cards.js)
+function mtPdf() {
+    const rows = mtList().map(mtVals).filter(x => x.food || x.kcal || x.prot);
+    if (!rows.length) { showAppToast(t('meal_tbl_pdf_empty')); return; }
+    if (typeof scPrintPage !== 'function') return;
+    const dv = (document.getElementById('selected-date') || {}).value || '';
+    const d = dv ? new Date(dv + 'T00:00:00') : new Date();
+    const sub = d.toLocaleDateString(typeof currentLang !== 'undefined' ? currentLang : undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    let k = 0, p = 0;
+    rows.forEach(x => { k += parseInt(x.kcal, 10) || 0; p += parseFloat(x.prot) || 0; });
+    const fmt = n => Math.round(n * 10) / 10;
+    const n = v => v ? `<bdi dir="ltr">${mtEsc(v)}</bdi>` : '<span class="muted">–</span>';
+    const body = `<table class="mt-p"><thead><tr><th></th><th>${mtEsc(t('meal_tbl_food'))}</th><th class="n">${mtEsc(t('meal_tbl_kcal'))}</th><th class="n">${mtEsc(t('meal_tbl_prot'))}</th></tr></thead><tbody>`
+        + rows.map(x => `<tr><td class="l">${mtEsc(x.label)}</td><td>${x.food ? mtEsc(x.food) : '<span class="muted">–</span>'}</td><td class="n">${n(x.kcal)}</td><td class="n">${n(x.prot)}</td></tr>`).join('')
+        + `</tbody><tfoot><tr><td class="l">${mtEsc(t('meal_tbl_total'))}</td><td></td><td class="n"><bdi dir="ltr">${fmt(k).toLocaleString('en-US')}</bdi></td><td class="n"><bdi dir="ltr">${fmt(p).toLocaleString('en-US')}</bdi></td></tr></tfoot></table>`;
+    scPrintPage(() => ({
+        title: t('meal_tbl_food'), sub, body,
+        css: `.mt-p td { overflow-wrap: anywhere; } .mt-p .l { white-space: nowrap; font-weight: 600; color: #4c3b63; width: 1%; padding-inline-end: 14px; }
+            .mt-p .n { text-align: center; white-space: nowrap; width: 1%; padding-inline: 10px; }
+            .mt-p tfoot td { border-top: 2px solid #efe3fb; border-bottom: none; font-weight: 700; color: #7c3aed; }`,
+    }));
 }
 function mtOpen(key) {
     if (mtEditRow) mtRestore();
@@ -64,6 +151,8 @@ function mtRestore() {
     if (row) {
         if (mark && mark.parentNode) mark.replaceWith(row);
         else { const box = mtBox(); if (box) box.appendChild(row); }
+        // ➕ שורה נוספת שנפתחה ונסגרה ריקה (ועוד לא נשמרה) - לא נשארת בטבלה
+        if (row.dataset.extra && !row.dataset.saved && !mtVals(row).food && !mtVals(row).kcal && !mtVals(row).prot) row.remove();
     } else if (mark && mark.parentNode) mark.remove();
     mtRender(true);
 }
@@ -80,7 +169,19 @@ async function mtSave() {
     const box = mtBox(), tb = document.getElementById('meals-table'), modal = document.getElementById('modal-meal-edit');
     if (!box || !tb || !modal) return;
     box.classList.add('mt-on');
-    tb.addEventListener('click', e => { const r = e.target.closest('.mt-row'); if (r) mtOpen(r.dataset.mt); });
+    // התבנית לשורה נוספת - עותק של שורת הנשנוש האחרונה עכשיו, לפני שמשהו מולא בה
+    const src = box.querySelector('.meal-row[data-meal="snack_extra3"]') || box.querySelector('.meal-row:last-of-type');
+    if (src) {
+        mtTpl = src.cloneNode(true);
+        mtTpl.classList.remove('hidden');
+        ['touched', 'saved', 'fdItem'].forEach(k => delete mtTpl.dataset[k]);
+        mtTpl.querySelectorAll('input').forEach(i => { i.value = ''; i.removeAttribute('value'); });
+        mtTpl.querySelectorAll('.mt-cap, .ff-missing').forEach(x => x.remove());
+    }
+    tb.addEventListener('click', e => {
+        if (e.target.closest('[data-mt-add]')) { mtAddRow(); return; }
+        const r = e.target.closest('.mt-row'); if (r) mtOpen(r.dataset.mt);
+    });
     tb.addEventListener('keydown', e => { const r = e.target.closest('.mt-row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); mtOpen(r.dataset.mt); } });
     new MutationObserver(() => { if (!modal.classList.contains('open') && mtEditRow) mtRestore(); }).observe(modal, { attributes: true, attributeFilter: ['class'] });
     // הערכים מתמלאים מהרבה מקומות (טעינה, שכפול, ארוחה קבועה, העוזר, NOT10 Nourish+) - הטבלה מתעדכנת כשהיא על המסך

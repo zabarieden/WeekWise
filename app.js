@@ -1534,6 +1534,7 @@ let presetPickerTargetRow = null;
 let presetPickerCategory = null;
 
 function presetMatchesCategory(item, category) {
+    if (category === 'all') return true; // ➕ שורה נוספת (meals-table.js) - כל הארוחות הקבועות
     if (category === 'morning') return item.meal_category === 'morning';
     if (category === 'snack') return item.meal_category === 'snack';
     return item.meal_category === 'noon' || item.meal_category === 'evening';
@@ -1599,6 +1600,11 @@ function selectPresetPickerItem(id) {
 // MEAL_SLOT_KEYS/SNACK_SLOT_KEYS למטה (בהם סדר התפקיד/ordinal אכן תואם)
 const MEAL_TYPE_ORDER = ['meal_1', 'meal_2', 'meal_3', 'meal_extra1', 'meal_extra2', 'meal_4', 'snack', 'snack_extra1', 'snack_extra2', 'snack_extra3'];
 const MEAL_TYPE_LABEL_KEYS = { meal_1: 'meal_label_1', meal_2: 'meal_label_2', meal_3: 'meal_label_3', meal_extra1: 'meal_label_meal_4', meal_extra2: 'meal_label_meal_5', meal_4: 'meal_label_4', snack: 'meal_label_snack', snack_extra1: 'meal_label_snack_3', snack_extra2: 'meal_label_snack_4', snack_extra3: 'meal_label_snack_5' };
+// ➕ שורות נוספות ביום (בקשתה 2026-12-16: "אם אוכלים יותר זה פשוט מוסיף שורה... עד 200 שורות ביום" - meals-table.js):
+// add_1, add_2… - התווית "פריט N" (meal_label_more), ובסדר אחרי השורות הקבועות
+function mealExtraNum(mt) { const m = /^add_(\d+)$/.exec(String(mt || '')); return m ? Number(m[1]) : 0; }
+function mealTypeOrderIdx(mt) { const i = MEAL_TYPE_ORDER.indexOf(mt); if (i >= 0) return i; const n = mealExtraNum(mt); return n ? 100 + n : 99999; }
+function mealTypeLabel(mt) { const k = MEAL_TYPE_LABEL_KEYS[mt]; if (k) return t(k); const n = mealExtraNum(mt); return n ? t('meal_label_more').replace('{n}', n) : null; }
 // סדר-תפקיד (לא מפתח ה-DB!) - משבצת ראשונה/שנייה/... מכל סוג, בשימוש
 // לתרגום "כמה ארוחות/נשנושים להציג" (ר' getMealCount/getSnackCount/
 // applyMealRowCounts) להצג/הסתר בפועל. עד 5 מכל סוג, לפי בקשה מפורשת
@@ -1688,7 +1694,8 @@ async function getTodayEmptyMealSlot(preferredSlotKeys) {
         const preferredEmpty = visible.find(mt => preferredSlotKeys.includes(mt) && !used.has(mt));
         if (preferredEmpty) return preferredEmpty;
     }
-    return visible.find(mt => !used.has(mt)) || null;
+    // ➕ כל השורות מלאות - שורה נוספת (add_N, עד 200 שורות ביום) במקום לחבר לנשנוש האחרון (בקשתה 2026-12-16)
+    return visible.find(mt => !used.has(mt)) || (typeof mtNextExtraKey === 'function' ? mtNextExtraKey(used, visible.length) : null);
 }
 
 // אחרי הוספה מהירה - אם מסך התזונה היומי כבר פתוח על תאריך היום, מרעננים
@@ -9808,14 +9815,13 @@ async function renderSelectedCalorieDay() {
         if (mood) { detail.querySelector('p').remove(); detail.appendChild(mood); }
         return;
     }
-    const mealOrder = mt => { const i = MEAL_TYPE_ORDER.indexOf(mt); return i < 0 ? 999 : i; };
-    const sorted = [...data].sort((a, b) => mealOrder(a.meal_type) - mealOrder(b.meal_type));
+    const sorted = [...data].sort((a, b) => mealTypeOrderIdx(a.meal_type) - mealTypeOrderIdx(b.meal_type));
     let dayTotal = 0, dayProteinTotal = 0;
     const rows = sorted.map(item => {
         dayTotal += Number(item.calories) || 0;
         dayProteinTotal += Number(item.protein_grams) || 0;
-        const labelKey = MEAL_TYPE_LABEL_KEYS[item.meal_type] || (String(item.meal_type).startsWith('nm_drink') ? 'nm_slot_drinks' : String(item.meal_type).startsWith('nm_extra') ? 'nm_extra_label' : item.meal_type === 'nm_side' ? 'nm_side_title' : null);
-        const mealLabel = labelKey ? t(labelKey) : item.meal_type;
+        const labelKey = String(item.meal_type).startsWith('nm_drink') ? 'nm_slot_drinks' : String(item.meal_type).startsWith('nm_extra') ? 'nm_extra_label' : item.meal_type === 'nm_side' ? 'nm_side_title' : null;
+        const mealLabel = mealTypeLabel(item.meal_type) || (labelKey ? t(labelKey) : item.meal_type);
         const proteinPart = item.protein_grams != null ? ` · ${Number(item.protein_grams)}g` : '';
         return `<div class="today-tasks-row"><span class="today-tasks-text"><strong>${escapeHtmlForReport(mealLabel)}:</strong> ${escapeHtmlForReport(item.food_description || '')}</span><span class="today-tasks-time">${Number(item.calories) || 0}${proteinPart}</span></div>`;
     }).join('');
@@ -12677,10 +12683,9 @@ async function exportUserDataReport() {
             ? dates.map(date => {
                 const dayData = byDate[date];
                 const mealsHtml = dayData.meals
-                    .sort((a, b) => MEAL_TYPE_ORDER.indexOf(a.meal_type) - MEAL_TYPE_ORDER.indexOf(b.meal_type))
+                    .sort((a, b) => mealTypeOrderIdx(a.meal_type) - mealTypeOrderIdx(b.meal_type))
                     .map(meal => {
-                        const labelKey = MEAL_TYPE_LABEL_KEYS[meal.meal_type];
-                        const mealLabel = labelKey ? t(labelKey) : (meal.meal_type || '');
+                        const mealLabel = mealTypeLabel(meal.meal_type) || (meal.meal_type || '');
                         const proteinPart = meal.protein_grams != null ? `, ${Number(meal.protein_grams)}g ${escapeHtmlForReport(t('food_picker_protein_label'))}` : '';
                         return `<div class="entry-meal-line">${escapeHtmlForReport(mealLabel)}: ${escapeHtmlForReport(meal.food_description || '')} — ${Number(meal.calories) || 0}${proteinPart}</div>`;
                     }).join('');
@@ -19489,7 +19494,8 @@ function saveMealRowAsPreset(button) {
     document.getElementById('new-preset-name').value = name;
     document.getElementById('new-preset-calories').value = calories;
     document.getElementById('new-preset-protein').value = protein != null ? protein : '';
-    const defaultCategory = categoryTrigger ? categoryTrigger.getAttribute('data-category') : 'snack';
+    const rowCategory = categoryTrigger ? categoryTrigger.getAttribute('data-category') : null;
+    const defaultCategory = rowCategory && rowCategory !== 'all' ? rowCategory : 'snack'; // ➕ שורה נוספת ('all') - נשנוש כברירת מחדל
     setSelectValueWithOther('new-preset-category', defaultCategory);
     openModal('modal-add-preset');
     loadPresetManageList();
@@ -21097,6 +21103,8 @@ async function loadDailyNutrition(date) {
     let total = 0, proteinTotal = 0;
     extraCaloriesToday = 0; extraProteinToday = 0;
     const fillRows = !menuMode();
+    // ➕ השורות הנוספות של היום (add_N) נבנות מחדש לפי מה שנשמר; בתפריט הקבוע אין שורות נוספות - הן נספרות כמו שתייה
+    if (typeof mtSyncExtraRows === 'function') mtSyncExtraRows(fillRows ? data : []);
     data.forEach(item => {
         const row = document.querySelector(`[data-meal="${item.meal_type}"]`);
         if (row) {
@@ -21114,6 +21122,7 @@ async function loadDailyNutrition(date) {
         total += Number(item.calories) || 0;
         proteinTotal += Number(item.protein_grams) || 0;
     });
+    if (typeof mtRender === 'function') mtRender(); // הטבלה מתעדכנת מיד, לא בבדיקה הבאה של חצי שנייה
     document.getElementById('calories-today').innerText = total;
     const proteinTodayEl = document.getElementById('protein-today');
     if (proteinTodayEl) proteinTodayEl.innerText = Math.round(proteinTotal * 10) / 10;
@@ -21133,12 +21142,16 @@ async function saveNutrition() {
     if (typeof fdMenuModeActive === 'function' && fdMenuModeActive()) { await fdSaveFixedMenu(); return; }
     const date = document.getElementById('selected-date').value;
     const mealRows = document.querySelectorAll('.meal-row');
+    // ➕ עד 200 שורות ביום (meals-table.js): קריאה אחת של כל היום במקום קריאה לכל שורה, ושורה שלא השתנתה לא נכתבת שוב.
+    // אם הקריאה נכשלה - חוזרים לבדיקה לכל שורה (כמו קודם), כדי לא להכפיל רשומות
+    const { data: dayRows, error: dayErr } = await supabaseClient.from('calorie_tracker').select('id, meal_type, food_description, calories, protein_grams').eq('user_id', currentUserId).eq('date', date);
+    const byType = dayErr ? null : new Map((dayRows || []).map(r => [r.meal_type, r]));
     for (let row of mealRows) {
         const type = row.getAttribute('data-meal');
         const food = row.querySelector('.food-input').value;
         const cals = parseInt(row.querySelector('.calories-input').value) || 0;
         const protein = parseFloat(row.querySelector('.protein-input').value) || null;
-        const { data: existing } = await supabaseClient.from('calorie_tracker').select('id').eq('user_id', currentUserId).eq('date', date).eq('meal_type', type).maybeSingle();
+        const existing = byType ? (byType.get(type) || null) : (await supabaseClient.from('calorie_tracker').select('id').eq('user_id', currentUserId).eq('date', date).eq('meal_type', type).maybeSingle()).data;
         // הגנה קריטית: אם השורה נראית ריקה בדף אבל *לא נגעו בה בכלל* בסשן
         // הזה (data-touched, ר' ה-listener ב-DOMContentLoaded), אין לדרוס
         // איתה נתון קיים במסד - זה כמעט תמיד סימן שהשורה פשוט לא נטענה
@@ -21155,6 +21168,8 @@ async function saveNutrition() {
                 if (row.dataset.touched === 'true') await supabaseClient.from('calorie_tracker').delete().eq('id', existing.id);
                 continue;
             }
+            const sameProt = (existing.protein_grams == null ? null : Number(existing.protein_grams)) === protein;
+            if (byType && (existing.food_description || '') === food && (Number(existing.calories) || 0) === cals && sameProt) continue;
             await supabaseClient.from('calorie_tracker').update({ food_description: food, calories: cals, protein_grams: protein }).eq('id', existing.id);
         } else if (!isEmpty) {
             await supabaseClient.from('calorie_tracker').insert({ username: currentUsername, user_id: currentUserId, date: date, meal_type: type, food_description: food, calories: cals, protein_grams: protein });
@@ -21176,8 +21191,9 @@ async function copyFromYesterday() {
     const prevDate = getLocalDateString(prevDateObj);
     const { data } = await supabaseClient.from('calorie_tracker').select('*').eq('user_id', currentUserId).eq('date', prevDate);
     if (!data || data.length === 0) { showAppToast(t('nutrition_copy_not_found'), 'error'); return; }
-    data.forEach(item => {
-        const row = document.querySelector(`[data-meal="${item.meal_type}"]`);
+    data.sort((a, b) => mealTypeOrderIdx(a.meal_type) - mealTypeOrderIdx(b.meal_type)).forEach(item => {
+        // ➕ שורה נוספת מאתמול (add_N) - נפתחת גם היום, אם עוד אין כזו
+        const row = document.querySelector(`[data-meal="${item.meal_type}"]`) || (mealExtraNum(item.meal_type) && typeof mtMakeRow === 'function' ? mtMakeRow(item.meal_type) : null);
         if (row) {
             row.querySelector('.food-input').value = item.food_description;
             row.querySelector('.calories-input').value = item.calories;
