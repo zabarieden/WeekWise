@@ -16803,6 +16803,21 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 .gm-empty { margin: 8px 0; text-align: center; color: var(--text-secondary); }
 .gm-close { width: 100%; margin-top: 12px; }
 
+/* ❓ עזרה בתוך העוזר (2026-12-16, ai-help.js): כפתור קטן בצד הכותרת, ליד ה-✕. התשובה - השאלה קטנה בראש הבועה ואז התשובה;
+   השאלות המוכנות והקרובות הן כפתורים בשורות מלאות (טקסט ארוך נשבר בין מילים) */
+.ai-chat-help { flex: none; margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; max-width: 46%; min-height: 30px; padding: 3px 10px 3px 8px; padding-inline: 8px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple-text) 28%, transparent); background: color-mix(in srgb, var(--accent-purple-text) 9%, transparent); color: var(--accent-purple-text); font: inherit; font-size: .74rem; font-weight: 700; line-height: 1.15; cursor: pointer; z-index: auto; }
+.ai-chat-help span { min-width: 0; overflow-wrap: break-word; }
+.ai-chat-help .ai-help-ic { flex: none; width: 16px; height: 16px; }
+.ai-chat-help.is-on { background: var(--accent-purple-text); border-color: transparent; color: #fff; }
+.ai-chat-help:focus-visible { outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent); outline-offset: 2px; }
+.ai-chat.is-help .ai-chat-note { display: none; }
+.ai-chat-msg.is-help-answer { display: flex; flex-direction: column; gap: 6px; max-width: 92%; white-space: normal; overflow-wrap: break-word; }
+.ai-help-q { font-size: .8rem; font-weight: 800; line-height: 1.35; color: var(--accent-purple-text); }
+.ai-help-a { line-height: 1.5; white-space: pre-line; }
+.ai-chat-chips.is-help { align-self: stretch; flex-direction: column; align-items: stretch; }
+.ai-chat-chips.is-help .ai-chat-chip { min-height: 40px; border-radius: 16px; text-align: start; white-space: normal; overflow-wrap: break-word; line-height: 1.35; }
+.ai-chat-chips.is-help .ai-help-all { align-self: center; min-height: 34px; padding: 5px 14px; border-radius: 999px; font-size: .8rem; color: var(--accent-purple-text); }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

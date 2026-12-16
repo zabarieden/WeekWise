@@ -2554,6 +2554,8 @@ const APP_TOUR_PART_ICONS = {
     settings: `<svg ${APP_TOUR_SVG_ATTRS}><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>`,
     summary: `<svg ${APP_TOUR_SVG_ATTRS}><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4l-1.3 1.3"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0L5 12.6a4.5 4.5 0 0 0 6.4 6.4l1.3-1.3"/></svg>`,
 };
+// ❓ בועת שאלה מצוירת - "יש שאלה? העוזר עונה" (אותו ציור כמו הכפתור הקטן בעוזר, ai-help.js)
+const APP_TOUR_HELP_SVG = `<svg ${APP_TOUR_SVG_ATTRS}><path d="M12 3.5c4.7 0 8.5 3.3 8.5 7.4s-3.8 7.4-8.5 7.4c-1 0-2-.1-2.9-.4L5 19.8l1.2-3.6C4.5 14.8 3.5 13 3.5 10.9c0-4.1 3.8-7.4 8.5-7.4z"/><path d="M9.9 9.1a2.2 2.2 0 1 1 3.1 2c-.6.3-1 .8-1 1.4v.4"/><path d="M12 15.4h.01"/></svg>`;
 const APP_TOUR_CHEVRON_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
 const APP_TOUR_CHEVRON_NEXT = `<svg class="app-tour-chev" ${APP_TOUR_CHEVRON_ATTRS}><path d="M9 5l7 7-7 7"/></svg>`;
 const APP_TOUR_CHEVRON_BACK = `<svg class="app-tour-chev" ${APP_TOUR_CHEVRON_ATTRS}><path d="M15 5l-7 7 7 7"/></svg>`;
@@ -2704,6 +2706,9 @@ const APP_TOUR_STEPS = [
     { id: 's_gcal_inside', ch: 'settings', ctx: 'settings_sub', sub: 'account', icon: '🗓️', target: () => appTourVisible('#google-calendar-connected-section') || appTourVisible('#google-calendar-disconnected-section'), titleKey: 'settings_google_calendar_title', text: 'apptour_s_gcal_inside_text' },
     { id: 's_support', ch: 'settings', ctx: 'settings', target: '[data-tour="s-support"]', text: 'apptour_s_support_text' },
     { id: 'connect', ch: 'summary', ctx: 'home', icon: '🔗', titleKey: 'apptour_connect_title', text: 'apptour_connect_text', flows: true },
+    // ❓ העוזר עונה על שאלות - הדבר האחרון והחשוב בסיור (בקשתה 2026-12-16: "וגם בסיור זה יהיה הדבר האחרון חשוב").
+    // פותח את העוזר ומצביע על "עזרה" הקטן בצד (ai-help.js)
+    { id: 'ai_help', ch: 'summary', ctx: 'ai', tab: 'help', icon: APP_TOUR_HELP_SVG, target: '#ai-chat .ai-chat-help', titleKey: 'apptour_ai_help_title', text: 'apptour_ai_help_text', when: () => typeof aihStart === 'function' },
     // הכרטיס האחרון בלי אימוג'ים (בקשתה 2026-12-05: "להוריד את האימוגים פה") - באריח הניצוץ המצויר
     { id: 'done', ch: 'summary', ctx: 'home', titleKey: 'apptour_done_title', text: 'apptour_done_text', faq: true },
 ];
@@ -2791,7 +2796,7 @@ const APP_TOUR_WORLDS = {
 // הנושאים בסיור המלא: worlds = העולמות שבנושא (more = עוד שלבים רק ב"כל הנושא"), או pick = נושא אחד בלי עולמות
 const APP_TOUR_TOPICS = [
     { id: 'home', icon: '🏠', key: 'apptour_ch_home', worlds: ['homescreen', 'focus', 'myday'] },
-    { id: 'ai', icon: '🌟', key: 'ai_brain_fab_title', pick: s => s.ch === 'ai' },
+    { id: 'ai', icon: '🌟', key: 'ai_brain_fab_title', pick: s => s.ch === 'ai' || s.id === 'ai_help' },
     { id: 'day', icon: '🗓️', key: 'apptour_int_day', worlds: ['calendar', 'routine'] },
     { id: 'goals', icon: '🎯', key: 'apptour_int_goals', worlds: ['goals', 'books'] },
     { id: 'food', icon: '🥗', key: 'apptour_int_food', worlds: ['recipes', 'presets', 'meals', 'calories', 'water'], more: ['m_newme'] },
@@ -4052,6 +4057,8 @@ function appTourQuickSteps(withAsk) {
     const at = order.indexOf('routine');
     ids.splice(ids.indexOf('routine'), 0, ...extra.filter(id => order.indexOf(id) < at));
     ids.splice(ids.indexOf('r_add') + 1, 0, ...extra.filter(id => order.indexOf(id) > at));
+    // ❓ "יש שאלה? העוזר עונה" - הדבר האחרון לפני כרטיס הסיום (בקשתה 2026-12-16)
+    ids.push('ai_help');
     return (withAsk ? APP_TOUR_ASK_STEPS : []).concat(
         ids.map(id => APP_TOUR_STEPS.find(st => st.id === id)).filter(Boolean),
         [{ id: 'quick_done', ch: 'summary', ctx: 'home', icon: typeof GIFT_SVG !== 'undefined' ? GIFT_SVG : undefined, titleKey: 'apptour_quick_done_title', text: 'apptour_quick_done_text', fullTour: true }],
@@ -13275,7 +13282,7 @@ document.addEventListener('pointerdown', e => {
     setTimeout(() => host.classList.remove('bin-open'), 650);
 }, { passive: true });
 const HELP_FAQ_GROUPS = [
-    { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'press_twice', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
+    { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'ai_help', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'press_twice', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'myday_all_done', 'myday_food', 'fd_mood', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_lists_btn', 'home_focus', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
@@ -13283,7 +13290,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'keep', 'my_lists'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'bag_nb_order', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes', 'quote_practice', 'quote_photo'] },
-    { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
+    { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'add_reminder', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_pdf', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['meals_table', 'food_not_found','food_variety', 'food_coffee', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },

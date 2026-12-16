@@ -65,6 +65,7 @@ function openAiChat(tool) {
             <div class="ai-chat-head">
                 <span class="ai-chat-orb" aria-hidden="true">${AI_CHAT_SVG.spark}</span>
                 <span class="ai-chat-titles"><b>${aiChatEsc(t('ai_chat_title'))}</b><small>${aiChatEsc(t('ai_chat_sub'))}</small></span>
+                ${typeof aihStart === 'function' ? `<button type="button" class="ai-chat-help" aria-label="${aiChatEsc(t('ai_help_aria'))}" title="${aiChatEsc(t('ai_help_aria'))}">${AIH_SVG}<span>${aiChatEsc(t('ai_help_btn'))}</span></button>` : ''}
                 <button type="button" class="ai-chat-x" aria-label="${aiChatEsc(t('close_btn'))}">${AI_CHAT_SVG.x}</button>
             </div>
             <div class="ai-chat-body" aria-live="polite"></div>
@@ -82,6 +83,10 @@ function openAiChat(tool) {
     wrap.addEventListener('click', e => { if (e.target === wrap) closeAiChat(); });
     wrap.addEventListener('keydown', e => { if (e.key === 'Escape') closeAiChat(); });
     wrap.querySelector('.ai-chat-x').addEventListener('click', () => closeAiChat());
+    // ❓ עזרה - שאלות על האפליקציה (ai-help.js)
+    const helpBtn = wrap.querySelector('.ai-chat-help');
+    if (helpBtn) helpBtn.addEventListener('click', () => { if (!aiChatBusy) aihStart(); });
+    if (typeof aihPrev !== 'undefined') aihPrev = '';
     wrap.querySelector('.ai-chat-input').addEventListener('submit', e => { e.preventDefault(); if (aiChatBusy) return; if (typeof stopDictation === 'function') stopDictation(); aiChatSend(); });
     // 🎙️ לדבר במקום להקליד (לפי בקשה מפורשת, 2026-10-21) - אותה הכתבה כמו בפתקים, בכל הכלים של העוזר
     wrap.querySelector('.ai-chat-mic').addEventListener('click', e => { if (typeof toggleDictation === 'function') toggleDictation('ai-chat-field', e.currentTarget); });
@@ -478,11 +483,14 @@ function aiChatModeChips() {
 function aiChatHighlightTool(tool) {
     const el = aiChatEl();
     if (el) el.querySelectorAll('.ai-chat-tool').forEach(x => x.classList.toggle('is-on', x.dataset.tool === tool));
+    const help = el && el.querySelector('.ai-chat-help');
+    if (help) { help.classList.toggle('is-on', tool === 'help'); help.setAttribute('aria-pressed', String(tool === 'help')); }
     // כלי אחר - כרטיס האוכל ושורת ההצעות יורדים
     if (tool !== 'food') { aiFoodCardDrop(); aiFoodSuggestHide(); }
 }
 // "AI עלול לטעות" לא מופיע בכלי "משהו ליומן" (לפי בקשה מפורשת: "אפשר למחוק רק ביומן בכל השאר להשאיר")
-function aiChatSyncNote() { const el = aiChatEl(); if (el) el.classList.toggle('is-schedule', aiChatTool === 'schedule'); }
+// ❓ בעזרה אין AI (התשובות מהשאלות והתשובות של האפליקציה) - גם שם לא מופיע
+function aiChatSyncNote() { const el = aiChatEl(); if (el) { el.classList.toggle('is-schedule', aiChatTool === 'schedule'); el.classList.toggle('is-help', aiChatTool === 'help'); } }
 function aiChatPickTool(tool) {
     if (!aiChatIsOpen()) return;
     aiRecipeEnd();
@@ -2188,6 +2196,12 @@ async function aiChatSend() {
     if (aiMoney) { aiMoneyAnswer(text); return; }
     // ❓ שאלנו "מה להוסיף?" על יום / שעה - התשובה + הבקשה הקודמת = בקשה אחת שלמה ("מבחן" + "יום שבת")
     if (aiChatWhat) { const base = aiChatWhat; aiChatWhat = null; await aiChatRun('schedule', `${text} ${base}`); return; }
+    // ❓ עזרה (ai-help.js): נבחרה "עזרה" - כל מה שנכתב הוא שאלה על האפליקציה. בלי כלי - שאלה כמו "איך מוסיפים תזכורת?" שיש לה
+    // תשובה טובה נענית כאן; אין תשובה טובה - הבקשה ממשיכה כרגיל
+    if (typeof aihAnswer === 'function') {
+        if (aiChatTool === 'help') { aihAnswer(text, false); return; }
+        if (!aiChatTool && aihIsQuestion(text) && aihAnswer(text, true)) return;
+    }
     // 🛒 "נגמר החלב והביצים" / "אין לנו לחם" - מציעים להוסיף לרשימת הקניות (לא כשנבחר כלי אחר, כמו היומן)
     const outOf = !aiChatTool || aiChatTool === 'food' ? aiShopOutOf(text) : null;
     if (outOf) { aiShopOffer(outOf); return; }
