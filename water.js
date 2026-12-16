@@ -690,14 +690,16 @@ function toggleWaterMonths() {
 }
 
 // ---------- 13. כוס מים אחרי אימון ----------
+// השאלה היא על כוס - אז גם הציור כוס (מצויר, לא 💧) וגם הכמות של כוס (גודל הכוס שבהגדרות המים), גם למי שסופר בבקבוקים
+// (בקשתה 2026-12-16: "שאל כוס מים אחרי האימון אבל הייתה תמונה של בקבוק")
 function waterOfferAfterWorkout() {
     document.querySelectorAll('.water-offer').forEach(x => x.remove());
-    const cup = waterCups()[0];
+    const ml = waterP().cup.ml;
     const el = document.createElement('div');
     el.className = 'water-offer';
     el.setAttribute('role', 'status');
-    el.innerHTML = `<span>${waterEsc(t('water_after_workout'))}</span><button type="button">💧 +${waterEsc(waterNum(cup.ml))}</button><button type="button" class="water-offer-x" aria-label="${waterEsc(t('close_btn'))}">✕</button>`;
-    el.querySelector('button').addEventListener('click', () => { el.remove(); addWaterLog(cup.ml, { drink: 'water' }); });
+    el.innerHTML = `<span>${waterEsc(t('water_after_workout'))}</span><button type="button">${waterCupSvg(0.7)}<bdi dir="ltr">+${waterEsc(waterNum(ml))}</bdi></button><button type="button" class="water-offer-x" aria-label="${waterEsc(t('close_btn'))}">✕</button>`;
+    el.querySelector('button').addEventListener('click', () => { el.remove(); addWaterLog(ml, { drink: 'water' }); });
     el.querySelector('.water-offer-x').addEventListener('click', () => el.remove());
     (document.querySelector('.phone-wrapper') || document.body).appendChild(el);
     setTimeout(() => el.remove(), 9000);

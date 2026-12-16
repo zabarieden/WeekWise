@@ -13196,6 +13196,10 @@ html:not(.light-mode) .water-sea-night { display: inline; }
 .water-offer span { flex: 1; min-width: 0; }
 .water-offer button { border: none; border-radius: 999px; padding: 6px 12px; background: linear-gradient(120deg, #38bdf8, #2dd4bf); color: #04212b; font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .water-offer .water-offer-x { background: none; color: var(--text-secondary); padding: 4px 6px; }
+/* 🥛 כוס מצוירת בכפתור (לא 💧, לא בקבוק - השאלה היא על כוס) */
+.water-offer button:not(.water-offer-x) { display: inline-flex; align-items: center; gap: 5px; }
+.water-offer .water-cup-ic { width: 13px; height: 16px; color: #04212b; }
+.water-offer .water-cup-ic rect { fill: rgba(255, 255, 255, .85); }
 :is(html.light-mode, [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"]) :is(.water-other input, .water-set-times input, .water-cups-add input) { background: rgba(0, 0, 0, .05); color: var(--accent-purple-text); color-scheme: light; }
 @media (prefers-reduced-motion: reduce) { .water-sea-level, .water-sea-wave, .water-sea-bob, .water-sea-bubbles circle { animation: none; } }
 
