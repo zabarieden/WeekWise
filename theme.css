@@ -12952,8 +12952,9 @@ html[dir="rtl"] .chg-icon-btn[data-act="back"] svg { transform: scaleX(-1); }
 
 /* ✏️ עריכת יעד ברורה (לפי דיווח מפורש, 2026-11-25): כפתור "עריכה" ליד שם היעד, ועיפרון ליד כל תחנה / משימה */
 .gv-goal-title { cursor: pointer; }
-.gv-goal-edit-top { flex: none; margin-inline-start: auto; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 12%, transparent); color: var(--text-primary); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.gv-goal-edit-top svg { width: 14px; height: 14px; }
+/* ✏️ רק עט, בלי המילה (לפי בקשתה 2026-12-16) - עיגול קטן */
+.gv-goal-edit-top { flex: none; margin-inline-start: auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 12%, transparent); color: var(--text-primary); font: inherit; cursor: pointer; }
+.gv-goal-edit-top svg { width: 17px; height: 17px; }
 .has-image .gv-goal-edit-top { background: rgba(0, 0, 0, 0.35); border-color: rgba(255, 255, 255, 0.45); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .vision-milestone-row .vision-milestone-text { cursor: text; }
 .vision-milestone-edit { flex: none; opacity: 0.75; }

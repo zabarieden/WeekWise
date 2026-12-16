@@ -1666,7 +1666,8 @@ function setSnackCount(count) {
     applyMealRowCounts();
 }
 // 🎨 / 🍽️ הקבוצות הסגורות בהגדרות: ✓ על הקבוצה של הערכה הנוכחית, וכמה ארוחות ונשנושים בכותרת. בלי פרימיום - נגיעה בכותרת
-// של הארוחות פותחת את חלון הפרימיום במקום לפתוח את התפריט
+// של הארוחות פותחת את חלון הפרימיום במקום לפתוח את התפריט.
+// 🍽️ "ארוחות ונשנושים" (כמה ארוחות / נשנושים להציג) הוסר מההגדרות 2026-12-16 (לפי בקשתה) - הקוד כאן נשאר מוגן אם הקבוצה לא קיימת
 function settingsSyncFolds() {
     const current = document.documentElement.getAttribute('data-color-theme') || 'default';
     document.querySelectorAll('details.theme-fold').forEach(fold => {
@@ -2685,8 +2686,8 @@ const APP_TOUR_STEPS = [
     { id: 'm_notes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-notes"]', text: 'apptour_m_notes_text' },
     { id: 'm_shopping', ch: 'menu', ctx: 'menu', target: '[data-tour="m-shopping"]', text: 'apptour_m_shopping_text', link: 'apptour_m_shopping_link' },
     { id: 'm_recipes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-recipes"]', text: 'apptour_m_recipes_text', link: 'apptour_m_recipes_link' },
-    { id: 'm_presets', ch: 'menu', ctx: 'menu', target: '[data-tour="m-presets"]', text: 'apptour_m_presets_text' },
     { id: 'm_meals', ch: 'menu', ctx: 'menu', target: '[data-tour="m-meals"]', text: 'apptour_m_meals_text', link: 'apptour_m_meals_link' },
+    { id: 'm_presets', ch: 'menu', ctx: 'menu', target: '[data-tour="m-presets"]', text: 'apptour_m_presets_text' },
     { id: 'm_calories', ch: 'menu', ctx: 'menu', target: '[data-tour="m-calories"]', text: 'apptour_m_calories_text', link: 'apptour_m_calories_link' },
     { id: 'm_water', ch: 'menu', ctx: 'menu', target: '[data-tour="m-water"]', text: 'apptour_m_water_text' },
     { id: 'm_budget', ch: 'menu', ctx: 'menu', target: '[data-tour="m-budget"]', text: 'apptour_m_budget_text', link: 'apptour_m_budget_link' },
@@ -2799,7 +2800,7 @@ const APP_TOUR_TOPICS = [
     { id: 'ai', icon: '🌟', key: 'ai_brain_fab_title', pick: s => s.ch === 'ai' || s.id === 'ai_help' },
     { id: 'day', icon: '🗓️', key: 'apptour_int_day', worlds: ['calendar', 'routine'] },
     { id: 'goals', icon: '🎯', key: 'apptour_int_goals', worlds: ['goals', 'books'] },
-    { id: 'food', icon: '🥗', key: 'apptour_int_food', worlds: ['recipes', 'presets', 'meals', 'calories', 'water'], more: ['m_newme'] },
+    { id: 'food', icon: '🥗', key: 'apptour_int_food', worlds: ['recipes', 'meals', 'presets', 'calories', 'water'], more: ['m_newme'] },
     { id: 'sport', icon: '🏋️', key: 'apptour_int_sport', worlds: ['sport'] },
     { id: 'money', icon: '💰', key: 'apptour_int_money', worlds: ['budget', 'receipts'] },
     { id: 'lists', icon: '📝', key: 'apptour_int_lists', worlds: ['work', 'links', 'keep', 'notes', 'shopping', 'mylists', 'bag'] },
@@ -13428,12 +13429,22 @@ function filterHelpFaq() {
         b.classList.toggle('active', on);
         b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    // 🔎 חיפוש חכם (2026-12-16, לפי בקשתה: "תחבר את זה גם לשאלות שכבר יש בשאלות ותשובות"): מעבר לטקסט זהה, גם השאלות
+    // שהעזרה בעוזר מוצאת (ai-help.js) - צורות אחרות של המילה ומילים שאומרות אותו דבר ("איך מוסיפים מטרה" מוצא את היעדים)
+    let smart = null;
+    if (term && typeof aihSearch === 'function') {
+        try {
+            const res = aihSearch(term);
+            const top = res[0] ? res[0].score : 0;
+            smart = new Set(res.filter(r => r.inQ >= 1 && r.cover >= 0.45 && r.score >= top * 0.35).slice(0, 8).map(r => r.id));
+        } catch (e) { smart = null; }
+    }
     let anyVisible = false;
     list.querySelectorAll('.help-faq-item').forEach(item => {
         const id = item.getAttribute('data-faq-id');
         const q = t(`faq_q_${id}`).toLowerCase();
         const a = t(`faq_a_${id}`).toLowerCase();
-        const match = term ? q.includes(term) || a.includes(term) : item.dataset.tab === helpFaqTab;
+        const match = term ? q.includes(term) || a.includes(term) || !!(smart && smart.has(id)) : item.dataset.tab === helpFaqTab;
         item.classList.toggle('hidden', !match);
         item.classList.toggle('open', !!term && match);
         if (!term) item.classList.remove('open');
@@ -26372,11 +26383,11 @@ function renderGoalPanel(goal) {
     const meta2 = gvGoalMetaText(goal);
     // ✏️ עריכה גלויה ליד השם (לפי דיווח מפורש, 2026-11-25: "ביעדים שלי אני לא יודעת איך לשנות או לערוך זה לא מובן") -
     // עד עכשיו "עריכה" היה רק בתחתית, אחרי השביל והתוכנית. כשיש רק יעד אחד - גם נגיעה בשם פותחת את העריכה; כשיש כמה - נגיעה
-    // בשם פותחת את הרשימה של כולם (הבחירה שלה 30, 2026-12-14)
+    // בשם פותחת את הרשימה של כולם (הבחירה שלה 30, 2026-12-14). מ-2026-12-16 הכפתור הוא רק עט, בלי המילה (לפי בקשתה: "רק לעט בלי המילה עריכה")
     const hasList = gvHasList(goal);
     if (!hasList) gvListOpen = false;
     head.innerHTML = `
-        <div class="gv-goal-title-row"><span class="gv-goal-icon" aria-hidden="true">${visionGoalIconHtml(goal)}</span><h3 class="gv-goal-title" role="button" tabindex="0"${hasList ? ` aria-expanded="${gvListOpen}" aria-controls="gv-goals-list"` : ''}>${visionEsc(goal.title)}${hasList ? '<svg class="gv-goal-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' : ''}</h3><button type="button" class="gv-goal-edit-top">${EDIT_ICON_SVG}<span>${visionEsc(t('edit_btn'))}</span></button></div>
+        <div class="gv-goal-title-row"><span class="gv-goal-icon" aria-hidden="true">${visionGoalIconHtml(goal)}</span><h3 class="gv-goal-title" role="button" tabindex="0"${hasList ? ` aria-expanded="${gvListOpen}" aria-controls="gv-goals-list"` : ''}>${visionEsc(goal.title)}${hasList ? '<svg class="gv-goal-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' : ''}</h3><button type="button" class="gv-goal-edit-top" aria-label="${visionEsc(t('edit_btn'))}" title="${visionEsc(t('edit_btn'))}">${EDIT_ICON_SVG}</button></div>
         <div class="gv-meta"><span>${meta1Html}</span>${meta2 ? `<span>${visionEsc(meta2)}</span>` : ''}</div>
         ${visionTagsHtml(goal, prog)}`;
     const openEdit = () => openVisionGoalModal(goal.id);

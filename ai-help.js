@@ -353,6 +353,8 @@ function aihShow(id, related) {
     const sc = aihScreenFor(id);
     if (sc) chips.push({ label: sc.label, icon: AIH_OPEN_SVG, cls: 'ai-chat-dest ai-help-open', onClick: () => aihOpenScreen(sc) });
     (related || []).slice(0, 2).forEach(r => chips.push(aihQChip(r)));
+    // אותה שאלה ברשימה המלאה של השאלות והתשובות (2026-12-16, "תחבר את זה גם לשאלות שכבר יש בשאלות ותשובות")
+    chips.push({ label: aihAllLabel(), cls: 'ai-help-all', onClick: () => aihOpenFaq(id) });
     const row = aiChatChips(chips);
     if (row) row.classList.add('is-help');
     aiChatScroll();
