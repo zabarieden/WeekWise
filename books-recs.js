@@ -1,6 +1,6 @@
-// 🎒 ספרים מומלצים בפינת הקריאה (בקשה מפורשת 2026-12-02, סעיף 8 - הבחירה שלה 2 + 4): תיק קטן שקופץ ליד הכותרת, ובתוכו
-// קלסר שמדפדפים בו - דף תוכן ודף לכל אחת מ-20 הקטגוריות שאישרה, בכל אחת רבי מכר שעוזרים להתקדמות אישית (שם הספר המקורי ומי
-// שכתב). הכריכה - מחיפוש הספרים שכבר יש בפינת הקריאה. "+ לקנות" מעביר ספר ל"לקנות" בפינת הקריאה. נגיעה בספר - הגב שלו (BREC_SUM)
+// 🎒 ספרים מומלצים בפינת הקריאה (בקשה מפורשת 2026-12-02, סעיף 8): תיק קטן שקופץ ליד הכותרת, ובתוכו מדף ספרים (הבחירה שלה
+// 2026-12-16, אפשרות 5): 20 הנושאים כתגיות למעלה, ומתחת הספרים של הנושא עומדים על מדפי עץ, 3 בשורה - רבי מכר שעוזרים
+// להתקדמות אישית (שם הספר המקורי ומי שכתב). ה-＋ על ספר מעביר אותו ל"לקנות" בפינת הקריאה. נגיעה בספר - הגב שלו (BREC_SUM)
 'use strict';
 const BOOK_RECS = [
     { id: 'habits', icon: '🔁', books: [
@@ -93,7 +93,7 @@ const BOOK_RECS = [
         ['The Gentle Art of Swedish Death Cleaning', 'Margareta Magnusson'], ['Decluttering at the Speed of Life', 'Dana K. White'], ['How to Keep House While Drowning', 'KC Davis'], ['The Joy of Less', 'Francine Jay'],
         ['Minimalism: Live a Meaningful Life', 'Joshua Fields Millburn, Ryan Nicodemus'], ['Outer Order, Inner Calm', 'Gretchen Rubin'], ['Spark Joy', 'Marie Kondo'], ['Clutterfree with Kids', 'Joshua Becker'],
     ] },
-    { id: 'stories', icon: '✨', books: [
+    { id: 'stories', icon: '🌟', books: [
         ['The Alchemist', 'Paulo Coelho'], ['Tuesdays with Morrie', 'Mitch Albom'], ['Educated', 'Tara Westover'], ['Becoming', 'Michelle Obama'],
         ['I Am Malala', 'Malala Yousafzai'], ['The Diary of a Young Girl', 'Anne Frank'], ['Unbroken', 'Laura Hillenbrand'], ['Born a Crime', 'Trevor Noah'],
         ['When Breath Becomes Air', 'Paul Kalanithi'], ['The Last Lecture', 'Randy Pausch'], ['The Boy, the Mole, the Fox and the Horse', 'Charlie Mackesy'], ['The Choice', 'Edith Eger'],
@@ -110,12 +110,13 @@ const BOOK_RECS = [
 const BREC_BAG_SVG = '<svg class="brec-bag-svg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="brec-bag-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf2f8" stop-opacity=".95"/><stop offset=".55" stop-color="#f9a8d4" stop-opacity=".8"/><stop offset="1" stop-color="#ec4899" stop-opacity=".7"/></linearGradient><linearGradient id="brec-bag-f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f472b6" stop-opacity=".9"/><stop offset="1" stop-color="#db2777" stop-opacity=".8"/></linearGradient></defs><path d="M14.5 12.5a5.5 5.5 0 0 1 11 0" fill="none" stroke="#db2777" stroke-width="3" stroke-linecap="round"/><rect x="6.5" y="12" width="27" height="22" rx="6.5" fill="url(#brec-bag-g)" stroke="#db2777" stroke-width="1.2"/><path d="M6.5 18.5c0-3.6 2.9-6.5 6.5-6.5h14c3.6 0 6.5 2.9 6.5 6.5v.8c-4 3.9-8.4 5.9-13.5 5.9S10.5 23.2 6.5 19.3z" fill="url(#brec-bag-f)" stroke="#db2777" stroke-width="1"/><rect x="18" y="21.5" width="4" height="5" rx="1.2" fill="#fcd34d" stroke="#d97706" stroke-width=".8"/><path d="M10.2 22.5v7" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" stroke-linecap="round"/><path d="M11 15.2c1-.9 2.2-1.3 3.6-1.3" stroke="#fff" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M31.5 5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z" fill="#fcd34d"/></svg>';
 document.querySelectorAll('.brec-bag-slot').forEach(s => { s.innerHTML = BREC_BAG_SVG; });
 
-// ---------- הקלסר ----------
-let brecPage = 0;            // 0 = תוכן, 1..20 = הקטגוריות
+// ---------- המדף ----------
+let brecCat = 0;             // הנושא שעל המדף (0..19) - נשאר כשסוגרים ופותחים שוב
 let brecBusy = false;
-let brecAudio = null;
 const BREC_COVERS_KEY = 'weekwise_brec_covers';   // מזהה הכריכה לכל ספר (מידע ציבורי, לא של המשתמש)
 const BREC_CHEV = d => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const BREC_PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>';
+const BREC_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function brecEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function brecCovers() { try { return JSON.parse(localStorage.getItem(BREC_COVERS_KEY) || '{}') || {}; } catch { return {}; } }
 function brecKey(b) { return `${b[0]}|${b[1]}`.toLowerCase(); }
@@ -128,17 +129,17 @@ function brecReduce() { try { return matchMedia('(prefers-reduced-motion: reduce
 
 function openBookRecs() {
     document.querySelector('.brec-ov')?.remove();
-    brecPage = 0;
+    if (!(brecCat >= 0 && brecCat < BOOK_RECS.length)) brecCat = 0;
+    brecBusy = false;
     const ov = document.createElement('div');
     ov.className = 'brec-ov';
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', t('brec_title'));
-    ov.innerHTML = `<div class="brec-binder">
-        <div class="brec-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="brec-top"><b class="brec-title">${typeof BREC_BAG_SVG !== 'undefined' ? BREC_BAG_SVG : ''}${brecEsc(t('brec_title'))}</b><button type="button" class="brec-x" aria-label="${brecEsc(t('close_btn'))}">${BREC_CHEV('M6.5 6.5l11 11M17.5 6.5l-11 11')}</button></div>
-        <div class="brec-page-wrap"><div class="brec-page"></div></div>
-        <div class="brec-nav"><button type="button" class="brec-arrow" data-dir="-1" aria-label="${brecEsc(t('apptour_back'))}">${BREC_CHEV('M15 6l-6 6 6 6')}</button><span class="brec-count" aria-live="polite"></span><button type="button" class="brec-arrow" data-dir="1" aria-label="${brecEsc(t('apptour_next'))}">${BREC_CHEV('M9 6l6 6-6 6')}</button></div>
+    ov.innerHTML = `<div class="brec-case">
+        <div class="brec-top"><b class="brec-title">${BREC_BAG_SVG}${brecEsc(t('brec_title'))}</b><button type="button" class="brec-x" aria-label="${brecEsc(t('close_btn'))}">${BREC_CHEV('M6.5 6.5l11 11M17.5 6.5l-11 11')}</button></div>
+        <div class="brec-tags" role="tablist" aria-label="${brecEsc(t('brec_title'))}">${BOOK_RECS.map((c, i) => `<button type="button" class="brec-tag" role="tab" id="brec-tag-${i}" aria-controls="brec-shelves" data-brec-go="${i}"><span class="brec-tag-ic" aria-hidden="true">${c.icon}</span><span class="brec-tag-name">${brecEsc(t('brec_cat_' + c.id))}</span></button>`).join('')}</div>
+        <div class="brec-page-wrap"><div class="brec-page" id="brec-shelves" role="tabpanel"></div></div>
     </div>`;
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
     const close = () => { ov.remove(); document.removeEventListener('keydown', key, true); };
@@ -146,22 +147,25 @@ function openBookRecs() {
         const back = document.querySelector('.brec-back');
         if (e.key === 'Escape') { e.preventDefault(); if (back) brecCloseBack(); else close(); }
         else if (back) return;
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); brecTurn((e.key === 'ArrowLeft') === brecRtl() ? 1 : -1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            // חצים: הנושא הבא לכיוון הקריאה; כשהמיקוד על התגיות - הוא עובר לתגית החדשה
+            if (e.target.closest && e.target.closest('input, textarea')) return;
+            e.preventDefault();
+            brecStep((e.key === 'ArrowLeft') === brecRtl() ? 1 : -1, !!(e.target.closest && e.target.closest('.brec-tag')));
+        }
     };
     document.addEventListener('keydown', key, true);
     ov.addEventListener('click', e => {
         if (e.target === ov || e.target.closest('.brec-x')) { close(); return; }
         if (e.target.closest('.brec-back-x')) { brecCloseBack(); return; }
-        const arrow = e.target.closest('.brec-arrow');
-        if (arrow) { brecTurn(Number(arrow.dataset.dir)); return; }
         const go = e.target.closest('[data-brec-go]');
-        if (go) { brecGo(Number(go.dataset.brecGo), 1); return; }
-        const open = e.target.closest('[data-brec-open]');
-        if (open) { brecShowBack(Number(open.dataset.brecOpen)); return; }
+        if (go) { brecGo(Number(go.dataset.brecGo)); return; }
         const buy = e.target.closest('[data-brec-buy]');
-        if (buy) brecBuy(buy);
+        if (buy) { brecBuy(buy); return; }
+        const open = e.target.closest('[data-brec-open]');
+        if (open) brecShowBack(Number(open.dataset.brecOpen));
     });
-    // החלקה כמו בקלסר: לכיוון הקריאה - הדף הבא
+    // החלקה על המדף: לכיוון הקריאה - הנושא הבא
     const wrap = ov.querySelector('.brec-page-wrap');
     let sx = 0, sy = 0, on = false;
     wrap.addEventListener('touchstart', e => { if (e.touches.length !== 1 || document.querySelector('.brec-back')) { on = false; return; } on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
@@ -170,88 +174,93 @@ function openBookRecs() {
         on = false;
         const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-        brecTurn((dx < 0) !== brecRtl() ? 1 : -1);
+        brecStep((dx < 0) !== brecRtl() ? 1 : -1);
     }, { passive: true });
     brecRender();
+    brecTagIntoView(false);
     ov.querySelector('.brec-x').focus({ preventScroll: true });
 }
 
-function brecTurn(dir) {
-    const n = brecPage + dir;
-    if (n < 0 || n > BOOK_RECS.length) return;
-    brecGo(n, dir);
+function brecStep(dir, focusTag) {
+    const n = brecCat + dir;
+    if (n < 0 || n >= BOOK_RECS.length) return;
+    brecGo(n, focusTag);
 }
-// דפדוף: הדף יוצא בסיבוב לצד הכריכה, והבא נכנס - עם קול קטן של דף. בלי תנועה - ישר לדף
-function brecGo(n, dir) {
-    if (brecBusy || n === brecPage) return;
+// מעבר נושא: המדף נעלם רגע ונכנס מהצד של הנושא החדש. בלי תנועה - ישר
+function brecGo(n, focusTag) {
+    if (brecBusy || n === brecCat || !BOOK_RECS[n]) return;
     const page = document.querySelector('.brec-page');
     if (!page) return;
-    brecFlipSound();
-    if (brecReduce()) { brecPage = n; brecRender(); return; }
+    const fwd = n > brecCat;
+    brecCat = n;
+    brecMarkTags(focusTag);
+    brecTagIntoView(!brecReduce());
+    if (brecReduce()) { brecRender(); return; }
     brecBusy = true;
-    const fwd = dir > 0;
-    page.classList.add(fwd ? 'is-out-next' : 'is-out-prev');
+    page.classList.add('is-out');
     setTimeout(() => {
-        brecPage = n;
         brecRender();
-        page.classList.remove('is-out-next', 'is-out-prev');
+        page.classList.remove('is-out');
         page.classList.add(fwd ? 'is-in-next' : 'is-in-prev');
-        setTimeout(() => { page.classList.remove('is-in-next', 'is-in-prev'); brecBusy = false; }, 240);
-    }, 170);
+        setTimeout(() => { page.classList.remove('is-in-next', 'is-in-prev'); brecBusy = false; }, 260);
+    }, 110);
 }
-// קול רך של דף שמתהפך - רעש קצר ומסונן (בלי קובץ), רק אחרי נגיעה
-function brecFlipSound() {
-    try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        brecAudio = brecAudio || new AC();
-        const ctx = brecAudio;
-        const len = Math.floor(ctx.sampleRate * 0.16);
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
-        const src = ctx.createBufferSource();
-        src.buffer = buf;
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 2600;
-        bp.Q.value = 0.8;
-        const g = ctx.createGain();
-        g.gain.value = 0.07;
-        src.connect(bp).connect(g).connect(ctx.destination);
-        src.start();
-    } catch {}
+function brecMarkTags(focusTag) {
+    document.querySelectorAll('.brec-tag').forEach((b, i) => {
+        const on = i === brecCat;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+        if (on && focusTag) b.focus({ preventScroll: true });
+    });
+    document.querySelector('.brec-page')?.setAttribute('aria-labelledby', 'brec-tag-' + brecCat);
+}
+function brecTagIntoView(smooth) {
+    const tag = document.getElementById('brec-tag-' + brecCat);
+    if (tag) tag.scrollIntoView({ block: 'nearest', inline: 'center', behavior: smooth ? 'smooth' : 'auto' });
+}
+// שם ספר על כריכה בלי תמונה: הגופן קטן עד שהשם נכנס כולו (Supercommunicators על ספר צר), ורק אם עדיין לא - נשבר באמצע מילה
+function brecFit(el) {
+    if (!el || !el.isConnected || !el.clientWidth) return;
+    el.style.fontSize = '';
+    el.style.overflowWrap = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize) || 11;
+    const over = () => el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+    for (let n = 0; over() && fs > 8 && n < 12; n++) { fs -= .5; el.style.fontSize = fs + 'px'; }
+    if (over()) el.style.overflowWrap = 'anywhere';
+}
+function brecFitAll() { document.querySelectorAll('.brec-ov .brec-cover.is-fallback .brec-cover-title').forEach(brecFit); }
+function brecCoverFailed(img) {
+    const cover = img.parentNode;
+    cover.classList.add('is-fallback');
+    img.remove();
+    brecFit(cover.querySelector('.brec-cover-title'));
+}
+function brecPlusHtml(b, i, have) {
+    const lbl = have ? t('brec_added') : `+ ${t('books_tab_to_buy')}`;
+    return `<button type="button" class="brec-plus${have ? ' is-added' : ''}" data-brec-buy="${i}" ${have ? 'disabled' : ''} aria-label="${brecEsc(`${lbl} – ${b[0]}`)}" title="${brecEsc(lbl)}">${have ? BREC_CHECK : BREC_PLUS}</button>`;
 }
 
 function brecRender() {
     const page = document.querySelector('.brec-page');
-    const count = document.querySelector('.brec-count');
     if (!page) return;
     brecCloseBack(true);
-    const total = BOOK_RECS.length;
-    if (count) count.innerHTML = brecPage ? `<bdi dir="ltr">${brecPage} / ${total}</bdi>` : '';
-    document.querySelectorAll('.brec-arrow').forEach(b => { const d = Number(b.dataset.dir); b.disabled = brecPage + d < 0 || brecPage + d > total; });
-    if (!brecPage) {
-        page.innerHTML = `<h3 class="brec-cat">${brecEsc(t('brec_contents'))}</h3>
-            <div class="brec-index">${BOOK_RECS.map((c, i) => `<button type="button" class="brec-tab" data-brec-go="${i + 1}" style="--tab-hue:${(i * 47) % 360}"><span class="brec-tab-ic" aria-hidden="true">${c.icon}</span><span class="brec-tab-name">${brecEsc(t('brec_cat_' + c.id))}</span></button>`).join('')}</div>`;
-        page.scrollTop = 0;
-        return;
-    }
-    const cat = BOOK_RECS[brecPage - 1];
+    brecMarkTags(false);
+    const cat = BOOK_RECS[brecCat];
     const covers = brecCovers();
-    page.innerHTML = `<h3 class="brec-cat"><span aria-hidden="true">${cat.icon}</span> ${brecEsc(t('brec_cat_' + cat.id))}</h3>
-        <div class="brec-grid">${cat.books.map((b, i) => {
-            const id = covers[brecKey(b)];
-            const have = brecHave(b[0]);
-            const hue = typeof bookHue === 'function' ? bookHue(b[0]) : 260;
-            const face = `<span class="brec-cover${id ? '' : ' is-fallback'}" style="--book-hue:${hue}" data-brec-cover="${i}">${id ? `<img src="${brecEsc(`https://covers.openlibrary.org/b/id/${id}-M.jpg`)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove();">` : ''}<span class="brec-cover-title" lang="en">${brecEsc(b[0])}</span></span>
-                <b class="brec-bt" lang="en">${brecEsc(b[0])}</b><span class="brec-ba" lang="en">${brecEsc(b[1])}</span>`;
-            return `<div class="brec-book">
-                ${BREC_SUM ? `<button type="button" class="brec-open" data-brec-open="${i}">${face}</button>` : face}
-                <button type="button" class="brec-buy${have ? ' is-added' : ''}" data-brec-buy="${i}" ${have ? 'disabled' : ''}>${brecEsc(have ? t('brec_added') : `+ ${t('books_tab_to_buy')}`)}</button>
-            </div>`;
-        }).join('')}</div>`;
+    const rows = [];
+    for (let k = 0; k < cat.books.length; k += 3) rows.push(cat.books.slice(k, k + 3).map((b, j) => [b, k + j]));
+    page.innerHTML = `<div class="brec-shelves">${rows.map(r => `<div class="brec-shelf">${r.map(([b, i]) => {
+        const id = covers[brecKey(b)];
+        const hue = typeof bookHue === 'function' ? bookHue(b[0]) : 260;
+        const face = `<span class="brec-cover${id ? '' : ' is-fallback'}" style="--book-hue:${hue}" data-brec-cover="${i}">${id ? `<img src="${brecEsc(`https://covers.openlibrary.org/b/id/${id}-M.jpg`)}" alt="" loading="lazy" onerror="brecCoverFailed(this)">` : ''}<span class="brec-cover-title" lang="en" aria-hidden="true">${brecEsc(b[0])}</span></span>`;
+        const name = `${b[0]} – ${b[1]}`;
+        return `<div class="brec-book">${BREC_SUM
+            ? `<button type="button" class="brec-open" data-brec-open="${i}" aria-label="${brecEsc(name)}" lang="en">${face}</button>`
+            : `<span class="brec-open" role="img" aria-label="${brecEsc(name)}" lang="en">${face}</span>`}${brecPlusHtml(b, i, brecHave(b[0]))}</div>`;
+    }).join('')}</div>`).join('')}</div>`;
     page.scrollTop = 0;
+    brecFitAll();
     brecLoadCovers(cat);
 }
 // כריכות: חיפוש אחד לכל ספר שעוד אין לו (4 בכל פעם), ונשמר במכשיר - הפעם הבאה מיידית
@@ -271,14 +280,14 @@ async function brecLoadCovers(cat) {
             const all = brecCovers();
             all[brecKey(b)] = id;
             try { localStorage.setItem(BREC_COVERS_KEY, JSON.stringify(all)); } catch {}
-            if (!id || BOOK_RECS[brecPage - 1] !== cat) return;
-            const slot = document.querySelector(`[data-brec-cover="${i}"]`);
+            if (!id || BOOK_RECS[brecCat] !== cat) return;
+            const slot = document.querySelector(`.brec-page [data-brec-cover="${i}"]`);
             if (slot && !slot.querySelector('img')) {
                 slot.classList.remove('is-fallback');
-                slot.insertAdjacentHTML('afterbegin', `<img src="https://covers.openlibrary.org/b/id/${id}-M.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove();">`);
+                slot.insertAdjacentHTML('afterbegin', `<img src="https://covers.openlibrary.org/b/id/${id}-M.jpg" alt="" loading="lazy" onerror="brecCoverFailed(this)">`);
             }
         }));
-        if (BOOK_RECS[brecPage - 1] !== cat) return;
+        if (BOOK_RECS[brecCat] !== cat) return;
     }
 }
 // ---------- 📖 הגב של הספר (בקשתה 2026-12-15: "שלחיצה על הספר... יתן תקציר על הספר או שפשוט תהיה הכריכה האחורית") ----------
@@ -318,7 +327,7 @@ async function brecLoadSummary(b) {
     } catch { return null; } finally { clearTimeout(timer); }
 }
 function brecShowBack(i) {
-    const cat = BOOK_RECS[brecPage - 1];
+    const cat = BOOK_RECS[brecCat];
     const b = cat && cat.books[i];
     const wrap = document.querySelector('.brec-page-wrap');
     if (!b || !wrap) return;
@@ -334,13 +343,14 @@ function brecShowBack(i) {
     back.innerHTML = `<div class="brec-back-card">
         <button type="button" class="brec-back-x" aria-label="${brecEsc(t('apptour_back'))}">${BREC_CHEV('M15 6l-6 6 6 6')}</button>
         <div class="brec-back-head">
-            <span class="brec-cover brec-back-thumb${id ? '' : ' is-fallback'}" style="--book-hue:${hue}">${id ? `<img src="${brecEsc(`https://covers.openlibrary.org/b/id/${id}-M.jpg`)}" alt="" onerror="this.parentNode.classList.add('is-fallback');this.remove();">` : ''}<span class="brec-cover-title" lang="en">${brecEsc(b[0])}</span></span>
+            <span class="brec-cover brec-back-thumb${id ? '' : ' is-fallback'}" style="--book-hue:${hue}">${id ? `<img src="${brecEsc(`https://covers.openlibrary.org/b/id/${id}-M.jpg`)}" alt="" onerror="brecCoverFailed(this)">` : ''}<span class="brec-cover-title" lang="en">${brecEsc(b[0])}</span></span>
             <div class="brec-back-names"><b lang="en">${brecEsc(b[0])}</b><span lang="en">${brecEsc(b[1])}</span></div>
         </div>
         <p class="brec-back-sum" lang="${brecEsc(currentLang)}" aria-live="polite"><span class="brec-dots" role="img" aria-label="…"><i></i><i></i><i></i></span></p>
         <button type="button" class="brec-buy${have ? ' is-added' : ''}" data-brec-buy="${i}" ${have ? 'disabled' : ''}>${brecEsc(have ? t('brec_added') : `+ ${t('books_tab_to_buy')}`)}</button>
     </div>`;
     wrap.appendChild(back);
+    brecFit(back.querySelector('.brec-cover.is-fallback .brec-cover-title'));
     if (brecReduce()) back.classList.add('is-on');
     else requestAnimationFrame(() => requestAnimationFrame(() => back.classList.add('is-on')));
     back.querySelector('.brec-back-x').focus({ preventScroll: true });
@@ -359,12 +369,24 @@ function brecCloseBack(now) {
     else { back.classList.remove('is-on'); setTimeout(() => back.remove(), 260); }
     if (!now && i != null) document.querySelector(`.brec-page [data-brec-open="${i}"]`)?.focus({ preventScroll: true });
 }
+// גם ה-＋ שעל הספר במדף וגם "+ לקנות" שבגב הספר
+function brecMarkAdded(i, title) {
+    document.querySelectorAll(`.brec-ov [data-brec-buy="${i}"]`).forEach(x => {
+        x.disabled = true;
+        x.classList.add('is-added');
+        if (x.classList.contains('brec-plus')) {
+            x.innerHTML = BREC_CHECK;
+            x.title = t('brec_added');
+            x.setAttribute('aria-label', `${t('brec_added')} – ${title}`);
+        } else x.textContent = t('brec_added');
+    });
+}
 // "+ לקנות": הספר נכנס ל"לקנות" בפינת הקריאה, עם הכריכה
 async function brecBuy(btn) {
-    const cat = BOOK_RECS[brecPage - 1];
+    const cat = BOOK_RECS[brecCat];
     const b = cat && cat.books[Number(btn.dataset.brecBuy)];
     if (!b || btn.disabled) return;
-    if (brecHave(b[0])) { btn.disabled = true; btn.classList.add('is-added'); btn.textContent = t('brec_added'); showAppToast(t('brec_have')); return; }
+    if (brecHave(b[0])) { brecMarkAdded(btn.dataset.brecBuy, b[0]); showAppToast(t('brec_have')); return; }
     if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
     btn.disabled = true;
     const id = brecCovers()[brecKey(b)];
@@ -374,8 +396,7 @@ async function brecBuy(btn) {
     const { data, error } = await supabaseClient.from('books').insert(row).select().single();
     if (error) { btn.disabled = false; showAppToast(t('error_adding_item') + error.message, 'error'); return; }
     if (Array.isArray(list)) list.push(data);
-    // גם הכפתור שבגב הספר וגם זה שבדף
-    document.querySelectorAll(`.brec-ov [data-brec-buy="${btn.dataset.brecBuy}"]`).forEach(x => { x.disabled = true; x.classList.add('is-added'); x.textContent = t('brec_added'); });
+    brecMarkAdded(btn.dataset.brecBuy, b[0]);
     showAppToast(t('brec_added_toast').replace('{tab}', t('books_tab_to_buy')));
     if (typeof isBooksSectionOpen === 'function' && isBooksSectionOpen() && typeof renderBooks === 'function') renderBooks();
 }

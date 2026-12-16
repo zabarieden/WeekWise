@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=840" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=841" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -586,7 +586,8 @@
 
                             <button id="btn-copy-yesterday" class="btn-secondary" style="margin-top: 10px;" data-i18n="nutrition_copy_yesterday_btn">Copy menu from previous day</button>
 
-                            <p class="nutrition-food-tip" data-i18n="nutrition_multi_food_tip">💡 Logging a few foods in one line? Separate them with a comma or "+" for a more accurate calorie estimate.</p>
+                            <!-- 🍽️ הטבלה (meals-table.js): שורה לכל ארוחה + סכום. ההסבר על פסיק/"+" עבר לשאלות הנפוצות (בלי שורת 💡) -->
+                            <table id="meals-table" class="meals-table"></table>
 
                             <div class="meals-container" style="margin-top: 15px;">
                                 <div class="meal-row" data-meal="meal_1">
@@ -1851,6 +1852,8 @@
                         <svg class="gv-back-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
                     </button>
                     <h2 class="gv-title" data-i18n="vision_board_title">My Goals</h2>
+                    <!-- 📅 לוח חודש גדול לכל יעד (goals-month.js, בחירה 12 שלה 2026-12-16) -->
+                    <button type="button" class="gv-icon-btn gv-month-btn" id="btn-goals-month" onclick="openGoalsMonth()" data-i18n-title="gm_btn" data-i18n-aria-label="gm_btn" title="Monthly view" aria-label="Monthly view"></button>
                     <button type="button" class="gv-icon-btn gv-add-btn" onclick="openGoalsLibrary()" data-i18n-title="vision_goal_add_btn_title" data-i18n-aria-label="vision_goal_add_btn_title" title="Add a goal" aria-label="Add a goal">
                         <span class="gv-gl" data-gglyph="➕" aria-hidden="true"></span>
                     </button>
@@ -3842,6 +3845,29 @@
             </div>
         </div>
 
+        <!-- 📅 לוח חודש גדול לכל יעד (goals-month.js) -->
+        <div id="modal-goals-month" class="apple-modal">
+            <div class="modal-sheet gm-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <h3 data-i18n="gm_title">Monthly view</h3>
+                <div id="gm-body"></div>
+                <button type="button" class="btn-clear-specific gm-close" onclick="closeModal('modal-goals-month')" data-i18n="close_btn">Close</button>
+            </div>
+        </div>
+
+        <!-- 🍽️ עריכת ארוחה מהטבלה (meals-table.js): השורה האמיתית עוברת לכאן, ובכל סגירה חוזרת למקום שלה -->
+        <div id="modal-meal-edit" class="apple-modal">
+            <div class="modal-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <h3 id="meal-edit-title"></h3>
+                <div id="meal-edit-slot" class="meal-edit-slot"></div>
+                <div class="action-buttons-wrap">
+                    <button type="button" class="btn-primary" onclick="mtSave()" data-i18n="meal_tbl_save">Save</button>
+                    <button type="button" class="btn-clear-specific" onclick="closeModal('modal-meal-edit')" data-i18n="close_btn">Close</button>
+                </div>
+            </div>
+        </div>
+
         <!-- חלון צף: שינוי סיסמה -->
         <div id="modal-change-password" class="apple-modal">
             <div class="modal-sheet">
@@ -5444,10 +5470,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=786"></script>
+    <script src="i18n/core.js?v=789"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
-    <script src="app.js?v=839"></script>
+    <script src="app.js?v=840"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5460,9 +5486,10 @@
     <script src="calendar-extras.js?v=3"></script>
     <script src="ai-chat.js?v=32"></script>
     <script src="goals-library.js?v=14"></script>
+    <script src="goals-month.js?v=1"></script>
     <script src="dream-diary.js?v=4"></script>
     <script src="treats.js?v=5"></script>
-    <script src="change.js?v=19"></script>
+    <script src="change.js?v=20"></script>
     <script src="bag.js?v=13"></script>
     <script src="tables.js?v=6"></script>
     <script src="workouts.js?v=34"></script>
@@ -5472,10 +5499,11 @@
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
-    <script src="books-recs.js?v=5"></script>
+    <script src="books-recs.js?v=6"></script>
     <script src="home.js?v=98"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=6"></script>
+    <script src="meals-table.js?v=1"></script>
     <script src="water.js?v=17"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=5"></script>
