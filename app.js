@@ -13312,7 +13312,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_pdf', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['meals_table', 'food_not_found','food_variety', 'food_coffee', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
-    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
+    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_recurring_photo', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'vision_cards', 'achievements', 'goal_edit', 'goals_month', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_map', 'change_trial', 'change_shrink', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
@@ -13332,6 +13332,8 @@ const HELP_FAQ_WHEN = {
     ai_big_pack: () => typeof AIQ_5000_ON !== 'undefined' && AIQ_5000_ON,
     // 📷 דף אימון מוכן - רק כשהסריקה דלוקה (WL_SCAN_ON ב-workout-log.js)
     wl_scan: () => typeof WL_SCAN_ON !== 'undefined' && WL_SCAN_ON,
+    // 📷 הוראות קבע ותשלומים מתמונות - רק כשהקריאה דלוקה (RP_SCAN_ON ב-recurring-photos.js)
+    finance_recurring_photo: () => typeof RP_SCAN_ON !== 'undefined' && RP_SCAN_ON,
     // מה שיש במתנה בסוף האתגרים הוא הפתעה (לפי בקשה מפורשת) - השאלה מופיעה רק אחרי שהמתנה נפתחה
     new_me_advanced: () => typeof nmChAllDone === 'function' && nmChAllDone(),
     routine_newme_sync: () => typeof hasNewMe !== 'undefined' && hasNewMe,
@@ -15326,7 +15328,7 @@ let editingRecurringExpenseId = null;
 
 async function loadRecurringExpenses() {
     if (!supabaseClient || !currentUserId) return;
-    if (!isPremiumUser) { renderRecurringInstallmentsSection(); renderRecurringStandingOrdersSection(); return; }
+    // גם בלי פרימיום טוענים - מה שנוסף ב"📷 מתמונות" (שתי הקריאות החינמיות, recurring-photos.js) נשאר ומוצג
     const { data } = await supabaseClient.from('recurring_expenses').select('*').eq('user_id', currentUserId).order('start_date', { ascending: false });
     cachedRecurringExpenses = data || [];
     renderRecurringInstallmentsSection();
@@ -15340,8 +15342,17 @@ function isRecurringExpenseActive(item) {
     return true;
 }
 
-function renderRecurringPremiumHint(container) {
-    container.innerHTML = `<p class="monthly-goal-empty">${t('finance_recurring_premium_hint')}</p><button class="btn-secondary" onclick="openPremiumUpgradeModal()">${t('settings_go_premium_btn')}</button>`;
+// בלי פרימיום: ההסבר, "📷 מתמונות" (שתי קריאות במתנה - בחירתה 2026-12-17) ו"פרימיום", ומתחת מה שכבר נוסף מתמונות -
+// לקריאה בלבד (✕ למחיקה; עריכה, הקפאה והוספה ידנית - בפרימיום)
+function renderRecurringPremiumHint(container, kind) {
+    const photoBtn = typeof rpButtonHtml === 'function' ? rpButtonHtml() : '';
+    const today = getLocalDateString();
+    const items = cachedRecurringExpenses.filter(item => (kind === 'installment' ? !!item.installment_total : !item.installment_total) && isRecurringExpenseActive(item));
+    container.innerHTML = `<p class="monthly-goal-empty">${t('finance_recurring_premium_hint')}</p>
+        <div class="preset-manager-grid">${photoBtn}<button type="button" class="btn-secondary" onclick="openPremiumUpgradeModal()">${t('settings_go_premium_btn')}</button></div>
+        ${items.length ? '<ul class="center-list" style="margin-top:10px;"></ul>' : ''}`;
+    const list = container.querySelector('ul');
+    if (list) items.forEach(item => list.appendChild(buildRecurringExpenseRowEl(item, today)));
 }
 
 // "תשלומים" (installment_total מוגדר) - טבלה נפרדת לגמרי מ"הוראות קבע", לא
@@ -15352,7 +15363,7 @@ function renderRecurringPremiumHint(container) {
 function renderRecurringInstallmentsSection() {
     const container = document.getElementById('recurring-installments-content');
     if (!container) return;
-    if (!isPremiumUser) { renderRecurringPremiumHint(container); return; }
+    if (!isPremiumUser) { renderRecurringPremiumHint(container, 'installment'); return; }
     const today = getLocalDateString();
     const dateActive = cachedRecurringExpenses.filter(item => item.installment_total && isRecurringExpenseActive(item));
     const items = dateActive.filter(item => !isInstallmentFinished(item, today));
@@ -15371,6 +15382,7 @@ function renderRecurringInstallmentsSection() {
         </div>
         <div class="preset-manager-grid" style="margin-top:10px;">
             <button type="button" class="btn-secondary" onclick="openAddRecurringExpenseModal('installment')">${t('finance_recurring_add_btn')}</button>
+            ${typeof rpButtonHtml === 'function' ? rpButtonHtml() : ''}
             <button type="button" class="btn-secondary" onclick="openImportRecurringExpensesModal()">${t('finance_recurring_import_btn')}</button>
         </div>
         <ul id="recurring-installments-list" class="center-list" style="margin-top:10px;"></ul>
@@ -15421,7 +15433,7 @@ function renderRecurringInstallmentsList(items, finishedItems) {
 function renderRecurringStandingOrdersSection() {
     const container = document.getElementById('recurring-standing-content');
     if (!container) return;
-    if (!isPremiumUser) { renderRecurringPremiumHint(container); return; }
+    if (!isPremiumUser) { renderRecurringPremiumHint(container, 'standing'); return; }
     const dateActive = cachedRecurringExpenses.filter(item => !item.installment_total && isRecurringExpenseActive(item));
     const items = dateActive.filter(item => !item.is_paused);
     const pausedItems = dateActive.filter(item => item.is_paused);
@@ -15439,6 +15451,7 @@ function renderRecurringStandingOrdersSection() {
         </div>
         <div class="preset-manager-grid" style="margin-top:10px;">
             <button type="button" class="btn-secondary" onclick="openAddRecurringExpenseModal('standing')">${t('finance_recurring_add_btn')}</button>
+            ${typeof rpButtonHtml === 'function' ? rpButtonHtml() : ''}
         </div>
         <ul id="recurring-standing-list" class="center-list" style="margin-top:10px;"></ul>
     `;
@@ -15541,7 +15554,8 @@ function buildRecurringExpenseRowEl(item, today) {
     li.className = 'finance-history-row' + (ended ? ' recurring-expense-ended' : '');
     // כפתור הקפאה/הפשרה רק להוראות קבע (בלי installment_total) - לתשלומים
     // אין משמעות ל"הקפאה", יש להם תאריך סיום ידוע ממילא
-    const pauseBtn = !item.installment_total
+    // בלי פרימיום (שורות שנוספו מ"📷 מתמונות") - רק ✕; הקפאה ועריכה הן חלק מפרימיום
+    const pauseBtn = !item.installment_total && isPremiumUser
         ? `<button type="button" class="btn-edit-item" title="${item.is_paused ? t('finance_recurring_unpause_btn') : t('finance_recurring_pause_btn')}" onclick="toggleRecurringExpensePause('${item.id}', ${!!item.is_paused})">${item.is_paused ? '▶️' : '❄️'}</button>`
         : '';
     li.innerHTML = `
@@ -15553,7 +15567,7 @@ function buildRecurringExpenseRowEl(item, today) {
         </div>
         <span class="finance-history-amount" style="color: var(--accent-red);">−${Number(item.amount).toLocaleString()}</span>
         ${pauseBtn}
-        <button type="button" class="btn-edit-item" onclick="openEditRecurringExpenseModal('${item.id}')">${EDIT_ICON_SVG}</button>
+        ${isPremiumUser ? `<button type="button" class="btn-edit-item" onclick="openEditRecurringExpenseModal('${item.id}')">${EDIT_ICON_SVG}</button>` : ''}
         <button type="button" class="btn-delete-item" onclick="deleteRecurringExpense('${item.id}')">✕</button>
     `;
     return li;
@@ -15758,9 +15772,17 @@ function deleteRecurringExpense(id) {
 // למה שלא רוצים, אפשר לתקן שם/סכום ישירות בשורה, ומקישים "ייבוא". שורות בלי
 // שם או בלי מספר תקין (כמו כותרת דוח) נופלות אוטומטית ולא מוצגות בכלל ---
 let recurringImportCandidates = []; // [{name, amount, checked}]
+// אותו חלון משמש גם את "📷 מתמונות" (recurring-photos.js) - שם הרשימה באה מה-AI, הכפתור "הוספה" והשורות מראות
+// אם זה תשלום ("תשלום X מתוך Y") או הוראת קבע
+let recurringImportFromPhoto = false;
 
 function openImportRecurringExpensesModal() {
     recurringImportCandidates = [];
+    recurringImportFromPhoto = false;
+    const title = document.getElementById('recurring-import-title');
+    if (title) title.textContent = t('finance_recurring_import_title');
+    const reading = document.getElementById('recurring-import-reading');
+    if (reading) reading.classList.add('hidden');
     document.getElementById('recurring-import-file-input').value = '';
     document.getElementById('recurring-import-step1').classList.remove('hidden');
     document.getElementById('recurring-import-step2').classList.add('hidden');
@@ -15909,9 +15931,12 @@ function renderRecurringImportReviewList() {
             <input type="checkbox" class="import-review-checkbox" ${item.checked ? 'checked' : ''} onchange="toggleRecurringImportCandidate(${i}, this.checked)">
             <div class="finance-history-main">
                 <input type="text" class="import-review-name-input" value="${escapeHtmlForReport(item.name)}" onchange="updateRecurringImportCandidateName(${i}, this.value)">
+                ${item.fromPhoto ? `<span class="recurring-expense-source-tag">${item.installmentTotal
+                    ? '💳 ' + escapeHtmlForReport(t('finance_recurring_installment_progress').replace('{current}', item.installmentCurrent || 1).replace('{total}', item.installmentTotal))
+                    : '🔁 ' + escapeHtmlForReport(t('finance_recurring_standing_order_badge'))}</span>` : ''}
                 ${item.endDate ? `<span class="finance-history-date">${t('finance_recurring_import_end_detected').replace('{date}', formatShortMonthYear(item.endDate))}</span>` : ''}
             </div>
-            <input type="number" class="import-review-amount-input" value="${item.amount}" onchange="updateRecurringImportCandidateAmount(${i}, this.value)">
+            <input type="number" class="import-review-amount-input" value="${item.amount || ''}" inputmode="decimal" onchange="updateRecurringImportCandidateAmount(${i}, this.value)">
         </li>
     `).join('');
     updateRecurringImportConfirmLabel();
@@ -15934,7 +15959,7 @@ function updateRecurringImportConfirmLabel() {
     const btn = document.getElementById('btn-confirm-recurring-import');
     if (!btn) return;
     const count = recurringImportCandidates.filter(c => c.checked).length;
-    btn.textContent = `${t('finance_recurring_import_confirm_btn')} (${count})`;
+    btn.textContent = `${t(recurringImportFromPhoto ? 'finance_recurring_photo_add_btn' : 'finance_recurring_import_confirm_btn')} (${count})`;
 }
 
 async function confirmRecurringExpenseImport() {
@@ -15943,14 +15968,14 @@ async function confirmRecurringExpenseImport() {
     const selected = recurringImportCandidates.filter(c => c.checked && c.name && c.amount > 0);
     if (!selected.length) { showAppToast(t('finance_recurring_import_failed'), 'error'); return; }
     const payloads = selected.map(c => ({
-        user_id: currentUserId, username: currentUsername, name: c.name, amount: c.amount, category: null, source,
+        user_id: currentUserId, username: currentUsername, name: c.name, amount: c.amount, category: c.category || null, source,
         start_date: getLocalDateString(), end_date: c.endDate || null,
         installment_current: c.installmentCurrent || null, installment_total: c.installmentTotal || null,
     }));
     const { error } = await supabaseClient.from('recurring_expenses').insert(payloads);
     if (error) { showAppToast(t('finance_recurring_import_failed'), 'error'); return; }
     closeModal('modal-import-recurring-expenses');
-    showAppToast(t('finance_recurring_import_success').replace('{count}', String(payloads.length)));
+    showAppToast(t(recurringImportFromPhoto ? 'finance_recurring_photo_added' : 'finance_recurring_import_success').replace('{count}', String(payloads.length)));
     await Promise.all([loadRecurringExpenses(), renderFinanceSummary()]);
 }
 
