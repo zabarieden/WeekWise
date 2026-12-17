@@ -12338,8 +12338,10 @@ html[dir="rtl"] .gv-why-pop { padding: 12px 14px 12px 44px; }
 .gv-review-form label, .gv-station-q label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 800; color: var(--text-primary); }
 .gv-review-form textarea, .gv-station-q textarea { width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-sheet); color: var(--text-primary); font: inherit; font-size: .9rem; font-weight: 400; resize: vertical; }
 .gv-review-save, .gv-station-q button[type="submit"] { align-self: flex-end; min-height: 40px; padding: 6px 18px; border-radius: 12px; border: none; background: var(--accent-purple); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.gv-station-q-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.gv-station-q-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .gv-station-q-skip { min-height: 40px; padding: 6px 14px; border-radius: 12px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; }
+/* 📤 "לעדכן את החבר" בשורה משלו, מעל "לא עכשיו" ו"שמירה" (2026-12-17) */
+.gv-station-q-friend { flex: 1 0 100%; }
 .gv-review-past summary { cursor: pointer; font-size: .85rem; font-weight: 800; color: var(--text-secondary); }
 .gv-review-past ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .gv-review-past li { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 12px; background: color-mix(in srgb, var(--text-primary) 5%, transparent); font-size: .85rem; line-height: 1.45; overflow-wrap: anywhere; }

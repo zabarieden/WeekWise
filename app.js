@@ -26598,7 +26598,8 @@ function showStationReflection(goalId, milestoneId) {
         const m = visionMilestonesCache.find(x => x.id === milestoneId);
         const up = document.createElement('button');
         up.type = 'button';
-        up.className = 'gv-station-q-skip';
+        // בשורה משלו - שלושה כפתורים בשורה אחת נדחסו ו"לא עכשיו" נשבר לשתי שורות (2026-12-17)
+        up.className = 'gv-station-q-skip gv-station-q-friend';
         up.textContent = `📤 ${t('gv_friend_update')}`;
         up.onclick = () => openSharePicker(`💜 ${t('gv_friend_update_text').replace('{goal}', goal ? goal.title : '').replace('{station}', m ? m.title : '')}\n${visionShareLink(share.token)}`, { footer: 'none' });
         box.querySelector('.gv-station-q-actions').prepend(up);
