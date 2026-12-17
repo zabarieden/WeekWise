@@ -941,7 +941,7 @@ async function wkSyncRoutineCheck(w, dateStr, checked) {
 }
 // ולהפך: מתוך פריט בשגרה - "להוסיף לטבלת האימונים" (או לפתוח אותו שם, אם כבר נוסף)
 const WORKOUT_KIND_WORDS = [
-    ['running', /run|jog|ריצ|רץ|corr|cours|lauf|jogg|бег|جري|corrida|koş|lari|chạy|bieg|วิ่ง/i],
+    ['running', /run|jog|ריצ|רץ|רוץ|corr|cours|lauf|jogg|бег|جري|corrida|koş|lari|chạy|bieg|วิ่ง/i],
     ['walking', /walk|הליכ|camin|marche|spazier|gehen|ходьб|прогулк|مشي|passeggi|yürü|jalan|đi bộ|spacer|เดิน/i],
     ['cycling', /bike|cycl|אופני|bici|vélo|velo|rad|велос|دراج|bisiklet|sepeda|đạp xe|rower|จักรยาน/i],
     ['swimming', /swim|שחי|nata|nage|schwimm|плав|سباح|yüz|renang|bơi|pływ|ว่ายน้ำ/i],
@@ -952,7 +952,39 @@ const WORKOUT_KIND_WORDS = [
     ['yoga', /yoga|יוגה|йога|يوغا|ioga|joga/i],
     ['dance', /danc|ריקוד|זומבה|zumba|baile|danse|tanz|танц|رقص|dança|danza|dans|tari|nhảy|taniec|เต้น/i],
 ];
-function wkGuessKind(title) { const hit = WORKOUT_KIND_WORDS.find(([, re]) => re.test(String(title || ''))); return hit ? hit[0] : null; }
+// 🏃 מילה שמתחילה כך, לא אותיות באמצע מילה אחרת (בקשתה 2026-12-17: "לנסוע לעבודה בדרך ארץ 35 חריש" זוהה כריצה בגלל
+// ה"רץ" שבתוך "ארץ"). בעברית ובערבית גם אחרי אותיות השימוש (ו/ה/ב/ל/מ/ש/כ, ال/و/ب/ل/ف); מילה ארוכה (5 אותיות ומעלה,
+// למשל schwimm, spazier) גם בתוך מילה מחוברת; ובשפות בלי רווחים (סינית, יפנית, תאית) - בכל מקום כמו קודם
+const WK_KIND_AT_START = WORKOUT_KIND_WORDS.map(([k, re]) => [k, new RegExp(`^(?:${re.source})`, re.flags)]);
+const WK_KIND_LONG = WORKOUT_KIND_WORDS.map(([k, re]) => {
+    const long = re.source.split('|').filter(w => w.length >= 5);
+    return [k, long.length ? new RegExp(long.join('|'), re.flags) : null];
+});
+function wkWordStarts(s) {
+    const out = [];
+    const sep = /[\s\-–—,.;:!?()/"'״׳+&]/;
+    for (let i = 0; i < s.length; i++) {
+        if (i > 0 && !sep.test(s[i - 1])) continue;
+        if (sep.test(s[i])) continue;
+        out.push(s.slice(i));
+        // אחרי אות שימוש - רק כשנשארת מילה של 3 אותיות לפחות ("לרוץ" כן, "מרץ" / "ארץ" לא)
+        const he = s.slice(i).match(/^[והבלמשכ]{1,2}/);
+        if (he) for (let k = 1; k <= he[0].length; k++) { const rest = s.slice(i + k); if ((rest.match(/^[֐-׿]+/) || [''])[0].length >= 3) out.push(rest); }
+        const ar = s.slice(i).match(/^(?:وال|بال|فال|لل|ال|و|ب|ل|ف)/);
+        if (ar) out.push(s.slice(i + ar[0].length));
+    }
+    return out;
+}
+function wkGuessKind(title) {
+    const s = String(title || '');
+    if (!s.trim()) return null;
+    if (/[฀-๿぀-ヿ一-鿿]/.test(s)) { const hit = WORKOUT_KIND_WORDS.find(([, re]) => re.test(s)); if (hit) return hit[0]; }
+    const starts = wkWordStarts(s);
+    const hit = WK_KIND_AT_START.find(([, re]) => starts.some(w => re.test(w)));
+    if (hit) return hit[0];
+    const long = WK_KIND_LONG.find(([, re]) => re && re.test(s));
+    return long ? long[0] : null;
+}
 async function routineItemToWorkout() {
     if (!supabaseClient || !currentUserId || typeof editingRoutineItemId === 'undefined' || !editingRoutineItemId) return;
     if (!workoutPlanLoaded) await loadWorkoutPlan();

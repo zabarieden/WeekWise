@@ -476,6 +476,8 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
             }),
         });
     });
+    // 📍 כתובת שכתובה בתוך השם (בלי שדה מקום) - סיכה גם במצב פוקוס (calendar-details.js)
+    if (typeof calxGuessPlace === 'function') items.forEach(it => { if (!it.place && it.title) it.place = calxGuessPlace(it.title); });
     return items;
 }
 
@@ -521,7 +523,9 @@ function myDayRow({ done, time, text, withName, tag, kindClass, onchange, onopen
     row.appendChild(timeEl);
     row.appendChild(dot);
     row.appendChild(main);
-    // 📍 אירוע / פגישה עם מקום: סיכה ל-Waze / מפות (calendar-details.js)
+    // 📍 אירוע / פגישה עם מקום: סיכה ל-Waze / מפות (calendar-details.js); בלי שדה מקום - כתובת מתוך השם עצמו
+    // ("לנסוע לעבודה בדרך ארץ 35 חריש", בקשתה 2026-12-17: "משהו שאפשר ממש לנסוע לשם")
+    if (!place && typeof calxGuessPlace === 'function') place = calxGuessPlace(text);
     if (place && typeof calxHasNav === 'function' && calxHasNav(place)) {
         const nav = document.createElement('button');
         nav.type = 'button';

@@ -22689,6 +22689,8 @@ function routineAiAskWorkout(inserted) {
     if (!box || typeof routineItemToWorkoutFor !== 'function') return false;
     const rows = (inserted || []).filter(it => it && it.id && String(it.title || '').trim());
     const looks = rows.filter(it => wkGuessKind(it.title));
+    // רק כשיש באמת משהו שנראה כמו אימון (בקשתה 2026-12-17: "העוזר שאל אם זה אימון וזה לא אימון אין קשר")
+    if (!looks.length) return false;
     const others = rows.filter(it => !wkGuessKind(it.title));
     const picked = new Set(looks.map(it => it.id));
     const esc = escapeHtmlForReport;
@@ -28933,15 +28935,16 @@ async function renderDailyBoard() {
                 };
                 row.appendChild(blockTag);
             }
-            // 📍 פריט עם מקום - סיכה שפותחת Waze / מפות (בקשתה 2026-12-17)
-            if (item && !inNewMe && item.location && typeof calxHasNav === 'function' && calxHasNav(item.location)) {
+            // 📍 פריט עם מקום - סיכה שפותחת Waze / מפות (בקשתה 2026-12-17); בלי שדה מקום - כתובת מתוך השם עצמו
+            const itemPlace = item && !inNewMe && typeof calxPlaceOf === 'function' ? calxPlaceOf(item.location, item.title) : '';
+            if (itemPlace && calxHasNav(itemPlace)) {
                 const navBtn = document.createElement('button');
                 navBtn.type = 'button';
                 navBtn.className = 'myday-nav daily-board-nav';
                 navBtn.innerHTML = CALX_PIN_SVG;
-                navBtn.title = String(item.location).trim();
-                navBtn.setAttribute('aria-label', calxNavAria(item.location));
-                navBtn.onclick = e => { e.stopPropagation(); calxOpenNav(item.location); };
+                navBtn.title = itemPlace;
+                navBtn.setAttribute('aria-label', calxNavAria(itemPlace));
+                navBtn.onclick = e => { e.stopPropagation(); calxOpenNav(itemPlace); };
                 row.appendChild(navBtn);
             }
             if (item && checksOn && !inNewMe && !offToday) {

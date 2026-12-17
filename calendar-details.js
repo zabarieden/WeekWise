@@ -121,6 +121,49 @@ const CALX_PIN_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none
 // 📍 בקשתה 2026-12-17: "שיהיה גם מפות ווייז ... וגם בפוקוס כי עכשיו אין" - סיכה קטנה ליד אירוע / פגישה עם מקום ב"היום שלי",
 // במצב פוקוס וברשימת הפגישות של העבודה. נגיעה פותחת חלון קטן: הכתובת + Waze + מפות (קישור לפגישה - בלי סיכה)
 function calxHasNav(location) { return !!calxNavLinks(location); }
+// 📍 בקשתה 2026-12-17: "זה לא אמור להיות בעריכה ... משהו שאפשר ממש לנסוע לשם" - כתובת שכתובה בתוך השם עצמו
+// ("לנסוע לעבודה בדרך ארץ 35 חריש") מקבלת סיכה לבד ליד ה-✓, בלי למלא שדה מקום. רק כשזה באמת נראה כמו כתובת: מילת רחוב
+// ברורה (רחוב / שדרות / rue / calle...), ומילים שיש להן גם משמעות אחרת (דרך, כיכר, plaza, corso...) - רק עם מספר בית
+const CALX_ADDR_UNIT = '(?!\\s*(?:ש"ח|ש״ח|₪|\\$|€|%|דק|שע|ק"ג|ק״ג|ק"מ|ק״מ|גר|מ"ל|פעמים|kg|km|mi\\b|miles|min|hours?\\b|ml|cm|mm|lbs?\\b|times|mal\\b|veces|fois|volte|раз|мин|хв|menit|jam\\b|dakika|perc|g\\b|h\\b|m\\b|x\\b|分|분|นาที|मिनट))';
+const CALX_ADDR_NUM = `(?:No\\s*[:.]?\\s*|№\\s*)?\\d{1,4}[a-zA-Zא-ת]?(?:[/-]\\d{1,4})?(?![\\d:.,]\\d)(?!\\d)${CALX_ADDR_UNIT}`;
+const CALX_ADDR_PRE = '(?:^|[\\s,(])(?:[בלמוהש]{1,2}(?=\\S)|[بلو](?=\\S))?';
+const CALX_ADDR_TAIL = '((?:(?:,?\\s*[^\\d\\s,()]{2,20}){1,2}(?=\\s*(?:$|[,(]))))?';
+const CALX_ADDR_STRONG = 'רחוב|רח[\'׳]|שדרות|שד[\'׳]|סמטת|שכונת|calle|avenida|rue|avenue|boulevard|allée|viale|piazza|vicolo|rua|praça|travessa|carrer|avinguda|plaça|strada|bulevardul|улица|проспект|переулок|бульвар|шоссе|вулиця|провулок|ulica|aleja|osiedle|ulice|náměstí|οδός|λεωφόρος|πλατεία|شارع|ถนน|ซอย';
+const CALX_ADDR_WEAK = 'דרך(?!\\s+(?:ה?אתר|ה?אפליקציה|ה?טלפון|ה?מחשב|ה?מייל|ה?אינטרנט|ה?וואטסאפ|ה?ווטסאפ|וולט|אמזון|זום|ה?בנק|ה?קופה|ה?חשבון))|כביש|כיכר|ככר|camino|chemin|paseo|plaza|corso|impasse|quai|estrada|passeig|calea|piața|площадь|площа|plac|třída|jalan|đường|phố|ميدان|طريق|barabara|mtaa|opopona|मार्ग|गली|সড়ক|রোড|سڑک|گلی|روڈ|sokak|cadde|mahalle';
+const CALX_ADDR_ABBR = 'bd|avda|av|ул|пер|пр-т|вул|ul|al|οδ|λεωφ|str|jl|jln';
+const CALX_ADDR_EN = 'street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|highway|hwy|रोड|मार्ग|সড়ক|রোড|روڈ|سڑک';
+const CALX_ADDR_COMPOUND = 'straße|strasse|str\\.|weg|platz|allee|gasse|straat|laan|plein|gracht|gatan|vägen|gade|vej|veien|gata|katu|tie|utca';
+const CALX_ADDR_SEP = 'straße|strasse|platz|allee|gasse|straat|laan|plein|gracht|utca|út|tér|caddesi|cad\\.|sokak|sokağı|sok\\.|bulvarı|street|avenue|road';
+const CALX_ADDR_KW = `(?:(?:${CALX_ADDR_STRONG}|${CALX_ADDR_WEAK})\\s+|(?:${CALX_ADDR_ABBR})\\.\\s*|c/\\s*|(?:ถนน|ซอย)\\s*)`;
+const CALX_ADDR_RES = [
+    // מילת רחוב ואז שם ומספר (גם עם ב/ל/מ/ו/ה/ש לפניה): "בדרך ארץ 35 חריש", "rue de Rivoli 12, Paris"
+    new RegExp(`${CALX_ADDR_PRE}(${CALX_ADDR_KW}[^\\s\\d,][^,\\d]{0,40}?\\s${CALX_ADDR_NUM})(?=$|[\\s,)])${CALX_ADDR_TAIL}`, 'iu'),
+    // מילת רחוב ברורה בלי מספר: "ברחוב הרצל, חיפה"
+    new RegExp(`${CALX_ADDR_PRE}((?:(?:${CALX_ADDR_STRONG})\\s+|(?:ถนน|ซอย)\\s*)[^\\s\\d,][^,\\d]{1,40}?)(?=\\s*(?:$|[,(]))${CALX_ADDR_TAIL}`, 'iu'),
+    // מספר ואז שם ומילת רחוב: "221B Baker Street, London"
+    new RegExp(`(?:^|[\\s,(])(\\d{1,5}(?:st|nd|rd|th|[a-zA-Z])?(?!\\s*(?:km|mi|miles|min|minutes|hours?|h|kg|lbs?|x|times|reps|sets)\\b),?\\s+(?:[^\\s\\d,]+\\s+){0,3}(?:${CALX_ADDR_EN})\\.?)(?=$|[\\s,)])${CALX_ADDR_TAIL}`, 'iu'),
+    // שם שנגמר במילת רחוב ואז מספר: "Hauptstraße 5", "Mannerheimintie 5"; ובמילה נפרדת: "Andrássy út 12", "Atatürk Caddesi No:12"
+    new RegExp(`(?:^|[\\s,(])([^\\s\\d,]{3,}(?:${CALX_ADDR_COMPOUND})\\s+${CALX_ADDR_NUM})(?=$|[\\s,)])${CALX_ADDR_TAIL}`, 'iu'),
+    new RegExp(`(?:^|[\\s,(])([^\\s\\d,]+\\s+(?:${CALX_ADDR_SEP})\\s+${CALX_ADDR_NUM})(?=$|[\\s,)])${CALX_ADDR_TAIL}`, 'iu'),
+    // סינית / יפנית / קוריאנית: "中山路12号", "神南1丁目19-11", "테헤란로 152"
+    /([一-鿿]{1,12}(?:路|街|大道|巷)\d{1,5}号?|[぀-ヿ一-鿿]{0,12}\d{1,3}丁目(?:\d{1,4}(?:[-−]\d{1,4})?)?|[가-힣]{1,12}(?:로|길)\s?\d{1,4}(?:-\d{1,4})?(?![\d:시분]))()/u,
+];
+// 🇮🇹 'via' - רק באיטלקית (באנגלית זה 'דרך': 'Send via WhatsApp')
+const CALX_ADDR_VIA = new RegExp(`${CALX_ADDR_PRE}(via\\s+[^\\s\\d,][^,\\d]{0,40}?\\s${CALX_ADDR_NUM})(?=$|[\\s,)])${CALX_ADDR_TAIL}`, 'iu');
+function calxGuessPlace(title) {
+    const s = String(title || '').replace(/\s+/g, ' ').trim();
+    if (!s || s.length > 200 || /https?:\/\/|www\./i.test(s)) return '';
+    const res = typeof currentLang !== 'undefined' && currentLang === 'it' ? [CALX_ADDR_VIA, ...CALX_ADDR_RES] : CALX_ADDR_RES;
+    for (const re of res) {
+        const m = s.match(re);
+        if (!m) continue;
+        const out = (m[1] + (m[2] || '')).replace(/[\s,.;:!?–-]+$/, '').trim();
+        if (out.length >= 5) return out.slice(0, 120);
+    }
+    return '';
+}
+// המקום של פריט: מה שנכתב בשדה המקום, ואם אין - כתובת מתוך השם
+function calxPlaceOf(location, title) { return String(location || '').trim() || calxGuessPlace(title); }
 function calxNavAria(location) { return t('place_nav_aria').replace('{place}', String(location || '').trim()); }
 function calxOpenNav(location) {
     const nav = calxNavLinks(location);
@@ -146,8 +189,9 @@ function calxExtraHtml(row, ds) {
         const nav = calxNavLinks(row.location);
         bits.push(`<span class="calx-place">${CALX_PIN_SVG}<span>${calxEsc(row.location)}</span></span>`);
         if (nav) bits.push(`<a class="calx-nav" href="${calxEsc(nav.waze)}" target="_blank" rel="noopener">Waze</a><a class="calx-nav" href="${calxEsc(nav.maps)}" target="_blank" rel="noopener">${calxEsc(t('calx_nav_maps'))}</a>`);
-    } else if (row.location && calendarKindOf(row) === 'meeting') {
-        const nav = calxNavLinks(row.location);
+    } else if (row.location || calxGuessPlace(row.event_title)) {
+        // פגישה (המקום כבר מוצג בכרטיס שלה), או כתובת שכתובה בתוך השם עצמו - רק Waze / מפות
+        const nav = calxNavLinks(row.location || calxGuessPlace(row.event_title));
         if (nav) bits.push(`<a class="calx-nav" href="${calxEsc(nav.waze)}" target="_blank" rel="noopener">Waze</a><a class="calx-nav" href="${calxEsc(nav.maps)}" target="_blank" rel="noopener">${calxEsc(t('calx_nav_maps'))}</a>`);
     }
     (Array.isArray(row.attachments) ? row.attachments : []).forEach((f, i) => bits.push(`<button type="button" class="calx-file" data-calx-file="${calxEsc(row.id)}:${i}">${CALX_CLIP_SVG}<span>${calxEsc(f.n || 'file')}</span></button>`));
