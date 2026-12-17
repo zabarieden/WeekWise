@@ -3635,6 +3635,7 @@ translations.en = {
     dt_books_bag_text: "The bag opens a shelf of recommended books in 20 topics – the + on a book moves it to your list.",
     gp_toggle_label: "My Goals at a glance on the home screen", gp_pick: "Choose goals", gp_one_tip: "One goal at a time is recommended – it's easier to stick to.", gp_next: "Next step:", gp_empty: "No goals yet – pick one from the library.", gp_open: "Open", faq_q_goals_peek: "How do I see all my goals at a glance?", faq_a_goals_peek: "In focus mode (“◎ Focus mode” at the top of the “All” tab in My Day), tap the small jar next to the ◎ – a quick look opens: each goal is a jar that fills up as you move forward, with how many stations or days are done and the next step. A tap on a jar opens the goal. “Choose goals” chooses which goals appear – one goal at a time is recommended.",
     faq_q_app_tour: "How do I see the app tour again?",
+    settings_video_guide_btn: "🎬 Video guide", faq_q_video_guide: "Is there a short video that explains the app?", faq_a_video_guide: "Yes. In Settings > Help & Usage, tap 🎬 Video guide: a short video (about a minute and a half) where a friendly robot shows step by step how to write or say a note, use the assistant and the menu, find help and make the app comfortable, with subtitles in the app's language.",
     apptour_done_text: "The tour is always waiting in Settings, under Help & Usage.",
     apptour_done_title: "That's everything!", apptour_ai_help_text: "You can ask the assistant anything about the app – how to do something or where to find it – and the answer comes right away, with a button to the right screen. The “?” at the top of the assistant also has ready questions for the screen you're on.", apptour_ai_help_title: "Got a question? The assistant answers",
     apptour_quick_done_title: "That's the basics", apptour_quick_done_text: "Tomorrow a small gift is waiting with one more thing – and then every day or two. The full tour is in Settings, under Help & Usage.", apptour_full_btn: "Full tour",
@@ -4384,4 +4385,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '818';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '819';

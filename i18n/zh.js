@@ -3634,6 +3634,7 @@ translations.zh = {
     dt_books_bag_text: "包里是 20 个主题的推荐书架——点书上的“+”就能放进清单。",
     gp_toggle_label: "在主屏幕快速查看我的目标", gp_pick: "选择目标", gp_one_tip: "建议一次只专注一个目标——更容易坚持。", gp_next: "下一步:", gp_empty: "还没有目标——从目标库选一个吧。", gp_open: "打开", faq_q_goals_peek: "怎样快速查看所有目标?", faq_a_goals_peek: "在专注模式里（“我的一天”中“全部”标签顶部的“◎ 专注模式”）点◎旁边的小罐子，就会打开快速查看:每个目标是一个罐子，随着进展慢慢装满，还能看到完成了几个阶段或几天，以及下一步。点一下罐子就会打开这个目标。“选择目标”可以选择显示哪些目标——建议一次一个。",
     faq_q_app_tour: "如何再次查看应用导览？",
+    settings_video_guide_btn: "🎬 视频指南", faq_q_video_guide: "有介绍应用的短视频吗？", faq_a_video_guide: "有。在「设置」>「帮助与使用」里点 🎬 视频指南：一段约一分半钟的短视频，一个友好的机器人会一步一步展示如何写下或说出一条笔记、使用助手和菜单、找到帮助，以及把应用调得更顺手，并带有应用语言的字幕。",
     apptour_done_text: "导览随时在设置的“帮助与使用”里等你。",
     apptour_done_title: "就是这些！", apptour_ai_help_text: "关于应用的任何问题都可以问助手——怎么做某件事、在哪里找到——会立刻得到回答，还带有打开对应页面的按钮。助手顶部的“?”里，还有根据当前页面准备好的问题。", apptour_ai_help_title: "有问题？助手来回答",
     apptour_quick_done_title: "基础功能就是这些", apptour_quick_done_text: "明天会有一个小礼物，带你认识一样新东西——之后每一两天一次。完整导览在设置的“帮助与使用”里。", apptour_full_btn: "完整导览",
@@ -4390,4 +4391,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '818';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '819';

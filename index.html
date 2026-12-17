@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=865" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=866" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -2868,6 +2868,18 @@
             </div>
         </div>
 
+        <!-- 🎬 סרטון הדרכה (בקשתה 2026-12-17: "סרטון מגניב להגדרות... שיסביר הכל גם לאנשים שקשה להם... כתוביות לכל השפות"):
+             הקובץ נטען רק כשפותחים, והכתוביות בשפת האפליקציה (video-guide.js) -->
+        <div id="modal-video-guide" class="apple-modal">
+            <div class="modal-sheet video-guide-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <button type="button" class="settings-back-btn" onclick="closeVideoGuide(); openModal('modal-settings-drawer'); openSettingsSubscreen('support');">🔙 <span data-i18n="settings_back_btn">Back</span></button>
+                <h3 data-i18n="settings_video_guide_btn">🎬 Video guide</h3>
+                <div class="video-guide-frame"><video id="video-guide-player" playsinline controls preload="none"></video></div>
+                <button type="button" class="btn-clear-specific" onclick="closeVideoGuide()" data-i18n="close_btn">Close</button>
+            </div>
+        </div>
+
         <!-- חלון צף: צור קשר - טופס פנייה שנשלח ל-send-feedback (Edge Function),
              נשמר במסד הנתונים וגם נשלח כמייל אמיתי לתיבת התמיכה -->
         <div id="modal-contact-us" class="apple-modal">
@@ -3830,6 +3842,8 @@
                     <h3 data-i18n="settings_cat_support">Support &amp; Info</h3>
                     <button type="button" class="btn-secondary btn-settings-drawer-feature" onclick="closeModal('modal-settings-drawer'); openHelpFaqModal();" data-i18n="settings_help_faq_btn">❓ Help &amp; FAQ</button>
                     <button type="button" class="btn-secondary btn-settings-drawer-feature" onclick="closeModal('modal-settings-drawer'); openAppTour(true);" data-i18n="settings_replay_tour_btn">🧭 App Tour</button>
+                    <!-- 🎬 סרטון הדרכה של כדקה וחצי עם הרובוט, כתוביות בשפת האפליקציה (בקשתה 2026-12-17, video-guide.js) -->
+                    <button type="button" class="btn-secondary btn-settings-drawer-feature" onclick="closeModal('modal-settings-drawer'); openVideoGuide();" data-i18n="settings_video_guide_btn">🎬 Video guide</button>
                     <button type="button" class="btn-secondary btn-settings-drawer-feature" onclick="closeModal('modal-settings-drawer'); openContactUsModal();" data-i18n="settings_contact_us_btn">📬 Contact Us</button>
                     <button type="button" class="btn-secondary" style="width: 100%; margin-top: 8px;" onclick="shareApp()" data-i18n="settings_share_app_btn">💌 Share App with a Friend</button>
 
@@ -5591,10 +5605,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=818"></script>
+    <script src="i18n/core.js?v=819"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
-    <script src="app.js?v=861"></script>
+    <script src="app.js?v=862"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5608,6 +5622,7 @@
     <script src="ai-chat.js?v=36"></script>
     <!-- ❓ עזרה בתוך העוזר: שאלות על האפליקציה, מתוך השאלות והתשובות (2026-12-16) -->
     <script src="ai-help.js?v=4"></script>
+    <script src="video-guide.js?v=2"></script>
     <script src="goals-library.js?v=14"></script>
     <script src="goals-month.js?v=1"></script>
     <script src="dream-diary.js?v=4"></script>
