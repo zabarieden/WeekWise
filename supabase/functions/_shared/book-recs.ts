@@ -37,6 +37,9 @@ export const BOOK_REC_KEYS = new Set<string>([
     "playing big|tara mohr",
     "feel the fear and do it anyway|susan jeffers",
     "how to be yourself|ellen hendriksen",
+    "the little book of common sense investing|john c. bogle",
+    "berkshire hathaway letters to shareholders|warren buffett",
+    "thinking, fast and slow|daniel kahneman",
     "rich dad poor dad|robert t. kiyosaki",
     "the psychology of money|morgan housel",
     "the intelligent investor|benjamin graham",
@@ -45,7 +48,6 @@ export const BOOK_REC_KEYS = new Set<string>([
     "the richest man in babylon|george s. clason",
     "your money or your life|vicki robin, joe dominguez",
     "the millionaire next door|thomas j. stanley, william d. danko",
-    "the little book of common sense investing|john c. bogle",
     "a random walk down wall street|burton g. malkiel",
     "the simple path to wealth|jl collins",
     "die with zero|bill perkins",
@@ -181,7 +183,6 @@ export const BOOK_REC_KEYS = new Set<string>([
     "the art of happiness|dalai lama, howard c. cutler",
     "happier|tal ben-shahar",
     "happy money|elizabeth dunn, michael norton",
-    "thinking, fast and slow|daniel kahneman",
     "sapiens|yuval noah harari",
     "think again|adam grant",
     "make it stick|peter c. brown, henry l. roediger iii, mark a. mcdaniel",
@@ -242,5 +243,5 @@ export const BOOK_REC_KEYS = new Set<string>([
     "being mortal|atul gawande",
     "the prophet|kahlil gibran",
     "a man called ove|fredrik backman",
-    "the little prince|antoine de saint-exupéry"
+    "the little prince|antoine de saint-exupéry",
 ]);

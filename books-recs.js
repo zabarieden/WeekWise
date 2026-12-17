@@ -18,10 +18,12 @@ const BOOK_RECS = [
         ['The Courage to Be Disliked', 'Ichiro Kishimi, Fumitake Koga'], ['Self-Compassion', 'Kristin Neff'], ['The Confidence Gap', 'Russ Harris'], ['Presence', 'Amy Cuddy'],
         ['Quiet', 'Susan Cain'], ['Playing Big', 'Tara Mohr'], ['Feel the Fear and Do It Anyway', 'Susan Jeffers'], ['How to Be Yourself', 'Ellen Hendriksen'],
     ] },
+    // השלושה הראשונים - בקשתה 2026-12-17 ("חשוב שיהיה"): בוגל, המכתבים של באפט, ו"לחשוב מהר, לחשוב לאט" (שנמצא גם ב"חשיבה")
     { id: 'money', icon: '💰', books: [
+        ['The Little Book of Common Sense Investing', 'John C. Bogle'], ['Berkshire Hathaway Letters to Shareholders', 'Warren Buffett'], ['Thinking, Fast and Slow', 'Daniel Kahneman'],
         ['Rich Dad Poor Dad', 'Robert T. Kiyosaki'], ['The Psychology of Money', 'Morgan Housel'], ['The Intelligent Investor', 'Benjamin Graham'], ['I Will Teach You to Be Rich', 'Ramit Sethi'],
         ['The Total Money Makeover', 'Dave Ramsey'], ['The Richest Man in Babylon', 'George S. Clason'], ['Your Money or Your Life', 'Vicki Robin, Joe Dominguez'], ['The Millionaire Next Door', 'Thomas J. Stanley, William D. Danko'],
-        ['The Little Book of Common Sense Investing', 'John C. Bogle'], ['A Random Walk Down Wall Street', 'Burton G. Malkiel'], ['The Simple Path to Wealth', 'JL Collins'], ['Die with Zero', 'Bill Perkins'],
+        ['A Random Walk Down Wall Street', 'Burton G. Malkiel'], ['The Simple Path to Wealth', 'JL Collins'], ['Die with Zero', 'Bill Perkins'],
     ] },
     { id: 'couples', icon: '💞', books: [
         ['The 5 Love Languages', 'Gary Chapman'], ['Hold Me Tight', 'Sue Johnson'], ['The Seven Principles for Making Marriage Work', 'John M. Gottman, Nan Silver'], ['Attached', 'Amir Levine, Rachel Heller'],
