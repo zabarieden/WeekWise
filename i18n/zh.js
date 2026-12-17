@@ -1350,6 +1350,7 @@ translations.zh = {
     faq_a_home_note_line: "在主屏幕中间的那一行里写，然后点 ➤（或按回车）——就会保存到笔记里。点一下行首的 📝，它会变成 🛒：这时写的内容会进入购物清单。再点一次变成 🍎（在设置中开启时）：输入几个字，匹配的保存餐食就会出现，点一下就会记入今天的饮食。用 🎤 可以直接说出来。",
     faq_a_night_mode: "打开菜单 ☰，点顶部的 🌙——整个应用会变暗。同一位置的 ☀️ 可以切回白天。在设置的“浅色模式”里也可以切换。",
     faq_q_home_note_line: "怎么在主屏幕上写快速笔记？",
+    faq_q_home_note_glow: "为什么输入行会发光？", faq_a_home_note_glow: "当你点按首页中间的输入行或在里面书写时，它会以主题的颜色发光，还有两个小小的闪光。这只是装饰，不会改变任何东西，写完后光芒就会消失。",
     faq_q_night_mode: "怎么切换到夜间模式？",
     menu_day_mode: "日间模式",
     menu_night_mode: "夜间模式",
@@ -4383,4 +4384,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '810';

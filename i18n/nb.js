@@ -1350,6 +1350,7 @@ translations.nb = {
     faq_a_home_note_line: "Skriv på linjen midt på startskjermen og trykk på ➤ (eller Enter) – det lagres i Notater. Trykk på 📝 i starten av linjen, så blir den 🛒: da havner det du skriver på Handlelisten. Trykk én gang til for 🍎 (hvis den er på i Innstillinger): skriv noen bokstaver, de lagrede måltidene som passer dukker opp, og ett trykk fører ett av dem inn i dagens måltider. Med 🎤 kan du bare si det.",
     faq_a_night_mode: "Åpne menyen ☰ og trykk på 🌙 øverst – hele appen blir mørk. ☀️ på samme sted henter dagen tilbake. Det finnes også i Innstillinger, under Lys Modus.",
     faq_q_home_note_line: "Hvordan skriver jeg et hurtignotat fra startskjermen?",
+    faq_q_home_note_glow: "Hvorfor lyser skrivelinjen?", faq_a_home_note_glow: "Når du trykker på linjen midt på startsiden eller skriver i den, lyser den i temaets farger, med to små gnister. Det er bare pynt: ingenting endres, og gløden forsvinner når du er ferdig.",
     faq_q_night_mode: "Hvordan bytter jeg til nattmodus?",
     menu_day_mode: "Dagmodus",
     menu_night_mode: "Nattmodus",
@@ -4385,4 +4386,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '810';

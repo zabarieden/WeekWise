@@ -1351,6 +1351,7 @@ translations.en = {
     faq_a_home_note_line: "Write in the line in the middle of the home screen and tap ➤ (or Enter) – it's saved to Notes. Tap 📝 at the start of the line and it turns into 🛒: then what you write goes to the Shopping List. Tap once more for 🍎 (when it's on in Settings): type a few letters, your matching saved meals show up, and a tap logs one in today's meals. With 🎤 you can just say it.",
     faq_a_night_mode: "Open the menu ☰ and tap 🌙 at the top – the whole app turns dark. ☀️ in the same place brings the day back. It's also in Settings, under Light Mode.",
     faq_q_home_note_line: "How do I write a quick note from the home screen?",
+    faq_q_home_note_glow: "Why does the writing line light up?", faq_a_home_note_glow: "When you tap the line in the middle of the home screen or write in it, it glows in your theme's colors, with two small sparkles. It's only for beauty – it doesn't change anything, and the glow fades when you're done.",
     faq_q_night_mode: "How do I switch to night mode?",
     menu_day_mode: "Day mode",
     menu_night_mode: "Night mode",
@@ -4377,4 +4378,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '810';

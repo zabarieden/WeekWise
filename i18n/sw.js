@@ -1350,6 +1350,7 @@ translations.sw = {
     faq_a_home_note_line: "Andika kwenye mstari ulio katikati ya skrini kuu kisha gusa ➤ (au Enter) – linahifadhiwa kwenye Maelezo. Gusa 📝 mwanzoni mwa mstari nalo linakuwa 🛒: kisha unachoandika kinaenda kwenye Orodha ya Ununuzi. Gusa mara moja zaidi kupata 🍎 (ikiwa imewashwa katika Mipangilio): andika herufi chache, milo yako iliyohifadhiwa inayolingana itaonekana, na mguso mmoja unaandika mmoja kwenye milo ya leo. Kwa 🎤 unaweza kusema tu kwa sauti.",
     faq_a_night_mode: "Fungua menyu ☰ kisha gusa 🌙 juu – programu yote inakuwa giza. ☀️ mahali hapo hapo inarudisha mchana. Pia iko kwenye Mipangilio, chini ya Hali ya Mwanga.",
     faq_q_home_note_line: "Ninaandikaje dokezo la haraka kutoka skrini kuu?",
+    faq_q_home_note_glow: "Kwa nini mstari wa kuandika unang'aa?", faq_a_home_note_glow: "Unapogusa au kuandika kwenye mstari ulio katikati ya ukurasa wa mwanzo, unang'aa kwa rangi za mandhari yako, pamoja na vimetameta viwili vidogo. Ni pambo tu: haubadilishi chochote, na mng'ao hupotea ukimaliza.",
     faq_q_night_mode: "Ninabadilishaje kwenda hali ya usiku?",
     menu_day_mode: "Hali ya mchana",
     menu_night_mode: "Hali ya usiku",
@@ -4385,4 +4386,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '810';

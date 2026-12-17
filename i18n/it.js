@@ -1350,6 +1350,7 @@ translations.it = {
     faq_a_home_note_line: "Scrivi nella riga al centro della schermata iniziale e tocca ➤ (o Invio): viene salvata in Note. Tocca 📝 all'inizio della riga e diventa 🛒: allora ciò che scrivi va nella Lista della Spesa. Toccalo ancora per 🍎 (se è attiva nelle Impostazioni): scrivi qualche lettera, compaiono i tuoi pasti salvati che corrispondono, e un tocco ne registra uno nei pasti di oggi. Con 🎤 puoi semplicemente dirlo.",
     faq_a_night_mode: "Apri il menu ☰ e tocca 🌙 in alto: tutta l'app diventa scura. ☀️ nello stesso punto riporta il giorno. È anche nelle Impostazioni, sotto Modalità Chiara.",
     faq_q_home_note_line: "Come scrivo una nota veloce dalla schermata iniziale?",
+    faq_q_home_note_glow: "Perché la riga di scrittura si illumina?", faq_a_home_note_glow: "Quando tocchi la riga al centro della schermata iniziale o ci scrivi, si illumina con i colori del tuo tema, con due piccole scintille. È solo decorazione: non cambia nulla e il bagliore si spegne quando hai finito.",
     faq_q_night_mode: "Come passo alla modalità notte?",
     menu_day_mode: "Modalità giorno",
     menu_night_mode: "Modalità notte",
@@ -4383,4 +4384,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '810';

@@ -1350,6 +1350,7 @@ translations.ca = {
     faq_a_home_note_line: "Escriu a la línia del mig de la pantalla d'inici i toca ➤ (o Retorn): es desa a Notes. Toca 📝 al principi de la línia i es converteix en 🛒: llavors el que escriguis va a la Llista de Compres. Toca-hi un cop més per a 🍎 (si està activada a Configuració): escriu unes lletres, apareixen els teus àpats desats que hi coincideixen, i un toc en registra un als àpats d'avui. Amb 🎤 pots simplement dir-ho.",
     faq_a_night_mode: "Obre el menú ☰ i toca 🌙 a dalt: tota l'app es torna fosca. ☀️ al mateix lloc torna el dia. També és a Configuració, a Mode Clar.",
     faq_q_home_note_line: "Com escric una nota ràpida des de la pantalla d'inici?",
+    faq_q_home_note_glow: "Per què s'il·lumina la línia d'escriptura?", faq_a_home_note_glow: "Quan toques la línia del mig de la pantalla d'inici o hi escrius, brilla amb els colors del teu tema, amb dues petites espurnes. És només decoració: no canvia res, i la brillantor s'apaga quan acabes.",
     faq_q_night_mode: "Com passo al mode nit?",
     menu_day_mode: "Mode dia",
     menu_night_mode: "Mode nit",
@@ -4385,4 +4386,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '810';

@@ -1350,6 +1350,7 @@ translations.fi = {
     faq_a_home_note_line: "Kirjoita aloitusnäytön keskellä olevalle riville ja napauta ➤ (tai Enter) – se tallentuu Muistiinpanoihin. Napauta rivin alussa olevaa 📝:ää, niin siitä tulee 🛒: silloin kirjoittamasi menee Ostoslistalle. Napauta vielä kerran, niin saat 🍎 (jos se on käytössä asetuksissa): kirjoita muutama kirjain, sopivat tallennetut ateriat tulevat näkyviin, ja yksi napautus kirjaa aterian päivän aterioihin. 🎤:llä voit vain sanoa sen ääneen.",
     faq_a_night_mode: "Avaa valikko ☰ ja napauta ylhäällä 🌙 – koko sovellus tummuu. Samassa kohdassa oleva ☀️ tuo päivän takaisin. Sama löytyy myös Asetuksista, kohdasta Vaalea Tila.",
     faq_q_home_note_line: "Miten kirjoitan pikamuistiinpanon aloitusnäytöltä?",
+    faq_q_home_note_glow: "Miksi kirjoitusrivi hehkuu?", faq_a_home_note_glow: "Kun napautat aloitusnäkymän keskellä olevaa riviä tai kirjoitat siihen, se hehkuu teemasi väreissä kahden pienen kipinän kera. Se on vain koriste: mikään ei muutu, ja hehku sammuu, kun olet valmis.",
     faq_q_night_mode: "Miten vaihdan yötilaan?",
     menu_day_mode: "Päivätila",
     menu_night_mode: "Yötila",
@@ -4385,4 +4386,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '810';

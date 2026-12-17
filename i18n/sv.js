@@ -1350,6 +1350,7 @@ translations.sv = {
     faq_a_home_note_line: "Skriv på raden mitt på hemskärmen och tryck på ➤ (eller Enter) – den sparas i Anteckningar. Tryck på 📝 i början av raden så blir den 🛒: då hamnar det du skriver på Inköpslistan. Tryck en gång till för 🍎 (om den är på i Inställningar): skriv några bokstäver, dina matchande sparade måltider dyker upp, och ett tryck lägger in en av dem bland dagens måltider. Med 🎤 kan du bara säga det.",
     faq_a_night_mode: "Öppna menyn ☰ och tryck på 🌙 högst upp – hela appen blir mörk. ☀️ på samma ställe tar tillbaka dagen. Det finns också i Inställningar, under Ljust Läge.",
     faq_q_home_note_line: "Hur skriver jag en snabbanteckning från hemskärmen?",
+    faq_q_home_note_glow: "Varför lyser skrivraden?", faq_a_home_note_glow: "När du trycker på raden mitt på startsidan eller skriver i den lyser den i ditt temas färger, med två små gnistor. Det är bara dekoration: inget ändras, och skenet försvinner när du är klar.",
     faq_q_night_mode: "Hur byter jag till nattläge?",
     menu_day_mode: "Dagläge",
     menu_night_mode: "Nattläge",
@@ -4385,4 +4386,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '810';

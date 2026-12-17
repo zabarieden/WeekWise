@@ -1350,6 +1350,7 @@ translations.nl = {
     faq_a_home_note_line: "Schrijf in de regel in het midden van het startscherm en tik op ➤ (of Enter) – hij wordt bewaard in Notities. Tik op 📝 aan het begin van de regel en hij wordt 🛒: dan gaat wat je schrijft naar de Boodschappenlijst. Tik nog een keer voor 🍎 (als hij aanstaat in Instellingen): typ een paar letters, je passende bewaarde maaltijden verschijnen, en één tik zet er een bij de maaltijden van vandaag. Met 🎤 kun je het gewoon zeggen.",
     faq_a_night_mode: "Open het menu ☰ en tik bovenaan op 🌙 – de hele app wordt donker. ☀️ op dezelfde plek brengt de dag terug. Het staat ook in Instellingen, onder Lichte Modus.",
     faq_q_home_note_line: "Hoe schrijf ik een snelle notitie vanaf het startscherm?",
+    faq_q_home_note_glow: "Waarom licht de schrijfregel op?", faq_a_home_note_glow: "Als je de regel in het midden van het beginscherm aantikt of erin schrijft, gloeit hij in de kleuren van je thema, met twee kleine sterretjes. Het is alleen versiering: er verandert niets, en de gloed verdwijnt als je klaar bent.",
     faq_q_night_mode: "Hoe schakel ik over naar de nachtmodus?",
     menu_day_mode: "Dagmodus",
     menu_night_mode: "Nachtmodus",
@@ -4385,4 +4386,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '810';

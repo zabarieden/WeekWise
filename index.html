@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=860" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=861" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -359,6 +359,8 @@
                         <button type="button" class="dictate-btn home-note-mic hidden" data-dictate="home-note-input" onclick="toggleDictation('home-note-input', this)" aria-pressed="false" data-i18n-aria-label="dictation_btn_aria" data-i18n-title="dictation_btn_aria" aria-label="Speak and it is written" title="Speak and it is written"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
                         <button type="button" class="home-note-send" id="home-note-send" onclick="saveHomeNoteLine()" data-i18n-aria-label="notes_ai_btn" data-i18n-title="notes_ai_btn" aria-label="Add" title="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
                         <div class="home-note-suggest hidden" id="home-note-suggest" role="listbox"></div>
+                        <!-- 🌈 שני ניצוצות מצוירים בפינות של הזוהר (theme.css .hn-spark, בקשתה 2026-12-17) -->
+                        <span class="hn-spark hn-spark-a" aria-hidden="true"></span><span class="hn-spark hn-spark-b" aria-hidden="true"></span>
                     </div>
                 </div>
             </div>
@@ -5546,10 +5548,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=809"></script>
+    <script src="i18n/core.js?v=810"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
-    <script src="app.js?v=855"></script>
+    <script src="app.js?v=856"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5581,7 +5583,7 @@
     <script src="books.js?v=19"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=11"></script>
-    <script src="home.js?v=100"></script>
+    <script src="home.js?v=101"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=9"></script>
     <script src="meals-table.js?v=3"></script>

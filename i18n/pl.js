@@ -1350,6 +1350,7 @@ translations.pl = {
     faq_a_home_note_line: "Napisz w linii na środku ekranu głównego i dotknij ➤ (lub Enter) – zapisze się w Notatkach. Dotknij 📝 na początku linii, a zmieni się w 🛒: wtedy to, co napiszesz, trafi na Listę Zakupów. Dotknij jeszcze raz, by był 🍎 (jeśli jest włączony w Ustawieniach): wpisz kilka liter, pojawią się pasujące zapisane posiłki, a dotknięcie zapisze jeden w dzisiejszych posiłkach. Z 🎤 możesz to po prostu powiedzieć.",
     faq_a_night_mode: "Otwórz menu ☰ i dotknij 🌙 u góry – cała aplikacja robi się ciemna. ☀️ w tym samym miejscu przywraca dzień. Jest to też w Ustawieniach, w Trybie Jasnym.",
     faq_q_home_note_line: "Jak napisać szybką notatkę z ekranu głównego?",
+    faq_q_home_note_glow: "Dlaczego linijka do pisania świeci?", faq_a_home_note_glow: "Gdy dotykasz linijki na środku ekranu głównego albo w niej piszesz, świeci kolorami twojego motywu, z dwiema małymi iskierkami. To tylko ozdoba: niczego nie zmienia, a blask gaśnie, gdy skończysz.",
     faq_q_night_mode: "Jak przełączyć się na tryb nocny?",
     menu_day_mode: "Tryb dzienny",
     menu_night_mode: "Tryb nocny",
@@ -4390,4 +4391,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '810';

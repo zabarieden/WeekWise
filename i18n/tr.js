@@ -1350,6 +1350,7 @@ translations.tr = {
     faq_a_home_note_line: "Ana ekranın ortasındaki satıra yaz ve ➤ (ya da Enter) tuşuna dokun – Notlar'a kaydedilir. Satırın başındaki 📝'ye dokunursan 🛒 olur: o zaman yazdığın şey Alışveriş Listesi'ne gider. Bir kez daha dokun, 🍎 olsun (Ayarlar'da açıksa): birkaç harf yaz, eşleşen kayıtlı öğünlerin çıksın; birine dokununca bugünün öğünlerine eklenir. 🎤 ile sesli söylemen yeterli.",
     faq_a_night_mode: "Menüyü ☰ aç ve en üstteki 🌙'ye dokun – tüm uygulama koyulaşır. Aynı yerdeki ☀️ gündüzü geri getirir. Ayarlar'da, Açık Mod altında da var.",
     faq_q_home_note_line: "Ana ekrandan nasıl hızlı not yazarım?",
+    faq_q_home_note_glow: "Yazı satırı neden parlıyor?", faq_a_home_note_glow: "Ana ekranın ortasındaki satıra dokunduğunda ya da yazdığında, temanın renklerinde parlar ve iki küçük ışıltı belirir. Sadece süs: hiçbir şeyi değiştirmez ve işin bitince ışıltı kaybolur.",
     faq_q_night_mode: "Gece moduna nasıl geçerim?",
     menu_day_mode: "Gündüz modu",
     menu_night_mode: "Gece modu",
@@ -4384,4 +4385,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '810';

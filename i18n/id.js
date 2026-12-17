@@ -1350,6 +1350,7 @@ translations.id = {
     faq_a_home_note_line: "Tulis di baris di tengah layar utama lalu ketuk ➤ (atau Enter) – catatan tersimpan di Catatan. Ketuk 📝 di awal baris dan ia berubah menjadi 🛒: lalu yang Anda tulis masuk ke Daftar Belanja. Ketuk sekali lagi untuk 🍎 (jika diaktifkan di Pengaturan): ketik beberapa huruf, makanan tersimpan yang cocok muncul, dan satu ketukan mencatatnya di makanan hari ini. Dengan 🎤 Anda cukup mengucapkannya.",
     faq_a_night_mode: "Buka menu ☰ dan ketuk 🌙 di atas – seluruh aplikasi menjadi gelap. ☀️ di tempat yang sama mengembalikan siang. Ini juga ada di Pengaturan, di bawah Mode Terang.",
     faq_q_home_note_line: "Bagaimana cara menulis catatan cepat dari layar utama?",
+    faq_q_home_note_glow: "Mengapa baris tulis menyala?", faq_a_home_note_glow: "Saat Anda mengetuk atau menulis di baris tengah layar utama, baris itu bersinar dengan warna tema Anda, dengan dua kilau kecil. Ini hanya hiasan: tidak mengubah apa pun, dan cahayanya hilang saat Anda selesai.",
     faq_q_night_mode: "Bagaimana cara beralih ke mode malam?",
     menu_day_mode: "Mode siang",
     menu_night_mode: "Mode malam",
@@ -4383,4 +4384,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '810';

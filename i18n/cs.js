@@ -1350,6 +1350,7 @@ translations.cs = {
     faq_a_home_note_line: "Napište ji do řádku uprostřed domovské obrazovky a klepněte na ➤ (nebo Enter) – uloží se do Poznámek. Klepnutím na 📝 na začátku řádku se změní na 🛒: pak to, co napíšete, půjde do Nákupního Seznamu. Dalším klepnutím na 🍎 (pokud je zapnutá v Nastavení): napište pár písmen, objeví se odpovídající uložená jídla a jedním klepnutím jídlo zapíšete do dnešních jídel. S 🎤 to můžete prostě říct.",
     faq_a_night_mode: "Otevřete nabídku ☰ a klepněte nahoře na 🌙 – celá aplikace ztmavne. ☀️ na stejném místě vrátí den. Najdete to i v Nastavení, u Světlého Režimu.",
     faq_q_home_note_line: "Jak napíšu rychlou poznámku z domovské obrazovky?",
+    faq_q_home_note_glow: "Proč řádek pro psaní svítí?", faq_a_home_note_glow: "Když klepnete na řádek uprostřed úvodní obrazovky nebo do něj píšete, rozzáří se barvami vašeho motivu a objeví se dvě malé jiskřičky. Je to jen ozdoba: nic se tím nemění a záře zmizí, když dopíšete.",
     faq_q_night_mode: "Jak přepnu do nočního režimu?",
     menu_day_mode: "Denní režim",
     menu_night_mode: "Noční režim",
@@ -4389,4 +4390,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '810';

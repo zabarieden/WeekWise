@@ -9754,6 +9754,29 @@ html:not(.light-mode) .home-note-dest { color: var(--accent-pink); }
 html:not(.light-mode) .home-note-input::placeholder { color: color-mix(in srgb, var(--accent-pink) 60%, var(--text-secondary)); }
 html:not(.light-mode) .home-note-send { background: transparent; border: 1.5px solid var(--accent-pink); color: var(--accent-pink); }
 @media (prefers-reduced-motion: reduce) { .home-note-dest:active, .home-note-send:active { transform: none; } }
+/* 🌈 שורת הכתיבה זוהרת בנגיעה ובכתיבה, כמו בסרטון ההדרכה (בקשתה 2026-12-17: "אני רוצה את הגרדיאנט הזה... בכל ערכת נושא
+   דומה לשלה בכל פעם שרושמים או לוחצים שם"): טבעת דקה + טבעת רכה רחבה, מזהב-רך דרך הצבע של הערכה ועד לילך,
+   הילה צבעונית ושני ניצוצות מצוירים בפינות. הצבעים נגזרים מ-accent-pink/accent-purple, אז כל ערכה מקבלת את שלה.
+   נדלק ב-:focus-within ובמחלקה hn-glow (נגיעה - גם באייפון, שם כפתור לא מקבל פוקוס), hn-typed = הבהוב קטן בכל אות (home.js) */
+.home-note-line { --hn-ga: color-mix(in srgb, var(--accent-pink) 28%, #fde68a); --hn-gb: var(--accent-pink); --hn-gc: color-mix(in srgb, var(--accent-purple) 55%, #c4b5fd); transition: box-shadow .45s ease, border-color .45s ease; }
+.home-note-line::before, .home-note-line::after { content: ''; position: absolute; pointer-events: none; opacity: 0; transition: opacity .45s ease, filter .25s ease; background: linear-gradient(115deg, var(--hn-ga), var(--hn-gb) 52%, var(--hn-gc)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.home-note-line::before { inset: -3px; padding: 3px; border-radius: 27px; }
+.home-note-line::after { inset: -12px; padding: 10px; border-radius: 36px; }
+.home-note-line:focus-within::before, .home-note-line.hn-glow::before { opacity: 1; animation: hnGlowPulse 1.05s ease-in-out infinite alternate; }
+.home-note-line:focus-within::after, .home-note-line.hn-glow::after { opacity: .3; animation: hnGlowPulse 1.05s ease-in-out infinite alternate; }
+.home-note-line.hn-typed::before, .home-note-line.hn-typed::after { filter: brightness(1.25) saturate(1.2); }
+.home-note-line:focus-within, .home-note-line.hn-glow, html:not(.light-mode) .home-note-line:focus-within, html:not(.light-mode) .home-note-line.hn-glow { border-color: transparent; box-shadow: -10px -5px 24px -8px color-mix(in srgb, var(--hn-ga) 80%, transparent), 10px 6px 26px -8px color-mix(in srgb, var(--hn-gc) 80%, transparent), 0 0 20px color-mix(in srgb, var(--hn-gb) 28%, transparent), 0 12px 30px rgba(0, 0, 0, 0.08); }
+@keyframes hnGlowPulse { from { filter: brightness(.9) saturate(.95); } to { filter: brightness(1.12) saturate(1.1); } }
+.hn-spark { position: absolute; z-index: 1; width: 26px; height: 26px; pointer-events: none; opacity: 0; transform: scale(.4); transition: opacity .4s ease, transform .45s cubic-bezier(.2, 1.4, .4, 1); background: radial-gradient(circle, color-mix(in srgb, var(--hn-ga) 75%, transparent) 0, transparent 68%); border-radius: 50%; }
+.hn-spark::before { content: ''; position: absolute; inset: 3px; background: radial-gradient(circle, #fff 0 18%, #fffbe8 34%, var(--hn-ga) 72%); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.hn-spark-a { top: -13px; inset-inline-start: 2px; }
+.hn-spark-b { bottom: -13px; inset-inline-end: 10px; }
+.home-note-line:focus-within .hn-spark, .home-note-line.hn-glow .hn-spark { opacity: 1; transform: scale(1); animation: hnSpark 1.6s ease-in-out .45s infinite; }
+.home-note-line:focus-within .hn-spark-b, .home-note-line.hn-glow .hn-spark-b { animation-delay: 1.2s; }
+@keyframes hnSpark { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(.72) rotate(18deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .home-note-line:focus-within::before, .home-note-line.hn-glow::before, .home-note-line:focus-within::after, .home-note-line.hn-glow::after, .home-note-line:focus-within .hn-spark, .home-note-line.hn-glow .hn-spark { animation: none; }
+}
 
 /* 🔍 החיפוש בראש התפריט, ו-🌙 מצב לילה ליד כפתורי התפריט (לפי בקשה מפורשת) */
 .hamburger-search { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-secondary); font: inherit; font-size: 0.9rem; text-align: start; cursor: pointer; }

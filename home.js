@@ -2586,7 +2586,29 @@ function homeNoteSuggest() {
     if (ai) ai.addEventListener('click', () => homeNoteAskAi(typed));
     box.classList.remove('hidden');
 }
-function homeNoteInput() { if (homeNoteDest === 'meal') homeNoteSuggest(); }
+function homeNoteInput() { homeNoteGlow(true); if (homeNoteDest === 'meal') homeNoteSuggest(); }
+// 🌈 הזוהר בצבעי הערכה סביב שורת הכתיבה (בקשתה 2026-12-17, theme.css .hn-glow / .hn-typed): נדלק בנגיעה (גם בכפתורים -
+// באייפון כפתור לא מקבל פוקוס), מהבהב קצת בכל אות, ונכבה כשהפוקוס יוצא מהשורה
+let homeNoteGlowTimer = null;
+function homeNoteGlow(typed) {
+    const line = document.getElementById('home-note-line');
+    if (!line) return;
+    line.classList.add('hn-glow');
+    if (typed) { line.classList.remove('hn-typed'); void line.offsetWidth; line.classList.add('hn-typed'); }
+    clearTimeout(homeNoteGlowTimer);
+    homeNoteGlowTimer = setTimeout(() => {
+        line.classList.remove('hn-typed');
+        if (!line.contains(document.activeElement)) line.classList.remove('hn-glow');
+    }, typed ? 260 : 1400);
+}
+(function () {
+    const line = document.getElementById('home-note-line');
+    if (!line) return;
+    line.addEventListener('pointerdown', () => homeNoteGlow(false), { passive: true });
+    line.addEventListener('focusout', () => setTimeout(() => {
+        if (!line.contains(document.activeElement)) { clearTimeout(homeNoteGlowTimer); line.classList.remove('hn-glow', 'hn-typed'); }
+    }, 0));
+})();
 // אין ארוחה קבועה כזו: העוזר מחשב את מה שנכתב (לשונית "מזון" בצ'אט) ורושם אותו להיום
 function homeNoteAskAi(text) {
     if (typeof stopDictation === 'function') stopDictation();

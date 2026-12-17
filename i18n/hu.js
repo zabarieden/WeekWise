@@ -1350,6 +1350,7 @@ translations.hu = {
     faq_a_home_note_line: "Írj a kezdőképernyő közepén lévő sorba, és koppints a ➤ gombra (vagy Enter) – a Jegyzetek közé kerül. Koppints a sor elején lévő 📝-re, és 🛒 lesz belőle: ekkor amit írsz, a Bevásárlólistára kerül. Még egy koppintás, és 🍎 lesz (ha be van kapcsolva a Beállításokban): írj be pár betűt, megjelennek a hozzá illő mentett étkezések, és egy koppintással egyet a mai étkezések közé írsz. 🎤 segítségével egyszerűen ki is mondhatod.",
     faq_a_night_mode: "Nyisd meg a menüt ☰, és koppints fent a 🌙-ra – az egész app sötét lesz. Ugyanott a ☀️ visszahozza a nappalt. A Beállításokban is megtalálod, a Világos Mód alatt.",
     faq_q_home_note_line: "Hogyan írok gyors jegyzetet a kezdőképernyőről?",
+    faq_q_home_note_glow: "Miért világít az írósor?", faq_a_home_note_glow: "Amikor megérinted a kezdőképernyő közepén lévő sort, vagy írsz bele, a témád színeiben ragyog, két apró szikrával. Ez csak díszítés: semmit sem változtat, és a fény eltűnik, amikor befejezed.",
     faq_q_night_mode: "Hogyan válthatok éjszakai módra?",
     menu_day_mode: "Nappali mód",
     menu_night_mode: "Éjszakai mód",
@@ -4385,4 +4386,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '810';

@@ -1350,6 +1350,7 @@ translations.de = {
     faq_a_home_note_line: "Schreib in die Zeile in der Mitte des Startbildschirms und tippe auf ➤ (oder Enter) – sie wird in Notizen gespeichert. Tippe auf 📝 am Anfang der Zeile, und es wird zu 🛒: Dann landet, was du schreibst, auf der Einkaufsliste. Tippe noch einmal für 🍎 (wenn er in den Einstellungen an ist): Gib ein paar Buchstaben ein, deine passenden gespeicherten Mahlzeiten erscheinen, und ein Tippen trägt eine davon in die heutigen Mahlzeiten ein. Mit 🎤 kannst du es einfach sagen.",
     faq_a_night_mode: "Öffne das Menü ☰ und tippe oben auf 🌙 – die ganze App wird dunkel. ☀️ an derselben Stelle holt den Tag zurück. Das gibt es auch in den Einstellungen, unter „Heller Modus“.",
     faq_q_home_note_line: "Wie schreibe ich eine schnelle Notiz vom Startbildschirm aus?",
+    faq_q_home_note_glow: "Warum leuchtet die Schreibzeile?", faq_a_home_note_glow: "Wenn du die Zeile in der Mitte des Startbildschirms antippst oder darin schreibst, leuchtet sie in den Farben deines Themas, mit zwei kleinen Funken. Das ist nur Deko: Es ändert nichts, und das Leuchten verschwindet, wenn du fertig bist.",
     faq_q_night_mode: "Wie wechsle ich in den Nachtmodus?",
     menu_day_mode: "Tagmodus",
     menu_night_mode: "Nachtmodus",
@@ -4383,4 +4384,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '810';

@@ -1350,6 +1350,7 @@ translations.es = {
     faq_a_home_note_line: "Escribe en la línea del centro de la pantalla de inicio y toca ➤ (o Intro): se guarda en Notas. Toca 📝 al principio de la línea y cambia a 🛒: entonces lo que escribas va a la Lista de Compras. Tócalo una vez más para 🍎 (si está activada en Ajustes): escribe unas letras, aparecen tus comidas guardadas que coinciden y con un toque se registra una en las comidas de hoy. Con 🎤 puedes decirlo en voz alta.",
     faq_a_night_mode: "Abre el menú ☰ y toca 🌙 arriba: toda la app se vuelve oscura. ☀️ en el mismo lugar devuelve el día. También está en Ajustes, en Modo Claro.",
     faq_q_home_note_line: "¿Cómo escribo una nota rápida desde la pantalla de inicio?",
+    faq_q_home_note_glow: "¿Por qué se ilumina la línea de escritura?", faq_a_home_note_glow: "Cuando tocas la línea en el centro de la pantalla de inicio o escribes en ella, brilla con los colores de tu tema, con dos pequeños destellos. Es solo decoración: no cambia nada y el brillo se apaga cuando terminas.",
     faq_q_night_mode: "¿Cómo paso al modo noche?",
     menu_day_mode: "Modo día",
     menu_night_mode: "Modo noche",
@@ -4383,4 +4384,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '810';

@@ -1350,6 +1350,7 @@ translations.fr = {
     faq_a_home_note_line: "Écrivez dans la ligne au milieu de l'écran d'accueil et touchez ➤ (ou Entrée) : c'est enregistré dans Notes. Touchez 📝 au début de la ligne et il devient 🛒 : ce que vous écrivez va alors dans la Liste de Courses. Touchez encore une fois pour 🍎 (si elle est activée dans les Paramètres) : tapez quelques lettres, vos repas enregistrés correspondants apparaissent, et un toucher en note un dans les repas du jour. Avec 🎤, vous pouvez simplement le dire.",
     faq_a_night_mode: "Ouvrez le menu ☰ et touchez 🌙 en haut : toute l'app passe en sombre. ☀️ au même endroit ramène le jour. C'est aussi dans les Paramètres, sous Mode Clair.",
     faq_q_home_note_line: "Comment écrire une note rapide depuis l'écran d'accueil ?",
+    faq_q_home_note_glow: "Pourquoi la ligne d'écriture s'illumine-t-elle ?", faq_a_home_note_glow: "Quand vous touchez la ligne au milieu de l'écran d'accueil ou que vous y écrivez, elle brille aux couleurs de votre thème, avec deux petites étincelles. C'est purement décoratif : rien ne change, et la lueur s'éteint quand vous avez terminé.",
     faq_q_night_mode: "Comment passer en mode nuit ?",
     menu_day_mode: "Mode jour",
     menu_night_mode: "Mode nuit",
@@ -4383,4 +4384,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '809';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '810';
