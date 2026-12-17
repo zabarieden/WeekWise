@@ -16993,6 +16993,22 @@ html[dir="rtl"] .mc-nav svg { transform: scaleX(-1); }
 .mc-kc { flex: none; font-size: .8rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
 #modal-meal-copy .action-buttons-wrap { margin-top: 14px; }
 #mc-go { overflow-wrap: anywhere; }
+/* 📍 Waze / מפות: סיכה ליד אירוע / פגישה עם מקום ב"היום שלי", בפוקוס ובפגישות של העבודה (calxOpenNav) */
+.today-tasks-list .today-tasks-row.myday-row.has-nav { grid-template-columns: 46px 16px minmax(0, 1fr) auto auto; }
+.myday-untimed .today-tasks-row.myday-row.has-nav { grid-template-columns: 0 16px minmax(0, 1fr) auto auto; }
+.myday-nav, .hf-nav-btn, .wk2-nav { flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent-purple) 40%, transparent); background: color-mix(in srgb, var(--accent-purple) 12%, transparent); color: var(--accent-purple-light-text, var(--accent-purple-light, var(--accent-purple))); cursor: pointer; }
+.myday-nav, .wk2-nav { width: 32px; height: 32px; }
+.hf-nav-btn { width: 30px; height: 30px; border-color: color-mix(in srgb, var(--focus-neon) 45%, transparent); background: color-mix(in srgb, var(--focus-neon) 14%, transparent); color: var(--focus-neon); }
+.myday-nav svg, .hf-nav-btn svg, .wk2-nav svg { width: 17px; height: 17px; }
+.myday-nav:focus-visible, .hf-nav-btn:focus-visible, .wk2-nav:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 2px; }
+.place-nav-title { display: flex; align-items: flex-start; justify-content: center; gap: 8px; text-align: center; overflow-wrap: anywhere; }
+.place-nav-title svg { flex: none; margin-top: 3px; color: var(--accent-pink); }
+.place-nav-title span { min-width: 0; }
+.place-nav-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.place-nav-btn { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px 12px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font-size: 1rem; font-weight: 800; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.place-nav-btn:active { transform: scale(.97); }
+#modal-place-nav .action-buttons-wrap { margin-top: 14px; }
+.wk2-tag.wk2-place svg { flex: none; width: 13px; height: 13px; margin-inline-end: 4px; vertical-align: -2px; color: var(--accent-purple-light-text, var(--accent-purple-light, var(--accent-purple))); }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

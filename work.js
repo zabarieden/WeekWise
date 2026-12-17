@@ -482,11 +482,16 @@ function workMeetRow(mt) {
     if (when) tags.push(`<span class="wk2-tag"><bdi>${workEsc(when)}</bdi></span>`);
     if (mt.meeting_with) tags.push(`<span class="wk2-tag">👤 ${workEsc(mt.meeting_with)}</span>`);
     const isLink = mt.location && typeof isMeetingLink === 'function' && isMeetingLink(mt.location);
-    if (mt.location && !isLink) tags.push(`<span class="wk2-tag">📍 ${workEsc(mt.location)}</span>`);
+    // סיכה מצוירת בצבע של הערכה (לא 📍 האדום)
+    if (mt.location && !isLink) tags.push(`<span class="wk2-tag wk2-place">${typeof CALX_PIN_SVG !== 'undefined' ? CALX_PIN_SVG : ''}${workEsc(mt.location)}</span>`);
     li.innerHTML = `<span class="wk2-meet-ic" aria-hidden="true">${WORK_ICO_MEET}</span>
         <button type="button" class="wk2-main"><span class="wk2-title">${workEsc(workMeetTitle(mt))}</span>${tags.length ? `<span class="wk2-tags">${tags.join('')}</span>` : ''}</button>
-        ${isLink && typeof meetingLinkHref === 'function' ? `<a class="wk2-link" href="${workEsc(meetingLinkHref(mt.location))}" target="_blank" rel="noopener" aria-label="${workEsc(t('meetings_join_link'))}" title="${workEsc(t('meetings_join_link'))}">🔗</a>` : ''}`;
+        ${isLink && typeof meetingLinkHref === 'function' ? `<a class="wk2-link" href="${workEsc(meetingLinkHref(mt.location))}" target="_blank" rel="noopener" aria-label="${workEsc(t('meetings_join_link'))}" title="${workEsc(t('meetings_join_link'))}">🔗</a>` : ''}
+        ${!isLink && typeof calxHasNav === 'function' && calxHasNav(mt.location) ? `<button type="button" class="wk2-nav" title="${workEsc(String(mt.location).trim())}" aria-label="${workEsc(calxNavAria(mt.location))}">${CALX_PIN_SVG}</button>` : ''}`;
     li.querySelector('.wk2-main').onclick = () => { if (typeof openEditCalendarEvent === 'function') openEditCalendarEvent(mt); };
+    // 📍 Waze / מפות לפגישה עם כתובת (בקשתה 2026-12-17)
+    const nav = li.querySelector('.wk2-nav');
+    if (nav) nav.onclick = e => { e.stopPropagation(); calxOpenNav(mt.location); };
     return li;
 }
 if (typeof loadMeetingsWeek === 'function') {

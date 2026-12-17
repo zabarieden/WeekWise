@@ -358,12 +358,12 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
             // משימה ביומן שחוזרת (recurrence_group_id) - ב"שגרה"; משימה של פעם אחת - ב"משימות"
             kind: kind === 'task' ? 'task' : 'calendar', group: kind === 'task' ? (ev.recurrence_group_id ? 'routine' : 'tasks') : 'calendar',
             minutes: scheduleTimeToMinutes(ev.event_time), done: !!ev.is_completed, checkable: true,
-            title: ev.event_title, toggle: checked => toggleEventOccurrenceCompletion(ev.id, checked),
+            title: ev.event_title, toggle: checked => toggleEventOccurrenceCompletion(ev.id, checked), place: ev.location || '',
             build: () => myDayRow({
                 done: !!ev.is_completed, time: String(ev.event_time || '').slice(0, 5),
                 text: `${calendarKindIcon(ev) ? calendarKindIcon(ev) + ' ' : ''}${ev.event_title}`,
                 withName: isMeeting && ev.meeting_with ? ev.meeting_with : '',
-                tag: range,
+                tag: range, place: ev.location || '',
                 onchange: checked => toggleEventOccurrenceCompletion(ev.id, checked),
                 onopen: () => openEditCalendarEvent(ev),
             }),
@@ -481,7 +481,7 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
 
 // שורה אחת בציר: [שעה] [נקודה] [טקסט + תגית] [✓]
 // icon - ציור קבוע מהקוד (לא טקסט של המשתמש), למשל המחשב הנייד של משימות העבודה
-function myDayRow({ done, time, text, withName, tag, kindClass, onchange, onopen, hint, icon }) {
+function myDayRow({ done, time, text, withName, tag, kindClass, onchange, onopen, hint, icon, place }) {
     const row = document.createElement('div');
     row.className = `today-tasks-row myday-row myday-kind-${kindClass || 'task'}${done ? ' is-done' : ''}`;
     const timeEl = document.createElement('span');
@@ -521,6 +521,18 @@ function myDayRow({ done, time, text, withName, tag, kindClass, onchange, onopen
     row.appendChild(timeEl);
     row.appendChild(dot);
     row.appendChild(main);
+    // 📍 אירוע / פגישה עם מקום: סיכה ל-Waze / מפות (calendar-details.js)
+    if (place && typeof calxHasNav === 'function' && calxHasNav(place)) {
+        const nav = document.createElement('button');
+        nav.type = 'button';
+        nav.className = 'myday-nav';
+        nav.innerHTML = CALX_PIN_SVG;
+        nav.title = String(place).trim();
+        nav.setAttribute('aria-label', calxNavAria(place));
+        nav.onclick = e => { e.stopPropagation(); calxOpenNav(place); };
+        row.appendChild(nav);
+        row.classList.add('has-nav');
+    }
     if (onchange) {
         const cb = document.createElement('input');
         cb.type = 'checkbox';
@@ -1491,6 +1503,9 @@ function renderHomeFocus() {
     const sugg = demoBlock || homeFocusDemoOn() ? null : homeFocusSuggestRun(items);
     const noteBtn = (it, i) => (it.kind === 'routine' && it.routineItem && it.checkable
         ? `<button type="button" class="hf-note-btn${it.note || it.skipped ? ' has' : ''}" data-hf="note" data-i="${i}" aria-label="${myDayEsc(t('routine_note_title'))}: ${myDayEsc(it.title)}">${HF_PENCIL}</button>` : '');
+    // 📍 אירוע / פגישה עם מקום - Waze / מפות גם בפוקוס (בקשתה 2026-12-17: "וגם בפוקוס כי עכשיו אין")
+    const navBtn = (it, i) => (it.place && typeof calxHasNav === 'function' && calxHasNav(it.place)
+        ? `<button type="button" class="hf-nav-btn" data-hf="nav" data-i="${i}" title="${myDayEsc(String(it.place).trim())}" aria-label="${myDayEsc(calxNavAria(it.place))}">${CALX_PIN_SVG}</button>` : '');
     const rowHtml = (it, i) => {
         const time = myDayFormatMinutes(it.minutes);
         const noteSmall = it.note ? `<span class="hf-row-note">${myDayEsc(it.note)}</span>` : '';
@@ -1501,12 +1516,12 @@ function renderHomeFocus() {
             return `<li class="hf-row is-done is-routine is-skip"><button type="button" class="hf-undo is-skip" data-hf="mini" data-i="${i}" aria-label="${myDayEsc(t('hf_unskip_aria').replace('{item}', it.title))}">${HF_DASH}</button>${time ? `<span class="hf-time">${time}</span>` : ''}<span class="hf-title">${myDayEsc(it.title)}</span><span class="hf-skip-tag">${myDayEsc(t('routine_skip_today'))}</span>${noteSmall}${noteBtn(it, i)}</li>`;
         }
         if (it.done) {
-            return `<li class="hf-row is-done${it.kind === 'routine' ? ' is-routine' : ''}"><button type="button" class="hf-undo" data-i="${i}" aria-label="${myDayEsc(t('home_focus_undo_aria').replace('{item}', it.title))}">${HF_CHECK}</button>${time ? `<span class="hf-time">${time}</span>` : ''}<span class="hf-title">${myDayEsc(it.title)}</span>${noteSmall}${noteBtn(it, i)}</li>`;
+            return `<li class="hf-row is-done${it.kind === 'routine' ? ' is-routine' : ''}"><button type="button" class="hf-undo" data-i="${i}" aria-label="${myDayEsc(t('home_focus_undo_aria').replace('{item}', it.title))}">${HF_CHECK}</button>${time ? `<span class="hf-time">${time}</span>` : ''}<span class="hf-title">${myDayEsc(it.title)}</span>${noteSmall}${navBtn(it, i)}${noteBtn(it, i)}</li>`;
         }
         if (!it.checkable) return `<li class="hf-row is-routine is-plain"><span class="hf-dot" aria-hidden="true"></span>${time ? `<span class="hf-time">${time}</span>` : ''}<span class="hf-title">${myDayEsc(it.title)}</span></li>`;
         const isNow = pick && pick.item === it && (pick.label === 'now' || pick.label === 'next');
         const tag = isNow ? `<span class="hf-tag">${myDayEsc(t(pick.label === 'now' ? 'myday_now' : 'myday_next'))}</span>` : '';
-        return `<li class="hf-row${it.kind === 'routine' ? ' is-routine' : ''}${isNow ? ' is-now' : ''}"><button type="button" class="hf-check" data-i="${i}" aria-label="${myDayEsc(t('home_focus_done_aria'))}: ${myDayEsc(it.title)}"></button>${time ? `<span class="hf-time">${time}</span>` : ''}<span class="hf-title">${myDayEsc(it.title)}${it.note ? `<small class="hf-row-note">${myDayEsc(it.note)}</small>` : ''}</span>${tag}${noteBtn(it, i)}</li>`;
+        return `<li class="hf-row${it.kind === 'routine' ? ' is-routine' : ''}${isNow ? ' is-now' : ''}"><button type="button" class="hf-check" data-i="${i}" aria-label="${myDayEsc(t('home_focus_done_aria'))}: ${myDayEsc(it.title)}"></button>${time ? `<span class="hf-time">${time}</span>` : ''}<span class="hf-title">${myDayEsc(it.title)}${it.note ? `<small class="hf-row-note">${myDayEsc(it.note)}</small>` : ''}</span>${tag}${navBtn(it, i)}${noteBtn(it, i)}</li>`;
     };
     const shown = new Set();
     let rows = demoHtml;
@@ -1554,6 +1569,8 @@ function renderHomeFocus() {
         } else if (act === 'mark' && it) {
             el.disabled = true;
             it.toggle(!it.done);
+        } else if (act === 'nav' && it) {
+            calxOpenNav(it.place);
         } else if (act === 'note' && it) {
             openRoutineDayNote({ itemId: it.routineItem.id, title: it.title, done: it.done, uncheck: () => it.toggle(false) });
         } else if (act === 'sug-yes' && sugg) {

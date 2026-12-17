@@ -118,6 +118,19 @@ function calxNavLinks(location) {
     };
 }
 const CALX_PIN_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+// 📍 בקשתה 2026-12-17: "שיהיה גם מפות ווייז ... וגם בפוקוס כי עכשיו אין" - סיכה קטנה ליד אירוע / פגישה עם מקום ב"היום שלי",
+// במצב פוקוס וברשימת הפגישות של העבודה. נגיעה פותחת חלון קטן: הכתובת + Waze + מפות (קישור לפגישה - בלי סיכה)
+function calxHasNav(location) { return !!calxNavLinks(location); }
+function calxNavAria(location) { return t('place_nav_aria').replace('{place}', String(location || '').trim()); }
+function calxOpenNav(location) {
+    const nav = calxNavLinks(location);
+    const m = document.getElementById('modal-place-nav');
+    if (!nav || !m) return;
+    document.getElementById('place-nav-text').textContent = String(location).trim();
+    document.getElementById('place-nav-waze').href = nav.waze;
+    document.getElementById('place-nav-maps').href = nav.maps;
+    openModal('modal-place-nav');
+}
 const CALX_CLIP_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>';
 
 // השורה מתחת לאירוע ברשימת היום: יומן (צבע), כמה ימים, פנוי, מקום + ניווט, קבצים

@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=862" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=863" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3947,6 +3947,20 @@
             </div>
         </div>
 
+        <!-- 📍 ניווט למקום של אירוע / פגישה: Waze או מפות (מ"היום שלי", מהפוקוס ומהפגישות בעבודה - calxOpenNav) -->
+        <div id="modal-place-nav" class="apple-modal">
+            <div class="modal-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <h3 class="place-nav-title"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.4"></circle></svg><span id="place-nav-text"></span></h3>
+                <div class="place-nav-btns">
+                    <a id="place-nav-waze" class="place-nav-btn" href="#" target="_blank" rel="noopener" onclick="closeModal('modal-place-nav')"><bdi>Waze</bdi></a>
+                    <a id="place-nav-maps" class="place-nav-btn" href="#" target="_blank" rel="noopener" onclick="closeModal('modal-place-nav')" data-i18n="calx_nav_maps">Maps</a>
+                </div>
+                <div class="action-buttons-wrap">
+                    <button type="button" class="btn-clear-specific" onclick="closeModal('modal-place-nav')" data-i18n="close_btn">Close</button>
+                </div>
+            </div>
+        </div>
         <!-- 📋 שכפול מיום קודם: כל היום או כמה פריטים (mcOpen ב-meals-table.js, בקשתה 2026-12-17) -->
         <div id="modal-meal-copy" class="apple-modal">
             <div class="modal-sheet">
@@ -5567,10 +5581,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=811"></script>
+    <script src="i18n/core.js?v=812"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
-    <script src="app.js?v=857"></script>
+    <script src="app.js?v=858"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5579,7 +5593,7 @@
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
     <script src="sync-prefs.js?v=10"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
-    <script src="calendar-details.js?v=6"></script>
+    <script src="calendar-details.js?v=7"></script>
     <script src="calendar-extras.js?v=3"></script>
     <script src="ai-chat.js?v=35"></script>
     <!-- ❓ עזרה בתוך העוזר: שאלות על האפליקציה, מתוך השאלות והתשובות (2026-12-16) -->
@@ -5602,7 +5616,7 @@
     <script src="books.js?v=19"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=11"></script>
-    <script src="home.js?v=101"></script>
+    <script src="home.js?v=102"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=9"></script>
     <script src="meals-table.js?v=4"></script>
@@ -5618,7 +5632,7 @@
     <script src="shop.js?v=12"></script>
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
     <script src="emoji-pick.js?v=1"></script>
-    <script src="work.js?v=11"></script>
+    <script src="work.js?v=12"></script>
     <script src="lists.js?v=4"></script>
     <script src="keep.js?v=5"></script>
     <script src="vision-cards.js?v=4"></script>
