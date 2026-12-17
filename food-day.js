@@ -701,7 +701,7 @@ function fdApplyMenuModeUi() {
     const dateInput = document.getElementById('selected-date');
     const datePick = dateInput ? dateInput.closest('.date-picker-container') : null;
     if (datePick) datePick.classList.toggle('hidden', on);
-    const copyBtn = document.getElementById('btn-copy-yesterday');
+    const copyBtn = document.getElementById('mc-btns') || document.getElementById('btn-copy-yesterday');
     if (copyBtn) copyBtn.classList.toggle('hidden', on);
     const card = btn ? btn.closest('.card') : null;
     if (card) card.classList.toggle('fd-menu-mode', on);

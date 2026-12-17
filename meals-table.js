@@ -114,9 +114,14 @@ function mtAgainNow() {
 // 📋 בקשתה 2026-12-17: "או שכפול מהיום הקודם או כמה דברים לבחור מהיום הקודם... ואז בוחרים ויש ממש אפשר ללחוץ על כמה" -
 // "שכפול התפריט מיום קודם" פותח חלון: היום האחרון שנרשם בו משהו (‹ › ליום אחר, עד 60 יום אחורה), נגיעה בפריטים בוחרת
 // כמה שרוצים. בלי בחירה הכפתור משכפל את כל היום. הפריטים נכנסים כשורות חדשות (לא דורסים את מה שכבר נרשם) ונשמרים מיד
-let mcDays = [], mcIdx = 0;
+// 🗂️ בקשתה 2026-12-17 (סבב 2): "ליד שכפל יום קודם עוד טאב של לבחור כמה פריטים... שיהיה יפה יותר ויותר מסודר" + "אהבתי
+// שאפשר לבחור יום" - שני כפתורים מתחת לתאריך: "שכפול יום קודם" (mode 'all': רואים את היום ומשכפלים הכל) ו"בחירת פריטים"
+// (mode 'pick': אותו יום מסודר לפי חלקי היום - בוקר / צהריים / אחר הצהריים / ערב - עם השעה והקלוריות, "בחירת הכל").
+// בשניהם ‹ › בוחרים יום
+let mcDays = [], mcIdx = 0, mcMode = 'all';
 const mcSel = new Set();
-async function mcOpen() {
+async function mcOpen(mode) {
+    mcMode = mode === 'pick' ? 'pick' : 'all';
     if (typeof supabaseClient === 'undefined' || !supabaseClient || mtMenuMode()) return;
     const cur = (document.getElementById('selected-date') || {}).value;
     if (!cur) return;
@@ -147,17 +152,60 @@ function mcRender() {
     document.querySelectorAll('#modal-meal-copy [data-mc-nav]').forEach(b => {
         b.disabled = b.dataset.mcNav === 'older' ? mcIdx >= mcDays.length - 1 : mcIdx <= 0;
     });
-    list.innerHTML = day.items.map((it, i) => {
-        const on = mcSel.has(i), kc = Number(it.calories) || 0;
-        return `<button type="button" class="mc-item${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" data-mc-i="${i}"><span class="mc-box" aria-hidden="true"></span><span class="mc-food">${mtEsc(it.food_description || '–')}</span>${kc ? `<span class="mc-kc"><bdi dir="ltr">${mtEsc(kc)}</bdi> ${mtEsc(t('meal_tbl_kcal'))}</span>` : ''}</button>`;
+    const pick = mcMode === 'pick';
+    const ttl = document.getElementById('mc-title');
+    if (ttl) ttl.textContent = t(pick ? 'meal_copy_pick_btn' : 'meal_copy_day_btn');
+    const kcalTxt = n => `<bdi dir="ltr">${Math.round(n).toLocaleString('en-US')}</bdi> ${mtEsc(t('meal_tbl_kcal'))}`;
+    // חלקי היום לפי השעה שבה נרשם כל פריט (כמו "לפי חלקי היום" בבלוקים: עד 12 בוקר, עד 15 צהריים, עד 18 אחר הצהריים, ואחר כך ערב)
+    const GROUPS = [['morning', 'routine_block_morning'], ['noon', 'routine_block_noon'], ['afternoon', 'routine_block_afternoon'], ['evening', 'routine_block_evening']];
+    const partOf = it => {
+        const d = it.created_at ? new Date(it.created_at) : null;
+        const h = d && !isNaN(d) ? d.getHours() : 12;
+        return h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 15 ? 'noon' : h >= 15 && h < 18 ? 'afternoon' : 'evening';
+    };
+    const timeOf = it => {
+        const d = it.created_at ? new Date(it.created_at) : null;
+        if (!d || isNaN(d)) return '';
+        try { return d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    };
+    const row = (it, i) => {
+        const on = mcSel.has(i), kc = Number(it.calories) || 0, tm = timeOf(it);
+        // בסוף השורה: הקלוריות, ומתחתן השעה בקטן - כך לשם של המנה נשאר כמה שיותר מקום (גם בשפות עם מילים ארוכות)
+        const inner = `${pick ? '<span class="mc-box" aria-hidden="true"></span>' : ''}<span class="mc-food">${mtEsc(it.food_description || '–')}</span><span class="mc-meta">${kc ? `<span class="mc-kc">${kcalTxt(kc)}</span>` : ''}${tm ? `<span class="mc-time"><bdi dir="ltr">${mtEsc(tm)}</bdi></span>` : ''}</span>`;
+        return pick
+            ? `<button type="button" class="mc-item${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" data-mc-i="${i}">${inner}</button>`
+            : `<div class="mc-item is-view" role="listitem">${inner}</div>`;
+    };
+    const parts = new Map(GROUPS.map(([k]) => [k, []]));
+    day.items.forEach((it, i) => parts.get(partOf(it)).push([it, i]));
+    list.setAttribute('role', pick ? 'group' : 'list');
+    list.innerHTML = GROUPS.filter(([k]) => parts.get(k).length).map(([k, key]) => {
+        const items = parts.get(k);
+        return `<section class="mc-group"><h4 class="mc-group-h"><span>${mtEsc(t(key))}</span><span class="mc-group-n"><bdi dir="ltr">${items.length}</bdi></span></h4><div class="mc-group-list">${items.map(([it, i]) => row(it, i)).join('')}</div></section>`;
     }).join('');
+    // שורה קטנה מעל הרשימה: בבחירה - "בחירת הכל / ניקוי" + כמה נבחרו וכמה קלוריות; בשכפול - הסכום של היום
+    const bar = document.getElementById('mc-bar');
+    const sum = arr => arr.reduce((s, it) => s + (Number(it.calories) || 0), 0);
+    if (bar) {
+        if (pick) {
+            const all = mcSel.size === day.items.length;
+            const chosen = day.items.filter((_, i) => mcSel.has(i));
+            bar.innerHTML = `<button type="button" class="mc-all-btn" data-mc-all>${mtEsc(t(all ? 'meal_copy_clear' : 'meal_copy_select_all'))}</button><span class="mc-bar-sum">${mtEsc(t('routine_blocks_picked').replace('{n}', mcSel.size))}${mcSel.size ? ` · ${kcalTxt(sum(chosen))}` : ''}</span>`;
+        } else {
+            bar.innerHTML = `<span class="mc-bar-sum">${mtEsc(t('meal_tbl_total'))} · ${kcalTxt(sum(day.items))}</span>`;
+        }
+    }
     const go = document.getElementById('mc-go');
-    if (go) go.textContent = mcSel.size ? t('meal_copy_some').replace('{n}', mcSel.size) : t('meal_copy_all').replace('{n}', day.items.length);
+    if (go) {
+        go.textContent = pick ? t('meal_copy_some').replace('{n}', mcSel.size) : t('meal_copy_all').replace('{n}', day.items.length);
+        go.disabled = pick && !mcSel.size;
+    }
 }
 function mcCopy() {
     const day = mcDays[mcIdx];
     if (!day) return;
-    const pick = mcSel.size ? day.items.filter((_, i) => mcSel.has(i)) : day.items;
+    const pick = mcMode === 'pick' ? day.items.filter((_, i) => mcSel.has(i)) : day.items;
+    if (!pick.length) return;
     closeModal('modal-meal-copy');
     const stamp = Date.now();
     let n = 0;
@@ -174,9 +222,15 @@ function mcCopy() {
 (function mcInit() {
     const m = document.getElementById('modal-meal-copy');
     if (!m) return;
+    document.getElementById('btn-copy-pick')?.addEventListener('click', () => mcOpen('pick'));
     m.addEventListener('click', e => {
         const it = e.target.closest('[data-mc-i]');
         if (it) { const i = Number(it.dataset.mcI); if (mcSel.has(i)) mcSel.delete(i); else mcSel.add(i); mcRender(); return; }
+        if (e.target.closest('[data-mc-all]')) {
+            const day = mcDays[mcIdx];
+            if (day) { if (mcSel.size === day.items.length) mcSel.clear(); else day.items.forEach((_, i) => mcSel.add(i)); mcRender(); }
+            return;
+        }
         const nav = e.target.closest('[data-mc-nav]');
         if (nav && !nav.disabled) { mcIdx += nav.dataset.mcNav === 'older' ? 1 : -1; mcSel.clear(); mcRender(); }
     });

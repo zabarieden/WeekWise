@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=863" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=864" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -586,7 +586,11 @@
                                 <input type="date" id="selected-date" class="date-picker-hidden-input">
                             </div>
 
-                            <button id="btn-copy-yesterday" class="btn-secondary" style="margin-top: 10px;" data-i18n="nutrition_copy_yesterday_btn">Copy menu from previous day</button>
+                            <!-- 📋 שני כפתורים (בקשתה 2026-12-17): שכפול יום שלם / בחירת פריטים - בשניהם בוחרים יום (mcOpen ב-meals-table.js) -->
+                            <div id="mc-btns" class="mc-btns">
+                                <button id="btn-copy-yesterday" type="button" class="btn-secondary mc-open-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"></rect><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"></path></svg><span data-i18n="meal_copy_day_btn">Copy previous day</span></button>
+                                <button id="btn-copy-pick" type="button" class="btn-secondary mc-open-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l1.8 1.8L9 5"></path><path d="M4 15.5l1.8 1.8L9 14"></path><path d="M12.5 7h7.5"></path><path d="M12.5 16h7.5"></path></svg><span data-i18n="meal_copy_pick_btn">Pick items</span></button>
+                            </div>
 
                             <!-- 🍽️ הטבלה (meals-table.js): שורה לכל ארוחה + סכום. ההסבר על פסיק/"+" עבר לשאלות הנפוצות (בלי שורת 💡) -->
                             <!-- 📄 הארוחות של היום כ-PDF (mtPdf, בקשתה 2026-12-16) -->
@@ -3965,12 +3969,13 @@
         <div id="modal-meal-copy" class="apple-modal">
             <div class="modal-sheet">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
-                <h3 data-i18n="meal_copy_title">What to copy?</h3>
+                <h3 id="mc-title">What to copy?</h3>
                 <div class="mc-day">
                     <button type="button" class="mc-nav" data-mc-nav="older" data-i18n-aria-label="meal_copy_older" aria-label="Earlier day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
                     <span id="mc-day-label" class="mc-day-label"></span>
                     <button type="button" class="mc-nav" data-mc-nav="newer" data-i18n-aria-label="meal_copy_newer" aria-label="Later day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
                 </div>
+                <div id="mc-bar" class="mc-bar"></div>
                 <div id="mc-list" class="mc-list" role="group" data-i18n-aria-label="meal_copy_title" aria-label="What to copy?"></div>
                 <div class="action-buttons-wrap">
                     <button type="button" id="mc-go" class="btn-primary" onclick="mcCopy()"></button>
@@ -5581,7 +5586,7 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=812"></script>
+    <script src="i18n/core.js?v=813"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
     <script src="app.js?v=858"></script>
@@ -5618,14 +5623,14 @@
     <script src="books-recs.js?v=11"></script>
     <script src="home.js?v=102"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
-    <script src="food-day.js?v=9"></script>
-    <script src="meals-table.js?v=4"></script>
+    <script src="food-day.js?v=10"></script>
+    <script src="meals-table.js?v=5"></script>
     <script src="water.js?v=19"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=6"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=9"></script>
-    <script src="discover.js?v=33"></script>
+    <script src="discover.js?v=34"></script>
     <script src="goals-peek.js?v=6"></script>
     <script src="shop-depts.js?v=3"></script>
     <script src="shop-holidays.js?v=2"></script>

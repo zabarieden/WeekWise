@@ -197,7 +197,7 @@ const DISC_TOUR = {
         { id: 'x_meals_row', section: 'nutrition-section', sub: 'meals', icon: '🍽️', target: () => discEl(document.querySelector('#nutrition-section [data-subview="meals"] .food-input')?.parentElement), titleKey: 'dt_meals_row_title', text: 'dt_meals_row_text' },
         // 🎯 כמה קלוריות ביום + הקלוריות ב'היום שלי' - נשאלים בתוך השלב (kcalTourMount ב-app.js), השורה שמתחת לארוחות מתעדכנת מיד
         { id: 'x_meals_goal', section: 'nutrition-section', sub: 'meals', icon: '🎯', target: () => discEl('#daily-calorie-mini-indicator'), titleKey: 'dt_meals_goal_title', text: 'dt_meals_goal_text', kcalPick: true, raise: true },
-        { id: 'x_meals_copy', section: 'nutrition-section', sub: 'meals', icon: '📋', target: () => discEl('#btn-copy-yesterday'), titleKey: 'dt_meals_copy_title', text: 'dt_meals_copy_text' },
+        { id: 'x_meals_copy', section: 'nutrition-section', sub: 'meals', icon: '📋', target: () => discEl('#mc-btns') || discEl('#btn-copy-yesterday'), titleKey: 'dt_meals_copy_title', text: 'dt_meals_copy_text' },
         // 🔁 "חוזר כל יום" (2026-12-08): הטופס הופך לתפריט הקבוע - נכנס לבלוק האוכל בשגרה ומופיע כל יום בלשונית "תזונה" (food-day.js)
         { id: 'x_meals_repeat', section: 'nutrition-section', sub: 'meals', icon: '🔁', target: () => discEl('#nutrition-section .fd-repeat-row'), titleKey: 'fd_repeat_daily', text: 'dt_meals_repeat_text' }],
     // 🌿 "בשבילי": היעדים בתפריט, הלשונית, ואז כל שורה - מה מפריע לי, תפריט הפינוקים ויומן החלומות. משפט אחד בכל שלב
