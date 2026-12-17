@@ -8,6 +8,15 @@
 // 🔒 המתג: דלוק מ-2026-12-17 (אישרה: הטבלה payment_cards והעמודה card_last4 נוספו למסד, scan-recurring-photo עלתה מחדש).
 // כבוי: בלי הכרטיס "הכרטיסים שלי", בלי "+ כרטיס" בשורות ובלי השדות בטפסים, בלי השאלה בשאלות ותשובות ובלי הצעד בסיור
 let FC_ON = true;
+// 📷 כרטיסים מתמונות (בקשתה 2026-12-17: "רציתי את זה בתמונה של AI ... אפילו כמה כרטיסים בשורה עם כל ההסברים שיכניסו ישר
+// ובהמשך אם יש קצת דברים אז אפשר ידני אבל בכללי עם תמונה שהכל יהיה קל"): 1–10 צילומי מסך / תמונות / PDF של מסך הכרטיסים
+// באפליקציית הבנק או חברת האשראי. ה-AI (scan-recurring-photo, mode "cards") קורא לכל כרטיס שם, רק 4 ספרות אחרונות ומסגרת,
+// ונפתחת רשימה לבדיקה: מסמנים, מתקנים, משלימים ספרות שחסרות, "הוספה". אותם שני ניסיונות חינם של קריאת התמונות בתקציב
+// (recurring-photos.js), ואחריהם פרימיום. התמונות לא נשמרות
+// 🔒 המתג: נדלק אחרי ש-scan-recurring-photo עולה מחדש עם mode "cards" (צריך את האישור שלה)
+let FC_SCAN_ON = false;
+let fcScanList = [];     // [{ name, last4, limit, checked }] - מה שנקרא, לבדיקה לפני השמירה
+let fcScanSeq = 0;
 let fcCards = [];        // [{ id, last4, name, credit_limit }] של המשתמש הנוכחי
 let fcCardsUid = null;
 let fcEditing = null;    // 4 הספרות של הכרטיס שנערך בחלון (null = כרטיס חדש)
@@ -116,10 +125,13 @@ function fcRender() {
     fcApplyOn();
     if (!box || !FC_ON) return;
     const list = fcKnown();
+    // 📷 קודם מתמונות ("בכללי עם תמונה שהכל יהיה קל"), ואחריו "+ כרטיס" ביד
+    const scan = FC_SCAN_ON ? `<button type="button" class="btn-secondary" onclick="fcScanPick()">${escapeHtmlForReport(t('finance_recurring_photo_btn'))}</button>` : '';
+    if (FC_SCAN_ON && typeof rpLoadUsed === 'function') rpLoadUsed();
     box.innerHTML = (list.length
         ? `<div class="fc-list">${list.map(fcItemHtml).join('')}</div>`
         : `<p class="monthly-goal-empty">${escapeHtmlForReport(t('fin_card_empty'))}</p>`)
-        + `<div class="preset-manager-grid fc-actions"><button type="button" class="btn-secondary" onclick="fcEditOpen()">${escapeHtmlForReport(t('fin_card_add'))}</button></div>`;
+        + `<div class="preset-manager-grid fc-actions${scan ? ' fc-actions-2' : ''}">${scan}<button type="button" class="btn-secondary" onclick="fcEditOpen()">${escapeHtmlForReport(t('fin_card_add'))}</button></div>`;
 }
 
 // הכרטיס בשורת הוצאה קבועה: נגיעה מחליפה כרטיס; בלי כרטיס - "+ כרטיס" (לא בשורה שכבר הסתיימה)
@@ -213,5 +225,160 @@ async function fcPickSet(l4) {
     if (!id || !supabaseClient) return;
     const { error } = await supabaseClient.from('recurring_expenses').update({ card_last4: fcValid(l4) ? l4 : null }).eq('id', id);
     if (error) { showAppToast(t('finance_recurring_add_failed'), 'error'); return; }
+    await loadRecurringExpenses();
+}
+
+// ---- 📷 מה שנקרא בתמונות של הוראות הקבע והתשלומים: כרטיס חדש שהבנק / הכרטיס שלו נקרא נכנס לבד ל"הכרטיסים שלי" עם השם ----
+async function fcAutoAdd(pairs) {
+    if (!FC_ON || !supabaseClient || !currentUserId || !Array.isArray(pairs)) return;
+    await fcLoad();
+    const rows = [];
+    pairs.forEach(p => {
+        const l4 = fcClean(p && p.last4);
+        const name = String((p && p.name) || '').trim().slice(0, 40);
+        if (fcValid(l4) && name && !fcCard(l4) && !rows.some(r => r.last4 === l4)) rows.push({ user_id: currentUserId, last4: l4, name, updated_at: new Date().toISOString() });
+    });
+    if (!rows.length) return;
+    try { await supabaseClient.from('payment_cards').upsert(rows, { onConflict: 'user_id,last4', ignoreDuplicates: true }); } catch { /* הכרטיסים עדיין מוצגים לפי ההוצאות */ }
+}
+
+// ---- 📷 כרטיסים מתמונות ----
+function fcScanPick() {
+    if (typeof rpFreeUsedUp === 'function' && rpFreeUsedUp() && !(rpPacks > 0)) { rpLimitFree(); return; }
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*,application/pdf';
+    inp.multiple = true;
+    inp.style.display = 'none';
+    inp.addEventListener('change', () => { const files = [...(inp.files || [])]; inp.remove(); if (files.length) fcScanRun(files); });
+    document.body.appendChild(inp);
+    inp.click();
+}
+function fcScanStep(step) {
+    document.getElementById('fin-card-scan-reading').classList.toggle('hidden', step !== 'reading');
+    document.getElementById('fin-card-scan-review').classList.toggle('hidden', step !== 'review');
+}
+function fcScanCancel() {
+    fcScanSeq++;
+    closeModal('modal-fin-card-scan');
+}
+async function fcScanRun(fileList) {
+    if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
+    let files = fileList.filter(f => f && (/^image\//.test(f.type || '') || f.type === 'application/pdf'));
+    if (!files.length) { showAppToast(t('wl_scan_bad_file'), 'error'); return; }
+    if (files.length > RP_MAX) { showAppToast(t('wl_scan_max').replace('{n}', RP_MAX)); files = files.slice(0, RP_MAX); }
+    if (files.some(f => f.type === 'application/pdf' && f.size > RP_PDF_MAX)) { showAppToast(t('wl_scan_too_big'), 'error'); return; }
+    const seq = ++fcScanSeq;
+    fcScanList = [];
+    fcScanStep('reading');
+    openModal('modal-fin-card-scan');
+    let res = null, out = {};
+    try {
+        const payload = [];
+        for (const f of files) payload.push(f.type === 'application/pdf' ? await fileToBase64(f) : await downscaleImageToBase64(f, 1600, 0.85));
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+        if (!token) throw new Error('no session');
+        const send = () => fetch(`${SUPABASE_URL}/functions/v1/scan-recurring-photo`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ mode: 'cards', files: payload.map(p => ({ base64: p.base64, mediaType: p.mediaType })), language: currentLang }),
+        });
+        res = await send().catch(() => null);
+        if (seq === fcScanSeq && (!res || res.status >= 500)) res = await send().catch(() => null);
+        out = res ? await res.json().catch(() => ({})) : {};
+    } catch (e) {
+        out = { error: 'failed' };
+    }
+    const modal = document.getElementById('modal-fin-card-scan');
+    if (seq !== fcScanSeq || !modal || !modal.classList.contains('open')) return;
+    const fail = (key, kind) => { closeModal('modal-fin-card-scan'); showAppToast(t(key), kind); };
+    if (res && (res.status === 402 || out.error === 'limit_reached')) {
+        closeModal('modal-fin-card-scan');
+        if (out.scope === 'free_lifetime') rpLimitFree();
+        else if (typeof openAiTopupSheet === 'function') openAiTopupSheet();
+        else showAppToast(t('ai_monthly_limit_reached'), 'error');
+        return;
+    }
+    if (out.error === 'too_big' || (res && res.status === 413)) { fail('wl_scan_too_big', 'error'); return; }
+    if (out.error === 'no_cards') { fail('fin_card_photo_none', 'error'); return; }
+    if (!res || !res.ok || !out.ok || !Array.isArray(out.cards)) { fail('finance_recurring_photo_failed', 'error'); return; }
+    if (out.triesUsed != null) rpUsed = out.triesUsed;
+    if (typeof loadAiUsage === 'function') loadAiUsage().catch(() => {});
+    await fcLoad();
+    fcScanList = out.cards.map(c => {
+        const l4 = fcClean(c.last4);
+        const lim = Number(c.credit_limit);
+        return { name: String(c.name || '').slice(0, 40), last4: fcValid(l4) ? l4 : '', limit: isFinite(lim) && lim > 0 ? Math.round(lim * 100) / 100 : '', checked: fcValid(l4) };
+    }).filter(c => c.name || c.last4);
+    if (!fcScanList.length) { fail('fin_card_photo_none', 'error'); return; }
+    fcScanStep('review');
+    fcScanRender();
+}
+function fcScanRender() {
+    const list = document.getElementById('fin-card-scan-list');
+    if (!list) return;
+    const esc = escapeHtmlForReport;
+    list.innerHTML = fcScanList.map((c, i) => `
+        <li class="fc-scan-row" data-i="${i}">
+            <input type="checkbox" class="import-review-checkbox" ${c.checked ? 'checked' : ''} aria-label="${esc(c.name || ('••' + c.last4))}" data-f="checked">
+            <div class="fc-scan-fields">
+                <input type="text" maxlength="40" autocomplete="off" value="${esc(c.name)}" placeholder="${esc(t('fin_card_name_short'))}" aria-label="${esc(t('fin_card_name_ph'))}" data-f="name">
+                <div class="fc-scan-pair">
+                    <input type="text" class="fc-digits" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${esc(c.last4)}" placeholder="${esc(t('fin_card_last4_ph'))}" aria-label="${esc(t('fin_card_last4_ph'))}" data-f="last4">
+                    <input type="number" inputmode="decimal" min="0" value="${c.limit === '' ? '' : esc(String(c.limit))}" placeholder="${esc(t('fin_card_limit_short'))}" aria-label="${esc(t('fin_card_limit_ph'))}" data-f="limit">
+                </div>
+            </div>
+        </li>`).join('');
+    fcScanLabel();
+}
+// עדכון מהשדות של הרשימה (קישור אחד לכל הרשימה)
+document.addEventListener('input', e => {
+    const el = e.target;
+    const row = el && el.closest && el.closest('#fin-card-scan-list .fc-scan-row');
+    if (!row) return;
+    const c = fcScanList[+row.dataset.i];
+    if (!c) return;
+    const f = el.dataset.f;
+    if (f === 'checked') c.checked = el.checked;
+    else if (f === 'name') c.name = el.value;
+    else if (f === 'limit') c.limit = el.value;
+    else if (f === 'last4') {
+        c.last4 = fcClean(el.value);
+        // 4 ספרות שהושלמו ביד - הכרטיס מסומן לבד
+        if (fcValid(c.last4) && !c.checked) { c.checked = true; const cb = row.querySelector('[data-f="checked"]'); if (cb) cb.checked = true; }
+    }
+    fcScanLabel();
+});
+document.addEventListener('change', e => {
+    const el = e.target;
+    if (el && el.dataset && el.dataset.f === 'checked' && el.closest('#fin-card-scan-list')) {
+        const c = fcScanList[+el.closest('.fc-scan-row').dataset.i];
+        if (c) { c.checked = el.checked; fcScanLabel(); }
+    }
+});
+function fcScanLabel() {
+    const btn = document.getElementById('fin-card-scan-save');
+    if (btn) btn.textContent = `${t('finance_recurring_photo_add_btn')} (${fcScanList.filter(c => c.checked).length})`;
+}
+async function fcScanSave() {
+    if (!supabaseClient || !currentUserId) return;
+    const picked = fcScanList.filter(c => c.checked);
+    if (!picked.length) { closeModal('modal-fin-card-scan'); return; }
+    if (picked.some(c => !fcValid(c.last4))) { showAppToast(t('fin_card_bad_last4'), 'error'); return; }
+    const rows = [];
+    picked.forEach(c => {
+        if (rows.some(r => r.last4 === c.last4)) return;
+        const old = fcCard(c.last4);
+        let lim = parseFloat(c.limit);
+        lim = isFinite(lim) && lim > 0 ? Math.min(Math.round(lim * 100) / 100, 100000000) : null;
+        rows.push({ user_id: currentUserId, last4: c.last4, name: String(c.name || '').trim().slice(0, 40) || (old && old.name) || null,
+            credit_limit: lim != null ? lim : (old && Number(old.credit_limit) > 0 ? Number(old.credit_limit) : null), updated_at: new Date().toISOString() });
+    });
+    const { error } = await supabaseClient.from('payment_cards').upsert(rows, { onConflict: 'user_id,last4' });
+    if (error) { showAppToast(t('finance_recurring_add_failed'), 'error'); return; }
+    closeModal('modal-fin-card-scan');
+    fcScanList = [];
+    showAppToast(t('fin_card_photo_added'));
     await loadRecurringExpenses();
 }

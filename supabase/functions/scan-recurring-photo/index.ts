@@ -8,6 +8,10 @@
 //   out: { ok: true, items: [{ name, amount, kind, installment_current, installment_total, total_amount, category, source, card_last4 }] }
 //        card_last4 = ONLY the last 4 digits of the card when shown (her ask 2026-12-17: "שישמור רק את 4 הספרות האחרונות") - never more
 //        { error: "no_items" } when the files have no recurring charge in them (not counted)
+//   mode "cards" (her ask 2026-12-17: "רציתי את זה בתמונה של AI ... אפילו כמה כרטיסים בשורה עם כל ההסברים שיכניסו ישר"):
+//        in:  { mode: "cards", files, language } - a screenshot of a bank / card app's cards screen, a statement, a list of cards
+//        out: { ok: true, cards: [{ name, last4, credit_limit }] } - last4 = ONLY the last 4 digits, never more; { error: "no_cards" }
+//        Same limits and the same two free reads as above (one counter for the budget's photo reading)
 //
 // Limits: TWO free reads for life for everyone (user_ai_usage.recurring_scan_lifetime_used; her words "2 ניסיונות סך הכל
 // ... ואז פשוט לשלם פרימיום כרגיל"). Premium (or Nourish+) uses one action of the monthly AI allowance shared by every
@@ -91,6 +95,46 @@ const READ_TOOL = {
     },
 };
 
+// 🏦 mode "cards": the person's payment cards - name, ONLY the last 4 digits, credit limit
+const READ_CARDS_TOOL = {
+    name: "read_cards",
+    description: "The payment cards (credit / debit / charge cards) shown in the files.",
+    input_schema: {
+        type: "object",
+        properties: {
+            found: { type: "boolean", description: "false when the files show no payment card at all." },
+            cards: {
+                type: "array",
+                items: {
+                    type: "object",
+                    properties: {
+                        name: { type: ["string", "null"], description: "The card's name as written - issuer, brand, card type or nickname (e.g. 'ויזה כאל', 'Max Gold', 'Isracard', 'Amex Platinum'), never translated, WITHOUT any digits of the card number. null when no name is shown." },
+                        last4: { type: ["string", "null"], description: "ONLY the last 4 digits of the card number when shown (e.g. '•••• 1234', 'מסתיים ב-1234', 'ending 1234'). Exactly 4 digits, never more. null when not shown." },
+                        credit_limit: { type: ["number", "null"], description: "The card's credit limit / credit line (מסגרת, מסגרת אשראי, credit limit) as a plain number with no currency sign or separators (e.g. 15000). NOT the used amount alone, NOT the available amount alone, NOT a bill. null when not shown." },
+                    },
+                    required: ["name", "last4", "credit_limit"],
+                },
+            },
+        },
+        required: ["found", "cards"],
+    },
+};
+
+function cardsPromptText(count: number, lang: string): string {
+    return (count > 1 ? `These ${count} files are photos or screenshots of the same person's cards, possibly overlapping. ` : "") +
+        "The files show payment cards - a bank's or card company's cards screen, a statement header, a list of cards, or a photo of a card. " +
+        "Fill the read_cards tool with every card in them.\n\n" +
+        "Rules:\n" +
+        "- One entry per card. The same card seen twice (same last 4 digits, or the same name with no digits) is listed ONCE.\n" +
+        "- last4 = ONLY the last 4 digits of the card number. Never copy more digits of a card number, the expiry date, the security code, the cardholder's name, an account number or an ID number anywhere.\n" +
+        "- credit_limit = the card's limit / credit line. If the screen shows both the used amount and the available amount but no limit, credit_limit = used + available. Never the used amount alone, the available amount alone, or a bill.\n" +
+        "- name = short, as written (issuer, brand, card type, or the person's nickname for it), never translated.\n" +
+        "- Skip phone or app chrome (clock, battery, buttons, ads), single transactions and totals rows.\n" +
+        "- If a word or number is illegible, leave that field null rather than guessing.\n" +
+        `- The app is in ${LANG_NAMES[lang] || "English"}; that changes nothing above - names stay as written.\n` +
+        "- No payment card in the files at all: found false and an empty cards list.";
+}
+
 function promptText(count: number, lang: string): string {
     return (count > 1 ? `These ${count} files are photos or screenshots of the same person's recurring charges, possibly overlapping. ` : "") +
         "The file shows recurring charges - a bank's standing-orders / direct-debits page, a credit card's installments list, " +
@@ -121,6 +165,25 @@ const money = (v: any): number | null => {
 };
 // a card / account number that slipped into a text field - never kept
 const stripDigits = (s: string) => s.replace(/\d[\d\s-]{5,}\d/g, "").replace(/\s+/g, " ").trim();
+
+// deno-lint-ignore no-explicit-any
+function cleanCards(list: any): unknown[] {
+    const seen = new Set<string>();
+    // deno-lint-ignore no-explicit-any
+    return (Array.isArray(list) ? list : []).map((x: any) => {
+        // only the last 4 digits - anything else (a longer number, letters) is dropped
+        const last4 = typeof x?.last4 === "string" && /^\d{4}$/.test(x.last4.trim()) ? x.last4.trim() : null;
+        let name = x?.name ? stripDigits(String(x.name)) : "";
+        // "ויזה •••• 1234" - the digits are kept only in last4
+        name = name.replace(/[\s•*·.\-–]*\d{4}\s*$/, "").replace(/[\s•*·.\-–]+$/, "").trim().slice(0, 40);
+        const limit = money(x?.credit_limit);
+        if (!name && !last4) return null;
+        const key = last4 || `n:${name.toLowerCase()}`;
+        if (seen.has(key)) return null;
+        seen.add(key);
+        return { name: name || null, last4, credit_limit: limit };
+    }).filter(Boolean).slice(0, 20);
+}
 
 // deno-lint-ignore no-explicit-any
 function cleanItems(list: any): unknown[] {
@@ -179,6 +242,7 @@ Deno.serve(async (req) => {
                 : { type: "image", source: { type: "base64", media_type: mt, data } });
         }
         const lang = typeof body.language === "string" && LANG_NAMES[body.language] ? body.language : "en";
+        const cardsMode = body.mode === "cards";
 
         // 🤖 המכסה החודשית המשותפת (ר' _shared/ai-allowance.ts). New Me / Nourish+ כולל פרימיום
         const plan = await aiPlanFor(supabase, userId, DEV_SUPERUSER_EMAILS.includes(userEmail));
@@ -201,8 +265,8 @@ Deno.serve(async (req) => {
             body: JSON.stringify({
                 model: ANTHROPIC_MODEL,
                 max_tokens: 6000,
-                messages: [{ role: "user", content: [...blocks, { type: "text", text: promptText(raw.length, lang) }] }],
-                tools: [READ_TOOL],
+                messages: [{ role: "user", content: [...blocks, { type: "text", text: cardsMode ? cardsPromptText(raw.length, lang) : promptText(raw.length, lang) }] }],
+                tools: [cardsMode ? READ_CARDS_TOOL : READ_TOOL],
                 // Sonnet 5.5 answers 400 to a forced tool ("tool"/"any") - "auto" + the prompt's "Fill the read_recurring tool"
                 tool_choice: { type: "auto" },
             }),
@@ -218,8 +282,10 @@ Deno.serve(async (req) => {
         const toolUseBlock = (anthropicJson.content || []).find((b: any) => b.type === "tool_use");
         if (!toolUseBlock) return jsonResponse({ error: "no_extraction" }, 502);
         const input = toolUseBlock.input || {};
-        const items = cleanItems(input.items);
-        if (input.found === false || !items.length) return jsonResponse({ error: "no_items" });
+        const items = cardsMode ? [] : cleanItems(input.items);
+        const cards = cardsMode ? cleanCards(input.cards) : [];
+        if (cardsMode && (input.found === false || !cards.length)) return jsonResponse({ error: "no_cards" });
+        if (!cardsMode && (input.found === false || !items.length)) return jsonResponse({ error: "no_items" });
 
         if (gate.freeTry) {
             await supabase.from("user_ai_usage").upsert(
@@ -230,7 +296,8 @@ Deno.serve(async (req) => {
             await aiSpend(supabase, userId, plan, "ai");
         }
 
-        return jsonResponse({ ok: true, items, triesUsed: gate.freeTry ? lifetimeUsed + 1 : null });
+        const triesUsed = gate.freeTry ? lifetimeUsed + 1 : null;
+        return jsonResponse(cardsMode ? { ok: true, cards, triesUsed } : { ok: true, items, triesUsed });
     } catch (err) {
         await noteAiCrash(supabase, "scan-recurring-photo", err);
         return jsonResponse({ error: "server_error", detail: redactKey(String(err)) }, 500);

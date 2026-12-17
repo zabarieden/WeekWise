@@ -16899,6 +16899,14 @@ span.fc-tag { cursor: default; }
 .fc-chip-label { min-width: 0; overflow-wrap: anywhere; text-align: start; }
 .fc-chip-none { color: var(--text-secondary); }
 .fc-delete { margin-top: 4px; }
+/* 📷 כרטיסים מתמונות - הרשימה לבדיקה: סימון, שם, ובשורה מתחת 4 ספרות ומסגרת (fin-cards.js fcScanRender) */
+.fc-scan-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fc-scan-list .fc-scan-row { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px; border-radius: 14px; background: var(--bg-row); }
+.fc-scan-row .import-review-checkbox { flex: none; margin-top: 13px; }
+.fc-scan-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fc-scan-fields input { box-sizing: border-box; width: 100%; min-width: 0; margin: 0; }
+/* בטלפון אחד מתחת לשני (אחרת "מסגרת האשראי (לא חובה)" נחתך), ובמסך רחב זה לצד זה */
+.fc-scan-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 8px; }
 /* 📖 "לקנות" בפינת הקריאה: התיאור של ספר מהמומלצים מתחת לשורה, לכל הרוחב (books-recs.js brecRowDesc) */
 .book-row.has-desc { flex-wrap: wrap; row-gap: 8px; }
 .book-row.has-desc .book-row-main { flex-basis: 0; }

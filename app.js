@@ -16051,6 +16051,8 @@ async function confirmRecurringExpenseImport() {
     }));
     const { error } = await supabaseClient.from('recurring_expenses').insert(payloads);
     if (error) { showAppToast(t('finance_recurring_import_failed'), 'error'); return; }
+    // 🏦 כרטיס חדש שנקרא בתמונות נכנס ל"הכרטיסים שלי" עם שם הבנק / הכרטיס (fin-cards.js, 2026-12-17)
+    if (anyCard && typeof fcAutoAdd === 'function') await fcAutoAdd(selected.map(c => ({ last4: c.cardLast4 || sharedCard, name: c.source || source })));
     closeModal('modal-import-recurring-expenses');
     showAppToast(t(recurringImportFromPhoto ? 'finance_recurring_photo_added' : 'finance_recurring_import_success').replace('{count}', String(payloads.length)));
     await Promise.all([loadRecurringExpenses(), renderFinanceSummary()]);
