@@ -37,7 +37,7 @@ const SYNC_LS_KEYS = [
     // ⏰ "תזכיר לי עוד מעט": מספר הדקות האחרון שנבחר
     'weekwise_snooze_min',
     // ↔️ סדר הלשוניות של "היום שלי" וסדר הצ'יפים של היעדים
-    'weekwise_myday_tab_order_{u}', 'weekwise_gv_goal_order_{u}',
+    'weekwise_myday_tab_order2_{u}', 'weekwise_gv_goal_order_{u}',
 ];
 // מה צריך להתעדכן על המסך כשערך הגיע ממכשיר אחר (כל השאר נקרא מחדש בציור הבא)
 const SYNC_LS_REFRESH = {
@@ -50,7 +50,7 @@ const SYNC_LS_REFRESH = {
     'weekwise_day_slots_{u}': () => { if (typeof loadDaySlotsConfig === 'function') loadDaySlotsConfig(); },
     'weekwise_meal_count': () => { if (typeof applyMealRowCounts === 'function') applyMealRowCounts(); },
     'weekwise_snack_count': () => { if (typeof applyMealRowCounts === 'function') applyMealRowCounts(); },
-    'weekwise_myday_tab_order_{u}': () => { if (typeof applyMyDayTabOrder === 'function') applyMyDayTabOrder(); },
+    'weekwise_myday_tab_order2_{u}': () => { if (typeof applyMyDayTabOrder === 'function') applyMyDayTabOrder(); },
     'weekwise_gv_goal_order_{u}': () => { if (document.getElementById('vision-drawer-overlay')?.classList.contains('open') && typeof renderVisionGoalsList === 'function') renderVisionGoalsList(); },
 };
 // בכניסה המסך עוד לא צויר (הכול נקרא אחרי הטעינה) - מרעננים רק את מה שכבר הוחל לפני הכניסה

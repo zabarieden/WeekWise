@@ -7,7 +7,7 @@
 // בשבוע ופתק שבועי ריק שמתקפל לסיכה. לא נבחרו (לא לבנות): "מה עכשיו?", יעד החודש בבית, הספר
 // שבקריאה, "+" אחד לכל דבר, החלקה למעלה מכל מקום במסך, ו"איך הבוקר?"
 
-let myDayFilter = 'all';            // all | tasks | routine | food | calendar
+let myDayFilter = 'all';            // all | food | tasks (שגרה ופגישות - ב"הכול", 2026-12-17)
 // 📌 בכל פתיחה של "היום שלי" - הלשונית הראשונה בסדר שלי (בקשתה 2026-12-12: "הגיוני שהתזונה יפתח... ולא הכל"),
 // עד שנוגעים בלשונית אחרת. בלי סדר שמור הראשונה היא "הכול", כמו קודם
 let myDayFilterAuto = true;
@@ -355,8 +355,8 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
         // בעמודת השעה - שעת ההתחלה; טווח הפגישה (10:00–11:00) בשורה הקטנה מתחת לשם - גם לאירוע עם שעת סיום (2026-12-05)
         const range = ev.end_time && ev.event_time && ev.end_time > ev.event_time ? meetingTimeRange(ev) : '';
         items.push({
-            // משימה ביומן שחוזרת (recurrence_group_id) - ב"שגרה"; משימה של פעם אחת - ב"משימות"
-            kind: kind === 'task' ? 'task' : 'calendar', group: kind === 'task' ? (ev.recurrence_group_id ? 'routine' : 'tasks') : 'calendar',
+            // כל משימה ביומן (גם כזו שחוזרת) - ב"משימות"; הלשונית "שגרה" הוסרה (2026-12-17)
+            kind: kind === 'task' ? 'task' : 'calendar', group: kind === 'task' ? 'tasks' : 'calendar',
             minutes: scheduleTimeToMinutes(ev.event_time), done: !!ev.is_completed, checkable: true,
             title: ev.event_title, toggle: checked => toggleEventOccurrenceCompletion(ev.id, checked), place: ev.location || '',
             build: () => myDayRow({
@@ -600,16 +600,14 @@ function myDayFormatMinutes(m) {
 }
 
 // מצייר את ציר הזמן ל-#today-tasks-list (המגירה הפתוחה) לפי הסינון שנבחר
-// ◎ הפוקוס עבר ממסך הבית לראש הלשונית "שגרה" (הבחירה שלה 6, 2026-12-12). כשאין לשוניות בכלל (רק סוג אחד של דברים היום) -
-// בראש "היום שלי". נגיעה סוגרת את "היום שלי" ופותחת את הפוקוס
+// ◎ הפוקוס עבר ממסך הבית ל"היום שלי" (הבחירה שלה 6, 2026-12-12); מאז 2026-12-17 - בראש הלשונית "הכול".
+// נגיעה סוגרת את "היום שלי" ופותחת את הפוקוס
 const MY_DAY_FOCUS_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>';
 function myDayFocusBtnShows(items) {
     // בסיור הפוקוס מראים את הכפתור גם ביום ריק (appTourFocusBtn ב-app.js)
     if (!items.length) return typeof appTourFocusDemo !== 'undefined' && appTourFocusDemo;
-    if (myDayFilter === 'routine') return true;
-    if (myDayFilter !== 'all') return false;
-    // יום בלי שגרה - גם בראש "הכול", אחרת הפוקוס לא היה בשום מקום (בקשתה 2026-12-13: "לא הבנתי לאן הפוקוס נעלם")
-    return !myDayGroups.has('routine');
+    // ◎ בראש "הכול" - הלשונית "שגרה" הוסרה (בקשתה 2026-12-17: "טאבים של שגרה ... לא צריך כי יש שם הכל")
+    return myDayFilter === 'all';
 }
 function myDayFocusBtnHtml() {
     const wrap = document.createElement('div');
@@ -715,8 +713,6 @@ function syncMyDayFilterChips(items) {
     const groups = new Set(items.flatMap(it => [it.group, it.alsoGroup]).filter(Boolean));
     // יעד החודש של אוכל נמצא ב"תזונה"
     if (myDayFocusGoalIsFood(myDayFocusGoal())) groups.add('food');
-    // 🔁 "שגרה" נחשבת בכל יום שיש בו שגרה - גם כשכל מה שבה הוא אוכל (שנמצא ב"תזונה")
-    if (items.some(it => it.kind === 'routine')) groups.add('routine');
     myDayGroups = groups;
     let current = myDayFilter;
     const btns = [...document.querySelectorAll('#myday-filters .myday-filter')];
@@ -738,7 +734,8 @@ function syncMyDayFilterChips(items) {
 // להחליף לו מקום... גם במחשב וגם במובייל"). הסדר נשמר לכל משתמש וזהה בכל המכשירים (SYNC_LS_KEYS ב-sync-prefs.js)
 const MY_DAY_TAB_HOLD_MS = 450;
 function myDayTabOrderKey() {
-    return typeof currentUserId !== 'undefined' && currentUserId ? `weekwise_myday_tab_order_${currentUserId}` : null;
+    // מפתח חדש (2026-12-17): כשנשארו רק הכול · תזונה · משימות - כולם (וגם היא) מתחילים מהסדר החדש; הסדר הישן לא נקרא יותר
+    return typeof currentUserId !== 'undefined' && currentUserId ? `weekwise_myday_tab_order2_${currentUserId}` : null;
 }
 function myDayTabOrderRead() {
     const k = myDayTabOrderKey();
@@ -1002,7 +999,7 @@ function myDayFilterToFirst() {
 }
 function setMyDayFilter(filter) {
     myDayFilterAuto = false;
-    myDayFilter =['all', 'tasks', 'routine', 'food', 'calendar'].includes(filter) ? filter : 'all';
+    myDayFilter = ['all', 'food', 'tasks'].includes(filter) ? filter : 'all';
     document.querySelectorAll('#myday-filters .myday-filter').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.filter === myDayFilter ? 'true' : 'false'));
     const container = document.getElementById('today-tasks-list');
     if (container) renderMyDayTimeline(container, myDayItems, myDayFocusItems);

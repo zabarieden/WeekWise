@@ -1700,12 +1700,12 @@
                         <button type="button" class="hamburger-drawer-close" onclick="closeTodayPeekPanel()" data-i18n-aria-label="close_btn" aria-label="Close">✕</button>
                     </div>
                 </div>
+                <!-- 🗂️ רק הכול · תזונה · משימות (בקשתה 2026-12-17: "טאבים של שגרה ו... לא צריך כי יש שם הכל. אז תשאיר, הכל, תזונה
+                     ומשימות בסדר הזה כדיפולט") - השגרה והפגישות נמצאות ב"הכול". לא להחזיר את "שגרה" / "פגישות ואירועים" -->
                 <div class="myday-filters" id="myday-filters">
                     <button type="button" class="myday-filter" data-filter="all" aria-pressed="true" onclick="setMyDayFilter('all')" data-i18n="myday_filter_all">All</button>
-                    <button type="button" class="myday-filter" data-filter="tasks" aria-pressed="false" onclick="setMyDayFilter('tasks')" data-i18n="myday_filter_tasks">Tasks</button>
-                    <button type="button" class="myday-filter is-routine" data-filter="routine" aria-pressed="false" onclick="setMyDayFilter('routine')" data-i18n="myday_filter_routine">Routine</button>
                     <button type="button" class="myday-filter is-food" data-filter="food" aria-pressed="false" onclick="setMyDayFilter('food')" data-i18n="myday_filter_food">Nutrition</button>
-                    <button type="button" class="myday-filter is-calendar" data-filter="calendar" aria-pressed="false" onclick="setMyDayFilter('calendar')" data-i18n="myday_filter_calendar">Calendar</button>
+                    <button type="button" class="myday-filter" data-filter="tasks" aria-pressed="false" onclick="setMyDayFilter('tasks')" data-i18n="myday_filter_tasks">Tasks</button>
                 </div>
                 <!-- 🎯 יעד החודש - שורה קטנה עם התקדמות, לחיצה פותחת את "היעדים שלי". מתחת ללשוניות (2026-12-08): יעד של אוכל מופיע
                      רק ב"תזונה", ויעד אחר לא שם - כך שהלשוניות לא זזות כשעוברים ביניהן -->
@@ -5591,7 +5591,7 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=815"></script>
+    <script src="i18n/core.js?v=816"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
     <script src="app.js?v=860"></script>
@@ -5601,7 +5601,7 @@
     <script src="food-find.js?v=2"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
-    <script src="sync-prefs.js?v=10"></script>
+    <script src="sync-prefs.js?v=11"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=8"></script>
     <script src="calendar-extras.js?v=3"></script>
@@ -5626,7 +5626,7 @@
     <script src="books.js?v=19"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=11"></script>
-    <script src="home.js?v=104"></script>
+    <script src="home.js?v=105"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=10"></script>
     <script src="meals-table.js?v=5"></script>
