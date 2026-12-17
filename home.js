@@ -692,7 +692,7 @@ function myDayNowMarker(now) {
 
 // 🗂️ כל הלשוניות תמיד מוצגות - גם ביום שיש בו רק סוג אחד של דברים (בקשתה 2026-12-15: "אין את כל הטאבים איפה התזונה והכל",
 // בטלפון ובמחשב). לשונית בלי כלום היום: "תזונה" - הסיכום של האוכל (כמה נאכל מתוך היעד, ✎ לתפריט); האחרות - "אין כאן כלום".
-// בפתיחה (myDayFilterAuto) - הלשונית הראשונה לפי הסדר שיש בה משהו היום, וביום עם סוג אחד בלבד - "הכול"
+// בפתיחה (myDayFilterAuto) - הלשונית הראשונה לפי הסדר שיש בה משהו היום ("תזונה" תמיד, 2026-12-17)
 let myDayGroups = new Set();
 function syncMyDayFilterChips(items) {
     myDayTabsReady();
@@ -706,7 +706,9 @@ function syncMyDayFilterChips(items) {
     const btns = [...document.querySelectorAll('#myday-filters .myday-filter')];
     btns.forEach(btn => btn.classList.remove('hidden'));
     if (myDayFilterAuto) {
-        const first = groups.size < 2 ? null : btns.find(b => b.dataset.filter === 'all' || groups.has(b.dataset.filter));
+        // בפתיחה - הלשונית הראשונה לפי הסדר שלה (בקשתה 2026-12-17: "אם התזונה זה הטאב הראשון למה הכל עדיין נפתח בפתיחה").
+        // "תזונה" תמיד נחשבת (גם בלי אוכל היום יש בה הסיכום של האוכל); לשונית אחרת בלי כלום היום - מדלגים לבאה
+        const first = btns.find(b => b.dataset.filter === 'all' || (b.dataset.filter === 'food' && typeof fdRender === 'function') || groups.has(b.dataset.filter));
         current = first ? first.dataset.filter : 'all';
     }
     if (current !== myDayFilter) {
