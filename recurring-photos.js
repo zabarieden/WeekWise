@@ -74,6 +74,7 @@ async function rpRun(fileList) {
     recurringImportFromPhoto = true;
     recurringImportCandidates = [];
     document.getElementById('recurring-import-source-input').value = '';
+    document.getElementById('recurring-import-card-input').value = '';
     rpShowStep('reading');
     openModal('modal-import-recurring-expenses');
     let res = null, out = {};
@@ -123,6 +124,7 @@ async function rpRun(fileList) {
             installmentCurrent: current, installmentTotal: inst ? x.installment_total : null,
             endDate: inst && left > 0 ? addMonthsToDateString(today, left) : null,
             source: x.source || null,
+            cardLast4: typeof FC_ON !== 'undefined' && FC_ON && typeof x.card_last4 === 'string' && /^\d{4}$/.test(x.card_last4) ? x.card_last4 : null,   // 🏦 רק 4 הספרות האחרונות (fin-cards.js)
         };
     }).filter(c => c.name);
     if (!candidates.length) { fail('finance_recurring_photo_none', 'error'); return; }

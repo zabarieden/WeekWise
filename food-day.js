@@ -398,7 +398,8 @@ function fdDayNums(shown) {
     // יעד היום: עם Nourish+ בציר - היעד של Nourish+ (1,300 / 1,500 או המספר שנבחר), אחרת יעד הקלוריות של מעקב הארוחות
     const nm = meals.some(it => it.kind === 'newme') && typeof nmGoal === 'function';
     const goal = nm ? nmGoal() : (typeof getCalorieDailyGoal === 'function' ? getCalorieDailyGoal() : 2000);
-    return { meals, sessions, burn, eaten, nm, goal, budget: goal + burn };
+    // היעד קבוע - מה שנשרף באימונים מוצג רק כמידע ולא מגדיל את התקציב (בקשתה 2026-12-17)
+    return { meals, sessions, burn, eaten, nm, goal, budget: goal };
 }
 
 // --- 💜 ההודעה של היום באוכל, מתחת לסיכום (בקשתה 2026-12-14): הגענו ליעד / עד 50 מעל - "איזה יום נפלא" /
@@ -632,7 +633,7 @@ function fdRender(container, shown) {
     sum.innerHTML = `
         <span class="fd-sum-top" aria-hidden="true"><span class="fd-sum-eaten"><b><bdi>${fdEsc(fdNum(eaten))}</bdi></b> / <bdi>${fdEsc(fdNum(budget))}</bdi></span><span class="fd-sum-status">${fdEsc(status)}</span></span>
         <span class="fd-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
-        ${burn > 0 ? `<span class="fd-sum-note" aria-hidden="true">${fdEsc(t('fd_goal_burn').replace('{goal}', fdNum(goal)).replace('{burn}', fdNum(burn)))}</span>` : ''}`;
+        ${burn > 0 ? `<span class="fd-sum-note">🏃 ${fdEsc(t('kcal_burn_info').replace('{n}', fdNum(burn)))}</span>` : ''}`;
     sum.onclick = fdOpenTracker;
     container.appendChild(sum);
     const mood = fdMoodNode(nums);

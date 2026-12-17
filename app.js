@@ -2784,7 +2784,7 @@ const APP_TOUR_WORLDS = {
     calories: { icon: '🔥', key: 'calorie_metrics_title', ids: ['m_calories', 'x_kcal_stats', 'x_kcal_goal', 'x_kcal_month', 'x_kcal_weight'] },
     water: { icon: '💧', key: 'water_title', ids: ['m_water', 'x_water_lake', 'x_water_cups', 'x_water_quiz'] },
     sport: { icon: '🏋️', key: 'hamburger_sport_tracking_label', ids: ['m_sport', 'x_sport_plan', 'x_sport_log', 'x_sport_add'] },
-    budget: { icon: '💰', key: 'bottom_tab_finance', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_cycle', 'x_fin_cats', 'x_fin_inst', 'x_fin_standing', 'x_fin_history', 'x_fin_ai'] },
+    budget: { icon: '💰', key: 'bottom_tab_finance', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_cycle', 'x_fin_cats', 'x_fin_inst', 'x_fin_standing', 'x_fin_cards', 'x_fin_history', 'x_fin_ai'] },
     receipts: { icon: '🧾', key: 'receipts_entry_title', ids: ['m_receipts', 'x_receipts', 'x_receipts_mail'] },
     work: { icon: '💻', key: 'work_title', ids: ['m_work', 'x_work_quick', 'x_work_new', 'x_work_week', 'x_work_top', 'x_work_link'] },
     links: { icon: '🔗', key: 'links_title', ids: ['m_links', 'x_links_add', 'x_links_list'] },
@@ -13364,7 +13364,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_pdf', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['meals_table', 'food_not_found','food_variety', 'food_coffee', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
-    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_recurring_photo', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
+    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_recurring_photo', 'finance_cards', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'vision_cards', 'achievements', 'goal_edit', 'goals_month', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_map', 'change_trial', 'change_shrink', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
@@ -13386,6 +13386,8 @@ const HELP_FAQ_WHEN = {
     wl_scan: () => typeof WL_SCAN_ON !== 'undefined' && WL_SCAN_ON,
     // 📷 הוראות קבע ותשלומים מתמונות - רק כשהקריאה דלוקה (RP_SCAN_ON ב-recurring-photos.js)
     finance_recurring_photo: () => typeof RP_SCAN_ON !== 'undefined' && RP_SCAN_ON,
+    // 🏦 הכרטיסים שלי - רק כשהם דלוקים (FC_ON ב-fin-cards.js)
+    finance_cards: () => typeof FC_ON !== 'undefined' && FC_ON,
     // מה שיש במתנה בסוף האתגרים הוא הפתעה (לפי בקשה מפורשת) - השאלה מופיעה רק אחרי שהמתנה נפתחה
     new_me_advanced: () => typeof nmChAllDone === 'function' && nmChAllDone(),
     routine_newme_sync: () => typeof hasNewMe !== 'undefined' && hasNewMe,
@@ -15381,10 +15383,15 @@ let editingRecurringExpenseId = null;
 async function loadRecurringExpenses() {
     if (!supabaseClient || !currentUserId) return;
     // גם בלי פרימיום טוענים - מה שנוסף ב"📷 מתמונות" (שתי הקריאות החינמיות, recurring-photos.js) נשאר ומוצג
-    const { data } = await supabaseClient.from('recurring_expenses').select('*').eq('user_id', currentUserId).order('start_date', { ascending: false });
+    // 🏦 הכרטיסים שלי (fin-cards.js) נטענים יחד איתן - השם והמסגרת של כל כרטיס
+    const [{ data }] = await Promise.all([
+        supabaseClient.from('recurring_expenses').select('*').eq('user_id', currentUserId).order('start_date', { ascending: false }),
+        typeof fcLoad === 'function' ? fcLoad() : null,
+    ]);
     cachedRecurringExpenses = data || [];
     renderRecurringInstallmentsSection();
     renderRecurringStandingOrdersSection();
+    if (typeof fcRender === 'function') fcRender();
 }
 
 function isRecurringExpenseActive(item) {
@@ -15591,7 +15598,10 @@ function buildRecurringExpenseTypeBadgesHtml(item, today) {
     const progress = t('finance_recurring_installment_progress').replace('{current}', liveCurrent).replace('{total}', item.installment_total);
     const totalPaid = Number(item.amount) * item.installment_total;
     const totalBadge = t('finance_recurring_total_paid').replace('{total}', totalPaid.toLocaleString());
-    return `<span class="recurring-expense-source-tag">💳 ${progress}</span><span class="recurring-expense-source-tag">${totalBadge}</span>`;
+    // "נשארו X" - מה שעוד נשאר לשלם (אותו חישוב כמו במסגרת של הכרטיס, fin-cards.js)
+    const left = typeof fcInstallmentLeft === 'function' ? fcInstallmentLeft(item, today) : 0;
+    const leftBadge = left > 0 ? `<span class="recurring-expense-source-tag">${t('fin_installment_left').replace('{amount}', left.toLocaleString(undefined, { maximumFractionDigits: 2 }))}</span>` : '';
+    return `<span class="recurring-expense-source-tag">💳 ${progress}</span><span class="recurring-expense-source-tag">${totalBadge}</span>${leftBadge}`;
 }
 
 function buildRecurringExpenseRowEl(item, today) {
@@ -15614,6 +15624,7 @@ function buildRecurringExpenseRowEl(item, today) {
         <div class="finance-history-main">
             <span class="finance-history-category">${escapeHtmlForReport(item.name)}</span>
             ${item.source ? `<span class="recurring-expense-source-tag">${escapeHtmlForReport(item.source)}</span>` : ''}
+            ${typeof fcRowChipHtml === 'function' ? fcRowChipHtml(item, ended) : ''}
             ${buildRecurringExpenseTypeBadgesHtml(item, today)}
             <span class="finance-history-date">${badgeText}</span>
         </div>
@@ -15728,6 +15739,7 @@ function openAddRecurringExpenseModal(type) {
     document.getElementById('recurring-total-input').value = '';
     document.getElementById('recurring-installments-count-input').value = '';
     document.getElementById('recurring-source-input').value = '';
+    document.getElementById('recurring-card-input').value = '';
     populateRecurringCategoryOptions();
     updateCustomSelectDisplay('recurring-category-select');
     const startInput = document.getElementById('recurring-start-date-input');
@@ -15754,6 +15766,7 @@ function openEditRecurringExpenseModal(id) {
     document.getElementById('recurring-total-input').value = '';
     document.getElementById('recurring-installments-count-input').value = item.installment_total || '';
     document.getElementById('recurring-source-input').value = item.source || '';
+    document.getElementById('recurring-card-input').value = item.card_last4 || '';
     populateRecurringCategoryOptions();
     document.getElementById('recurring-category-select').value = item.category || FINANCE_CATEGORIES.expense[0][0];
     updateCustomSelectDisplay('recurring-category-select');
@@ -15778,6 +15791,9 @@ async function submitRecurringExpense() {
     const isInstallment = document.getElementById('recurring-is-installment-toggle').checked;
     if (!name || !amount || amount <= 0) { showAppToast(t('finance_invalid_amount'), 'error'); return; }
     if (isInstallment && !pendingRecurringInstallmentTotal) { showAppToast(t('finance_recurring_installment_count_required'), 'error'); return; }
+    // 🏦 רק 4 הספרות האחרונות של הכרטיס (fin-cards.js) - לא חובה
+    const card = document.getElementById('recurring-card-input').value.replace(/\D/g, '').slice(-4);
+    if (card && card.length !== 4) { showAppToast(t('fin_card_bad_last4'), 'error'); return; }
     const category = await resolveRecurringCategoryValue();
     if (category === undefined) { showAppToast(t('select_other_missing'), 'error'); return; }
     let endDate, installmentCurrent, installmentTotal;
@@ -15799,6 +15815,8 @@ async function submitRecurringExpense() {
         name, amount, category, source, start_date: startDate, end_date: endDate,
         installment_current: installmentCurrent, installment_total: installmentTotal,
     };
+    // העמודה נשלחת רק כשיש כרטיס, או כשמוחקים כרטיס שהיה
+    if (card || (editId && (cachedRecurringExpenses.find(x => x.id === editId) || {}).card_last4)) payload.card_last4 = card || null;
     let error;
     if (editId) {
         ({ error } = await supabaseClient.from('recurring_expenses').update(payload).eq('id', editId));
@@ -15839,6 +15857,7 @@ function openImportRecurringExpensesModal() {
     document.getElementById('recurring-import-step1').classList.remove('hidden');
     document.getElementById('recurring-import-step2').classList.add('hidden');
     document.getElementById('recurring-import-source-input').value = '';
+    document.getElementById('recurring-import-card-input').value = '';
     openModal('modal-import-recurring-expenses');
 }
 
@@ -15986,6 +16005,7 @@ function renderRecurringImportReviewList() {
                 ${item.fromPhoto ? `<span class="recurring-expense-source-tag">${item.installmentTotal
                     ? '💳 ' + escapeHtmlForReport(t('finance_recurring_installment_progress').replace('{current}', item.installmentCurrent || 1).replace('{total}', item.installmentTotal))
                     : '🔁 ' + escapeHtmlForReport(t('finance_recurring_standing_order_badge'))}</span>` : ''}
+                ${item.cardLast4 && typeof fcReviewTagHtml === 'function' ? fcReviewTagHtml(item.cardLast4) : ''}
                 ${item.endDate ? `<span class="finance-history-date">${t('finance_recurring_import_end_detected').replace('{date}', formatShortMonthYear(item.endDate))}</span>` : ''}
             </div>
             <input type="number" class="import-review-amount-input" value="${item.amount || ''}" inputmode="decimal" onchange="updateRecurringImportCandidateAmount(${i}, this.value)">
@@ -16019,10 +16039,15 @@ async function confirmRecurringExpenseImport() {
     const source = document.getElementById('recurring-import-source-input').value.trim() || null;
     const selected = recurringImportCandidates.filter(c => c.checked && c.name && c.amount > 0);
     if (!selected.length) { showAppToast(t('finance_recurring_import_failed'), 'error'); return; }
+    // 🏦 4 הספרות של הכרטיס: מה שזוהה בתמונה לכל שורה, ואחרת מה שהוקלד בשדה המשותף (fin-cards.js)
+    const sharedCard = (document.getElementById('recurring-import-card-input').value || '').replace(/\D/g, '').slice(-4);
+    if (sharedCard && sharedCard.length !== 4) { showAppToast(t('fin_card_bad_last4'), 'error'); return; }
+    const anyCard = !!sharedCard || selected.some(c => c.cardLast4);
     const payloads = selected.map(c => ({
         user_id: currentUserId, username: currentUsername, name: c.name, amount: c.amount, category: c.category || null, source,
         start_date: getLocalDateString(), end_date: c.endDate || null,
         installment_current: c.installmentCurrent || null, installment_total: c.installmentTotal || null,
+        ...(anyCard ? { card_last4: c.cardLast4 || sharedCard || null } : {}),
     }));
     const { error } = await supabaseClient.from('recurring_expenses').insert(payloads);
     if (error) { showAppToast(t('finance_recurring_import_failed'), 'error'); return; }
@@ -16326,7 +16351,8 @@ function sportTypeLabel(row) {
 
 // --- 🔥 שריפת קלוריות באימונים (לפי בקשה מפורשת: "אימונים מתחברים לקלוריות של יומן התזונה")
 // הערכה: MET × משקל (ק"ג) × שעות. בריצה ובאופניים ה-MET נגזר מהמהירות כשיש מרחק; בסוג "אחר"
-// לפי מילת מפתח בשם (בכמה שפות). המספר נשמר על האימון (calories_burned) ונכנס לתקציב היומי ---
+// לפי מילת מפתח בשם (בכמה שפות). המספר נשמר על האימון (calories_burned) ומוצג כמידע / הישג - מ-2026-12-17 הוא לא
+// מגדיל את התקציב היומי (בקשתה: "היעד היומי הקבוע נשאר... ולא יגדילו את התקציב") ---
 // ⚖️ (בקשתה 2026-12-15: "הקלוריות גבוהות מדי, לתקן"): 1. נספר רק מה שהאימון מוסיף מעבר למנוחה (MET פחות 1) - המנוחה כבר
 // בתוך יעד הקלוריות של היום. 2. אימון כוח (גם רישום סטים) - 3.5, כי רוב הזמן הוא מנוחה בין סטים. 3. השריפה מחושבת מחדש מהאימון
 // עצמו בכל פעם (sportSessionKcal), כך שגם אימון שנשמר לפני התיקון מתעדכן
@@ -16398,7 +16424,7 @@ async function loadBurnedKcalForDate(date) {
     const { data } = await supabaseClient.from('sport_sessions').select('sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, intensity, source_workout_id, sets').eq('user_id', currentUserId).eq('session_date', date);
     return (data || []).reduce((sum, row) => sum + sportSessionKcal(row), 0);
 }
-// שריפה ביום שמוצג במעקב הארוחות (בדרך כלל היום) - נכנסת לתקציב ולמחוון
+// שריפה ביום שמוצג במעקב הארוחות (בדרך כלל היום) - מוצגת כמידע בלבד; מ-2026-12-17 לא נכנסת לתקציב
 let trackerBurnedKcal = 0;
 async function refreshTrackerBurn(date) {
     const dateInput = document.getElementById('selected-date');
@@ -20968,14 +20994,15 @@ async function saveProteinDailyGoal() {
 let todayCaloriesTotal = 0, todayProteinTotal = 0;
 let extraCaloriesToday = 0, extraProteinToday = 0;
 function updateNutritionGoalProgress() {
-    // תקציב היום = היעד + מה שנשרף באימונים באותו יום (לפי בחירה מפורשת)
-    const calorieGoal = getCalorieDailyGoal() + trackerBurnedKcal;
+    // היעד היומי קבוע - מה שנשרף באימונים מוצג רק כמידע / הישג ולא מגדיל את התקציב או את מה שנשאר
+    // (בקשתה 2026-12-17: "היעד היומי הקבוע נשאר 1,600 קלוריות... יוצגו כנתון מידע/הישג בלבד")
+    const calorieGoal = getCalorieDailyGoal();
     const calorieFill = document.getElementById('calorie-goal-progress-fill');
     if (calorieFill) calorieFill.style.width = `${calorieGoal > 0 ? Math.min(100, Math.round((todayCaloriesTotal / calorieGoal) * 100)) : 0}%`;
     const burnLine = document.getElementById('calorie-burn-line');
     if (burnLine) {
         burnLine.classList.toggle('hidden', trackerBurnedKcal <= 0);
-        burnLine.textContent = trackerBurnedKcal > 0 ? t('calorie_burn_line').replace('{amount}', trackerBurnedKcal.toLocaleString()).replace('{budget}', calorieGoal.toLocaleString()) : '';
+        burnLine.textContent = trackerBurnedKcal > 0 ? '🏃 ' + t('kcal_burn_info').replace('{n}', trackerBurnedKcal.toLocaleString()) : '';
     }
     const proteinGoal = getProteinDailyGoal();
     const proteinFill = document.getElementById('protein-goal-progress-fill');
@@ -20991,11 +21018,11 @@ function updateMiniCalorieIndicator() {
     // 🔁 בזמן עריכת התפריט הקבוע - השורה מראה את הסכום של התפריט מול היעד (food-day.js)
     if (typeof fdMenuModeActive === 'function' && fdMenuModeActive()) { fdUpdateMenuTotal(); updateHomeCalorieBadge(); return; }
     const goal = getCalorieDailyGoal();
-    const remaining = goal + trackerBurnedKcal - todayCaloriesTotal;
+    const remaining = goal - todayCaloriesTotal;   // בלי השריפה - היעד קבוע (2026-12-17)
     const remainingText = remaining >= 0
         ? t('daily_calorie_mini_remaining').replace('{amount}', remaining)
         : t('daily_calorie_mini_over').replace('{amount}', Math.abs(remaining));
-    const burnText = trackerBurnedKcal > 0 ? ' · ' + t('daily_calorie_mini_burn').replace('{amount}', trackerBurnedKcal) : '';
+    const burnText = trackerBurnedKcal > 0 ? ' · 🔥 ' + t('fd_burned').replace('{n}', trackerBurnedKcal.toLocaleString()) : '';
     el.textContent = t('daily_calorie_mini_summary').replace('{total}', todayCaloriesTotal).replace('{goal}', goal) + burnText + ' · ' + remainingText;
     updateHomeCalorieBadge();
 }

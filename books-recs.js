@@ -329,6 +329,32 @@ async function brecLoadSummary(b) {
     } catch { return null; } finally { clearTimeout(timer); }
 }
 // 📚 הכתיבה מראש של התיאורים (עברית ואנגלית) כבר רצה, והכפתור שלה בהגדרות המנהל הוסר (בקשתה 2026-12-17) - התיאורים בשרת
+// 📖 ספר שנכנס ל"לקנות" מהמומלצים מראה שם גם את התיאור שלו (בקשתה 2026-12-17: "חשוב מאוד ככה לחיזוק לפני שהולכים לקנות").
+// מזהים אותו לפי השם ומי שכתב (כמו שנשמר ב-brecBuy); ספר ששמו שונה בעריכה כבר לא מזוהה - ואז פשוט בלי תיאור
+function brecRecOf(book) {
+    const tk = String((book && book.title) || '').trim().toLowerCase();
+    if (!tk) return null;
+    const ak = String(book.author || '').trim().toLowerCase();
+    for (const cat of BOOK_RECS) for (const b of cat.books) {
+        if (b[0].toLowerCase() === tk && (!ak || b[1].toLowerCase().slice(0, 120) === ak)) return b;
+    }
+    return null;
+}
+function brecRowDesc(book) {
+    const b = BREC_SUM ? brecRecOf(book) : null;
+    if (!b) return null;
+    const p = document.createElement('p');
+    p.className = 'book-row-desc';
+    p.lang = currentLang;
+    const cached = brecSums()[`${currentLang}|${brecKey(b)}`];
+    if (cached) { p.textContent = cached; return p; }
+    p.innerHTML = '<span class="brec-dots" role="img" aria-label="…"><i></i><i></i><i></i></span>';
+    brecLoadSummary(b).then(txt => {
+        if (txt) p.textContent = txt;
+        else { const row = p.parentNode; p.remove(); if (row && row.classList) row.classList.remove('has-desc'); }
+    });
+    return p;
+}
 function brecShowBack(i) {
     const cat = BOOK_RECS[brecCat];
     const b = cat && cat.books[i];

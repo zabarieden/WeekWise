@@ -5,7 +5,8 @@
 // installment plans (a bank's standing-orders page, a card's installments list, a statement) become a list of recurring
 // expenses. Nothing is saved here: the app shows what was read, the person unchecks or fixes what they want, then adds it.
 //   in:  { files: [{ base64, mediaType }] (1-10 images or PDFs), language }
-//   out: { ok: true, items: [{ name, amount, kind, installment_current, installment_total, total_amount, category, source }] }
+//   out: { ok: true, items: [{ name, amount, kind, installment_current, installment_total, total_amount, category, source, card_last4 }] }
+//        card_last4 = ONLY the last 4 digits of the card when shown (her ask 2026-12-17: "שישמור רק את 4 הספרות האחרונות") - never more
 //        { error: "no_items" } when the files have no recurring charge in them (not counted)
 //
 // Limits: TWO free reads for life for everyone (user_ai_usage.recurring_scan_lifetime_used; her words "2 ניסיונות סך הכל
@@ -80,8 +81,9 @@ const READ_TOOL = {
                         total_amount: { type: ["number", "null"], description: "installment only: the full price / loan sum when written; else null." },
                         category: { type: ["string", "null"], enum: [...CATEGORIES, null], description: "The closest category: food, transport (car, fuel, public transport), housing (rent, mortgage, house committee), bills (electricity, water, gas, phone, internet, TV, municipal tax, insurance), shopping, health (health fund, medicine, pharmacy), entertainment (streaming, games, gym clubs), work, other." },
                         source: { type: ["string", "null"], description: "The bank or card name when written (e.g. 'Visa', 'Max', 'בנק לאומי'), WITHOUT any digits of a card or account number; null when not shown." },
+                        card_last4: { type: ["string", "null"], description: "ONLY the last 4 digits of the card this charge goes on, when the file shows them (e.g. '**** 1234', 'כרטיס המסתיים ב-1234', 'ending 1234', a card header above the lines). Exactly 4 digits, never more digits of the card. null when not shown." },
                     },
-                    required: ["name", "kind", "amount", "installment_current", "installment_total", "total_amount", "category", "source"],
+                    required: ["name", "kind", "amount", "installment_current", "installment_total", "total_amount", "category", "source", "card_last4"],
                 },
             },
         },
@@ -101,7 +103,7 @@ function promptText(count: number, lang: string): string {
         "- 'תשלום 3 מתוך 12', '3/12', '3 of 12' = installment, current 3, total 12. '1,800 ב-4 תשלומים' = installment, total_amount 1800, installment_total 4, amount 450, current null.\n" +
         "- amount is one monthly charge, a plain positive number: no currency sign, no thousands separators. Never a total of several lines.\n" +
         "- name is short and as written (the payee or the purchase), never translated; leave out reference numbers, dates and card or account digits.\n" +
-        "- Never copy a card number, an account number, an ID number or a full address anywhere.\n" +
+        "- Never copy a card number, an account number, an ID number or a full address anywhere. The ONE exception: card_last4 = the last 4 digits of the card a charge goes on, when shown (a card header like 'ויזה **** 1234' applies to the lines under it).\n" +
         "- If a word or number is illegible, leave that field null rather than guessing.\n" +
         `- The app is in ${LANG_NAMES[lang] || "English"}; that changes nothing above - names stay as written.\n` +
         "- No recurring charge in the files at all: found false and an empty items list.";
@@ -137,10 +139,12 @@ function cleanItems(list: any): unknown[] {
         if (amount == null && installment && totalAmount != null && total) amount = Math.round((totalAmount / total) * 100) / 100;
         const source = x?.source ? stripDigits(String(x.source)).slice(0, 40) || null : null;
         const category = CATEGORIES.includes(x?.category) ? x.category : null;
-        const key = `${name.toLowerCase()}|${amount ?? ""}|${total ?? ""}`;
+        // only the last 4 digits - anything else (a longer number, letters) is dropped
+        const last4 = typeof x?.card_last4 === "string" && /^\d{4}$/.test(x.card_last4.trim()) ? x.card_last4.trim() : null;
+        const key = `${name.toLowerCase()}|${amount ?? ""}|${total ?? ""}|${last4 ?? ""}`;
         if (seen.has(key)) return null;
         seen.add(key);
-        return { name, kind: installment ? "installment" : "standing", amount, installment_current: current, installment_total: total, total_amount: totalAmount, category, source };
+        return { name, kind: installment ? "installment" : "standing", amount, installment_current: current, installment_total: total, total_amount: totalAmount, category, source, card_last4: last4 };
     }).filter(Boolean).slice(0, MAX_ITEMS);
 }
 

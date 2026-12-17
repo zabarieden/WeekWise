@@ -118,7 +118,7 @@ let nmShopOff = new Set();     // מרכיבים שהורדו מהרשימה ("�
 let nmLateEditing = false;     // התזכורות: הבחירה של 21:00 פתוחה לשינוי (אחרי בחירה היא נסגרת לשורה אחת)
 let nmPendingDeepLink = false; // לחיצה על תזכורת ארוחה - פותחים את New Me כשמצב הרכישה ידוע
 let nmCustomMeals = [];        // new_me_custom_meals: ארוחות שנבחרו מהארוחות הקבועות או נכתבו ל-AI (מפתח c_<id>)
-let nmBurnedToday = 0;         // קלוריות שנשרפו באימונים היום - מגדילות את התקציב (לפי בחירה מפורשת)
+let nmBurnedToday = 0;         // קלוריות שנשרפו באימונים היום - רק מידע, לא מגדילות את התקציב (בקשתה 2026-12-17: "היעד היומי הקבוע נשאר")
 
 function nmEsc(s) { return escapeHtmlForReport(s == null ? '' : s); }
 function nmFmt(n) { try { return Number(n).toLocaleString(currentLang); } catch { return String(n); } }
@@ -1518,6 +1518,9 @@ const NEW_ME_SALES_GROUPS = [
 ];
 // "תפריט גמיש" בולט עם זוהר עדין - כדי שיבינו אותו (בקשתה 2026-12-12: "שיהיה יותר ברור וגם שיהיה זוהר קצת")
 const NEW_ME_SALES_GLOW = ['nm_sales_f8'];
+// 🎬 הסרטון הקצר ו"ככה מחליפים ארוחה" ירדו מהעמוד (בקשתה 2026-12-17: "את הסרטון קצר תמחק בנוריש וגם את התמונה ששמתי כי יש
+// את זה אצלנו בפרימיום (את הסרטון אולי נחזיר אבל אני קודם רוצה לעצב את הנוריש מחדש"). קוד הסרטון נשאר למטה (nmTrailerHtml /
+// nmTrailerInit) למקרה שיחזור. Sky - שורה אחת בלי תמונה, שיישאר מסתורי ("ואל תוסיף עוד תמונה שלו שיהיה מסתורי")
 function nmRenderSales(root) {
     const buy = `<button type="button" class="nm-btn-primary nm-buy-btn" onclick="submitNewMePurchase(this)">${nmEsc(nmBuyLabel(nmSalesPlan))}</button>`;
     root.innerHTML = `
@@ -1526,10 +1529,9 @@ function nmRenderSales(root) {
                 <div class="nm-hero-eyebrow">${NM_ICON_SVG} ${NM_NAME}</div>
                 <h2 class="nm-hero-title">${nmEsc(t('nm_sales_title'))}</h2>
                 <p class="nm-hero-sub">${nmEsc(t('nm_sales_subtitle'))}</p>
+                <p class="nm-hero-sky">${nmEsc(t('nm_sales_sky'))}</p>
                 <span class="nm-sales-premium">${nmEsc(t('nm_sales_premium'))}</span>
             </div>
-            ${nmTrailerHtml()}
-            ${nmSwapDemoHtml()}
             ${nmPlanOptionsHtml()}
             ${buy}
             <p class="nm-sales-trust">${nmEsc(t('nm_sales_trust'))}</p>
@@ -1553,53 +1555,6 @@ function nmRenderSales(root) {
             <!-- "לא ייעוץ רפואי" לפני הקנייה - שורה קטנה בתחתית (אושר 2026-10-29), הטקסט של "זה מתאים לי?" שנמחקה -->
             <p class="nm-sales-medical">${nmEsc(t('nm_sales_a3'))}</p>
         </div>`;
-    nmTrailerInit(root.querySelector('.nmt'));
-    nmSwapDemoInit(root.querySelector('.nm-demo'));
-}
-
-// ---------- 🔄 ככה מחליפים ארוחה - הדגמה חיה בעמוד הקנייה ----------
-// לפי בקשה מפורשת (2026-10-20): "במסך הגדול למי שקונה שיראה את האיי איי ואת הארוחות הקבועות והתחליפים שאנשים יבינו
-// מה הם קונים". אותו חלון החלפה כמו בתוך New Me (אותן מחלקות), עם דוגמאות אמיתיות מהתפריט; מתחלף לבד בין 3 הלשוניות
-// (לא כשמבקשים פחות תנועה), ונגיעה בלשונית עוצרת ועוברת אליה
-const NM_DEMO_TABS = [['menu', '🍽️', 'nm_swap_tab_menu'], ['saved', '⭐', 'nm_swap_tab_saved'], ['ai', SPARK_ICON, 'nm_swap_tab_ai']];
-function nmSwapDemoPane(tab) {
-    if (tab === 'menu') {
-        return ['A', 'B', 'C'].map(o => {
-            const it = nmItemInfo(`p1300_meal1_${o}`);
-            return it ? `<div class="nm-option nm-demo-row"><span class="nm-option-top"><span class="nm-option-name">${nmEsc(nmItemShort(it))}</span></span><span class="nm-option-meta">${nmMeta(it)}</span></div>` : '';
-        }).join('');
-    }
-    if (tab === 'saved') {
-        return [['nm_demo_saved_1', 310, 18], ['nm_demo_saved_2', 260, 14]].map(([k, kcal, protein]) => `<div class="nm-option nm-demo-row"><span class="nm-option-top"><span class="nm-option-name">⭐ ${nmEsc(t(k))}</span></span><span class="nm-option-meta">${nmMeta({ kcal, protein })}</span></div>`).join('');
-    }
-    return `<div class="nm-ai-input nm-demo-typed">${nmEsc(t('nm_demo_ai_text'))}</div>
-        <div class="nm-swap-pick nm-ai-result nm-demo-result"><span class="nm-option-name">${SPARK_ICON} ${nmEsc(t('nm_demo_ai_name'))}</span><span class="nm-option-meta">${nmMeta({ kcal: 320, protein: 12 })}</span></div>`;
-}
-function nmSwapDemoHtml() {
-    return `<section class="nm-sales-card nm-demo" aria-label="${nmEsc(t('nm_demo_title'))}">
-        <h3>🔄 ${nmEsc(t('nm_demo_title'))}</h3>
-        <div class="nm-swap-tabs nm-demo-tabs" role="tablist">${NM_DEMO_TABS.map(([k, icon, label], i) => `<button type="button" role="tab" class="nm-swap-tab${i === 0 ? ' on' : ''}" aria-selected="${i === 0}" data-demo-tab="${k}">${icon} ${nmEsc(t(label))}</button>`).join('')}</div>
-        <p class="nm-fine nm-demo-cap">${nmEsc(t('nm_demo_cap_menu'))}</p>
-        <div class="nm-demo-pane">${nmSwapDemoPane('menu')}</div>
-    </section>`;
-}
-function nmSwapDemoInit(box) {
-    if (!box) return;
-    let i = 0, timer = null;
-    const show = k => {
-        box.querySelectorAll('[data-demo-tab]').forEach(b => { const on = b.dataset.demoTab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-        box.querySelector('.nm-demo-cap').textContent = t('nm_demo_cap_' + k);
-        const pane = box.querySelector('.nm-demo-pane');
-        pane.innerHTML = nmSwapDemoPane(k);
-        pane.classList.remove('is-in'); void pane.offsetWidth; pane.classList.add('is-in');
-    };
-    box.querySelectorAll('[data-demo-tab]').forEach(b => b.addEventListener('click', () => { clearInterval(timer); timer = null; show(b.dataset.demoTab); }));
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    timer = setInterval(() => {
-        if (!box.isConnected) { clearInterval(timer); return; }
-        i = (i + 1) % NM_DEMO_TABS.length;
-        show(NM_DEMO_TABS[i][0]);
-    }, 3600);
 }
 
 // ---------- 🎬 סרטון קצר בעמוד הקנייה ----------
@@ -2775,7 +2730,10 @@ function nmJourneyDay() { return Math.max(1, nmDaysBetween(nmStartDay(), getLoca
 // יום טוב: ✓ על 3 ארוחות לפחות ובלי לעבור את יעד הקלוריות ביותר מ-10%. ביום של ארוחה
 // חופשית מתוכננת היום נספר גם אם עבר את היעד (לפי בקשה מפורשת)
 // עם פחות ארוחות בתפריט (למשל 2 + נשנוש) - מספיק לסמן את כולן; שריפה באימונים מגדילה את התקרה
-function nmIsGoodDay(r) { return r.checks >= nmGoodDayChecks() && (r.free || r.kcal <= (nmGoal() + (Number(r.burned) || 0)) * 1.1); }
+// מ-2026-12-17 היעד קבוע ("היעד היומי הקבוע נשאר") - ימים שכבר עברו נשארים לפי הכלל הקודם (יעד + מה שנשרף), כדי שרצף או אבן שכבר הושגו לא ייעלמו
+const NM_FIXED_GOAL_FROM = '2026-12-17';
+function nmDayGoal(r) { return nmGoal() + (r && r.day < NM_FIXED_GOAL_FROM ? Number(r.burned) || 0 : 0); }
+function nmIsGoodDay(r) { return r.checks >= nmGoodDayChecks() && (r.free || r.kcal <= nmDayGoal(r) * 1.1); }
 function nmStreaks() {
     const today = getLocalDateString();
     const rows = nmStats.filter(r => r.day >= nmStartDay() && r.day <= today);
@@ -3212,13 +3170,13 @@ function nmRenderDay(root) {
         <div class="nm-dash">
             <div class="nm-hero-card">
                 <div class="nm-dash-top">
-                    ${nmRingHtml(eaten.kcal, plan + nmBurnedToday)}
+                    ${nmRingHtml(eaten.kcal, plan)}
                     <div class="nm-dash-stats">
                         <div class="nm-eyebrow">${NM_ICON_SVG} ${NM_NAME} · ${nmFmt(plan)} ${nmEsc(t('calories_unit'))}</div>
                         <button type="button" class="nm-day-chip" onclick="nmGo('journey')">${nmDayHtml(day)}${st.current > 0 ? `<span class="nm-day-streak">🔥 ${nmFmt(st.current)}</span>` : ''}</button>
                         <div class="nm-stat"><span class="nm-num">${nmFmt(eaten.kcal)}</span> ${nmEsc(t('nm_eaten'))} · <span class="nm-num">${nmFmt(Math.round(eaten.protein))}</span> ${nmEsc(t('nm_protein_unit'))}</div>
                         <div class="nm-split">${nmEsc(t('nm_split_line').replace('{plan}', nmFmt(eaten.plan)).replace('{drinks}', nmFmt(eaten.drinks)).replace('{extra}', nmFmt(eaten.extra)))}</div>
-                        ${nmBurnedToday > 0 ? `<div class="nm-burn-line">🏃 ${nmTpl('nm_burned_line', { n: nmFmt(nmBurnedToday) })}</div>` : ''}
+                        ${nmBurnedToday > 0 ? `<div class="nm-burn-line">🏃 ${nmEsc(t('kcal_burn_info').replace('{n}', nmFmt(nmBurnedToday)))}</div>` : ''}
                         <div class="nm-dots" aria-label="${done}/${active.length}">${active.map(s => `<span class="${nmTodayCheckins[s] ? 'on' : ''}"></span>`).join('')}</div>
                     </div>
                 </div>

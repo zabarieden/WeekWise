@@ -7444,6 +7444,8 @@ button.nm-letter-card { cursor: pointer; }
 .nm-sales { display: flex; flex-direction: column; gap: 14px; }
 .nm-sales .nm-hero-title { margin: 8px 0 6px; font-size: 1.45rem; }
 .nm-hero-sub { margin: 0 auto 16px; max-width: 34ch; font-size: .92rem; line-height: 1.55; opacity: .93; }
+/* Sky - שורה אחת בלי תמונה, זוהר עדין שיישאר מסתורי (בקשתה 2026-12-17) */
+.nm-hero-sky { margin: -8px auto 16px; max-width: 34ch; font-size: .86rem; font-weight: 600; line-height: 1.5; letter-spacing: .02em; opacity: .92; text-shadow: 0 0 14px rgba(255, 255, 255, 0.6); }
 /* New Me כולל את כל הפרימיום - תווית זהב קטנה מתחת לכותרת של עמוד המכירה */
 .nm-sales-premium { display: inline-block; margin: -6px auto 14px; padding: 5px 14px; border-radius: 999px; background: linear-gradient(135deg, #f7dfa0, #c9973f); color: #3a230d; font-size: .82rem; font-weight: 800; box-shadow: 0 8px 18px -12px rgba(201, 151, 63, 0.9); }
 .nm-buy-btn { font-size: 1.02rem; }
@@ -16847,6 +16849,43 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 .admin-tours-fold + .admin-disc-fold { margin-top: 10px; }
 .admin-tours-head { display: flex; align-items: center; gap: 8px; margin: 14px 2px 6px; font-size: .84rem; font-weight: 800; color: var(--text-primary); }
 .admin-tours-head-ic { flex: none; width: 22px; display: inline-grid; place-items: center; font-size: 1rem; }
+
+/* 🏦 הכרטיסים שלי (fin-cards.js): כרטיס לכל 4 ספרות, "מתוך מסגרת של X נשארו Y" ופס סגול (אף פעם לא אדום) */
+.fc-list { display: flex; flex-direction: column; gap: 10px; }
+.fc-item { min-width: 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent-purple) 6%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 16%, transparent); }
+.fc-over { border-color: color-mix(in srgb, var(--accent-purple) 50%, transparent); }
+.fc-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fc-ic { flex: none; display: inline-flex; color: var(--accent-purple-light-text, var(--accent-purple-light)); }
+.fc-svg { flex: none; width: 18px; height: 18px; }
+.fc-name { flex: 1 1 auto; min-width: 0; font-size: .92rem; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
+.fc-dig { white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.fc-head .btn-edit-item { flex: none; }
+.fc-line { margin: 6px 0 0; font-size: .84rem; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; }
+.fc-line b { font-weight: 800; color: var(--text-primary); }
+.fc-bar { margin-top: 8px; height: 8px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--accent-purple) 14%, transparent); }
+.fc-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple)); }
+.fc-over .fc-bar > span { background: var(--accent-purple); }
+.fc-set-limit { margin-top: 8px; max-width: 100%; padding: 5px 12px; border-radius: 99px; font: inherit; font-size: .78rem; font-weight: 700; white-space: normal; cursor: pointer; background: transparent; color: var(--accent-purple-light-text, var(--accent-purple-light)); border: 1px solid color-mix(in srgb, var(--accent-purple) 35%, transparent); }
+.fc-actions { margin-top: 10px; }
+/* הכרטיס בשורה של הוצאה קבועה, ו"+ כרטיס" כשאין */
+.fc-tag { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; overflow-wrap: anywhere; font-family: inherit; line-height: 1.5; border: 0; cursor: pointer; }
+span.fc-tag { cursor: default; }
+.fc-tag .fc-svg { width: 12px; height: 12px; }
+.fc-tag-add { background: transparent; border: 1px solid color-mix(in srgb, var(--accent-purple) 35%, transparent); color: var(--accent-purple-light-text, var(--accent-purple-light)); }
+/* "באיזה כרטיס?" */
+.fc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fc-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 8px 12px; border-radius: 99px; font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; color: var(--text-primary); background: color-mix(in srgb, var(--accent-purple) 8%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 22%, transparent); }
+.fc-chip.on { background: color-mix(in srgb, var(--accent-purple) 22%, transparent); border-color: var(--accent-purple); }
+.fc-chip-label { min-width: 0; overflow-wrap: anywhere; text-align: start; }
+.fc-chip-none { color: var(--text-secondary); }
+.fc-delete { margin-top: 4px; }
+/* 📖 "לקנות" בפינת הקריאה: התיאור של ספר מהמומלצים מתחת לשורה, לכל הרוחב (books-recs.js brecRowDesc) */
+.book-row.has-desc { flex-wrap: wrap; row-gap: 8px; }
+.book-row.has-desc .book-row-main { flex-basis: 0; }
+.book-row-desc { flex: 1 0 100%; margin: 0; font-size: .8rem; line-height: 1.55; color: var(--text-secondary); overflow-wrap: anywhere; }
+.book-row-desc .brec-dots i { background: currentColor; }
+/* חלון הייבוא: "מקור / כרטיס" ו-4 הספרות לכל הרוחב (קודם השדה היה צר וחתך את הטקסט שבתוכו) */
+#recurring-import-step2 > input[type="text"] { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

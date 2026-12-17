@@ -306,6 +306,11 @@ function buildBookRow(book) {
     }
     row.appendChild(action);
     row.appendChild(buildBookEditButton(book));
+    // 📖 ב"לקנות": ספר מהמומלצים מראה מתחת גם את התיאור שלו (books-recs.js brecRowDesc, בקשתה 2026-12-17)
+    if (book.status === 'to_buy' && typeof brecRowDesc === 'function') {
+        const desc = brecRowDesc(book);
+        if (desc) { row.classList.add('has-desc'); row.appendChild(desc); }
+    }
     return row;
 }
 

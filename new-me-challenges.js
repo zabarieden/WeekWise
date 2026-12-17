@@ -483,7 +483,7 @@ function nmChallengeCardHtml(c, mode) {
     const pct = Math.min(100, Math.round((st.done / Math.max(1, st.needed)) * 100));
     const extra = [];
     if (def.budget && nmProfile && !full) {
-        const left = nmGoal() + (nmBurnedToday || 0) - nmEatenToday().kcal;
+        const left = nmGoal() - nmEatenToday().kcal;   // היעד קבוע - שריפה באימונים לא מוסיפה (2026-12-17)
         extra.push(`<div class="nm-ch-extra">${nmTpl(left >= 0 ? 'nm_ch_budget_left' : 'nm_ch_budget_over', { n: nmFmt(Math.abs(Math.round(left))) })}</div>`);
     }
     if (def.weight) {

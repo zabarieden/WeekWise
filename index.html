@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=853" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=854" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1206,6 +1206,15 @@
                             <span class="card-toggle-icon">▼</span>
                         </div>
                         <div class="card-body" id="recurring-standing-content"></div>
+                    </div>
+
+                    <!-- 🏦 הכרטיסים שלי (fin-cards.js): רק 4 הספרות האחרונות, ו"מתוך מסגרת של X נשארו Y" (בקשתה 2026-12-17) -->
+                    <div class="card">
+                        <div class="card-title-row collapsible-header" onclick="toggleCardSection(this)">
+                            <h2 data-i18n="fin_cards_title">🏦 My Cards</h2>
+                            <span class="card-toggle-icon">▼</span>
+                        </div>
+                        <div class="card-body" id="finance-cards-content"></div>
                     </div>
 
                     <div class="card">
@@ -2354,6 +2363,7 @@
                     <select id="recurring-category-select" class="hidden"></select>
                     <input type="text" id="recurring-category-select-custom" class="hidden" maxlength="40" data-i18n-placeholder="select_other_placeholder" placeholder="Type here...">
                     <input type="text" id="recurring-source-input" data-i18n-placeholder="finance_recurring_source_placeholder" placeholder="Source / card (optional)">
+                    <input type="text" id="recurring-card-input" class="fc-digits" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-i18n-placeholder="fin_card_last4_opt_ph" placeholder="Card's last 4 digits (optional)">
                     <button type="button" class="date-picker-field-trigger" onclick="openDateFieldPicker('recurring-start-date-input')">
                         <svg class="date-picker-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line></svg>
                         <span id="recurring-start-date-input-display" data-placeholder=""></span>
@@ -2401,10 +2411,45 @@
                         <p class="settings-label" data-i18n="finance_recurring_import_review_hint">Here's what we found - uncheck anything you don't want, or fix the name/amount directly.</p>
                         <ul id="recurring-import-review-list" class="center-list"></ul>
                         <input type="text" id="recurring-import-source-input" data-i18n-placeholder="finance_recurring_source_placeholder" placeholder="Source / card (optional)">
+                        <input type="text" id="recurring-import-card-input" class="fc-digits" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-i18n-placeholder="fin_card_last4_opt_ph" placeholder="Card's last 4 digits (optional)">
                         <div class="action-buttons-wrap">
                             <button id="btn-confirm-recurring-import" class="btn-primary" onclick="confirmRecurringExpenseImport()" data-i18n="finance_recurring_import_confirm_btn">Import</button>
                             <button class="btn-clear-specific" onclick="closeModal('modal-import-recurring-expenses')" data-i18n="cancel_btn">Cancel</button>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🏦 כרטיס (fin-cards.js): שם לא חובה, 4 הספרות האחרונות בלבד, מסגרת אשראי לא חובה -->
+        <div id="modal-fin-card" class="apple-modal">
+            <div class="modal-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <h3 id="fin-card-modal-title" data-i18n="fin_card_new_title">New card</h3>
+                <div class="preset-manager-grid">
+                    <input type="text" id="fin-card-name-input" maxlength="40" autocomplete="off" data-i18n-placeholder="fin_card_name_ph" placeholder="Card name (optional)">
+                    <input type="text" id="fin-card-last4-input" class="fc-digits" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-i18n-placeholder="fin_card_last4_ph" placeholder="Last 4 digits">
+                    <input type="number" id="fin-card-limit-input" inputmode="decimal" min="0" data-i18n-placeholder="fin_card_limit_ph" placeholder="Credit limit (optional)">
+                    <div class="action-buttons-wrap">
+                        <button type="button" class="btn-primary" onclick="fcSave()" data-i18n="fin_card_save">Save</button>
+                        <button type="button" class="btn-clear-specific" onclick="closeModal('modal-fin-card')" data-i18n="cancel_btn">Cancel</button>
+                    </div>
+                    <button type="button" id="fin-card-delete-btn" class="btn-clear-specific fc-delete hidden" onclick="fcDelete()" data-i18n="fin_card_delete">Delete card</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🏦 "באיזה כרטיס?" לשורה של הוצאה קבועה (fin-cards.js) -->
+        <div id="modal-fin-card-pick" class="apple-modal">
+            <div class="modal-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <h3 data-i18n="fin_card_pick_title">Which card?</h3>
+                <div class="preset-manager-grid">
+                    <div id="fin-card-pick-chips" class="fc-chips hidden"></div>
+                    <input type="text" id="fin-card-pick-input" class="fc-digits" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-i18n-placeholder="fin_card_last4_ph" placeholder="Last 4 digits">
+                    <div class="action-buttons-wrap">
+                        <button type="button" class="btn-primary" onclick="fcPickSave()" data-i18n="fin_card_save">Save</button>
+                        <button type="button" class="btn-clear-specific" onclick="closeModal('modal-fin-card-pick')" data-i18n="cancel_btn">Cancel</button>
                     </div>
                 </div>
             </div>
@@ -5457,10 +5502,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=798"></script>
+    <script src="i18n/core.js?v=801"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
-    <script src="app.js?v=850"></script>
+    <script src="app.js?v=851"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5484,23 +5529,24 @@
     <script src="workouts.js?v=34"></script>
     <script src="workout-log.js?v=9"></script>
     <!-- 📷 הוראות קבע ותשלומים מתמונות בתקציב (2026-12-17) -->
-    <script src="recurring-photos.js?v=1"></script>
+    <script src="recurring-photos.js?v=2"></script>
+    <script src="fin-cards.js?v=2"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=7"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
-    <script src="books.js?v=18"></script>
+    <script src="books.js?v=19"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
-    <script src="books-recs.js?v=10"></script>
+    <script src="books-recs.js?v=11"></script>
     <script src="home.js?v=100"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
-    <script src="food-day.js?v=6"></script>
+    <script src="food-day.js?v=7"></script>
     <script src="meals-table.js?v=3"></script>
     <script src="water.js?v=18"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=6"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=9"></script>
-    <script src="discover.js?v=32"></script>
+    <script src="discover.js?v=33"></script>
     <script src="goals-peek.js?v=6"></script>
     <script src="shop-depts.js?v=3"></script>
     <script src="shop-holidays.js?v=2"></script>

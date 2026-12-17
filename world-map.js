@@ -2,8 +2,8 @@
 // עם המפה באותו מקום וכל פעם זה מתקדם קצת"). It replaces the old list of places in the Bag ("מפת העולם") with one tall
 // painted map read from the bottom up: each painting melts into the next, a path of island-tile stones links the places,
 // places ahead sit under drifting fog.
-// - A stone = one day on target: at least one meal ✓ and the day's calories not over the plan (1,300 / 1,500, + what a workout
-//   burned; a planned free-meal day counts). Today's stone is gold and lights once the day is over. 42 stones ≈ 6 weeks.
+// - A stone = one day on target: at least one meal ✓ and the day's calories not over the plan (1,300 / 1,500 - fixed from 2026-12-17;
+//   earlier days keep '+ what a workout burned' so no stone disappears; a planned free-meal day counts). Today's stone is gold and lights once the day is over. 42 stones ≈ 6 weeks.
 // - The stones come from the server (new_me_day_stats), so the journey is the same on every device and never goes back.
 // - Walking the stones opens the places; the treasure inside each place opens with keys (finished challenges), exactly like
 //   the secret room (roomUnlockAt). Tapping a place shows its painting; "Go in" enters the place in the app.
@@ -47,7 +47,7 @@ function wmGoodDays() {
     const goal = wmGoal();
     const stats = typeof nmStats !== 'undefined' && Array.isArray(nmStats) ? nmStats : [];
     return stats.filter(r => r.day >= start && r.day < today && (Number(r.checks) || 0) > 0
-        && (r.free || ((Number(r.kcal) || 0) > 0 && Number(r.kcal) <= goal + (Number(r.burned) || 0))))
+        && (r.free || ((Number(r.kcal) || 0) > 0 && Number(r.kcal) <= goal + (r.day < (typeof NM_FIXED_GOAL_FROM !== 'undefined' ? NM_FIXED_GOAL_FROM : '2026-12-17') ? Number(r.burned) || 0 : 0))))
         .map(r => ({ day: r.day, kcal: Number(r.kcal) || 0, free: !!r.free }));
 }
 // total stones → which journey and how far along it (a finished map stays full until the next stone starts a new one)

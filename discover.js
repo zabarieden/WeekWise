@@ -143,6 +143,8 @@ const DISC_TOUR = {
         { id: 'x_fin_cats', deep: true, section: 'finance-section', icon: '🗂️', target: () => discEl(document.getElementById('finance-cat-list')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_cat_budget_title', text: 'dt_fin_cats_text' },
         { id: 'x_fin_inst', deep: true, section: 'finance-section', target: () => discEl(document.getElementById('recurring-installments-content')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_installments_title', text: 'dt_fin_inst_text' },
         { id: 'x_fin_standing', deep: true, section: 'finance-section', target: () => discEl(document.getElementById('recurring-standing-content')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_standing_orders_title', text: 'dt_fin_standing_text' },
+        // 🏦 הכרטיסים שלי - 4 הספרות האחרונות ומה שנשאר במסגרת (בקשתה 2026-12-17; fin-cards.js)
+        { id: 'x_fin_cards', deep: true, section: 'finance-section', when: () => typeof FC_ON !== 'undefined' && FC_ON, target: () => discEl(document.getElementById('finance-cards-content')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'fin_cards_title', text: 'dt_fin_cards_text' },
         { id: 'x_fin_history', deep: true, section: 'finance-section', icon: '📜', target: () => discEl(document.getElementById('finance-history-list')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'finance_history_title', text: 'dt_fin_history_text' },
         // 💰 המתג "התקציב שלי בעוזר" בתחתית הדף - כבוי כברירת מחדל, רק למי שרוצה (בקשתה 2026-12-05)
         { id: 'x_fin_ai', section: 'finance-section', target: () => discEl('#finance-ai-budget-row'), titleKey: 'ai_chat_tool_money', text: 'dt_fin_ai_text' }],
