@@ -185,14 +185,14 @@ function aiChatToolChips() {
     if (aiChatBudgetOn()) tools.push(['money', 'ai_chat_tool_money']);
     const chips = tools
         .map(([tool, key]) => ({ label: aiChatPlainLabel(t(key)), icon: AI_CHAT_SVG[tool], tool, cls: 'ai-chat-tool', onClick: () => (tool === 'photo' ? aiRecipeStart() : tool === 'keep' ? keepChatStart() : tool === 'money' ? aiMoneyStart() : aiChatPickTool(tool)) }));
-    // ❔ שורה דקה "עזרה ושאלות" ברוחב מלא מתחת לכפתורים (רעיון 16), אלא אם בהגדרות בחרו רק את ה-? למעלה
-    if (typeof aihStart === 'function' && aiChatHelpLook() !== 'circle') {
+    // ❔ שורה דקה "עזרה ושאלות" ברוחב מלא מתחת לכפתורים (רעיון 16) - רק למי שבחר בה בהגדרות; ברירת המחדל = ה-? למעלה
+    if (typeof aihStart === 'function' && aiChatHelpLook() === 'row') {
         chips.push({ label: t('ai_help_row'), icon: AIH_Q_SVG, tool: 'help', cls: 'ai-chat-tool ai-chat-help-row', onClick: () => { if (!aiChatBusy) aihStart(); } });
     }
     return chips;
 }
-// ❔ איך נראית העזרה: 'both' / 'circle' / 'row' (aiHelpLook ב-app.js, נבחר בהגדרות)
-function aiChatHelpLook() { return typeof aiHelpLook === 'function' ? aiHelpLook() : 'both'; }
+// ❔ איך נראית העזרה: 'circle' (ברירת המחדל) / 'row' (aiHelpLook ב-app.js, נבחר בהגדרות)
+function aiChatHelpLook() { return typeof aiHelpLook === 'function' ? aiHelpLook() : 'circle'; }
 
 // ---------- 🧑‍🍳 הוספת מתכון (בקשתה 2026-12-05: "הוספת מתכון" במקום "סריקת מתכון" - מתמונה, מקישור או מטקסט) ----------
 // "איך להוסיף את המתכון?": תמונה או קובץ (הסריקה כמו קודם) / קישור (נכתב כאן בשיחה, והשרת קורא את הדף) / טקסט (המתכון

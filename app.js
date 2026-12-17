@@ -5528,22 +5528,20 @@ async function toggleAiTable() {
     if (typeof calSavePrefs === 'function') calSavePrefs({ aiTable: on });
     aiTableRender();
 }
-// ❔ איך נראית העזרה בעוזר (הבחירה שלה 2026-12-17: "אני רוצה את שניהם ושגם בהגדרות המשתמש יוכל לבחור", רעיונות 1 + 16 מתוך 20):
-// 'both' (ברירת המחדל) = ? קטן בעיגול בראש העוזר + שורה דקה "עזרה ושאלות" מתחת לכפתורים · 'circle' = רק ה-? · 'row' = רק השורה.
-// נשמר בחשבון (calPrefs.aiHelpLook), זהה בכל המכשירים. ai-chat.js קורא את זה כשהעוזר נפתח
-const AI_HELP_LOOKS = ['both', 'circle', 'row'];
+// ❔ איך נראית העזרה בעוזר (הבחירה שלה 2026-12-17, רעיונות 1 + 16 מתוך 20; ואז: "תראה דוגמאות או זה או זה ויזואלי - ואני רוצה
+// שהדבר היחיד שיהיה כדיפולט זה רק העיגול"): 'circle' (ברירת המחדל) = ? קטן בעיגול בראש העוזר · 'row' = שורה דקה "עזרה ושאלות"
+// מתחת לכפתורים. בהגדרות - שתי דוגמאות מצוירות לבחירה. נשמר בחשבון (calPrefs.aiHelpLook), זהה בכל המכשירים
+const AI_HELP_LOOKS = ['circle', 'row'];
 function aiHelpLook() {
     const v = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.aiHelpLook : '';
-    return AI_HELP_LOOKS.includes(v) ? v : 'both';
+    return AI_HELP_LOOKS.includes(v) ? v : 'circle';
 }
 function aiHelpLookRender() {
-    const sel = document.getElementById('ai-help-look-select');
-    if (!sel) return;
-    sel.value = aiHelpLook();
-    if (typeof updateCustomSelectDisplay === 'function') updateCustomSelectDisplay('ai-help-look-select');
+    const look = aiHelpLook();
+    document.querySelectorAll('#ai-help-look-pick [data-look]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.look === look)));
 }
 async function setAiHelpLook(v) {
-    const look = AI_HELP_LOOKS.includes(v) ? v : 'both';
+    const look = AI_HELP_LOOKS.includes(v) ? v : 'circle';
     if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
     if (typeof calSavePrefs === 'function') calSavePrefs({ aiHelpLook: look });
     aiHelpLookRender();
