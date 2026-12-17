@@ -6905,6 +6905,7 @@ async function applyOneTimeScheduleEvents(events) {
     const aiReminderText = document.getElementById('ai-schedule-reminder-text')?.value.trim() || '';
     const rows = events.filter(ev => ev.event_date).map(ev => {
         const plan = aiReminderPlan(ev, aiReminderMinutes, false);
+        const place = aiPlaceOf(ev);
         return {
             username: currentUsername, user_id: currentUserId,
             // השעה בשדה משלה (כמו באירוע שנוצר ידנית) ולא בתחילת הכותרת - שרת התזכורות קורא רק את event_time,
@@ -6918,11 +6919,22 @@ async function applyOneTimeScheduleEvents(events) {
             // ⏱️ "מ-4 עד 6" / "לשעתיים" (הצעה 10) - אירוע עם שעת סיום
             ...(ev.end_time ? { end_time: ev.end_time, kind: 'event' } : {}),
             ...(plan.extra ? { extra_reminders: plan.extra } : {}),
+            // 📍 מקום ברור - נשמר מיד (סיכה של Waze / מפות ליד הפריט)
+            ...(place && place.sure ? { location: place.place } : {}),
         };
     });
     if (!rows.length) return [];
-    const { data: created } = await supabaseClient.from('calendar_events').insert(rows).select('id, event_date, event_time, end_time, event_title, reminder_minutes, extra_reminders, recurrence_group_id');
-    if (created) scheduleAiCreated.calendar.push(...created);
+    const { data: created } = await supabaseClient.from('calendar_events').insert(rows).select('id, event_date, event_time, end_time, event_title, reminder_minutes, extra_reminders, recurrence_group_id, location');
+    if (created) {
+        scheduleAiCreated.calendar.push(...created);
+        // 📍 מקום שלא בטוח שהוא מקום - העוזר שואל (aiChatAskPlace ב-ai-chat.js)
+        events.filter(ev => ev.event_date).forEach(ev => {
+            const place = aiPlaceOf(ev);
+            if (!place || place.sure) return;
+            const ids = created.filter(r => r.event_title === ev.task_title && r.event_date === ev.event_date && !r.location).map(r => r.id);
+            if (ids.length) scheduleAiPlaceAsks.push({ place: place.place, ids });
+        });
+    }
     loadCalendarEvents();
     loadMonthlyCalendarGrid();
     loadTodayTasks();
@@ -6966,6 +6978,25 @@ async function openCalendarAtDate(dateStr) {
         detail.classList.add('is-flash');
         setTimeout(() => detail.classList.remove('is-flash'), 1800);
     }
+}
+// 📍 מקום שה-AI זיהה בבקשה (place / place_sure מ-parse-schedule-request, כלל 16). בקשתה 2026-12-17: "אם הוא מזהה משהו
+// בעוזר ולא בטוח שפשוט ישאל האם זה מיקום". כתובת שכבר מזוהה מהשם עצמו (calxGuessPlace) - הסיכה כבר שם, לא שואלים
+let scheduleAiPlaceAsks = [];
+function aiPlaceOf(ev) {
+    const place = String((ev && ev.place) || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (place.length < 2 || /^https?:|zoom|meet\.google|teams\.microsoft/i.test(place)) return null;
+    if (typeof calxGuessPlace === 'function' && calxGuessPlace(ev.task_title || '')) return null;
+    return { place, sure: ev.place_sure === true };
+}
+async function setScheduleAiPlace(ask) {
+    if (!supabaseClient || !currentUserId || !ask || !ask.ids.length) return false;
+    const { error } = await supabaseClient.from('calendar_events').update({ location: ask.place }).eq('user_id', currentUserId).in('id', ask.ids);
+    if (error) return false;
+    scheduleAiCreated.calendar.forEach(r => { if (ask.ids.includes(r.id)) r.location = ask.place; });
+    loadCalendarEvents();
+    loadMonthlyCalendarGrid();
+    loadTodayTasks();
+    return true;
 }
 // מה שנוסף עכשיו עם שעה ובלי תזכורת - על זה שואלים (בלי שעה אין לתזכורת ממה למדוד)
 function scheduleAiReminderCandidates() {
@@ -7044,8 +7075,12 @@ async function applyBoundedRecurringScheduleEvents(events) {
         groups.get(key).push(ev);
     });
     const rows = [];
+    const placeAsks = [];
     groups.forEach(groupEvents => {
         const groupId = crypto.randomUUID();
+        // 📍 מקום של הסדרה (אותו מקום לכל הפעמים): ברור - נשמר מיד; לא בטוח - העוזר שואל
+        const place = aiPlaceOf(groupEvents[0]);
+        if (place && !place.sure) placeAsks.push({ place: place.place, groupId });
         groupEvents.forEach(ev => {
             const plan = aiReminderPlan(ev, aiReminderMinutes, false);
             aiSeriesAllDates(ev).forEach(eventDate => {
@@ -7059,13 +7094,20 @@ async function applyBoundedRecurringScheduleEvents(events) {
                     reminder_text: aiReminderText || null,
                     ...(ev.end_time ? { end_time: ev.end_time, kind: 'event' } : {}),
                     ...(plan.extra ? { extra_reminders: plan.extra } : {}),
+                    ...(place && place.sure ? { location: place.place } : {}),
                 });
             });
         });
     });
     if (!rows.length) return [];
-    const { data: created } = await supabaseClient.from('calendar_events').insert(rows).select('id, event_date, event_time, end_time, event_title, reminder_minutes, extra_reminders, recurrence_group_id');
-    if (created) scheduleAiCreated.calendar.push(...created);
+    const { data: created } = await supabaseClient.from('calendar_events').insert(rows).select('id, event_date, event_time, end_time, event_title, reminder_minutes, extra_reminders, recurrence_group_id, location');
+    if (created) {
+        scheduleAiCreated.calendar.push(...created);
+        placeAsks.forEach(a => {
+            const ids = created.filter(r => r.recurrence_group_id === a.groupId).map(r => r.id);
+            if (ids.length) scheduleAiPlaceAsks.push({ place: a.place, ids });
+        });
+    }
     loadCalendarEvents();
     loadMonthlyCalendarGrid();
     loadTodayTasks();
@@ -7427,6 +7469,7 @@ async function parseScheduleWithAI() {
 
     const loadingTimer = setTimeout(showScheduleAiLoading, 5000);
     scheduleAiCreated = { calendar: [], weekly: [] };
+    scheduleAiPlaceAsks = [];
     try {
         const { data: sessionData } = await supabaseClient.auth.getSession();
         const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
@@ -10440,7 +10483,9 @@ function setCalendarEventKind(kind) {
     const hasEnd = isMeeting || calendarEventKind === 'event';
     document.querySelectorAll('#modal-add-calendar-event .calendar-meeting-only').forEach(el => el.classList.toggle('hidden', el.id === 'calendar-event-end-time-input' ? !hasEnd : !isMeeting));
     // 📍 מקום (עם Waze / מפות) ופנוי/עסוק - גם באירוע, לא רק בפגישה (יומן שלב 2)
-    document.querySelectorAll('#modal-add-calendar-event .calendar-place-only').forEach(el => el.classList.toggle('hidden', calendarEventKind === 'task'));
+    // משימה: רק כשכבר יש לה מקום (שהעוזר שמר - "זה מקום?") - שאפשר לתקן או למחוק אותו
+    const taskPlace = document.getElementById('calendar-event-location-input').value.trim();
+    document.querySelectorAll('#modal-add-calendar-event .calendar-place-only').forEach(el => el.classList.toggle('hidden', calendarEventKind === 'task' && !taskPlace));
     document.querySelector('#modal-add-calendar-event .calendar-event-time-row').classList.toggle('is-meeting', hasEnd);
     document.getElementById('calendar-event-time-input').placeholder = t(hasEnd ? 'calendar_meeting_start_placeholder' : 'calendar_event_time_placeholder');
     document.getElementById('calendar-event-title-input').placeholder = t({ task: 'calendar_task_title_placeholder', event: 'calendar_event_title_placeholder', meeting: 'calendar_meeting_title_placeholder' }[calendarEventKind]);
@@ -10463,7 +10508,8 @@ function readCalendarMeetingFields() {
         if (endRaw && (endNorm.time === null || endNorm.needsAmpm)) return null;
         return { kind: 'event', end_time: endNorm.time || null, meeting_with: null, location: document.getElementById('calendar-event-location-input').value.trim() || null, notes: null };
     }
-    if (calendarEventKind !== 'meeting') return { kind: calendarEventKind, end_time: null, meeting_with: null, location: null, notes: null };
+    // משימה שומרת את המקום שלה (סיכה לנסיעה) - שמירה בעריכה לא מוחקת אותו
+    if (calendarEventKind !== 'meeting') return { kind: calendarEventKind, end_time: null, meeting_with: null, location: document.getElementById('calendar-event-location-input').value.trim() || null, notes: null };
     if (endRaw && (endNorm.time === null || endNorm.needsAmpm)) return null;
     const clean = id => document.getElementById(id).value.trim() || null;
     return { kind: 'meeting', end_time: endNorm.time || null, meeting_with: clean('calendar-event-with-input'), location: clean('calendar-event-location-input'), notes: clean('calendar-event-notes-input') };

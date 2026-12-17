@@ -533,6 +533,28 @@ function aiChatAskReminder(cand) {
     });
     aiChatSay(t('ai_chat_rem_q'), [pick(t('ai_chat_rem_10'), 10), pick(t('ai_chat_rem_30'), 30), pick(t('ai_chat_rem_60'), 60), pick(t('ai_chat_rem_none'), 0)]);
 }
+// 📍 "„קניון עזריאלי” – זה מקום שאפשר לנסוע אליו?" - כן = נשמר כמקום (סיכה של Waze / מפות ליד הפריט); לא = כלום.
+// כמה מקומות - אחד אחרי השני, ובסוף (אם יש) שאלת התזכורת
+function aiChatAskPlace(list, then) {
+    if (!aiChatIsOpen()) return;
+    const ask = list[0];
+    const next = () => setTimeout(() => {
+        if (list.length > 1) aiChatAskPlace(list.slice(1), then);
+        else if (then) then();
+    }, 300);
+    // תשובה אחת - שני הכפתורים ננעלים בנגיעה (שלא יישמר פעמיים)
+    const lock = e => { const row = e && e.currentTarget && e.currentTarget.closest('.ai-chat-chips'); if (row) row.querySelectorAll('button').forEach(b => { b.disabled = true; }); };
+    aiChatSay(t('ai_chat_place_q').replace('{place}', ask.place), [
+        { label: t('ai_chat_place_yes'), cls: 'ai-chat-place-yes', onClick: async e => {
+            lock(e);
+            const ok = typeof setScheduleAiPlace === 'function' && await setScheduleAiPlace(ask);
+            if (!aiChatIsOpen()) return;
+            aiChatSay(ok ? t('ai_chat_place_saved') : t('nm_save_error'), null, ok ? 'is-ok' : 'is-error');
+            next();
+        } },
+        { label: t('ai_chat_place_no'), cls: 'ai-chat-place-no', onClick: e => { lock(e); aiChatSay(t('ai_chat_place_skip')); next(); } },
+    ], 'is-ask');
+}
 function aiChatAfterChips(tool) {
     const chips = [{ label: t('ai_chat_more'), onClick: () => { aiChatTool = null; aiChatSyncNote(); aiChatSay(t('ai_chat_hi_again'), aiChatToolChips()); } }];
     // 📅 נפתח הלוח החודשי בדיוק על היום של מה שנוסף עכשיו (בקשתה 2026-11-24), ובלי תוצאה - הלוח כרגיל
@@ -558,9 +580,12 @@ function aiChatAfterChips(tool) {
         if (aiChatIsOpen() && ok) aiChatSay(t('calv_restored'), null, 'is-ok');
     } });
     // ⏰ אחרי שנוסף משהו עם שעה ובלי תזכורת - שאלה אחת: לשים גם תזכורת? (בקשתה 2026-11-24)
+    // 📍 ולפניה - "זה מקום?" כשה-AI לא בטוח (בקשתה 2026-12-17); התזכורת אחרי התשובה
     if (tool === 'schedule' && !aiChatReminderAsked && typeof scheduleAiReminderCandidates === 'function') {
         const cand = scheduleAiReminderCandidates();
-        if (cand) { aiChatReminderAsked = true; setTimeout(() => aiChatAskReminder(cand), 350); }
+        const places = typeof scheduleAiPlaceAsks !== 'undefined' ? scheduleAiPlaceAsks.splice(0) : [];
+        const then = cand ? () => aiChatAskReminder(cand) : null;
+        if (cand || places.length) { aiChatReminderAsked = true; setTimeout(() => places.length ? aiChatAskPlace(places, then) : then(), 350); }
     }
     if (tool === 'money_log') chips.push({ label: t('ai_money_open_budget'), onClick: () => { closeAiChat(); showTabSection('finance-section'); } });
     if (tool === 'food') {
