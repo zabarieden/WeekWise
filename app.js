@@ -3081,7 +3081,8 @@ function appTourPickAsk(btn) {
     }
 }
 function appTourSaveAns() {
-    if (typeof calSavePrefs !== 'function') return;
+    // 🛠 תצוגה מ"הגדרות מנהל" - התשובות לא נשמרות (הן קובעות את הסדר של מסע הגילויים בחשבון)
+    if (appTourNoSeen || typeof calSavePrefs !== 'function') return;
     calSavePrefs({ tourAns: { int: appTourAns.int.slice(), style: appTourAns.style || '' } });
 }
 
@@ -3150,7 +3151,9 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     // 🧭 השאלות - רק בסיור הראשון, ורק אם עוד לא נענו (התשובות בחשבון)
     const savedAns = appTourSavedAns();
     appTourAns = { int: savedAns && Array.isArray(savedAns.int) ? savedAns.int.filter(x => typeof x === 'string') : [], style: savedAns && typeof savedAns.style === 'string' ? savedAns.style : '' };
-    appTourAskOn = !!opts.quick && !savedAns;
+    // opts.ask - השאלות גם כשכבר נענו (הסיור הקצר מ"הגדרות מנהל", בדיוק כמו בחשבון חדש)
+    appTourAskOn = (!!opts.quick && !savedAns) || (!!opts.quick && !!opts.ask);
+    if (opts.ask) appTourAns = { int: [], style: '' };
     // 🎁 מסע הגילויים (discover.js) לא מופיע ביום שהיה בו סיור (תצוגה מ"הגדרות מנהל" לא נחשבת)
     if (!appTourNoSeen) { try { localStorage.setItem(`weekwise_tour_day_${currentUserId || 'x'}`, getLocalDateString()); } catch {} }
     if (opts.quick) appTourSteps = appTourQuickSteps(appTourAskOn);
@@ -3173,6 +3176,9 @@ function openAppTour(fromSettings, onFinish, opts = {}) {
     // מה נכלל: ר' appTourBuildPlan (אופציונליים במסך הבית נבדקים עכשיו, when, "רק מה שעוד לא ראיתי")
     const mainTour = appTourSteps === APP_TOUR_STEPS;
     requestAnimationFrame(() => {
+        // 🛠 opts.world / opts.topic - ישר לעולם אחד או לנושא אחד (הסיורים אחד אחד ב"הגדרות מנהל")
+        if (opts.world && APP_TOUR_WORLDS[opts.world]) { appTourPickWorld(opts.world); return; }
+        if (opts.topic && APP_TOUR_TOPICS.some(x => x.id === opts.topic)) { appTourPickTopic(opts.topic); return; }
         appTourBuildPlan();
         // שלב שכבר לא מוצג (למשל כפתור שנעלם) - ממשיכים מהשלב הבא שקיים אחריו
         const startIdx = appTourStartId ? appTourSteps.findIndex(s => s.id === appTourStartId) : -1;
@@ -4811,6 +4817,7 @@ function openSettingsSubscreen(name) {
     if (sheet) sheet.scrollTop = 0;
     if (name === 'admin') {
         devRenderSettingsPanel();
+        appTourAdminRender(document.getElementById('admin-tours'));
         if (typeof discAdminRender === 'function') discAdminRender(document.getElementById('admin-disc-days'));
     }
     // 🤖 "פעולות AI": כמה נשארו החודש, אוכל ושתייה, חבילות (ai-topup.js)
@@ -12057,9 +12064,54 @@ function devRenderPremiumPills() {
 // כל המתגים והכל מה שיש לי בהגדרות אבל הכל בתוך כפתור סגור... ובסוף הרשימה של ההגדרות - תקרא לזה הגדרות מנהל... רק לי"):
 // פתוח / נעול, שימור, מזג האוויר והערכות לתצוגה, וכל יום במסע הגילויים (discAdminRender ב-discover.js). בעברית / אנגלית בלבד
 const ADMIN_TEXT = {
-    he: { title: 'הגדרות מנהל', wx: 'מזג אוויר וערכות – תצוגה', disc: 'מסע הגילויים – כל יום' },
-    en: { title: 'Admin settings', wx: 'Weather and themes – preview', disc: 'Discovery journey – every day' },
+    he: { title: 'הגדרות מנהל', wx: 'מזג אוויר וערכות – תצוגה', disc: 'מסע הגילויים – כל יום', tours: 'הסיורים – אחד אחד' },
+    en: { title: 'Admin settings', wx: 'Weather and themes – preview', disc: 'Discovery journey – every day', tours: 'Tours – one by one' },
 };
+// 🗺️ "הסיורים – אחד אחד" (בקשתה 2026-12-17: "תוסיף לי פה מעל מסע הגילויים את הסיורים שאוכל לבדוק בעצמי אחד אחד מה שארצה
+// רק להגדרות מנהל"): הסיור הקצר של חשבון חדש (עם שתי השאלות), הסיור המלא, וכל נושא וכל עולם שבתוכו - "לראות" פותח אותו ישר.
+// כמו "לראות" במסע הגילויים - שום דבר לא נשמר (לא "כבר נראה", לא התשובות, לא "היה סיור היום")
+const APP_TOUR_ADMIN_TEXT = {
+    he: { quick: 'הסיור הקצר – כמו בחשבון חדש', quickMeta: 'עם שתי השאלות בהתחלה', full: 'הסיור המלא', fullMeta: 'מסך הנושאים, כמו מ״⚙️ הגדרות״', topic: 'כל הנושא', steps: '{n} שלבים', show: 'לראות',
+        rule: '״לראות״ פותח את הסיור ישר. שום דבר לא נשמר – לא ״כבר נראה״ ולא התשובות.' },
+    en: { quick: 'The short tour – like a new account', quickMeta: 'With the two questions at the start', full: 'The full tour', fullMeta: 'The topics screen, like from ⚙️ Settings', topic: 'The whole topic', steps: '{n} steps', show: 'Show',
+        rule: '"Show" opens the tour right away. Nothing is saved – not "already seen" and not the answers.' },
+};
+function appTourAdminRender(box) {
+    if (!box || !isDevSuperuserAccount) return;
+    const L = APP_TOUR_ADMIN_TEXT[currentLang === 'he' ? 'he' : 'en'];
+    const esc = appTourEsc;
+    const row = (icon, name, meta, attrs) => `<div class="admin-disc-row"><span class="admin-disc-ic" aria-hidden="true">${String(icon).startsWith('<svg') ? icon : esc(icon)}</span>
+        <span class="admin-disc-main"><b>${esc(name)}</b>${meta ? `<small>${esc(meta)}</small>` : ''}</span>
+        <button type="button" class="admin-disc-show" ${attrs} aria-label="${esc(`${L.show} – ${name}`)}">${esc(L.show)}</button></div>`;
+    const count = n => L.steps.replace('{n}', n);
+    let html = `<p class="admin-disc-rule">${esc(L.rule)}</p><div class="admin-disc-list">${row('🚀', L.quick, L.quickMeta, 'data-tour-admin="quick"')}${row('🗺️', L.full, L.fullMeta, 'data-tour-admin="full"')}</div>`;
+    APP_TOUR_TOPICS.forEach(tp => {
+        const all = appTourTopicSteps(tp, true);
+        if (!all.length) return;
+        const name = appTourPlain(t(tp.key));
+        const worlds = (tp.worlds || []).map(wid => ({ wid, w: APP_TOUR_WORLDS[wid] })).filter(x => x.w)
+            .map(x => ({ ...x, n: appTourTopicSteps({ key: x.w.key, ids: x.w.ids }, true).length })).filter(x => x.n);
+        html += `<p class="admin-tours-head"><span class="admin-tours-head-ic" aria-hidden="true">${tp.icon}</span>${esc(name)}</p><div class="admin-disc-list">`;
+        // נושא עם עולם אחד - העולם הוא כל הנושא; בלי עולמות (העוזר, ההגדרות) - הנושא עצמו
+        if (worlds.length !== 1) html += row(tp.icon, L.topic, count(all.length), `data-tour-admin="topic" data-id="${tp.id}"`);
+        worlds.forEach(x => { html += row(x.w.icon, appTourPlain(t(x.w.key)), count(x.n), `data-tour-admin="world" data-id="${x.wid}"`); });
+        html += '</div>';
+    });
+    box.innerHTML = html;
+    box.querySelectorAll('[data-tour-admin]').forEach(b => b.addEventListener('click', () => appTourAdminOpen(b.dataset.tourAdmin, b.dataset.id)));
+}
+function appTourAdminOpen(kind, id) {
+    if (appTourActive || !isDevSuperuserAccount) return;
+    if (typeof backToSettingsMain === 'function') backToSettingsMain();
+    closeModal('modal-settings-drawer');
+    goHome();
+    setTimeout(() => {
+        if (kind === 'quick') openAppTour(false, null, { quick: true, ask: true, noSeen: true });
+        else if (kind === 'world') openAppTour(true, null, { world: id, noSeen: true });
+        else if (kind === 'topic') openAppTour(true, null, { topic: id, noSeen: true });
+        else openAppTour(true, null, { noSeen: true });
+    }, 420);
+}
 function devRenderAdminLabels() {
     const L = ADMIN_TEXT[currentLang === 'he' ? 'he' : 'en'];
     const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
@@ -12067,6 +12119,7 @@ function devRenderAdminLabels() {
     set('settings-admin-title', `🛠 ${L.title}`);
     set('admin-wx-label', L.wx);
     set('admin-disc-label', L.disc);
+    set('admin-tours-label', L.tours);
 }
 function devRenderSettingsPanel() {
     const adminRow = document.getElementById('settings-admin-row');
@@ -12086,9 +12139,8 @@ function devRenderSettingsPanel() {
             </label>
         </div>`;
     const retLabel = RETENTION_TEXT[currentLang === 'he' ? 'he' : 'en'].title;
-    box.innerHTML = `<p class="settings-dev-title">🛠 ${esc(t('dev_sim_panel_title'))}</p>${row('premium', 'Premium', !devPremiumLockedPreview())}${row('new_me', NM_NAME, !!hasNewMe)}<button type="button" class="settings-dev-retention" onclick="closeModal('modal-settings-drawer'); openRetentionSheet();">📈 ${esc(retLabel)}</button>${typeof brecPrewriteRun === 'function' ? '<button type="button" class="settings-dev-retention" id="settings-dev-brec" onclick="brecPrewriteRun()"></button>' : ''}`;
-    // 📚 כתיבה מראש של תיאורי הספרים (books-recs.js) - הכיתוב וההתקדמות
-    if (typeof brecPreShow === 'function') brecPreShow();
+    box.innerHTML = `<p class="settings-dev-title">🛠 ${esc(t('dev_sim_panel_title'))}</p>${row('premium', 'Premium', !devPremiumLockedPreview())}${row('new_me', NM_NAME, !!hasNewMe)}<button type="button" class="settings-dev-retention" onclick="closeModal('modal-settings-drawer'); openRetentionSheet();">📈 ${esc(retLabel)}</button>`;
+    // 📚 הכפתור "כתיבה מראש של תיאורי הספרים" הוסר (בקשתה 2026-12-17: "תמחק... כי זה כבר קרה") - התיאורים כבר כתובים בשרת
     // 🌦️ מזג האוויר והערכות לתצוגה (עבר לכאן ממסך הבית)
     if (typeof renderHomeDevWx === 'function') renderHomeDevWx();
 }

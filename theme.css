@@ -16840,6 +16840,14 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 #recurring-import-review-list .recurring-expense-source-tag { max-width: 100%; overflow-wrap: anywhere; }
 #recurring-import-reading .wl-scan-wait { padding-bottom: 14px; }
 
+/* 📧 שורה קטנה מתחת למייל של התשובה ב"יצירת קשר" (2026-12-17) */
+.contact-reply-check { margin: 6px 2px 0; font-size: .76rem; line-height: 1.45; color: var(--text-secondary); }
+
+/* 🗺️ הגדרות מנהל: הסיורים אחד אחד (appTourAdminRender) - אותן שורות כמו במסע הגילויים, עם כותרת לכל נושא */
+.admin-tours-fold + .admin-disc-fold { margin-top: 10px; }
+.admin-tours-head { display: flex; align-items: center; gap: 8px; margin: 14px 2px 6px; font-size: .84rem; font-weight: 800; color: var(--text-primary); }
+.admin-tours-head-ic { flex: none; width: 22px; display: inline-grid; place-items: center; font-size: 1rem; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

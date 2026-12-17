@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=852" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=853" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -2811,7 +2811,10 @@
                 <textarea id="contact-us-message" rows="4" data-i18n-placeholder="contact_us_message_placeholder" placeholder="Describe your bug, idea, or question..."></textarea>
                 <!-- 📧 לאן תגיע התשובה (בקשתה 2026-12-03): המייל של החשבון ממולא, ואפשר לשנות -->
                 <label class="settings-label contact-reply-label" for="contact-us-reply-email" data-i18n="contact_us_reply_label">The answer will come to</label>
-                <input type="email" id="contact-us-reply-email" class="contact-reply-input" maxlength="120" autocomplete="email" inputmode="email" dir="ltr">
+                <input type="email" id="contact-us-reply-email" class="contact-reply-input" maxlength="120" autocomplete="email" inputmode="email" dir="ltr" aria-describedby="contact-us-reply-check">
+                <!-- המייל תמיד של מי שמחובר עכשיו (נמחק בכל פתיחה); שורה קטנה לוודא שהוא נכון (בקשתה 2026-12-17: "תרשום בקטן למשתמש
+                     תוודא שזה המייל הנכון שנוכל לחזור אליך") -->
+                <p id="contact-us-reply-check" class="contact-reply-check" data-i18n="contact_us_reply_check">Make sure this is the right email so we can get back to you.</p>
                 <div class="action-buttons-wrap" style="margin-top: 12px;">
                     <button type="button" id="btn-contact-us-submit" class="btn-primary" onclick="submitContactUs()" data-i18n="contact_us_send_btn">Send</button>
                     <button type="button" class="btn-clear-specific" onclick="closeModal('modal-contact-us')" data-i18n="cancel_btn">Cancel</button>
@@ -3219,6 +3222,11 @@
                     <p class="settings-label admin-sec-label" id="admin-wx-label"></p>
                     <div id="admin-wx-host" class="admin-wx-host"></div>
                     <!-- 🛠️ השורה הכפולה של מזג האוויר הוסרה 2026-12-13 - הכול במקום אחד עם מתג (renderHomeDevWx ב-home.js) -->
+                    <!-- 🗺️ הסיורים אחד אחד, מעל מסע הגילויים (בקשתה 2026-12-17) - מתקפל באותו סגנון, סגור בהתחלה (appTourAdminRender) -->
+                    <details class="settings-fold admin-disc-fold admin-tours-fold">
+                    <summary class="settings-fold-head"><span class="settings-fold-dots" aria-hidden="true">🗺️</span><span class="settings-fold-title" id="admin-tours-label"></span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
+                    <div id="admin-tours" class="admin-disc"></div>
+                    </details>
                     <!-- 🧭 מסע הגילויים במתקפל עם חץ (בקשתה 2026-12-12: "בהגדרות מנהל מסע הגילויים תעשה במתקפל כזה") - סגור בהתחלה -->
                     <details class="settings-fold admin-disc-fold">
                     <summary class="settings-fold-head"><span class="settings-fold-dots" aria-hidden="true">🧭</span><span class="settings-fold-title" id="admin-disc-label"></span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
@@ -5449,10 +5457,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=796"></script>
+    <script src="i18n/core.js?v=798"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
-    <script src="app.js?v=849"></script>
+    <script src="app.js?v=850"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5482,8 +5490,8 @@
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->
     <script src="books.js?v=18"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
-    <script src="books-recs.js?v=9"></script>
-    <script src="home.js?v=99"></script>
+    <script src="books-recs.js?v=10"></script>
+    <script src="home.js?v=100"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=6"></script>
     <script src="meals-table.js?v=3"></script>

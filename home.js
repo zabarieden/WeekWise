@@ -692,7 +692,7 @@ function myDayNowMarker(now) {
 
 // 🗂️ כל הלשוניות תמיד מוצגות - גם ביום שיש בו רק סוג אחד של דברים (בקשתה 2026-12-15: "אין את כל הטאבים איפה התזונה והכל",
 // בטלפון ובמחשב). לשונית בלי כלום היום: "תזונה" - הסיכום של האוכל (כמה נאכל מתוך היעד, ✎ לתפריט); האחרות - "אין כאן כלום".
-// בפתיחה (myDayFilterAuto) - הלשונית הראשונה לפי הסדר שיש בה משהו היום ("תזונה" תמיד, 2026-12-17)
+// בפתיחה (myDayFilterAuto) - תמיד הלשונית הראשונה לפי הסדר (2026-12-17)
 let myDayGroups = new Set();
 function syncMyDayFilterChips(items) {
     myDayTabsReady();
@@ -706,10 +706,9 @@ function syncMyDayFilterChips(items) {
     const btns = [...document.querySelectorAll('#myday-filters .myday-filter')];
     btns.forEach(btn => btn.classList.remove('hidden'));
     if (myDayFilterAuto) {
-        // בפתיחה - הלשונית הראשונה לפי הסדר שלה (בקשתה 2026-12-17: "אם התזונה זה הטאב הראשון למה הכל עדיין נפתח בפתיחה").
-        // "תזונה" תמיד נחשבת (גם בלי אוכל היום יש בה הסיכום של האוכל); לשונית אחרת בלי כלום היום - מדלגים לבאה
-        const first = btns.find(b => b.dataset.filter === 'all' || (b.dataset.filter === 'food' && typeof fdRender === 'function') || groups.has(b.dataset.filter));
-        current = first ? first.dataset.filter : 'all';
+        // בפתיחה - תמיד הלשונית הראשונה לפי הסדר שלה, גם כשאין בה כלום היום (בקשתה 2026-12-17: "אם התזונה זה הטאב הראשון
+        // למה הכל עדיין נפתח בפתיחה", ואחר כך: "זה פשוט הטאב הראשון הוא תמיד זה שנפתח") - לא לפי השם ולא לפי מה שיש בה
+        current = btns.length ? btns[0].dataset.filter : 'all';
     }
     if (current !== myDayFilter) {
         myDayFilter = current;
