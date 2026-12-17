@@ -16796,6 +16796,11 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 .mt-pdf-btn svg { width: 16px; height: 16px; flex: none; color: var(--accent-pink); }
 .mt-pdf-btn:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--accent-pink) 10%, var(--bg-row)); }
 .fd-menu-mode .mt-tools { display: none; }
+/* 💧 בעריכה של טאב התזונה: "מים: כוסות | בקבוקים" למעלה (food-day.js fdWaterQuick, בקשתה 2026-12-17) */
+.fd-water-quick { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--border-color); background: color-mix(in srgb, #38bdf8 8%, transparent); }
+.fd-water-quick .fd-wq-lbl { font-size: .86rem; font-weight: 700; color: var(--text-primary); }
+.fd-water-quick .water-seg button { min-height: 34px; padding: 5px 14px; }
+.fd-water-quick.is-busy { opacity: .75; }
 
 /* 📅 לוח חודש גדול לכל יעד (goals-month.js, בחירה 12 שלה 2026-12-16) */
 .gv-month-btn svg { width: 22px; height: 22px; }

@@ -705,6 +705,34 @@ function fdApplyMenuModeUi() {
     if (copyBtn) copyBtn.classList.toggle('hidden', on);
     const card = btn ? btn.closest('.card') : null;
     if (card) card.classList.toggle('fd-menu-mode', on);
+    if (card) fdWaterQuick(card, on);
+}
+// 💧 בעריכה של טאב התזונה (✎): שורה קטנה למעלה - "💧 מים: כוסות | בקבוקים", נגיעה אחת מחליפה (בקשתה 2026-12-17: "בעריכה
+// בטאב תזונה שיהיה אפשר לערוך את הכוסות מכוס לבקבוק ולהפך שיהיה מהיר יותר"; היא בחרה את השורה למעלה בעריכה)
+function fdWaterQuickHtml() {
+    const c = typeof waterCount === 'function' ? waterCount() : '';
+    const b = (k, lbl) => `<button type="button" role="radio" aria-checked="${c === k}" class="${c === k ? 'on' : ''}" data-fd-water="${k}">${fdEsc(t(lbl))}</button>`;
+    return `<span class="fd-wq-lbl">💧 ${fdEsc(t('myday_water'))}</span><span class="water-seg" role="radiogroup" aria-label="${fdEsc(t('water_count_title'))}">${b('cups', 'water_count_cups')}${b('bottles', 'water_count_bottles')}</span>`;
+}
+function fdWaterQuick(card, on) {
+    let row = card.querySelector('.fd-water-quick');
+    if (!on || typeof waterSetCount !== 'function') { if (row) row.classList.add('hidden'); return; }
+    if (!row) {
+        row = document.createElement('div');
+        row.className = 'fd-water-quick';
+        const body = card.querySelector('.card-body') || card;
+        body.insertBefore(row, body.firstChild);
+        row.addEventListener('click', async e => {
+            const b = e.target.closest('[data-fd-water]');
+            if (!b || b.classList.contains('on') || row.classList.contains('is-busy')) return;
+            row.classList.add('is-busy');
+            // מיד רואים את הבחירה, ואז שומרים
+            row.querySelectorAll('[data-fd-water]').forEach(x => { const sel = x === b; x.classList.toggle('on', sel); x.setAttribute('aria-checked', String(sel)); });
+            try { await waterSetCount(b.dataset.fdWater); } finally { row.classList.remove('is-busy'); row.innerHTML = fdWaterQuickHtml(); }
+        });
+    }
+    row.innerHTML = fdWaterQuickHtml();
+    row.classList.remove('hidden');
 }
 async function fdSetMenuMode(on) {
     fdMenuMode = !!on;

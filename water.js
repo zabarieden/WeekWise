@@ -99,6 +99,18 @@ async function waterSavePrefs(patch) {
     }
 }
 
+// 💧 מעבר מהיר בין כוסות / בקבוקים / מ״ל מחוץ לעמוד המים (בעריכה של טאב התזונה - food-day.js fdWaterQuick, בקשתה 2026-12-17).
+// כמו הבחירה בהגדרות המים: היעד מתעגל לכוסות / בקבוקים שלמים
+async function waterSetCount(kind) {
+    if (!['ml', 'cups', 'bottles'].includes(kind) || kind === waterP().count) return false;
+    waterPrefs = waterClean({ ...waterP(), count: kind });
+    await waterSavePrefs({ goal: waterGoalFor(getWaterDailyGoal()) });
+    try { waterRenderControls(); } catch {}
+    if (typeof loadWaterData === 'function') loadWaterData();
+    if (typeof loadMyDayWater === 'function') loadMyDayWater();
+    return true;
+}
+
 // ---------- 10. מ״ל / אונקיות ----------
 function waterUnit() { return waterP().unit; }
 function waterFmt(ml, opts = {}) {
