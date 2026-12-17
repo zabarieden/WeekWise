@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=864" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=865" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -4740,6 +4740,11 @@
                     <div class="daily-board-hours-chips" id="routine-item-block-chips"></div>
                     <input type="text" id="routine-item-block-input" class="hidden" maxlength="40" autocomplete="off" data-i18n-placeholder="routine_block_name_ph" placeholder="Block name" data-i18n-aria-label="routine_block_name_ph" aria-label="Block name">
                 </div>
+                <!-- 📍 מקום לפריט (routine_items.location, בקשתה 2026-12-17) - כתובת = סיכה של Waze / מפות ב"השגרה שלי", ב"היום שלי" ובפוקוס -->
+                <label class="routine-item-place" for="routine-item-place-input">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.4"></circle></svg>
+                    <input type="text" id="routine-item-place-input" maxlength="300" autocomplete="off" data-i18n-placeholder="routine_place_ph" placeholder="Place – address" data-i18n-aria-label="routine_place_ph" aria-label="Place – address">
+                </label>
                 <!-- 🏋️ פריט קיים: להוסיף לטבלת האימונים (או לפתוח אותו שם) - routineItemToWorkout ב-workouts.js -->
                 <button type="button" class="routine-item-to-workout hidden" id="routine-item-to-workout" onclick="routineItemToWorkout()"></button>
                 <!-- 💎 פריט אוכל ← ארוחה ב-Nourish+ (סעיף 18, 2026-12-01) - renderRoutineItemNourishBtn / routineItemToNourish ב-app.js -->
@@ -5586,10 +5591,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=813"></script>
+    <script src="i18n/core.js?v=814"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
-    <script src="app.js?v=858"></script>
+    <script src="app.js?v=859"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5621,7 +5626,7 @@
     <script src="books.js?v=19"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=11"></script>
-    <script src="home.js?v=102"></script>
+    <script src="home.js?v=103"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=10"></script>
     <script src="meals-table.js?v=5"></script>

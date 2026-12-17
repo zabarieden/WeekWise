@@ -17033,6 +17033,15 @@ html[dir="rtl"] .mc-nav svg { transform: scaleX(-1); }
 .place-nav-btn:active { transform: scale(.97); }
 #modal-place-nav .action-buttons-wrap { margin-top: 14px; }
 .wk2-tag.wk2-place svg { flex: none; width: 13px; height: 13px; margin-inline-end: 4px; vertical-align: -2px; color: var(--accent-purple-light-text, var(--accent-purple-light, var(--accent-purple))); }
+/* 📍 מקום לפריט בשגרה (routine_items.location): שדה עם סיכה מצוירת בחלון הפריט, וסיכה בשורה ב"השגרה שלי" */
+.routine-item-place { position: relative; display: block; margin: 12px 0 0; }
+.routine-item-place svg { position: absolute; inset-inline-start: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--accent-pink); pointer-events: none; }
+#modal-add-routine-item .routine-item-place input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 12px; padding-inline-start: 42px; background-color: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 14px; font-size: .9rem; font-family: inherit; outline: none; }
+#modal-add-routine-item .routine-item-place input:focus { border-color: var(--accent-pink); }
+:is(html.light-mode, [data-color-theme="sherbet_sky"], [data-color-theme="aurora_pastel"]) #modal-add-routine-item .routine-item-place input { background-color: rgba(0, 0, 0, 0.05); }
+.daily-board-item-row .daily-board-nav { width: 30px; height: 30px; }
+/* בפוקוס: שורה עם סיכה - "עכשיו / הבא" קטן מתחת לשם */
+.hf-title .hf-tag.is-in { display: table; margin-top: 4px; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

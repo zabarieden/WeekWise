@@ -22390,13 +22390,13 @@ function renderRoutineTemplates() {
 }
 
 async function fetchRoutineTabItems(tabId) {
-    const { data } = await supabaseClient.from('routine_items').select('title, time, vision_milestone_id, vision_goal_id, days_of_week, block_name').eq('tab_id', tabId).eq('user_id', currentUserId).eq('kind', 'scheduled');
+    const { data } = await supabaseClient.from('routine_items').select('title, time, vision_milestone_id, vision_goal_id, days_of_week, block_name, location').eq('tab_id', tabId).eq('user_id', currentUserId).eq('kind', 'scheduled');
     return data || [];
 }
 
 async function copyRoutineItemsToTab(items, tabId) {
     if (!items.length) return;
-    const rows = items.map(it => ({ tab_id: tabId, user_id: currentUserId, title: it.title, time: it.time, kind: 'scheduled', vision_milestone_id: it.vision_milestone_id || null, vision_goal_id: it.vision_goal_id || null, days_of_week: it.days_of_week || ROUTINE_ALL_DAYS.join(','), block_name: it.block_name || null }));
+    const rows = items.map(it => ({ tab_id: tabId, user_id: currentUserId, title: it.title, time: it.time, kind: 'scheduled', vision_milestone_id: it.vision_milestone_id || null, vision_goal_id: it.vision_goal_id || null, days_of_week: it.days_of_week || ROUTINE_ALL_DAYS.join(','), block_name: it.block_name || null, ...(it.location ? { location: it.location } : {}) }));
     const { error } = await supabaseClient.from('routine_items').insert(rows);
     if (error) throw error;
 }
@@ -28933,6 +28933,17 @@ async function renderDailyBoard() {
                 };
                 row.appendChild(blockTag);
             }
+            // 📍 פריט עם מקום - סיכה שפותחת Waze / מפות (בקשתה 2026-12-17)
+            if (item && !inNewMe && item.location && typeof calxHasNav === 'function' && calxHasNav(item.location)) {
+                const navBtn = document.createElement('button');
+                navBtn.type = 'button';
+                navBtn.className = 'myday-nav daily-board-nav';
+                navBtn.innerHTML = CALX_PIN_SVG;
+                navBtn.title = String(item.location).trim();
+                navBtn.setAttribute('aria-label', calxNavAria(item.location));
+                navBtn.onclick = e => { e.stopPropagation(); calxOpenNav(item.location); };
+                row.appendChild(navBtn);
+            }
             if (item && checksOn && !inNewMe && !offToday) {
                 const noteBtn = document.createElement('button');
                 noteBtn.type = 'button';
@@ -29388,6 +29399,8 @@ function openAddRoutineItemModal(time) {
     document.getElementById('routine-item-modal-title').textContent = t('daily_board_add_item_title');
     routineItemSetTimeBtn(time);
     document.getElementById('routine-item-title-input').value = '';
+    const placeIn = document.getElementById('routine-item-place-input');
+    if (placeIn) placeIn.value = '';
     pendingRoutineItemDays = new Set(ROUTINE_ALL_DAYS);
     renderRoutineItemDaysChips();
     pendingRoutineItemBlock = null;
@@ -29409,6 +29422,8 @@ function openEditRoutineItemModal(item, opts = {}) {
     document.getElementById('routine-item-modal-title').textContent = t('daily_board_edit_item_title');
     routineItemSetTimeBtn(pendingRoutineItemTime);
     document.getElementById('routine-item-title-input').value = item.title;
+    const placeIn = document.getElementById('routine-item-place-input');
+    if (placeIn) placeIn.value = item.location || '';
     pendingRoutineItemDays = new Set(routineItemDays(item));
     renderRoutineItemDaysChips();
     pendingRoutineItemBlock = String(item.block_name || '').trim() || null;
@@ -29523,7 +29538,9 @@ async function saveRoutineItem() {
     const clash = routineClashAllowBoth || !pendingRoutineItemTime ? null : dailyBoardItemsCache.find(it => String(it.time || '').slice(0, 5) === String(pendingRoutineItemTime || '').slice(0, 5) && it.id !== editingRoutineItemId && routineItemsOverlap(it, itemDays));
     if (clash) { showRoutineClash(clash); return; }
     hideRoutineClash();
-    const payload = { title, time: pendingRoutineItemTime || null, days_of_week: itemDays.join(','), block_name: routineItemBlockValue() };
+    // 📍 מקום (routine_items.location, בקשתה 2026-12-17): כתובת = סיכה של Waze / מפות ליד הפריט ב"השגרה שלי", "היום שלי" ובפוקוס
+    const placeVal = ((document.getElementById('routine-item-place-input') || {}).value || '').trim().slice(0, 300);
+    const payload = { title, time: pendingRoutineItemTime || null, days_of_week: itemDays.join(','), block_name: routineItemBlockValue(), location: placeVal || null };
     if (editingRoutineItemId) {
         const before = dailyBoardItemsCache.find(it => it.id === editingRoutineItemId);
         const prevTime = before ? String(before.time || '').slice(0, 5) : '';
