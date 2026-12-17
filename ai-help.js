@@ -324,6 +324,37 @@ function aihContextIds() {
 function aihQChip(id) {
     return { label: t('faq_q_' + id), cls: 'ai-help-q-chip', onClick: () => { aiChatBubble(t('faq_q_' + id), 'me'); aihShow(id); } };
 }
+// 📋 "רשימה דקה" (הבחירה שלה 2026-12-17, אפשרות 1 מתוך 20): השאלות בכרטיס אחד, בשורות דקות עם קו ביניהן;
+// המסך המתאים, "כל השאלות והתשובות" ו"לשלוח לנו" - קישורים קטנים מתחת, במקום כפתורים גדולים. בפתיחה "כל השאלות" היא השורה האחרונה ברשימה
+const AIH_CHEV_SVG = '<svg class="ai-help-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>';
+const AIH_LIST_SVG = '<svg class="ai-help-lic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/></svg>';
+function aihChips(chips, start) {
+    const row = aiChatChips(chips);
+    if (!row) return null;
+    row.classList.add('is-help');
+    const list = document.createElement('div');
+    list.className = 'ai-help-list';
+    const links = document.createElement('div');
+    links.className = 'ai-help-links';
+    [...row.children].forEach(b => {
+        const all = b.classList.contains('ai-help-all');
+        if (b.classList.contains('ai-help-q-chip') || (start && all)) {
+            const sp = document.createElement('span');
+            sp.textContent = b.textContent;
+            b.textContent = '';
+            b.appendChild(sp);
+            b.insertAdjacentHTML('beforeend', all ? AIH_LIST_SVG : AIH_CHEV_SVG);
+            list.appendChild(b);
+        } else {
+            if (all && !b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', AIH_LIST_SVG);
+            if (links.children.length) links.insertAdjacentHTML('beforeend', '<i aria-hidden="true">·</i>');
+            links.appendChild(b);
+        }
+    });
+    if (list.children.length) row.appendChild(list);
+    if (links.children.length) row.appendChild(links);
+    return row;
+}
 function aihStart() {
     if (!aiChatIsOpen()) return;
     if (typeof aiRecipeEnd === 'function') aiRecipeEnd();
@@ -333,8 +364,7 @@ function aihStart() {
     if (aiChatAsk) aiChatAsk.forEach(el => el.remove());
     aihPrev = '';
     const ask = aiChatBubble(t('ai_help_hi'), 'bot', 'is-ask is-waiting is-help');
-    const chips = aiChatChips(aihContextIds().map(aihQChip).concat([{ label: aihAllLabel(), cls: 'ai-help-all', onClick: () => aihOpenFaq(null) }]));
-    if (chips) chips.classList.add('is-help');
+    const chips = aihChips(aihContextIds().map(aihQChip).concat([{ label: aihAllLabel(), cls: 'ai-help-all', onClick: () => aihOpenFaq(null) }]), true);
     aiChatAsk = [ask, chips].filter(Boolean);
     aiChatFocusInput();
 }
@@ -355,8 +385,7 @@ function aihShow(id, related) {
     (related || []).slice(0, 2).forEach(r => chips.push(aihQChip(r)));
     // אותה שאלה ברשימה המלאה של השאלות והתשובות (2026-12-16, "תחבר את זה גם לשאלות שכבר יש בשאלות ותשובות")
     chips.push({ label: aihAllLabel(), cls: 'ai-help-all', onClick: () => aihOpenFaq(id) });
-    const row = aiChatChips(chips);
-    if (row) row.classList.add('is-help');
+    aihChips(chips);
     aiChatScroll();
 }
 // שאלה שנכתבה. auto = בלי ללחוץ על "עזרה" (מחזיר false כשאין תשובה טובה - והבקשה ממשיכה כרגיל)
@@ -388,7 +417,6 @@ function aihAnswer(text, auto) {
     const chips = close.map(aihQChip);
     chips.push({ label: t('ai_help_write'), cls: 'ai-chat-dest', onClick: () => aihWriteUs(text) });
     chips.push({ label: aihAllLabel(), cls: 'ai-help-all', onClick: () => aihOpenFaq(null) });
-    const row = aiChatChips(chips);
-    if (row) row.classList.add('is-help');
+    aihChips(chips);
     return true;
 }
