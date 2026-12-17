@@ -59,7 +59,7 @@ function mtRender(force) {
         const extra = [...document.querySelectorAll('.meal-row[data-extra]')].filter(r => r !== mtEditRow);
         if (extra.length) { extra.forEach(r => r.remove()); if (typeof fdUpdateMenuTotal === 'function') fdUpdateMenuTotal(); }
     }
-    const list = mtRows().map(o => o.v);
+    const list = mtRows().map(o => ({ ...o.v, time: menu ? '' : mtTimeOf(o.r) }));
     const sig = (typeof currentLang !== 'undefined' ? currentLang : '') + '|' + menu + '|' + JSON.stringify(list);
     if (!force && sig === mtSig) return;
     mtSig = sig;
@@ -69,10 +69,118 @@ function mtRender(force) {
     const fmt = n => Math.round(n).toLocaleString('en-US');
     // תווית ארוכה (למשל "Snack 4" בשפות עם מילה ארוכה) נשברת רק במסך צר; קצרה - תמיד בשורה אחת
     tb.innerHTML = `<thead><tr><th scope="col" aria-label="${mtEsc(t('meal_tbl_meal'))}"></th><th scope="col">${mtEsc(t('meal_tbl_food'))}</th><th scope="col" class="mt-n">${mtEsc(t('meal_tbl_kcal'))}</th><th scope="col" class="mt-n">${mtEsc(t('meal_tbl_prot'))}</th></tr></thead>`
-        + `<tbody>${list.map(x => `<tr class="mt-row${x.food || x.kcal ? '' : ' is-empty'}" data-mt="${mtEsc(x.key)}" tabindex="0" role="button" aria-label="${mtEsc(x.label + (x.food ? ': ' + x.food : ''))}"><th scope="row" class="mt-lbl${x.label.length > 10 ? ' is-long' : ''}">${mtEsc(x.label)}</th><td class="mt-food">${x.food ? mtEsc(x.food) : `<span class="mt-add">＋ ${mtEsc(t('meal_tbl_add'))}</span>`}</td><td class="mt-n">${num(x.kcal)}${x.miss ? '<i class="mt-miss" aria-hidden="true"></i>' : ''}</td><td class="mt-n">${num(x.prot)}</td></tr>`).join('')}`
+        + `<tbody>${list.map(x => `<tr class="mt-row${x.food || x.kcal ? '' : ' is-empty'}" data-mt="${mtEsc(x.key)}" tabindex="0" role="button" aria-label="${mtEsc(x.label + (x.food ? ': ' + x.food : ''))}"><th scope="row" class="mt-lbl${x.label.length > 10 ? ' is-long' : ''}">${mtEsc(x.label)}${x.time ? `<span class="mt-time"><bdi dir="ltr">${mtEsc(x.time)}</bdi></span>` : ''}</th><td class="mt-food">${x.food ? mtEsc(x.food) : `<span class="mt-add">＋ ${mtEsc(t('meal_tbl_add'))}</span>`}</td><td class="mt-n">${num(x.kcal)}${x.miss ? '<i class="mt-miss" aria-hidden="true"></i>' : ''}</td><td class="mt-n">${num(x.prot)}</td></tr>`).join('')}`
         + (menu ? '' : `<tr class="mt-addrow"><td colspan="4"><button type="button" class="mt-addrow-btn" data-mt-add>＋ ${mtEsc(t('meal_tbl_add_row'))}</button></td></tr>`) + `</tbody>`
         + `<tfoot><tr><th scope="row">${mtEsc(t('meal_tbl_total'))}</th><td></td><td class="mt-n"><bdi dir="ltr">${fmt(k)}</bdi></td><td class="mt-n"><bdi dir="ltr">${fmt(p)}</bdi></td></tr></tfoot>`;
 }
+// 🕐 בקשתה 2026-12-17: "שתהיה השעה שלהם פה רק פה לא בשגרה שלי שאדע מתי אכלתי" - ליד "מנה N" השעה שבה נרשמה
+// (created_at מהשמירה, או הרגע שמולאה כאן - גם מהעוזר, מהשכפול ומ"עוד פעם עכשיו"). רק בטבלה הזאת ובדף ה-PDF שלה
+function mtTimeOf(row) {
+    const at = Number(row && row.dataset.at) || 0;
+    if (!at) return '';
+    try { return new Date(at).toLocaleTimeString(typeof currentLang !== 'undefined' ? currentLang : undefined, { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+}
+// שורה פנויה להוספה: קודם שורה ריקה מהשורות שכבר בדף, ורק אחר כך שורה נוספת חדשה (עד 200 ביום)
+function mtFreeRow(skip) {
+    const free = mtList().find(r => r !== skip && r !== mtEditRow && !mtFilled(mtVals(r)));
+    if (free) return free;
+    if (mtList().length >= MT_MAX_ROWS) return null;
+    const max = Math.max(0, ...[...document.querySelectorAll('.meal-row[data-extra]')].map(r => Number(r.dataset.extra) || 0));
+    return mtMakeRow('add_' + (max + 1));
+}
+function mtFillRow(row, food, kcal, prot, at) {
+    row.querySelector('.food-input').value = food || '';
+    row.querySelector('.calories-input').value = kcal === 0 || kcal ? kcal : '';
+    row.querySelector('.protein-input').value = prot === 0 || prot ? prot : '';
+    row.dataset.at = String(at);
+    row.dataset.touched = 'true';
+}
+// ➕ בקשתה 2026-12-17: "שיהיה אפשר להוסיף כפול זה כאילו עוד פעם אותו דבר להיום - לדוגמא עכשיו אני רוצה קפה" -
+// בחלון של מנה: "＋ עוד פעם עכשיו" מוסיף את אותו דבר כשורה חדשה עם השעה של עכשיו, ושומר
+function mtAgainNow() {
+    const src = mtEditRow;
+    if (!src || mtMenuMode()) return;
+    const v = mtVals(src);
+    if (!mtFilled(v)) return;
+    closeModal('modal-meal-edit');
+    if (mtEditRow) mtRestore();
+    const row = mtFreeRow(src);
+    if (!row) { showAppToast(t('meal_tbl_max').replace('{n}', MT_MAX_ROWS), 'error'); return; }
+    mtFillRow(row, v.food, v.kcal, v.prot, Date.now());
+    mtRender(true);
+    if (typeof updateLiveCaloriesToday === 'function') updateLiveCaloriesToday();
+    document.getElementById('btn-save-nutrition')?.click();
+}
+// 📋 בקשתה 2026-12-17: "או שכפול מהיום הקודם או כמה דברים לבחור מהיום הקודם... ואז בוחרים ויש ממש אפשר ללחוץ על כמה" -
+// "שכפול התפריט מיום קודם" פותח חלון: היום האחרון שנרשם בו משהו (‹ › ליום אחר, עד 60 יום אחורה), נגיעה בפריטים בוחרת
+// כמה שרוצים. בלי בחירה הכפתור משכפל את כל היום. הפריטים נכנסים כשורות חדשות (לא דורסים את מה שכבר נרשם) ונשמרים מיד
+let mcDays = [], mcIdx = 0;
+const mcSel = new Set();
+async function mcOpen() {
+    if (typeof supabaseClient === 'undefined' || !supabaseClient || mtMenuMode()) return;
+    const cur = (document.getElementById('selected-date') || {}).value;
+    if (!cur) return;
+    const from = new Date(cur + 'T00:00:00'); from.setDate(from.getDate() - 60);
+    const fromStr = typeof getLocalDateString === 'function' ? getLocalDateString(from) : from.toISOString().slice(0, 10);
+    const { data, error } = await supabaseClient.from('calorie_tracker').select('date, meal_type, food_description, calories, protein_grams, created_at')
+        .eq('user_id', currentUserId).lt('date', cur).gte('date', fromStr).order('date', { ascending: false }).limit(2000);
+    if (error) { showAppToast(t('nutrition_copy_not_found'), 'error'); return; }
+    const by = new Map();
+    (data || []).forEach(it => {
+        if (/^nm_/.test(it.meal_type || '') || !(String(it.food_description || '').trim() || Number(it.calories))) return;
+        if (!by.has(it.date)) by.set(it.date, []);
+        by.get(it.date).push(it);
+    });
+    const sortDay = list => typeof mealDaySorted === 'function' ? mealDaySorted(list) : list.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
+    mcDays = [...by.keys()].sort().reverse().map(date => ({ date, items: sortDay(by.get(date)) }));
+    if (!mcDays.length) { showAppToast(t('nutrition_copy_not_found'), 'error'); return; }
+    mcIdx = 0; mcSel.clear();
+    mcRender();
+    openModal('modal-meal-copy');
+}
+function mcRender() {
+    const day = mcDays[mcIdx], list = document.getElementById('mc-list');
+    if (!day || !list) return;
+    const lang = typeof currentLang !== 'undefined' ? currentLang : undefined;
+    const lbl = document.getElementById('mc-day-label');
+    if (lbl) lbl.textContent = new Date(day.date + 'T00:00:00').toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' });
+    document.querySelectorAll('#modal-meal-copy [data-mc-nav]').forEach(b => {
+        b.disabled = b.dataset.mcNav === 'older' ? mcIdx >= mcDays.length - 1 : mcIdx <= 0;
+    });
+    list.innerHTML = day.items.map((it, i) => {
+        const on = mcSel.has(i), kc = Number(it.calories) || 0;
+        return `<button type="button" class="mc-item${on ? ' on' : ''}" role="checkbox" aria-checked="${on}" data-mc-i="${i}"><span class="mc-box" aria-hidden="true"></span><span class="mc-food">${mtEsc(it.food_description || '–')}</span>${kc ? `<span class="mc-kc"><bdi dir="ltr">${mtEsc(kc)}</bdi> ${mtEsc(t('meal_tbl_kcal'))}</span>` : ''}</button>`;
+    }).join('');
+    const go = document.getElementById('mc-go');
+    if (go) go.textContent = mcSel.size ? t('meal_copy_some').replace('{n}', mcSel.size) : t('meal_copy_all').replace('{n}', day.items.length);
+}
+function mcCopy() {
+    const day = mcDays[mcIdx];
+    if (!day) return;
+    const pick = mcSel.size ? day.items.filter((_, i) => mcSel.has(i)) : day.items;
+    closeModal('modal-meal-copy');
+    const stamp = Date.now();
+    let n = 0;
+    for (const it of pick) {
+        const row = mtFreeRow();
+        if (!row) { showAppToast(t('meal_tbl_max').replace('{n}', MT_MAX_ROWS), 'error'); break; }
+        mtFillRow(row, it.food_description, it.calories, it.protein_grams, stamp + n);
+        n++;
+    }
+    mtRender(true);
+    if (typeof updateLiveCaloriesToday === 'function') updateLiveCaloriesToday();
+    if (n) document.getElementById('btn-save-nutrition')?.click();
+}
+(function mcInit() {
+    const m = document.getElementById('modal-meal-copy');
+    if (!m) return;
+    m.addEventListener('click', e => {
+        const it = e.target.closest('[data-mc-i]');
+        if (it) { const i = Number(it.dataset.mcI); if (mcSel.has(i)) mcSel.delete(i); else mcSel.add(i); mcRender(); return; }
+        const nav = e.target.closest('[data-mc-nav]');
+        if (nav && !nav.disabled) { mcIdx += nav.dataset.mcNav === 'older' ? 1 : -1; mcSel.clear(); mcRender(); }
+    });
+})();
 // ➕ שורה נוספת: עותק נקי של שורת נשנוש (נלקח כשהדף נטען, לפני שמשהו מולא) עם אותם שדות וכפתורים
 function mtMakeRow(key) {
     const n = typeof mealExtraNum === 'function' ? mealExtraNum(key) : 0;
@@ -128,7 +236,7 @@ function mtAddRow() {
 }
 // 📄 הארוחות של היום כדף PDF (אותו חלון הדפסה כמו שאר הדפים באפליקציה - share-cards.js)
 function mtPdf() {
-    const rows = mtRows().map(o => o.v).filter(mtFilled);
+    const rows = mtRows().map(o => ({ ...o.v, time: mtMenuMode() ? '' : mtTimeOf(o.r) })).filter(mtFilled);
     if (!rows.length) { showAppToast(t('meal_tbl_pdf_empty')); return; }
     if (typeof scPrintPage !== 'function') return;
     const dv = (document.getElementById('selected-date') || {}).value || '';
@@ -139,7 +247,7 @@ function mtPdf() {
     const fmt = n => Math.round(n * 10) / 10;
     const n = v => v ? `<bdi dir="ltr">${mtEsc(v)}</bdi>` : '<span class="muted">–</span>';
     const body = `<table class="mt-p"><thead><tr><th></th><th>${mtEsc(t('meal_tbl_food'))}</th><th class="n">${mtEsc(t('meal_tbl_kcal'))}</th><th class="n">${mtEsc(t('meal_tbl_prot'))}</th></tr></thead><tbody>`
-        + rows.map(x => `<tr><td class="l">${mtEsc(x.label)}</td><td>${x.food ? mtEsc(x.food) : '<span class="muted">–</span>'}</td><td class="n">${n(x.kcal)}</td><td class="n">${n(x.prot)}</td></tr>`).join('')
+        + rows.map(x => `<tr><td class="l">${mtEsc(x.label)}${x.time ? `<br><span class="muted"><bdi dir="ltr">${mtEsc(x.time)}</bdi></span>` : ''}</td><td>${x.food ? mtEsc(x.food) : '<span class="muted">–</span>'}</td><td class="n">${n(x.kcal)}</td><td class="n">${n(x.prot)}</td></tr>`).join('')
         + `</tbody><tfoot><tr><td class="l">${mtEsc(t('meal_tbl_total'))}</td><td></td><td class="n"><bdi dir="ltr">${fmt(k).toLocaleString('en-US')}</bdi></td><td class="n"><bdi dir="ltr">${fmt(p).toLocaleString('en-US')}</bdi></td></tr></tfoot></table>`;
     scPrintPage(() => ({
         title: t('meal_tbl_food'), sub, body,
@@ -167,7 +275,10 @@ function mtOpen(key) {
     if (row.classList.contains('hidden')) { row.classList.remove('hidden'); row.dataset.mtHid = '1'; }
     slot.appendChild(row);
     mtEditRow = row;
-    document.getElementById('meal-edit-title').textContent = mtLabelOf(row);
+    const filled = mtFilled(mtVals(row)), tm = filled && !mtMenuMode() ? mtTimeOf(row) : '';
+    document.getElementById('meal-edit-title').textContent = mtLabelOf(row) + (tm ? ' · ' + tm : '');
+    const again = document.getElementById('mt-again-btn');
+    if (again) again.classList.toggle('hidden', !filled || mtMenuMode());
     openModal('modal-meal-edit');
     if (!mtVals(row).food) setTimeout(() => { const f = row.querySelector('.food-input'); if (f && mtEditRow === row) f.focus(); }, 280);
 }

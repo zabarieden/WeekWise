@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=861" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=862" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -568,13 +568,13 @@
 
                     <div class="subview-panel" data-subview="meals">
                     <button class="btn-subview-back" onclick="closeSubView('nutrition-section')"><span aria-hidden="true">←</span> <span data-i18n="recipe_back_btn">Back</span></button>
-                    <div class="card expanded" style="margin-bottom: 16px;">
-                        <div class="card-title-row collapsible-header" onclick="toggleCardSection(this)">
+                    <!-- בקשתה 2026-12-17: "שהמעקב הארוחות יומי יהיה פתוח אין צורך שיהיה פה מתקפל" - תמיד פתוח, בלי ▼ -->
+                    <div class="card expanded mt-open-card" style="margin-bottom: 16px;">
+                        <div class="card-title-row">
                             <h2 data-i18n="nutrition_daily_tracker_title">Daily Meal Tracker</h2>
                             <div class="card-header-actions">
-                                <button class="btn-floating-add" onclick="event.stopPropagation(); openPresetQuickAddModal();" data-i18n-title="preset_fab_title" title="Quick add saved meal">🍽️</button>
-                                <button class="btn-floating-add" onclick="event.stopPropagation(); openPresetAdder();" data-i18n-title="preset_modal_title" title="Add Meal to Library">＋</button>
-                                <span class="card-toggle-icon">▼</span>
+                                <button class="btn-floating-add" onclick="openPresetQuickAddModal();" data-i18n-title="preset_fab_title" title="Quick add saved meal">🍽️</button>
+                                <button class="btn-floating-add" onclick="openPresetAdder();" data-i18n-title="preset_modal_title" title="Add Meal to Library">＋</button>
                             </div>
                         </div>
                         <div class="card-body">
@@ -3939,9 +3939,28 @@
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
                 <h3 id="meal-edit-title"></h3>
                 <div id="meal-edit-slot" class="meal-edit-slot"></div>
+                <button type="button" id="mt-again-btn" class="btn-secondary mt-again-btn hidden" onclick="mtAgainNow()" data-i18n="meal_tbl_again">＋ Again, now</button>
                 <div class="action-buttons-wrap">
                     <button type="button" class="btn-primary" onclick="mtSave()" data-i18n="meal_tbl_save">Save</button>
                     <button type="button" class="btn-clear-specific" onclick="closeModal('modal-meal-edit')" data-i18n="close_btn">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 📋 שכפול מיום קודם: כל היום או כמה פריטים (mcOpen ב-meals-table.js, בקשתה 2026-12-17) -->
+        <div id="modal-meal-copy" class="apple-modal">
+            <div class="modal-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <h3 data-i18n="meal_copy_title">What to copy?</h3>
+                <div class="mc-day">
+                    <button type="button" class="mc-nav" data-mc-nav="older" data-i18n-aria-label="meal_copy_older" aria-label="Earlier day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+                    <span id="mc-day-label" class="mc-day-label"></span>
+                    <button type="button" class="mc-nav" data-mc-nav="newer" data-i18n-aria-label="meal_copy_newer" aria-label="Later day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+                </div>
+                <div id="mc-list" class="mc-list" role="group" data-i18n-aria-label="meal_copy_title" aria-label="What to copy?"></div>
+                <div class="action-buttons-wrap">
+                    <button type="button" id="mc-go" class="btn-primary" onclick="mcCopy()"></button>
+                    <button type="button" class="btn-clear-specific" onclick="closeModal('modal-meal-copy')" data-i18n="close_btn">Close</button>
                 </div>
             </div>
         </div>
@@ -5548,10 +5567,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=810"></script>
+    <script src="i18n/core.js?v=811"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
-    <script src="app.js?v=856"></script>
+    <script src="app.js?v=857"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5586,7 +5605,7 @@
     <script src="home.js?v=101"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=9"></script>
-    <script src="meals-table.js?v=3"></script>
+    <script src="meals-table.js?v=4"></script>
     <script src="water.js?v=19"></script>
     <!-- 🏆 "ההתקדמות שלי" - לשונית הישגים בתוך "היעדים שלי" (גרסה 3, 2026-11-26) - אחרי water.js ו-workouts.js -->
     <script src="progress.js?v=6"></script>
