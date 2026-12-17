@@ -13,8 +13,8 @@ let FC_ON = true;
 // באפליקציית הבנק או חברת האשראי. ה-AI (scan-recurring-photo, mode "cards") קורא לכל כרטיס שם, רק 4 ספרות אחרונות ומסגרת,
 // ונפתחת רשימה לבדיקה: מסמנים, מתקנים, משלימים ספרות שחסרות, "הוספה". אותם שני ניסיונות חינם של קריאת התמונות בתקציב
 // (recurring-photos.js), ואחריהם פרימיום. התמונות לא נשמרות
-// 🔒 המתג: נדלק אחרי ש-scan-recurring-photo עולה מחדש עם mode "cards" (צריך את האישור שלה)
-let FC_SCAN_ON = false;
+// 🔒 המתג: דלוק מ-2026-12-17 (אישרה: "כן מאשרת" - scan-recurring-photo עלתה מחדש עם mode "cards")
+let FC_SCAN_ON = true;
 let fcScanList = [];     // [{ name, last4, limit, checked }] - מה שנקרא, לבדיקה לפני השמירה
 let fcScanSeq = 0;
 let fcCards = [];        // [{ id, last4, name, credit_limit }] של המשתמש הנוכחי
