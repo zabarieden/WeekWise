@@ -289,7 +289,16 @@ Deno.serve(async (req) => {
                             "15. REMINDER AT A CLOCK TIME: \"remind me in the morning of that day\", \"תזכיר לי בבוקר של אותו יום\" = " +
                             "reminder_day_part \"morning\"; \"remind me the evening before\", \"ערב קודם\", \"יום לפני בערב\" = reminder_day_part " +
                             "\"evening\" and reminder_day_before true; with a clock time (\"remind me at 8 that morning\", \"תזכיר לי ב-7 בערב יום " +
-                            "לפני\") = reminder_time HH:MM (24h). In these cases reminder_minutes = null." },
+                            "לפני\") = reminder_time HH:MM (24h). In these cases reminder_minutes = null.\n" +
+                            // 📍 her request 2026-12-17: "אם הוא מזהה משהו בעוזר ולא בטוח שפשוט ישאל האם זה מיקום"
+                            "16. PLACE: when an event names a real place to get to - a street address (\"דרך ארץ 35 חריש\", \"הרצל 5 חיפה\", " +
+                            "\"221B Baker Street\") or a specific named place such as a business, clinic, mall, hospital, school, hall, station " +
+                            "or a city (\"קניון עזריאלי\", \"מכבי הרצליה\", \"Sheba hospital\", \"Joe's Pizza\") - set place to it exactly as " +
+                            "written, without a leading preposition or prefix letter (\"לקניון עזריאלי\" -> \"קניון עזריאלי\", \"בהרצל 5\" -> " +
+                            "\"הרצל 5\"), and keep it in task_title as well. place_sure = true when it is clearly an address or a clearly named " +
+                            "place; false when it might be a place but could also be a person, a thing or an activity. A generic place with no " +
+                            "name (work, home, school, the gym, grandma's; \"לעבודה\", \"הביתה\", \"לסבתא\", \"לחדר כושר\"), an online meeting " +
+                            "(Zoom, Meet, a link) or no place at all = place null and place_sure false." },
                             // what changes per request: today and now, the weekend, holidays, the existing items and the text itself
                             { type: "text", text: (todayContext + nowContext + weekendContext + holidayContext + existingItemsContext + "\n\nText: " + text).trim() }],
                     },
@@ -335,6 +344,8 @@ Deno.serve(async (req) => {
                                             reminder_time: { type: ["string", "null"], description: "24-hour HH:MM of a reminder said as a clock time (rule 15)" },
                                             reminder_day_part: { type: ["string", "null"], enum: ["morning", "noon", "afternoon", "evening", null], description: "A reminder said as a part of the day (rule 15)" },
                                             reminder_day_before: { type: "boolean", description: "true when that reminder is on the day before (rule 15)" },
+                                            place: { type: ["string", "null"], description: "The real place to get to, as written (rule 16); null when there is none" },
+                                            place_sure: { type: "boolean", description: "Rule 16: true = clearly a place, false = maybe a place" },
                                         },
                                         required: ["day_of_week", "time", "task_title", "recurring", "event_date", "recurring_duration_months", "recurring_duration_weeks", "recurring_start_date", "intent", "target_id", "target_table", "needsMatchClarification", "reminder_minutes"],
                                     },
