@@ -65,7 +65,7 @@ function openAiChat(tool) {
             <div class="ai-chat-head">
                 <span class="ai-chat-orb" aria-hidden="true">${AI_CHAT_SVG.spark}</span>
                 <span class="ai-chat-titles"><b>${aiChatEsc(t('ai_chat_title'))}</b><small>${aiChatEsc(t('ai_chat_sub'))}</small></span>
-                ${typeof aihStart === 'function' ? `<button type="button" class="ai-chat-help" aria-label="${aiChatEsc(t('ai_help_aria'))}" title="${aiChatEsc(t('ai_help_aria'))}">${AIH_SVG}<span>${aiChatEsc(t('ai_help_btn'))}</span></button>` : ''}
+                ${typeof aihStart === 'function' && aiChatHelpLook() !== 'row' ? `<button type="button" class="ai-chat-help" aria-label="${aiChatEsc(t('ai_help_aria'))}" title="${aiChatEsc(t('ai_help_aria'))}"><span class="ai-help-ring">${AIH_Q_SVG}</span></button>` : ''}
                 <button type="button" class="ai-chat-x" aria-label="${aiChatEsc(t('close_btn'))}">${AI_CHAT_SVG.x}</button>
             </div>
             <div class="ai-chat-body" aria-live="polite"></div>
@@ -183,9 +183,16 @@ function aiChatToolChips() {
     // 🗂️ "טבלה חדשה" רק למי שמדליק בהגדרות (בקשתה 2026-12-14), או כשנכנסים מהתיק שלי. מי שכותב "טבלה" - נבנית גם בלי הכפתור
     if (aiChatFromBag || (typeof aiTableOn === 'function' && aiTableOn())) tools.push(['table', 'ai_chat_tool_table']);
     if (aiChatBudgetOn()) tools.push(['money', 'ai_chat_tool_money']);
-    return tools
+    const chips = tools
         .map(([tool, key]) => ({ label: aiChatPlainLabel(t(key)), icon: AI_CHAT_SVG[tool], tool, cls: 'ai-chat-tool', onClick: () => (tool === 'photo' ? aiRecipeStart() : tool === 'keep' ? keepChatStart() : tool === 'money' ? aiMoneyStart() : aiChatPickTool(tool)) }));
+    // ❔ שורה דקה "עזרה ושאלות" ברוחב מלא מתחת לכפתורים (רעיון 16), אלא אם בהגדרות בחרו רק את ה-? למעלה
+    if (typeof aihStart === 'function' && aiChatHelpLook() !== 'circle') {
+        chips.push({ label: t('ai_help_row'), icon: AIH_Q_SVG, tool: 'help', cls: 'ai-chat-tool ai-chat-help-row', onClick: () => { if (!aiChatBusy) aihStart(); } });
+    }
+    return chips;
 }
+// ❔ איך נראית העזרה: 'both' / 'circle' / 'row' (aiHelpLook ב-app.js, נבחר בהגדרות)
+function aiChatHelpLook() { return typeof aiHelpLook === 'function' ? aiHelpLook() : 'both'; }
 
 // ---------- 🧑‍🍳 הוספת מתכון (בקשתה 2026-12-05: "הוספת מתכון" במקום "סריקת מתכון" - מתמונה, מקישור או מטקסט) ----------
 // "איך להוסיף את המתכון?": תמונה או קובץ (הסריקה כמו קודם) / קישור (נכתב כאן בשיחה, והשרת קורא את הדף) / טקסט (המתכון

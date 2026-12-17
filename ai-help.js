@@ -11,8 +11,9 @@
 //  - בפתיחה: שאלות מוכנות לפי המסך שפתוח מאחורי העוזר
 //  - לא נמצאה תשובה: השאלות הכי קרובות, וגם "לשלוח לנו את השאלה" (טופס יצירת קשר, עם השאלה כבר כתובה)
 // גם בלי ללחוץ על "עזרה": שאלה שמתחילה ב"איך / איפה / למה / how / where..." ונמצאת לה תשובה טובה - נענית כאן
-const AIH_SVG = '<svg class="ai-help-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c4.7 0 8.5 3.3 8.5 7.4s-3.8 7.4-8.5 7.4c-.9 0-1.8-.1-2.6-.3L5 20.2l.9-3.6C4.4 15.3 3.5 13.2 3.5 10.9c0-4.1 3.8-7.4 8.5-7.4z"/><path d="M9.9 8.9a2.2 2.2 0 1 1 3 2.1c-.6.3-.9.8-.9 1.4v.3"/><circle cx="12" cy="15.4" r=".4" fill="currentColor"/></svg>';
-const AIH_OPEN_SVG = '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>';
+// ❔ סימן שאלה דק (הבחירה שלה 2026-12-17, רעיונות 1 + 16): בעיגול הקטן בראש העוזר ובשורה "עזרה ושאלות" מתחת לכפתורים
+const AIH_Q_SVG = '<svg class="ai-help-q-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9.2a3 3 0 1 1 4.1 2.8c-.7.3-1.1.9-1.1 1.6v.6"/><circle cx="12" cy="17.6" r=".9" fill="currentColor" stroke="none"/></svg>';
+const AIH_OPEN_SVG ='<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>';
 let aihIdx = null;     // האינדקס של השאלות והתשובות בשפה הנוכחית
 let aihPrev = '';      // השאלה הקודמת בשיחה (לשאלת המשך קצרה)
 

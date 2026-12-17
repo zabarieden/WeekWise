@@ -2709,7 +2709,7 @@ const APP_TOUR_STEPS = [
     { id: 'connect', ch: 'summary', ctx: 'home', icon: '🔗', titleKey: 'apptour_connect_title', text: 'apptour_connect_text', flows: true },
     // ❓ העוזר עונה על שאלות - הדבר האחרון והחשוב בסיור (בקשתה 2026-12-16: "וגם בסיור זה יהיה הדבר האחרון חשוב").
     // פותח את העוזר ומצביע על "עזרה" הקטן בצד (ai-help.js)
-    { id: 'ai_help', ch: 'summary', ctx: 'ai', tab: 'help', icon: APP_TOUR_HELP_SVG, target: '#ai-chat .ai-chat-help', titleKey: 'apptour_ai_help_title', text: 'apptour_ai_help_text', when: () => typeof aihStart === 'function' },
+    { id: 'ai_help', ch: 'summary', ctx: 'ai', tab: 'help', icon: APP_TOUR_HELP_SVG, target: '#ai-chat .ai-chat-help, #ai-chat .ai-chat-help-row', titleKey: 'apptour_ai_help_title', text: 'apptour_ai_help_text', when: () => typeof aihStart === 'function' },
     // הכרטיס האחרון בלי אימוג'ים (בקשתה 2026-12-05: "להוריד את האימוגים פה") - באריח הניצוץ המצויר
     { id: 'done', ch: 'summary', ctx: 'home', titleKey: 'apptour_done_title', text: 'apptour_done_text', faq: true },
 ];
@@ -4802,7 +4802,8 @@ function openSettingsDrawer() {
     if (dailyFocusPromptToggle) dailyFocusPromptToggle.checked = isDailyFocusPromptOn();
     aiBudgetRender();
     aiTableRender();
-    if (typeof calRefreshServerPrefs === 'function') calRefreshServerPrefs().then(() => { aiBudgetRender(); aiTableRender(); }, () => {});
+    aiHelpLookRender();
+    if (typeof calRefreshServerPrefs === 'function') calRefreshServerPrefs().then(() => { aiBudgetRender(); aiTableRender(); aiHelpLookRender(); }, () => {});
     refreshGoogleCalendarStatus();
 }
 
@@ -5526,6 +5527,26 @@ async function toggleAiTable() {
     if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
     if (typeof calSavePrefs === 'function') calSavePrefs({ aiTable: on });
     aiTableRender();
+}
+// ❔ איך נראית העזרה בעוזר (הבחירה שלה 2026-12-17: "אני רוצה את שניהם ושגם בהגדרות המשתמש יוכל לבחור", רעיונות 1 + 16 מתוך 20):
+// 'both' (ברירת המחדל) = ? קטן בעיגול בראש העוזר + שורה דקה "עזרה ושאלות" מתחת לכפתורים · 'circle' = רק ה-? · 'row' = רק השורה.
+// נשמר בחשבון (calPrefs.aiHelpLook), זהה בכל המכשירים. ai-chat.js קורא את זה כשהעוזר נפתח
+const AI_HELP_LOOKS = ['both', 'circle', 'row'];
+function aiHelpLook() {
+    const v = typeof calPrefs !== 'undefined' && calPrefs ? calPrefs.aiHelpLook : '';
+    return AI_HELP_LOOKS.includes(v) ? v : 'both';
+}
+function aiHelpLookRender() {
+    const sel = document.getElementById('ai-help-look-select');
+    if (!sel) return;
+    sel.value = aiHelpLook();
+    if (typeof updateCustomSelectDisplay === 'function') updateCustomSelectDisplay('ai-help-look-select');
+}
+async function setAiHelpLook(v) {
+    const look = AI_HELP_LOOKS.includes(v) ? v : 'both';
+    if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
+    if (typeof calSavePrefs === 'function') calSavePrefs({ aiHelpLook: look });
+    aiHelpLookRender();
 }
 function catSyncMirrors() {
     document.querySelectorAll('input[data-mirror]').forEach(cb => {

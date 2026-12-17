@@ -16827,11 +16827,19 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 
 /* ❓ עזרה בתוך העוזר (2026-12-16, ai-help.js): כפתור קטן בצד הכותרת, ליד ה-✕. התשובה - השאלה קטנה בראש הבועה ואז התשובה;
    השאלות המוכנות והקרובות הן כפתורים בשורות מלאות (טקסט ארוך נשבר בין מילים) */
-.ai-chat-help { flex: none; margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; max-width: 46%; min-height: 30px; padding: 3px 10px 3px 8px; padding-inline: 8px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple-text) 28%, transparent); background: color-mix(in srgb, var(--accent-purple-text) 9%, transparent); color: var(--accent-purple-text); font: inherit; font-size: .74rem; font-weight: 700; line-height: 1.15; cursor: pointer; z-index: auto; }
-.ai-chat-help span { min-width: 0; overflow-wrap: break-word; }
-.ai-chat-help .ai-help-ic { flex: none; width: 16px; height: 16px; }
-.ai-chat-help.is-on { background: var(--accent-purple-text); border-color: transparent; color: #fff; }
-.ai-chat-help:focus-visible { outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent); outline-offset: 2px; }
+/* ❔ איך נראית העזרה (הבחירה שלה 2026-12-17, רעיונות 1 + 16 מתוך 20; בהגדרות: שניהם / רק ה-? / רק השורה - aiHelpLook):
+   ? דק בעיגול קטן (22px) בצד הכותרת ליד ה-✕, בלי מילה - אזור הנגיעה 36px; ושורה דקה ברוחב מלא מתחת לכפתורים, באותו סגנון שלהם */
+.ai-chat-help { flex: none; margin-inline-start: auto; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--accent-purple-text); cursor: pointer; z-index: auto; }
+.ai-help-ring { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.4px color-mix(in srgb, var(--accent-purple-text) 55%, transparent); }
+.ai-help-ring .ai-help-q-ic { width: 15px; height: 15px; }
+.ai-chat-help.is-on .ai-help-ring { background: var(--accent-purple-text); box-shadow: none; color: #fff; }
+.ai-chat-help:focus-visible { outline: 2px solid color-mix(in srgb, var(--text-primary) 45%, transparent); outline-offset: 0; }
+.ai-chat-chips.is-tools .ai-chat-chip.ai-chat-help-row { grid-column: 1 / -1; min-height: 34px; padding-block: 4px; font-size: .8rem; color: var(--accent-purple-text); }
+.ai-chat-chips.is-tools .ai-chat-chip.ai-chat-help-row span { min-width: 0; overflow-wrap: break-word; }
+.ai-chat-help-row .ai-help-q-ic { flex: none; width: 15px; height: 15px; }
+@supports (color: lch(from red l c h)) {
+    html:not(.light-mode) .ai-chat-help, html:not(.light-mode) .ai-chat-chips.is-tools .ai-chat-chip.ai-chat-help-row { color: lch(from var(--accent-purple-text) max(l, 62) c h); }
+}
 .ai-chat.is-help .ai-chat-note { display: none; }
 .ai-chat-msg.is-help-answer { display: flex; flex-direction: column; gap: 6px; max-width: 92%; white-space: normal; overflow-wrap: break-word; }
 .ai-help-q { font-size: .8rem; font-weight: 800; line-height: 1.35; color: var(--accent-purple-text); }
