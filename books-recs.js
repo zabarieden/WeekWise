@@ -453,7 +453,7 @@ function brecCloseBack(now) {
 function brecMarkAdded(i, title) {
     document.querySelectorAll(`.brec-ov [data-brec-buy="${i}"]`).forEach(x => {
         x.disabled = true;
-        x.classList.add('is-added');
+        x.classList.add('is-added', 'is-just-added');
         if (x.classList.contains('brec-plus')) {
             x.innerHTML = BREC_CHECK;
             x.title = t('brec_added');
