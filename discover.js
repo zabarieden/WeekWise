@@ -114,7 +114,10 @@ const DISC_TOUR = {
         { id: 'x_sport_add', deep: true, section: 'sport-section', icon: '🏃', target: () => discEl(document.getElementById('sport-type-picker')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'sport_add_title', text: 'dt_sport_add_text' }],
     recipes: ['m_recipes',
         { id: 'x_rec_add', section: 'nutrition-section', sub: 'recipes', icon: '➕', target: () => discEl(document.querySelector('#nutrition-section .recipes-top-btn.is-add')?.parentElement), titleKey: 'dt_rec_add_title', text: 'dt_rec_add_text' },
-        { id: 'x_rec_search', section: 'nutrition-section', sub: 'recipes', icon: '🔎', target: () => discEl('#recipes-search-input'), titleKey: 'dt_rec_search_title', text: 'dt_rec_search_text' }],
+        { id: 'x_rec_search', section: 'nutrition-section', sub: 'recipes', icon: '🔎', target: () => discEl('#recipes-search-input'), titleKey: 'dt_rec_search_title', text: 'dt_rec_search_text' },
+        // 🌟 מתכון גם מהעוזר האישי (בקשתה 2026-12-17: "הסיור על המתכון שלי תראה שהוא גם בעוזר האישי בתוך הסיור"):
+        // העוזר נפתח בתוך הסיור, והכלי "הוספת מתכון" מודגש. אחרון - כדי שלא יקפצו הלוך ושוב בין המתכונים לעוזר
+        { id: 'x_rec_ai', ctx: 'ai', tab: 'photo', icon: '🌟', target: '#ai-chat .ai-chat-tool[data-tool="photo"]', titleKey: 'dt_rec_ai_title', text: 'dt_rec_ai_text' }],
     // 🌍 deep = שלב של "העולם" של התכונה (בקשתה 2026-12-12: "וכל פיצר זה עולם ומלואו... היומן תרחיב עליו יותר חשוב - והקניות"):
     // מופיע בסיור של התכונה ובסיור המלא (APP_TOUR_WORLDS ב-app.js), ולא בסיור הקצר של הגילוי היומי. soft = מדלגים כשאין
     // את הדבר במסך (רשימה ריקה); modal = חלון שהשלב פותח (modalOpen) ונסגר כשעוברים לשלב אחר
