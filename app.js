@@ -16073,6 +16073,9 @@ function selectSportType(type) {
     document.querySelectorAll('#sport-type-picker [data-sport-type]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-sport-type') === type);
     });
+    // שדה אחד בלבד לשם הספורט (בקשתה 2026-12-17): בחירת סוג סוגרת את שורת "+"
+    const addRow = document.getElementById('sport-add-type-row');
+    if (addRow && !addRow.hidden) hideAddSportTypeRow();
     const customInput = document.getElementById('sport-custom-type-input');
     if (customInput) customInput.classList.toggle('hidden', type !== 'custom');
     if (currentUserId) localStorage.setItem(sportLastTypeKey(), type);
@@ -16123,7 +16126,16 @@ function renderCustomSportTypeBubbles() {
 
 function showAddSportTypeRow() {
     const row = document.getElementById('sport-add-type-row');
-    if (row) { row.hidden = false; document.getElementById('new-sport-type-name').focus(); }
+    if (!row) return;
+    const input = document.getElementById('new-sport-type-name');
+    // שדה אחד בלבד: כשפותחים "+" שדה ה"אחר" מתחבא, ומה שכבר נכתב בו עובר לכאן
+    const custom = document.getElementById('sport-custom-type-input');
+    if (custom && !custom.classList.contains('hidden')) {
+        if (input && !input.value.trim() && custom.value.trim()) input.value = custom.value.trim();
+        custom.classList.add('hidden');
+    }
+    row.hidden = false;
+    if (input) input.focus();
 }
 
 function hideAddSportTypeRow() {
@@ -16131,6 +16143,9 @@ function hideAddSportTypeRow() {
     if (row) row.hidden = true;
     const input = document.getElementById('new-sport-type-name');
     if (input) input.value = '';
+    // שדה ה"אחר" חוזר רק כשהבחירה עדיין "אחר"
+    const custom = document.getElementById('sport-custom-type-input');
+    if (custom) custom.classList.toggle('hidden', currentSportType !== 'custom');
 }
 
 async function addCustomSportType() {
@@ -16143,6 +16158,13 @@ async function addCustomSportType() {
     hideAddSportTypeRow();
     showAppToast(t('sport_new_type_add_success'));
     await loadCustomSportTypes();
+    // הספורט שנוסף נבחר מיד - בלי לחזור לשדה ה"אחר" עם אותו שם
+    const added = cachedCustomSportTypes.filter(p => p.name === name).pop();
+    if (added) {
+        const custom = document.getElementById('sport-custom-type-input');
+        if (custom && custom.value.trim() === name) custom.value = '';
+        selectSportType(`custom_${added.id}`);
+    }
 }
 
 async function deleteCustomSportType(id) {

@@ -728,7 +728,11 @@ function fdWaterQuick(card, on) {
             row.classList.add('is-busy');
             // מיד רואים את הבחירה, ואז שומרים
             row.querySelectorAll('[data-fd-water]').forEach(x => { const sel = x === b; x.classList.toggle('on', sel); x.setAttribute('aria-checked', String(sel)); });
-            try { await waterSetCount(b.dataset.fdWater); } finally { row.classList.remove('is-busy'); row.innerHTML = fdWaterQuickHtml(); }
+            // נשמר מיד ולבד - בלי "שמירת התפריט הקבוע" ובלי קשר לאוכל (בקשתה 2026-12-17: "שיהיה את זה בנפרד לשמור ואת זה בנפרד")
+            const kind = b.dataset.fdWater;
+            let saved = false;
+            try { saved = await waterSetCount(kind); } catch { saved = false; } finally { row.classList.remove('is-busy'); row.innerHTML = fdWaterQuickHtml(); }
+            if (saved && typeof showAppToast === 'function') showAppToast(`💧 ${t(kind === 'bottles' ? 'water_count_bottles' : 'water_count_cups')} · ${t('body_saved')}`);
         });
     }
     row.innerHTML = fdWaterQuickHtml();
