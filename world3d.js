@@ -244,15 +244,15 @@ const NMG3D_CAT = {
     rest: [6000, 15000],
 };
 // המסלולים, ביחידות הציור: x = מרכז החתול בהתחלה / בסוף, y = קו הרגליים בהתחלה / בסוף, s = גודל (רחוק = קטן),
-// z = 2 מאחורי Me / 4 לפניו, fadeIn / fadeOut = יוצא מדלת / נכנס לדלת
+// z = 2 מאחורי Me / 4 לפניו, fadeIn / fadeOut = יוצא מדלת / נכנס לדלת.
+// תמיד הולך ימינה (לפי בקשה מפורשת, 2026-12-18: "החתול נראה מוזר שלא ילך לצד שמאל רק לימין") - בלי תמונת מראה
 const NMG3D_CAT_ROUTES = [
     { x: [-60, 450], y: [718, 718], s: 1, z: 4 },
-    { x: [450, -60], y: [712, 712], s: 1, z: 4 },
-    { x: [450, -60], y: [672, 672], s: 0.88, z: 4 },
-    { x: [76, 450], y: [654, 668], s: 0.8, z: 4, fadeIn: true },          // יוצא מקשת הערבה הגדולה
-    { x: [330, -60], y: [654, 668], s: 0.8, z: 4, fadeIn: true },         // יוצא מקשת הפרחים
-    { x: [196, 120], y: [480, 506], s: 0.5, z: 2, fadeIn: true, fadeOut: true }, // מהדלת בעץ לבית הפטרייה
-    { x: [282, 198], y: [514, 482], s: 0.52, z: 2, fadeIn: true, fadeOut: true }, // מהמנהרה לדלת בעץ
+    { x: [-60, 450], y: [672, 672], s: 0.88, z: 4 },
+    { x: [76, 450], y: [654, 668], s: 0.8, z: 4, fadeIn: true },                  // יוצא מקשת הערבה הגדולה
+    { x: [-60, 330], y: [670, 656], s: 0.8, z: 4, fadeOut: true },                // נכנס לקשת הפרחים
+    { x: [120, 196], y: [506, 480], s: 0.5, z: 2, fadeIn: true, fadeOut: true },  // מבית הפטרייה לדלת בעץ
+    { x: [198, 282], y: [482, 514], s: 0.52, z: 2, fadeIn: true, fadeOut: true }, // מהדלת בעץ למנהרה
 ];
 let nmg3dCatState = null;
 function nmg3dAddCat(hall) {
@@ -293,7 +293,6 @@ function nmg3dMakeCat() {
         const w = C.w * r.s, h = w / C.aspect;
         const dx = r.x[1] - r.x[0], dy = r.y[1] - r.y[0];
         Object.assign(wrap.style, { left: pctX(r.x[0] - w / 2), top: pctY(r.y[0] - h * C.feet), width: pctX(w), zIndex: String(r.z) });
-        wrap.classList.toggle('is-left', dx < 0);
         const dur = Math.hypot(dx, dy) / (C.stride * w) * C.cycle * 1000;
         const move = wrap.animate([
             { transform: 'translate(0, 0)' },
