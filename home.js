@@ -600,24 +600,47 @@ function myDayFormatMinutes(m) {
 }
 
 // מצייר את ציר הזמן ל-#today-tasks-list (המגירה הפתוחה) לפי הסינון שנבחר
-// ◎ הפוקוס עבר ממסך הבית ל"היום שלי" (הבחירה שלה 6, 2026-12-12); מאז 2026-12-17 - בראש הלשונית "הכול".
-// נגיעה סוגרת את "היום שלי" ופותחת את הפוקוס
-const MY_DAY_FOCUS_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>';
+// ◎ הפוקוס עבר ממסך הבית ל"היום שלי" (הבחירה שלה 6, 2026-12-12). מאז 2026-12-18 - כפתור קטן "◎ פוקוס" בקצה שורת הלשוניות
+// (בקשתה: "שים את המצב פוקוס משמאל לטאבים ... ושיהיה רק רשום פוקוס בלי המצב ועיצוב קצת אחר"), בכל הלשוניות.
+// הכפתור עצמו ב-index.html (#myday-focus-btn); נגיעה סוגרת את "היום שלי" ופותחת את הפוקוס
 function myDayFocusBtnShows(items) {
-    // בסיור הפוקוס מראים את הכפתור גם ביום ריק (appTourFocusBtn ב-app.js)
-    if (!items.length) return typeof appTourFocusDemo !== 'undefined' && appTourFocusDemo;
-    // ◎ בראש "הכול" - הלשונית "שגרה" הוסרה (בקשתה 2026-12-17: "טאבים של שגרה ... לא צריך כי יש שם הכל")
-    return myDayFilter === 'all';
+    // בסיור הפוקוס מראים את הכפתור גם ביום ריק (appTourFocusDemo ב-app.js)
+    return items.length > 0 || (typeof appTourFocusDemo !== 'undefined' && appTourFocusDemo);
 }
-function myDayFocusBtnHtml() {
-    const wrap = document.createElement('div');
-    wrap.className = 'myday-focus-row';
-    wrap.innerHTML = `<button type="button" class="myday-focus-btn" id="myday-focus-btn">${MY_DAY_FOCUS_SVG}<span>${myDayEsc(t('home_focus_label'))}</span></button>`;
-    wrap.firstElementChild.addEventListener('click', () => {
-        if (typeof closeTodayPeekPanel === 'function') closeTodayPeekPanel();
-        toggleHomeFocus(true);
-    });
-    return wrap;
+function myDayOpenFocus() {
+    if (typeof closeTodayPeekPanel === 'function') closeTodayPeekPanel();
+    toggleHomeFocus(true);
+}
+// הלשוניות + "פוקוס" בשורה אחת בכל שפה, בשלבים: קודם רווחים קטנים יותר בלשוניות, ואם עדיין לא נכנס - רק ה-◎ (השם נשאר
+// לקוראי מסך), ובסוף גם הלשוניות עצמן קצת יותר קטנות
+function myDayFocusChipFit() {
+    const chip = document.getElementById('myday-focus-btn'), row = document.getElementById('myday-filters');
+    const bar = row && row.parentElement;
+    if (!chip || !row || !bar || !row.offsetWidth) return;
+    const label = chip.querySelector('span');
+    const set = lvl => {
+        bar.classList.toggle('is-tight', lvl >= 1);
+        chip.classList.toggle('is-icon', lvl >= 2);
+        bar.classList.toggle('is-tighter', lvl >= 3);
+        if (label) label.classList.toggle('sr-only', lvl >= 2);
+        if (lvl >= 2 && label) chip.setAttribute('aria-label', label.textContent.trim()); else chip.removeAttribute('aria-label');
+    };
+    // בזמן המדידה בלי אנימציות (ללשוניות יש transition - אחרת נמדד הגודל הישן באמצע המעבר)
+    bar.classList.add('is-fitting');
+    set(0);
+    if (chip.classList.contains('hidden')) { bar.getBoundingClientRect(); bar.classList.remove('is-fitting'); return; }
+    // נכנס בשורה אחת? מודדים בלי ירידת שורה - אם הלשוניות רחבות מהשורה, לא נכנס
+    // (מדויק עד שבר פיקסל - scrollWidth מעוגל ופספס חריגה של חצי פיקסל שבכל זאת הורידה שורה)
+    const tooWide = () => {
+        row.style.flexWrap = 'nowrap';
+        const rr = row.getBoundingClientRect();
+        const o = [...row.querySelectorAll('.myday-filter')].some(b => { const r = b.getBoundingClientRect(); return r.width && (r.right > rr.right + 0.01 || r.left < rr.left - 0.01); });
+        row.style.flexWrap = '';
+        return o;
+    };
+    for (let lvl = 1; lvl <= 3 && tooWide(); lvl++) set(lvl);
+    bar.getBoundingClientRect();
+    bar.classList.remove('is-fitting');
 }
 // 💜 הכול סומן היום → איזו הודעה (או null). אותו תנאי כמו החגיגה ב-loadTodayTasks (app.js); יום שכולו ארוחות של New Me - שורה שקטה
 function myDayAllDoneKey(items) {
@@ -632,7 +655,8 @@ function renderMyDayTimeline(container, items, focusItems) {
     try { renderMyDayTimelineBody(container, items, focusItems); } finally { if (vcEl) container.appendChild(vcEl); }
 }
 function renderMyDayTimelineBody(container, items, focusItems) {
-    if (myDayFocusBtnShows(items)) container.appendChild(myDayFocusBtnHtml());
+    const focusBtn = document.getElementById('myday-focus-btn');
+    if (focusBtn) { focusBtn.classList.toggle('hidden', !myDayFocusBtnShows(items)); myDayFocusChipFit(); }
     // "הכיוון של היום" לא מוצג בלשונית "תזונה" (בקשתה 2026-12-14)
     if (focusItems && focusItems.length && myDayFilter !== 'food') container.appendChild(buildDailyFocusBanner(focusItems));
     // "כל הכבוד, סיימת את כל המשימות להיום" - רק בתוך "היום שלי" הפתוח, באמצע ובראש הרשימה, בכל לשונית (בקשתה 2026-12-13:
@@ -728,6 +752,7 @@ function syncMyDayFilterChips(items) {
     }
     const row = document.getElementById('myday-filters');
     if (row) row.classList.remove('hidden');
+    myDayFocusChipFit();
 }
 
 // ↔️ סדר הלשוניות של "היום שלי": לחיצה ארוכה על לשונית וגרירה - בטלפון ובמחשב (בקשתה 2026-12-08: "בלחיצה ארוכה...
@@ -984,6 +1009,15 @@ function myDayTabsReady() {
     if (!row.dataset.reorderReady) {
         row.dataset.reorderReady = '1';
         initMyDayTabReorder(row);
+        // "◎ פוקוס" נמדד מחדש כשהשורה מופיעה באמת על המסך (כשהמגירה סגורה אין מה למדוד) או כשהרוחב משתנה
+        if (typeof ResizeObserver === 'function') {
+            let lastW = 0;
+            new ResizeObserver(() => {
+                const w = row.clientWidth;
+                if (!w) { lastW = 0; return; }
+                if (w !== lastW) { lastW = w; myDayFocusChipFit(); }
+            }).observe(row);
+        }
     }
     applyMyDayTabOrder();
 }

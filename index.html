@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=867" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=870" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -311,8 +311,8 @@
                      אותו id כמו האריח הקודם במגירה (nmRenderHomeTile ב-new-me.js) -->
                 <div class="home-top-tools">
                     <button type="button" class="home-tool-btn home-newme-btn hidden" id="btn-newme-shortcut" onclick="openNewMeFromHome()" aria-label="NOT10 Nourish+" title="NOT10 Nourish+"><svg class="nm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M8.5 4 12 9l3.5-5M12 9v11"/></svg></button>
-                    <!-- ◎ הפוקוס וה-🏳️ דגל של היעדים ירדו ממסך הבית 2026-12-12 (הבחירות שלה 6 + 13): ◎ בראש לשונית "שגרה" ב"היום שלי"
-                         (myDayFocusBtnHtml ב-home.js), והמבט המהיר על היעדים = "כל היעדים" בתוך הפוקוס -->
+                    <!-- ◎ הפוקוס וה-🏳️ דגל של היעדים ירדו ממסך הבית 2026-12-12 (הבחירות שלה 6 + 13): ◎ ב"היום שלי" - מאז 2026-12-18
+                         בקצה שורת הלשוניות (#myday-focus-btn), והמבט המהיר על היעדים = "כל היעדים" בתוך הפוקוס -->
 
                     <!-- 🫧 הכפתור לרגע הקשה ("מה מפריע לי", כיוון 3 - הבחירה שלה 2026-12-06) - רק כשיש תוכנית שהכפתור שלה דלוק
                          (chgRenderHomeBtn ב-change.js): דקה של נשימה, ואז מה שבחרו שיעזור -->
@@ -1702,10 +1702,15 @@
                 </div>
                 <!-- 🗂️ רק הכול · תזונה · משימות (בקשתה 2026-12-17: "טאבים של שגרה ו... לא צריך כי יש שם הכל. אז תשאיר, הכל, תזונה
                      ומשימות בסדר הזה כדיפולט") - השגרה והפגישות נמצאות ב"הכול". לא להחזיר את "שגרה" / "פגישות ואירועים" -->
+                <!-- ◎ פוקוס בקצה שורת הלשוניות - משמאל בעברית (בקשתה 2026-12-18: "שים את המצב פוקוס משמאל לטאבים ... רק רשום פוקוס").
+                     מחוץ ל-#myday-filters בכוונה: גרירת הלשוניות לסדר אחר לא מזיזה אותו. מוצג כשיש משהו היום (myDayFocusBtnShows ב-home.js) -->
+                <div class="myday-tabs-bar">
                 <div class="myday-filters" id="myday-filters">
                     <button type="button" class="myday-filter" data-filter="all" aria-pressed="true" onclick="setMyDayFilter('all')" data-i18n="myday_filter_all">All</button>
                     <button type="button" class="myday-filter is-food" data-filter="food" aria-pressed="false" onclick="setMyDayFilter('food')" data-i18n="myday_filter_food">Nutrition</button>
                     <button type="button" class="myday-filter" data-filter="tasks" aria-pressed="false" onclick="setMyDayFilter('tasks')" data-i18n="myday_filter_tasks">Tasks</button>
+                </div>
+                <button type="button" class="myday-focus-chip hidden" id="myday-focus-btn" onclick="myDayOpenFocus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/></svg><span data-i18n="myday_focus_chip">Focus</span></button>
                 </div>
                 <!-- 🎯 יעד החודש - שורה קטנה עם התקדמות, לחיצה פותחת את "היעדים שלי". מתחת ללשוניות (2026-12-08): יעד של אוכל מופיע
                      רק ב"תזונה", ויעד אחר לא שם - כך שהלשוניות לא זזות כשעוברים ביניהן -->
@@ -5605,7 +5610,7 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=820"></script>
+    <script src="i18n/core.js?v=821"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=35"></script>
     <script src="app.js?v=862"></script>
@@ -5641,7 +5646,7 @@
     <script src="books.js?v=19"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=11"></script>
-    <script src="home.js?v=105"></script>
+    <script src="home.js?v=111"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=10"></script>
     <script src="meals-table.js?v=5"></script>

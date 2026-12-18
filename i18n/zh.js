@@ -2014,7 +2014,7 @@ translations.zh = {
     settings_home_recipes_label: "主屏上的食谱快捷方式", faq_q_home_recipes_shortcut: "能更快打开“我的食谱”吗？", faq_a_home_recipes_shortcut: "可以——在设置里打开“主屏上的食谱快捷方式”，问候语下方就会出现一个小按钮“🧑‍🍳 我的食谱”。不打开就不会显示。",
     weather_failed: "现在无法查询天气。",
     weather_location_denied: "无法获取位置 —— 请在浏览器设置中允许后再试一次。",
-    faq_a_home_focus: "在“我的一天”里，点“全部”标签顶部的“◎ 专注模式”：只留下今天的清单。已完成的显示得小而淡并带 ✓，还没做的正常大小并带可勾选的圆圈，当前这一项会突出显示。点小 ✓ 可以取消勾选。底部——最多 2 个你的目标和进度条，旁边的小铅笔可以从“我的目标”里挑选，或手写一个目标（不选的话，显示日期最近的目标）。圆形的笔记按钮会打开快速笔记——笔记、购物清单或饮食。顶部的小 ◎ 会恢复一切。今天没有安排时，几颗星星会静静闪烁。即使离开应用再回来，专注模式也会保持开启——直到你点 ◎。你的日常也会以精简的样子显示在里面。◎旁边的小罐子可以快速查看你所有的目标。助手也在这里，在底部一侧。",
+    faq_a_home_focus: "在“我的一天”里，点标签旁边的“◎ 专注”：只留下今天的清单。已完成的显示得小而淡并带 ✓，还没做的正常大小并带可勾选的圆圈，当前这一项会突出显示。点小 ✓ 可以取消勾选。底部——最多 2 个你的目标和进度条，旁边的小铅笔可以从“我的目标”里挑选，或手写一个目标（不选的话，显示日期最近的目标）。圆形的笔记按钮会打开快速笔记——笔记、购物清单或饮食。顶部的小 ◎ 会恢复一切。今天没有安排时，几颗星星会静静闪烁。即使离开应用再回来，专注模式也会保持开启——直到你点 ◎。你的日常也会以精简的样子显示在里面。◎旁边的小罐子可以快速查看你所有的目标。助手也在这里，在底部一侧。",
     faq_a_home_search: "打开菜单 ☰——搜索就在最上面。输入至少 2 个字：结果来自你的笔记、购物清单、日历、食谱、笔记本（标题和页面文字）、目标、表格和书籍，按类型分组——点一下就能直接跳过去。工作任务、链接和你自己的清单也能搜到。",
     faq_a_my_day: "「我的一天」把以前的「今日一瞥」和「我的日常」合并成一条时间线。在主屏幕底部可以看到已完成多少、现在或接下来要做什么（可快速打 ✓），标题旁边还可以 +1 喝一杯水。点击（或向上滑动）即可打开整天：最上面是没有时间的事项，然后按小时排列所有内容 – 日历中的任务、活动和会议、每周固定时段、今天的日常、目标的小小一步和 NOT10 Nourish+ 餐食 – 还有一条「现在」线。顶部有标签：「全部」「营养」和「任务」。这里的 ✓ 和其他地方（我的日常、我的目标、日历）是同一个 ✓，还会让角落里的雏菊开花。顶部 ✕ 旁边：✏️ 打开「我的日常」进行编辑（菜单里也有），＋ 可以添加今天的任务。点一下「我的一天」标题（或顶部的小横条）就会再次关闭。 “任务”里是日历中的任务（包括重复的）和工作任务；其他内容都在“全部”里。",
     faq_q_home_focus: "什么是专注模式？",
@@ -2026,7 +2026,7 @@ translations.zh = {
     home_focus_goals_title: "我的目标", home_focus_days_left: "还剩 {n} 天", home_focus_goals_change: "更换", hf_all_goals: "全部目标", home_focus_goals_choose: "最多添加 2 个目标", home_focus_goals_pick_title: "最多 2 个目标", home_focus_goals_none: "“我的目标”里还没有目标", home_focus_goals_add: "添加目标", home_focus_goals_save: "保存", home_focus_undo_aria: "取消勾选：{item}", home_focus_done_n: "已完成 {n}", home_focus_left_n: "还剩 {n}", home_focus_all_done: "全部完成",
     home_focus_goals_own: "或者自己写", home_focus_goals_own_only: "最多写 2 个目标", home_focus_goal_own_ph: "我的目标…",
     home_focus_exit_aria: "退出专注模式",
-    home_focus_label: "专注模式",
+    home_focus_label: "专注模式", myday_focus_chip: "专注",
     home_focus_then: "然后 · {item}",
     home_search_aria: "搜索整个应用",
     home_search_empty: "没有找到「{q}」",
@@ -3086,7 +3086,7 @@ translations.zh = {
     apptour_f_card_text: "做完的打 ✓ 后变小，当前要做的会突出显示。",
     apptour_f_note_title: "突然想到什么？",
     apptour_f_note_text: "不用退出专注模式，在这里记下来，马上回到手头的事。", apptour_f_ai_text: "这里也有，就在旁边：打字或说话，不用退出专注模式就会加进清单。",
-    apptour_f_exit_text: "顶部的小 ◎ 会带你回到完整首页。在你点它之前，专注模式会一直开着，离开应用再回来也一样。", apptour_f_enter_text: "“◎ 专注模式”在“全部”标签的顶部。点一下，屏幕上就只剩今天。", apptour_f_enter_title: "如何进入专注模式",
+    apptour_f_exit_text: "顶部的小 ◎ 会带你回到完整首页。在你点它之前，专注模式会一直开着，离开应用再回来也一样。", apptour_f_enter_text: "“◎ 专注”在标签旁边。点一下，屏幕上就只剩今天。", apptour_f_enter_title: "如何进入专注模式",
     apptour_nb_inside_title: "包里面",
     faq_a_recipe_to_preset: "可以。打开食谱，点“⭐ 加入已保存的食物”，选择多少：一个（或按食谱写的一份、一片）、四分之一、一半或全部。名称以及这一部分的热量和蛋白质都已经填好——检查一下，想改就改，然后保存。",
     faq_q_recipe_to_preset: "可以把食谱变成已保存的食物吗？",
@@ -3632,7 +3632,7 @@ translations.zh = {
     disc_show: "带我看看",
     dt_notes_add_title: "新笔记", dt_notes_add_text: "➕ 把笔记、想法或点子加进列表。", dt_notes_triage_title: "从笔记到任务", dt_notes_triage_text: "把笔记拖到“今天完成”“明天完成”或“其他日期”——就变成任务。", apptour_note_samples: "给牙医打电话|买生日礼物|去图书馆还书|预约理发|交电费|给家人发照片|查度假的机票|整理衣柜|预订晚餐的座位|写一张贺卡", dt_notes_demo_text: "就是这样：三张便签用 ⠿ 拖到“今天完成”“明天完成”和“其他日期”——第四张留在便签里。", dt_notes_today_text: "“{a}”去了“今天完成”——它在“我的一天”里等着，完成后打个勾就好。", dt_notes_cal_text: "“{b}”在日历的明天，“{c}”在{date}——每张便签都在自己的那一天。", dt_notes_look_text: "选择笔记的样子——所有笔记都会套用。", dt_weather_text: "在这里打开，主屏幕的天空就会显示外面的天气——晴天、云、雨或雪。", dt_water_lake_title: "慢慢升高的海", dt_water_lake_text: "每一杯都让海面升高，直到每日目标。在下方的“喝水设置”里，可以选择按杯、按瓶或按毫升计算。", dt_water_cups_title: "一点就是一杯", dt_water_cups_text: "点一下杯子就立刻记录，“＋ 我的杯子”可以保存任何大小的杯子。", dt_water_quiz_text: "一份小问卷，算出精准目标——目标会保持问卷定下的数值。", dt_sport_plan_text: "一周的训练表：现成的计划、用 AI 做的计划，或一次一次安排。", dt_sport_log_text: "每个动作的组数、重量和次数，还有模板，一点就能重复上次的训练。", dt_rec_add_title: "新食谱", dt_rec_add_text: "写下或粘贴食谱——或从照片扫描。写下能做多少——个、份或片——就能看到每一个的热量和蛋白质。", dt_rec_search_title: "搜索食谱", dt_rec_search_text: "按名称或家里有的食材搜索，再按分类筛选。", dt_rec_ai_title: "也可以用助手", dt_rec_ai_text: "这里也能添加食谱：点“添加食谱”，发送照片、链接或文字，AI会在“我的食谱”里填好新食谱。", dt_cal_views_text: "一点就换视图——从整个月到一天、一年或列表。", dt_cal_add_title: "新事件", dt_cal_add_text: "＋ 添加活动，也可以从照片填写。点某一天就能看到当天安排。", dt_fin_add_text: "选择支出或收入、金额和分类——这笔记录会进入当月汇总。", dt_fin_month_text: "收入、支出、预算和剩余——每个月都有。", dt_fin_cycle_text: "你的预算月从每月几号开始？通常是发薪日或扣款日。", dt_books_add_title: "新书", dt_books_add_text: "写下书名——封面和资料会自动带出来。", dt_books_tabs_title: "每本书在哪里", dt_books_tabs_text: "每本书在各个分页之间移动——从买书到读完，附进度条。", dt_shop_add_title: "新物品", dt_shop_add_text: "➕ 添加物品，清单会自动按区域整理。", dt_shop_order_text: "叫了外卖？勾上点了什么，商品会在一旁等到送达。", dt_receipts_title: "家庭、商业与导出", dt_receipts_text: "家庭支出和商业单据分开保存，附照片或 PDF——还能导出给会计。", dt_receipts_mail_text: "在 Gmail 里设置一次，每张新发票都会自动来到这里。这里有个人地址和分步说明。", dt_meals_row_title: "记录一餐", dt_meals_row_text: "写下一餐和热量——💾 把它存为已保存的食物。", dt_meals_goal_title: "每天多少卡路里？", dt_meals_goal_text: "选一个每日目标——饮食下方的那一行会立即更新。你也可以在'我的一天'显示今日卡路里。", dt_meals_copy_title: "跟前一天一样", dt_meals_copy_text: "「复制前一天」复制一整天，「挑选项目」只复制你选的，两者都可以选择日期。", dt_meals_repeat_text: "打开后即可设置固定菜单——它会放进“我的日常”的饮食分组，每天出现在“营养”标签里。", dt_themes_text: "这里是闪亮主题：点箭头打开分组，点主题就能换掉全部颜色。",
     dt_books_bag_text: "包里是 20 个主题的推荐书架——点书上的“+”就能放进清单。",
-    gp_toggle_label: "在主屏幕快速查看我的目标", gp_pick: "选择目标", gp_one_tip: "建议一次只专注一个目标——更容易坚持。", gp_next: "下一步:", gp_empty: "还没有目标——从目标库选一个吧。", gp_open: "打开", faq_q_goals_peek: "怎样快速查看所有目标?", faq_a_goals_peek: "在专注模式里（“我的一天”中“全部”标签顶部的“◎ 专注模式”）点◎旁边的小罐子，就会打开快速查看:每个目标是一个罐子，随着进展慢慢装满，还能看到完成了几个阶段或几天，以及下一步。点一下罐子就会打开这个目标。“选择目标”可以选择显示哪些目标——建议一次一个。",
+    gp_toggle_label: "在主屏幕快速查看我的目标", gp_pick: "选择目标", gp_one_tip: "建议一次只专注一个目标——更容易坚持。", gp_next: "下一步:", gp_empty: "还没有目标——从目标库选一个吧。", gp_open: "打开", faq_q_goals_peek: "怎样快速查看所有目标?", faq_a_goals_peek: "在专注模式里（“我的一天”中标签旁边的“◎ 专注”）点◎旁边的小罐子，就会打开快速查看:每个目标是一个罐子，随着进展慢慢装满，还能看到完成了几个阶段或几天，以及下一步。点一下罐子就会打开这个目标。“选择目标”可以选择显示哪些目标——建议一次一个。",
     faq_q_app_tour: "如何再次查看应用导览？",
     settings_video_guide_btn: "🎬 视频指南", faq_q_video_guide: "有介绍应用的短视频吗？", faq_a_video_guide: "有。在「设置」>「帮助与使用」里点 🎬 视频指南：一段约一分半钟的短视频，一个友好的机器人会一步一步展示如何写下或说出一条笔记、使用助手和菜单、找到帮助，以及把应用调得更顺手，并带有应用语言的字幕。",
     apptour_done_text: "导览随时在设置的“帮助与使用”里等你。",
@@ -4391,4 +4391,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '820';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '821';
