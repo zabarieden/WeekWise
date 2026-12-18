@@ -17348,6 +17348,27 @@ html.light-mode[data-color-theme="gold_sparkle"] .home-note-line { border-width:
 .wx-rail input:focus-visible + .wx-switch-track { outline: 2px solid var(--accent-purple, #a78bfa); outline-offset: 3px; border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { .wx-rail .wx-switch-knob, .wx-rail .wx-switch-track::before { transition: none; } }
 
+/* 📅 ראש "היום שלי" (הבחירה שלה 2026-12-19, רעיונות 6 + 9 + 2 ביחד): ה-✕ בשורת הידית למעלה, ✎ בגלולת זכוכית שקטה,
+   + בולט לידה, ומתחת לכותרת פס התקדמות דק - "0 מתוך 4" בקצה אחד ו-847🔥 בשני. הלשוניות לא זזות */
+.myday-sheet-top { position: relative; flex: none; display: flex; align-items: center; justify-content: center; min-height: 22px; margin: -2px 0 -8px; }
+.myday-sheet-top .myday-sheet-close { position: absolute; inset-inline-start: -8px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; min-height: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; font-size: 1.05rem; line-height: 1; }
+.myday-sheet-top .myday-sheet-close:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 1px; }
+.myday-sheet .today-peek-content-header { margin-bottom: 0; }
+.myday-sheet .hamburger-drawer-header-actions { gap: 8px; }
+.myday-sheet .myday-head-btn.is-add { width: 38px; height: 38px; }
+.myday-sheet .myday-head-btn.is-add svg { width: 19px; height: 19px; }
+.myday-head-glass { flex: none; display: inline-flex; padding: 2px; border-radius: 999px; background: color-mix(in srgb, var(--text-primary) 6%, transparent); border: 1px solid color-mix(in srgb, var(--text-primary) 13%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.myday-head-glass .myday-head-btn { width: 32px; height: 32px; background: transparent; color: var(--text-secondary); }
+.myday-progress { flex: none; display: flex; flex-direction: column; gap: 5px; margin-top: -4px; }
+.myday-progress-track { height: 5px; border-radius: 999px; background: color-mix(in srgb, var(--text-primary) 13%, transparent); overflow: hidden; }
+.myday-progress-track > i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); transition: width .5s ease; }
+html[dir="rtl"] .myday-progress-track > i { background: linear-gradient(270deg, var(--accent-purple), var(--accent-pink)); }
+.myday-progress.no-count .myday-progress-track { display: none; }
+.myday-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; }
+.myday-progress .myday-sheet-count { margin: 0; font-size: .8rem; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.myday-progress .home-calorie-badge { margin-inline-start: auto; min-height: 0; padding: 2px 9px; font-size: .76rem; }
+@media (prefers-reduced-motion: reduce) { .myday-progress-track > i { transition: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

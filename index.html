@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=897" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=898" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -333,8 +333,8 @@
                         <button type="button" role="menuitem" class="home-lists-pick hidden" id="home-lists-links" onclick="openHomeList('links')" data-i18n-aria-label="links_title" data-i18n-title="links_title" aria-label="Links" title="Links"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.2 13.8a4 4 0 0 0 5.66 0l3.3-3.3a4 4 0 0 0-5.66-5.66l-1.4 1.4"/><path d="M13.8 10.2a4 4 0 0 0-5.66 0l-3.3 3.3a4 4 0 0 0 5.66 5.66l1.4-1.4"/></svg></button>
                         <!-- 💗 אהבתי, שמרתי - מופיע אחרי שנשמרה תמונה ראשונה (keep.js: renderKeepList) -->
                         <button type="button" role="menuitem" class="home-lists-pick hidden" id="home-lists-keep" onclick="openHomeList('keep')" data-i18n-aria-label="keep_title" data-i18n-title="keep_title" aria-label="Loved it, saved it" title="Loved it, saved it"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="3.4"/><path d="M12 15.9c-2.4-1.6-4.1-3-4.1-4.8a2.1 2.1 0 0 1 4.1-.8 2.1 2.1 0 0 1 4.1.8c0 1.8-1.7 3.2-4.1 4.8z"/></svg></button>
-                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('notes')" data-i18n-aria-label="notes_title" data-i18n-title="notes_title" aria-label="Notes" title="Notes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3" width="12.5" height="17.5" rx="2.4"/><path d="M6.8 8h6M6.8 11.5h6M6.8 15h3.4"/><path d="M19.6 8.6a1.5 1.5 0 0 1 2.1 2.1l-6.3 6.3-2.9.8.8-2.9z"/><path d="M8 3V1.8M11.5 3V1.8"/></svg></button>
                         <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('shopping')" data-i18n-aria-label="general_title" data-i18n-title="general_title" aria-label="Shopping List" title="Shopping List"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4h2.4l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6"/><path d="M10 11.2c.6-1.4 2.6-1.3 2.6.1 0-1.4 2-1.5 2.6-.1.5 1.3-1.4 2.6-2.6 3.3-1.2-.7-3.1-2-2.6-3.3z"/><circle cx="9.6" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg></button>
+                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('notes')" data-i18n-aria-label="notes_title" data-i18n-title="notes_title" aria-label="Notes" title="Notes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3" width="12.5" height="17.5" rx="2.4"/><path d="M6.8 8h6M6.8 11.5h6M6.8 15h3.4"/><path d="M19.6 8.6a1.5 1.5 0 0 1 2.1 2.1l-6.3 6.3-2.9.8.8-2.9z"/><path d="M8 3V1.8M11.5 3V1.8"/></svg></button>
                     </div>
                 </div>
                 <!-- תג הפרימיום (רק ביום אחד בשבוע, ר' updateHomePremiumBadgeVisibility) - מתחת לכלים, בצד שמול ההמבורגר -->
@@ -1684,25 +1684,31 @@
             <div id="today-peek-content-panel" class="today-peek-content-panel myday-sheet">
                 <!-- לחיצה על הידית או על "היום שלי" סוגרת (לפי בקשה מפורשת: "שלוחצים על היום שלי הוא גם נפתח שלוחצים עליו שוב
                      הוא נסגר") - כמו הפס הסגור למטה, שלחיצה עליו פותחת -->
-                <button type="button" class="myday-sheet-handle" onclick="closeTodayPeekPanel()" tabindex="-1" aria-hidden="true"></button>
+                <!-- ראש המגירה = רעיונות 6 + 9 + 2 ביחד (הבחירה שלה 2026-12-19): ה-✕ עלה לשורת הידית, ✎ בגלולת זכוכית שקטה
+                     ו-+ בולט לידה, ומתחת לכותרת פס התקדמות דק - "0 מתוך 4" בקצה אחד ו-847🔥 בשני. הלשוניות נשארות כמו שהן -->
+                <div class="myday-sheet-top">
+                    <button type="button" class="myday-sheet-handle" onclick="closeTodayPeekPanel()" tabindex="-1" aria-hidden="true"></button>
+                    <!-- כפתור סגירה מפורש - לפי בקשה מפורשת ("אין איך לסגור את זה"): אזור הרקע המעומעם ל"לחיצה בחוץ" צר מדי
+                         במובייל כדי לסמוך עליו כמנגנון היחיד - אותו דפוס כמו hamburger-drawer-close בכל שאר המגירות -->
+                    <button type="button" class="hamburger-drawer-close myday-sheet-close" onclick="closeTodayPeekPanel()" data-i18n-aria-label="close_btn" aria-label="Close">✕</button>
+                </div>
                 <div class="today-peek-content-header">
-                    <h2><button type="button" class="myday-sheet-title" onclick="closeTodayPeekPanel()" aria-expanded="true"><span data-i18n="today_tasks_title">My Day</span><span class="myday-sheet-count" id="myday-sheet-count"></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
+                    <h2><button type="button" class="myday-sheet-title" onclick="closeTodayPeekPanel()" aria-expanded="true"><span data-i18n="today_tasks_title">My Day</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2>
                     <div class="hamburger-drawer-header-actions">
-                        <!-- תג קלוריות עדין - כבוי כברירת מחדל (ר' toggleHomeCalorieBadge/
-                             updateHomeCalorieBadge ב-app.js), לפי בקשה מפורשת: לא לכפות
-                             מספר על כל המסך הראשי, רק למי שרוצה זאת דרך הגדרות -->
+                        <button type="button" class="myday-head-btn is-add" onclick="openMyDayAddTask()" data-i18n-aria-label="myday_add_today_lbl" data-i18n-title="myday_add_today_lbl" aria-label="Add for today" title="Add for today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                        <span class="myday-head-glass"><button type="button" class="myday-head-btn" onclick="openMyDayRoutineEditor()" data-i18n-aria-label="myday_edit_routine" data-i18n-title="myday_edit_routine" aria-label="Edit my routine" title="Edit my routine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></span>
+                    </div>
+                </div>
+                <!-- פס ההתקדמות (syncMyDayProgress ב-home.js): מופיע כשיש מה לסמן היום או כשתג הקלוריות דלוק -->
+                <div class="myday-progress hidden" id="myday-progress">
+                    <div class="myday-progress-track" aria-hidden="true"><i id="myday-progress-fill"></i></div>
+                    <div class="myday-progress-row">
+                        <span class="myday-sheet-count" id="myday-sheet-count"></span>
+                        <!-- תג קלוריות עדין - כבוי כברירת מחדל (ר' toggleHomeCalorieBadge/updateHomeCalorieBadge ב-app.js), לפי בקשה
+                             מפורשת: לא לכפות מספר על כל המסך הראשי, רק למי שרוצה זאת דרך הגדרות -->
                         <button type="button" class="home-calorie-badge hidden" id="home-calorie-badge" onclick="event.stopPropagation(); navigateFromMenu('nutrition-section', 'calories')" data-i18n-tooltip="home_calorie_badge_title" data-i18n-aria-label="home_calorie_badge_title" aria-label="Today's calories">
                             🔥 <span id="home-calorie-badge-value">0</span>
                         </button>
-                        <!-- ✏️ ו-＋ ליד ה-✕ במקום השורה בתחתית (הבחירה שלה 2026-12-07, אפשרות 10 "הכול למעלה") -->
-                        <button type="button" class="myday-head-btn" onclick="openMyDayRoutineEditor()" data-i18n-aria-label="myday_edit_routine" data-i18n-title="myday_edit_routine" aria-label="Edit my routine" title="Edit my routine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
-                        <button type="button" class="myday-head-btn is-add" onclick="openMyDayAddTask()" data-i18n-aria-label="myday_add_today_lbl" data-i18n-title="myday_add_today_lbl" aria-label="Add for today" title="Add for today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-                        <!-- כפתור סגירה מפורש - לפי בקשה מפורשת ("אין איך לסגור את
-                             זה"): הלשונית עצמה נעלמת כשפתוח (ר' theme.css), ואזור
-                             הרקע המעומעם ל"לחיצה בחוץ" צר מדי במובייל (הפאנל תופס
-                             92% מהרוחב) כדי לסמוך עליו כמנגנון היחיד - אותו דפוס
-                             בדיוק כמו hamburger-drawer-close בכל שאר המגירות -->
-                        <button type="button" class="hamburger-drawer-close" onclick="closeTodayPeekPanel()" data-i18n-aria-label="close_btn" aria-label="Close">✕</button>
                     </div>
                 </div>
                 <!-- 🗂️ רק הכול · תזונה · משימות (בקשתה 2026-12-17: "טאבים של שגרה ו... לא צריך כי יש שם הכל. אז תשאיר, הכל, תזונה
@@ -1780,7 +1786,7 @@
                     </button>
                     <!-- השגרה שלי - הכפתור שלה עבר מהבית ל"היום שלי"; כאן לעריכה ישירה -->
                     <button type="button" data-tour="m-routine" class="hamburger-drawer-item" onclick="closeHamburgerMenu(); openDailyBoardModal();">
-                        <span class="hamburger-drawer-item-icon"><svg class="mi mi-routine" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M8.6 5.5a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0z" fill="url(#mi-p)"/><path class="mi-o" d="M20.6 5.5a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0z" fill="url(#mi-p)"/><path class="mi-l" d="M7.5 19.5L6 21.5M16.5 19.5l1.5 2"/><path class="mi-o" d="M19.5 13.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0z" fill="url(#mi-g)"/><path class="mi-o" d="M17.5 13.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z" fill="url(#mi-c)"/><path class="mi-q" d="M12 10.5v3h2.5"/></svg></span>
+                        <span class="hamburger-drawer-item-icon">⏰</span>
                         <span class="hamburger-drawer-item-title" data-i18n="daily_board_title">My Routine</span>
                     </button>
 
@@ -5627,10 +5633,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=840"></script>
+    <script src="i18n/core.js?v=841"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=54"></script>
-    <script src="app.js?v=868"></script>
+    <script src="app.js?v=869"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5663,7 +5669,7 @@
     <script src="books.js?v=19"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=11"></script>
-    <script src="home.js?v=113"></script>
+    <script src="home.js?v=114"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=10"></script>
     <script src="meals-table.js?v=5"></script>

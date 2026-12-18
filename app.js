@@ -21290,6 +21290,7 @@ function updateHomeCalorieBadge() {
     if (!badge) return;
     const enabled = isHomeCalorieBadgeOn();
     badge.classList.toggle('hidden', !enabled);
+    if (typeof syncMyDayProgress === 'function') syncMyDayProgress();
     if (!enabled) return;
     document.getElementById('home-calorie-badge-value').textContent = todayCaloriesTotal;
 }

@@ -1062,6 +1062,9 @@ function renderMyDayBar(items) {
     // כמה בוצע - רק כשפותחים את "היום שלי" (לפי בקשה מפורשת, 2026-10-20: המספרים בפס הסגור התנגשו עם האימון)
     const sheetCount = document.getElementById('myday-sheet-count');
     if (sheetCount) sheetCount.textContent = total ? t('myday_count').replace('{done}', done).replace('{total}', total) : '';
+    const fill = document.getElementById('myday-progress-fill');
+    if (fill) fill.style.width = total ? `${Math.round((done / total) * 100)}%` : '0%';
+    syncMyDayProgress();
     if (countEl) countEl.textContent = '';
     const nextEl = document.getElementById('myday-bar-next');
     if (!nextEl) return;
@@ -1084,6 +1087,19 @@ function renderMyDayBar(items) {
         e.currentTarget.disabled = true;
         pick.item.toggle(true);
     };
+}
+
+// 📊 פס ההתקדמות מתחת לכותרת "היום שלי" (הבחירה שלה 2026-12-19, רעיון 2): מופיע כשיש מה לסמן היום או כשתג הקלוריות
+// דלוק; בלי מה לסמן - רק תג הקלוריות, בלי הפס. נקרא גם מ-updateHomeCalorieBadge
+function syncMyDayProgress() {
+    const box = document.getElementById('myday-progress');
+    if (!box) return;
+    const count = document.getElementById('myday-sheet-count');
+    const hasCount = !!(count && count.textContent);
+    const badge = document.getElementById('home-calorie-badge');
+    const hasBadge = !!(badge && !badge.classList.contains('hidden'));
+    box.classList.toggle('hidden', !hasCount && !hasBadge);
+    box.classList.toggle('no-count', !hasCount);
 }
 
 // נקרא מ-loadTodayTasks בכל רענון: מצייר את הציר, המגירה, והפוקוס (אם פתוח)
@@ -1129,6 +1145,7 @@ function initMyDaySwipes() {
     };
     watch(bar, dy => { if (dy < -40) openTodayPeekPanel(); });
     watch(sheetHead, dy => { if (dy > 50) closeTodayPeekPanel(); });
+    watch(document.querySelector('#today-peek-content-panel .myday-sheet-top'), dy => { if (dy > 50) closeTodayPeekPanel(); });
 }
 
 // --- 💧 כוס מים בלחיצה (250 מ"ל), מתוך היעד היומי של מעקב המים ---
