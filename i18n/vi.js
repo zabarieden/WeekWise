@@ -1098,7 +1098,7 @@ translations.vi = {
     room_wish_pop_title: "Một điều ước từ hũ của bạn",
     room_wish_to_goal: "🎯 Biến thành mục tiêu, từng bước nhỏ",
     room_wish_written: "Viết ngày {date}",
-    faq_a_saved_meals_page: "Các bữa ăn đã lưu có trang riêng: Dinh Dưỡng & Chỉ Số > ⭐ Bữa ăn đã lưu (hoặc ⭐ trong menu). Ô tìm kiếm ở trên tìm bữa ăn theo tên hoặc nguyên liệu, \"Dùng gần đây\" hiện những gì bạn mới thêm, còn các thẻ (Bữa sáng, Bữa trưa, Bữa tối, Súp…) hiện từng bữa trong ngày. \"+ Hôm nay\" thêm bữa ăn vào Theo Dõi Bữa Ăn Hàng Ngày của hôm nay, ở ô trống tiếp theo. Chạm vào một bữa để sửa hoặc xóa, và ＋ ở trên để thêm bữa mới. Trong cửa sổ ＋, bạn cũng có thể chụp một công thức (hoặc chọn ảnh chụp màn hình hay PDF): tên, calo, đạm và nguyên liệu sẽ tự điền, rồi bạn chọn bữa của mình là bao nhiêu phần công thức. Hoặc viết bữa ăn gồm những gì và chạm vào “Ước tính calo bằng AI”.",
+    faq_a_saved_meals_page: "Các bữa ăn đã lưu có trang riêng: Dinh Dưỡng & Chỉ Số > ⭐ Bữa ăn đã lưu (hoặc ⭐ trong menu). Ô tìm kiếm ở trên tìm bữa ăn theo tên hoặc nguyên liệu, \"Dùng gần đây\" hiện những gì bạn mới thêm, còn các thẻ (Bữa sáng, Bữa trưa, Bữa tối, Súp…) hiện từng bữa trong ngày. \"+ Hôm nay\" thêm bữa ăn vào Theo Dõi Bữa Ăn Hàng Ngày của hôm nay, ở ô trống tiếp theo. Chạm vào một bữa để sửa hoặc xóa, và ＋ ở trên để thêm bữa mới. Trong cửa sổ ＋, bạn cũng có thể chụp một công thức (hoặc chọn ảnh chụp màn hình hay PDF): tên, calo, đạm và nguyên liệu sẽ tự điền, rồi bạn chọn bữa của mình là bao nhiêu phần công thức. Hoặc viết bữa ăn gồm những gì và chạm vào “Ước tính calo bằng AI”. Khi chọn một bữa ăn đã lưu trong một dòng của các bữa ăn trong ngày, tất cả bữa ăn đã lưu đều hiện ra – bữa dùng gần đây nhất ở trước.",
     faq_q_saved_meals_page: "Tôi tìm và quản lý các bữa ăn đã lưu ở đâu?",
     preset_edit_title: "Sửa bữa ăn",
     presets_add_today_btn: "+ Hôm nay",
@@ -4391,4 +4391,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '822';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '823';

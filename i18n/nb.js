@@ -1098,7 +1098,7 @@ translations.nb = {
     room_wish_pop_title: "Et ønske fra glasset ditt",
     room_wish_to_goal: "🎯 Gjør det til et mål, i små steg",
     room_wish_written: "Skrevet {date}",
-    faq_a_saved_meals_page: "Lagrede måltider har en egen side: Ernæring og Målinger > ⭐ Lagrede måltider (eller ⭐ i menyen). Søket øverst finner et måltid på navn eller ingrediens, «Nylig brukt» viser det du har lagt til i det siste, og fanene (Frokost, Lunsj, Middag, Supper…) viser hver tid på dagen. «+ I dag» legger et måltid inn i dagens Daglige Måltidssporer, på neste ledige plass. Trykk på et måltid for å endre eller slette det, og ＋ øverst legger til et nytt. I ＋-vinduet kan du også ta bilde av en oppskrift (eller velge et skjermbilde eller en PDF): navn, kalorier, protein og ingredienser fylles ut, og du velger hvor mye av oppskriften som er ditt måltid. Eller skriv hva måltidet inneholder og trykk på «Anslå kalorier med AI».",
+    faq_a_saved_meals_page: "Lagrede måltider har en egen side: Ernæring og Målinger > ⭐ Lagrede måltider (eller ⭐ i menyen). Søket øverst finner et måltid på navn eller ingrediens, «Nylig brukt» viser det du har lagt til i det siste, og fanene (Frokost, Lunsj, Middag, Supper…) viser hver tid på dagen. «+ I dag» legger et måltid inn i dagens Daglige Måltidssporer, på neste ledige plass. Trykk på et måltid for å endre eller slette det, og ＋ øverst legger til et nytt. I ＋-vinduet kan du også ta bilde av en oppskrift (eller velge et skjermbilde eller en PDF): navn, kalorier, protein og ingredienser fylles ut, og du velger hvor mye av oppskriften som er ditt måltid. Eller skriv hva måltidet inneholder og trykk på «Anslå kalorier med AI». Når du velger et lagret måltid i en rad blant dagens måltider, vises alle de lagrede måltidene – de sist brukte først.",
     faq_q_saved_meals_page: "Hvor finner og administrerer jeg de lagrede måltidene mine?",
     preset_edit_title: "Endre måltid",
     presets_add_today_btn: "+ I dag",
@@ -4393,4 +4393,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '822';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '823';

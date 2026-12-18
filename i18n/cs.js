@@ -1098,7 +1098,7 @@ translations.cs = {
     room_wish_pop_title: "Přání z vaší sklenice",
     room_wish_to_goal: "🎯 Udělat z toho cíl, po malých krocích",
     room_wish_written: "Napsáno {date}",
-    faq_a_saved_meals_page: "Uložená jídla mají vlastní stránku: Výživa a Metriky > ⭐ Uložená jídla (nebo ⭐ v nabídce). Hledání nahoře najde jídlo podle názvu nebo suroviny, „Nedávno použitá“ ukazují, co jste přidali v poslední době, a karty (Snídaně, Oběd, Večeře, Polévky…) ukazují každou denní dobu. „+ Dnes“ přidá jídlo do dnešního Denního Sledovače Jídel, na další volné místo. Klepnutím na jídlo ho upravíte nebo smažete a ＋ nahoře přidá nové. V okně ＋ můžete také vyfotit recept (nebo vybrat snímek obrazovky či PDF): název, kalorie, bílkoviny a suroviny se doplní samy a vy zvolíte, jak velká část receptu je vaše jídlo. Nebo napište, co jídlo obsahuje, a klepněte na „Odhadnout kalorie pomocí AI“.",
+    faq_a_saved_meals_page: "Uložená jídla mají vlastní stránku: Výživa a Metriky > ⭐ Uložená jídla (nebo ⭐ v nabídce). Hledání nahoře najde jídlo podle názvu nebo suroviny, „Nedávno použitá“ ukazují, co jste přidali v poslední době, a karty (Snídaně, Oběd, Večeře, Polévky…) ukazují každou denní dobu. „+ Dnes“ přidá jídlo do dnešního Denního Sledovače Jídel, na další volné místo. Klepnutím na jídlo ho upravíte nebo smažete a ＋ nahoře přidá nové. V okně ＋ můžete také vyfotit recept (nebo vybrat snímek obrazovky či PDF): název, kalorie, bílkoviny a suroviny se doplní samy a vy zvolíte, jak velká část receptu je vaše jídlo. Nebo napište, co jídlo obsahuje, a klepněte na „Odhadnout kalorie pomocí AI“. Když vybíráte uložené jídlo v řádku jídel dne, zobrazí se všechna uložená jídla – nejdřív ta naposledy použitá.",
     faq_q_saved_meals_page: "Kde najdu uložená jídla a jak je spravovat?",
     preset_edit_title: "Upravit jídlo",
     presets_add_today_btn: "+ Dnes",
@@ -4397,4 +4397,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '822';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '823';

@@ -1533,11 +1533,11 @@ async function loadMealPresetsToSelects() {
 let presetPickerTargetRow = null;
 let presetPickerCategory = null;
 
-function presetMatchesCategory(item, category) {
-    if (category === 'all') return true; // ➕ שורה נוספת (meals-table.js) - כל הארוחות הקבועות
-    if (category === 'morning') return item.meal_category === 'morning';
-    if (category === 'snack') return item.meal_category === 'snack';
-    return item.meal_category === 'noon' || item.meal_category === 'evening';
+// בקשתה 2026-12-18: "למה לא כל הארוחות שם?" - השורות הן "מנה N" לפי סדר (לא בוקר/צהריים/נשנוש),
+// אז הבורר מציג תמיד את *כל* הארוחות הקבועות (גם קטגוריה שהוקלדה ב"אחר"): קודם מה שנבחר לאחרונה, ואז לפי א׳-ב׳
+function presetPickerSorted() {
+    const recent = p => String(p.last_used_at || '');
+    return cachedPresets.slice().sort((a, b) => recent(b).localeCompare(recent(a)) || String(a.food_name || '').localeCompare(String(b.food_name || ''), typeof currentLang !== 'undefined' ? currentLang : undefined));
 }
 
 function openPresetPicker(button) {
@@ -1548,13 +1548,17 @@ function openPresetPicker(button) {
     renderPresetPickerList('');
     openModal('modal-preset-picker');
     if (search) search.focus();
+    // עוד לא נטענו (נכנסו ישר מהשגרה / מהבית) - טוענים ומציגים שוב
+    if (!cachedPresets.length && typeof loadMealPresetsToSelects === 'function') {
+        loadMealPresetsToSelects().then(() => { if (cachedPresets.length) renderPresetPickerList(search ? search.value : ''); }, () => {});
+    }
 }
 
 function renderPresetPickerList(filter) {
     const list = document.getElementById('preset-picker-list');
     if (!list) return;
     const query = (filter || '').trim().toLowerCase();
-    const matches = cachedPresets.filter(item => presetMatchesCategory(item, presetPickerCategory) && item.food_name.toLowerCase().includes(query));
+    const matches = presetPickerSorted().filter(item => !query || String(item.food_name || '').toLowerCase().includes(query) || String(item.description || '').toLowerCase().includes(query));
     if (!matches.length) {
         list.innerHTML = `<p class="language-no-results">${t('presets_no_results')}</p>`;
         return;

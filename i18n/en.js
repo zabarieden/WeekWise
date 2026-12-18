@@ -1098,7 +1098,7 @@ translations.en = {
     room_wish_pop_title: "A wish from your jar",
     room_wish_to_goal: "🎯 Make it a goal, in small steps",
     room_wish_written: "Written on {date}",
-    faq_a_saved_meals_page: "Saved meals have a page of their own: Nutrition & Metrics > ⭐ Saved meals (or ⭐ in the menu). The search at the top finds a meal by name or ingredient, \"Recently used\" shows what you added lately, and the tabs (Breakfast, Lunch, Dinner, Soups…) show each time of day. \"+ Today\" adds a meal to today's Daily Meal Tracker, in the next free slot. Tap a meal to edit or delete it, and ＋ at the top adds a new one. In the ＋ window you can also photograph a recipe (or choose a screenshot or a PDF): the name, calories, protein and ingredients fill in, and you choose how much of the recipe your meal is. Or write what's in the meal and tap “Estimate calories with AI”.",
+    faq_a_saved_meals_page: "Saved meals have a page of their own: Nutrition & Metrics > ⭐ Saved meals (or ⭐ in the menu). The search at the top finds a meal by name or ingredient, \"Recently used\" shows what you added lately, and the tabs (Breakfast, Lunch, Dinner, Soups…) show each time of day. \"+ Today\" adds a meal to today's Daily Meal Tracker, in the next free slot. Tap a meal to edit or delete it, and ＋ at the top adds a new one. In the ＋ window you can also photograph a recipe (or choose a screenshot or a PDF): the name, calories, protein and ingredients fill in, and you choose how much of the recipe your meal is. Or write what's in the meal and tap “Estimate calories with AI”. When a saved meal is chosen inside a row of the daily meals, all the saved meals are there – the most recently used first.",
     faq_q_saved_meals_page: "Where do I find and manage my saved meals?",
     preset_edit_title: "Edit meal",
     presets_add_today_btn: "+ Today",
@@ -4385,4 +4385,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '822';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '823';
