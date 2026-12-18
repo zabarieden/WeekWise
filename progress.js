@@ -214,7 +214,7 @@ async function progExtras(days) {
         if (!visionGoalsCache.length && progXGoals !== uid && typeof loadVisionGoals === 'function') await loadVisionGoals();
         progXGoals = uid;
         const helped = visionGoalsCache.reduce((n, g) => n + ((g.change_plan && Array.isArray(g.change_plan.uses)) ? g.change_plan.uses.filter(u => u && u.a === 'did').length : 0), 0);
-        ladder(PROG_MOMENTS, helped, x => `x_moment_${x}`, () => t('ach_x_moment'), x => (x === 1 ? t('ach_x_moment_d1') : t('ach_x_moment_dn').replace('{n}', x)));
+        ladder(PROG_MOMENTS, helped, x => `x_moment_${x}`, () => t('ach_x_moment'), x => (x === 1 ? t('ach_x_moment_d1') : t('ach_x_moment_dn').replace('{n}', x)).replace('{btn}', t('chg_pause_did')));
         const goals = visionGoalsCache.filter(g => !visionIsPlan(g));
         const month = today.slice(0, 7);
         const done = goals.filter(g => g.is_achieved && g.achieved_at && getLocalDateString(new Date(g.achieved_at)).slice(0, 7) === month).sort((a, b) => new Date(b.achieved_at) - new Date(a.achieved_at))[0];
@@ -335,10 +335,12 @@ function progCelebrateExtra(x) {
 }
 function progCelebrateBadge(b) {
     const n = (progEarned.get(b.k) || new Set()).size;
+    // מה בדיוק קרה השבוע (בקשתה 2026-12-18: "וי אחד לפחות איפה? זה לא מובן") - לא רק שם התג
+    const what = t(`prog_bd_${b.k}`).replace('{t}', b.target());
     progShow({
         eyebrow: t('nm_badge_new'), icon: '🏆', title: `${progBadgeName(b.k)} ×${n}`,
-        desc: t('prog_badge_new_desc').replace('{name}', progBadgeName(b.k)).replace('{n}', n),
-        shareText: `🏅 ${progBadgeName(b.k)} ×${n}`, file: 'not10-badge.png', shareLabel: t('nm_share'), note: t('prog_share_now_note'),
+        desc: what,
+        shareText: `🏅 ${progBadgeName(b.k)} ×${n}\n${what}`, file: 'not10-badge.png', shareLabel: t('nm_share'), note: t('prog_share_now_note'),
     });
 }
 function progCelebrateLevel(lvl, total) {

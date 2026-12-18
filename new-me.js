@@ -2816,7 +2816,7 @@ function nmBadgeDesc(b) {
     if (b.kind === 'streak') return t('nm_badge_streak_desc').replace('{n}', b.n);
     if (b.kind === 'day') return t('nm_badge_day_desc').replace('{n}', b.n);
     if (b.kind === 'kg') return t('nm_badge_kg_desc').replace('{n}', b.n);
-    return t('nm_badge_' + b.key + '_desc');
+    return t('nm_badge_' + b.key + '_desc').replace('{q}', t('nm_checkin_title'));
 }
 // ימים ברציפות עם ✓ על ארוחות - "שבוע ראשון" / "חודש ראשון" / 60 / 90 הם ימים אמיתיים ברצף, לא סתם ימים מאז ההרשמה
 // (לפי בקשה מפורשת, 2026-11-15: "הייתי צריכה הישג של 30 יום ברציפות וזה בטוח לא היה")
