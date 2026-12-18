@@ -1907,8 +1907,6 @@ translations.en = {
     room_game_start: "Start",
     room_game_time: "{s} sec",
     room_game_title: "Collect the fireflies",
-    room_how_text: "Together, we'll rediscover your inner quiet – and who you really are.",
-    room_how_title: "A room that's only yours",
     room_item_computer: "Computer",
     room_item_door: "Door",
     room_item_game: "Game",
@@ -4397,4 +4395,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '829';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '830';

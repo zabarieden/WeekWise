@@ -1907,8 +1907,6 @@ translations.he = {
     room_game_start: "להתחיל",
     room_game_time: "{s} שניות",
     room_game_title: "לאסוף גחליליות",
-    room_how_text: "נגלה ביחד, מחדש, את השקט הפנימי שלך – ואת האני האמיתי שבפנים.",
-    room_how_title: "חדר רק שלך",
     room_item_computer: "המחשב",
     room_item_door: "הדלת",
     room_item_game: "המשחק",
@@ -4397,4 +4395,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '829';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '830';

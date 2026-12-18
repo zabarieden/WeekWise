@@ -1907,8 +1907,6 @@ translations.sv = {
     room_game_start: "Starta",
     room_game_time: "{s} s",
     room_game_title: "Fånga eldflugorna",
-    room_how_text: "Tillsammans hittar vi tillbaka till ditt inre lugn – och till den du verkligen är.",
-    room_how_title: "Ett rum bara för dig",
     room_item_computer: "Datorn",
     room_item_door: "Dörren",
     room_item_game: "Spelet",
@@ -4405,4 +4403,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '829';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '830';

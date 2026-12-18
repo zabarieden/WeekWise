@@ -1907,8 +1907,6 @@ translations.ca = {
     room_game_start: "Començar",
     room_game_time: "{s} s",
     room_game_title: "Atrapa les lluernes",
-    room_how_text: "De la mà, redescobrirem la teva calma interior – i qui ets de veritat.",
-    room_how_title: "Una habitació només teva",
     room_item_computer: "Ordinador",
     room_item_door: "Porta",
     room_item_game: "Joc",
@@ -4405,4 +4403,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '829';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '830';

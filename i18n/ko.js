@@ -1907,8 +1907,6 @@ translations.ko = {
     room_game_start: "시작",
     room_game_time: "{s}초",
     room_game_title: "반딧불이 모으기",
-    room_how_text: "함께 내 안의 고요를 다시 찾아가요. 그리고 진짜 나를요.",
-    room_how_title: "오직 나만의 방",
     room_item_computer: "컴퓨터",
     room_item_door: "문",
     room_item_game: "게임",
@@ -4403,4 +4401,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '829';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '830';

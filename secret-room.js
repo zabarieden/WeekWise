@@ -267,7 +267,6 @@ function roomDoorCardHtml() {
         </div>`;
     return `
         <section class="sr-door-card${open ? ' open' : ''}">
-            <button type="button" class="sr-door-info" onclick="roomOpenHowItWorks()" aria-label="${srEsc(t('room_how_title'))}" title="${srEsc(t('room_how_title'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 11v6.5"/><circle cx="12" cy="7" r="1.5" fill="currentColor" stroke="none"/></svg></button>
             ${roomDoorSvg(open)}
             <h3>${srEsc(t('room_title'))}</h3>
             <p class="sr-door-tag">${srEsc(t('room_tagline'))}</p>
@@ -278,14 +277,10 @@ function roomDoorCardHtml() {
         </section>`;
 }
 
-// ה-i בדלת: "חדר רק שלך" - בלי רשימת מפתחות ובלי הסבר (לפי בקשה מפורשת, 2026-10-10: "במקום כל זה אני רוצה
-// שיהיה רשום חדר רק שלך, נגלה ביחד את השקט הפנימי שלך מחדש"). מה שכל מפתח פותח נשאר הפתעה
-function roomOpenHowItWorks() {
-    nmOpenSheet(`
-        <div class="sr-how-key" aria-hidden="true">${SR_KEY_SVG}</div>
-        <h4>${srEsc(t('room_how_title'))}</h4>
-        <p class="sr-how-line">${srEsc(t('room_how_text'))}</p>
-        <button type="button" class="nm-btn-ghost" data-close>${srEsc(t('close_btn'))}</button>`, 'sr-how-sheet');
+// דלת נעולה (עוד אין מפתח): שורה קצרה איך מקבלים את המפתח הראשון. החלון "חדר רק שלך" וה-i בדלת נמחקו
+// (2026-12-18, בקשה מפורשת: "תמחק את זה") - לא להחזיר
+function roomLockedHint() {
+    if (typeof showAppToast === 'function') showAppToast(t('room_starter_hint'), 'success', 4000);
 }
 
 // ---------- חגיגת מפתח ("כאילו הסתיים אתגר" - אותו דבר בדיוק אצל כולם) ----------
@@ -350,7 +345,7 @@ function roomShowKeyReveal(from, to, reason) {
 // ---------- החדר ----------
 function openSecretRoom(opts = {}) {
     if (!roomLoaded || !roomState) { roomLoad().then(() => openSecretRoom(opts)); return; }
-    if (roomKeys() < 1) { roomOpenHowItWorks(); return; }
+    if (roomKeys() < 1) { roomLockedHint(); return; }
     document.getElementById('sr-overlay')?.remove();
     roomWall = Number.isInteger(opts.wall) ? opts.wall : roomWall;
     const ov = document.createElement('div');

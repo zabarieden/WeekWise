@@ -1907,8 +1907,6 @@ translations.de = {
     room_game_start: "Los",
     room_game_time: "{s} Sek.",
     room_game_title: "Fang die Glühwürmchen",
-    room_how_text: "Gemeinsam entdecken wir deine innere Ruhe neu – und wer du wirklich bist.",
-    room_how_title: "Ein Zimmer nur für dich",
     room_item_computer: "Computer",
     room_item_door: "Tür",
     room_item_game: "Spiel",
@@ -4403,4 +4401,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '829';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '830';

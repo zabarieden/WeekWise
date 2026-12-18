@@ -1907,8 +1907,6 @@ translations.it = {
     room_game_start: "Inizia",
     room_game_time: "{s} s",
     room_game_title: "Acchiappa le lucciole",
-    room_how_text: "Insieme riscopriremo la tua calma interiore – e chi sei davvero.",
-    room_how_title: "Una stanza solo tua",
     room_item_computer: "Computer",
     room_item_door: "Porta",
     room_item_game: "Gioco",
@@ -4403,4 +4401,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '829';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '830';

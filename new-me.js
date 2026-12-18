@@ -3133,7 +3133,7 @@ function nmOpenHallMeal(slot) {
 function nmOpenHallDoor() {
     if (typeof roomKeys !== 'function') return;
     if (roomKeys() >= 1) openSecretRoom({ wall: 0 });
-    else roomOpenHowItWorks();
+    else roomLockedHint();
 }
 // "כל היום": התפריט המלא, שתייה, תוספות, צ'ק-אין וכל מה שהיה במסך הקודם; מהקנקן - ישר לשתייה
 function nmOpenHallDay(focus) {

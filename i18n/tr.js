@@ -1907,8 +1907,6 @@ translations.tr = {
     room_game_start: "Başla",
     room_game_time: "{s} sn",
     room_game_title: "Ateş böceklerini topla",
-    room_how_text: "Birlikte iç huzurunu yeniden keşfedeceğiz – ve gerçekte kim olduğunu.",
-    room_how_title: "Sadece sana ait bir oda",
     room_item_computer: "Bilgisayar",
     room_item_door: "Kapı",
     room_item_game: "Oyun",
@@ -4404,4 +4402,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '829';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '830';
