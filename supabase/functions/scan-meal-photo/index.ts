@@ -115,7 +115,18 @@ Deno.serve(async (req) => {
                                     "are clearly part of one dish into a single entry rather than over-splitting. Write " +
                                     `every food_name in ${languageName}, not English (unless ${languageName} is English) - ` +
                                     "the app's interface language is set to this, so food names must match it. Extract " +
-                                    "the results with the log_meal_items tool.",
+                                    "the results with the log_meal_items tool. " +
+                                    // 🏷️ אריזה / תווית תזונתית (בקשתה 2026-12-18, יוגורט 150 גרם שנרשם עם קלוריות לא נכונות):
+                                    // קוראים את המספרים מהתווית - ל-100 גרם כפול משקל האריזה - ולא מנחשים לפי המראה
+                                    "PACKAGED FOOD AND NUTRITION LABELS: if the photo shows a packaged product, its package or its " +
+                                    "nutrition table, read the numbers printed on it instead of estimating from appearance. Find the " +
+                                    "energy in kcal and the protein per 100 g (or per 100 ml) and the net weight of the package or the " +
+                                    "serving size printed on it (for example 150 g on a yogurt cup). Then compute: calories = kcal per " +
+                                    "100 g x weight in grams / 100, and protein the same way, rounded to whole numbers. If the label has " +
+                                    "a per-package or per-serving column, use it directly. Use kcal, never kJ (if only kJ is shown, " +
+                                    "divide by 4.184). Count the whole package unless the photo clearly shows only part of it was eaten. " +
+                                    "Never replace the label numbers with a typical value. Name the item with the product name and its " +
+                                    "weight, for example a yogurt with its fat percent and 150 g, in the requested language.",
                             },
                         ],
                     },
