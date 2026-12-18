@@ -11119,14 +11119,14 @@ body.wk-dragging, body.wk-dragging * { cursor: grabbing !important; -webkit-user
    לכניסות (new-me-game.js nmgMeDown). רחוקה = קטנה יותר (--mes), נוטה לכיוון התנועה (--tilt) */
 .nmh-me { position: absolute; z-index: 3; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     transform-origin: 50% 80%; transform: scale(var(--mes, 1)) rotate(var(--tilt, 0deg)); transition: transform .3s ease, left .35s ease, top .35s ease; }
-.nmh-me img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 0 10px rgba(201, 182, 255, .6)) drop-shadow(0 0 22px rgba(167, 243, 208, .25)); animation: nmgMeFloat 4.4s ease-in-out infinite; }
-.nmh-me::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: -9%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, rgba(10, 4, 24, .55), rgba(10, 4, 24, 0) 70%); animation: nmgMeShadow 4.4s ease-in-out infinite; pointer-events: none; }
+.nmh-me img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 0 10px rgba(201, 182, 255, .6)) drop-shadow(0 0 22px rgba(167, 243, 208, .25)); }
+.nmh-me::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: -9%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, rgba(10, 4, 24, .55), rgba(10, 4, 24, 0) 70%); animation: nmgMeShadow 4.6s ease-in-out infinite; pointer-events: none; }
 .nmh-me:focus-visible { outline: none; } /* בלי ריבוע סביבו (לפי בקשה מפורשת, 2026-10-22: "תוריד את הריבוע סביבו") */
 @keyframes nmgMeFloat { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(-16px); } }
 @keyframes nmgMeShadow { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(.72); opacity: .55; } }
 /* עפה עם האצבע: עולה גבוה יותר, זוהרת, בלי השהיה */
 .nmh-me.is-flying { z-index: 6; cursor: grabbing; transition: transform .15s ease; }
-.nmh-me.is-flying img { animation: none; transform: translateY(-24px); filter: drop-shadow(0 0 14px rgba(255, 210, 122, .75)) drop-shadow(0 0 28px rgba(201, 182, 255, .6)); }
+.nmh-me.is-flying img { filter: drop-shadow(0 0 14px rgba(255, 210, 122, .75)) drop-shadow(0 0 28px rgba(201, 182, 255, .6)); }
 .nmh-me.is-flying::after { animation: none; transform: scale(.6); opacity: .45; }
 /* נכנסת: נבלעת בכניסה */
 .nmh-me.is-entering { pointer-events: none; opacity: 0; transform: scale(.12) rotate(0deg); transition: left .42s ease-in, top .42s ease-in, transform .42s ease-in, opacity .42s ease-in; }
@@ -11408,7 +11408,7 @@ button.nmg-me-card:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .nm-demo-pane.is-in, .nm-demo-result { animation: none; } }
 /* 🧊 העולם בתלת־ממד (world3d.js, הוכן 2026-10-20): Me כמודל GLB, ומפת עולם בשכבות עם עומק */
 .nmh-me .nmg-me3d { position: absolute; left: -22%; right: -22%; top: -18%; bottom: -6%; width: auto; height: auto; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; pointer-events: none; }
-.nmh-me.has-3d > img { opacity: 0; transition: opacity .35s ease; }
+.nmh-me.has-3d .nmg-me-fly > img { opacity: 0; transition: opacity .35s ease; }
 .nmg-map.has-depth .nmg-map-scroll { overflow: hidden; display: flex; flex-direction: column; height: 100%; }
 .nmg3d-map { position: relative; flex: 1; min-height: 420px; overflow: hidden; border-radius: 20px; touch-action: none; cursor: grab; }
 .nmg3d-map:active { cursor: grabbing; }
@@ -11654,7 +11654,7 @@ html.light-mode .home-lists-menu { border-color: color-mix(in srgb, var(--accent
 .sr-cat-3d model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; pointer-events: none; transform-origin: 50% 100%; animation: yg3dBreathe 4.8s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(201, 182, 255, .45)); }
 @media (prefers-reduced-motion: reduce) { .sr-cat-3d model-viewer { animation: none; } }
 /* Me בתלת־ממד: הדגם יושב בדיוק על התמונה שלו ומרחף כמוה, עם אותו זוהר */
-.nmh-me.has-3d .nmg-me3d { animation: nmgMeFloat 4.4s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(201, 182, 255, .6)) drop-shadow(0 0 22px rgba(167, 243, 208, .25)); }
+.nmh-me.has-3d .nmg-me3d { filter: drop-shadow(0 0 10px rgba(201, 182, 255, .6)) drop-shadow(0 0 22px rgba(167, 243, 208, .25)); }
 @media (prefers-reduced-motion: reduce) { .nmh-me.has-3d .nmg-me3d { animation: none; } }
 
 /* ===== 🛒 רשימת קניות חכמה (2026-10-20, shop.js): מחלקות, ↺/✕, כמות, "בדרך" ו"קונים שוב" ===== */
@@ -11800,7 +11800,7 @@ img.yg-3d-mv.is-contain { object-fit: contain; }
 .phone-wrapper:has(:is(.sr-game, .sr-pc, .sr-library, .sr-decor, .sr-jar, .sr-quotesview, .srp-signview, .sr-shelfview, .sr-reveal, .sr-scopev, .srp-genie, .yg-talk)) #nmg-follow-layer,
 .phone-wrapper:has(> .nm-sheet-overlay) #nmg-follow-layer { visibility: hidden; }
 #nmg-follow-layer .nmg-follow { display: block; position: absolute; left: 0; top: 0; width: 128px; height: 128px; will-change: transform; }
-#nmg-follow-layer .nmg-follow img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 10px rgba(201, 182, 255, .6)) drop-shadow(0 0 22px rgba(167, 243, 208, .25)); animation: nmgMeFloat 4.4s ease-in-out infinite; }
+#nmg-follow-layer .nmg-follow img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 10px rgba(201, 182, 255, .6)) drop-shadow(0 0 22px rgba(167, 243, 208, .25)); }
 #nmg-follow-layer .nmg-follow model-viewer { position: absolute; inset: -10%; width: auto; height: auto; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; pointer-events: none; filter: drop-shadow(0 0 10px rgba(201, 182, 255, .6)) drop-shadow(0 0 22px rgba(167, 243, 208, .25)); }
 #nmg-follow-layer .nmg-follow.has-3d img { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { #nmg-follow-layer .nmg-follow img { animation: none; } }
@@ -17122,7 +17122,7 @@ html[dir="rtl"] .nmg-bag-back svg { transform: scaleX(-1); }
 .nmh-me.is-gold.has-3d::before { background: radial-gradient(closest-side, rgba(255, 214, 120, .5), rgba(255, 190, 90, .16) 62%, rgba(255, 190, 90, 0)); }
 /* הכתר והמדליה מעל הדגם החי - בדיוק במקום שלהם בתמונה (הראש והחזה), מרחפים איתו */
 .nmh-me .nmg-crown, .nmh-me .nmg-medal { display: none; }
-.nmh-me.is-gold.has-3d .nmg-crown, .nmh-me.is-gold.has-3d .nmg-medal { display: block; position: absolute; z-index: 2; pointer-events: none; transition: opacity .25s ease; animation: nmgMeFloat 4.4s ease-in-out infinite; }
+.nmh-me.is-gold.has-3d .nmg-crown, .nmh-me.is-gold.has-3d .nmg-medal { display: block; position: absolute; z-index: 2; pointer-events: none; transition: opacity .25s ease; }
 .nmh-me .nmg-crown { left: 16%; top: 60.5%; width: 14%; }
 .nmh-me .nmg-crown svg { display: block; width: 100%; height: auto; transform: rotate(-4deg); filter: drop-shadow(0 0 4px rgba(255, 214, 120, .8)); }
 .nmh-me .nmg-medal { left: 21.5%; top: 81.5%; width: 7.5%; }
@@ -17191,6 +17191,45 @@ html[dir="rtl"] .nmg-bag-back svg { transform: scaleX(-1); }
 .nmi.is-dk .nmi-f { fill: url(#nmiFd); fill-opacity: .6; stroke: url(#nmiSd); }
 .nmi.is-dk .nmi-s { stroke: url(#nmiSd); }
 .nmi.is-dk .nmi-sp { fill: #c084fc; }
+
+/* 🦊 Sky חי יותר (2026-12-18: "הבעות פנים... שיראה יותר אמיתי", "להזיז לו טיפה את הזנב שירחף טיפה יותר", "הצל שלו הזוהר יהיה על
+   הרצפה או על העץ או על מה שהוא מעליו"): הכול מרחף יחד (.nmg-me-fly) קצת יותר גבוה, ומתנדנד בעדינות סביב הראש - כך הזנב
+   זז; מתחתיו צל זוהר שנשאר על הרצפה וקטן כשהוא עולה; ועפעפיים: מצמוץ, ועיניים צוחקות ^ ^ */
+.nmh-me .nmg-me-fly { position: absolute; inset: 0; display: block; pointer-events: none; transform-origin: 54% 37%; animation: nmgSkyBob 4.6s ease-in-out infinite, nmgSkySway 3.4s ease-in-out infinite; }
+.nmh-me.nmg-me-2 .nmg-me-fly { transform-origin: 53% 51%; }
+.nmh-me.nmg-me-3 .nmg-me-fly, .nmh-me.nmg-me-4 .nmg-me-fly { transform-origin: 23% 73%; }
+.nmh-me.is-flying .nmg-me-fly { animation: none; translate: 0 -24px; }
+@keyframes nmgSkyBob { 0%, 100% { translate: 0 -6px; } 50% { translate: 0 -21px; } }
+@keyframes nmgSkySway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+.nmh-me::after { z-index: -1; left: 16%; right: 16%; bottom: -7%; height: 11%; animation-name: nmgSkyGlow;
+    background: radial-gradient(closest-side, rgba(248, 244, 255, .92), rgba(201, 182, 255, .6) 36%, rgba(167, 243, 208, .22) 68%, rgba(167, 243, 208, 0)); }
+.nmh-me.is-gold::after { background: radial-gradient(closest-side, rgba(255, 248, 222, .92), rgba(255, 214, 120, .6) 36%, rgba(255, 190, 90, .22) 68%, rgba(255, 190, 90, 0)); }
+@keyframes nmgSkyGlow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.72); opacity: .6; } }
+#nmg-follow-layer .nmg-follow-fly { position: absolute; inset: 0; display: block; pointer-events: none; transform-origin: 54% 33%; animation: nmgSkyBob 4.6s ease-in-out infinite, nmgSkySway 3.4s ease-in-out infinite; }
+#nmg-follow-layer .nmg-follow[data-sky="2"] .nmg-follow-fly { transform-origin: 53% 36%; }
+#nmg-follow-layer .nmg-follow[data-sky="3"] .nmg-follow-fly, #nmg-follow-layer .nmg-follow[data-sky="4"] .nmg-follow-fly { transform-origin: 20% 44%; }
+/* the ring under him is now a soft glowing shadow (its outline shows only while turning him with it) */
+#nmg-follow-layer .nmg-follow-ring { bottom: 6px; transform-origin: 0 50%; animation: nmgSkyRing 4.6s ease-in-out infinite; border-color: transparent; box-shadow: none;
+    background: radial-gradient(closest-side, rgba(248, 244, 255, .78), rgba(201, 182, 255, .46) 40%, rgba(167, 243, 208, .16) 74%, rgba(167, 243, 208, 0)); }
+#nmg-follow-layer .nmg-follow[data-sky="3"] .nmg-follow-ring, #nmg-follow-layer .nmg-follow[data-sky="4"] .nmg-follow-ring { bottom: 16px; }
+#nmg-follow-layer .nmg-follow:not(.has-3d) .nmg-follow-ring { bottom: 0; }
+#nmg-follow-layer .nmg-follow[data-sky="4"] .nmg-follow-ring { background: radial-gradient(closest-side, rgba(255, 248, 222, .8), rgba(255, 214, 120, .48) 40%, rgba(255, 190, 90, .16) 74%, rgba(255, 190, 90, 0)); }
+@keyframes nmgSkyRing { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: .8; opacity: .66; } }
+.nmg-eyes { position: absolute; inset: 0; z-index: 3; display: block; pointer-events: none; transition: opacity .12s ease; }
+.nmg-eye { position: absolute; display: block; }
+.nmg-eye i, .nmg-eye b { position: absolute; inset: 0; display: block; border-radius: 50%; transform: scaleY(0);
+    background: radial-gradient(60% 46% at 50% 30%, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0)), radial-gradient(closest-side, color-mix(in srgb, rgb(var(--fur)) 86%, #fff) 64%, rgba(var(--fur), 0)); }
+.nmg-eye i { transform-origin: 50% 0; animation: nmgSkyBlink 12s ease-in-out infinite; }
+.nmg-eye b { transform-origin: 50% 100%; }
+.nmg-eye i::after, .nmg-eye b::after { content: ""; position: absolute; left: 14%; right: 14%; border-radius: 50%; }
+.nmg-eye i::after { top: 16%; height: 48%; box-shadow: inset 0 calc(-1 * var(--lw, 1.4px)) 0 rgba(52, 28, 24, .85); }
+.nmg-eye b::after { top: 38%; height: 44%; box-shadow: inset 0 var(--lw, 1.4px) 0 rgba(52, 28, 24, .85); }
+.is-happy .nmg-eye b { animation: nmgSkyHappy 1.7s ease both; }
+.nmh-me.is-flying .nmg-eyes, .nmh-me.is-entering .nmg-eyes, .nmh-me.has-3d:not(.is-front) .nmg-eyes,
+.nmg-follow.is-moving .nmg-eyes, .nmg-follow.is-spinning .nmg-eyes, .nmg-follow.has-3d:not(.is-front) .nmg-eyes { opacity: 0; }
+@keyframes nmgSkyBlink { 0%, 27% { transform: scaleY(0); } 28.2% { transform: scaleY(1); } 29.4%, 61% { transform: scaleY(0); } 62.2% { transform: scaleY(1); } 63.4%, 90% { transform: scaleY(0); } 91.2% { transform: scaleY(1); } 92.4%, 93.4% { transform: scaleY(0); } 94.6% { transform: scaleY(1); } 95.8%, 100% { transform: scaleY(0); } }
+@keyframes nmgSkyHappy { 0% { transform: scaleY(0); } 16%, 84% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+@media (prefers-reduced-motion: reduce) { .nmh-me .nmg-me-fly, #nmg-follow-layer .nmg-follow-fly, #nmg-follow-layer .nmg-follow-ring, .nmg-eye i, .is-happy .nmg-eye b, .nmh-me::after { animation: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

@@ -353,8 +353,54 @@ function nmgMeHallHtml() {
     const s = nmgShownStage();
     // הכתר והמדליה מעל הדגם החי (בתמונה הם כבר מצוירים) - נעלמים לרגע כשהוא מסתובב (is-turned), וחוזרים כשהוא פונה אלינו
     const gold = s.gold ? `<span class="nmg-crown" aria-hidden="true">${NMG_CROWN_SVG}</span><span class="nmg-medal" aria-hidden="true">${NMG_MEDAL_SVG}</span>` : '';
-    return `<button type="button" class="nmh-me nmg-me-${s.n}${s.gold ? ' is-gold' : ''}" style="${nmgMeStyle(nmgMePos || NMG_ME_HOME)}" onpointerdown="nmgMeDown(event)" onclick="nmgMeClick()" aria-label="${nmEsc(t('nm_me_aria').replace('{name}', nmCharName(s.n)))}"><img src="world/${s.img}" alt="" draggable="false">${gold}</button>`;
+    // .nmg-me-fly מרחף ומתנדנד בעדינות (כל מה שבתוכו יחד: התמונה, הדגם החי, הכתר והעיניים); הצל הזוהר נשאר על הרצפה
+    return `<button type="button" class="nmh-me nmg-me-${s.n}${s.gold ? ' is-gold' : ''}" style="${nmgMeStyle(nmgMePos || NMG_ME_HOME)}" onpointerdown="nmgMeDown(event)" onclick="nmgMeClick()" aria-label="${nmEsc(t('nm_me_aria').replace('{name}', nmCharName(s.n)))}"><span class="nmg-me-fly"><img src="world/${s.img}" alt="" draggable="false">${gold}${nmgEyesHtml(s.n, NMG_ME_W, NMG_ME_H)}</span></button>`;
 }
+// 👀 הבעות פנים ל-Sky (לפי בקשה מפורשת, 2026-12-18: "קצת הבעות פנים ? שיראה יותר אמיתי ? קצת"): עפעפיים מעל העיניים המצוירות -
+// מצמוץ כל כמה שניות (לפעמים פעמיים), ועיניים צוחקות ^ ^ כשנכנסים למסדרון ואחרי שמזיזים אותו. לכל צורה: גודל התמונה, ולכל
+// עין [x, y, רוחב, גובה] בפיקסלים של התמונה + צבע הפרווה שמעליה; tilt = הזווית של הפנים
+const NMG_EYES = {
+    1: { size: [327, 403], tilt: -11, eyes: [[149.4, 153.7, 27.5, 20.5, '221,211,207'], [206.3, 142.5, 23.7, 20, '210,196,188']] },
+    2: { size: [399, 365], tilt: -1.5, eyes: [[185, 128, 22, 19, '203,181,166'], [234.5, 127.5, 24, 20, '201,184,170']] },
+    3: { size: [425, 245], tilt: -4, eyes: [[86.6, 107, 12.6, 6.5, '219,216,207'], [112.8, 106.5, 7.5, 8.5, '192,184,170']] },
+    4: { size: [425, 245], tilt: -4, eyes: [[86.6, 107, 12.6, 6.5, '241,227,148'], [112.8, 106.5, 7.5, 8.5, '226,192,130']] },
+};
+// W×H = התיבה של התמונה (contain, באמצע ולמטה), boxH = גובה מה שעוטף אותה (אם הוא גבוה יותר) - הכול באחוזים
+function nmgEyesHtml(n, W, H, boxH = H) {
+    const E = NMG_EYES[n];
+    if (!E) return '';
+    const [w, h] = E.size, k = Math.min(W / w, H / h), ox = (W - w * k) / 2, oy = H - h * k;
+    const pct = (v, of) => `${(v / of * 100).toFixed(2)}%`;
+    return `<span class="nmg-eyes" aria-hidden="true">${E.eyes.map(([x, y, ew, eh, fur]) => {
+        const cw = ew * k * 1.32, ch = eh * k * 1.55, cx = ox + x * k, cy = oy + (y + eh * 0.07) * k;
+        const lw = Math.max(0.7, Math.min(1.6, cw * 0.11)).toFixed(2);
+        return `<span class="nmg-eye" style="left:${pct(cx - cw / 2, W)};top:${pct(cy - ch / 2, boxH)};width:${pct(cw, W)};height:${pct(ch, boxH)};transform:rotate(${E.tilt}deg);--fur:${fur};--lw:${lw}px"><i></i><b></b></span>`;
+    }).join('')}</span>`;
+}
+// 😊 עיניים צוחקות לרגע - מחכה שהוא יסתכל עלינו (הדגם החי מסתובב בחזרה אחרי תעופה)
+function nmgSkySmile(el, wait = 0) {
+    if (!el || nmgSkyReduced()) return;
+    clearTimeout(el.__smileT);
+    const t0 = Date.now();
+    const go = () => {
+        if (!el.isConnected) return;
+        const away = el.classList.contains('is-flying') || el.classList.contains('is-moving') || el.classList.contains('is-entering') || (el.classList.contains('has-3d') && !el.classList.contains('is-front'));
+        if (away) { if (Date.now() - t0 < 7000) el.__smileT = setTimeout(go, 150); return; }
+        el.classList.remove('is-happy');
+        void el.offsetWidth;
+        el.classList.add('is-happy');
+        el.__smileT = setTimeout(() => el.classList.remove('is-happy'), 1800);
+    };
+    el.__smileT = setTimeout(go, wait);
+}
+// כשנכנסים למסדרון (לא בכל ציור מחדש שלו - פעם בחצי דקה לכל היותר)
+let nmgSkyHelloAt = 0;
+function nmgSkyHello(el) {
+    if (!el || Date.now() - nmgSkyHelloAt < 30000) return;
+    nmgSkyHelloAt = Date.now();
+    nmgSkySmile(el, 900);
+}
+function nmgSkyReduced() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function nmgMeClick() { if (nmgMeDragged) { nmgMeDragged = false; return; } nmgOpenMe(); }
 // הכניסות שאפשר לגעת בהן: דלתות 1–5 וקשת הפרחים לגג. hit = אזור הכניסה, front = איפה הדמות עומדת כשחוזרים משם
 function nmgMeTargets() {
@@ -439,7 +485,7 @@ function nmgMeDown(e) {
     const up = () => {
         if (near) { enter(near); if (!near.open) { stop(); nmgMePushBack(me, pos, near); } return; }
         stop();
-        if (moved) { nmgMePos = pos; place(pos); }
+        if (moved) { nmgMePos = pos; place(pos); nmgSkySmile(me, 250); }
     };
     me.addEventListener('pointermove', move);
     me.addEventListener('pointerup', up);

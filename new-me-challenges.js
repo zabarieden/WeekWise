@@ -139,7 +139,7 @@ function nmChState(c) {
     const lastFinal = nmAddDays(today, -2);
     let missed = 0;
     for (let d = c.start_date; d <= end && d <= lastFinal; d = nmAddDays(d, 1)) if (!marks[d]) missed++;
-    const needed = c.days - c.free_days;
+    const needed = (Number(c.days) || 0) - (Number(c.free_days) || 0);
     const freeLeft = c.free_days - freeMarked - missed;
     const scheduled = today < c.start_date;
     const inWindow = d => d >= c.start_date && d <= end;

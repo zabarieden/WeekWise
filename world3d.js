@@ -62,6 +62,7 @@ function nmg3dAfterHallRender() {
     if (hall) nmg3dAddCat(hall);
     nmg3dPrefetchYoga();
     if (!btn || typeof nmgShownStage !== 'function') return;
+    if (typeof nmgSkyHello === 'function') nmgSkyHello(btn);
     nmg3dUpgradeMe(btn, nmgShownStage().n);
 }
 // התמונות של Me (world/3d/ava-me{n}.png) צולמו מהדגמים בריבוע של 512 (מצלמה 0°/80°): [x, y, רוחב, גובה] של הדמות בתוך
@@ -74,9 +75,10 @@ const NMG3D_RADIUS = '140%';
 // 4 = Sky הזהוב (me4.glb הוא Sky 3 בזהב - אותה מסגרת)
 const NMG3D_ME_FRAMES = { 1: [90, 42, 327, 403], 2: [62, 72, 399, 365], 3: [42, 132, 425, 245], 4: [42, 132, 425, 245] };
 async function nmg3dUpgradeMe(btn, stageN) {
-    if (!btn || btn.querySelector('model-viewer') || nmg3dReduced() || nmg3dSlowNet() || !nmg3dWebgl()) return;
+    // a room / place is open: the hall Sky stays a picture until it closes (nmg3dHallMeWake)
+    if (!btn || btn.querySelector('model-viewer') || document.getElementById('sr-overlay') || nmg3dReduced() || nmg3dSlowNet() || !nmg3dWebgl()) return;
     const url = `world/3d/me${stageN}.glb`;
-    if (!(await nmg3dExists(url)) || !(await nmg3dLoadViewer()) || !btn.isConnected || btn.querySelector('model-viewer')) return;
+    if (!(await nmg3dExists(url)) || !(await nmg3dLoadViewer()) || !btn.isConnected || btn.querySelector('model-viewer') || document.getElementById('sr-overlay')) return;
     const mv = document.createElement('model-viewer');
     mv.className = 'nmg-me3d';
     const attrs = {
@@ -104,7 +106,8 @@ async function nmg3dUpgradeMe(btn, stageN) {
         if (mv.dataset.idle) mv.animationName = mv.dataset.idle;
         btn.classList.add('has-3d');
     }, { once: true });
-    btn.appendChild(mv);
+    // inside the floating part (with the picture, the crown and the eyes), so they all float together
+    (btn.querySelector('.nmg-me-fly') || btn).appendChild(mv);
     // הגרירה כותבת is-flying על הכפתור (אנימציית הליכה, אם יש); הכיוון - nmg3dMeFace (הגב למעלה, הפנים למטה, הצד לצדדים)
     const sync = () => {
         if (!mv.isConnected) { obs.disconnect(); return; }
@@ -127,6 +130,8 @@ function nmg3dMeFace(el, dx, dy) {
 function nmg3dTurnToward(cur, target, k) { const d = ((((target - cur) % 360) + 540) % 360) - 180; return cur + d * k; }
 function nmg3dFaceLoop(el, mv) {
     let theta = 0;
+    // is-front = he looks straight at us: only then the eyelids (blink / happy eyes) sit exactly on his eyes
+    el.classList.add('is-front');
     const step = () => {
         if (!mv.isConnected) return;
         const recent = Date.now() - Number(el.dataset.headAt || 0) < 2600;
@@ -134,8 +139,10 @@ function nmg3dFaceLoop(el, mv) {
         const next = nmg3dTurnToward(theta, target, recent ? 0.22 : 0.06);
         if (Math.abs(next - theta) > 0.05) {
             theta = next;
+            const off = Math.abs(((theta % 360) + 540) % 360 - 180);
             // הכתר והמדליה של Sky הזהוב מצוירים מעל הדגם מלפנים - כשהוא מסתובב הם נעלמים לרגע
-            el.classList.toggle('is-turned', Math.abs(((theta % 360) + 540) % 360 - 180) > 28);
+            el.classList.toggle('is-turned', off > 28);
+            el.classList.toggle('is-front', off < 2);
             mv.cameraOrbit = `${theta.toFixed(1)}deg 80deg ${NMG3D_RADIUS}`;
             if (typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal();
         }
@@ -589,14 +596,17 @@ function nmg3dFollowSync() {
     if (!nmgFollow.layer || !nmgFollow.layer.isConnected) {
         const layer = document.createElement('div');
         layer.id = 'nmg-follow-layer';
-        layer.innerHTML = `<div class="nmg-follow" role="img" aria-label="${(typeof nmEsc === 'function' ? nmEsc : String)(t('nm_me_title'))}"><img alt="" draggable="false"><span class="nmg-follow-ring" aria-hidden="true"></span></div>`;
+        // .nmg-follow-fly = he floats above the glowing ring (his glowing shadow on whatever he is above - the floor, the tree…)
+        // (her request 2026-12-18: "שהצל שלו הזוהר יהיה על הרצפה או על העץ או על מה שהוא מעליו")
+        layer.innerHTML = `<div class="nmg-follow" role="img" aria-label="${(typeof nmEsc === 'function' ? nmEsc : String)(t('nm_me_title'))}"><span class="nmg-follow-fly"><img alt="" draggable="false"></span><span class="nmg-follow-ring" aria-hidden="true"></span></div>`;
         wrap.appendChild(layer);
-        Object.assign(nmgFollow, { layer, el: layer.firstElementChild, ring: layer.querySelector('.nmg-follow-ring'), img: layer.querySelector('img'), mv: null, stage: 0 });
+        Object.assign(nmgFollow, { layer, el: layer.firstElementChild, fly: layer.querySelector('.nmg-follow-fly'), ring: layer.querySelector('.nmg-follow-ring'), img: layer.querySelector('img'), mv: null, stage: 0 });
         nmg3dFollowBind();
     }
     const s = nmgShownStage();
     if (nmgFollow.stage !== s.n) {
         nmgFollow.stage = s.n;
+        nmgFollow.el.dataset.sky = String(s.n);
         nmgFollow.img.src = `world/${s.img}`;
         nmg3dFollowDrop();
     }
@@ -622,14 +632,32 @@ async function nmg3dFollowLive(n) {
     };
     Object.entries(attrs).forEach(([k, v]) => mv.setAttribute(k, v));
     mv.addEventListener('load', () => nmgFollow.el.classList.add('has-3d'), { once: true });
-    nmgFollow.el.insertBefore(mv, nmgFollow.ring);
+    nmg3dHallMeSleep();
+    (nmgFollow.fly || nmgFollow.el).appendChild(mv);
     nmgFollow.mv = mv;
 }
 function nmg3dFollowWatch() {
     const shown = !!(nmgFollow.layer && nmgFollow.layer.isConnected && nmgFollow.layer.offsetParent);
     if (shown && !nmgFollow.mv) nmg3dFollowLive(nmgFollow.stage);
     else if (!shown && nmgFollow.mv) nmg3dFollowDrop();
+    if (!shown) nmg3dHallMeWake();
     if (shown) { nmg3dFollowPlace(); if (!nmgFollow.raf) nmgFollow.raf = requestAnimationFrame(nmg3dFollowTick); }
+}
+// 🎯 the live Sky of the hall stays in the page under a room / place. All live models share one 3D canvas that is as big as
+// the biggest of them, so with the (bigger) hall Sky still there, the Sky in the place was drawn off to the side - not above
+// his glowing shadow (her request 2026-12-18: "שהצל שלו הזוהר יהיה על הרצפה או על העץ או על מה שהוא מעליו"). While a place
+// is open the hall Sky is its picture, and the live one comes back when the places close
+function nmg3dHallMeSleep() {
+    const btn = document.querySelector('#new-me-root .nmh-me');
+    const m = btn && btn.querySelector('model-viewer');
+    if (!m) return;
+    m.remove();
+    btn.classList.remove('has-3d', 'is-turned', 'is-front');
+}
+function nmg3dHallMeWake() {
+    if (document.getElementById('sr-overlay') || typeof nmgShownStage !== 'function') return;
+    const btn = document.querySelector('#new-me-root .nmh-me');
+    if (btn && btn.offsetParent && !btn.querySelector('model-viewer')) nmg3dUpgradeMe(btn, nmgShownStage().n);
 }
 // המיקום (פיקסלים בתוך השכבה), תמיד בתוך המסך; ברירת המחדל - למטה בצד, מעל התיק
 function nmg3dFollowClamp(p) {
