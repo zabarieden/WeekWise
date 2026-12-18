@@ -17181,6 +17181,17 @@ html[dir="rtl"] .nmg-bag-back svg { transform: scaleX(-1); }
 /* הפתק מ-Sky בבקבוק (כשאין מכתב מהעבר) */
 .srp-sky-note .nm-letter-date { font-weight: 800; }
 
+/* 🎨 נוריש+: אייקונים מצוירים במקום אימוג'י (בחירה 12ב, 2026-12-18 - "זכוכית פסטל"): nm-icons.js מחליף כל אימוג'י במסכים
+   של נוריש+ באייקון מצויר - מילוי שקוף לבנדר-ורוד, קו בהיר וניצוץ קטן. על משטח בהיר (טקסט כהה) הקו עמוק יותר (is-dk) */
+.nmi { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -.25em; overflow: visible; flex: none; }
+.nmi .nmi-f { fill: url(#nmiF); fill-opacity: .55; stroke: url(#nmiS); }
+.nmi .nmi-s { fill: none; stroke: url(#nmiS); }
+.nmi .nmi-f, .nmi .nmi-s { stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nmi .nmi-sp { fill: #fff; }
+.nmi.is-dk .nmi-f { fill: url(#nmiFd); fill-opacity: .6; stroke: url(#nmiSd); }
+.nmi.is-dk .nmi-s { stroke: url(#nmiSd); }
+.nmi.is-dk .nmi-sp { fill: #c084fc; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
