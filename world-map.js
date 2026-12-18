@@ -5,8 +5,11 @@
 // - A stone = one GOOD DAY, the same rule as the streak (nmIsGoodDay, from 2026-12-18): ✓ on 3 meals and not more than 10% over the goal
 //   (days before keep the old map rule - one meal ✓, not over the plan - so no stone disappears). Today's stone is gold and lights once the day is over. 42 stones ≈ 6 weeks.
 // - The stones come from the server (new_me_day_stats), so the journey is the same on every device and never goes back.
-// - Walking the stones opens the places; the treasure inside each place opens with keys (finished challenges), exactly like
-//   the secret room (roomUnlockAt). Tapping a place shows its painting; "Go in" enters the place in the app.
+// - Walking the stones opens the places. Her pick 7א (2026-12-18, "שערי אתגר בדרך"): three places are GATES (WM_GATES) - the
+//   stones reach them by good days, and going in needs finished challenges (any kind; every finished challenge opens the next
+//   gate). The stones after a gate keep lighting - nothing stops. The treetop is the big goal: all 42 stones + the 3 gates.
+//   The separate treasures (keys per place) are gone: a place the map opened is open in the hall and the room too (roomUnlockAt
+//   → 0 via wmOpensApp), and whatever keys already opened stays open. Tapping a place shows its painting; "Go in" enters it.
 // - Sky (Me 1) stands on the last lit stone, turns slowly and hops on to new stones since the last visit.
 
 const WM_STONES = [4, 5, 6, 6, 7, 7, 7];
@@ -14,21 +17,25 @@ const WM_ALL = WM_STONES.reduce((a, b) => a + b, 0);
 // from the bottom up; app = the place in the app it opens (secret-places / the room); color = the stones lying on that painting
 const WM_PLACES = [
     { key: 'gate', app: 'hall', img: 'forest-gate.jpg', sx: 0.5, sy: 0.68, color: '#9b5de5' },
-    { key: 'forest', app: 'outside', img: 'forest-night.jpg', sx: 0.38, sy: 0.64, color: '#c95ccf', treasure: 'fire' },
-    { key: 'waterfall', app: 'waterfall', img: 'waterfall.jpg', sx: 0.6, sy: 0.66, color: '#19a9a8', friend: { img: 'bottle.png', x: 0.3, y: 0.8, w: 0.1 }, treasure: 'bottle' },
-    { key: 'dock', app: 'porch', img: 'lake-dock.jpg', sx: 0.42, sy: 0.72, color: '#4f7fe6', treasure: 'lamp' },
-    { key: 'yoga', app: 'yoga', img: 'yoga.jpg', sx: 0.5, sy: 0.67, color: '#e0739f', treasure: 'yoga' },
-    { key: 'music', app: 'music', img: 'music-hollow.jpg', sx: 0.38, sy: 0.72, color: '#ec7f63', treasure: 'music' },
-    { key: 'treehouse', app: 'room', porthole: 'tree-desk.jpg', color: '#c27445', views: [['tree-desk.jpg', 'desk'], ['tree-bed.jpg', 'bed'], ['tree-shelf.jpg', 'shelf'], ['tree-fun.jpg', 'fun']], treasure: 'computer' },
-    { key: 'treetop', app: 'roof', img: 'treetop.jpg', sx: 0.56, sy: 0.74, color: '#7a72e6', treasure: 'telescope' },
+    { key: 'forest', app: 'outside', img: 'forest-night.jpg', sx: 0.38, sy: 0.64, color: '#c95ccf' },
+    { key: 'waterfall', app: 'waterfall', img: 'waterfall.jpg', sx: 0.6, sy: 0.66, color: '#19a9a8', friend: { img: 'bottle.png', x: 0.3, y: 0.8, w: 0.1 } },
+    { key: 'dock', app: 'porch', img: 'lake-dock.jpg', sx: 0.42, sy: 0.72, color: '#4f7fe6' },
+    { key: 'yoga', app: 'yoga', img: 'yoga.jpg', sx: 0.5, sy: 0.67, color: '#e0739f' },
+    { key: 'music', app: 'music', img: 'music-hollow.jpg', sx: 0.38, sy: 0.72, color: '#ec7f63' },
+    { key: 'treehouse', app: 'room', porthole: 'tree-desk.jpg', color: '#c27445', views: [['tree-desk.jpg', 'desk'], ['tree-bed.jpg', 'bed'], ['tree-shelf.jpg', 'shelf'], ['tree-fun.jpg', 'fun']] },
+    { key: 'treetop', app: 'roof', img: 'treetop.jpg', sx: 0.56, sy: 0.74, color: '#7a72e6' },
 ];
 const WM_ICON = {
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
     star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.2 7.3 7.3 2.2-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2z"/></svg>',
-    chest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 11a8 6 0 0 1 16 0"/><path d="M10.5 13.5h3v3h-3z"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
     x: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    gate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 21V10.5a7.5 7.5 0 0 1 15 0V21"/><path d="M2.5 21h19"/><path d="M9 21v-8.5M15 21v-8.5M12 21V8.5"/></svg>',
+    crown: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8.5l4.6 4L12 5l4.4 7.5L21 8.5 19.2 19H4.8z"/></svg>',
 };
+// the gates and how many finished challenges open each (cumulative: the 1st challenge opens the 1st gate, and so on)
+const WM_GATES = { waterfall: 1, yoga: 2, treehouse: 3 };
+const WM_GATE_COUNT = Object.keys(WM_GATES).length;
 
 let wm = null; // the open map: { box, world, W, H, TOTAL, pts, segs, stonePts, sky, ... }
 
@@ -69,8 +76,47 @@ function wmStateFor(d) {
     return { open, lit: open < WM_PLACES.length ? left : 0 };
 }
 function wmKeys() { return typeof nmgKeys === 'function' ? nmgKeys() : 0; }
-function wmTreasureAt(i) { const p = WM_PLACES[i]; return p.app === 'hall' ? 0 : p.app === 'room' ? 1 : (typeof roomUnlockAt === 'function' ? roomUnlockAt(p.app) : Infinity); }
-function wmTreasureOpen(i) { return i < wmStateFor(wm.days).open && wmKeys() >= wmTreasureAt(i); }
+// ---------- gates + the big goal ----------
+// finished challenges (big, mini and the week's; the dev-account key buttons count too, so the gates can be tried)
+function wmChDone() { return Math.max(0, (typeof nmChDoneCount === 'function' ? nmChDoneCount() : 0) + (typeof roomDevDelta === 'function' ? roomDevDelta() : 0)); }
+function wmGateNeed(i) { return WM_GATES[WM_PLACES[i].key] || 0; }
+// the old key ladder of the room (never through roomUnlockAt - that one asks the map)
+function wmLadderOpen(app) {
+    if (app === 'hall') return true;
+    const k = wmKeys();
+    return app === 'room' ? k >= 1 : typeof roomLadderAt === 'function' && k >= roomLadderAt(app);
+}
+// a gate is passed by its challenges - or when keys already opened that place before the gates (nothing open ever closes)
+function wmGatePassed(i) { const n = wmGateNeed(i); return !n || wmChDone() >= n || wmLadderOpen(WM_PLACES[i].app); }
+function wmGatesPassed() { return WM_PLACES.reduce((a, p, i) => a + (wmGateNeed(i) && wmGatePassed(i) ? 1 : 0), 0); }
+function wmGateLeftText(i) {
+    const left = Math.max(1, wmGateNeed(i) - wmChDone());
+    return left === 1 ? t('wm_gate_left_one') : t('wm_gate_left_many').replace('{n}', wmFmt(left));
+}
+function wmGateNeedText(i) { const n = wmGateNeed(i); return n === 1 ? t('wm_gate_need_one') : t('wm_gate_need_many').replace('{n}', wmFmt(n)); }
+function wmGateRuleText() {
+    return t('wm_gate_rule').replace('{n}', wmFmt(WM_ALL));
+}
+function wmStonesTo(i) { return WM_STONES.slice(0, i).reduce((a, b) => a + b, 0); }
+// all good days of every journey (the places the map opened stay open in the app in the next journeys too) - a short memo,
+// because roomUnlockAt asks this many times while the room is drawn
+let wmTotalMemo = null;
+function wmTotalGood() {
+    const now = Date.now();
+    if (wmTotalMemo && wmTotalMemo.uid === currentUserId && now - wmTotalMemo.at < 3000) return wmTotalMemo.n;
+    let n = 0;
+    try { n = wmGoodDays().length; } catch {}
+    wmTotalMemo = { at: now, n, uid: currentUserId };
+    return n;
+}
+// the map's own rule for a place in the app: reached by good days and, for a gate, its challenges finished
+function wmOpensApp(app) {
+    const i = WM_PLACES.findIndex(p => p.app === app);
+    if (i <= 0) return i === 0;
+    return wmTotalGood() >= wmStonesTo(i) && wmGatePassed(i);
+}
+function wmGoalDone() { return wmTotalGood() >= WM_ALL && wmGatesPassed() >= WM_GATE_COUNT; }
+function wmGoalKey() { return `weekwise_wm_goal_${currentUserId}`; }
 function wmDaysLeftText(n) { return n === 1 ? t('wm_days_left_one') : t('wm_days_left_many').replace('{n}', wmFmt(n)); }
 function wmDate(day) {
     try { return new Date(day + 'T12:00:00').toLocaleDateString(currentLang, { weekday: 'short', day: 'numeric', month: 'numeric' }); } catch { return day; }
@@ -194,13 +240,8 @@ function wmBuild() {
     world.querySelectorAll('.wm-stone').forEach(b => b.addEventListener('click', () => wmTapStone(+b.dataset.n)));
     WM_PLACES.forEach((p, i) => {
         world.insertAdjacentHTML('beforeend', `<button type="button" class="wm-station" data-i="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px"></button><span class="wm-label" data-i="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px"></span>`);
-        if (p.treasure) {
-            const side = pts[i].x < W / 2 ? 1 : -1;
-            world.insertAdjacentHTML('beforeend', `<button type="button" class="wm-treasure" data-t="${i}" style="left:${pts[i].x + side * 52}px;top:${pts[i].y - 4}px"></button>`);
-        }
     });
     world.querySelectorAll('.wm-station').forEach(b => b.addEventListener('click', () => wmTapPlace(+b.dataset.i, b)));
-    world.querySelectorAll('.wm-treasure').forEach(b => b.addEventListener('click', () => wmTapTreasure(+b.dataset.t)));
     world.insertAdjacentHTML('beforeend', '<div class="wm-sky no-3d" aria-hidden="true"><i class="wm-sky-shadow"></i><div class="wm-sky-body"><div class="wm-sky-act"><div class="wm-sky-bob"><img src="world/3d/ava-me1.png" alt=""></div></div></div></div>');
     wm.sky = world.querySelector('.wm-sky');
     wm.sky.querySelector('.wm-sky-bob').addEventListener('click', () => { if (!wm.busy) wmSkyDo('loop', performance.now(), true); });
@@ -214,32 +255,35 @@ function wmStone(n) { return wm.log[(wm.journey - 1) * WM_ALL + n - 1] || null; 
 function wmPaint(animate) {
     const { world } = wm;
     const { open, lit } = wmStateFor(wm.days);
+    const goal = wmGoalDone();
     WM_PLACES.forEach((p, i) => {
         const isOpen = i < open;
+        const gate = wmGateNeed(i) > 0;
+        const shut = isOpen && gate && !wmGatePassed(i);
+        const top = p.key === 'treetop';
         world.querySelectorAll(`[data-i="${i}"]`).forEach(el => {
             if (el.classList.contains('wm-panel') || el.classList.contains('wm-porthole')) { el.classList.toggle('is-open', isOpen); el.classList.toggle('is-locked', !isOpen); }
-            if (el.classList.contains('wm-friend')) el.classList.toggle('is-hidden', !wmTreasureOpen(i));
+            if (el.classList.contains('wm-friend')) el.classList.toggle('is-hidden', !isOpen || shut);
             if (el.classList.contains('wm-label')) {
                 el.classList.toggle('is-locked', !isOpen);
-                const left = WM_STONES.slice(0, i).reduce((a, b) => a + b, 0) - wm.days;
-                el.innerHTML = i === open && left > 0 ? `${wmEsc(wmPlaceName(p))} <span class="wm-left">· ${wmEsc(t('wm_left').replace('{n}', wmFmt(left)))}</span>` : wmEsc(wmPlaceName(p));
+                el.classList.toggle('is-goal', top && goal && isOpen);
+                const left = wmStonesTo(i) - wm.days;
+                // the next place: good days left · a gate reached: challenges left · the treetop: "the big goal"
+                const tail = i === open && left > 0 ? t('wm_left').replace('{n}', wmFmt(left))
+                    : shut ? wmGateLeftText(i)
+                    : top && !(goal && isOpen) ? t('wm_goal_tag') : '';
+                el.innerHTML = `${gate ? `<span class="wm-gate-ic">${WM_ICON.gate}</span>` : ''}${wmEsc(wmPlaceName(p))}${tail ? ` <span class="wm-left">· ${wmEsc(tail)}</span>` : ''}`;
             }
             if (el.classList.contains('wm-station')) {
-                el.classList.toggle('is-open', isOpen);
+                el.classList.toggle('is-open', isOpen && !shut);
                 el.classList.toggle('is-locked', !isOpen);
+                el.classList.toggle('is-gate', shut);
+                el.classList.toggle('is-goal', top && goal && isOpen);
                 el.classList.toggle('is-here', i === open - 1);
-                el.innerHTML = isOpen ? WM_ICON.star : WM_ICON.lock;
-                el.setAttribute('aria-label', isOpen ? wmPlaceName(p) : `${wmPlaceName(p)} – ${t('wm_fog')}`);
+                el.innerHTML = !isOpen ? WM_ICON.lock : shut ? WM_ICON.gate : top && goal ? WM_ICON.crown : WM_ICON.star;
+                el.setAttribute('aria-label', !isOpen ? `${wmPlaceName(p)} – ${t('wm_fog')}` : shut ? `${wmPlaceName(p)} – ${t('wm_gate')} · ${wmGateLeftText(i)}` : wmPlaceName(p));
             }
         });
-        const tb = world.querySelector(`.wm-treasure[data-t="${i}"]`);
-        if (tb) {
-            tb.hidden = !isOpen;
-            const on = wmTreasureOpen(i);
-            tb.classList.toggle('is-open', on);
-            tb.innerHTML = on ? WM_ICON.chest : WM_ICON.lock;
-            tb.setAttribute('aria-label', t('wm_tr_' + p.treasure));
-        }
     });
     world.querySelectorAll('.wm-stone').forEach(st => {
         const n = +st.dataset.n, on = n <= wm.days;
@@ -254,8 +298,8 @@ function wmPaint(animate) {
         sg.style.strokeDashoffset = len - walked;
     });
     // "✦ כל יום טוב = אבן בשביל ⓘ" - נגיעה מראה את הכלל המלא (בקשתה 2026-12-18: "איך עוברים צעדים אפילו אני שכחתי")
-    wm.box.querySelector('.wm-rule').innerHTML = `<button type="button" class="wm-rule-btn" aria-label="${wmEsc(t('nm_good_day_rule'))}"><b>✦ ${wmEsc(t('wm_rule'))}</b><span class="wm-i" aria-hidden="true">i</span></button> · <span class="nw">${wmEsc(t('wm_count').replace('{n}', wmFmt(wm.days)).replace('{total}', wmFmt(WM_ALL)))}</span> · <span class="nw">🔑 ${wmFmt(wmKeys())}</span>`;
-    wm.box.querySelector('.wm-rule-btn').onclick = () => wmToast(t('nm_good_day_rule'), 7000, wm.box.querySelector('.wm-top'));
+    wm.box.querySelector('.wm-rule').innerHTML = `<button type="button" class="wm-rule-btn" aria-label="${wmEsc(t('nm_good_day_rule'))}"><b>✦ ${wmEsc(t('wm_rule'))}</b><span class="wm-i" aria-hidden="true">i</span></button> · <span class="nw">${wmEsc(t('wm_count').replace('{n}', wmFmt(wm.days)).replace('{total}', wmFmt(WM_ALL)))}</span> · <span class="nw wm-gates-n" title="${wmEsc(t('wm_gates_n').replace('{n}', wmFmt(wmGatesPassed())).replace('{total}', wmFmt(WM_GATE_COUNT)))}">${WM_ICON.gate}${wmFmt(wmGatesPassed())}/${wmFmt(WM_GATE_COUNT)}</span>`;
+    wm.box.querySelector('.wm-rule-btn').onclick = () => wmToast(`${t('nm_good_day_rule')} ${wmGateRuleText()}`, 11000, wm.box.querySelector('.wm-top'));
     const chip = wm.box.querySelector('.wm-chip');
     chip.hidden = wm.journey < 2;
     chip.textContent = t('wm_journey').replace('{n}', wmFmt(wm.journey));
@@ -369,11 +413,34 @@ async function wmCatchUp() {
     }
     try { localStorage.setItem(wmSeenKey(), String(wm.total)); } catch {}
     // the whole map done: a new journey (and maybe a new menu with it) - asked once per journey
-    if (wm.days >= WM_ALL) {
-        let asked = 0;
-        try { asked = Number(localStorage.getItem(wmDoneKey())) || 0; } catch {}
-        if (asked < wm.journey) { await wmWait(reduce ? 0 : 900); if (wm === mine) wmAskNewJourney(); }
-    }
+    let asked = 0;
+    try { asked = Number(localStorage.getItem(wmDoneKey())) || 0; } catch {}
+    const askJourney = wm.days >= WM_ALL && asked < wm.journey;
+    // the big goal (42 good days + the 3 gates): celebrated once at the treetop - also when the last gate opens later
+    let goalSeen = false;
+    try { goalSeen = !!localStorage.getItem(wmGoalKey()); } catch {}
+    if (wmGoalDone() && !goalSeen) { await wmWait(reduce ? 0 : 700); if (wm === mine) await wmCelebrateGoal(askJourney); }
+    else if (askJourney) { await wmWait(reduce ? 0 : 900); if (wm === mine) wmAskNewJourney(); }
+}
+// fireworks over the treetop, Sky does a loop, then the card (with the new-journey question when the map was just finished)
+async function wmCelebrateGoal(askJourney) {
+    const mine = wm, reduce = wmReduce();
+    try { localStorage.setItem(wmGoalKey(), getLocalDateString()); } catch {}
+    const ti = WM_PLACES.length - 1;
+    wmScrollTo(wm.pts[ti].y, !reduce);
+    if (!reduce) {
+        await wmWait(650);
+        if (wm !== mine) return;
+        wmPaint(true);
+        wmSkyDo('loop', performance.now(), true);
+        for (let k = 0; k < 3; k++) {
+            const pt = wm.pts[ti];
+            wmBurst({ x: pt.x + (k - 1) * 70, y: pt.y - 30 - (k % 2) * 40 }, 26, 60);
+            await wmWait(420);
+            if (wm !== mine) return;
+        }
+    } else wmPaint(false);
+    wmAskNewJourney(true, askJourney);
 }
 async function wmStepOn(quick) {
     const before = wmStateFor(wm.days);
@@ -402,7 +469,9 @@ async function wmStepOn(quick) {
         wmPaint(true);
         wmPlaceSky(wmLightPoint());
         if (!quick) { wmBurst(wm.pts[si + 1]); wmSkyLand(); }
-        wmToast(t('wm_new_place').replace('{place}', wmPlaceName(WM_PLACES[si + 1])));
+        // a gate: the place is here, going in waits for a challenge (the stones go on anyway)
+        const ni = si + 1, gateShut = wmGateNeed(ni) > 0 && !wmGatePassed(ni);
+        wmToast(`${t('wm_new_place').replace('{place}', wmPlaceName(WM_PLACES[ni]))}${gateShut ? ` · ${t('wm_gate')}: ${wmGateLeftText(ni)}` : ''}`, gateShut ? 4500 : 3000);
         if (!quick) await wmWait(1400);
     }
 }
@@ -451,12 +520,6 @@ function wmTapStone(n) {
     } else if (n === wm.days + 1) wmToast(t('wm_stone_today').replace('{n}', wmFmt(n)));
     else wmToast(t('wm_stone_ahead').replace('{n}', wmFmt(n)));
 }
-function wmTapTreasure(i) {
-    const p = WM_PLACES[i];
-    if (wmTreasureOpen(i)) { wmEnter(i); return; }
-    const left = Math.max(1, wmTreasureAt(i) - wmKeys());
-    wmToast(`${t('wm_tr_' + p.treasure)} · 🔑 ${typeof roomKeysLeftText === 'function' ? roomKeysLeftText(left) : left}`);
-}
 function wmEnter(i) {
     const p = WM_PLACES[i];
     if (typeof nmgMapGo === 'function') nmgMapGo(p.app);
@@ -464,12 +527,12 @@ function wmEnter(i) {
 function wmTapPlace(i, btn) {
     const { open } = wmStateFor(wm.days);
     if (i >= open) {
-        const left = WM_STONES.slice(0, i).reduce((a, b) => a + b, 0) - wm.days;
+        const left = wmStonesTo(i) - wm.days;
         wmToast(i === open && left > 0 ? `${t('wm_fog')} · ${wmDaysLeftText(left)}` : t('wm_fog'));
         return;
     }
     const p = WM_PLACES[i], r = btn.getBoundingClientRect();
-    const canEnter = wmTreasureOpen(i) || p.app === 'hall';
+    const canEnter = !(wmGateNeed(i) > 0 && !wmGatePassed(i));
     const z = document.createElement('div');
     z.className = 'wm-zoom';
     z.setAttribute('role', 'dialog');
@@ -483,7 +546,7 @@ function wmTapPlace(i, btn) {
             <div class="wm-rooms">${views.map(([img, name]) => `<div class="wm-room"><img src="world/${img}" alt="">${name ? `<span>${wmEsc(t('wm_room_' + name))}</span>` : ''}</div>`).join('')}</div>
             ${many ? `<button type="button" class="wm-room-nav prev" aria-label="${wmEsc(t('wm_room_prev'))}">${WM_ICON.chev}</button><button type="button" class="wm-room-nav next" aria-label="${wmEsc(t('wm_room_next'))}">${WM_ICON.chev}</button>` : ''}
         </div></div>
-        <div class="wm-zoom-bar"><h3>${wmEsc(wmPlaceName(p))}</h3><div class="wm-zoom-btns">${canEnter ? `<button type="button" class="wm-btn primary wm-go">${wmEsc(t('wm_enter'))}</button>` : `<button type="button" class="wm-btn wm-lockinfo">🔑 ${wmEsc(t('wm_tr_' + p.treasure))}</button>`}<button type="button" class="wm-btn wm-back">${wmEsc(t('wm_back'))}</button></div></div>`;
+        <div class="wm-zoom-bar"><h3>${wmEsc(wmPlaceName(p))}</h3>${canEnter ? '' : `<p class="wm-gate-line">${WM_ICON.gate}<span>${wmEsc(wmGateNeedText(i))} · ${wmEsc(wmGateLeftText(i))}</span></p>`}<div class="wm-zoom-btns">${canEnter ? `<button type="button" class="wm-btn primary wm-go">${wmEsc(t('wm_enter'))}</button>` : `<button type="button" class="wm-btn primary wm-gate-go">${wmEsc(t('wm_gate_go'))}</button>`}<button type="button" class="wm-btn wm-back">${wmEsc(t('wm_back'))}</button></div></div>`;
     wm.box.appendChild(z);
     const roomsEl = z.querySelector('.wm-rooms'), roomEls = [...z.querySelectorAll('.wm-room')], bg = z.querySelector('.wm-zoom-bg');
     let cur = 0;
@@ -510,22 +573,32 @@ function wmTapPlace(i, btn) {
     const close = () => { z.remove(); document.removeEventListener('keydown', onKey); try { btn.focus({ preventScroll: true }); } catch {} };
     z.querySelector('.wm-back').addEventListener('click', close);
     z.querySelector('.wm-go')?.addEventListener('click', () => { close(); wmEnter(i); });
-    z.querySelector('.wm-lockinfo')?.addEventListener('click', () => wmTapTreasure(i));
+    // a closed gate: straight to the challenges (every finished challenge opens the next gate)
+    z.querySelector('.wm-gate-go')?.addEventListener('click', () => { close(); if (typeof nmgCloseMap === 'function') nmgCloseMap(); if (typeof nmGo === 'function') nmGo('challenges'); });
     document.addEventListener('keydown', onKey);
-    (z.querySelector('.wm-go') || z.querySelector('.wm-back')).focus();
+    (z.querySelector('.wm-go') || z.querySelector('.wm-gate-go') || z.querySelector('.wm-back')).focus();
 }
 // the end of the map (42 days on target, about 6 weeks): the next stone starts a new journey - with the same menu or a new one
-function wmAskNewJourney() {
+// goal = the big-goal card (42 good days + 3 gates); journey = also ask about the next journey (the map was just finished).
+// Without the gates the end of the map says how many gates are still missing - the next journey starts anyway
+function wmAskNewJourney(goal = false, journey = true) {
     const f = document.createElement('div');
-    f.className = 'wm-finish';
+    f.className = 'wm-finish' + (goal ? ' is-goal' : '');
     f.setAttribute('role', 'dialog');
     f.setAttribute('aria-modal', 'true');
-    f.innerHTML = `<div class="wm-finish-card"><h3>✦ ${wmEsc(t('wm_done_title'))}</h3><p>${wmEsc(t('wm_done_text').replace('{n}', wmFmt(WM_ALL)))}</p><div class="wm-row"><button type="button" class="wm-btn primary" data-a="same">${wmEsc(t('wm_same_menu'))}</button><button type="button" class="wm-btn" data-a="menu">${wmEsc(t('wm_new_menu'))}</button></div></div>`;
+    const gatesLeft = WM_GATE_COUNT - wmGatesPassed();
+    const wait = !goal && gatesLeft > 0 ? `<p class="wm-finish-wait">${WM_ICON.gate}<span>${wmEsc(gatesLeft === 1 ? t('wm_goal_wait_one') : t('wm_goal_wait_many').replace('{n}', wmFmt(gatesLeft)))}</span></p>` : '';
+    const head = goal ? `<div class="wm-finish-crown" aria-hidden="true">${WM_ICON.crown}</div><h3>${wmEsc(t('wm_goal_title'))}</h3><p>${wmEsc(t('wm_goal_text').replace('{n}', wmFmt(WM_ALL)).replace('{g}', wmFmt(WM_GATE_COUNT)))}</p>`
+        : `<h3>✦ ${wmEsc(t('wm_done_title'))}</h3><p>${wmEsc(t('wm_done_text').replace('{n}', wmFmt(WM_ALL)))}</p>${wait}`;
+    const btns = journey ? `<div class="wm-row"><button type="button" class="wm-btn primary" data-a="same">${wmEsc(t('wm_same_menu'))}</button><button type="button" class="wm-btn" data-a="menu">${wmEsc(t('wm_new_menu'))}</button></div>`
+        : `<div class="wm-row"><button type="button" class="wm-btn primary" data-a="ok">${wmEsc(t('wm_back'))}</button></div>`;
+    f.innerHTML = `<div class="wm-finish-card">${head}${goal && journey ? `<p class="wm-finish-next">${wmEsc(t('wm_next_q'))}</p>` : ''}${btns}</div>`;
     wm.box.appendChild(f);
     f.querySelector('.wm-btn').focus();
     f.addEventListener('click', e => {
         const a = e.target.closest('[data-a]')?.dataset.a;
         if (!a) return;
+        if (a === 'ok') { f.remove(); return; }
         try { localStorage.setItem(wmDoneKey(), String(wm.journey)); } catch {}
         f.remove();
         if (a === 'menu' && typeof nmStartMenuQuiz === 'function') { nmgCloseMap(); nmStartMenuQuiz('map'); }

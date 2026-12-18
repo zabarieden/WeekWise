@@ -32,6 +32,8 @@ const SYNC_LS_KEYS = [
     // NOT10 Nourish+
     'weekwise_nm_tour_seen', 'weekwise_nm_tour_at', 'weekwise_nm_me1_intro_seen', 'weekwise_nm_photo_nudge_week', 'weekwise_nm_ch_suggest_hidden',
     'weekwise_nm_ch_seen_ended', 'weekwise_magic_offered_{u}', 'weekwise_nm_kcal_confirm_{u}',
+    // 🗺️ מפת העולם: חגיגת היעד הגדול והשאלה על מסע חדש - פעם אחת, לא שוב במכשיר אחר
+    'weekwise_wm_goal_{u}', 'weekwise_wm_done_{u}',
     // 🏡 החדר הסודי
     'weekwise_room_prefs_{u}', 'weekwise_room_care_{u}',
     // ⏰ "תזכיר לי עוד מעט": מספר הדקות האחרון שנבחר

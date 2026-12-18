@@ -66,7 +66,11 @@ function srStage() { return document.querySelector('#sr-overlay .sr-stage'); }
 function srIsOpen() { return !!document.getElementById('sr-overlay'); }
 
 // ---------- מפתחות ----------
-function roomUnlockAt(id) { const u = ROOM_UNLOCKS.find(x => x.id === id); return u ? u.n : Infinity; }
+// roomLadderAt = the key ladder itself. roomUnlockAt also asks the world map (her pick 7א, 2026-12-18): a place the map opened
+// (good days, and for a gate its challenges - wmOpensApp) is open with no keys at all; what keys opened stays open
+function roomLadderAt(id) { const u = ROOM_UNLOCKS.find(x => x.id === id); return u ? u.n : Infinity; }
+function roomMapOpened(id) { return typeof wmOpensApp === 'function' && wmOpensApp(id); }
+function roomUnlockAt(id) { return roomMapOpened(id) ? 0 : roomLadderAt(id); }
 function roomIsUnlocked(id) { return roomKeys() >= roomUnlockAt(id); }
 // האתגר הקטן הראשון: ימים שונים עם ✓ על ארוחה (מתוך סיכומי המסע של New Me)
 function roomStarterDays() {
@@ -94,7 +98,7 @@ async function roomSetDevDelta(n) {
     await roomSave({ dev_keys: n });
 }
 function roomKeys() { return Math.max(0, roomRealKeys() + roomDevDelta()); }
-function roomNextUnlock(keys) { return ROOM_UNLOCKS.find(u => u.n > keys) || null; }
+function roomNextUnlock(keys) { return ROOM_UNLOCKS.find(u => u.n > keys && !roomMapOpened(u.id)) || null; }
 function roomItemName(id) { return t('room_item_' + id); }
 function roomKeysLeftText(left) { return left === 1 ? t('room_keys_left_one') : t('room_keys_left_many').replace('{n}', srFmt(left)); }
 
@@ -285,7 +289,7 @@ function roomLockedHint() {
 
 // ---------- חגיגת מפתח ("כאילו הסתיים אתגר" - אותו דבר בדיוק אצל כולם) ----------
 function roomShowKeyReveal(from, to, reason) {
-    const opened = ROOM_UNLOCKS.filter(u => u.n > from && u.n <= to);
+    const opened = ROOM_UNLOCKS.filter(u => u.n > from && u.n <= to && !roomMapOpened(u.id));
     const next = roomNextUnlock(to);
     const many = to - from > 1;
     // המפתח הראשון (3 ימים עם ✓ על ארוחה) - גם כשמפתחות ה-PM דלוקים ו-from כבר לא 0, לא "אתגר הסתיים"

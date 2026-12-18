@@ -12482,11 +12482,25 @@ svg.wm-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-e
 @keyframes wmRing { from { transform: scale(.8); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
 .wm-label { position: absolute; z-index: 4; transform: translate(-50%, 34px); padding: 4px 12px; border-radius: 999px; background: rgba(15, 9, 25, .55); border: 1px solid var(--wm-line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-weight: 700; font-size: .82rem; white-space: nowrap; pointer-events: none; }
 .wm-label.is-locked { color: var(--wm-soft); }
+/* 🚪 שערי האתגר במפה (בחירה 7א, 2026-12-18): מקום שהגיעו אליו ועוד מחכה לאתגר - קשת לבנדר זוהרת; צמרת העץ אחרי היעד הגדול - כתר זהב */
+.wm-station.is-gate { border-color: rgba(201, 178, 255, .85); background: rgba(201, 178, 255, .2); color: #e6dcff; box-shadow: 0 0 18px rgba(201, 178, 255, .55); }
+.wm-station.is-goal { border-color: var(--wm-gold); background: radial-gradient(circle at 50% 35%, rgba(255, 243, 196, .5), rgba(245, 199, 107, .22) 70%); color: #fff3c4; box-shadow: 0 0 26px rgba(245, 199, 107, .85), 0 0 50px rgba(245, 199, 107, .35); }
+.wm-label .wm-gate-ic { display: inline-flex; vertical-align: -.16em; margin-inline-end: 4px; color: var(--wm-lav); }
+.wm-label .wm-gate-ic svg { width: 1.05em; height: 1.05em; }
+.wm-label.is-goal { border-color: rgba(245, 199, 107, .7); color: #fff3d4; }
+.wm-gates-n svg { width: 1.05em; height: 1.05em; vertical-align: -.18em; margin-inline-end: 3px; color: var(--wm-lav); }
+.wm-gate-line { flex-basis: 100%; order: 1; display: flex; align-items: flex-start; gap: 6px; margin: -2px 0 2px; font-size: .82rem; line-height: 1.4; color: #e6dcff; }
+.wm-gate-line svg { flex: none; width: 1.1em; height: 1.1em; margin-top: .1em; }
+.wm-zoom-bar .wm-zoom-btns { order: 2; }
+.wm-finish-wait { display: flex; align-items: flex-start; justify-content: center; gap: 6px; margin: -6px 0 16px !important; font-size: .88rem; color: #e6dcff !important; }
+.wm-finish-wait svg { flex: none; width: 1.1em; height: 1.1em; margin-top: .15em; }
+.wm-finish-crown { width: 58px; height: 58px; margin: -4px auto 10px; border-radius: 50%; display: grid; place-items: center; color: #fff3c4; background: radial-gradient(circle at 50% 35%, rgba(255, 243, 196, .55), rgba(245, 199, 107, .2) 70%); box-shadow: 0 0 30px rgba(245, 199, 107, .7); }
+.wm-finish-crown svg { width: 30px; height: 30px; }
+.wm-finish.is-goal .wm-finish-card { border-color: rgba(245, 199, 107, .85); box-shadow: 0 0 60px rgba(245, 199, 107, .4), 0 20px 50px rgba(0, 0, 0, .6); }
+.wm-finish-next { font-size: .9rem; }
+/* ציור של מקום פתוח במסך מלא: כפתורי המשחק (התיק בפינה) לא מסתירים את השורה של המקום ואת הכפתורים */
+.phone-wrapper.nmg-map-open:has(.wm-zoom) #nm-hud { display: none !important; }
 .wm-left { font-weight: 500; font-size: .72rem; color: var(--wm-soft); }
-.wm-treasure { position: absolute; z-index: 4; width: 36px; height: 36px; margin: -18px 0 0 -18px; padding: 0; border-radius: 12px; display: grid; place-items: center; border: 1.5px solid var(--wm-line); background: rgba(15, 9, 25, .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--wm-soft); cursor: pointer; transition: border-color .4s ease, background .4s ease, box-shadow .4s ease, color .4s ease; }
-.wm-treasure[hidden] { display: none; }
-.wm-treasure svg { width: 18px; height: 18px; }
-.wm-treasure.is-open { border-color: var(--wm-gold); color: var(--wm-gold); background: rgba(245, 199, 107, .18); box-shadow: 0 0 14px rgba(245, 199, 107, .5); }
 .wm-friend { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .5)); transition: opacity 1.8s ease; }
 .wm-friend.is-hidden { opacity: 0; }
 /* Sky על האבן האחרונה שנדלקה */
