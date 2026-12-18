@@ -2807,6 +2807,15 @@ const APP_TOUR_WORLDS = {
     mylists: { icon: '📋', key: 'mylists_title', ids: ['x_myl_settings'] },
     bag: { icon: '🎒', key: 'study_menu_label', ids: ['m_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
 };
+// 🎨 בבחירת העולמות של הסיור - אותו אייקון מצויר כמו בפריט של התפריט ☰ (הבחירה שלה 2026-12-19 בלילה), כדי שיזהו אותו.
+// פריט שהאייקון שלו עדיין אימוג'י (למשל התיק שלי 🎒) - נשאר עם האייקון שבעולם
+const APP_TOUR_WORLD_MENU = { calendar: 'm-myweek', routine: 'm-routine', goals: 'm-vision', books: 'm-books', recipes: 'm-recipes', presets: 'm-presets', meals: 'm-meals', calories: 'm-calories', water: 'm-water', sport: 'm-sport', budget: 'm-budget', receipts: 'm-receipts', work: 'm-work', links: 'm-links', keep: 'm-keep', notes: 'm-notes', shopping: 'm-shopping', bag: 'm-study' };
+function appTourWorldIcon(wid) {
+    const w = APP_TOUR_WORLDS[wid];
+    const mid = APP_TOUR_WORLD_MENU[wid];
+    const svg = mid && document.querySelector(`[data-tour="${mid}"] .hamburger-drawer-item-icon svg`);
+    return svg ? svg.outerHTML : (w ? w.icon : '');
+}
 // הנושאים בסיור המלא: worlds = העולמות שבנושא (more = עוד שלבים רק ב"כל הנושא"), או pick = נושא אחד בלי עולמות
 const APP_TOUR_TOPICS = [
     { id: 'home', icon: '🏠', key: 'apptour_ch_home', worlds: ['homescreen', 'focus', 'myday'] },
@@ -3027,7 +3036,7 @@ function appTourPickWorld(wid) {
     if (!w) return;
     appTourFlushSeen();
     appTourWorld = wid;
-    appTourSteps = appTourTopicSteps({ key: w.key, ids: w.ids }, false).concat([{ id: 'topic_done', ch: 'summary', ctx: 'home', icon: w.icon, titleKey: w.key, text: 'apptour_world_done_text', moreTopics: true }]);
+    appTourSteps = appTourTopicSteps({ key: w.key, ids: w.ids }, false).concat([{ id: 'topic_done', ch: 'summary', ctx: 'home', icon: appTourWorldIcon(wid), titleKey: w.key, text: 'apptour_world_done_text', moreTopics: true }]);
     appTourBuildPlan();
     appTourPos = 0;
     appTourDir = 1;
@@ -3044,7 +3053,7 @@ function appTourWorldsHtml(topicId) {
         if (!steps.length) return '';
         const name = appTourPlain(t(w.key));
         const done = steps.every(s => seen.has(s.id));
-        return `<button type="button" class="app-tour-topic${done ? ' is-done' : ''}" onclick="appTourPickWorld('${wid}')"${done ? ` aria-label="${appTourEsc(`${name} – ${t('apptour_topic_seen')}`)}"` : ''}><span class="app-tour-topic-icon" aria-hidden="true">${w.icon}</span><span class="app-tour-topic-name">${appTourEsc(name)}</span>${done ? '<span class="app-tour-topic-check" aria-hidden="true">✓</span>' : ''}</button>`;
+        return `<button type="button" class="app-tour-topic${done ? ' is-done' : ''}" onclick="appTourPickWorld('${wid}')"${done ? ` aria-label="${appTourEsc(`${name} – ${t('apptour_topic_seen')}`)}"` : ''}><span class="app-tour-topic-icon" aria-hidden="true">${appTourWorldIcon(wid)}</span><span class="app-tour-topic-name">${appTourEsc(name)}</span>${done ? '<span class="app-tour-topic-check" aria-hidden="true">✓</span>' : ''}</button>`;
     }).join('')}</div>`;
 }
 // "לנושא נוסף" (ו"חזרה" בשלב הראשון של נושא) - חזרה למסך הפתיחה עם הנושאים
