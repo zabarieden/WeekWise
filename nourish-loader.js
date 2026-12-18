@@ -11,7 +11,7 @@ const NOURISH_SCRIPTS = [
     'secret-room.js?v=40',
     'secret-places.js?v=40',
     'new-me-game.js?v=23',
-    'world3d.js?v=16',
+    'world3d.js?v=17',
     'world-map.js?v=4',
 ];
 let nourishPromise = null;

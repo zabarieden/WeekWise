@@ -228,96 +228,93 @@ async function nmg3dUpgradeMap(box, keys) {
 }
 
 // ---------- 🐈 החתול של הכוכבים ----------
-// world/3d/cat.glb (מ-Meshy, 2026-10-20, לפי בקשה מפורשת: "פה הוא הולך… אם אתה רוצה להשתמש בזה כבר עכשיו אפשר"):
-// מטייל לאט על השביל במסדרון - נכנס מצד אחד, עובר ונעלם, ואחרי הפסקה חוזר מהצד השני. לא חוסם שום לחיצה.
-// אם בקובץ יש גם אנימציה של ליקוק (lick / groom) - לפעמים עוצר באמצע הדרך ומלקק את עצמו, ואז ממשיך.
-// הוא אותו חתול בכל ציור חדש של המסדרון (לא נטען מחדש), ממשיך מאיפה שהיה. בלי הקובץ / WebGL / עם "פחות תנועה" - אין חתול
+// החתול שלה מ-Meshy (world/3d/cat.glb, 2026-10-20) מטייל במסדרון. מ-2026-12-18 (לפי בקשה מפורשת: "תמיד בחלק הזה איפה שהחתול
+// בא והולך יש מין תקיעה", "החתול פשוט ריחף והסתכל הצידה", "שיגע יותר ברצפה וכל פעם יבוא ממקום אחר") הוא כבר לא דגם חי
+// שמצויר מחדש בכל פריים: world/3d/cat-walk.webp = 24 צילומים של מחזור ההליכה מאותו דגם (6 × 4), מזווית קצת מלמעלה כמו
+// הציור, והראש פונה לכיוון ההליכה. הכול זז רק ב-transform (כרטיס המסך עושה את העבודה, לא הדף) - חלק גם בטלפון חלש.
+// כל מעבר בוחר מסלול אחר: לאורך השביל מלפנים, באמצע, או יוצא מאחת הדלתות. לא חוסם שום לחיצה.
+// עם "פחות תנועה" או חיסכון בנתונים - אין חתול
 const NMG3D_CAT = {
-    url: 'world/3d/cat.glb',
-    feetY: 730, w: 196, h: 136, // במידות הציור (390 × 844): איפה הרגליים, וגודל החתול
-    speed: 40,                  // יחידות ציור בשנייה
-    timeScale: 0.6,             // קצב הצעדים (שהרגליים לא "יחליקו")
-    rest: [6000, 15000],        // הפסקה בין מעבר למעבר (מ"ש)
+    url: 'world/3d/cat-walk.webp', cols: 6, rows: 4,
+    aspect: 300 / 176,  // תמונה אחת: רוחב / גובה
+    feet: 0.975,        // קו הרגליים בתוך התמונה (מלמעלה)
+    w: 92,              // רוחב התמונה כשהוא הכי קרוב, ביחידות הציור (390 × 844)
+    stride: 0.453,      // כמה רוחבי-תמונה הוא מתקדם בכל מחזור הליכה (נמדד מהצילומים - שהרגליים לא "יחליקו")
+    cycle: 1.25,        // שניות למחזור הליכה אחד
+    rest: [6000, 15000],
 };
-let nmg3dCatReady = null;
-async function nmg3dAddCat(hall) {
-    if (!hall || nmg3dReduced() || nmg3dSlowNet() || !nmg3dWebgl()) return;
-    if (!nmg3dCatReady) nmg3dCatReady = nmg3dMakeCat();
-    const cat = await nmg3dCatReady;
-    if (!cat || !hall.isConnected) return;
+// המסלולים, ביחידות הציור: x = מרכז החתול בהתחלה / בסוף, y = קו הרגליים בהתחלה / בסוף, s = גודל (רחוק = קטן),
+// z = 2 מאחורי Me / 4 לפניו, fadeIn / fadeOut = יוצא מדלת / נכנס לדלת
+const NMG3D_CAT_ROUTES = [
+    { x: [-60, 450], y: [718, 718], s: 1, z: 4 },
+    { x: [450, -60], y: [712, 712], s: 1, z: 4 },
+    { x: [450, -60], y: [672, 672], s: 0.88, z: 4 },
+    { x: [76, 450], y: [654, 668], s: 0.8, z: 4, fadeIn: true },          // יוצא מקשת הערבה הגדולה
+    { x: [330, -60], y: [654, 668], s: 0.8, z: 4, fadeIn: true },         // יוצא מקשת הפרחים
+    { x: [196, 120], y: [480, 506], s: 0.5, z: 2, fadeIn: true, fadeOut: true }, // מהדלת בעץ לבית הפטרייה
+    { x: [282, 198], y: [514, 482], s: 0.52, z: 2, fadeIn: true, fadeOut: true }, // מהמנהרה לדלת בעץ
+];
+let nmg3dCatState = null;
+function nmg3dAddCat(hall) {
+    const c = typeof navigator !== 'undefined' && navigator.connection;
+    if (!hall || nmg3dReduced() || (c && c.saveData) || typeof Element === 'undefined' || !Element.prototype.animate) return;
+    if (!nmg3dCatState) nmg3dCatState = nmg3dMakeCat();
+    const cat = nmg3dCatState;
     if (cat.wrap.parentNode !== hall) hall.appendChild(cat.wrap);
     cat.wake();
 }
-async function nmg3dMakeCat() {
+function nmg3dMakeCat() {
     const C = NMG3D_CAT;
-    if (!(await nmg3dExists(C.url)) || !(await nmg3dLoadViewer())) return null;
     const wrap = document.createElement('div');
     wrap.className = 'nmg3d-cat';
     wrap.setAttribute('aria-hidden', 'true');
-    wrap.style.cssText = `--w:${C.w};--h:${C.h};--top:${C.feetY - C.h}`;
-    const mv = document.createElement('model-viewer');
-    const attrs = {
-        src: C.url, alt: '', 'disable-zoom': '', 'disable-pan': '', 'disable-tap': '', 'interaction-prompt': 'none',
-        // בלי צל תלת־ממדי: בדגם שהולך הוא מחושב מחדש בכל פריים וכבד במובייל (2026-10-20: "החתול במסדרון... יש תקיעות") - צל מצויר ב-CSS
-        'shadow-intensity': '0', exposure: '1.75', 'environment-image': 'neutral',
-        'camera-orbit': `-62deg 76deg ${NMG3D_RADIUS}`, 'max-camera-orbit': 'auto auto 300%', 'field-of-view': '22deg', loading: 'eager',
-    };
-    Object.entries(attrs).forEach(([k, v]) => mv.setAttribute(k, v));
-    wrap.appendChild(mv);
-    const st = { dir: 1, x: -C.w, phase: 'rest', until: performance.now() + 1500, lickAt: null, walk: '', lick: '', last: 0, raf: 0 };
-    const place = () => { wrap.style.setProperty('--x', st.x.toFixed(1)); };
-    const startWalk = () => {
-        st.phase = 'walk';
-        st.x = st.dir > 0 ? -C.w : 390;
-        // פונה לכיוון ההליכה, בשלושה רבעים כדי שיראו את הפנים (2026-10-20: "מה קרה לחתול??" - מהצד הוא נראה צללית): -62° = ימינה, 62° = שמאלה
-        mv.cameraOrbit = `${st.dir > 0 ? -62 : 62}deg 76deg ${NMG3D_RADIUS}`;
-        if (st.walk) mv.animationName = st.walk;
-        mv.timeScale = C.timeScale;
-        mv.play();
-        st.lickAt = st.lick && Math.random() < 0.5 ? 110 + Math.random() * 130 : null;
+    wrap.style.setProperty('--cycle', `${C.cycle}s`);
+    wrap.innerHTML = '<div class="nmg3d-cat-spr"><div class="nmg3d-cat-rows"><img alt="" draggable="false"></div></div>';
+    const img = wrap.querySelector('img');
+    // התמונה מפוענחת לפני המעבר הראשון - בלי עצירה ברגע שהוא מופיע
+    const ready = new Promise(res => {
+        img.onload = () => Promise.resolve(img.decode ? img.decode() : null).catch(() => {}).then(() => res(true));
+        img.onerror = () => res(false);
+    });
+    img.src = C.url;
+    const st = { timer: 0, anims: [], last: -1, walking: false, started: false };
+    const pctX = v => `${(v / 390 * 100).toFixed(3)}%`, pctY = v => `${(v / 844 * 100).toFixed(3)}%`;
+    const visible = () => wrap.isConnected && !!wrap.offsetParent && !document.hidden && !document.getElementById('sr-overlay');
+    const schedule = ms => { clearTimeout(st.timer); st.timer = setTimeout(() => { st.timer = 0; walk(); }, ms); };
+    const stop = () => { st.anims.forEach(a => a.cancel()); st.anims = []; st.walking = false; wrap.classList.remove('is-on'); };
+    const walk = pick => {
+        if (st.walking) return;
+        if (!visible()) { if (wrap.isConnected) schedule(3000); return; }  // בתוך חדר / מסך אחר - מחכה (ו-wake() כשחוזרים)
+        const R = NMG3D_CAT_ROUTES;
+        let i = Number.isInteger(pick) ? pick : Math.floor(Math.random() * R.length);
+        if (!Number.isInteger(pick) && R.length > 1 && i === st.last) i = (i + 1 + Math.floor(Math.random() * (R.length - 1))) % R.length;
+        st.last = i;
+        const r = R[i];
+        const w = C.w * r.s, h = w / C.aspect;
+        const dx = r.x[1] - r.x[0], dy = r.y[1] - r.y[0];
+        Object.assign(wrap.style, { left: pctX(r.x[0] - w / 2), top: pctY(r.y[0] - h * C.feet), width: pctX(w), zIndex: String(r.z) });
+        wrap.classList.toggle('is-left', dx < 0);
+        const dur = Math.hypot(dx, dy) / (C.stride * w) * C.cycle * 1000;
+        const move = wrap.animate([
+            { transform: 'translate(0, 0)' },
+            { transform: `translate(${(dx / w * 100).toFixed(2)}%, ${(dy / h * 100).toFixed(2)}%)` },
+        ], { duration: dur, easing: 'linear', fill: 'forwards' });
+        const f = Math.min(0.15, 900 / dur);
+        const fade = wrap.animate([
+            { opacity: r.fadeIn ? 0 : 1, offset: 0 }, { opacity: 1, offset: f },
+            { opacity: 1, offset: 1 - f }, { opacity: r.fadeOut ? 0 : 1, offset: 1 },
+        ], { duration: dur, fill: 'forwards' });
+        st.anims = [move, fade];
+        st.walking = true;
         wrap.classList.add('is-on');
-        place();
+        move.finished.then(() => { stop(); schedule(C.rest[0] + Math.random() * (C.rest[1] - C.rest[0])); }).catch(() => {});
     };
-    const tick = now => {
-        st.raf = 0;
-        if (!wrap.isConnected || !wrap.offsetParent) { mv.pause(); return; }  // המסדרון לא על המסך - נח עד wake
-        const dt = Math.min(0.1, (now - (st.last || now)) / 1000);
-        st.last = now;
-        // בתוך חדר / מקום (המסדרון מתחתיו): עומד במקום ולא מצייר, עד שחוזרים
-        if (document.getElementById('sr-overlay')) { mv.pause(); st.away = true; st.raf = requestAnimationFrame(tick); return; }
-        if (st.away) { st.away = false; if (st.phase !== 'rest') mv.play(); }
-        if (st.phase === 'rest' && now >= st.until) startWalk();
-        else if (st.phase === 'walk') {
-            st.x += st.dir * C.speed * dt;
-            const mid = st.x + C.w / 2;
-            if (st.lickAt !== null && (st.dir > 0 ? mid >= st.lickAt : mid <= 390 - st.lickAt)) {
-                // עוצר ומלקק את עצמו (פעמיים), ואז ממשיך ללכת
-                st.lickAt = null; st.phase = 'lick';
-                mv.animationName = st.lick; mv.timeScale = 1;
-                st.until = now + Math.max(1500, (mv.duration || 2) * 2000);
-            } else if (st.x > 390 + 4 || st.x < -C.w - 4) {
-                st.phase = 'rest'; st.dir = -st.dir;
-                st.until = now + C.rest[0] + Math.random() * (C.rest[1] - C.rest[0]);
-                wrap.classList.remove('is-on');
-                mv.pause();
-            }
-            place();
-        } else if (st.phase === 'lick' && now >= st.until) {
-            st.phase = 'walk';
-            if (st.walk) mv.animationName = st.walk;
-            mv.timeScale = C.timeScale;
-        }
-        st.raf = requestAnimationFrame(tick);
-    };
-    const wake = () => { if (!st.raf) { st.last = 0; if (st.phase !== 'rest') mv.play(); st.raf = requestAnimationFrame(tick); } };
-    mv.addEventListener('load', () => {
-        const names = mv.availableAnimations || [];
-        st.walk = names.find(n => /walk|run|move/i.test(n)) || names.find(n => !/lick|groom|clean|wash|idle/i.test(n)) || names[0] || '';
-        st.lick = names.find(n => /lick|groom|clean|wash/i.test(n)) || '';
-        if (st.walk) mv.animationName = st.walk;
-    }, { once: true });
-    place();
-    return { wrap, mv, wake };
+    const wake = () => ready.then(ok => {
+        if (!ok || st.walking || st.timer) return;
+        schedule(st.started ? 2500 : 1500);
+        st.started = true;
+    });
+    return { wrap, wake, walk, stop };
 }
 
 // ---------- 🧘 היוגה בתלת־ממד ----------

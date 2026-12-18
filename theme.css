@@ -11636,9 +11636,16 @@ button.nmg-me-card:active { transform: scale(.97); }
 .srp-care-rope { top: -24px; height: 18px; }
 @media (prefers-reduced-motion: reduce) { .srp-care-steam path, .srp-care-jarglow, .srp-care-jarfly { animation: none; } }
 /* 🐈 החתול של הכוכבים (תלת־ממד) מטייל על השביל במסדרון - מאחורי התיק, לפני Me, ולא תופס לחיצות */
-.nmg3d-cat { position: absolute; left: 0; top: calc(var(--u) * var(--top)); z-index: 4; width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--h)); transform: translateX(calc(var(--u) * var(--x, -200))); pointer-events: none; opacity: 0; transition: opacity .6s; }
+/* 🐈 החתול במסדרון (2026-12-18): צילומים מוכנים של מחזור ההליכה (6 × 4) - התמונה זזה בקפיצות (steps) והחתול כולו ב-transform; ההליכה עצמה ב-world3d.js */
+.nmg3d-cat { position: absolute; z-index: 4; aspect-ratio: 300 / 176; direction: ltr; pointer-events: none; opacity: 0; will-change: transform, opacity; }
 .nmg3d-cat.is-on { opacity: 1; }
-.nmg3d-cat model-viewer { width: 100%; height: 100%; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; pointer-events: none; filter: drop-shadow(0 0 6px rgba(201, 182, 255, .85)) drop-shadow(0 0 16px rgba(167, 243, 208, .3)); }
+.nmg3d-cat-spr { position: absolute; inset: 0; overflow: hidden; }
+.nmg3d-cat.is-left .nmg3d-cat-spr { transform: scaleX(-1); }
+.nmg3d-cat-rows { width: 100%; height: 400%; animation: nmgCatRows var(--cycle, 1.25s) steps(4) infinite paused; }
+.nmg3d-cat-rows img { display: block; width: 600%; max-width: none; height: 100%; animation: nmgCatCols calc(var(--cycle, 1.25s) / 4) steps(6) infinite paused; }
+.nmg3d-cat.is-on .nmg3d-cat-rows, .nmg3d-cat.is-on .nmg3d-cat-rows img { animation-play-state: running; }
+@keyframes nmgCatRows { to { transform: translateY(-100%); } }
+@keyframes nmgCatCols { to { transform: translateX(-100%); } }
 /* 🧘 היוגה בתלת־ממד: יצור מ-world/3d מרחף ונושם במקום הציור שלו; המורה בעיניים פקוחות מופיעה בזום של השיחה */
 .yg-3d { position: absolute; z-index: 1; pointer-events: none; animation: yg3dFloat 4.6s ease-in-out infinite; animation-delay: var(--d, 0s); }
 .yg-3d-mv { width: 100%; height: 100%; background: transparent; --poster-color: transparent; --progress-bar-color: transparent; pointer-events: none; filter: drop-shadow(0 0 8px rgba(255, 241, 201, .45)); transform-origin: 50% 100%; animation: yg3dBreathe 5.5s ease-in-out infinite; }
@@ -12078,11 +12085,13 @@ img.yg-3d-mv.is-contain { object-fit: contain; }
 @media (prefers-reduced-motion: reduce) { .yg-dots i { animation: none; } }
 /* ⚡ פחות תקיעות (2026-10-20: "החתול במסדרון לפעמים... יש תקיעות"): בלי filter: drop-shadow על הדגמים החיים בתלת־ממד - מסנן
    על קנבס שמצויר מחדש בכל פריים כבד מאוד בטלפון. במקומו הילה רכה קבועה מאחורי הדמות, וצל מצויר מתחת לחתול */
-.nmh-me.has-3d .nmg-me3d, .nmg3d-cat model-viewer, #nmg-follow-layer .nmg-follow model-viewer { filter: none; }
+.nmh-me.has-3d .nmg-me3d, #nmg-follow-layer .nmg-follow model-viewer { filter: none; }
 .nmh-me.has-3d::before { content: ""; position: absolute; left: 4%; right: 4%; top: 10%; bottom: 2%; z-index: -1; border-radius: 50%; pointer-events: none;
     background: radial-gradient(closest-side, rgba(201, 182, 255, .34), rgba(167, 243, 208, .12) 62%, rgba(167, 243, 208, 0)); }
-.nmg3d-cat::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: 3%; height: 11%; border-radius: 50%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(10, 4, 24, .5), rgba(10, 4, 24, 0)); }
+/* the cat stands ON the ground: a soft shadow under the paws (behind the cat) */
+.nmg3d-cat::after { content: ""; position: absolute; z-index: -1; left: 22%; right: 6%; bottom: -2%; height: 13%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(8, 3, 20, .62), rgba(8, 3, 20, 0)); }
+.nmg3d-cat.is-left::after { left: 6%; right: 22%; }
 #nmg-follow-layer .nmg-follow.has-3d::before { content: ""; position: absolute; inset: 6% 4% 16%; border-radius: 50%; pointer-events: none;
     background: radial-gradient(closest-side, rgba(201, 182, 255, .32), rgba(167, 243, 208, .1) 62%, rgba(167, 243, 208, 0)); }
 /* ⚡ הג'יני: גם בלי מסנן צל על הדגם החי (הזוהר נשאר מהנצנצים ומהערפל) - נפתח חלק גם בטלפון */
@@ -12198,7 +12207,6 @@ img.yg-3d-mv.is-contain { object-fit: contain; }
 
 /* 🔎 בדיקת באגים (2026-10-22) */
 /* החתול במסדרון: המסגרת גדלה ביחס של המצלמה (140/105), אחרת הוא קטן ברבע ומרחף מעל הצל שלו */
-.nmg3d-cat model-viewer { position: absolute; inset: -16.67%; width: auto; height: auto; }
 /* Sky: במקלדת - הצל מתחתיו זוהר (בלי ריבוע) */
 .nmh-me:focus-visible::after { background: radial-gradient(ellipse, rgba(255, 220, 140, .85), rgba(255, 220, 140, 0) 70%); }
 /* המחשב השחור-זהב: גם המסגרת הפנימית וגם עיגול הנשימה בזהב (לא לבן) */
