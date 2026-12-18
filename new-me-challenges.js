@@ -1,24 +1,28 @@
 // ===== New Me: אתגרים · מכתב מהעבר · המתנה בסוף =====
-// לפי בקשה מפורשת: "משבצת חדשה בתוך ה-NEW ME" עם 20 אתגרים - 10 גדולים ו-10 מיני ("דברים
+// לפי בקשה מפורשת: "משבצת חדשה בתוך ה-NEW ME" עם 22 אתגרים - 12 גדולים ו-10 מיני ("דברים
 // קטנים שהופכים לשגרה"). כל אתגר שנבחר - שואלים מתי להתחיל; יום חופשי אחד על כל שבוע "כדי
 // לא להישבר באתגר"; האתגר הפעיל מופיע בראש התפריט של היום ובהצצה להיום. במקביל רצים לכל היותר
-// גדול אחד + מיני אחד (לפי בחירה מפורשת). מי שמסיים/ת את כל 20 - נפתחת מתנה: המכתב מהעבר
+// גדול אחד + מיני אחד (לפי בחירה מפורשת). מי שמסיים/ת את כל 22 - נפתחת מתנה: המכתב מהעבר
 // (נכתב בתחילת הדרך ונחתם), תעודת הוקרה ומצב מתקדם.
 //
 // הכללים: באתגרי התזונה ימים חופשיים = floor(ימים / 7); באתגרי השבוע (התפתחות אישית) אין ימים חופשיים
 // (2026-12-18, בקשה מפורשת: "לא צריך לזה יום חופשי"). יום שלא סומן עד שלשום נחשב יום חופשי (אפשר לסמן את
 // היום וגם את אתמול). האתגר הושלם כשמספר הימים שבוצעו ≥ ימים − חופשיים; הסתיים (בלי אשמה -
-// "זה קורה") כשנוצלו יותר ימים חופשיים מהמותר. השלמה נספרת פעם אחת לכל אתגר (20 שונים).
+// "זה קורה") כשנוצלו יותר ימים חופשיים מהמותר. השלמה נספרת פעם אחת לכל אתגר (22 שונים).
 // אתגר שכבר התחיל שומר את הימים והימים החופשיים שנשמרו בשורה שלו.
 
 // הסדר (2026-12-18, לפי בקשה מפורשת): הראשון "3 ימים בלי סוכר", השני "שבועיים לפי התפריט", ואז מהקל לקשה.
 // המפתחות נשארים (no_sugar_5, menu_21) כדי שאתגרים שכבר הושלמו ייספרו - רק מספר הימים השתנה
 const NEW_ME_CHALLENGES = [
     { key: 'no_sugar_5', kind: 'big', days: 3, icon: '🍬' },
+    // צעדים (2026-12-18, בקשה מפורשת): "לאתגר ה-2 6 אלף צעדים בכל יום למשך שבוע", ו-10 אלף אחרי כמה אתגרים.
+    // מסמנים ✓ ביד - נתוני הצעדים מהטלפון/שעון עוד לא מגיעים לאפליקציה
+    { key: 'steps_6k_7', kind: 'big', days: 7, icon: '👟' },
     { key: 'menu_21', kind: 'big', days: 14, icon: '🍽️', auto: 'menu' },
     { key: 'sport_14', kind: 'big', days: 14, icon: '🏃', auto: 'sport' },
     { key: 'home_food_14', kind: 'big', days: 14, icon: '🏠' },
     { key: 'no_fried_14', kind: 'big', days: 14, icon: '🍟' },
+    { key: 'steps_10k_7', kind: 'big', days: 7, icon: '⛰️' },
     { key: 'no_snacking_14', kind: 'big', days: 14, icon: '🙅' },
     { key: 'deficit_14', kind: 'big', days: 14, icon: '📉', budget: true },
     { key: 'no_sugar_21', kind: 'big', days: 21, icon: '🍭' },
@@ -109,7 +113,7 @@ function nmChActive() { return nmChallenges.filter(c => c.status === 'active' &&
 function nmChActiveOfKind(kind) { return nmChActive().find(c => c.kind === kind) || null; }
 function nmChActiveOfKey(key) { return nmChActive().find(c => c.challenge_key === key) || null; }
 function nmChDoneKeys() { return new Set(nmChallenges.filter(c => c.status === 'done' && nmChDef(c.challenge_key)).map(c => c.challenge_key)); }
-// כל אתגר שהסתיים (גם אתגרי השבוע) = מפתח; "X/20" והמתנה בסוף - רק 20 האתגרים
+// כל אתגר שהסתיים (גם אתגרי השבוע) = מפתח; "X/22" והמתנה בסוף - רק 22 האתגרים
 function nmChDoneCount() { return nmChDoneKeys().size; }
 function nmChDoneMainCount() { const d = nmChDoneKeys(); return NEW_ME_CHALLENGES.filter(c => d.has(c.key)).length; }
 function nmChAllDone() { return nmChDoneMainCount() >= NEW_ME_CHALLENGES.length; }
