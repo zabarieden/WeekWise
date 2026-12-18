@@ -1517,10 +1517,12 @@ function nmPickSalesPlan(plan) {
     });
     document.querySelectorAll('#new-me-root .nm-buy-btn').forEach(b => { if (!b.disabled) b.textContent = nmBuyLabel(nmSalesPlan); });
 }
+// רק מה שיש ב-Nourish+ בלבד (בקשתה 2026-12-18: "מה שיש בפרימיום לא צריך להיות בנוריש") - ארוחות שמורות, AI, אימונים, מעקב משקל
+// והסנכרון עם "היום שלי" ירדו מהרשימה; מה שבפרימיום מסוכם בשורה "כולל את כל הפרימיום". נוספה מפת העולם
 const NEW_ME_SALES_GROUPS = [
     ['nm_sales_g_menu', ['nm_sales_f1', 'nm_sales_f15', 'nm_sales_f5', 'nm_sales_f8', 'nm_sales_f6', 'nm_sales_f4']],
-    ['nm_sales_g_track', ['nm_sales_f2', 'nm_sales_f9', 'nm_sales_f10', 'nm_sales_f11', 'nm_sales_f3']],
-    ['nm_sales_g_journey', ['nm_sales_f12', 'nm_sales_f16', 'nm_sales_f7', 'nm_sales_f13', 'nm_sales_f14']],
+    ['nm_sales_g_track', ['nm_sales_f2', 'nm_sales_f10', 'nm_sales_f11', 'nm_sales_f3']],
+    ['nm_sales_g_journey', ['nm_sales_f17', 'nm_sales_f12', 'nm_sales_f16', 'nm_sales_f7', 'nm_sales_f13', 'nm_sales_f14']],
 ];
 // "תפריט גמיש" בולט עם זוהר עדין - כדי שיבינו אותו (בקשתה 2026-12-12: "שיהיה יותר ברור וגם שיהיה זוהר קצת")
 const NEW_ME_SALES_GLOW = ['nm_sales_f8'];

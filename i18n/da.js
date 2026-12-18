@@ -977,7 +977,7 @@ translations.da = {
     magic_picker_title: "Din magiske verden",
     magic_rose_name: "Rosefe",
     magic_stardust_name: "Stjernestøv",
-    nm_sales_f14: "5 magiske temaer med glimmer", nm_sales_f16: "Sky er med hele vejen: forklarer i starten, giver tips og vokser fra Sky 1 til Sky 3, efterhånden som du kommer videre", nm_sales_f15: "Også en menu efter behov: en hvilken som helst kaloriemængde mellem 1.200 og 4.000, og dagen lander præcis på den",
+    nm_sales_f14: "5 magiske temaer med glimmer", nm_sales_f16: "Sky er med hele vejen: forklarer i starten, giver tips og vokser fra Sky 1 til Sky 3, efterhånden som du kommer videre", nm_sales_f17: "Et magisk verdenskort – hver god dag tænder en sten på stien, og nøgler fra udfordringer åbner overraskelser undervejs", nm_sales_f15: "Også en menu efter behov: en hvilken som helst kaloriemængde mellem 1.200 og 4.000, og dagen lander præcis på den",
     nm_settings_magic: "Magisk tema",
     notes_look_clean: "Ren liste",
     notes_look_glass: "Glas",
@@ -2805,10 +2805,10 @@ translations.da = {
     nm_sales_how1: "Vælg månedlig eller engangsbetaling – NOT10 Nourish+ åbner med det samme",
     nm_sales_how_title: "Sådan fungerer det",
     nm_sales_f13: "En stor overraskelse efter alle 20 udfordringer",
-    nm_sales_f12: "20 udfordringer – 10 store og 10 mini – du vælger og starter, når du vil",
+    nm_sales_f12: "20 madudfordringer – 10 store og 10 mini – du vælger og starter, når du vil, plus en udfordring for personlig udvikling hver uge",
     nm_sales_f11: "Aften-check-in – sult, energi og humør",
-    nm_sales_f10: "Drikke med automatiske kalorier, og træning med de forbrændte kalorier",
-    nm_sales_f9: "Synkroniseret med Daglig Måltidssporing og Min Dag",
+    nm_sales_f10: "Kaffe og drikke – vælg fra listen, kalorierne er allerede med i menuen",
+    
     nm_sales_f8: "Fleksibel menu: fjerner du et måltid, fordeles dets kalorier på de andre, så dagens total bliver den samme. Og én gang om ugen – et planlagt frit måltid",
     nm_sales_g_journey: "🏆 Motivation og rejse",
     nm_sales_g_track: "✓ Hver dag",
@@ -3169,7 +3169,7 @@ translations.da = {
     faq_q_new_me_swap: "Hvordan fungerer bytter og måltidernes rækkefølge i NOT10 Nourish+?",
     nm_sales_f7: "En fremskridtsrejse med milepæle, præstationer, kropsmål og før/efter-billeder for dem, der vil",
     nm_sales_f6: "En automatisk indkøbsliste fra den valgte menu, og påmindelser om måltider",
-    nm_sales_f5: "Smarte bytter – fra menuen, fra dine gemte måltider eller skrevet med AI",
+    nm_sales_f5: "Byt med ét tryk – hvert måltid kan skiftes til en anden mulighed i menuen, med cirka de samme kalorier",
     nm_story_outro_text: "Mange gode dage, ét skridt ad gangen.",
     nm_story_outro_title: "Vedholdenhed er hemmeligheden",
     nm_story_control_text: "Lav det derhjemme med de præcise ingredienser, og gem det som et gemt måltid i appen – næste gang er det ét tryk.",
@@ -3857,7 +3857,7 @@ translations.da = {
     nm_unlocking: "Bekræfter dit køb…",
     nm_buy_btn: "Få NOT10 Nourish+",
     nm_sales_f4: "Hele den færdige menu for 1.300 og 1.500 – alle muligheder til hvert måltid – som PDF til udskrift, på dit sprog",
-    nm_sales_f3: "En månedsvisning med vægtopfølgning",
+    nm_sales_f3: "En månedstavle og en dagstabel – alle menuens dage med ét blik",
     nm_sales_f2: "Et dagligt ✓ for hvert måltid, plus hvor mange kalorier du har tilbage i dag",
     nm_sales_f1: "Færdige planer: 1.300 / 1.500 kcal og 2.400 til dem, der vil tage på – med mindst 3 muligheder til hvert måltid",
     nm_sales_subtitle: "En færdig dagsmenu til de kalorier, du vælger, fra 1.200 til 4.000 – med opfølgning, smarte bytter, udfordringer og en rejse mod fremskridt.", nm_sales_sky: "Og undervejs – magisk hjælp fra Sky",
@@ -4393,4 +4393,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '827';

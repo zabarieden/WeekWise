@@ -977,7 +977,7 @@ translations.ko = {
     magic_picker_title: "나만의 마법 세계",
     magic_rose_name: "장미 요정",
     magic_stardust_name: "별가루",
-    nm_sales_f14: "반짝임이 있는 마법 테마 5가지", nm_sales_f16: "Sky가 처음부터 끝까지 함께해요: 처음에 설명하고, 팁을 주고, 나아갈수록 Sky 1에서 Sky 3으로 자라요", nm_sales_f15: "필요에 맞춘 메뉴도 가능해요: 1,200~4,000 사이 원하는 칼로리로, 하루 합계가 정확히 그 숫자가 돼요",
+    nm_sales_f14: "반짝임이 있는 마법 테마 5가지", nm_sales_f16: "Sky가 처음부터 끝까지 함께해요: 처음에 설명하고, 팁을 주고, 나아갈수록 Sky 1에서 Sky 3으로 자라요", nm_sales_f17: "마법의 세계 지도 – 좋은 날마다 길 위의 돌이 빛나고, 챌린지 열쇠로 길 위의 깜짝 선물을 열어요", nm_sales_f15: "필요에 맞춘 메뉴도 가능해요: 1,200~4,000 사이 원하는 칼로리로, 하루 합계가 정확히 그 숫자가 돼요",
     nm_settings_magic: "마법 테마",
     notes_look_clean: "깔끔한 목록",
     notes_look_glass: "유리",
@@ -2805,10 +2805,10 @@ translations.ko = {
     nm_sales_how1: "월간 또는 한 번 결제 선택 – NOT10 Nourish+가 바로 열려요",
     nm_sales_how_title: "이용 방법",
     nm_sales_f13: "20개의 챌린지를 모두 마치면 큰 서프라이즈",
-    nm_sales_f12: "20개의 챌린지 – 빅 챌린지 10개와 미니 챌린지 10개 – 선택도 시작 시기도 직접",
+    nm_sales_f12: "식사 챌린지 20개 – 빅 10개와 미니 10개 – 선택도 시작 시기도 직접, 그리고 매주 자기 성장 챌린지도",
     nm_sales_f11: "저녁 체크인 – 배고픔, 에너지, 기분",
-    nm_sales_f10: "칼로리가 자동 계산되는 음료, 그리고 소모 칼로리가 보이는 운동",
-    nm_sales_f9: "일일 식사 기록 및 나의 하루와 동기화",
+    nm_sales_f10: "커피와 음료 – 목록에서 고르면 돼요. 칼로리는 이미 식단에 들어 있어요",
+    
     nm_sales_f8: "유연한 메뉴: 한 끼를 빼면 그 칼로리가 다른 끼니에 나뉘어 하루 합계는 그대로예요. 그리고 일주일에 한 번 – 계획된 자유식",
     nm_sales_g_journey: "🏆 동기 부여와 여정",
     nm_sales_g_track: "✓ 매일",
@@ -3169,7 +3169,7 @@ translations.ko = {
     faq_q_new_me_swap: "NOT10 Nourish+에서 바꾸기와 식사 순서는 어떻게 작동하나요?",
     nm_sales_f7: "단계별 목표, 성취, 신체 치수가 있는 진행 여정, 원하면 비포·애프터 사진도",
     nm_sales_f6: "선택한 메뉴로 자동으로 만들어지는 장보기 목록과 식사 알림",
-    nm_sales_f5: "스마트 교체 – 식단에서, 저장된 식사에서, 또는 AI로 작성",
+    nm_sales_f5: "탭 한 번으로 교체 – 어떤 식사든 식단의 다른 메뉴로, 칼로리는 거의 같게",
     nm_story_outro_text: "좋은 날을 많이, 한 걸음씩.",
     nm_story_outro_title: "꾸준함이 비결이에요",
     nm_story_control_text: "정확한 재료로 집에서 만들고 앱에 저장된 식사로 저장하세요. 다음에는 탭 한 번이면 돼요.",
@@ -3857,7 +3857,7 @@ translations.ko = {
     nm_unlocking: "구매를 확인하는 중…",
     nm_buy_btn: "NOT10 Nourish+ 구매",
     nm_sales_f4: "1,300과 1,500의 완성 메뉴 전체 – 끼니마다 모든 선택지 – 인쇄용 PDF로, 내 언어로",
-    nm_sales_f3: "체중 기록이 포함된 월간 보기",
+    nm_sales_f3: "월간 보드와 일별 표 – 식단의 모든 날을 한눈에",
     nm_sales_f2: "끼니마다 매일 ✓ 체크, 오늘 남은 칼로리까지",
     nm_sales_f1: "준비된 플랜: 1,300 / 1,500 kcal, 그리고 체중을 늘리고 싶은 분을 위한 2,400 kcal – 끼니마다 3가지 이상의 선택지",
     nm_sales_subtitle: "직접 고른 칼로리(1,200~4,000kcal)에 맞춘 준비된 하루 식단 – 기록, 스마트 교체, 챌린지, 성장 여정까지.", nm_sales_sky: "그리고 가는 길에 – Sky의 마법 같은 도움",
@@ -4391,4 +4391,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '827';

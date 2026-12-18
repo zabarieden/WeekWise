@@ -977,7 +977,7 @@ translations.nl = {
     magic_picker_title: "Jouw magische wereld",
     magic_rose_name: "Rozenfee",
     magic_stardust_name: "Sterrenstof",
-    nm_sales_f14: "5 magische thema's met glitters", nm_sales_f16: "Sky gaat de hele weg met je mee: legt in het begin uit, geeft tips en groeit van Sky 1 naar Sky 3 naarmate je vordert", nm_sales_f15: "Ook een menu naar behoefte: elk aantal calorieën tussen 1.200 en 4.000, en de dag komt daar precies op uit",
+    nm_sales_f14: "5 magische thema's met glitters", nm_sales_f16: "Sky gaat de hele weg met je mee: legt in het begin uit, geeft tips en groeit van Sky 1 naar Sky 3 naarmate je vordert", nm_sales_f17: "Een magische wereldkaart – elke goede dag laat een steen op het pad oplichten, en sleutels uit uitdagingen openen verrassingen onderweg", nm_sales_f15: "Ook een menu naar behoefte: elk aantal calorieën tussen 1.200 en 4.000, en de dag komt daar precies op uit",
     nm_settings_magic: "Magisch thema",
     notes_look_clean: "Strakke lijst",
     notes_look_glass: "Glas",
@@ -2805,10 +2805,10 @@ translations.nl = {
     nm_sales_how1: "Kies maandelijks of eenmalig – NOT10 Nourish+ opent meteen",
     nm_sales_how_title: "Zo werkt het",
     nm_sales_f13: "Een grote verrassing na alle 20 uitdagingen",
-    nm_sales_f12: "20 uitdagingen – 10 grote en 10 mini – jij kiest en start wanneer je wilt",
+    nm_sales_f12: "20 voedingsuitdagingen – 10 grote en 10 mini – jij kiest en start wanneer je wilt, plus elke week een uitdaging voor persoonlijke groei",
     nm_sales_f11: "Een avondcheck-in – honger, energie en stemming",
-    nm_sales_f10: "Drankjes met automatische calorieën, en workouts met de verbrande calorieën",
-    nm_sales_f9: "Gesynchroniseerd met de Dagelijkse Maaltijdtracker en Mijn Dag",
+    nm_sales_f10: "Koffie en drankjes – kies uit de lijst, hun calorieën zitten al in het menu",
+    
     nm_sales_f8: "Flexibel menu: haal je een maaltijd weg, dan worden de calorieën over de andere maaltijden verdeeld en blijft het dagtotaal gelijk. En één keer per week – een geplande vrije maaltijd",
     nm_sales_g_journey: "🏆 Motivatie en reis",
     nm_sales_g_track: "✓ Elke dag",
@@ -3169,7 +3169,7 @@ translations.nl = {
     faq_q_new_me_swap: "Hoe werken het wisselen en de volgorde van de maaltijden in NOT10 Nourish+?",
     nm_sales_f7: "Een voortgangsreis met mijlpalen, prestaties, lichaamsmaten en voor/na-foto's voor wie dat wil",
     nm_sales_f6: "Een automatische boodschappenlijst uit het gekozen menu, en maaltijdherinneringen",
-    nm_sales_f5: "Slimme wissels – uit het menu, uit je opgeslagen maaltijden of geschreven met AI",
+    nm_sales_f5: "Wisselen met één tik – elke maaltijd wordt een andere optie uit het menu, met ongeveer dezelfde calorieën",
     nm_story_outro_text: "Veel goede dagen, stap voor stap.",
     nm_story_outro_title: "Volhouden is het geheim",
     nm_story_control_text: "Maak het thuis met de exacte ingrediënten en sla het op als opgeslagen maaltijd in de app – de volgende keer is het één tik.",
@@ -3857,7 +3857,7 @@ translations.nl = {
     nm_unlocking: "Je aankoop wordt bevestigd…",
     nm_buy_btn: "NOT10 Nourish+ aanschaffen",
     nm_sales_f4: "Het volledige kant-en-klare menu van 1.300 en 1.500 – alle opties per maaltijd – als printbare pdf, in jouw taal",
-    nm_sales_f3: "Een maandoverzicht met gewichtsregistratie",
+    nm_sales_f3: "Een maandbord en een dagtabel – alle dagen van het menu in één oogopslag",
     nm_sales_f2: "Elke dag een ✓ per maaltijd, plus hoeveel calorieën je vandaag nog over hebt",
     nm_sales_f1: "Kant-en-klare plannen: 1.300 / 1.500 kcal, en 2.400 voor wie wil aankomen – met minstens 3 opties per maaltijd",
     nm_sales_subtitle: "Een kant-en-klaar dagmenu voor de calorieën die je kiest, van 1.200 tot 4.000 – met bijhouden, slimme wissels, uitdagingen en een voortgangsreis.", nm_sales_sky: "En onderweg – magische hulp van Sky",
@@ -4393,4 +4393,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '827';

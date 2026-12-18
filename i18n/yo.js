@@ -977,7 +977,7 @@ translations.yo = {
     magic_picker_title: "Ayé idán rẹ",
     magic_rose_name: "Ìwin Òdòdó",
     magic_stardust_name: "Erùpẹ̀ Ìràwọ̀",
-    nm_sales_f14: "Àkòrí idán 5 tó ń dán yinrin", nm_sales_f16: "Sky wà pẹ̀lú rẹ ní gbogbo ọ̀nà: ó ń ṣàlàyé níbẹ̀rẹ̀, ó ń fúnni ní ìmọ̀ràn, ó sì ń dàgbà láti Sky 1 sí Sky 3 bí o ṣe ń tẹ̀síwájú", nm_sales_f15: "Àti àkójọ oúnjẹ gẹ́gẹ́ bí ìnílò: iye kálórì èyíkéyìí láàárín 1,200 sí 4,000, àpapọ̀ ọjọ́ náà sì máa dọ́gba pẹ̀lú rẹ̀ gan-an",
+    nm_sales_f14: "Àkòrí idán 5 tó ń dán yinrin", nm_sales_f16: "Sky wà pẹ̀lú rẹ ní gbogbo ọ̀nà: ó ń ṣàlàyé níbẹ̀rẹ̀, ó ń fúnni ní ìmọ̀ràn, ó sì ń dàgbà láti Sky 1 sí Sky 3 bí o ṣe ń tẹ̀síwájú", nm_sales_f17: "Máàpù ayé idán – ọjọ́ rere kọ̀ọ̀kan ń tan òkúta kan lójú ọ̀nà, àwọn kọ́kọ́rọ́ láti inú ìpèníjà sì ń ṣí ìyàlẹ́nu lójú ọ̀nà", nm_sales_f15: "Àti àkójọ oúnjẹ gẹ́gẹ́ bí ìnílò: iye kálórì èyíkéyìí láàárín 1,200 sí 4,000, àpapọ̀ ọjọ́ náà sì máa dọ́gba pẹ̀lú rẹ̀ gan-an",
     nm_settings_magic: "Àkòrí idán",
     notes_look_clean: "Àtòjọ mímọ́",
     notes_look_glass: "Gíláàsì",
@@ -2805,10 +2805,10 @@ translations.yo = {
     nm_sales_how1: "Yan lóṣooṣù tàbí ìsanwó kan – NOT10 Nourish+ yóò ṣí lẹ́sẹ̀kẹsẹ̀",
     nm_sales_how_title: "Bí ó ṣe ń ṣiṣẹ́",
     nm_sales_f13: "Ìyàlẹ́nu ńlá kan lẹ́yìn gbogbo ìpèníjà 20",
-    nm_sales_f12: "Ìpèníjà 20 – 10 ńlá àti 10 kékeré – ìwọ ni o yàn, o sì bẹ̀rẹ̀ nígbà tí o bá fẹ́",
+    nm_sales_f12: "Ìpèníjà oúnjẹ 20 – 10 ńlá àti 10 kékeré – ìwọ ni o yàn, o sì bẹ̀rẹ̀ nígbà tí o bá fẹ́, pẹ̀lú ìpèníjà ìdàgbàsókè ara ẹni ní ọ̀sẹ̀ kọ̀ọ̀kan",
     nm_sales_f11: "Àyẹ̀wò ìrọ̀lẹ́ – ebi, agbára àti ìṣesí",
-    nm_sales_f10: "Ohun mímu pẹ̀lú kálórì aládàáṣe, àti eré-ìmárale pẹ̀lú kálórì tí wọ́n jó",
-    nm_sales_f9: "Ó bá Àtẹ̀lé Oúnjẹ Ojoojúmọ́ àti Ọjọ́ Mi mu",
+    nm_sales_f10: "Kọfí àti ohun mímu – yan láti inú àkójọ, kalori wọn sì ti wà nínú àkójọ oúnjẹ tẹ́lẹ̀",
+    
     nm_sales_f8: "Àkójọ oúnjẹ tó rọ̀: tí o bá yọ oúnjẹ kan kúrò, kálórì rẹ̀ á pín sí àwọn oúnjẹ yòókù, àpapọ̀ ọjọ́ náà á sì dúró bẹ́ẹ̀. Àti lẹ́ẹ̀kan lọ́sẹ̀ – oúnjẹ òmìnira tí a ti ṣètò",
     nm_sales_g_journey: "🏆 Ìwúrí àti ìrìn-àjò",
     nm_sales_g_track: "✓ Ojoojúmọ́",
@@ -3169,7 +3169,7 @@ translations.yo = {
     faq_q_new_me_swap: "Báwo ni pípààrọ̀ àti ìtòlẹ́sẹẹsẹ oúnjẹ ṣe ń ṣiṣẹ́ nínú NOT10 Nourish+?",
     nm_sales_f7: "Ìrìn-àjò ìlọsíwájú pẹ̀lú àwọn àmì-ìpele, àṣeyọrí, ìwọ̀n ara, àti àwòrán ṣáájú/lẹ́yìn fún ẹni tí ó bá fẹ́",
     nm_sales_f6: "Àkójọ ohun ìrajà aládàáṣe láti inú àkójọ oúnjẹ tí a yàn, àti ìránnilétí oúnjẹ",
-    nm_sales_f5: "Pàṣípààrọ̀ ọlọ́gbọ́n – láti inú àkójọ oúnjẹ, láti inú oúnjẹ tí o fi pamọ́ tàbí èyí tí a kọ pẹ̀lú AI",
+    nm_sales_f5: "Pààrọ̀ pẹ̀lú ìfọwọ́kàn kan – oúnjẹ èyíkéyìí lè yí padà sí àṣàyàn mìíràn nínú àkójọ oúnjẹ, kalori rẹ̀ fẹ́rẹ̀ẹ́ jọ",
     nm_story_outro_text: "Ọ̀pọ̀ ọjọ́ rere, ìgbésẹ̀ kan lẹ́ẹ̀kan.",
     nm_story_outro_title: "Ìdúróṣinṣin ni àṣírí",
     nm_story_control_text: "Sè é nílé pẹ̀lú àwọn èròjà gangan, kí o sì fi pamọ́ bí oúnjẹ tí a fipamọ́ nínú ohun èlò náà – nígbà míì, títẹ̀ ẹ̀ẹ̀kan ni.",
@@ -3857,7 +3857,7 @@ translations.yo = {
     nm_unlocking: "À ń jẹ́rìí sí ìrajà rẹ…",
     nm_buy_btn: "Gba NOT10 Nourish+",
     nm_sales_f4: "Àkójọ oúnjẹ tí ó ti ṣetán pátápátá ti 1,300 àti 1,500 – gbogbo àṣàyàn fún oúnjẹ kọ̀ọ̀kan – gẹ́gẹ́ bí PDF tí a lè tẹ̀, ní èdè rẹ",
-    nm_sales_f3: "Wíwò oṣooṣù pẹ̀lú àbójútó ìwúwo",
+    nm_sales_f3: "Pátákó oṣù àti tábìlì ojoojúmọ́ – gbogbo ọjọ́ àkójọ oúnjẹ ní ìwò kan",
     nm_sales_f2: "✓ ojoojúmọ́ fún oúnjẹ kọ̀ọ̀kan, pẹ̀lú iye kálórì tí ó kù lónìí",
     nm_sales_f1: "Àwọn ètò tí ó ti ṣetán: 1,300 / 1,500 kcal, àti 2,400 fún ẹni tí ó fẹ́ sanra sí i – pẹ̀lú ó kéré tán àṣàyàn 3 fún oúnjẹ kọ̀ọ̀kan",
     nm_sales_subtitle: "Àkójọ oúnjẹ ojoojúmọ́ tó ti ṣetán fún kálórì tí o yàn, láti 1,200 sí 4,000 – pẹ̀lú àtẹ̀lé, pàṣípààrọ̀ ọlọ́gbọ́n, àwọn ìpèníjà àti ìrìn-àjò ìtẹ̀síwájú.", nm_sales_sky: "Àti lójú ọ̀nà – ìrànlọ́wọ́ àràmàǹdà láti ọ̀dọ̀ Sky",
@@ -4393,4 +4393,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '827';

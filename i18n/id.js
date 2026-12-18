@@ -977,7 +977,7 @@ translations.id = {
     magic_picker_title: "Dunia ajaibmu",
     magic_rose_name: "Peri Mawar",
     magic_stardust_name: "Debu Bintang",
-    nm_sales_f14: "5 tema ajaib berkilau", nm_sales_f16: "Sky menemani sepanjang jalan: menjelaskan di awal, memberi tips, dan tumbuh dari Sky 1 ke Sky 3 seiring kemajuan Anda", nm_sales_f15: "Juga menu sesuai kebutuhan: jumlah kalori berapa pun antara 1.200 dan 4.000, dan total hari itu pas sebesar itu",
+    nm_sales_f14: "5 tema ajaib berkilau", nm_sales_f16: "Sky menemani sepanjang jalan: menjelaskan di awal, memberi tips, dan tumbuh dari Sky 1 ke Sky 3 seiring kemajuan Anda", nm_sales_f17: "Peta dunia ajaib – setiap hari baik menyalakan satu batu di jalan, dan kunci dari tantangan membuka kejutan di sepanjang jalan", nm_sales_f15: "Juga menu sesuai kebutuhan: jumlah kalori berapa pun antara 1.200 dan 4.000, dan total hari itu pas sebesar itu",
     nm_settings_magic: "Tema ajaib",
     notes_look_clean: "Daftar bersih",
     notes_look_glass: "Kaca",
@@ -2805,10 +2805,10 @@ translations.id = {
     nm_sales_how1: "Pilih bulanan atau sekali bayar – NOT10 Nourish+ langsung terbuka",
     nm_sales_how_title: "Cara kerjanya",
     nm_sales_f13: "Kejutan besar setelah semua 20 tantangan",
-    nm_sales_f12: "20 tantangan – 10 besar dan 10 mini – kamu yang memilih dan menentukan kapan mulai",
+    nm_sales_f12: "20 tantangan makan – 10 besar dan 10 mini – Anda yang memilih dan menentukan kapan mulai, plus tantangan pengembangan diri setiap minggu",
     nm_sales_f11: "Check-in malam – lapar, energi, dan suasana hati",
-    nm_sales_f10: "Minuman dengan kalori otomatis, dan olahraga dengan kalori yang terbakar",
-    nm_sales_f9: "Tersinkron dengan Pelacak Makanan Harian dan Hariku",
+    nm_sales_f10: "Kopi dan minuman – pilih dari daftar, kalorinya sudah termasuk dalam menu",
+    
     nm_sales_f8: "Menu fleksibel: hapus satu waktu makan dan kalorinya dibagi ke waktu makan lain, jadi total hari tetap. Dan seminggu sekali – makan bebas yang direncanakan",
     nm_sales_g_journey: "🏆 Motivasi dan perjalanan",
     nm_sales_g_track: "✓ Setiap hari",
@@ -3169,7 +3169,7 @@ translations.id = {
     faq_q_new_me_swap: "Bagaimana cara kerja penggantian dan urutan makan di NOT10 Nourish+?",
     nm_sales_f7: "Perjalanan kemajuan dengan tonggak, pencapaian, ukuran tubuh, dan foto sebelum/sesudah bagi yang mau",
     nm_sales_f6: "Daftar belanja otomatis dari menu yang dipilih, dan pengingat waktu makan",
-    nm_sales_f5: "Penggantian pintar – dari menu, dari makanan tersimpan, atau ditulis dengan AI",
+    nm_sales_f5: "Ganti dengan sekali ketuk – makanan apa pun bisa diganti pilihan lain dari menu, kalorinya kurang lebih sama",
     nm_story_outro_text: "Banyak hari baik, selangkah demi selangkah.",
     nm_story_outro_title: "Konsistensi adalah rahasianya",
     nm_story_control_text: "Buat di rumah dari bahan yang pasti dan simpan sebagai makanan tersimpan di aplikasi – lain kali cukup sekali ketuk.",
@@ -3857,7 +3857,7 @@ translations.id = {
     nm_unlocking: "Mengonfirmasi pembelianmu…",
     nm_buy_btn: "Dapatkan NOT10 Nourish+",
     nm_sales_f4: "Menu siap lengkap untuk 1.300 dan 1.500 – semua pilihan untuk setiap waktu makan – sebagai PDF siap cetak, dalam bahasa Anda",
-    nm_sales_f3: "Tampilan bulanan dengan pelacakan berat badan",
+    nm_sales_f3: "Papan bulanan dan tabel harian – semua hari menu dalam sekali lihat",
     nm_sales_f2: "✓ harian untuk setiap makan, plus sisa kalori hari ini",
     nm_sales_f1: "Rencana siap pakai: 1.300 / 1.500 kkal, dan 2.400 untuk yang ingin menambah berat badan – dengan setidaknya 3 pilihan untuk setiap waktu makan",
     nm_sales_subtitle: "Menu harian siap pakai sesuai kalori yang Anda pilih, dari 1.200 hingga 4.000 – dengan pelacakan, penggantian pintar, tantangan, dan perjalanan kemajuan.", nm_sales_sky: "Dan di sepanjang jalan – bantuan ajaib dari Sky",
@@ -4391,4 +4391,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '827';

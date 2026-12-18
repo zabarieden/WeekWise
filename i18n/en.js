@@ -977,7 +977,7 @@ translations.en = {
     magic_picker_title: "Your magical world",
     magic_rose_name: "Rose Fairy",
     magic_stardust_name: "Stardust",
-    nm_sales_f14: "5 magical themes with sparkles", nm_sales_f16: "Sky is with you all the way: he explains at the start, gives tips, and grows from Sky 1 to Sky 3 as you progress", nm_sales_f15: "A menu for your own need too: any calorie amount from 1,200 to 4,000, and the day adds up exactly to it",
+    nm_sales_f14: "5 magical themes with sparkles", nm_sales_f16: "Sky is with you all the way: he explains at the start, gives tips, and grows from Sky 1 to Sky 3 as you progress", nm_sales_f17: "A magical world map – every good day lights a stone on the path, and keys from challenges open surprises along the way", nm_sales_f15: "A menu for your own need too: any calorie amount from 1,200 to 4,000, and the day adds up exactly to it",
     nm_settings_magic: "Magical theme",
     notes_look_clean: "Clean list",
     notes_look_glass: "Glass",
@@ -2806,10 +2806,10 @@ translations.en = {
     nm_sales_how1: "Pick monthly or one payment – NOT10 Nourish+ opens right away",
     nm_sales_how_title: "How it works",
     nm_sales_f13: "A big surprise after all 20 challenges",
-    nm_sales_f12: "20 challenges – 10 big and 10 mini – picked by you, started when you choose",
+    nm_sales_f12: "20 food challenges – 10 big and 10 mini – picked by you, started when you choose, and every week a personal growth challenge too",
     nm_sales_f11: "An evening check-in – hunger, energy and mood",
-    nm_sales_f10: "Drinks with automatic calories, and workouts with the calories they burned",
-    nm_sales_f9: "Synced with the Daily Meal Tracker and My Day",
+    nm_sales_f10: "Coffee and drinks – pick from the list, and their calories are already part of the menu",
+    
     nm_sales_f8: "A flexible menu: skip a meal and its calories are shared among the other meals, so the day's total stays. And once a week – a planned free meal",
     nm_sales_g_journey: "🏆 Motivation and journey",
     nm_sales_g_track: "✓ Every day",
@@ -3170,7 +3170,7 @@ translations.en = {
     faq_q_new_me_swap: "How do swaps and the meal order work in NOT10 Nourish+?",
     nm_sales_f7: "A progress journey with milestones, achievements, body measurements, and before/after photos for anyone who wants them",
     nm_sales_f6: "An automatic shopping list from the chosen menu, and meal reminders",
-    nm_sales_f5: "Smart swaps – from the menu, from your saved meals or written with AI",
+    nm_sales_f5: "Swap with one tap – any meal changes to another option from the menu, with about the same calories",
     nm_story_outro_text: "Many good days, one step at a time.",
     nm_story_outro_title: "Consistency is the secret",
     nm_story_control_text: "Make it at home from the exact ingredients and save it as a saved meal in the app – next time it's one tap.",
@@ -3859,7 +3859,7 @@ translations.en = {
     nm_unlocking: "Confirming your purchase…",
     nm_buy_btn: "Get NOT10 Nourish+",
     nm_sales_f4: "The full ready menu of 1,300 and 1,500 – every option for every meal – as a printable PDF, in your language",
-    nm_sales_f3: "A monthly view with weight tracking",
+    nm_sales_f3: "A monthly board and a daily table – every day of the menu at a glance",
     nm_sales_f2: "A daily ✓ for each meal, plus how many calories are left today",
     nm_sales_f1: "Ready plans: 1,300 / 1,500 calories, and 2,400 for anyone who wants to gain weight – with at least 3 options for each meal",
     nm_sales_subtitle: "A ready daily menu for the calories you choose, from 1,200 to 4,000 – with tracking, smart swaps, challenges and a progress journey.", nm_sales_sky: "And along the way – magical help from Sky",
@@ -4385,4 +4385,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '827';

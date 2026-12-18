@@ -977,7 +977,7 @@ translations.vi = {
     magic_picker_title: "Thế giới phép thuật của bạn",
     magic_rose_name: "Tiên hoa hồng",
     magic_stardust_name: "Bụi sao",
-    nm_sales_f14: "5 giao diện phép thuật lấp lánh", nm_sales_f16: "Sky đồng hành suốt chặng đường: giải thích lúc đầu, đưa lời khuyên, và lớn dần từ Sky 1 đến Sky 3 khi bạn tiến bộ", nm_sales_f15: "Cũng có thực đơn theo nhu cầu: bất kỳ lượng calo nào từ 1.200 đến 4.000, và tổng cả ngày đúng bằng con số đó",
+    nm_sales_f14: "5 giao diện phép thuật lấp lánh", nm_sales_f16: "Sky đồng hành suốt chặng đường: giải thích lúc đầu, đưa lời khuyên, và lớn dần từ Sky 1 đến Sky 3 khi bạn tiến bộ", nm_sales_f17: "Bản đồ thế giới kỳ diệu – mỗi ngày tốt thắp sáng một viên đá trên lối đi, và chìa khóa từ thử thách mở ra bất ngờ dọc đường", nm_sales_f15: "Cũng có thực đơn theo nhu cầu: bất kỳ lượng calo nào từ 1.200 đến 4.000, và tổng cả ngày đúng bằng con số đó",
     nm_settings_magic: "Giao diện phép thuật",
     notes_look_clean: "Danh sách gọn",
     notes_look_glass: "Kính",
@@ -2805,10 +2805,10 @@ translations.vi = {
     nm_sales_how1: "Chọn hằng tháng hoặc trả một lần – NOT10 Nourish+ mở ngay",
     nm_sales_how_title: "Cách hoạt động",
     nm_sales_f13: "Một bất ngờ lớn sau cả 20 thử thách",
-    nm_sales_f12: "20 thử thách – 10 lớn và 10 nhỏ – tự chọn và bắt đầu khi muốn",
+    nm_sales_f12: "20 thử thách ăn uống – 10 lớn và 10 nhỏ – tự chọn và bắt đầu khi muốn, cùng một thử thách phát triển bản thân mỗi tuần",
     nm_sales_f11: "Check-in buổi tối – cơn đói, năng lượng và tâm trạng",
-    nm_sales_f10: "Đồ uống tự tính calo, và buổi tập kèm lượng calo đã đốt",
-    nm_sales_f9: "Đồng bộ với Theo Dõi Bữa Ăn Hàng Ngày và Ngày Của Tôi",
+    nm_sales_f10: "Cà phê và đồ uống – chọn từ danh sách, lượng calo đã nằm sẵn trong thực đơn",
+    
     nm_sales_f8: "Thực đơn linh hoạt: bỏ một bữa thì calo của bữa đó được chia cho các bữa còn lại, nên tổng cả ngày vẫn giữ nguyên. Và mỗi tuần một lần – một bữa tự do có kế hoạch",
     nm_sales_g_journey: "🏆 Động lực và hành trình",
     nm_sales_g_track: "✓ Mỗi ngày",
@@ -3169,7 +3169,7 @@ translations.vi = {
     faq_q_new_me_swap: "Đổi món và thứ tự bữa ăn hoạt động thế nào trong NOT10 Nourish+?",
     nm_sales_f7: "Hành trình tiến bộ với các cột mốc, thành tích, số đo cơ thể, và ảnh trước/sau cho ai muốn",
     nm_sales_f6: "Danh sách mua sắm tự động từ thực đơn đã chọn, và nhắc nhở bữa ăn",
-    nm_sales_f5: "Đổi món thông minh – từ thực đơn, từ bữa ăn đã lưu hoặc viết bằng AI",
+    nm_sales_f5: "Đổi chỉ với một chạm – bữa nào cũng đổi được sang lựa chọn khác trong thực đơn, lượng calo gần như bằng nhau",
     nm_story_outro_text: "Nhiều ngày tốt, từng bước một.",
     nm_story_outro_title: "Bí quyết là sự kiên trì",
     nm_story_control_text: "Tự nấu ở nhà với nguyên liệu chính xác và lưu thành bữa ăn đã lưu trong ứng dụng – lần sau chỉ cần một chạm.",
@@ -3857,7 +3857,7 @@ translations.vi = {
     nm_unlocking: "Đang xác nhận giao dịch mua…",
     nm_buy_btn: "Mua NOT10 Nourish+",
     nm_sales_f4: "Toàn bộ thực đơn có sẵn 1.300 và 1.500 – mọi lựa chọn cho mỗi bữa – dưới dạng PDF để in, bằng ngôn ngữ của bạn",
-    nm_sales_f3: "Chế độ xem theo tháng kèm theo dõi cân nặng",
+    nm_sales_f3: "Bảng tháng và bảng ngày – mọi ngày của thực đơn trong một cái nhìn",
     nm_sales_f2: "Dấu ✓ hằng ngày cho mỗi bữa, kèm số calo còn lại hôm nay",
     nm_sales_f1: "Kế hoạch có sẵn: 1.300 / 1.500 kcal, và 2.400 cho ai muốn tăng cân – với ít nhất 3 lựa chọn cho mỗi bữa",
     nm_sales_subtitle: "Thực đơn hằng ngày soạn sẵn theo lượng calo bạn chọn, từ 1.200 đến 4.000 – kèm theo dõi, đổi món thông minh, thử thách và hành trình tiến bộ.", nm_sales_sky: "Và trên đường đi – sự giúp đỡ kỳ diệu từ Sky",
@@ -4391,4 +4391,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '827';

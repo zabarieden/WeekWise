@@ -977,7 +977,7 @@ translations.ro = {
     magic_picker_title: "Lumea ta magică",
     magic_rose_name: "Zâna trandafirilor",
     magic_stardust_name: "Praf de stele",
-    nm_sales_f14: "5 teme magice cu sclipici", nm_sales_f16: "Sky te însoțește tot drumul: explică la început, dă sfaturi și crește de la Sky 1 la Sky 3 pe măsură ce avansezi", nm_sales_f15: "Și un meniu după nevoie: orice număr de calorii între 1.200 și 4.000, iar ziua ajunge exact la el",
+    nm_sales_f14: "5 teme magice cu sclipici", nm_sales_f16: "Sky te însoțește tot drumul: explică la început, dă sfaturi și crește de la Sky 1 la Sky 3 pe măsură ce avansezi", nm_sales_f17: "O hartă magică a lumii – fiecare zi bună aprinde o piatră pe cărare, iar cheile din provocări deschid surprize pe drum", nm_sales_f15: "Și un meniu după nevoie: orice număr de calorii între 1.200 și 4.000, iar ziua ajunge exact la el",
     nm_settings_magic: "Temă magică",
     notes_look_clean: "Listă simplă",
     notes_look_glass: "Sticlă",
@@ -2808,10 +2808,10 @@ translations.ro = {
     nm_sales_how1: "Alegi lunar sau plată unică – NOT10 Nourish+ se deschide imediat",
     nm_sales_how_title: "Cum funcționează",
     nm_sales_f13: "O surpriză mare după toate cele 20 de provocări",
-    nm_sales_f12: "20 de provocări – 10 mari și 10 mini – alese de tine, începute când vrei",
+    nm_sales_f12: "20 de provocări de alimentație – 10 mari și 10 mini – alese de tine, începute când vrei, plus o provocare de dezvoltare personală în fiecare săptămână",
     nm_sales_f11: "Un bilanț de seară – foame, energie și dispoziție",
-    nm_sales_f10: "Băuturi cu calorii calculate automat și antrenamente cu caloriile arse",
-    nm_sales_f9: "Sincronizat cu Jurnalul Zilnic de Alimentație și Ziua Mea",
+    nm_sales_f10: "Cafea și băuturi – alegi din listă, iar caloriile lor sunt deja incluse în meniu",
+    
     nm_sales_f8: "Meniu flexibil: scoți o masă și caloriile ei se împart între celelalte, așa că totalul zilei rămâne. Și o dată pe săptămână – o masă liberă planificată",
     nm_sales_g_journey: "🏆 Motivație și călătorie",
     nm_sales_g_track: "✓ În fiecare zi",
@@ -3172,7 +3172,7 @@ translations.ro = {
     faq_q_new_me_swap: "Cum funcționează schimbările și ordinea meselor în NOT10 Nourish+?",
     nm_sales_f7: "O călătorie a progresului cu repere, realizări, măsurători ale corpului și poze înainte/după pentru cine vrea",
     nm_sales_f6: "Listă de cumpărături automată din meniul ales și mementouri pentru mese",
-    nm_sales_f5: "Schimburi inteligente – din meniu, din mesele tale salvate sau scrise cu AI",
+    nm_sales_f5: "Schimb dintr-o atingere – orice masă trece la altă opțiune din meniu, cu cam aceleași calorii",
     nm_story_outro_text: "Multe zile bune, pas cu pas.",
     nm_story_outro_title: "Consecvența e secretul",
     nm_story_control_text: "Prepară-l acasă din ingredientele exacte și salvează-l ca masă salvată în aplicație – data viitoare e o singură atingere.",
@@ -3860,7 +3860,7 @@ translations.ro = {
     nm_unlocking: "Se confirmă achiziția…",
     nm_buy_btn: "Obține NOT10 Nourish+",
     nm_sales_f4: "Meniul complet gata făcut de 1.300 și 1.500 – toate opțiunile pentru fiecare masă – ca PDF de printat, în limba ta",
-    nm_sales_f3: "O vedere lunară cu monitorizarea greutății",
+    nm_sales_f3: "Un panou lunar și un tabel zilnic – toate zilele meniului dintr-o privire",
     nm_sales_f2: "O bifă ✓ zilnică pentru fiecare masă, plus câte calorii mai rămân azi",
     nm_sales_f1: "Planuri gata făcute: 1.300 / 1.500 kcal și 2.400 pentru cine vrea să ia în greutate – cu cel puțin 3 opțiuni pentru fiecare masă",
     nm_sales_subtitle: "Un meniu zilnic gata făcut pentru caloriile pe care le alegi, de la 1.200 la 4.000 – cu monitorizare, schimburi inteligente, provocări și o călătorie a progresului.", nm_sales_sky: "Și pe drum – ajutor magic de la Sky",
@@ -4396,4 +4396,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '827';

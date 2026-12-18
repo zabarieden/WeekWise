@@ -977,7 +977,7 @@ translations.zh = {
     magic_picker_title: "你的魔法世界",
     magic_rose_name: "玫瑰仙子",
     magic_stardust_name: "星尘",
-    nm_sales_f14: "5 款带闪光的魔法主题", nm_sales_f16: "Sky 全程陪伴：开始时讲解、给出建议，并随着你的进步从 Sky 1 长成 Sky 3", nm_sales_f15: "也可以按需求定制菜单：1,200 到 4,000 之间的任意卡路里，一天的总量正好等于它",
+    nm_sales_f14: "5 款带闪光的魔法主题", nm_sales_f16: "Sky 全程陪伴：开始时讲解、给出建议，并随着你的进步从 Sky 1 长成 Sky 3", nm_sales_f17: "魔法世界地图——每个达标日点亮小路上的一块石头，挑战得到的钥匙会打开路上的惊喜", nm_sales_f15: "也可以按需求定制菜单：1,200 到 4,000 之间的任意卡路里，一天的总量正好等于它",
     nm_settings_magic: "魔法主题",
     notes_look_clean: "简洁列表",
     notes_look_glass: "玻璃",
@@ -2805,10 +2805,10 @@ translations.zh = {
     nm_sales_how1: "选择按月或一次性付款——NOT10 Nourish+ 立即开启",
     nm_sales_how_title: "如何运作",
     nm_sales_f13: "完成全部 20 项挑战后，有一个大惊喜",
-    nm_sales_f12: "20 项挑战——10 项大挑战和 10 项小挑战——自己选择，自己决定何时开始",
+    nm_sales_f12: "20 项饮食挑战——10 项大挑战和 10 项小挑战——自己选择、自己决定何时开始，每周还有一个自我成长挑战",
     nm_sales_f11: "晚间打卡——饥饿感、精力和心情",
-    nm_sales_f10: "饮品热量自动计算，运动显示消耗的热量",
-    nm_sales_f9: "与每日饮食记录和「我的一天」同步",
+    nm_sales_f10: "咖啡和饮品——从列表里选，热量已经算进菜单",
+    
     nm_sales_f8: "灵活菜单：去掉一餐，它的卡路里会分配到其他餐，一天的总量不变。每周还有一次计划好的自由餐",
     nm_sales_g_journey: "🏆 动力与旅程",
     nm_sales_g_track: "✓ 每一天",
@@ -3169,7 +3169,7 @@ translations.zh = {
     faq_q_new_me_swap: "NOT10 Nourish+ 中的更换和餐次顺序是如何运作的？",
     nm_sales_f7: "进步之旅：里程碑、成就、身体围度，以及可选的前后对比照片",
     nm_sales_f6: "根据所选菜单自动生成购物清单，以及用餐提醒",
-    nm_sales_f5: "智能更换——从菜单、已保存的餐食中选择，或由 AI 填写",
+    nm_sales_f5: "一点即换——每一餐都能换成菜单里的另一个选项，热量差不多",
     nm_story_outro_text: "许多个好日子，一步一步来。",
     nm_story_outro_title: "坚持就是秘诀",
     nm_story_control_text: "用准确的食材在家制作，并在应用中保存为已保存的食物——下次点一下就行。",
@@ -3857,7 +3857,7 @@ translations.zh = {
     nm_unlocking: "正在确认购买…",
     nm_buy_btn: "获取 NOT10 Nourish+",
     nm_sales_f4: "1,300 和 1,500 的完整现成菜单——每餐的所有选项——可打印的 PDF，用你的语言",
-    nm_sales_f3: "带体重记录的月视图",
+    nm_sales_f3: "月度看板和每日表格——菜单的每一天一目了然",
     nm_sales_f2: "每餐每天打 ✓，并显示今天还剩多少卡路里",
     nm_sales_f1: "现成计划：1,300 / 1,500 千卡，以及适合想增重者的 2,400 千卡，每餐至少 3 个选项",
     nm_sales_subtitle: "按你选择的热量（1,200 到 4,000 千卡）准备好的每日菜单——附带记录、智能更换、挑战和进步之旅。", nm_sales_sky: "一路上，还有 Sky 的神奇帮助",
@@ -4391,4 +4391,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '827';

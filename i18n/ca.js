@@ -977,7 +977,7 @@ translations.ca = {
     magic_picker_title: "El teu món màgic",
     magic_rose_name: "Fada de les roses",
     magic_stardust_name: "Pols d'estels",
-    nm_sales_f14: "5 temes màgics amb espurnes", nm_sales_f16: "Sky t'acompanya tot el camí: explica al principi, dona consells i creix de Sky 1 a Sky 3 a mesura que avances", nm_sales_f15: "També un menú a mida: qualsevol quantitat de calories entre 1.200 i 4.000, i el dia suma exactament això",
+    nm_sales_f14: "5 temes màgics amb espurnes", nm_sales_f16: "Sky t'acompanya tot el camí: explica al principi, dona consells i creix de Sky 1 a Sky 3 a mesura que avances", nm_sales_f17: "Un mapa del món màgic: cada dia bo encén una pedra del camí, i les claus dels reptes obren sorpreses", nm_sales_f15: "També un menú a mida: qualsevol quantitat de calories entre 1.200 i 4.000, i el dia suma exactament això",
     nm_settings_magic: "Tema màgic",
     notes_look_clean: "Llista neta",
     notes_look_glass: "Vidre",
@@ -2805,10 +2805,10 @@ translations.ca = {
     nm_sales_how1: "Tria mensual o pagament únic – NOT10 Nourish+ s'obre a l'instant",
     nm_sales_how_title: "Com funciona",
     nm_sales_f13: "Una gran sorpresa després dels 20 reptes",
-    nm_sales_f12: "20 reptes – 10 de grans i 10 de mini – tu tries quin i quan comença",
+    nm_sales_f12: "20 reptes d'alimentació – 10 de grans i 10 de mini – tu tries quin i quan comença, i cada setmana també un repte de creixement personal",
     nm_sales_f11: "Una valoració del vespre – gana, energia i estat d'ànim",
-    nm_sales_f10: "Begudes amb calories automàtiques, i entrenaments amb les calories cremades",
-    nm_sales_f9: "Sincronitzat amb el Registre Diari d'Àpats i El Meu Dia",
+    nm_sales_f10: "Cafè i begudes: tries de la llista i les seves calories ja són dins del menú",
+    
     nm_sales_f8: "Menú flexible: treus un àpat i les seves calories es reparteixen entre els altres, així el total del dia es manté. I un cop per setmana, un àpat lliure planificat",
     nm_sales_g_journey: "🏆 Motivació i camí",
     nm_sales_g_track: "✓ Cada dia",
@@ -3169,7 +3169,7 @@ translations.ca = {
     faq_q_new_me_swap: "Com funcionen els canvis i l'ordre dels àpats a NOT10 Nourish+?",
     nm_sales_f7: "Un camí de progrés amb fites, assoliments, mesures del cos i fotos d'abans i després per a qui en vulgui",
     nm_sales_f6: "Llista de la compra automàtica del menú triat, i recordatoris dels àpats",
-    nm_sales_f5: "Canvis intel·ligents – del menú, dels teus àpats desats o escrits amb IA",
+    nm_sales_f5: "Canvi amb un toc: qualsevol àpat passa a una altra opció del menú, amb més o menys les mateixes calories",
     nm_story_outro_text: "Molts dies bons, pas a pas.",
     nm_story_outro_title: "La constància és el secret",
     nm_story_control_text: "Fes-ho a casa amb els ingredients exactes i desa-ho com a àpat desat a l'app – la propera vegada n'hi haurà prou amb un toc.",
@@ -3857,7 +3857,7 @@ translations.ca = {
     nm_unlocking: "S'està confirmant la compra…",
     nm_buy_btn: "Obtén NOT10 Nourish+",
     nm_sales_f4: "El menú preparat complet d'1.300 i 1.500 – totes les opcions de cada àpat – en PDF per imprimir, en el teu idioma",
-    nm_sales_f3: "Una vista mensual amb seguiment del pes",
+    nm_sales_f3: "Un tauler mensual i una taula diària: tots els dies del menú d'un cop d'ull",
     nm_sales_f2: "Un ✓ diari per a cada àpat, i quantes calories et queden avui",
     nm_sales_f1: "Plans preparats: 1.300 / 1.500 kcal, i 2.400 per a qui vol guanyar pes – amb almenys 3 opcions per a cada àpat",
     nm_sales_subtitle: "Un menú diari a punt per a les calories que triïs, de 1.200 a 4.000 – amb seguiment, canvis intel·ligents, reptes i un camí de progrés.", nm_sales_sky: "I pel camí, l'ajuda màgica de Sky",
@@ -4393,4 +4393,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '827';

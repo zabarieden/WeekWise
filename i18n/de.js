@@ -977,7 +977,7 @@ translations.de = {
     magic_picker_title: "Deine magische Welt",
     magic_rose_name: "Rosenfee",
     magic_stardust_name: "Sternenstaub",
-    nm_sales_f14: "5 magische Designs mit Glitzer", nm_sales_f16: "Sky begleitet dich den ganzen Weg: erklärt am Anfang, gibt Tipps und wächst mit deinen Fortschritten von Sky 1 zu Sky 3", nm_sales_f15: "Auch ein Menü nach deinem Bedarf: jede Kalorienmenge zwischen 1.200 und 4.000, und der Tag ergibt genau diese Summe",
+    nm_sales_f14: "5 magische Designs mit Glitzer", nm_sales_f16: "Sky begleitet dich den ganzen Weg: erklärt am Anfang, gibt Tipps und wächst mit deinen Fortschritten von Sky 1 zu Sky 3", nm_sales_f17: "Eine magische Weltkarte – jeder gute Tag lässt einen Stein auf dem Weg leuchten, und Schlüssel aus den Challenges öffnen Überraschungen unterwegs", nm_sales_f15: "Auch ein Menü nach deinem Bedarf: jede Kalorienmenge zwischen 1.200 und 4.000, und der Tag ergibt genau diese Summe",
     nm_settings_magic: "Magisches Design",
     notes_look_clean: "Schlichte Liste",
     notes_look_glass: "Glas",
@@ -2805,10 +2805,10 @@ translations.de = {
     nm_sales_how1: "Monatlich oder Einmalzahlung wählen – NOT10 Nourish+ öffnet sich sofort",
     nm_sales_how_title: "So funktioniert's",
     nm_sales_f13: "Eine große Überraschung nach allen 20 Challenges",
-    nm_sales_f12: "20 Challenges – 10 große und 10 Mini – du wählst aus und startest, wann du willst",
+    nm_sales_f12: "20 Ernährungs-Challenges – 10 große und 10 Mini – du wählst aus und startest, wann du willst, und jede Woche auch eine Challenge für persönliche Entwicklung",
     nm_sales_f11: "Ein Abend-Check-in – Hunger, Energie und Stimmung",
-    nm_sales_f10: "Getränke mit automatischen Kalorien und Workouts mit den verbrannten Kalorien",
-    nm_sales_f9: "Synchron mit dem Täglichen Mahlzeiten-Tracker und Mein Tag",
+    nm_sales_f10: "Kaffee und Getränke – aus der Liste wählen, ihre Kalorien sind schon im Menü eingeplant",
+    
     nm_sales_f8: "Flexibles Menü: Lässt du eine Mahlzeit weg, werden ihre Kalorien auf die anderen verteilt – die Tagessumme bleibt. Und einmal pro Woche – eine geplante freie Mahlzeit",
     nm_sales_g_journey: "🏆 Motivation und Reise",
     nm_sales_g_track: "✓ Jeden Tag",
@@ -3169,7 +3169,7 @@ translations.de = {
     faq_q_new_me_swap: "Wie funktionieren das Tauschen und die Reihenfolge der Mahlzeiten in NOT10 Nourish+?",
     nm_sales_f7: "Eine Fortschrittsreise mit Meilensteinen, Erfolgen, Körpermaßen und Vorher-nachher-Fotos für alle, die möchten",
     nm_sales_f6: "Eine automatische Einkaufsliste aus dem gewählten Menü und Erinnerungen an die Mahlzeiten",
-    nm_sales_f5: "Smarter Tausch – aus dem Menü, aus deinen gespeicherten Mahlzeiten oder mit KI geschrieben",
+    nm_sales_f5: "Tausch mit einem Tipp – jede Mahlzeit wechselt zu einer anderen Option aus dem Menü, mit etwa gleich vielen Kalorien",
     nm_story_outro_text: "Viele gute Tage, Schritt für Schritt.",
     nm_story_outro_title: "Beständigkeit ist das Geheimnis",
     nm_story_control_text: "Koch es zu Hause mit den genauen Zutaten und speichere es als gespeicherte Mahlzeit in der App – beim nächsten Mal genügt ein Tipp.",
@@ -3857,7 +3857,7 @@ translations.de = {
     nm_unlocking: "Kauf wird bestätigt…",
     nm_buy_btn: "NOT10 Nourish+ holen",
     nm_sales_f4: "Das komplette fertige Menü für 1.300 und 1.500 – alle Optionen für jede Mahlzeit – als druckbares PDF in deiner Sprache",
-    nm_sales_f3: "Eine Monatsansicht mit Gewichtsverlauf",
+    nm_sales_f3: "Eine Monatsübersicht und eine Tagestabelle – alle Tage des Menüs auf einen Blick",
     nm_sales_f2: "Ein tägliches ✓ für jede Mahlzeit – plus die heute noch übrigen Kalorien",
     nm_sales_f1: "Fertige Pläne: 1.300 / 1.500 kcal und 2.400 für alle, die zunehmen möchten – mit mindestens 3 Optionen für jede Mahlzeit",
     nm_sales_subtitle: "Ein fertiger Tagesplan für die Kalorien, die du wählst, von 1.200 bis 4.000 – mit Tracking, smartem Tausch, Challenges und einer Fortschrittsreise.", nm_sales_sky: "Und unterwegs – magische Hilfe von Sky",
@@ -4391,4 +4391,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '827';

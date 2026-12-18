@@ -977,7 +977,7 @@ translations.es = {
     magic_picker_title: "Tu mundo mágico",
     magic_rose_name: "Hada de las rosas",
     magic_stardust_name: "Polvo de estrellas",
-    nm_sales_f14: "5 temas mágicos con destellos", nm_sales_f16: "Sky te acompaña todo el camino: explica al principio, da consejos y crece de Sky 1 a Sky 3 a medida que avanzas", nm_sales_f15: "También un menú a tu medida: cualquier cantidad de calorías entre 1.200 y 4.000, y el día suma exactamente eso",
+    nm_sales_f14: "5 temas mágicos con destellos", nm_sales_f16: "Sky te acompaña todo el camino: explica al principio, da consejos y crece de Sky 1 a Sky 3 a medida que avanzas", nm_sales_f17: "Un mapa mágico del mundo: cada día bueno enciende una piedra del camino, y las llaves de los retos abren sorpresas", nm_sales_f15: "También un menú a tu medida: cualquier cantidad de calorías entre 1.200 y 4.000, y el día suma exactamente eso",
     nm_settings_magic: "Tema mágico",
     notes_look_clean: "Lista limpia",
     notes_look_glass: "Cristal",
@@ -2805,10 +2805,10 @@ translations.es = {
     nm_sales_how1: "Elige mensual o pago único: NOT10 Nourish+ se abre al instante",
     nm_sales_how_title: "Cómo funciona",
     nm_sales_f13: "Una gran sorpresa tras los 20 retos",
-    nm_sales_f12: "20 retos (10 grandes y 10 mini): tú eliges cuál y cuándo empieza",
+    nm_sales_f12: "20 retos de alimentación (10 grandes y 10 mini): tú eliges cuál y cuándo empieza, y cada semana también un reto de crecimiento personal",
     nm_sales_f11: "Un check-in de la noche: hambre, energía y ánimo",
-    nm_sales_f10: "Bebidas con calorías automáticas, y entrenamientos con las calorías quemadas",
-    nm_sales_f9: "Sincronizado con el Registro Diario de Comidas y Mi Día",
+    nm_sales_f10: "Café y bebidas: eliges de la lista y sus calorías ya están dentro del menú",
+    
     nm_sales_f8: "Menú flexible: quitas una comida y sus calorías se reparten entre las demás, así el total del día se mantiene. Y una vez por semana, una comida libre planificada",
     nm_sales_g_journey: "🏆 Motivación y camino",
     nm_sales_g_track: "✓ Cada día",
@@ -3169,7 +3169,7 @@ translations.es = {
     faq_q_new_me_swap: "¿Cómo funcionan los cambios y el orden de las comidas en NOT10 Nourish+?",
     nm_sales_f7: "Un camino de progreso con hitos, logros, medidas corporales y fotos de antes y después para quien quiera",
     nm_sales_f6: "Lista de la compra automática del menú elegido, y recordatorios de comidas",
-    nm_sales_f5: "Cambios inteligentes: del menú, de tus comidas guardadas o escritos con IA",
+    nm_sales_f5: "Cambio con un toque: cualquier comida se cambia por otra opción del menú, con más o menos las mismas calorías",
     nm_story_outro_text: "Muchos días buenos, paso a paso.",
     nm_story_outro_title: "La constancia es el secreto",
     nm_story_control_text: "Prepáralo en casa con los ingredientes exactos y guárdalo como comida guardada en la app: la próxima vez será un solo toque.",
@@ -3857,7 +3857,7 @@ translations.es = {
     nm_unlocking: "Confirmando tu compra…",
     nm_buy_btn: "Obtener NOT10 Nourish+",
     nm_sales_f4: "El menú listo completo de 1.300 y 1.500 – todas las opciones de cada comida – en un PDF para imprimir, en tu idioma",
-    nm_sales_f3: "Vista mensual con seguimiento del peso",
+    nm_sales_f3: "Un tablero mensual y una tabla diaria: todos los días del menú de un vistazo",
     nm_sales_f2: "Un ✓ diario para cada comida y las calorías que te quedan hoy",
     nm_sales_f1: "Planes listos: 1.300 / 1.500 kcal, y 2.400 para quien quiere subir de peso – con al menos 3 opciones para cada comida",
     nm_sales_subtitle: "Un menú diario listo para las calorías que elijas, de 1.200 a 4.000, con seguimiento, cambios inteligentes, retos y un camino de progreso.", nm_sales_sky: "Y por el camino, la ayuda mágica de Sky",
@@ -4391,4 +4391,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '827';

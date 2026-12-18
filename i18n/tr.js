@@ -977,7 +977,7 @@ translations.tr = {
     magic_picker_title: "Büyülü dünyan",
     magic_rose_name: "Gül Perisi",
     magic_stardust_name: "Yıldız Tozu",
-    nm_sales_f14: "Işıltılı 5 büyülü tema", nm_sales_f16: "Sky tüm yol boyunca yanında: başta anlatır, ipuçları verir ve ilerledikçe Sky 1'den Sky 3'e büyür", nm_sales_f15: "İhtiyacına göre bir menü de: 1.200 ile 4.000 arasında istediğin kalori, ve gün tam olarak ona ulaşır",
+    nm_sales_f14: "Işıltılı 5 büyülü tema", nm_sales_f16: "Sky tüm yol boyunca yanında: başta anlatır, ipuçları verir ve ilerledikçe Sky 1'den Sky 3'e büyür", nm_sales_f17: "Büyülü bir dünya haritası – her iyi gün patikada bir taşı yakar, görevlerden gelen anahtarlar yol boyunca sürprizler açar", nm_sales_f15: "İhtiyacına göre bir menü de: 1.200 ile 4.000 arasında istediğin kalori, ve gün tam olarak ona ulaşır",
     nm_settings_magic: "Büyülü tema",
     notes_look_clean: "Sade liste",
     notes_look_glass: "Cam",
@@ -2805,10 +2805,10 @@ translations.tr = {
     nm_sales_how1: "Aylık ya da tek ödeme seç – NOT10 Nourish+ hemen açılır",
     nm_sales_how_title: "Nasıl çalışır",
     nm_sales_f13: "20 görevin hepsinden sonra büyük bir sürpriz",
-    nm_sales_f12: "20 görev – 10 büyük ve 10 mini – seçimi ve başlangıcı sana ait",
+    nm_sales_f12: "20 beslenme görevi – 10 büyük ve 10 mini – seçimi ve başlangıcı sana ait, üstelik her hafta bir kişisel gelişim görevi",
     nm_sales_f11: "Akşam değerlendirmesi – açlık, enerji ve ruh hâli",
-    nm_sales_f10: "Kalorisi otomatik hesaplanan içecekler ve yakılan kaloriyi gösteren antrenmanlar",
-    nm_sales_f9: "Günlük Öğün Takibi ve Günüm ile senkronize",
+    nm_sales_f10: "Kahve ve içecekler – listeden seçersin, kalorileri zaten menünün içinde",
+    
     nm_sales_f8: "Esnek menü: bir öğünü çıkarırsın, kalorisi diğer öğünlere dağılır ve günün toplamı aynı kalır. Ve haftada bir – planlı serbest öğün",
     nm_sales_g_journey: "🏆 Motivasyon ve yolculuk",
     nm_sales_g_track: "✓ Her gün",
@@ -3169,7 +3169,7 @@ translations.tr = {
     faq_q_new_me_swap: "NOT10 Nourish+'ta değişimler ve öğün sırası nasıl çalışır?",
     nm_sales_f7: "Kilometre taşları, başarılar ve vücut ölçüleriyle bir ilerleme yolculuğu; isteyenler için önce/sonra fotoğrafları",
     nm_sales_f6: "Seçilen menüden otomatik alışveriş listesi ve öğün hatırlatmaları",
-    nm_sales_f5: "Akıllı değişimler – menüden, kayıtlı öğünlerinden veya yapay zekâyla yazılmış",
+    nm_sales_f5: "Tek dokunuşla değişim – her öğün menüdeki başka bir seçenekle, aşağı yukarı aynı kaloriyle değişir",
     nm_story_outro_text: "Birçok iyi gün, adım adım.",
     nm_story_outro_title: "Sır tutarlılıkta",
     nm_story_control_text: "Evde tam malzemelerle hazırla ve uygulamada kayıtlı öğün olarak kaydet – bir dahaki sefere tek dokunuş yeter.",
@@ -3857,7 +3857,7 @@ translations.tr = {
     nm_unlocking: "Satın alma işlemin onaylanıyor…",
     nm_buy_btn: "NOT10 Nourish+'ı al",
     nm_sales_f4: "1.300 ve 1.500'ün hazır menüsünün tamamı – her öğünün tüm seçenekleri – yazdırılabilir PDF olarak, kendi dilinde",
-    nm_sales_f3: "Kilo takibiyle aylık görünüm",
+    nm_sales_f3: "Aylık pano ve günlük tablo – menünün tüm günleri tek bakışta",
     nm_sales_f2: "Her öğün için günlük ✓ ve bugün kalan kalori miktarı",
     nm_sales_f1: "Hazır planlar: 1.300 / 1.500 kcal ve kilo almak isteyenler için 2.400 – her öğün için en az 3 seçenekle",
     nm_sales_subtitle: "Seçtiğin kaloriye göre hazır günlük menü, 1.200'den 4.000'e kadar – takip, akıllı değişimler, görevler ve bir ilerleme yolculuğuyla.", nm_sales_sky: "Ve yol boyunca – Sky'dan sihirli bir yardım",
@@ -4392,4 +4392,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '827';

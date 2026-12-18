@@ -977,7 +977,7 @@ translations.sw = {
     magic_picker_title: "Ulimwengu wako wa kichawi",
     magic_rose_name: "Kichimbakazi cha Waridi",
     magic_stardust_name: "Vumbi la Nyota",
-    nm_sales_f14: "Mandhari 5 za kichawi zenye kumetameta", nm_sales_f16: "Sky yuko nawe njia nzima: anaeleza mwanzoni, anatoa vidokezo, na anakua kutoka Sky 1 hadi Sky 3 unavyoendelea", nm_sales_f15: "Pia menyu kulingana na mahitaji: kiasi chochote cha kalori kati ya 1,200 na 4,000, na jumla ya siku inafikia hapo hasa",
+    nm_sales_f14: "Mandhari 5 za kichawi zenye kumetameta", nm_sales_f16: "Sky yuko nawe njia nzima: anaeleza mwanzoni, anatoa vidokezo, na anakua kutoka Sky 1 hadi Sky 3 unavyoendelea", nm_sales_f17: "Ramani ya dunia ya kichawi – kila siku nzuri huwasha jiwe moja njiani, na funguo za changamoto hufungua mshangao njiani", nm_sales_f15: "Pia menyu kulingana na mahitaji: kiasi chochote cha kalori kati ya 1,200 na 4,000, na jumla ya siku inafikia hapo hasa",
     nm_settings_magic: "Mandhari ya kichawi",
     notes_look_clean: "Orodha safi",
     notes_look_glass: "Kioo",
@@ -2805,10 +2805,10 @@ translations.sw = {
     nm_sales_how1: "Chagua kila mwezi au malipo moja – NOT10 Nourish+ inafunguka mara moja",
     nm_sales_how_title: "Jinsi inavyofanya kazi",
     nm_sales_f13: "Mshangao mkubwa baada ya changamoto zote 20",
-    nm_sales_f12: "Changamoto 20 – 10 kubwa na 10 ndogo – unachagua na kuanza unapotaka",
+    nm_sales_f12: "Changamoto 20 za lishe – 10 kubwa na 10 ndogo – unachagua na kuanza unapotaka, pamoja na changamoto ya kukua binafsi kila wiki",
     nm_sales_f11: "Tathmini ya jioni – njaa, nguvu na hali ya moyo",
-    nm_sales_f10: "Vinywaji vyenye kalori za kiotomatiki, na mazoezi pamoja na kalori zilizochomwa",
-    nm_sales_f9: "Imeunganishwa na Kifuatiliaji cha Chakula cha Kila Siku na Siku Yangu",
+    nm_sales_f10: "Kahawa na vinywaji – chagua kwenye orodha, na kalori zake tayari ziko ndani ya menyu",
+    
     nm_sales_f8: "Menyu inayobadilika: ukiondoa mlo, kalori zake zinagawanywa kwenye milo mingine, hivyo jumla ya siku inabaki. Na mara moja kwa wiki – mlo huru uliopangwa",
     nm_sales_g_journey: "🏆 Motisha na safari",
     nm_sales_g_track: "✓ Kila siku",
@@ -3169,7 +3169,7 @@ translations.sw = {
     faq_q_new_me_swap: "Ubadilishaji na mpangilio wa milo hufanyaje kazi katika NOT10 Nourish+?",
     nm_sales_f7: "Safari ya maendeleo yenye hatua muhimu, mafanikio, vipimo vya mwili, na picha za kabla/baada kwa anayetaka",
     nm_sales_f6: "Orodha ya ununuzi ya kiotomatiki kutoka kwenye menyu iliyochaguliwa, na vikumbusho vya milo",
-    nm_sales_f5: "Ubadilishaji mahiri – kutoka kwenye menyu, kwenye milo uliyohifadhi au iliyoandikwa kwa AI",
+    nm_sales_f5: "Badilisha kwa mguso mmoja – mlo wowote hubadilika kuwa chaguo jingine la menyu, kalori karibu sawa",
     nm_story_outro_text: "Siku nyingi nzuri, hatua moja baada ya nyingine.",
     nm_story_outro_title: "Uthabiti ndio siri",
     nm_story_control_text: "Kiandae nyumbani kwa viungo kamili na ukihifadhi kama mlo uliohifadhiwa kwenye programu – wakati ujao ni mguso mmoja tu.",
@@ -3857,7 +3857,7 @@ translations.sw = {
     nm_unlocking: "Inathibitisha ununuzi wako…",
     nm_buy_btn: "Pata NOT10 Nourish+",
     nm_sales_f4: "Menyu kamili iliyo tayari ya 1,300 na 1,500 – chaguo zote za kila mlo – kama PDF ya kuchapisha, kwa lugha yako",
-    nm_sales_f3: "Mwonekano wa kila mwezi pamoja na ufuatiliaji wa uzito",
+    nm_sales_f3: "Ubao wa mwezi na jedwali la siku – siku zote za menyu kwa mtazamo mmoja",
     nm_sales_f2: "✓ ya kila siku kwa kila mlo, pamoja na kalori zilizobaki leo",
     nm_sales_f1: "Mipango tayari: 1,300 / 1,500 kcal, na 2,400 kwa anayetaka kuongeza uzito – yenye angalau chaguo 3 kwa kila mlo",
     nm_sales_subtitle: "Menyu ya kila siku iliyo tayari kwa kalori unazochagua, kuanzia 1,200 hadi 4,000 – pamoja na ufuatiliaji, ubadilishaji mahiri, changamoto na safari ya maendeleo.", nm_sales_sky: "Na njiani – msaada wa kichawi kutoka kwa Sky",
@@ -4393,4 +4393,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '827';

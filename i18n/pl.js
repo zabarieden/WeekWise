@@ -977,7 +977,7 @@ translations.pl = {
     magic_picker_title: "Twój magiczny świat",
     magic_rose_name: "Różana wróżka",
     magic_stardust_name: "Gwiezdny pył",
-    nm_sales_f14: "5 magicznych motywów z brokatem", nm_sales_f16: "Sky towarzyszy przez całą drogę: tłumaczy na początku, daje wskazówki i rośnie od Sky 1 do Sky 3 razem z Twoimi postępami", nm_sales_f15: "Także jadłospis według potrzeb: dowolna liczba kalorii od 1200 do 4000, a dzień sumuje się dokładnie do niej",
+    nm_sales_f14: "5 magicznych motywów z brokatem", nm_sales_f16: "Sky towarzyszy przez całą drogę: tłumaczy na początku, daje wskazówki i rośnie od Sky 1 do Sky 3 razem z Twoimi postępami", nm_sales_f17: "Magiczna mapa świata – każdy dobry dzień zapala kamień na ścieżce, a klucze z wyzwań otwierają niespodzianki po drodze", nm_sales_f15: "Także jadłospis według potrzeb: dowolna liczba kalorii od 1200 do 4000, a dzień sumuje się dokładnie do niej",
     nm_settings_magic: "Magiczny motyw",
     notes_look_clean: "Prosta lista",
     notes_look_glass: "Szkło",
@@ -2811,10 +2811,10 @@ translations.pl = {
     nm_sales_how1: "Wybierz miesięcznie lub jednorazowo – NOT10 Nourish+ otwiera się od razu",
     nm_sales_how_title: "Jak to działa",
     nm_sales_f13: "Duża niespodzianka po wszystkich 20 wyzwaniach",
-    nm_sales_f12: "20 wyzwań – 10 dużych i 10 mini – wybór i start należą do Ciebie",
+    nm_sales_f12: "20 wyzwań żywieniowych – 10 dużych i 10 mini – wybór i start należą do Ciebie, a co tydzień także wyzwanie rozwoju osobistego",
     nm_sales_f11: "Wieczorny check-in – głód, energia i nastrój",
-    nm_sales_f10: "Napoje z automatycznie liczonymi kaloriami i treningi ze spalonymi kaloriami",
-    nm_sales_f9: "Zsynchronizowane z Dziennym Rejestrem Posiłków i Moim Dniem",
+    nm_sales_f10: "Kawa i napoje – wybór z listy, a ich kalorie są już wliczone w menu",
+    
     nm_sales_f8: "Elastyczny jadłospis: usuwasz posiłek, a jego kalorie rozkładają się na pozostałe, więc suma dnia zostaje. A raz w tygodniu – zaplanowany wolny posiłek",
     nm_sales_g_journey: "🏆 Motywacja i droga",
     nm_sales_g_track: "✓ Każdego dnia",
@@ -3175,7 +3175,7 @@ translations.pl = {
     faq_q_new_me_swap: "Jak działają zamiany i kolejność posiłków w NOT10 Nourish+?",
     nm_sales_f7: "Podróż postępów z kamieniami milowymi, osiągnięciami, pomiarami ciała i zdjęciami przed/po dla chętnych",
     nm_sales_f6: "Automatyczna lista zakupów z wybranego jadłospisu i przypomnienia o posiłkach",
-    nm_sales_f5: "Sprytne zamiany – z menu, z zapisanych posiłków lub napisane z AI",
+    nm_sales_f5: "Zamiana jednym dotknięciem – każdy posiłek zmienia się na inną opcję z menu, z mniej więcej tymi samymi kaloriami",
     nm_story_outro_text: "Wiele dobrych dni, krok po kroku.",
     nm_story_outro_title: "Konsekwencja to sekret",
     nm_story_control_text: "Przygotuj danie w domu z dokładnych składników i zapisz je jako zapisany posiłek w aplikacji – następnym razem wystarczy jedno dotknięcie.",
@@ -3863,7 +3863,7 @@ translations.pl = {
     nm_unlocking: "Potwierdzanie zakupu…",
     nm_buy_btn: "Kup NOT10 Nourish+",
     nm_sales_f4: "Pełny gotowy jadłospis 1300 i 1500 – wszystkie opcje na każdy posiłek – jako PDF do wydruku, w Twoim języku",
-    nm_sales_f3: "Widok miesięczny ze śledzeniem wagi",
+    nm_sales_f3: "Tablica miesięczna i tabela dzienna – wszystkie dni menu w jednym spojrzeniu",
     nm_sales_f2: "Codzienny ✓ przy każdym posiłku oraz liczba kalorii pozostałych na dziś",
     nm_sales_f1: "Gotowe plany: 1300 / 1500 kcal oraz 2400 dla osób, które chcą przytyć – z co najmniej 3 opcjami na każdy posiłek",
     nm_sales_subtitle: "Gotowe menu dzienne na wybraną przez ciebie liczbę kalorii, od 1200 do 4000 – ze śledzeniem, sprytnymi zamianami, wyzwaniami i drogą postępów.", nm_sales_sky: "A po drodze – magiczna pomoc od Sky",
@@ -4398,4 +4398,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '827';

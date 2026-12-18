@@ -977,7 +977,7 @@ translations.fi = {
     magic_picker_title: "Taianomainen maailmasi",
     magic_rose_name: "Ruusukeiju",
     magic_stardust_name: "Tähtipöly",
-    nm_sales_f14: "5 taianomaista teemaa kimalluksella", nm_sales_f16: "Sky kulkee mukanasi koko matkan: selittää alussa, antaa vinkkejä ja kasvaa Sky 1:stä Sky 3:ksi edistymisesi myötä", nm_sales_f15: "Myös ruokalista tarpeen mukaan: mikä tahansa kalorimäärä 1 200–4 000, ja päivä menee siihen tasan",
+    nm_sales_f14: "5 taianomaista teemaa kimalluksella", nm_sales_f16: "Sky kulkee mukanasi koko matkan: selittää alussa, antaa vinkkejä ja kasvaa Sky 1:stä Sky 3:ksi edistymisesi myötä", nm_sales_f17: "Taianomainen maailmankartta – jokainen hyvä päivä sytyttää kiven polulle, ja haasteiden avaimet avaavat yllätyksiä matkan varrella", nm_sales_f15: "Myös ruokalista tarpeen mukaan: mikä tahansa kalorimäärä 1 200–4 000, ja päivä menee siihen tasan",
     nm_settings_magic: "Taianomainen teema",
     notes_look_clean: "Selkeä lista",
     notes_look_glass: "Lasi",
@@ -2805,10 +2805,10 @@ translations.fi = {
     nm_sales_how1: "Valitse kuukausittain tai kertamaksu – NOT10 Nourish+ aukeaa heti",
     nm_sales_how_title: "Näin se toimii",
     nm_sales_f13: "Iso yllätys kaikkien 20 haasteen jälkeen",
-    nm_sales_f12: "20 haastetta – 10 isoa ja 10 minihaastetta – valitset itse ja aloitat, kun haluat",
+    nm_sales_f12: "20 ruokahaastetta – 10 isoa ja 10 minihaastetta – valitset itse ja aloitat, kun haluat, ja joka viikko myös henkilökohtaisen kasvun haaste",
     nm_sales_f11: "Iltakatsaus – nälkä, energia ja mieliala",
-    nm_sales_f10: "Juomat automaattisilla kaloreilla ja treenit kulutettuine kaloreineen",
-    nm_sales_f9: "Synkronoitu Päivittäisen Ateriaseurannan ja Päiväni-näkymän kanssa",
+    nm_sales_f10: "Kahvi ja juomat – valitset listalta, ja niiden kalorit ovat jo mukana ruokalistassa",
+    
     nm_sales_f8: "Joustava ruokalista: poista ateria, niin sen kalorit jaetaan muille aterioille ja päivän summa pysyy. Ja kerran viikossa – suunniteltu vapaa ateria",
     nm_sales_g_journey: "🏆 Motivaatio ja matka",
     nm_sales_g_track: "✓ Joka päivä",
@@ -3169,7 +3169,7 @@ translations.fi = {
     faq_q_new_me_swap: "Miten vaihdot ja aterioiden järjestys toimivat NOT10 Nourish+:ssa?",
     nm_sales_f7: "Edistymisen matka virstanpylväineen, saavutuksineen ja kehon mittoineen sekä ennen/jälkeen-kuvat halukkaille",
     nm_sales_f6: "Automaattinen ostoslista valitusta ruokalistasta sekä ateriamuistutukset",
-    nm_sales_f5: "Älykkäät vaihdot – ruokalistalta, tallennetuista aterioista tai tekoälyllä kirjoitettuna",
+    nm_sales_f5: "Vaihto yhdellä napautuksella – jokaisen aterian voi vaihtaa toiseen ruokalistan vaihtoehtoon suunnilleen samoilla kaloreilla",
     nm_story_outro_text: "Monta hyvää päivää, askel kerrallaan.",
     nm_story_outro_title: "Johdonmukaisuus on salaisuus",
     nm_story_control_text: "Valmista se kotona tarkoista aineksista ja tallenna se sovellukseen tallennetuksi ateriaksi – ensi kerralla se on yksi napautus.",
@@ -3857,7 +3857,7 @@ translations.fi = {
     nm_unlocking: "Vahvistetaan ostoa…",
     nm_buy_btn: "Hanki NOT10 Nourish+",
     nm_sales_f4: "Koko valmis ruokalista 1 300 ja 1 500 – kaikki vaihtoehdot jokaiselle aterialle – tulostettavana PDF:nä, omalla kielelläsi",
-    nm_sales_f3: "Kuukausinäkymä ja painonseuranta",
+    nm_sales_f3: "Kuukausitaulu ja päivätaulukko – kaikki ruokalistan päivät yhdellä silmäyksellä",
     nm_sales_f2: "Päivittäinen ✓ jokaiselle aterialle sekä tieto siitä, paljonko kaloreita on tänään jäljellä",
     nm_sales_f1: "Valmiit suunnitelmat: 1 300 / 1 500 kcal ja 2 400 niille, jotka haluavat lisätä painoaan – vähintään 3 vaihtoehtoa jokaiselle aterialle",
     nm_sales_subtitle: "Valmis päivän ruokalista valitsemillesi kaloreille, 1\u00A0200–4\u00A0000 – seurannan, älykkäiden vaihtojen, haasteiden ja edistymisen matkan kanssa.", nm_sales_sky: "Ja matkan varrella – Skyn taianomaista apua",
@@ -4393,4 +4393,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '827';

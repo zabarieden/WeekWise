@@ -977,7 +977,7 @@ translations.cs = {
     magic_picker_title: "Váš kouzelný svět",
     magic_rose_name: "Růžová víla",
     magic_stardust_name: "Hvězdný prach",
-    nm_sales_f14: "5 kouzelných motivů se třpytkami", nm_sales_f16: "Sky vás provází celou cestou: na začátku vysvětlí, dává tipy a roste od Sky 1 po Sky 3 s vaším pokrokem", nm_sales_f15: "Také jídelníček podle potřeby: libovolný počet kalorií od 1 200 do 4 000 a den vychází přesně na něj",
+    nm_sales_f14: "5 kouzelných motivů se třpytkami", nm_sales_f16: "Sky vás provází celou cestou: na začátku vysvětlí, dává tipy a roste od Sky 1 po Sky 3 s vaším pokrokem", nm_sales_f17: "Kouzelná mapa světa – každý dobrý den rozsvítí kámen na stezce a klíče z výzev otevírají překvapení na cestě", nm_sales_f15: "Také jídelníček podle potřeby: libovolný počet kalorií od 1 200 do 4 000 a den vychází přesně na něj",
     nm_settings_magic: "Kouzelný motiv",
     notes_look_clean: "Čistý seznam",
     notes_look_glass: "Sklo",
@@ -2809,10 +2809,10 @@ translations.cs = {
     nm_sales_how1: "Vyberte měsíčně nebo jednorázově – NOT10 Nourish+ se hned otevře",
     nm_sales_how_title: "Jak to funguje",
     nm_sales_f13: "Velké překvapení po všech 20 výzvách",
-    nm_sales_f12: "20 výzev – 10 velkých a 10 mini – vyberete si a začnete, kdy chcete",
+    nm_sales_f12: "20 výzev ve stravování – 10 velkých a 10 mini – vyberete si a začnete, kdy chcete, a každý týden i výzva osobního rozvoje",
     nm_sales_f11: "Večerní check-in – hlad, energie a nálada",
-    nm_sales_f10: "Nápoje s automatickým výpočtem kalorií a tréninky se spálenými kaloriemi",
-    nm_sales_f9: "Synchronizováno s Denním Sledovačem Jídel a Mým Dnem",
+    nm_sales_f10: "Káva a nápoje – vybíráte ze seznamu a jejich kalorie už jsou v menu započítané",
+    
     nm_sales_f8: "Pružný jídelníček: odeberete jídlo a jeho kalorie se rozdělí mezi ostatní, takže denní součet zůstane. A jednou týdně – plánované volné jídlo",
     nm_sales_g_journey: "🏆 Motivace a cesta",
     nm_sales_g_track: "✓ Každý den",
@@ -3173,7 +3173,7 @@ translations.cs = {
     faq_q_new_me_swap: "Jak v NOT10 Nourish+ fungují výměny a pořadí jídel?",
     nm_sales_f7: "Cesta pokroku s milníky, úspěchy, mírami těla a fotkami před/po pro ty, kdo chtějí",
     nm_sales_f6: "Automatický nákupní seznam z vybraného jídelníčku a připomínky jídel",
-    nm_sales_f5: "Chytré výměny – z menu, z uložených jídel nebo napsané s AI",
+    nm_sales_f5: "Výměna jedním klepnutím – každé jídlo se změní na jinou možnost z menu se zhruba stejnými kaloriemi",
     nm_story_outro_text: "Mnoho dobrých dní, krok za krokem.",
     nm_story_outro_title: "Tajemstvím je vytrvalost",
     nm_story_control_text: "Připravte jídlo doma z přesných surovin a uložte ho v aplikaci jako uložené jídlo – příště stačí jedno klepnutí.",
@@ -3861,7 +3861,7 @@ translations.cs = {
     nm_unlocking: "Potvrzujeme nákup…",
     nm_buy_btn: "Získat NOT10 Nourish+",
     nm_sales_f4: "Celý hotový jídelníček pro 1 300 a 1 500 – všechny možnosti pro každé jídlo – jako PDF k tisku, ve vašem jazyce",
-    nm_sales_f3: "Měsíční přehled se sledováním hmotnosti",
+    nm_sales_f3: "Měsíční tabule a denní tabulka – všechny dny menu na jeden pohled",
     nm_sales_f2: "Denní ✓ u každého jídla a přehled, kolik kalorií dnes zbývá",
     nm_sales_f1: "Hotové plány: 1 300 / 1 500 kcal a 2 400 pro ty, kdo chtějí přibrat – s alespoň 3 možnostmi pro každé jídlo",
     nm_sales_subtitle: "Hotové denní menu podle kalorií, které si zvolíte, od 1\u00A0200 do 4\u00A0000 – se sledováním, chytrými výměnami, výzvami a cestou pokroku.", nm_sales_sky: "A na cestě – kouzelná pomoc od Sky",
@@ -4397,4 +4397,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '827';

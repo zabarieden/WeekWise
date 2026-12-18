@@ -977,7 +977,7 @@ translations.fr = {
     magic_picker_title: "Votre monde magique",
     magic_rose_name: "Fée des roses",
     magic_stardust_name: "Poussière d'étoiles",
-    nm_sales_f14: "5 thèmes magiques pleins d'étincelles", nm_sales_f16: "Sky vous accompagne tout au long du chemin : il explique au début, donne des conseils et grandit de Sky 1 à Sky 3 au fil de vos progrès", nm_sales_f15: "Et aussi un menu selon vos besoins : n'importe quel nombre de calories entre 1 200 et 4 000, et la journée y arrive exactement",
+    nm_sales_f14: "5 thèmes magiques pleins d'étincelles", nm_sales_f16: "Sky vous accompagne tout au long du chemin : il explique au début, donne des conseils et grandit de Sky 1 à Sky 3 au fil de vos progrès", nm_sales_f17: "Une carte du monde magique : chaque bonne journée allume une pierre du chemin, et les clés des défis ouvrent des surprises en route", nm_sales_f15: "Et aussi un menu selon vos besoins : n'importe quel nombre de calories entre 1 200 et 4 000, et la journée y arrive exactement",
     nm_settings_magic: "Thème magique",
     notes_look_clean: "Liste épurée",
     notes_look_glass: "Verre",
@@ -2805,10 +2805,10 @@ translations.fr = {
     nm_sales_how1: "Choisissez mensuel ou paiement unique – NOT10 Nourish+ s'ouvre aussitôt",
     nm_sales_how_title: "Comment ça marche",
     nm_sales_f13: "Une grande surprise après les 20 défis",
-    nm_sales_f12: "20 défis – 10 grands et 10 mini – choisis par vous, lancés quand vous le décidez",
+    nm_sales_f12: "20 défis alimentaires – 10 grands et 10 mini – choisis par vous, lancés quand vous le décidez, et chaque semaine un défi d'évolution personnelle",
     nm_sales_f11: "Un bilan du soir – faim, énergie et humeur",
-    nm_sales_f10: "Des boissons aux calories calculées automatiquement, et des entraînements avec les calories brûlées",
-    nm_sales_f9: "Synchronisé avec le Suivi Quotidien des Repas et Ma Journée",
+    nm_sales_f10: "Café et boissons : vous choisissez dans la liste, et leurs calories sont déjà comprises dans le menu",
+    
     nm_sales_f8: "Un menu flexible : retirez un repas et ses calories se répartissent sur les autres repas, le total de la journée reste le même. Et une fois par semaine, un repas libre prévu",
     nm_sales_g_journey: "🏆 Motivation et parcours",
     nm_sales_g_track: "✓ Chaque jour",
@@ -3169,7 +3169,7 @@ translations.fr = {
     faq_q_new_me_swap: "Comment fonctionnent les changements et l'ordre des repas dans NOT10 Nourish+ ?",
     nm_sales_f7: "Un parcours de progrès avec des étapes, des réussites, des mensurations et des photos avant/après pour qui le souhaite",
     nm_sales_f6: "Une liste de courses automatique à partir du menu choisi, et des rappels de repas",
-    nm_sales_f5: "Échanges intelligents – depuis le menu, vos repas enregistrés ou écrits avec l'IA",
+    nm_sales_f5: "Échange en une touche : chaque repas peut passer à une autre option du menu, avec à peu près les mêmes calories",
     nm_story_outro_text: "Beaucoup de bonnes journées, un pas à la fois.",
     nm_story_outro_title: "La régularité, c'est le secret",
     nm_story_control_text: "Préparez-le à la maison avec les ingrédients exacts et enregistrez-le comme repas enregistré dans l'app – la prochaine fois, un seul appui suffit.",
@@ -3857,7 +3857,7 @@ translations.fr = {
     nm_unlocking: "Confirmation de votre achat…",
     nm_buy_btn: "Obtenir NOT10 Nourish+",
     nm_sales_f4: "Le menu complet prêt de 1 300 et 1 500 – toutes les options de chaque repas – en PDF à imprimer, dans votre langue",
-    nm_sales_f3: "Une vue mensuelle avec suivi du poids",
+    nm_sales_f3: "Un tableau mensuel et un tableau du jour : tous les jours du menu en un coup d'œil",
     nm_sales_f2: "Un ✓ quotidien pour chaque repas, et les calories qu'il vous reste aujourd'hui",
     nm_sales_f1: "Des programmes prêts : 1 300 / 1 500 kcal, et 2 400 pour qui veut prendre du poids – avec au moins 3 options pour chaque repas",
     nm_sales_subtitle: "Un menu quotidien prêt à suivre pour les calories que vous choisissez, de 1\u00A0200 à 4\u00A0000 – avec suivi, échanges intelligents, défis et un parcours de progression.", nm_sales_sky: "Et en chemin, l'aide magique de Sky",
@@ -4391,4 +4391,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '827';

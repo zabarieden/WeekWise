@@ -977,7 +977,7 @@ translations.hu = {
     magic_picker_title: "A varázslatos világod",
     magic_rose_name: "Rózsatündér",
     magic_stardust_name: "Csillagpor",
-    nm_sales_f14: "5 varázslatos téma csillogással", nm_sales_f16: "Sky végig veled van: az elején elmagyaráz mindent, tippeket ad, és a haladásoddal Sky 1-ből Sky 3-má nő", nm_sales_f15: "Igény szerinti menü is: bármilyen kalóriamennyiség 1200 és 4000 között, és a nap pontosan annyi lesz",
+    nm_sales_f14: "5 varázslatos téma csillogással", nm_sales_f16: "Sky végig veled van: az elején elmagyaráz mindent, tippeket ad, és a haladásoddal Sky 1-ből Sky 3-má nő", nm_sales_f17: "Varázslatos világtérkép – minden jó nap meggyújt egy követ az ösvényen, a kihívásokból kapott kulcsok pedig meglepetéseket nyitnak az úton", nm_sales_f15: "Igény szerinti menü is: bármilyen kalóriamennyiség 1200 és 4000 között, és a nap pontosan annyi lesz",
     nm_settings_magic: "Varázslatos téma",
     notes_look_clean: "Letisztult lista",
     notes_look_glass: "Üveg",
@@ -2805,10 +2805,10 @@ translations.hu = {
     nm_sales_how1: "Válaszd a havit vagy az egyszeri fizetést – és a NOT10 Nourish+ azonnal megnyílik",
     nm_sales_how_title: "Hogyan működik",
     nm_sales_f13: "Nagy meglepetés mind a 20 kihívás után",
-    nm_sales_f12: "20 kihívás – 10 nagy és 10 mini – te választasz, és akkor indítod, amikor akarod",
+    nm_sales_f12: "20 étkezési kihívás – 10 nagy és 10 mini – te választasz, és akkor indítod, amikor akarod, plusz minden héten egy személyes fejlődési kihívás",
     nm_sales_f11: "Esti értékelés – éhség, energia és hangulat",
-    nm_sales_f10: "Italok automatikus kalóriákkal, és edzések az elégetett kalóriákkal",
-    nm_sales_f9: "Szinkronban a Napi Étkezéskövetővel és A Napommal",
+    nm_sales_f10: "Kávé és italok – a listából választasz, a kalóriájuk már benne van a menüben",
+    
     nm_sales_f8: "Rugalmas menü: ha kihagysz egy étkezést, a kalóriái eloszlanak a többi között, így a napi összeg marad. És hetente egyszer – egy tervezett szabad étkezés",
     nm_sales_g_journey: "🏆 Motiváció és út",
     nm_sales_g_track: "✓ Minden nap",
@@ -3169,7 +3169,7 @@ translations.hu = {
     faq_q_new_me_swap: "Hogyan működnek a cserék és az étkezések sorrendje a NOT10 Nourish+-ban?",
     nm_sales_f7: "Fejlődési út mérföldkövekkel, eredményekkel, testméretekkel, és előtte/utána fotókkal annak, aki szeretné",
     nm_sales_f6: "Automatikus bevásárlólista a választott menüből, és emlékeztetők az étkezésekre",
-    nm_sales_f5: "Okos cserék – a menüből, a mentett ételeidből vagy AI-jal írva",
+    nm_sales_f5: "Csere egy érintéssel – bármelyik étkezés átvált a menü másik lehetőségére, nagyjából ugyanannyi kalóriával",
     nm_story_outro_text: "Sok jó nap, lépésről lépésre.",
     nm_story_outro_title: "A titok a következetesség",
     nm_story_control_text: "Készítsd el otthon pontos hozzávalókból, és mentsd el elmentett étkezésként az alkalmazásban – legközelebb egyetlen koppintás.",
@@ -3857,7 +3857,7 @@ translations.hu = {
     nm_unlocking: "Vásárlás megerősítése…",
     nm_buy_btn: "NOT10 Nourish+ megvásárlása",
     nm_sales_f4: "Az 1300-as és 1500-as kész menü teljes egészében – minden étkezés összes lehetősége – nyomtatható PDF-ben, a saját nyelveden",
-    nm_sales_f3: "Havi nézet testsúlykövetéssel",
+    nm_sales_f3: "Havi tábla és napi táblázat – a menü minden napja egy pillantással",
     nm_sales_f2: "Napi ✓ minden étkezésnél, és hogy mennyi kalória maradt még ma",
     nm_sales_f1: "Kész tervek: 1300 / 1500 kcal, és 2400 annak, aki hízni szeretne – minden étkezéshez legalább 3 lehetőséggel",
     nm_sales_subtitle: "Kész napi menü az általad választott kalóriával, 1200 és 4000 között – követéssel, okos cserékkel, kihívásokkal és egy fejlődési úttal.", nm_sales_sky: "És útközben – Sky varázslatos segítsége",
@@ -4393,4 +4393,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '826';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '827';
