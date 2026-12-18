@@ -4751,15 +4751,22 @@ function myDayNewMeItems(evenWithoutSync) {
 }
 // 💎 במסך הבית - כפתור קטן ליד הפוקוס, רק למי שרכש/ה (לפי בקשה מפורשת: "מי שלא קנה - שלא יהיה על המסך, רק
 // בהמבורגר"; ו-2026-10-11: "שיהיה ליד מצב הפוקוס... אני רוצה נקי"). הארוחה הבאה - בתווית (ובציר של "היום שלי")
+// 💎 בחירתה 2026-12-18 (15-2): היהלום עבר מראש מסך הבית ללשונית "תזונה" ב"היום שלי" (הבית נקי יותר) - הכפתור בבית
+// נשאר מוסתר תמיד, לא להחזיר. ובתפריט: אחרי הקנייה הכפתור עולה לראש, מתחת לחיפוש (nmPlaceMenuPill)
 function nmRenderHomeTile() {
-    const btn = document.getElementById('btn-newme-shortcut');
-    if (!btn) return;
-    btn.classList.toggle('hidden', !hasNewMe);
+    document.getElementById('btn-newme-shortcut')?.classList.add('hidden');
+    nmPlaceMenuPill();
+    const gem = document.getElementById('myday-nm-gem');
+    if (!gem) return;
+    gem.classList.toggle('hidden', !hasNewMe);
     if (!hasNewMe) return;
     const next = myDayNewMeItems(true).find(m => !m.done);
-    const label = next ? `${t('nm_shortcut_title')} · ${nmNoTimesSaved() ? '' : next.time + ' '}${next.text}` : t('nm_shortcut_title');
-    btn.setAttribute('aria-label', label);
-    btn.title = label;
+    gem.title = next ? `${t('nm_shortcut_title')} · ${nmNoTimesSaved() ? '' : next.time + ' '}${next.text}` : t('nm_shortcut_title');
+}
+function nmPlaceMenuPill() {
+    const pill = document.querySelector('.hamburger-newme-item');
+    const slot = document.getElementById(hasNewMe ? 'hamburger-nm-top-slot' : 'hamburger-nm-bottom-slot');
+    if (pill && slot && pill.parentElement !== slot) slot.appendChild(pill);
 }
 function openNewMeFromHome() {
     if (hasNewMe) openNewMeMenuToday();

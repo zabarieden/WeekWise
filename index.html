@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=885" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=886" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1710,7 +1710,7 @@
                 <div class="myday-tabs-bar">
                 <div class="myday-filters" id="myday-filters">
                     <button type="button" class="myday-filter" data-filter="all" aria-pressed="true" onclick="setMyDayFilter('all')" data-i18n="myday_filter_all">All</button>
-                    <button type="button" class="myday-filter is-food" data-filter="food" aria-pressed="false" onclick="setMyDayFilter('food')" data-i18n="myday_filter_food">Nutrition</button>
+                    <button type="button" class="myday-filter is-food" data-filter="food" aria-pressed="false" onclick="setMyDayFilter('food')"><span data-i18n="myday_filter_food">Nutrition</span><span class="myday-nm-gem hidden" id="myday-nm-gem" aria-hidden="true" onclick="event.stopPropagation(); openNewMeFromHome();"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M8.5 4 12 9l3.5-5M12 9v11"/></svg><i class="mng-s1"></i><i class="mng-s2"></i></span></button>
                     <button type="button" class="myday-filter" data-filter="tasks" aria-pressed="false" onclick="setMyDayFilter('tasks')" data-i18n="myday_filter_tasks">Tasks</button>
                 </div>
                 <button type="button" class="myday-focus-chip hidden" id="myday-focus-btn" onclick="myDayOpenFocus()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"/></svg><span data-i18n="myday_focus_chip">Focus</span></button>
@@ -1739,6 +1739,9 @@
 
                     <!-- 🔍 חיפוש בכל האפליקציה - עבר לכאן ממסך הבית (לפי בקשה מפורשת, 2026-10-11) -->
                     <button type="button" class="hamburger-search" onclick="closeHamburgerMenu(); openHomeSearch();" data-i18n-aria-label="home_search_aria" aria-label="Search the whole app"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span data-i18n="menu_quick_search">Quick search</span></button>
+                    <!-- 💎 אחרי קניית NOT10 Nourish+ הכפתור עולה לכאן - ראשון, מתחת לחיפוש, באותו עיצוב כהה ונוצץ (בחירתה 2026-12-18, אפשרות 15-2).
+                         מי שעוד לא קנה רואה אותו למטה, מתחת למזג האוויר (nmPlaceMenuPill ב-new-me.js) -->
+                    <div id="hamburger-nm-top-slot" class="hamburger-nm-top-slot"></div>
 
                     <!-- יעדים והתקדמות - הקבוצה הראשונה ברשימה (לפי בקשה מפורשת: "בראש הרשימה").
                          "היעדים שלי" (לשעבר לוח החזון) - כולל גם את "יעד החודש" שהחליף את מסך היעד החודשי -->
@@ -1862,7 +1865,7 @@
                     </label>
                     <!-- 💎 NOT10 Nourish+ - ממש מתחת למזג האוויר, למי שרוצה לקנות (לפי בקשה מפורשת, 2026-12-05: "שים אותו מתחת למזג האוויר... יותר קסום ואולי גרדיאנטי").
                          גרדיאנט שזז לאט, הילה רכה ושלושה ניצוצות מצוירים שמנצנצים (לא הסמל ✨) -->
-                    <button type="button" data-tour="m-newme" class="hamburger-newme-item is-magic" onclick="closeHamburgerMenu(); openNewMe();"><svg class="nm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M8.5 4 12 9l3.5-5M12 9v11"/></svg> NOT10 Nourish+&lrm;<span class="nm-lock-badge" aria-hidden="true">🔒</span><svg class="hnm-star s1" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg><svg class="hnm-star s2" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg><svg class="hnm-star s3" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg></button>
+                    <div id="hamburger-nm-bottom-slot"><button type="button" data-tour="m-newme" class="hamburger-newme-item is-magic" onclick="closeHamburgerMenu(); openNewMe();"><svg class="nm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M8.5 4 12 9l3.5-5M12 9v11"/></svg> NOT10 Nourish+&lrm;<span class="nm-lock-badge" aria-hidden="true">🔒</span><svg class="hnm-star s1" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg><svg class="hnm-star s2" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg><svg class="hnm-star s3" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0Z"/></svg></button></div>
                 </div>
                 </nav>
             </div>
@@ -5622,9 +5625,9 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=832"></script>
+    <script src="i18n/core.js?v=833"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=45"></script>
+    <script src="nourish-loader.js?v=46"></script>
     <script src="app.js?v=865"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>

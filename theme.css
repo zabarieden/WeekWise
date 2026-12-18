@@ -17125,6 +17125,20 @@ html.light-mode[data-color-theme="gold_sparkle"] .home-note-send { background: t
 .promo-code-msg { font-size: 13.5px; line-height: 1.45; text-align: center; color: var(--text-secondary); padding: 0 4px; }
 .promo-code-msg.is-ok { color: var(--accent-purple-text, var(--accent-purple)); font-weight: 600; }
 
+/* ===== 💎 NOT10 Nourish+ (בחירתה 2026-12-18, 15-2): אחרי הקנייה הכפתור בראש התפריט, והיהלום עבר מהבית ללשונית "תזונה" -
+   עיגול כהה ונוצץ בצבעים של הכפתור בתפריט (.hamburger-newme-item.is-magic), ליד המילה. נגיעה ביהלום פותחת את Nourish+ ===== */
+.hamburger-nm-top-slot:empty { display: none; }
+.hamburger-nm-top-slot .hamburger-newme-item { margin: 0 0 12px; }
+.myday-filter.is-food { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.myday-nm-gem { --hnm-g: var(--hnm-glow, color-mix(in srgb, var(--accent-pink) 64%, #fff)); position: relative; flex: none; display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: linear-gradient(135deg, color-mix(in srgb, var(--accent-purple) 32%, #08060d), color-mix(in srgb, var(--accent-pink) 28%, #08060d)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hnm-g) 55%, transparent), 0 0 9px -1px color-mix(in srgb, var(--hnm-g) 75%, transparent); color: color-mix(in srgb, var(--hnm-g) 70%, #fff); cursor: pointer; }
+.myday-nm-gem::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+.myday-nm-gem svg { width: 12px; height: 12px; display: block; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--hnm-g) 70%, transparent)); }
+.myday-nm-gem i { position: absolute; width: 6px; height: 6px; background: color-mix(in srgb, var(--hnm-g) 40%, #fff); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: mngTwinkle 2.6s ease-in-out infinite; pointer-events: none; }
+.myday-nm-gem .mng-s1 { top: -3px; inset-inline-end: -2px; }
+.myday-nm-gem .mng-s2 { bottom: -2px; inset-inline-start: -3px; width: 5px; height: 5px; animation-delay: 1.3s; }
+@keyframes mngTwinkle { 0%, 100% { opacity: 0.35; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .myday-nm-gem i { animation: none; opacity: 0.8; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
