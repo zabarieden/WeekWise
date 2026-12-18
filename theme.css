@@ -13925,8 +13925,9 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 [dir="rtl"] .dream-ov.is-open .dream-cover { transform: rotateY(160deg); }
 .dream-cover-title { position: relative; font-family: "Playpen Sans Hebrew", var(--user-font, inherit), sans-serif; font-size: 1.7rem; font-weight: 800; text-shadow: 0 2px 10px rgba(0, 0, 0, .3); padding: 0 24px; text-align: center; overflow-wrap: anywhere; }
 .dream-cover-band { position: absolute; inset-block: 0; inset-inline-start: 30px; width: 12px; background: linear-gradient(#e9b44c, #fff1c2, #d99a2b); opacity: .85; }
-.dream-cover-glitter i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #fff3c4; box-shadow: 0 0 6px #ffe08a; animation: dreamTwinkle 2.4s ease-in-out infinite; }
-@keyframes dreamTwinkle { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.25); } }
+/* ✦ נצנצים עדינים על הכריכה (בקשתה 2026-12-19: "יותר עדינים"): נקודות קטנות, זוהר חלש ונשימה איטית */
+.dream-cover-glitter i { position: absolute; width: 2.5px; height: 2.5px; border-radius: 50%; background: #fff6d8; box-shadow: 0 0 3px rgba(255, 224, 138, .6); animation: dreamTwinkle 4.2s ease-in-out infinite; }
+@keyframes dreamTwinkle { 0%, 100% { opacity: .08; transform: scale(.75); } 50% { opacity: .6; transform: scale(1); } }
 .dream-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .dream-h { margin: 0; font-family: "Playpen Sans Hebrew", var(--user-font, inherit), sans-serif; font-size: 1.3rem; color: #5b2a86; display: flex; gap: 6px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
 .dream-h .ic-spark, .dream-done-h .ic-spark { color: #d99a2b; }
@@ -13960,7 +13961,7 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 @keyframes dreamSparkle { 0%, 100% { transform: scale(.55) rotate(0deg); opacity: .55; } 50% { transform: scale(1.1) rotate(25deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .dream-sparkles i { animation: none; opacity: .9; } }
 .dream-done-h { margin: 18px 0 4px; color: #a87a1e; font-size: 1rem; display: flex; gap: 6px; align-items: center; }
-@media (prefers-reduced-motion: reduce) { .dream-cover { transition: opacity .2s; } .dream-cover-glitter i { animation: none; opacity: .8; } }
+@media (prefers-reduced-motion: reduce) { .dream-cover { transition: opacity .2s; } .dream-cover-glitter i { animation: none; opacity: .4; } }
 /* 🌈 יעדים שבועיים (goals-library.js): ההישגים הקטנים בראש הקטגוריה, ושביל 7 האבנים בדף היעד */
 .glib-wk-badges { margin: 0 14px; padding: 12px 10px; border-radius: 20px; background: var(--glib-tint); border: 1px solid var(--glib-line); }
 .glib-wk-badges-title { display: block; font-weight: 800; font-size: .92rem; margin: 0 4px 8px; color: var(--glib-ink); }
@@ -17258,8 +17259,15 @@ html.light-mode[data-color-theme="gold_sparkle"] .home-note-line { border-width:
    בכל ערכה, אז הצבעים קבועים כמו בשאר היומן. השורה של הלשוניות נגללת לצדדים (בלי פס גלילה), מקצה לקצה של הדף */
 .dri { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; overflow: visible; }
 .dri .dri-glow { filter: drop-shadow(0 0 1.2px rgba(255, 214, 112, .95)); }
-.dream-tabs { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 2px -18px 12px; padding: 3px 18px 6px; scroll-padding-inline: 18px; }
+.dream-tabs { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 2px -18px 12px; padding: 3px 18px 6px; scroll-padding-inline: 18px; touch-action: pan-x pan-y; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); }
 .dream-tabs::-webkit-scrollbar { display: none; }
+/* גוררים את השורה לצדדים גם בעכבר (בקשתה 2026-12-19: "אי אפשר לגרור לצדדים"; dreamTabsDrag ב-dream-diary.js) */
+.dream-tabs.is-drag, .dream-tabs.is-drag .dream-tab { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+/* השורות של הדף רק מתחת למה שכתוב (בקשתה 2026-12-19: "השורות לא יסתירו את המילים"): הדף עצמו נקי,
+   והקווים של המחברת ממלאים את המקום הריק שבסוף, מקצה לקצה */
+.dream-page { display: flex; flex-direction: column; background-image: none; }
+.dream-page > * { flex-shrink: 0; }
+.dream-page::after { content: ""; flex: 1 0 68px; margin: 10px -18px -26px; background: repeating-linear-gradient(transparent 0 33px, #eadfcb 33px 34px); }
 .dream-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; border: 1px solid #e3d4f5; background: #fff; color: #5b2a86; border-radius: 999px; padding: 5px 12px; min-height: 34px; font: inherit; font-size: .84rem; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 4px rgba(91, 42, 134, .08); }
 .dream-tab .dri { width: 19px; height: 19px; }
 .dream-tab.is-on { background: linear-gradient(135deg, #7c3aed, #b56cf5); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(124, 58, 237, .3); }

@@ -172,6 +172,36 @@ function dreamDayHtml() {
 }
 function dreamGrow(el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; }
 
+// ↔ שורת הלשוניות נגררת לצדדים גם בעכבר (בקשתה 2026-12-19: "אי אפשר לגרור לצדדים"): לוחצים בכל מקום בשורה, גם על לשונית,
+// וגוררים; גרירה שגללה לא בוחרת לשונית. גלגלת העכבר מגלגלת את השורה לצדדים עד הקצה, ואז את הדף. באצבע השורה נגללת לבד
+function dreamTabsDrag(bar) {
+    let st = null, moved = false;
+    bar.addEventListener('pointerdown', e => {
+        moved = false;
+        st = e.pointerType === 'mouse' && e.button === 0 ? { x: e.clientX, left: bar.scrollLeft, id: e.pointerId } : null;
+    });
+    bar.addEventListener('pointermove', e => {
+        if (!st || e.pointerId !== st.id) return;
+        const dx = e.clientX - st.x;
+        if (!moved && Math.abs(dx) < 6) return;
+        if (!moved) {
+            moved = true;
+            bar.classList.add('is-drag');
+            try { bar.setPointerCapture(e.pointerId); } catch { /* כבר לא לחוץ */ }
+        }
+        bar.scrollLeft = st.left - dx;
+    });
+    const end = () => { st = null; bar.classList.remove('is-drag'); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ty => bar.addEventListener(ty, end));
+    bar.addEventListener('click', e => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    bar.addEventListener('wheel', e => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || bar.scrollWidth <= bar.clientWidth + 1) return;
+        const before = bar.scrollLeft;
+        bar.scrollLeft += e.deltaY * (getComputedStyle(bar).direction === 'rtl' ? -1 : 1);
+        if (bar.scrollLeft !== before) e.preventDefault();
+    }, { passive: false });
+}
+
 function dreamRender() {
     const page = document.getElementById('dream-page');
     if (!page) return;
@@ -211,6 +241,7 @@ function dreamRender() {
         const br = bar.getBoundingClientRect(), r = on.getBoundingClientRect();
         if (r.left < br.left || r.right > br.right) bar.scrollLeft += (r.left + r.width / 2) - (br.left + br.width / 2);
     }
+    if (bar) dreamTabsDrag(bar);
     page.onclick = e => {
         const tb = e.target.closest('[data-tab]');
         if (tb) { dreamTab = tb.dataset.tab; dreamEditId = null; dreamRender(); return; }
