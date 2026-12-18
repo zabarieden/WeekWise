@@ -824,7 +824,10 @@ async function waterCheckin() {
     if (waterCheckinAsked || !supabaseClient || !currentUserId) return;
     waterCheckinAsked = true;
     await waterLoadPrefs();
-    if (waterP().checkin) return;
+    // "לשאול שוב בעוד 3 ימים" נשמר בחשבון ("later:2026-12-22" = התאריך שבו שואלים שוב) - אותו דבר בכל מכשיר (שאלה שלה 2026-12-19)
+    const ci = waterP().checkin;
+    if (ci && !ci.startsWith('later:')) return;
+    if (ci && ci.slice(6) > getLocalDateString()) return;
     try { const later = localStorage.getItem('weekwise_water_ci_later_' + currentUserId); if (later && later > getLocalDateString()) return; } catch {}
     const { data } = await supabaseClient.from('water_logs').select('log_date').eq('user_id', currentUserId).order('log_date', { ascending: true }).limit(1);
     const first = data && data[0] && data[0].log_date;
@@ -848,12 +851,14 @@ function waterCheckinOpen() {
         </div>
         <button type="button" class="btn-clear-specific" data-ci="later">${waterEsc(t('water_ci_later'))}</button>
     </div>`;
+    // לא ענו (הכפתור, או נגיעה מחוץ לחלון) - שואלים שוב בעוד 3 ימים, ולא בכל פתיחה
+    const later = () => { if (!waterP().checkin || waterP().checkin.startsWith('later:')) waterSavePrefs({ checkin: 'later:' + addDaysToDateStr(getLocalDateString(), 3) }); close(); };
     ov.addEventListener('click', async e => {
-        if (e.target === ov) { close(); return; }
+        if (e.target === ov) { if (ov.querySelector('[data-ci="later"]')) later(); else close(); return; }
         const b = e.target.closest('[data-ci]');
         if (b) {
             const a = b.dataset.ci;
-            if (a === 'later') { try { localStorage.setItem('weekwise_water_ci_later_' + currentUserId, addDaysToDateStr(getLocalDateString(), 3)); } catch {} close(); return; }
+            if (a === 'later') { later(); return; }
             await save(a);
             if (a === 'great') { close(); waterFireworks(); showAppToast(t('water_ci_great_msg')); return; }
             waterCheckinTips(ov);

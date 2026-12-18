@@ -13317,10 +13317,18 @@ html.light-mode .ic-heart { color: #8b5cf6; filter: none; }
 .routine-done-banner.is-leaving { opacity: 0; transform: translateY(-6px); }
 @keyframes routineDoneIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .routine-done-banner { animation: none; } }
-/* 🟣 המשקולת הסגולה של "שגרת אימונים" (במקום האיש הרץ) */
-.ic-dumbbell { display: block; width: 1.2em; height: 1.2em; }
-.hamburger-drawer-item-icon .ic-dumbbell { width: 1.3rem; height: 1.3rem; }
-.categories-tile-icon .ic-dumbbell { width: 1.3em; height: 1.3em; margin-inline: auto; }
+/* 🎨 האייקונים המצוירים של התפריט (הבחירה שלה 2026-12-19) - זכוכית פסטלית. קו המתאר והקווים הזהובים נגזרים מצבע הטקסט
+   של הערכה (כהה על רקע בהיר, בהיר על רקע כהה) - כך שרואים הכול בכל 40 הערכות, גם בערכות כהות במצב בהיר */
+.mi { --mi-ol: color-mix(in srgb, var(--text-primary, #f5eefa) 66%, #8b5cf6); --mi-gold: color-mix(in srgb, #f0a92a 78%, var(--text-primary, #f5eefa)); display: block; width: 1.3em; height: 1.3em; overflow: visible; }
+.mi .mi-o { stroke: var(--mi-ol); stroke-width: 1.05; stroke-linejoin: round; }
+.mi .mi-l { fill: none; stroke: var(--mi-ol); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.mi .mi-k { fill: none; stroke: var(--mi-gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.mi .mi-s { stroke: var(--mi-gold); stroke-width: .45; stroke-linejoin: round; filter: drop-shadow(0 0 1.2px rgba(255, 236, 170, .9)); }
+.hamburger-drawer-item-icon .mi { width: 1.45rem; height: 1.45rem; }
+.categories-tile-icon .mi { width: 1.35em; height: 1.35em; margin-inline: auto; }
+.app-tour-svg-icon .mi { width: 64%; height: 64%; }
+.menu-fold-head > .mi { flex-shrink: 0; width: 1.45rem; height: 1.45rem; }
+.menu-fold-head:has(> .mi)::before { display: none; }
 
 /* 💦 זיקוקי מים ביעד + 💧 "איך הולך?" אחרי שבוע (water.js) */
 .water-fw { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 3200; }
@@ -17089,19 +17097,19 @@ html.light-mode[data-color-theme="gold_sparkle"] .home-note-send { background: t
 .promo-code-msg { font-size: 13.5px; line-height: 1.45; text-align: center; color: var(--text-secondary); padding: 0 4px; }
 .promo-code-msg.is-ok { color: var(--accent-purple-text, var(--accent-purple)); font-weight: 600; }
 
-/* ===== 💎 NOT10 Nourish+ (בחירתה 2026-12-18, 15-2): אחרי הקנייה הכפתור בראש התפריט, והיהלום עבר מהבית ללשונית "תזונה" -
-   עיגול כהה ונוצץ בצבעים של הכפתור בתפריט (.hamburger-newme-item.is-magic), ליד המילה. נגיעה ביהלום פותחת את Nourish+ ===== */
+/* ===== 💎 NOT10 Nourish+ (בחירתה 2026-12-18, 15-2): אחרי הקנייה הכפתור בראש התפריט, מתחת לחיפוש ===== */
 .hamburger-nm-top-slot:empty { display: none; }
 .hamburger-nm-top-slot .hamburger-newme-item { margin: 0 0 12px; }
-.myday-filter.is-food { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.myday-nm-gem { --hnm-g: var(--hnm-glow, color-mix(in srgb, var(--accent-pink) 64%, #fff)); position: relative; flex: none; display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: linear-gradient(135deg, color-mix(in srgb, var(--accent-purple) 32%, #08060d), color-mix(in srgb, var(--accent-pink) 28%, #08060d)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hnm-g) 55%, transparent), 0 0 9px -1px color-mix(in srgb, var(--hnm-g) 75%, transparent); color: color-mix(in srgb, var(--hnm-g) 70%, #fff); cursor: pointer; }
-.myday-nm-gem::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
-.myday-nm-gem svg { width: 12px; height: 12px; display: block; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--hnm-g) 70%, transparent)); }
-.myday-nm-gem i { position: absolute; width: 6px; height: 6px; background: color-mix(in srgb, var(--hnm-g) 40%, #fff); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: mngTwinkle 2.6s ease-in-out infinite; pointer-events: none; }
-.myday-nm-gem .mng-s1 { top: -3px; inset-inline-end: -2px; }
-.myday-nm-gem .mng-s2 { bottom: -2px; inset-inline-start: -3px; width: 5px; height: 5px; animation-delay: 1.3s; }
+/* 💎 היהלום חזר לפינת מסך הבית (בקשתה 2026-12-19: "שהיהלום יחזור להיות במקום שהיה פשוט ונוצץ יותר") - אותו סמל זוהר
+   כמו קודם, ושלושה ניצוצות קטנים מצוירים מסביב שמנצנצים לסירוגין, גם בבהיר וגם בכהה. לא להחזיר ללשונית "תזונה" */
+.home-top-tools .home-newme-btn { position: relative; --nmh-sp: color-mix(in srgb, var(--hglow) 45%, #fff); }
+html.light-mode .home-top-tools .home-newme-btn { --nmh-sp: color-mix(in srgb, var(--accent-purple) 78%, #fff); }
+.home-newme-btn .nmh-spark { position: absolute; width: 7px; height: 7px; background: var(--nmh-sp, #fff); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 2px var(--nmh-sp, #fff)); animation: mngTwinkle 2.6s ease-in-out infinite; pointer-events: none; }
+.home-newme-btn .nmh-spark.s1 { top: 8px; inset-inline-end: 8px; }
+.home-newme-btn .nmh-spark.s2 { bottom: 11px; inset-inline-start: 9px; width: 6px; height: 6px; animation-delay: 1.3s; }
+.home-newme-btn .nmh-spark.s3 { top: 12px; inset-inline-start: 11px; width: 4px; height: 4px; animation-delay: 0.65s; }
 @keyframes mngTwinkle { 0%, 100% { opacity: 0.35; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.1); } }
-@media (prefers-reduced-motion: reduce) { .myday-nm-gem i { animation: none; opacity: 0.8; } }
+@media (prefers-reduced-motion: reduce) { .home-newme-btn .nmh-spark { animation: none; opacity: 0.85; } }
 
 /* ===== 🎒 התיק הקסום - 6 אריחים גדולים (בחירתה 2026-12-18, 14-ב); אריח של קבוצה נפתח בתוך התיק עם "חזרה" לתיק ===== */
 .nmg-bag-grid { gap: 24px 8px; }
@@ -17230,6 +17238,57 @@ html[dir="rtl"] .nmg-bag-back svg { transform: scaleX(-1); }
 @keyframes nmgSkyBlink { 0%, 27% { transform: scaleY(0); } 28.2% { transform: scaleY(1); } 29.4%, 61% { transform: scaleY(0); } 62.2% { transform: scaleY(1); } 63.4%, 90% { transform: scaleY(0); } 91.2% { transform: scaleY(1); } 92.4%, 93.4% { transform: scaleY(0); } 94.6% { transform: scaleY(1); } 95.8%, 100% { transform: scaleY(0); } }
 @keyframes nmgSkyHappy { 0% { transform: scaleY(0); } 16%, 84% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
 @media (prefers-reduced-motion: reduce) { .nmh-me .nmg-me-fly, #nmg-follow-layer .nmg-follow-fly, #nmg-follow-layer .nmg-follow-ring, .nmg-eye i, .is-happy .nmg-eye b, .nmh-me::after { animation: none; } }
+
+/* 📅 כותרת "היום שלי" בטלפון צר (390 עם תג הקלוריות): "4 of 15" לא נשבר באמצע - כשאין מקום, המונה יורד שלם לשורה
+   שמתחת לכותרת, והכותרת עצמה נשארת בשורה אחת כשהיא נכנסת (ארוכה מאוד - רק בין מילים) (צילומי המסך באנגלית, 2026-12-19) */
+.myday-sheet .today-peek-content-header h2 { min-width: 0; }
+.myday-sheet-title { flex-wrap: wrap; column-gap: 8px; row-gap: 0; text-align: start; line-height: 1.15; }
+.myday-sheet-title > .myday-sheet-count { white-space: nowrap; margin-inline-start: 0; }
+
+/* ✍️ שורת הפתקים במסך הבית - זוהר דק יותר (בקשתה 2026-12-19: "לעשות את הזוהר מסביב לפתקים יותר דק"): הטבעת בנגיעה
+   1.5px במקום 3, ההילה הרכה צרה בחצי, והזוהר הקבוע בערכות הכהות עדין יותר */
+.home-note-line::before { inset: -1.5px; padding: 1.5px; border-radius: 25.5px; }
+.home-note-line::after { inset: -6px; padding: 5px; border-radius: 30px; }
+.home-note-line:focus-within::after, .home-note-line.hn-glow::after { opacity: .22; }
+.home-note-line:focus-within, .home-note-line.hn-glow, html:not(.light-mode) .home-note-line:focus-within, html:not(.light-mode) .home-note-line.hn-glow { box-shadow: -6px -3px 14px -7px color-mix(in srgb, var(--hn-ga) 70%, transparent), 6px 4px 15px -7px color-mix(in srgb, var(--hn-gc) 70%, transparent), 0 0 10px color-mix(in srgb, var(--hn-gb) 20%, transparent), 0 10px 24px rgba(0, 0, 0, 0.07); }
+html:not(.light-mode) .home-note-line { border-width: 1px; box-shadow: 0 0 12px color-mix(in srgb, var(--accent-pink) 18%, transparent), inset 0 0 7px color-mix(in srgb, var(--accent-pink) 9%, transparent); }
+html.light-mode[data-color-theme="gold_sparkle"] .home-note-line { border-width: 1px; box-shadow: 0 0 12px rgba(245, 158, 11, 0.22), inset 0 0 7px rgba(251, 191, 36, 0.1); }
+
+/* 📔 יומן החלומות - לשוניות קטגוריות, אייקונים מצוירים ו"יום החלומות שלי" (בקשתה 2026-12-19; dream-diary.js). הדף נשאר נייר בהיר
+   בכל ערכה, אז הצבעים קבועים כמו בשאר היומן. השורה של הלשוניות נגללת לצדדים (בלי פס גלילה), מקצה לקצה של הדף */
+.dri { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; overflow: visible; }
+.dri .dri-glow { filter: drop-shadow(0 0 1.2px rgba(255, 214, 112, .95)); }
+.dream-tabs { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin: 2px -18px 12px; padding: 3px 18px 6px; scroll-padding-inline: 18px; }
+.dream-tabs::-webkit-scrollbar { display: none; }
+.dream-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; border: 1px solid #e3d4f5; background: #fff; color: #5b2a86; border-radius: 999px; padding: 5px 12px; min-height: 34px; font: inherit; font-size: .84rem; font-weight: 700; line-height: 1.2; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 4px rgba(91, 42, 134, .08); }
+.dream-tab .dri { width: 19px; height: 19px; }
+.dream-tab.is-on { background: linear-gradient(135deg, #7c3aed, #b56cf5); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(124, 58, 237, .3); }
+.dream-tab-n { font-size: .72rem; min-width: 18px; padding: 0 5px; border-radius: 999px; background: #f1e6fb; color: #6d3fb0; text-align: center; line-height: 1.5; }
+.dream-tab.is-on .dream-tab-n { background: rgba(255, 255, 255, .25); color: #fff; }
+.dream-line .dri { width: 18px; height: 18px; margin-inline-end: 6px; vertical-align: -3px; }
+.dream-cats { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0; }
+.dream-cat { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #efe4fa; background: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.dream-cat .dri { width: 21px; height: 21px; }
+.dream-cat[aria-pressed="true"] { border-color: #8b5cf6; background: #f3ebff; box-shadow: 0 0 0 3px rgba(139, 92, 246, .18); }
+.dream-day { display: flex; flex-direction: column; gap: 12px; padding-bottom: 6px; }
+.dream-dq { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dream-dq-h { display: flex; align-items: center; gap: 7px; font-weight: 800; color: #5b2a86; font-size: .92rem; line-height: 1.35; min-width: 0; }
+.dream-dq-h > span { min-width: 0; overflow-wrap: anywhere; }
+.dream-dq-h .dri { width: 22px; height: 22px; }
+.dream-dq-in { flex: none; resize: none; overflow: hidden; font-family: "Playpen Sans Hebrew", var(--user-font, inherit), sans-serif; line-height: 1.55; min-height: 36px; transition: border-color .25s; }
+.dream-dq-in.is-saved { border-bottom-color: #e9b44c; }
+
+/* 📮 ציור קטן של המסך של Gmail בשלב 4 של החשבוניות מהמייל (בקשתה 2026-12-19: "שיהיה היותר ברור"): איזה עיגול מסמנים ואיפה שומרים.
+   הטקסט של Gmail באנגלית, כמו שהוא מופיע שם, והפירוש בשורות שמעליו */
+.rcp-gm-mock { display: flex; flex-direction: column; gap: 6px; margin: 2px 0 12px; padding: 10px 12px; border-radius: 12px; background: #fff; color: #202124; font-family: Arial, "Segoe UI", sans-serif; font-size: .82rem; line-height: 1.35; text-align: left; box-shadow: 0 2px 10px rgba(0, 0, 0, .14); }
+.rcp-gm-row { display: flex; align-items: center; gap: 8px; padding: 5px 7px; border-radius: 8px; min-width: 0; }
+.rcp-gm-row > span { min-width: 0; overflow-wrap: anywhere; }
+.rcp-gm-radio { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #5f6368; flex-shrink: 0; box-sizing: border-box; }
+.rcp-gm-row.is-on { font-weight: 700; background: color-mix(in srgb, var(--accent-pink) 14%, #fff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-pink) 70%, transparent); }
+.rcp-gm-row.is-on .rcp-gm-radio { border-color: #1a73e8; background: radial-gradient(circle, #1a73e8 0 3px, transparent 3.5px); }
+.rcp-gm-row.is-off { opacity: .5; }
+.rcp-gm-ok { width: 18px; height: 18px; margin-left: auto; flex-shrink: 0; fill: none; stroke: var(--accent-pink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.rcp-gm-save { align-self: flex-start; border: 1px solid #dadce0; border-radius: 4px; padding: 3px 12px; background: #f8f9fa; font-weight: 700; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-pink) 60%, transparent); }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

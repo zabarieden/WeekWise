@@ -2726,9 +2726,18 @@ const NM_ICON_SVG = '<svg class="nm-icon" viewBox="0 0 24 24" fill="none" stroke
 function appTourIconHtml(icon) {
     return String(icon).startsWith('<svg') ? `<span class="app-tour-svg-icon">${icon}</span>` : appTourEsc(icon);
 }
-// 🟣 "שגרת אימונים": משקולת סגולה מצוירת במקום האיש הרץ (לפי בקשה מפורשת, 2026-11-26: "משהו סגול כמו בכל האפליקציה").
-// צבעים מלאים ולא gradient עם id - עותק של ה-SVG בתוך קבוצה סגורה (display:none) היה מעלים את ה-gradient לכל השאר
-const SPORT_ICON_SVG = '<svg class="ic-dumbbell" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7.4" y="10.6" width="9.2" height="2.8" rx="1.4" fill="#c4b5fd"/><rect x="4.3" y="5.8" width="3.8" height="12.4" rx="1.7" fill="#8b5cf6"/><rect x="15.9" y="5.8" width="3.8" height="12.4" rx="1.7" fill="#8b5cf6"/><rect x="1.5" y="8.5" width="3.3" height="7" rx="1.4" fill="#a78bfa"/><rect x="19.2" y="8.5" width="3.3" height="7" rx="1.4" fill="#a78bfa"/><path d="M5.6 7.6v3M17.2 7.6v3" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" stroke-linecap="round"/></svg>';
+// 🎨 האייקונים המצוירים של התפריט (הבחירה שלה 2026-12-19 מתוך 10 רעיונות לכל פריט: יעדים 1, קריאה 1, אימונים 1, תכנון 1,
+// רשימות 8, תזונה 2, הוצאות 4, הגדרות 1). זכוכית פסטלית; הצבעים (mi-g/p/v/y/m/c/s) מוגדרים פעם אחת בראש index.html, מחוץ לכל
+// דבר מוסתר. קו המתאר משתנה לפי בהיר/כהה (--mi-ol ב-theme.css), כך שרואים הכול בכל ערכת צבעים.
+// אותם ציורים כתובים גם בתוך הפריטים ב-index.html (יעדים, קריאה, אימונים, הגדרות) - לשנות בשני המקומות
+const MENU_ICON_SVG = {
+    planning: '<svg class="mi mi-planning" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M6 4.5h12a3 3 0 0 1 3 3v10.5a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3v-10.5a3 3 0 0 1 3-3z" fill="url(#mi-g)"/><path class="mi-o" d="M3 7.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2H3z" fill="url(#mi-p)"/><path class="mi-l" d="M8 3v3.5M16 3v3.5"/><path class="mi-o" d="M12 18.44C6.24 14.84 9.12 10.88 12 13.58C14.88 10.88 17.76 14.84 12 18.44z" fill="url(#mi-p)"/><path class="mi-s" d="M20.6 1.4Q20.85 2.55 22 2.8Q20.85 3.05 20.6 4.2Q20.35 3.05 19.2 2.8Q20.35 2.55 20.6 1.4z" fill="url(#mi-s)"/></svg>',
+    notes: '<svg class="mi mi-notes" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M5.5 8.39C2.14 6.29 3.82 3.98 5.5 5.55C7.18 3.98 8.86 6.29 5.5 8.39z" fill="url(#mi-p)"/><path class="mi-o" d="M5.5 14.19C2.14 12.09 3.82 9.78 5.5 11.36C7.18 9.78 8.86 12.09 5.5 14.19z" fill="url(#mi-v)"/><path class="mi-o" d="M5.5 19.99C2.14 17.89 3.82 15.58 5.5 17.16C7.18 15.58 8.86 17.89 5.5 19.99z" fill="url(#mi-y)"/><path class="mi-l" d="M10 6.3h10M10 12h8M10 17.8h9"/></svg>',
+    nutrition: '<svg class="mi mi-nutrition" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M12 7.6C10 6 6.5 6.2 5.2 9c-1.4 3 0 7.4 2.4 9.8 1.2 1.2 2.6 1.6 4.4.8 1.8.8 3.2.4 4.4-.8 2.4-2.4 3.8-6.8 2.4-9.8C17.5 6.2 14 6 12 7.6z" fill="url(#mi-p)"/><path class="mi-l" d="M12 7.6c0-1.6.4-3 1.4-4"/><path class="mi-o" d="M16.2 6.22C13.32 4.42 14.76 2.44 16.2 3.79C17.64 2.44 19.08 4.42 16.2 6.22z" fill="url(#mi-m)"/><path d="M9.7 11a1.1 2 0 1 1-2.2 0 1.1 2 0 0 1 2.2 0z" fill="#fff" fill-opacity=".62"/></svg>',
+    finance: '<svg class="mi mi-finance" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M4.5 14h2a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z" fill="url(#mi-p)"/><path class="mi-o" d="M11 10.5h2a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-8.5a1 1 0 0 1 1-1z" fill="url(#mi-v)"/><path class="mi-o" d="M17.5 7h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z" fill="url(#mi-m)"/><path class="mi-k" d="M3.5 10.5l6-5 3.5 2.5 7-5.5M16.2 2.5h3.8v3.8"/></svg>',
+};
+// 🟣 "שגרת אימונים": משקולת עם לב (הבחירה שלה 2026-12-19, במקום המשקולת הסגולה הקודמת)
+const SPORT_ICON_SVG = '<svg class="mi mi-sport" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-k" d="M6.5 12h11"/><path class="mi-o" d="M2.2 9h0.6a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-0.6a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" fill="url(#mi-v)"/><path class="mi-o" d="M4.9 7h0.7a1.4 1.4 0 0 1 1.4 1.4v7.2a1.4 1.4 0 0 1-1.4 1.4h-0.7a1.4 1.4 0 0 1-1.4-1.4v-7.2a1.4 1.4 0 0 1 1.4-1.4z" fill="url(#mi-v)"/><path class="mi-o" d="M18.4 7h0.7a1.4 1.4 0 0 1 1.4 1.4v7.2a1.4 1.4 0 0 1-1.4 1.4h-0.7a1.4 1.4 0 0 1-1.4-1.4v-7.2a1.4 1.4 0 0 1 1.4-1.4z" fill="url(#mi-v)"/><path class="mi-o" d="M21.2 9h0.6a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-0.6a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z" fill="url(#mi-v)"/><path class="mi-o" d="M12 15C7.2 12 9.6 8.7 12 10.95C14.4 8.7 16.8 12 12 15z" fill="url(#mi-p)"/><path class="mi-s" d="M12 2.4Q12.29 3.71 13.6 4Q12.29 4.29 12 5.6Q11.71 4.29 10.4 4Q11.71 3.71 12 2.4z" fill="url(#mi-s)"/></svg>';
 // "הכול מחובר" - כל שורה: [אייקון, מפתח תרגום (או כמה מפתחות - מוצגים עם ›), טקסט קבוע] או חץ
 // ('>' כיוון אחד, '<>' הדדי). פריסה חכמה מוצגת עם המקום שלה - בתוך המחברות שלי
 const APP_TOUR_FLOWS = [
@@ -2778,7 +2787,7 @@ const APP_TOUR_WORLDS = {
     homescreen: { icon: '🏠', key: 'apptour_ch_home', ids: ['date', 'wx', 'wx_menu', 'notedest', 'noteline'] },
     focus: { icon: '◎', key: 'home_focus_label', ids: ['focus', 'f_enter', 'f_card', 'f_block', 'f_note', 'f_ai', 'f_exit'] },
     myday: { icon: '🗓️', key: 'today_tasks_title', ids: ['peek', 'x_myday_tabs', 'x_myday_add', 'x_myday_edit'] },
-    calendar: { icon: '📅', key: 'nav_myweek', ids: ['m_myweek', 'x_cal_views', 'x_cal_grid', 'x_cal_add', 'x_cal_form', 'x_cal_free', 'x_cal_search', 'x_cal_share', 'x_cal_settings', 'x_cal_cals', 'x_cal_more', 'x_cal_week', 'x_cal_all', 'x_cal_meetings', 's_gcal_inside'] },
+    calendar: { icon: '📅', key: 'nav_myweek', ids: ['m_myweek', 'x_cal_date', 'x_cal_today', 'x_cal_views', 'x_cal_grid', 'x_cal_add', 'x_cal_form', 'x_cal_free', 'x_cal_search', 'x_cal_share', 'x_cal_settings', 'x_cal_cals', 'x_cal_more', 'x_cal_week', 'x_cal_all', 'x_cal_meetings', 's_gcal_inside'] },
     routine: { icon: '⏰', key: 'daily_board_title', ids: ['routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
     goals: { icon: '🎯', key: 'vision_board_title', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_me', 'x_me_card', 'g_change', 'x_me_treat', 'x_me_dream', 'g_lib'] },
     books: { icon: '📚', key: 'books_menu_label', ids: ['m_books', 'x_books_add', 'x_books_tabs', 'x_books_quotes', 'x_books_bag'] },
@@ -5643,6 +5652,9 @@ function menuApplyFold(animateKey) {
         const single = g.items.filter(i => !i.classList.contains('hidden')).length <= 1;
         const isOpen = !single && g.key === open;
         g.head.classList.add('menu-fold-head');
+        // 🎨 האייקון המצויר של הקבוצה (הבחירה שלה 2026-12-19). התרגום מחליף את כל הטקסט של הכותרת - לכן נכנס שוב בכל פתיחה
+        const mi = MENU_ICON_SVG[MENU_HEAD_ICON[g.key]];
+        if (mi && !g.head.querySelector(':scope > .mi')) g.head.insertAdjacentHTML('afterbegin', mi);
         g.head.classList.toggle('is-single', single);
         g.head.classList.toggle('is-open', isOpen);
         g.head.setAttribute('role', 'button');
@@ -5687,9 +5699,11 @@ function menuUnfoldFor(selector) {
 // לפי בקשה מפורשת. נבנה ישירות מתוך מגירת ההמבורגר - אותן קבוצות ואותם
 // פריטים, ולחיצה על פריט פשוט "לוחצת" על הפריט המקביל במגירה - כך שאין רשימה
 // כפולה לתחזק ושני הניווטים תמיד מסונכרנים
+const MENU_HEAD_ICON = { hamburger_group_planning: 'planning', hamburger_group_notes: 'notes', hamburger_group_nutrition: 'nutrition', hamburger_group_finance: 'finance' };
 const CATEGORY_GROUP_ICONS = {
-    hamburger_group_planning: '🗓️', hamburger_group_notes: '📝', hamburger_group_goals: '🎯', books_menu_label: '📚',
-    hamburger_group_nutrition: '🍽️', hamburger_group_sport: SPORT_ICON_SVG, hamburger_group_finance: '📊',
+    // היעדים ופינת הקריאה - האייקון המצויר של הפריט עצמו (splitMenuItemLabel)
+    hamburger_group_planning: MENU_ICON_SVG.planning, hamburger_group_notes: MENU_ICON_SVG.notes,
+    hamburger_group_nutrition: MENU_ICON_SVG.nutrition, hamburger_group_sport: SPORT_ICON_SVG, hamburger_group_finance: MENU_ICON_SVG.finance,
 };
 let categoriesOpenGroupKey = null;
 
@@ -5858,6 +5872,9 @@ window.addEventListener('resize', fitWordsSoon);
 // מהקטגוריות/ההמבורגר - תמיד המסך הראשי של New Me (לא התצוגה האחרונה שהייתה
 // פתוחה); רק הקיצור של New Me (💎) פותח ישר את "התפריט שלי היום" (openNewMeMenuToday)
 function openNewMe(view = 'home') {
+    // 💎 נפתח מתוך "היום שלי" (ארוחה בציר, "פרטים") - קודם סוגרים את הגיליון, שלא יישאר מתחת למסך של Nourish+ ויתערבב איתו
+    // (צילום המסך שלה, 2026-12-19)
+    if (typeof closeTodayPeekPanel === 'function') closeTodayPeekPanel();
     if (!nourishLoaded()) {
         switchToTab('new-me-section');
         ensureNourish().then(ok => { if (ok) openNewMe(view); });
@@ -13544,7 +13561,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_pdf', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['meals_table', 'meals_copy', 'food_not_found','food_variety', 'food_coffee', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_recurring_photo', 'finance_cards', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
-    { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'vision_cards', 'achievements', 'goal_edit', 'goals_month', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_map', 'change_trial', 'change_shrink', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
+    { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'vision_cards', 'achievements', 'goal_edit', 'goals_month', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_map', 'change_trial', 'change_shrink', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'dream_day', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'promo_code', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_food_qty', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
@@ -26338,8 +26355,10 @@ function gvRenderDream() {
         if (gvTab === 'me') gvMeLoad();
         return;
     }
-    const done = dreamItems.filter(d => d.done_at);
-    sub.textContent = !dreamItems.length ? '' : done.length ? t('gv_me_dream_sub').replace('{n}', dreamItems.length).replace('{done}', done.length) : t('gv_me_dream_sub0').replace('{n}', dreamItems.length);
+    // רק החלומות עצמם - התשובות של "יום החלומות שלי" (category 'day:...') לא נספרות (dream-diary.js dreamList)
+    const list = typeof dreamList === 'function' ? dreamList() : dreamItems;
+    const done = list.filter(d => d.done_at);
+    sub.textContent = !list.length ? '' : done.length ? t('gv_me_dream_sub').replace('{n}', list.length).replace('{done}', done.length) : t('gv_me_dream_sub0').replace('{n}', list.length);
 }
 document.getElementById('gv-pane-me')?.addEventListener('click', e => {
     const tg = e.target.closest('[data-me-toggle]');

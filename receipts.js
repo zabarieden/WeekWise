@@ -1284,7 +1284,13 @@ function rcpMailSheet(state) {
             : line('rcp_mail_s1a') + line('rcp_mail_s1b', ` ${open(RCP_MAIL_GMAIL_URL)}`) + line('rcp_mail_s1c')],
         ['rcp_mail_s2', line('rcp_mail_s2a') + line('rcp_mail_s2b') + line('rcp_mail_s2c', ` ${copy('addr')}`) + line('rcp_mail_s2d')],
         ['rcp_mail_s3', line('rcp_mail_g3', `<span class="rcp-mail-line" id="rcp-mail-code-row">${code}</span>`) + line('rcp_mail_s3b')],
-        ['rcp_mail_s4', line('rcp_mail_s4a') + line('rcp_mail_s4b')],
+        // 📮 בקשתה 2026-12-19 ("פה אין הסבר על כל זה... שיהיה היותר ברור"): אחרי האישור Gmail מסמן לפעמים לבד
+        // "Forward a copy of incoming mail to" - אז כל הדואר עובר. ציור קטן של המסך של Gmail: איזה עיגול מסמנים, ו-Save Changes
+        ['rcp_mail_s4', line('rcp_mail_s4a') + line('rcp_mail_s4b') + line('rcp_mail_s4c'), `<div class="rcp-gm-mock" dir="ltr" aria-hidden="true">
+            <span class="rcp-gm-row is-on"><i class="rcp-gm-radio"></i><span>Disable forwarding</span><svg class="rcp-gm-ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+            <span class="rcp-gm-row is-off"><i class="rcp-gm-radio"></i><span>Forward a copy of incoming mail to</span></span>
+            <span class="rcp-gm-save">Save Changes</span>
+        </div>`],
         ['rcp_mail_s5', line('rcp_mail_s5a') + line('rcp_mail_s5b') + line('rcp_mail_s5c'), filters + `<p class="rcp-step-note">${rcpEsc(t('rcp_mail_s5d'))}</p>`],
     ];
     const stepsHtml = steps.map(([title, lines, more], i) => {

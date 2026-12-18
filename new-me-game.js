@@ -64,6 +64,8 @@ const NMG_ICONS = {
     pdf: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 19h4"/>',
     gift: '<rect x="4" y="10" width="16" height="11" rx="1.5"/><path d="M3 7h18v3H3z"/><path d="M12 7v14"/><path d="M12 7c-1.4-3-5-3.4-5-1.4S10.5 7 12 7c1.5 0 5 .6 5-1.4S13.4 4 12 7"/>',
     stats: '<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
+    // 📖 "דגשים תזונתיים" - ספר פתוח עם ניצוץ (חזר לתיק 2026-12-19, שאלה שלה: "המאמר שהיה בטיפים בנוריש")
+    stories: '<path d="M3 6.5c3-1 6-.8 9 1.2v12c-3-2-6-2.2-9-1.2z"/><path d="M21 6.5c-3-1-6-.8-9 1.2v12c3-2 6-2.2 9-1.2z"/><path d="M18.5 1.8l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6z"/>',
     // 🎒 הקבוצות בתיק (2026-12-18): הישגים ואתגרים = גביע עם כוכב, הגוף שלי = סרט מדידה סביב דמות, התפריט = צלחת עם מזלג וסכין
     feats: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9 20h6"/><path d="m12 5.6.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z"/>',
     body: '<circle cx="12" cy="4.6" r="2"/><path d="M8.5 21l1.2-8.5L7 9.5h10l-2.7 3L15.5 21"/><path d="M5.5 14.5c4 1.6 9 1.6 13 0"/>',
@@ -211,7 +213,8 @@ function nmgKeysTip() { if (typeof nmhKeysTip === 'function' && nmView === 'home
 const NMG_BAG_GROUPS = {
     feats: { title: 'nm_bag_feats', items: ['badges', 'chjournal'] },
     body: { title: 'nm_bag_body', items: ['measure', 'photos'] },
-    menuset: { title: 'nm_bag_menu', items: ['month', 'table', 'pdf'] },
+    // "דגשים תזונתיים" (כרטיסי הטיפים שמחליקים) - בתוך "התפריט", כך שהתיק נשאר 6 אריחים (2026-12-19)
+    menuset: { title: 'nm_bag_menu', items: ['month', 'table', 'pdf', 'stories'] },
 };
 function nmgBagItems() {
     const all = nmTiles();
@@ -221,6 +224,7 @@ function nmgBagItems() {
 function nmgBagGroupItems(g) { return NMG_BAG_GROUPS[g].items.filter(k => k !== 'pdf' || nmPdfEnabled()); }
 function nmgBagLabel(k) {
     if (k === 'world') return t('nm_map_title');
+    if (k === 'stories') return t('nutrition_daily_tile_title');
     if (NMG_BAG_GROUPS[k]) return t(NMG_BAG_GROUPS[k].title);
     return t(NEW_ME_VIEW_TITLES[k]);
 }
@@ -259,6 +263,7 @@ function nmgOpenBag(group) {
         nmgCloseBag();
         if (k === 'world') nmgOpenMap();
         else if (k === 'pdf') nmOpenPdf(b);
+        else if (k === 'stories') nmOpenStories();
         else nmGo(k);
     }));
     nmgFitLabels(box);

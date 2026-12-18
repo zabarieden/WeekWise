@@ -121,7 +121,11 @@ const DISC_TOUR = {
     // 🌍 deep = שלב של "העולם" של התכונה (בקשתה 2026-12-12: "וכל פיצר זה עולם ומלואו... היומן תרחיב עליו יותר חשוב - והקניות"):
     // מופיע בסיור של התכונה ובסיור המלא (APP_TOUR_WORLDS ב-app.js), ולא בסיור הקצר של הגילוי היומי. soft = מדלגים כשאין
     // את הדבר במסך (רשימה ריקה); modal = חלון שהשלב פותח (modalOpen) ונסגר כשעוברים לשלב אחר
+    // 📅 בקשתה 2026-12-19 ("יותר הסברים על התאריך וגם תראה שאפשר להכנס גם דרך התאריך במסך הבית - חשוב מאוד"): אחרי התפריט -
+    // התאריך בראש מסך הבית, ואז היומן נפתח בדיוק כמו בנגיעה בתאריך (openQuickDatePeek): היום מסומן ומה שיש בו מתחתיו
     calendar: ['m_myweek',
+        { id: 'x_cal_date', ctx: 'home', icon: '👆', target: () => discEl('#home-greeting-date'), titleKey: 'dt_cal_date_title', text: 'dt_cal_date_text' },
+        { id: 'x_cal_today', section: 'schedule-section', open: () => { if (typeof openQuickDatePeek === 'function') openQuickDatePeek(); }, icon: '📅', target: () => discEl('#monthly-calendar-day-detail') || discEl('#schedule-section .monthly-calendar-cell.selected') || discEl('#cal-alt-view'), titleKey: 'dt_cal_today_title', text: 'dt_cal_today_text' },
         { id: 'x_cal_views', section: 'schedule-section', icon: '🗓️', target: () => discEl('#cal-view-chips'), titleKey: 'calv_views_aria', text: 'dt_cal_views_text' },
         { id: 'x_cal_grid', deep: true, section: 'schedule-section', icon: '👆', target: () => discEl('#monthly-calendar-grid') || discEl('#cal-alt-view'), titleKey: 'dt_cal_grid_title', text: 'dt_cal_grid_text' },
         { id: 'x_cal_add', section: 'schedule-section', icon: '➕', target: () => discEl('#schedule-section .monthly-calendar-card .btn-floating-add'), titleKey: 'dt_cal_add_title', text: 'dt_cal_add_text' },
