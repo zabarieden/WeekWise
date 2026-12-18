@@ -5,61 +5,67 @@
 // גדול אחד + מיני אחד (לפי בחירה מפורשת). מי שמסיים/ת את כל 20 - נפתחת מתנה: המכתב מהעבר
 // (נכתב בתחילת הדרך ונחתם), תעודת הוקרה ומצב מתקדם.
 //
-// הכללים: ימים חופשיים = floor(ימים / 7). יום שלא סומן עד שלשום נחשב יום חופשי (אפשר לסמן את
+// הכללים: באתגרי התזונה ימים חופשיים = floor(ימים / 7); באתגרי השבוע (התפתחות אישית) אין ימים חופשיים
+// (2026-12-18, בקשה מפורשת: "לא צריך לזה יום חופשי"). יום שלא סומן עד שלשום נחשב יום חופשי (אפשר לסמן את
 // היום וגם את אתמול). האתגר הושלם כשמספר הימים שבוצעו ≥ ימים − חופשיים; הסתיים (בלי אשמה -
 // "זה קורה") כשנוצלו יותר ימים חופשיים מהמותר. השלמה נספרת פעם אחת לכל אתגר (20 שונים).
+// אתגר שכבר התחיל שומר את הימים והימים החופשיים שנשמרו בשורה שלו.
 
+// הסדר (2026-12-18, לפי בקשה מפורשת): הראשון "3 ימים בלי סוכר", השני "שבועיים לפי התפריט", ואז מהקל לקשה.
+// המפתחות נשארים (no_sugar_5, menu_21) כדי שאתגרים שכבר הושלמו ייספרו - רק מספר הימים השתנה
 const NEW_ME_CHALLENGES = [
-    { key: 'no_sugar_5', kind: 'big', days: 5, icon: '🍬' },
-    { key: 'deficit_14', kind: 'big', days: 14, icon: '📉', budget: true },
+    { key: 'no_sugar_5', kind: 'big', days: 3, icon: '🍬' },
+    { key: 'menu_21', kind: 'big', days: 14, icon: '🍽️', auto: 'menu' },
     { key: 'sport_14', kind: 'big', days: 14, icon: '🏃', auto: 'sport' },
-    { key: 'no_fried_14', kind: 'big', days: 14, icon: '🍟' },
     { key: 'home_food_14', kind: 'big', days: 14, icon: '🏠' },
+    { key: 'no_fried_14', kind: 'big', days: 14, icon: '🍟' },
     { key: 'no_snacking_14', kind: 'big', days: 14, icon: '🙅' },
+    { key: 'deficit_14', kind: 'big', days: 14, icon: '📉', budget: true },
     { key: 'no_sugar_21', kind: 'big', days: 21, icon: '🍭' },
-    { key: 'menu_21', kind: 'big', days: 21, icon: '🍽️', auto: 'menu' },
     // "לרדת 5 קילו בחודש" = גירעון + ספורט + בלי סוכר (וכל אחד מהם גם כאתגר נפרד, למעלה)
     { key: 'lose5_month', kind: 'big', days: 30, icon: '🎯', budget: true, weight: true },
     // בלי פחמימות - אחרון ברשימה (לפי בקשה מפורשת): קשה לסדר שוב את התפריט מיד אחרי שרק התחלנו
     { key: 'no_carbs_7', kind: 'big', days: 7, icon: '🥖' },
-    { key: 'cinnamon_coffee', kind: 'mini', days: 7, icon: '☕' },
+    // המיני - לפי שעות היום, מהבוקר ועד הערב
     { key: 'water_first', kind: 'mini', days: 7, icon: '💧' },
+    { key: 'morning_stretch', kind: 'mini', days: 7, icon: '🧘' },
+    { key: 'cinnamon_coffee', kind: 'mini', days: 7, icon: '☕' },
     { key: 'veg_each_meal', kind: 'mini', days: 7, icon: '🥗' },
-    { key: 'walk_after_meal', kind: 'mini', days: 7, icon: '🚶' },
     { key: 'screen_free_meal', kind: 'mini', days: 7, icon: '📵' },
+    { key: 'slow_meal', kind: 'mini', days: 7, icon: '🐢' },
+    { key: 'walk_after_meal', kind: 'mini', days: 7, icon: '🚶' },
     { key: 'fruit_dessert', kind: 'mini', days: 7, icon: '🍓' },
     { key: 'no_soda', kind: 'mini', days: 7, icon: '🥤' },
-    { key: 'kitchen_closed', kind: 'mini', days: 7, icon: '🌙' },
-    { key: 'slow_meal', kind: 'mini', days: 7, icon: '🐢' },
-    { key: 'morning_stretch', kind: 'mini', days: 7, icon: '🧘' }
+    { key: 'kitchen_closed', kind: 'mini', days: 7, icon: '🌙' }
 ];
-// 🌱 התפתחות אישית - אתגר השבוע: אתגרים קטנים של שבוע, מחולקים לתחומים (עם עצמי, עם אחרים, ללמוד ולגדול, רוגע,
-// אומץ, סדר ושגרה). כל אחד 7 ימים עם יום חופשי אחד; אחד בכל פעם (kind 'week'); כל אתגר שבוע שהסתיים = מפתח. נוסחו כאן
-// במקור, מתוך רעיונות מוכרים של צמיחה אישית (לא מועתקים מאף מקום)
+// 🌱 התפתחות אישית - אתגר השבוע: אתגרים קטנים של שבוע, מחולקים לתחומים (עם עצמי, רוגע, בית ושגרה, ללמוד ולגדול,
+// עם אחרים, אומץ - בסדר הזה מ-2026-12-18). כל אחד 7 ימים בלי יום חופשי; אחד בכל פעם (kind 'week'); כל אתגר שבוע
+// שהסתיים = מפתח. נוסחו כאן במקור, מתוך רעיונות מוכרים של צמיחה אישית (לא מועתקים מאף מקום)
 const NEW_ME_GROWTH_AREAS = [
-    { id: 'self', icon: '💗' }, { id: 'others', icon: '🤝' }, { id: 'mind', icon: '📚' },
-    { id: 'calm', icon: '🌿' }, { id: 'brave', icon: '🦋' }, { id: 'home', icon: '🏡' },
+    { id: 'self', icon: '💗' }, { id: 'calm', icon: '🌿' }, { id: 'home', icon: '🏡' },
+    { id: 'mind', icon: '📚' }, { id: 'others', icon: '🤝' }, { id: 'brave', icon: '🦋' },
 ];
 const NEW_ME_GROWTH = [
+    // g_self_honest, g_brave_me - נוספו 2026-12-18 לפי בקשה מפורשת
     ['self', 'g_self_good', '✍️'], ['self', 'g_self_mirror', '🪞'], ['self', 'g_self_nocompare', '🙈'], ['self', 'g_self_no', '✋'],
-    ['self', 'g_self_me_time', '🛋️'], ['self', 'g_self_feel', '💭'], ['self', 'g_self_proud', '🏅'], ['self', 'g_self_forgive', '🕊️'],
+    ['self', 'g_self_me_time', '🛋️'], ['self', 'g_self_feel', '💭'], ['self', 'g_self_honest', '🧭'], ['self', 'g_self_proud', '🏅'], ['self', 'g_self_forgive', '🕊️'],
+    ['calm', 'g_calm_breath', '🌬️'], ['calm', 'g_calm_walk', '🚶'], ['calm', 'g_calm_three_good', '🌼'], ['calm', 'g_calm_sky', '☁️'],
+    ['calm', 'g_calm_screen_night', '🌙'], ['calm', 'g_calm_cup', '🍵'], ['calm', 'g_calm_song', '🎵'],
+    ['home', 'g_home_bed', '🛏️'], ['home', 'g_home_sleep', '😴'], ['home', 'g_home_let_go', '📦'], ['home', 'g_calm_tidy', '🧺'], ['home', 'g_home_calm_morning', '🌄'],
+    ['home', 'g_home_plant', '🪴'], ['home', 'g_home_sink', '🍽️'], ['home', 'g_home_money', '💰'], ['home', 'g_home_sun', '☀️'],
+    ['mind', 'read_2_pages', '📖', 'read'], ['mind', 'g_mind_word', '🔤'], ['mind', 'g_mind_learn', '🎧'], ['mind', 'g_mind_question', '❔'],
+    ['mind', 'g_mind_journal', '📓'], ['mind', 'g_mind_hobby', '🎨'], ['mind', 'g_mind_slow_morning', '🌅'], ['mind', 'g_mind_plan', '📝'],
     ['others', 'g_oth_message', '💌'], ['others', 'g_oth_listen', '👂'], ['others', 'g_oth_thanks', '🙏'], ['others', 'g_oth_compliment', '🌼'],
     ['others', 'g_oth_call', '📞'], ['others', 'g_oth_kind_act', '🤲'], ['others', 'g_oth_quality', '🫶'], ['others', 'g_oth_ask_help', '🙋'],
-    ['mind', 'read_2_pages', '📖', 'read'], ['mind', 'g_mind_word', '🔤'], ['mind', 'g_mind_learn', '🎧'], ['mind', 'g_mind_question', '❓'],
-    ['mind', 'g_mind_journal', '📓'], ['mind', 'g_mind_hobby', '🎨'], ['mind', 'g_mind_slow_morning', '🌅'], ['mind', 'g_mind_plan', '📝'],
-    ['calm', 'g_calm_breath', '🌬️'], ['calm', 'g_calm_walk', '🚶'], ['calm', 'g_calm_three_good', '🌼'], ['calm', 'g_calm_sky', '☁️'],
-    ['calm', 'g_calm_screen_night', '🌙'], ['calm', 'g_calm_cup', '🍵'], ['calm', 'g_calm_song', '🎵'], ['calm', 'g_calm_tidy', '🧺'],
     ['brave', 'g_brave_new', '🌱'], ['brave', 'g_brave_start', '⏱️'], ['brave', 'g_brave_speak', '🗣️'], ['brave', 'g_brave_hello', '👋'],
-    ['brave', 'g_brave_mistake', '🎯'], ['brave', 'g_brave_dream', '🌠'], ['brave', 'g_brave_alone', '☕'], ['brave', 'g_brave_ask', '💡'],
-    ['home', 'g_home_bed', '🛏️'], ['home', 'g_home_sleep', '😴'], ['home', 'g_home_let_go', '📦'], ['home', 'g_home_calm_morning', '🌄'],
-    ['home', 'g_home_plant', '🪴'], ['home', 'g_home_sink', '🍽️'], ['home', 'g_home_money', '💰'], ['home', 'g_home_sun', '☀️'],
+    ['brave', 'g_brave_mistake', '🎯'], ['brave', 'g_brave_dream', '🌠'], ['brave', 'g_brave_alone', '☕'], ['brave', 'g_brave_ask', '💡'], ['brave', 'g_brave_me', '🌻'],
 ].map(([area, key, icon, auto]) => ({ key, kind: 'week', days: 7, area, icon, ...(auto ? { auto } : {}) }));
 const NEW_ME_CH_SPORT_MIN = 20;      // "שבועיים של תנועה": אימון של 20 דקות לפחות מסמן את היום לבד
 const NEW_ME_CH_START_AHEAD = 14;    // אפשר לתזמן התחלה עד שבועיים קדימה
 // משימה יומית משותפת (ובמיני-אתגרים השם עצמו הוא המשימה)
 const NEW_ME_CH_TASK_KEYS = { no_sugar_21: 'no_sugar_5' };
 // ⓘ "מה בדיוק נחשב?" לכל אתגר (לפי בקשה מפורשת: "רשימה מפורטת בעזרה בכל אתגר... אפילו בהצצה היומית סמל קטן
-// שאפשר לפתוח"). שורה שמתחילה ב-• היא פריט ברשימה; 21 יום בלי סוכר - אותה רשימה כמו 5 ימים
+// שאפשר לפתוח"). שורה שמתחילה ב-• היא פריט ברשימה; 21 יום בלי סוכר - אותה רשימה כמו 3 ימים
 const NEW_ME_CH_HELP_KEYS = { no_sugar_21: 'no_sugar_5' };
 function nmChHelpHtml(key) {
     const lines = t(`nm_ch_${NEW_ME_CH_HELP_KEYS[key] || key}_help`).split('\n').map(s => s.trim()).filter(Boolean);
@@ -94,7 +100,8 @@ function nmChTask(key) {
     const v = t(k);
     return v && v !== k ? v : nmChTitle(key);
 }
-function nmChFreeDays(days) { return Math.floor(days / 7); }
+// ימים חופשיים 🍕 - רק באתגרי התזונה (גדולים ומיני); באתגרי השבוע אין
+function nmChFreeDays(def) { return def.kind === 'week' ? 0 : Math.floor(def.days / 7); }
 function nmChEnd(c) { return nmAddDays(c.start_date, c.days - 1); }
 function nmChKindLabel(kind) { return t(kind === 'big' ? 'nm_ch_big_one' : kind === 'week' ? 'nm_week_ch_label' : 'nm_ch_mini_one'); }
 const NM_CH_KIND_ORDER = { week: 0, big: 1, mini: 2 };
@@ -231,7 +238,7 @@ async function nmStartChallenge(key, startDate) {
     // גדול אחד + מיני אחד במקביל: אתגר חדש מאותו סוג מחליף את הקודם (האזהרה מוצגת לפני הלחיצה)
     const current = nmChActiveOfKind(def.kind);
     if (current && !(await nmSetChallengeStatus(current, 'cancelled'))) { showAppToast(t('nm_save_error'), 'error'); return false; }
-    const row = { user_id: currentUserId, challenge_key: key, kind: def.kind, start_date: startDate, days: def.days, free_days: nmChFreeDays(def.days), status: 'active' };
+    const row = { user_id: currentUserId, challenge_key: key, kind: def.kind, start_date: startDate, days: def.days, free_days: nmChFreeDays(def), status: 'active' };
     const { data, error } = await supabaseClient.from('new_me_challenges').insert(row).select().single();
     if (error || !data) { showAppToast(t('nm_save_error'), 'error'); return false; }
     nmChallenges.push(data);
@@ -530,7 +537,9 @@ function nmChGridHtml(c, st) {
         const cls = s === 'done' ? 'done' : s === 'free' ? 'free' : d > st.today ? 'future' : d <= lastFinal ? 'missed' : 'open';
         return `<span class="nm-ch-cell ${cls}${d === st.today ? ' today' : ''}" title="${nmEsc(nmShortDate(d))}">${s === 'done' ? '✓' : s === 'free' ? '🍕' : nmFmt(i + 1)}</span>`;
     });
-    return `<div class="nm-ch-grid" aria-hidden="true">${cells.join('')}</div><p class="nm-fine nm-ch-legend">${nmEsc(t('nm_ch_legend'))}</p>`;
+    // בלי ימים חופשיים - המקרא בלי "🍕 יום חופשי"
+    const legend = c.free_days ? t('nm_ch_legend') : t('nm_ch_legend').split(' · ').filter(s => !s.includes('🍕')).join(' · ');
+    return `<div class="nm-ch-grid" aria-hidden="true">${cells.join('')}</div><p class="nm-fine nm-ch-legend">${nmEsc(legend)}</p>`;
 }
 
 // אתגר שהסתיים בלי השלמה - הודעה עדינה פעם אחת (עד שסוגרים), עם התחלה מחדש
@@ -651,11 +660,12 @@ function nmOpenChallenge(key) {
         const act = nmChActiveOfKey(key);
         const last = nmChLastDone(key);
         const sameKind = act ? null : nmChActiveOfKind(def.kind);
-        const free = nmChFreeDays(def.days);
+        const free = nmChFreeDays(def);
+        // באתגרי השבוע אין ימים חופשיים - גם לא שורת 🍕 (2026-12-18: "לא צריך לזה יום חופשי")
         const facts = `
             <div class="nm-ch-facts">
                 <span>📅 ${nmEsc(t('nm_ch_days_n').replace('{n}', nmFmt(def.days)))}</span>
-                <span>🍕 ${nmEsc(nmChFreeLine(free))}</span>
+                ${def.kind === 'week' ? '' : `<span>🍕 ${nmEsc(nmChFreeLine(free))}</span>`}
                 ${def.auto ? `<span>🤖 ${nmEsc(t(nmChAutoNoteKey(def.auto)))}</span>` : ''}
             </div>`;
         let main;
