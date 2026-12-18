@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=883" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=885" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -5468,6 +5468,15 @@
                     </div>
                 </div>
                 <button class="btn-primary btn-premium-cta" onclick="submitPremiumUpgrade(this)" data-i18n="premium_upgrade_cta">Upgrade Now</button>
+                <!-- 🎟️ קוד הטבה (2026-12-18): 100% = מתנה מיידית, 50% = הנחה בתשלום - ר' applyPromoCode -->
+                <div class="promo-code-box">
+                    <button type="button" class="promo-code-toggle" onclick="togglePromoCodeBox()"><svg class="promo-code-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6.8C4 6.36 4.36 6 4.8 6h14.4c.44 0 .8.36.8.8v1.7a2.5 2.5 0 0 0 0 5v1.7c0 .44-.36.8-.8.8H4.8a.8.8 0 0 1-.8-.8v-1.7a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 6.5v11"/></svg><span data-i18n="promo_have_code">I have a code</span></button>
+                    <div class="promo-code-row hidden" id="promo-code-row">
+                        <input id="promo-code-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" dir="ltr" data-i18n-placeholder="promo_placeholder" placeholder="Code" onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyPromoCode(this.nextElementSibling); }">
+                        <button type="button" class="promo-code-apply" onclick="applyPromoCode(this)" data-i18n="promo_apply">Apply</button>
+                    </div>
+                    <div class="promo-code-msg hidden" id="promo-code-msg" role="status"></div>
+                </div>
                 <button class="btn-clear-specific" style="width: 100%; margin-top: 8px;" onclick="closeModal('modal-premium-upgrade')" data-i18n="close_btn">Close</button>
                 <!-- 🔧 הכפתור הקטן של המפתחת (נעילה / "קנייה" של הפרימיום) - חשבון הפיתוח בלבד (devRenderPremiumPills) -->
                 <div class="dev-sim-slot" data-kind="premium"></div>
@@ -5613,10 +5622,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=831"></script>
+    <script src="i18n/core.js?v=832"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=45"></script>
-    <script src="app.js?v=864"></script>
+    <script src="app.js?v=865"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5674,7 +5683,7 @@
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
     <script src="receipts.js?v=11"></script>
     <!-- 🤖 פעולות AI: החלון "נגמרו פעולות ה-AI" עם שתי החבילות והכרטיס בהגדרות (2026-12-08) - אחרי app.js -->
-    <script src="ai-topup.js?v=5"></script>
+    <script src="ai-topup.js?v=6"></script>
     <script>
         // 🌍 אם הקוד הראשי לא הגיע (רשת חלשה) - טעינה מחדש פעם אחת, במקום מסך תקוע
         (function () {

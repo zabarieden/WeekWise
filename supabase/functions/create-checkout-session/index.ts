@@ -93,6 +93,18 @@ Deno.serve(async (req) => {
             : tier === "ai_5000" ? LEMONSQUEEZY_VARIANT_ID_AI_TOPUP_5000
             : LEMONSQUEEZY_VARIANT_ID_NEW_ME;
         if (!variantId) return jsonResponse({ error: "not_configured" }, 503);
+        // 🎟️ 50% promo code (2026-12-18): checked again here (never trust the app) and passed to Lemon Squeezy as the
+        // discount code - only on the Premium plans. Lemon Squeezy applies it and keeps its own limits
+        let discountCode: string | undefined;
+        const promo = String(body?.promo ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 24);
+        if (promo && (tier === "monthly" || tier === "yearly" || tier === "semiannual")) {
+            const { data: pc } = await supabase.from("promo_codes")
+                .select("kind, active, expires_at, ls_discount_code").eq("code", promo).maybeSingle();
+            if (pc && pc.active && pc.kind === "premium_half" && pc.ls_discount_code
+                && !(pc.expires_at && new Date(pc.expires_at) <= new Date())) {
+                discountCode = pc.ls_discount_code;
+            }
+        }
         const redirectParam = tier.startsWith("new_me") ? "newme_success" : tier.startsWith("ai_") ? "ai_success" : "success";
 
         // Lemon Squeezy Checkouts API - JSON:API shape. custom_data.supabase_user_id
@@ -112,6 +124,7 @@ Deno.serve(async (req) => {
                         checkout_data: {
                             email: userEmail,
                             custom: { supabase_user_id: userId },
+                            ...(discountCode ? { discount_code: discountCode } : {}),
                         },
                         product_options: {
                             redirect_url: `${SITE_URL}/index.html?checkout=${redirectParam}`,

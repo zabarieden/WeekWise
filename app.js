@@ -4212,6 +4212,7 @@ async function initAppAfterAuth(user) {
     // 🧭 איפוס הסיורים לחשבון של המפתחת (ר' devToursFreshStart) - לפני שמשהו במסך הבית בודק אם כבר ראו אותם
     const toursFresh = await devToursFreshStart(user);
     handleCheckoutReturn();
+    handlePromoLink();
     recordAppOpen();
     // loadFinanceCycleSetting מחוץ ל-Promise.all שלמטה ומחכה לו קודם: loadFinanceData
     // (בפנים ה-Promise.all) קורא ל-getFinanceCycleStartDay באופן סינכרוני כדי לחשב
@@ -12043,6 +12044,8 @@ let selectedPremiumTier = 'yearly';
 // העמודה עדיין או שאין לה ערך. isDevSuperuserAccount מבדיל בין פרימיום אמיתי
 // (רשומה ב-DB, ניתן לביטול) לבין עקיפת-פיתוח קבועה (אין מה לבטל)
 let premiumTierFromDb = null;
+// 🎟️ פרימיום במתנה מקוד הטבה (tier 'promo') - עד מתי (להצגה בלבד; הסיום האמיתי בשרת: expire_promo_premium)
+let premiumPromoUntil = null;
 let isDevSuperuserAccount = false;
 let hasNewMe = false;
 // הפרימיום מגיע רק מ-New Me (בלי מנוי פרימיום משלו) - בהגדרות: "כלול ב-New Me", בלי "שינוי מסלול" / "ביטול"
@@ -12353,6 +12356,7 @@ async function loadPremiumStatus() {
     isPremiumUser = isRealPremiumUser || isInFreeTrial();
     isDevSuperuserAccount = false;
     premiumTierFromDb = (data && data.tier) || null;
+    premiumPromoUntil = (data && data.is_premium && data.tier === 'promo' && data.current_period_end) || null;
     // planRaw = בדיוק מה שבשרת (ai-topup.js: רק 'lifetime' = 2,000 פעולות במקום 100 בחודש, כמו aiPlanFor)
     newMeBilling = data ? { plan: data.new_me_plan || (data.new_me_purchased ? 'lifetime' : null), planRaw: data.new_me_plan || null, status: data.new_me_subscription_status || null, renewsAt: data.new_me_renews_at || null, endsAt: data.new_me_ends_at || null } : null;
     if (typeof updateNewMeShortcut === 'function') updateNewMeShortcut();
@@ -12393,6 +12397,11 @@ function renderSettingsSubscriptionSection() {
     if (premiumFromNewMe) {
         // הפרימיום כלול ב-New Me - את המנוי (אם חודשי) מנהלים בהגדרות של New Me
         statusEl.textContent = t('settings_sub_status_newme');
+        changeBtn.classList.add('hidden');
+        cancelBtn.classList.add('hidden');
+    } else if (premiumTierFromDb === 'promo' && !isDevSuperuserAccount) {
+        // 🎟️ פרימיום במתנה מקוד הטבה - אין מנוי לשנות או לבטל
+        statusEl.textContent = premiumPromoUntil ? t('settings_sub_status_promo').replace('{date}', promoDate(premiumPromoUntil)) : t('settings_sub_status_active');
         changeBtn.classList.add('hidden');
         cancelBtn.classList.add('hidden');
     } else if (isDevSuperuserAccount) {
@@ -13056,6 +13065,7 @@ function openPremiumUpgradeModal() {
     const defaultOption = document.querySelector(`.premium-tier-option[data-tier="${selectedPremiumTier}"]`);
     if (defaultOption) defaultOption.classList.add('selected');
     devRenderPremiumPills();
+    promoRefreshBox();
     openModal('modal-premium-upgrade');
 }
 
@@ -13082,7 +13092,8 @@ async function submitPremiumUpgrade(btn) {
         const res = await fetch(`${SUPABASE_URL}/functions/v1/create-checkout-session`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-            body: JSON.stringify({ tier: selectedPremiumTier }),
+            // 🎟️ קוד 50% שאושר בשדה "יש לי קוד" - השרת בודק אותו שוב (ר' applyPromoCode)
+            body: JSON.stringify(promoDiscountCode ? { tier: selectedPremiumTier, promo: promoDiscountCode } : { tier: selectedPremiumTier }),
         });
         const result = await res.json();
         if (!res.ok || !result.url) { showAppToast(t('settings_billing_error_toast'), 'error'); return; }
@@ -13112,6 +13123,105 @@ function handleCheckoutReturn() {
     // 🤖 חבילת פעולות AI (+100 / +1,000) - ר' ai-topup.js
     if (checkout === 'ai_success') { if (typeof handleAiCheckoutReturn === 'function') handleAiCheckoutReturn(); return; }
     celebratePremiumUnlock();
+}
+
+// 🎟️ קוד הטבה (2026-12-18, בקשתה: "פרומו קוד למי שאני רוצה להביא... 50 אחוז ויש 100 אחוז"): שדה "יש לי קוד" בדף הפרימיום.
+// 100% = מתנה: פרימיום ל-3 חודשים + 100 פעולות AI - השרת כותב הכול בבת אחת (redeem-promo -> redeem_promo_free), פעם אחת לחשבון.
+// 50% = הנחה בתשלום: שומרים את הקוד ושולחים אותו עם ה-checkout (create-checkout-session בודק אותו שוב ומעביר ל-Lemon Squeezy).
+// קישור עם ?promo=CODE (לשלוח למי שהיא רוצה להביא) נשמר עד אחרי ההתחברות ופותח את דף הפרימיום עם הקוד בפנים
+let promoDiscountCode = null;
+const PROMO_PENDING_KEY = 'not10_pending_promo';
+(function capturePromoLink() {
+    try {
+        const p = new URLSearchParams(window.location.search).get('promo');
+        if (p) localStorage.setItem(PROMO_PENDING_KEY, String(p).slice(0, 32));
+    } catch (e) { /* בלי אחסון - פשוט בלי הקישור */ }
+})();
+
+function promoNormalize(raw) { return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24); }
+function promoDate(iso) {
+    const d = new Date(iso);
+    try { return d.toLocaleDateString(currentLang, { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d.toISOString().slice(0, 10); }
+}
+
+function togglePromoCodeBox(forceOpen) {
+    const row = document.getElementById('promo-code-row');
+    if (!row) return;
+    const open = forceOpen === true ? true : row.classList.contains('hidden');
+    row.classList.toggle('hidden', !open);
+    if (open) { const inp = document.getElementById('promo-code-input'); if (inp && forceOpen !== true) inp.focus(); }
+}
+
+function promoShowMsg(text, ok) {
+    const el = document.getElementById('promo-code-msg');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('is-ok', !!ok);
+    el.classList.remove('hidden');
+}
+
+// כשהדף נפתח מחדש: ההנחה שכבר אושרה נשארת (ההודעה שלה מוצגת שוב), טעויות קודמות נמחקות
+function promoRefreshBox() {
+    const msg = document.getElementById('promo-code-msg');
+    if (!msg) return;
+    if (promoDiscountCode) { promoShowMsg(t('promo_half_ok').replace('{months}', '3'), true); return; }
+    msg.classList.add('hidden');
+}
+
+async function applyPromoCode(btn) {
+    const inp = document.getElementById('promo-code-input');
+    const code = promoNormalize(inp ? inp.value : '');
+    if (code.length < 4) { promoShowMsg(t('promo_err_bad'), false); return; }
+    if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
+    if (btn && btn.disabled) return;
+    if (btn) btn.disabled = true;
+    try {
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+        if (!token) { showAppToast(t('error_not_connected'), 'error'); return; }
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/redeem-promo`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ code }),
+        });
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok && !result.error) { showAppToast(t('settings_billing_error_toast'), 'error'); return; }
+        const errKey = { bad_code: 'promo_err_bad', already_used: 'promo_err_used', used_up: 'promo_err_used_up', already_premium: 'promo_err_premium' }[result.error];
+        if (errKey) { promoShowMsg(t(errKey), false); return; }
+        if (!result.ok) { showAppToast(t('settings_billing_error_toast'), 'error'); return; }
+        if (result.kind === 'premium_half') {
+            promoDiscountCode = result.code || code;
+            promoShowMsg(t('promo_half_ok').replace('{months}', String(result.months || 3)), true);
+            return;
+        }
+        // 🎁 מתנה: הפרימיום כבר פעיל בשרת - טוענים מחדש, סוגרים, חוגגים
+        if (inp) inp.value = '';
+        closeModal('modal-premium-upgrade');
+        await loadPremiumStatus();
+        if (typeof aiqLoad === 'function') aiqLoad().catch(() => {});
+        celebratePremiumUnlock();
+        showAppToast(t('promo_free_ok').replace('{date}', promoDate(result.until)).replace('{ai}', String(result.ai || 100)), 'success', 6000);
+    } catch (e) {
+        showAppToast(t('settings_billing_error_toast'), 'error');
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+// אחרי ההתחברות: קוד שהגיע בקישור (?promo=) - פותחים את דף הפרימיום עם הקוד בשדה (נגיעה אחת ב"הפעלה")
+function handlePromoLink() {
+    let code = '';
+    try { code = promoNormalize(localStorage.getItem(PROMO_PENDING_KEY)); localStorage.removeItem(PROMO_PENDING_KEY); } catch (e) { return; }
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('promo')) {
+        params.delete('promo');
+        window.history.replaceState({}, '', window.location.pathname + (params.toString() ? `?${params.toString()}` : '') + window.location.hash);
+    }
+    if (code.length < 4 || (isRealPremiumUser && premiumTierFromDb !== 'promo')) return;
+    openPremiumUpgradeModal();
+    const inp = document.getElementById('promo-code-input');
+    if (inp) inp.value = code;
+    togglePromoCodeBox(true);
 }
 
 function celebratePremiumUnlock() {
@@ -13435,7 +13545,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['meals_table', 'meals_copy', 'food_not_found','food_variety', 'food_coffee', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_recurring_photo', 'finance_cards', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'vision_cards', 'achievements', 'goal_edit', 'goals_month', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_map', 'change_trial', 'change_shrink', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
-    { tab: 'premium', head: null, ids: ['premium_benefits', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
+    { tab: 'premium', head: null, ids: ['premium_benefits', 'promo_code', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_food_qty', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
