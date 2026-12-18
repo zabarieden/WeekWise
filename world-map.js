@@ -2,8 +2,8 @@
 // עם המפה באותו מקום וכל פעם זה מתקדם קצת"). It replaces the old list of places in the Bag ("מפת העולם") with one tall
 // painted map read from the bottom up: each painting melts into the next, a path of island-tile stones links the places,
 // places ahead sit under drifting fog.
-// - A stone = one day on target: at least one meal ✓ and the day's calories not over the plan (1,300 / 1,500 - fixed from 2026-12-17;
-//   earlier days keep '+ what a workout burned' so no stone disappears; a planned free-meal day counts). Today's stone is gold and lights once the day is over. 42 stones ≈ 6 weeks.
+// - A stone = one GOOD DAY, the same rule as the streak (nmIsGoodDay, from 2026-12-18): ✓ on 3 meals and not more than 10% over the goal
+//   (days before keep the old map rule - one meal ✓, not over the plan - so no stone disappears). Today's stone is gold and lights once the day is over. 42 stones ≈ 6 weeks.
 // - The stones come from the server (new_me_day_stats), so the journey is the same on every device and never goes back.
 // - Walking the stones opens the places; the treasure inside each place opens with keys (finished challenges), exactly like
 //   the secret room (roomUnlockAt). Tapping a place shows its painting; "Go in" enters the place in the app.
@@ -40,14 +40,22 @@ function wmGoal() { return (typeof nmProfile !== 'undefined' && nmProfile && (ty
 function wmSeenKey() { return `weekwise_wm_seen_${currentUserId}`; }
 function wmDoneKey() { return `weekwise_wm_done_${currentUserId}`; }
 
-// the days behind the stones: finished days (not today - it is still open) with ✓ on a meal and calories not over the plan
+// the days behind the stones: finished days (not today - it is still open) that were a GOOD DAY.
+// Her pick 2026-12-18 ("3 ארוחות + לא יותר מ-10 אחוז"): ONE rule for the map and the journey/streak (nmIsGoodDay) - ✓ on 3 meals
+// (or all of them if fewer) and not more than 10% over the goal; a planned free-meal day may go over.
+// Days before WM_ONE_RULE_FROM keep the old map rule (✓ on one meal, not over the plan), so no stone that was already lit goes out.
+const WM_ONE_RULE_FROM = '2026-12-18';
+function wmOldRuleDay(r, goal) {
+    return (Number(r.checks) || 0) > 0
+        && (r.free || ((Number(r.kcal) || 0) > 0 && Number(r.kcal) <= goal + (r.day < (typeof NM_FIXED_GOAL_FROM !== 'undefined' ? NM_FIXED_GOAL_FROM : '2026-12-17') ? Number(r.burned) || 0 : 0)));
+}
 function wmGoodDays() {
     const today = getLocalDateString();
     const start = typeof nmStartDay === 'function' ? nmStartDay() : '0000-00-00';
     const goal = wmGoal();
     const stats = typeof nmStats !== 'undefined' && Array.isArray(nmStats) ? nmStats : [];
-    return stats.filter(r => r.day >= start && r.day < today && (Number(r.checks) || 0) > 0
-        && (r.free || ((Number(r.kcal) || 0) > 0 && Number(r.kcal) <= goal + (r.day < (typeof NM_FIXED_GOAL_FROM !== 'undefined' ? NM_FIXED_GOAL_FROM : '2026-12-17') ? Number(r.burned) || 0 : 0))))
+    const good = r => (r.day < WM_ONE_RULE_FROM || typeof nmIsGoodDay !== 'function' ? wmOldRuleDay(r, goal) : nmIsGoodDay({ ...r, checks: Number(r.checks) || 0, kcal: Number(r.kcal) || 0 }));
+    return stats.filter(r => r.day >= start && r.day < today && good(r))
         .map(r => ({ day: r.day, kcal: Number(r.kcal) || 0, free: !!r.free }));
 }
 // total stones → which journey and how far along it (a finished map stays full until the next stone starts a new one)
@@ -245,7 +253,9 @@ function wmPaint(animate) {
         const walked = i < open - 1 ? len : i === open - 1 && lit > 0 ? wm.stonePts[i][lit - 1].at : 0;
         sg.style.strokeDashoffset = len - walked;
     });
-    wm.box.querySelector('.wm-rule').innerHTML = `<b>✦ ${wmEsc(t('wm_rule').replace('{kcal}', wmFmt(wmGoal())))}</b> · <span class="nw">${wmEsc(t('wm_count').replace('{n}', wmFmt(wm.days)).replace('{total}', wmFmt(WM_ALL)))}</span> · <span class="nw">🔑 ${wmFmt(wmKeys())}</span>`;
+    // "✦ כל יום טוב = אבן בשביל ⓘ" - נגיעה מראה את הכלל המלא (בקשתה 2026-12-18: "איך עוברים צעדים אפילו אני שכחתי")
+    wm.box.querySelector('.wm-rule').innerHTML = `<button type="button" class="wm-rule-btn" aria-label="${wmEsc(t('nm_good_day_rule'))}"><b>✦ ${wmEsc(t('wm_rule'))}</b><span class="wm-i" aria-hidden="true">i</span></button> · <span class="nw">${wmEsc(t('wm_count').replace('{n}', wmFmt(wm.days)).replace('{total}', wmFmt(WM_ALL)))}</span> · <span class="nw">🔑 ${wmFmt(wmKeys())}</span>`;
+    wm.box.querySelector('.wm-rule-btn').onclick = () => wmToast(t('nm_good_day_rule'), 7000, wm.box.querySelector('.wm-top'));
     const chip = wm.box.querySelector('.wm-chip');
     chip.hidden = wm.journey < 2;
     chip.textContent = t('wm_journey').replace('{n}', wmFmt(wm.journey));
@@ -410,13 +420,26 @@ function wmBurst(pt, count = 22, spread = 50) {
     wm.world.appendChild(el);
     setTimeout(() => el.remove(), 1500);
 }
-function wmToast(text) {
+// below = the element to open under (the rule line): the long rule text opens at the top, clear of the Bag at the bottom
+function wmToast(text, ms = 3000, below = null) {
     if (!wm) return;
     const el = wm.box.querySelector('.wm-toast');
     el.textContent = text;
+    el.classList.toggle('is-top', !!below);
+    let top = '';
+    if (below) {
+        // under the header, and also under any game button that hangs below it (the corridor door)
+        let line = below.getBoundingClientRect().bottom;
+        document.querySelectorAll('#nm-hud > *').forEach(b => {
+            const r = b.getBoundingClientRect();
+            if (r.height > 0 && r.height < 200 && r.top < line && r.bottom > line) line = r.bottom;
+        });
+        top = `${Math.round(line - wm.box.getBoundingClientRect().top + 8)}px`;
+    }
+    el.style.top = top;
     el.hidden = false;
     clearTimeout(wm.toastTimer);
-    wm.toastTimer = setTimeout(() => { el.hidden = true; }, 3000);
+    wm.toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
 
 // ---------- taps ----------

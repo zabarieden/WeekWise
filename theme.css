@@ -12530,8 +12530,13 @@ svg.wm-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-e
 .wm-rule { flex-basis: 100%; margin: 0; font-size: .74rem; line-height: 1.45; color: var(--wm-soft); }
 .wm-rule b { color: #fff3d4; font-weight: 700; }
 .wm-rule .nw { white-space: nowrap; }
+/* "כל יום טוב = אבן בשביל" + i קטן - נגיעה מראה את הכלל המלא (2026-12-18) */
+.wm-rule-btn { all: unset; cursor: pointer; display: inline; -webkit-tap-highlight-color: transparent; }
+.wm-rule-btn:focus-visible { outline: 2px solid #fff3d4; outline-offset: 2px; border-radius: 6px; }
+.wm-i { display: inline-grid; place-items: center; width: 15px; height: 15px; margin-inline-start: 5px; border-radius: 50%; border: 1.3px solid rgba(255, 243, 212, .75); color: #fff3d4; font: italic 700 10px/1 Georgia, serif; vertical-align: 1px; }
 .wm-toast { position: absolute; z-index: 30; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); box-sizing: border-box; line-height: 1.45; padding: 9px 16px; border-radius: 18px; background: rgba(15, 9, 25, .82); border: 1px solid var(--wm-line); font-size: .88rem; text-align: center; transition: opacity .3s ease; }
 .wm-toast[hidden] { display: block; opacity: 0; pointer-events: none; }
+.wm-toast.is-top { bottom: auto; width: auto; max-width: none; left: 16px; right: 16px; transform: none; text-align: start; font-size: .84rem; }
 .wm-btn { flex: 1; min-height: 46px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--wm-line); background: var(--wm-glass); font-weight: 700; font-size: .95rem; cursor: pointer; }
 .wm-btn.primary { border-color: rgba(245, 199, 107, .7); background: linear-gradient(180deg, rgba(245, 199, 107, .35), rgba(245, 199, 107, .15)); color: #fff3d4; }
 /* כניסה למקום: הציור שלם באמצע, על עותק מטושטש שלו */
