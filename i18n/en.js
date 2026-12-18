@@ -671,10 +671,11 @@ translations.en = {
     room_drawer_aria: "Little cabinet",
     nm_me_choose: "Choose",
     nm_me_on_screen: "On screen",
-    faq_a_new_me_game: "In NOT10 Nourish+ the game buttons always stay in the same place – in the hallway, in the secret room and everywhere in the forest; only the painting in the middle changes. At the top: the day in the journey, keys, streak and today's energy (how much was eaten out of the plan), and under it the next meal at its time (a tap opens it, with ✓ I ate it). On the side: the whole day, challenges and my journey, and next to them the challenge of the week – its 7 days and a ✓ for today. At the bottom: the magic bag (everything in NOT10 Nourish+ – the world map, my journey, shopping, achievements, the challenge journal, measurements, photos, the monthly calendar, the daily table, reminders, the menu PDF and settings; it opens as its own screen). The world map, the first thing in the bag, shows every place in the forest – tap a place to go there; a locked place shows how many keys it needs. Sky is your character on the forest path: he starts as Sky 1, after a few challenges (4 keys) he grows into Sky 2 and near the end (9 keys) into Sky 3 – with a makeover you can watch. Tap Sky to see every stage – any stage already reached can be chosen again, so an earlier one can come back. Sky floats – drag him with a finger or the mouse, and the entrance he touches opens (a locked one shows how many keys are missing). Sky also comes along into every room and place and floats wherever you leave him: drag him anywhere, and drag the glowing ring under him to turn him all the way around; he faces the way he moves (on a computer: the arrows move him, Q and E turn him). In the hallway, the small 🏠 under the top bar goes back to the home screen; in every room and place, the button in the same corner goes back to the hallway.",
+    faq_a_new_me_game: "In NOT10 Nourish+ the game buttons always stay in the same place – in the hallway, in the secret room and everywhere in the forest; only the painting in the middle changes. At the top: the day in the journey, keys, streak and today's energy (how much was eaten out of the plan), and under it the next meal at its time (a tap opens it, with ✓ I ate it). On the side: the whole day, challenges and my journey, and next to them the challenge of the week – its 7 days and a ✓ for today. At the bottom: the magic bag (everything in NOT10 Nourish+ in 6 tiles – the world map, my journey, achievements & challenges, my body, the menu and the shopping list – with settings in the corner; it opens as its own screen). The world map, the first thing in the bag, shows every place in the forest – tap a place to go there; a locked place shows how many keys it needs. Sky is your character on the forest path: he starts as Sky 1, after a few challenges (4 keys) he grows into Sky 2 and near the end (9 keys) into Sky 3 – with a makeover you can watch. Tap Sky to see every stage – any stage already reached can be chosen again, so an earlier one can come back. Sky floats – drag him with a finger or the mouse, and the entrance he touches opens (a locked one shows how many keys are missing). Sky also comes along into every room and place and floats wherever you leave him: drag him anywhere, and drag the glowing ring under him to turn him all the way around; he faces the way he moves (on a computer: the arrows move him, Q and E turn him). In the hallway, the small 🏠 under the top bar goes back to the home screen; in every room and place, the button in the same corner goes back to the hallway.",
     faq_q_new_me_game: "How do the game buttons, the world map and Sky work?",
     nm_hud_ate: "I ate",
     nm_hud_bag: "Magic bag",
+    nm_bag_feats: "Achievements & challenges", nm_bag_body: "My body", nm_bag_menu: "The menu",
     nm_hud_day: "Day",
     nm_hud_next: "Next meal · {time}",
     nm_hud_world: "World",
@@ -1231,7 +1232,7 @@ translations.en = {
     faq_a_note_important: "When adding a note with ＋, tap '! Important' under the text – or tap ! next to any note in the list. Important notes move to the top with a small tag; tap again to take it off.",
     faq_q_note_written_at: "How can I see when I wrote a note?",
     note_written_at: "Last written: {date}",
-    faq_a_new_me_month: "In the magic bag → Monthly calendar: each day is colored by how many meals were ticked, the ‹ › arrows move between months, and under the calendar is the month's average calories per day. A tap on a day shows how many meals were ticked and how many calories were eaten that day.",
+    faq_a_new_me_month: "In the magic bag → The menu → Monthly calendar: each day is colored by how many meals were ticked, the ‹ › arrows move between months, and under the calendar is the month's average calories per day. A tap on a day shows how many meals were ticked and how many calories were eaten that day.",
     faq_q_new_me_month: "Where can I look back over the month and see my average calories in NOT10 Nourish+?",
     nm_month_avg: "Month average: {kcal} calories a day · days logged: {n}",
     nm_month_day_empty: "Nothing logged on this day.",
@@ -4396,4 +4397,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '833';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '834';

@@ -54,6 +54,10 @@ const NMG_ICONS = {
     pdf: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15.5h6M9 19h4"/>',
     gift: '<rect x="4" y="10" width="16" height="11" rx="1.5"/><path d="M3 7h18v3H3z"/><path d="M12 7v14"/><path d="M12 7c-1.4-3-5-3.4-5-1.4S10.5 7 12 7c1.5 0 5 .6 5-1.4S13.4 4 12 7"/>',
     stats: '<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
+    // 🎒 הקבוצות בתיק (2026-12-18): הישגים ואתגרים = גביע עם כוכב, הגוף שלי = סרט מדידה סביב דמות, התפריט = צלחת עם מזלג וסכין
+    feats: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4M9 20h6"/><path d="m12 5.6.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z"/>',
+    body: '<circle cx="12" cy="4.6" r="2"/><path d="M8.5 21l1.2-8.5L7 9.5h10l-2.7 3L15.5 21"/><path d="M5.5 14.5c4 1.6 9 1.6 13 0"/>',
+    menuset: '<circle cx="12" cy="13" r="6"/><circle cx="12" cy="13" r="3.4"/><path d="M3.5 4v5.5a1.5 1.5 0 0 0 1.5 1.5M5 4v17M20.5 4c-1.6 1-2 3.4-2 6h2v11"/>',
     home: '<path d="M4 11.5L12 4l8 7.5"/><path d="M6.5 10v10h11V10"/><path d="M10 20v-5h4v5"/>',
     gate: '<path d="M5 21V11a7 7 0 0 1 14 0v10"/><path d="M3 21h18"/><path d="M9 21v-7a3 3 0 0 1 6 0v7"/><path d="M12 4v-1.5"/>',
     settings: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
@@ -191,31 +195,57 @@ function nmgKeysTip() { if (typeof nmhKeysTip === 'function' && nmView === 'home
 // יהלום קריסטל עם ציור משלו. בלי הארוחות, בלי "כל היום" ובלי האתגרים (הם בצד); הכפתורים הקבועים נשארים מסביב
 // ההגדרות - למטה בצד, קטנות יותר (לפי בקשה מפורשת, 2026-10-16)
 // מפת העולם - הראשונה בתיק (2026-10-20, לפי בקשה מפורשת: "מפת העולם שים בתוך התיק")
-function nmgBagItems() { return ['world'].concat(nmTiles().filter(k => k !== 'challenges')); }
+// 🎒 6 אריחים בלבד (בחירתה 2026-12-18, 14-ב: "אולי נצמצם את התיק שלי שיהיה יותר מסודר בתוך קטגוריות"): מפת העולם, המסע שלי,
+// הישגים ואתגרים, הגוף שלי, התפריט, רשימת קניות. אריח של קבוצה נפתח בתוך התיק עצמו (החלקים שלו + חזרה). התזכורות - רק
+// בהגדרות (שם הן כבר היו). המתנה (אחרי כל האתגרים) והסטטיסטיקות (מצב מתקדם) נוספים כשהם קיימים
+const NMG_BAG_GROUPS = {
+    feats: { title: 'nm_bag_feats', items: ['badges', 'chjournal'] },
+    body: { title: 'nm_bag_body', items: ['measure', 'photos'] },
+    menuset: { title: 'nm_bag_menu', items: ['month', 'table', 'pdf'] },
+};
+function nmgBagItems() {
+    const all = nmTiles();
+    const extra = all.filter(k => k === 'gift' || k === 'stats');
+    return ['world', 'journey', 'feats', 'body', 'menuset', 'shop'].concat(extra);
+}
+function nmgBagGroupItems(g) { return NMG_BAG_GROUPS[g].items.filter(k => k !== 'pdf' || nmPdfEnabled()); }
+function nmgBagLabel(k) {
+    if (k === 'world') return t('nm_map_title');
+    if (NMG_BAG_GROUPS[k]) return t(NMG_BAG_GROUPS[k].title);
+    return t(NEW_ME_VIEW_TITLES[k]);
+}
 function nmgBagItemHtml(k, i, cls = '') {
     return `<button type="button" class="nmg-b nmg-bag-item${cls}" data-tile="${k}" style="--i:${i}">
         <span class="nmg-btn">${NMG_SVG.hex}${nmgIcon(k)}</span>
-        <span class="nmg-lb">${nmEsc(t(k === 'world' ? 'nm_map_title' : NEW_ME_VIEW_TITLES[k]))}</span>
+        <span class="nmg-lb">${nmEsc(nmgBagLabel(k))}</span>
     </button>`;
 }
-function nmgOpenBag() {
+function nmgBagGridHtml(group) {
+    if (!group) return nmgBagItems().map((k, i) => nmgBagItemHtml(k, i)).join('');
+    return nmgBagGroupItems(group).map((k, i) => nmgBagItemHtml(k, i)).join('');
+}
+function nmgOpenBag(group) {
     nmgCloseMap();
     nmgCloseBag();
     const box = document.createElement('div');
     box.id = 'nmg-bag';
-    box.className = 'nmg-bagview';
+    box.className = 'nmg-bagview' + (group ? ' is-group' : '');
     box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', t('nm_hud_bag'));
+    box.setAttribute('aria-label', group ? t(NMG_BAG_GROUPS[group].title) : t('nm_hud_bag'));
+    const back = group ? `<button type="button" class="nmg-bag-back" data-back="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span>${nmEsc(t('nm_hud_bag'))}</span></button>` : '';
     box.innerHTML = `${NMG_SVG.defs}
         <div class="nmg-bag-scroll">
-            <div class="nmg-bag-head"><img src="world/3d/ava-bag.png" alt=""><b>${nmEsc(t('nm_hud_bag'))}</b></div>
-            <div class="nmg-bag-grid">${nmgBagItems().map((k, i) => nmgBagItemHtml(k, i)).join('')}</div>
-            <div class="nmg-bag-foot">${nmgBagItemHtml('settings', nmgBagItems().length, ' is-small')}</div>
+            ${back}
+            <div class="nmg-bag-head"><img src="world/3d/ava-bag.png" alt=""><b>${nmEsc(group ? t(NMG_BAG_GROUPS[group].title) : t('nm_hud_bag'))}</b></div>
+            <div class="nmg-bag-grid${group ? ' is-group' : ''}">${nmgBagGridHtml(group)}</div>
+            ${group ? '' : `<div class="nmg-bag-foot">${nmgBagItemHtml('settings', nmgBagItems().length, ' is-small')}</div>`}
         </div>`;
     (document.querySelector('.phone-wrapper') || document.body).appendChild(box);
     document.querySelector('.phone-wrapper')?.classList.add('nmg-bag-open');
+    box.querySelector('[data-back]')?.addEventListener('click', () => nmgOpenBag());
     box.querySelectorAll('[data-tile]').forEach(b => b.addEventListener('click', () => {
         const k = b.dataset.tile;
+        if (NMG_BAG_GROUPS[k]) { nmgOpenBag(k); return; }
         nmgCloseBag();
         if (k === 'world') nmgOpenMap();
         else if (k === 'pdf') nmOpenPdf(b);

@@ -17139,6 +17139,15 @@ html.light-mode[data-color-theme="gold_sparkle"] .home-note-send { background: t
 @keyframes mngTwinkle { 0%, 100% { opacity: 0.35; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .myday-nm-gem i { animation: none; opacity: 0.8; } }
 
+/* ===== 🎒 התיק הקסום - 6 אריחים גדולים (בחירתה 2026-12-18, 14-ב); אריח של קבוצה נפתח בתוך התיק עם "חזרה" לתיק ===== */
+.nmg-bag-grid { gap: 24px 8px; }
+.nmg-bag-item .nmg-btn { width: 80px; height: 80px; }
+.nmg-bag-item .nmg-i { width: 32px; height: 32px; }
+.nmg-bag-grid.is-group { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); max-width: 340px; }
+.nmg-bag-back { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 4px; margin: 0 0 4px; padding: 7px 14px 7px 9px; border: 1px solid rgba(201, 182, 255, 0.5); border-radius: 999px; background: rgba(20, 12, 40, 0.5); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.nmg-bag-back svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+html[dir="rtl"] .nmg-bag-back svg { transform: scaleX(-1); }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

@@ -10,7 +10,7 @@ const NOURISH_SCRIPTS = [
     'new-me-challenges.js?v=20',
     'secret-room.js?v=41',
     'secret-places.js?v=40',
-    'new-me-game.js?v=23',
+    'new-me-game.js?v=24',
     'world3d.js?v=19',
     'world-map.js?v=4',
 ];
