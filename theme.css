@@ -17290,6 +17290,35 @@ html.light-mode[data-color-theme="gold_sparkle"] .home-note-line { border-width:
 .rcp-gm-ok { width: 18px; height: 18px; margin-left: auto; flex-shrink: 0; fill: none; stroke: var(--accent-pink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .rcp-gm-save { align-self: flex-start; border: 1px solid #dadce0; border-radius: 4px; padding: 3px 12px; background: #f8f9fa; font-weight: 700; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-pink) 60%, transparent); }
 
+/* 🌳 Nourish+ - "מהשגרה או בלי?" כעץ (בקשתה 2026-12-19): שתי תשובות אחת מתחת לשנייה; מתחת לתשובה שנבחרה ענף עם קו
+   מעוגל, וכל ארוחה מקופלת (שם + שעה) ונפתחת בנגיעה */
+.nm-tree-answers { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.nm-tree-ans { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; text-align: start; padding: 12px 14px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--accent-purple, #a78bfa) 34%, transparent); background: color-mix(in srgb, var(--accent-purple, #a78bfa) 8%, transparent); color: inherit; font: inherit; font-weight: 700; line-height: 1.35; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s ease, border-color .2s ease; }
+.nm-tree-ans.is-on { border-color: color-mix(in srgb, var(--accent-purple, #a78bfa) 75%, transparent); background: color-mix(in srgb, var(--accent-purple, #a78bfa) 18%, transparent); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-purple, #a78bfa) 22%, transparent); }
+.nm-tree-dot { position: relative; flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent-purple, #a78bfa) 80%, currentColor); box-sizing: border-box; }
+.nm-tree-ans.is-on .nm-tree-dot::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-purple, #a78bfa), var(--accent-pink, #f472b6)); }
+.nm-tree-ans-text { min-width: 0; overflow-wrap: anywhere; }
+.nm-tree { position: relative; margin: 0 0 4px; padding-inline-start: 28px; animation: nmTreeIn .28s ease; }
+.nm-tree::before { content: ''; position: absolute; inset-inline-start: 13px; top: 0; bottom: 14px; width: 2px; border-radius: 2px; background: linear-gradient(var(--accent-purple, #a78bfa), var(--accent-pink, #f472b6)); opacity: .6; }
+.nm-tree-nodes { display: flex; flex-direction: column; gap: 7px; margin: 8px 0 6px; }
+.nm-tree-node { position: relative; border-radius: 14px; background: color-mix(in srgb, var(--accent-purple, #a78bfa) 7%, rgba(255, 255, 255, .05)); border: 1px solid color-mix(in srgb, var(--accent-purple, #a78bfa) 24%, transparent); }
+.nm-tree-node::before { content: ''; position: absolute; inset-inline-start: -15px; top: 20px; width: 13px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--accent-purple, #a78bfa) 60%, transparent); }
+.nm-tree-node > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; min-height: 22px; cursor: pointer; font-weight: 700; -webkit-tap-highlight-color: transparent; }
+.nm-tree-node > summary::-webkit-details-marker { display: none; }
+.nm-tree-node > summary::after { content: ''; flex-shrink: 0; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .55; transform: translateY(-2px) rotate(45deg); transition: transform .25s ease; }
+.nm-tree-node[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.nm-tree-node[open] { border-color: color-mix(in srgb, var(--accent-purple, #a78bfa) 50%, transparent); }
+.nm-tree-node > summary:focus-visible { outline: 2px solid var(--accent-purple, #a78bfa); outline-offset: 2px; border-radius: 14px; }
+.nm-tree-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nm-tree-pick { font-weight: 500; opacity: .8; }
+.nm-tree-time { flex-shrink: 0; padding: 2px 10px; border-radius: 999px; font-size: .85rem; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--accent-pink, #f472b6) 18%, transparent); }
+.nm-tree-time:empty { display: none; }
+.nm-tree-body { padding: 0 12px 12px; animation: nmTreeIn .25s ease; }
+.nm-tree-body .nm-rem-row { padding-inline: 0; }
+.nm-tree-leaf { padding: 10px 12px; }
+@keyframes nmTreeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nm-tree, .nm-tree-body { animation: none; } .nm-tree-node > summary::after { transition: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

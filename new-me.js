@@ -1014,12 +1014,53 @@ function nmTimesBodyHtml() {
             <button type="button" role="radio" class="nm-times-pick nm-flow-pick${!s.noTimes ? ' selected' : ''}" aria-checked="${!s.noTimes}" onclick="nmTimesNoTimes(false)"><span class="nm-flow-icon" aria-hidden="true">🕐</span>${nmEsc(t('nm_flow_fixed'))}</button>
             <button type="button" role="radio" class="nm-times-pick nm-flow-pick${s.noTimes ? ' selected' : ''}" aria-checked="${!!s.noTimes}" onclick="nmTimesNoTimes(true)"><span class="nm-flow-icon" aria-hidden="true">🌊</span>${nmEsc(t('nm_flow_free'))}</button>
         </div>`;
-    // 🍽️ יש בשגרה בלוק אוכל: "לקחת ממנו?" במקום השאלה על השגרה (nmTimesFromBlock)
-    if (!s.noTimes && s.block) {
-        const on = s.mode === 'routine' && !!s.fromBlock;
-        html += `<p class="nm-times-q nm-block-q">${nmEsc(t(s.block.untimed ? 'nm_times_block_q_nt' : 'nm_times_block_q').replace('{block}', s.block.name))}</p><div class="nm-times-picks"><button type="button" class="nm-times-pick${on ? ' selected' : ''}" aria-pressed="${on}" onclick="nmTimesPick('block')">${nmEsc(t('nm_times_from_block'))}</button>${pick('manual', 'nm_times_manual')}</div>`;
-    } else if (!s.noTimes) html += `<p class="nm-times-q">${nmEsc(t('nm_times_q'))}</p><div class="nm-times-picks">${pick('routine', 'nm_times_from_routine')}${pick('manual', 'nm_times_manual')}</div>`;
+    // 🌳 "מהשגרה או בלי?" - שתי תשובות אחת מתחת לשנייה, ומתחת לתשובה שנבחרה נפתח ענף: הארוחות, כל אחת מקופלת (שם + שעה)
+    // ונפתחת בנגיעה (בקשתה 2026-12-19: "שיהיה עץ כזה אבל שהוא סגור ומקופל שיראה יפה"; הבחירה: "שעות + ארוחות").
+    // יש בשגרה בלוק אוכל: "לקחת ממנו?" במקום השאלה על השגרה (nmTimesFromBlock)
+    if (!s.noTimes) {
+        const ans = s.block
+            ? [{ m: 'block', key: 'nm_times_from_block', on: s.mode === 'routine' && !!s.fromBlock }, { m: 'manual', key: 'nm_times_manual', on: s.mode === 'manual' }]
+            : [{ m: 'routine', key: 'nm_times_from_routine', on: s.mode === 'routine' }, { m: 'manual', key: 'nm_times_manual', on: s.mode === 'manual' }];
+        const q = s.block ? t(s.block.untimed ? 'nm_times_block_q_nt' : 'nm_times_block_q').replace('{block}', s.block.name) : t('nm_times_q');
+        const branch = s.mode ? `<div class="nm-tree">${nmTimesDetailsHtml(true)}</div>` : '';
+        const anyOn = ans.some(a => a.on);
+        html += `<p class="nm-times-q${s.block ? ' nm-block-q' : ''}">${nmEsc(q)}</p>
+            <div class="nm-tree-answers" role="radiogroup" aria-label="${nmEsc(q)}">${ans.map(a => `
+                <button type="button" role="radio" class="nm-tree-ans${a.on ? ' is-on' : ''}" aria-checked="${a.on}" onclick="nmTimesPick('${a.m}')"><span class="nm-tree-dot" aria-hidden="true"></span><span class="nm-tree-ans-text">${nmEsc(t(a.key))}</span></button>${a.on ? branch : ''}`).join('')}
+            </div>${anyOn ? '' : branch}`;
+        if (s.mode && s.inQuiz && nmQuiz) html += nmQuizLateHtml();
+        return html;
+    }
     if (!s.mode) return html;
+    html += nmTimesDetailsHtml(false);
+    // בשאלון: גם משהו קטן בערב ובאיזו שעה (לפי בקשה מפורשת: "ואם יש נשנוש גם בערב ובאיזה שעה בערך") - לפני התפריט
+    if (s.inQuiz && nmQuiz) html += nmQuizLateHtml();
+    return html;
+}
+// 🌳 ענף של ארוחה: מקופל - השם והשעה (ואם נבחר פריט מהשגרה - גם השם שלו); נגיעה פותחת את השעה ואת הבחירה מהשגרה.
+// מה שנפתח נשאר פתוח גם כשהחלון מצטייר מחדש (nmTimes.treeOpen)
+function nmTimesNodeHtml(slot) {
+    const s = nmTimes;
+    const open = !!(s.treeOpen && s.treeOpen[slot]);
+    const pid = s.pick && s.pick[slot];
+    const it = pid ? [...(s.routineAll || []), ...(s.routineTimed || [])].find(x => String(x.id) === String(pid)) : null;
+    const extra = it && !nmHasTime(it) ? String(it.title || '').trim() : '';
+    return `<details class="nm-tree-node" data-slot="${nmEsc(slot)}"${open ? ' open' : ''} ontoggle="nmTimesTreeToggle(this)">
+        <summary><span class="nm-tree-name">${nmEsc(nmSlotName(slot))}${extra ? `<span class="nm-tree-pick"> · ${nmEsc(extra)}</span>` : ''}</span><bdi class="nm-tree-time" dir="ltr" data-tt="${nmEsc(slot)}">${nmEsc(s.times[slot] || '')}</bdi></summary>
+        <div class="nm-tree-body">
+            <div class="nm-rem-row nm-tree-time-row"><span class="nm-rem-text">${nmEsc(t('nm_late_time_label'))}</span>${nmTimeBtnHtml('times-' + slot, s.times[slot], nmSlotName(slot), v => nmTimesSet(slot, v))}</div>
+            ${nmTimesRoutinePicksHtml(slot)}
+        </div>
+    </details>`;
+}
+function nmTimesTreeToggle(el) {
+    if (!nmTimes || !el || !el.dataset.slot) return;
+    nmTimes.treeOpen = { ...(nmTimes.treeOpen || {}), [el.dataset.slot]: el.open };
+}
+// מספר הארוחות, המבנה והארוחות עצמן. tree = הענף שמתחת לתשובה (ארוחות מקופלות); בלי שעות - הרשימה הרגילה
+function nmTimesDetailsHtml(tree) {
+    const s = nmTimes;
+    let html = '';
     if (!s.noTimes && s.mode === 'routine' && !(s.routineAll || []).length) html += `<p class="nm-soft-warn">${nmEsc(t('nm_times_none_found'))}</p>`;
     const struct = nmStructureId(s.hidden, s.dessert);
     const count = nmTimesCountNow();
@@ -1029,17 +1070,18 @@ function nmTimesBodyHtml() {
         <div class="nm-count-picks" role="radiogroup" aria-label="${nmEsc(t('nm_times_count'))}">${[2, 3, 4, 5].map(n => `<button type="button" role="radio" class="nm-count-pick${count === n ? ' selected' : ''}" aria-checked="${count === n}" data-count="${n}" onclick="nmTimesCount(${n})">${n}</button>`).join('')}</div>
         ${subs.length ? `<div class="nm-struct-picks" role="radiogroup" aria-label="${nmEsc(t('nm_struct_q'))}">${subs.map(id => `<button type="button" role="radio" class="nm-struct-pick${struct === id ? ' selected' : ''}" aria-checked="${struct === id}" data-struct="${id}" onclick="nmTimesStructure('${id}')">${nmEsc(t('nm_struct_' + id))}</button>`).join('')}</div>` : ''}
         <p class="nm-times-tip nm-times-same">${nmEsc(t('nm_times_same_kcal'))}</p>
-        ${!s.noTimes && s.mode === 'routine' && (s.routineAll || []).length ? `<p class="nm-times-q nm-rt-q">${nmEsc(t(s.fromBlock && s.block && s.block.untimed ? 'nm_rt_q_block' : s.found.length ? 'nm_rt_q' : 'nm_rt_q_all'))}</p>` : ''}
+        ${!s.noTimes && s.mode === 'routine' && (s.routineAll || []).length ? `<p class="nm-times-q nm-rt-q">${nmEsc(t(s.fromBlock && s.block && s.block.untimed ? 'nm_rt_q_block' : s.found.length ? 'nm_rt_q' : 'nm_rt_q_all'))}</p>` : ''}`;
+    const late = count === 5 ? `<span class="nm-rem-text"><b>🌙 ${nmEsc(nmLateLabel('eat'))}</b></span>` : '';
+    if (tree) html += `<div class="nm-tree-nodes">${nmTimesActive().map(nmTimesNodeHtml).join('')}${late ? `<div class="nm-tree-node nm-tree-leaf">${late}</div>` : ''}</div>`;
+    else html += `
         <div class="nm-card nm-times-list">${nmTimesActive().map(slot => `
             <div class="nm-rem-row">
                 <span class="nm-rem-text"><b>${nmEsc(nmSlotName(slot))}</b></span>
                 ${s.noTimes ? '' : nmTimeBtnHtml('times-' + slot, s.times[slot], nmSlotName(slot), v => nmTimesSet(slot, v))}
-            </div>${nmTimesRoutinePicksHtml(slot)}`).join('')}${count === 5 ? `<div class="nm-rem-row"><span class="nm-rem-text"><b>🌙 ${nmEsc(nmLateLabel('eat'))}</b></span></div>` : ''}</div>`;
+            </div>${nmTimesRoutinePicksHtml(slot)}`).join('')}${late ? `<div class="nm-rem-row">${late}</div>` : ''}</div>`;
     // טיפ קטן (לפי בקשה מפורשת): אפשר לשים את השעה הכי מאוחרת שבה אוכלים כל ארוחה
     if (!s.noTimes) html += `<p class="nm-times-tip">${nmEsc(t('nm_times_hint'))}</p>`;
     if (!s.noTimes && s.mode === 'routine' && nmTimesHideIds(s).length) html += `<label class="nm-agree nm-times-hide"><input type="checkbox" ${s.hide ? 'checked' : ''} onchange="nmTimes.hide = this.checked"><span>${nmEsc(t('nm_times_hide'))}</span></label>`;
-    // בשאלון: גם משהו קטן בערב ובאיזו שעה (לפי בקשה מפורשת: "ואם יש נשנוש גם בערב ובאיזה שעה בערך") - לפני התפריט
-    if (s.inQuiz && nmQuiz) html += nmQuizLateHtml();
     return html;
 }
 function nmQuizLateHtml() {
@@ -1188,6 +1230,9 @@ function nmTimesSet(slot, value) {
     nmTimes.times[slot] = value;
     nmTimes.edited = { ...(nmTimes.edited || {}), [slot]: true };
     if (nmTimes.pick) delete nmTimes.pick[slot];
+    // 🌳 השעה בשורה המקופלת של הארוחה מתעדכנת מיד
+    const chip = document.querySelector(`.nm-tree-time[data-tt="${slot}"]`);
+    if (chip) chip.textContent = value;
 }
 // 🍽️ "בשגרה יש אוכל - איזו שעה היא כל ארוחה?" (בקשה מפורשת 2026-12-01, סעיף 19): נגיעה באוכל מהשגרה = השעה של הארוחה הזו
 function nmTimesPickRoutine(slot, id) {
