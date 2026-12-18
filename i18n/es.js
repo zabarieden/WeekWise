@@ -3163,7 +3163,7 @@ translations.es = {
     faq_q_new_me_shopping: "¿Cómo funciona la lista de compras a partir del menú?",
     faq_a_new_me_journey: "NOT10 Nourish+ cuenta el camino día a día, sin final: el «Día 1» es el día en que empezó el programa, y la tarjeta superior muestra el siguiente hito: primera semana (7), un mes (30), dos meses (60), 90 días y más allá. «Mi camino» muestra el recorrido de hitos, la racha actual y la mejor, los días buenos, además del peso: inicio, ahora y objetivo, cuántos kg has bajado, el porcentaje del camino hacia el objetivo y un gráfico con la línea del objetivo (el peso que se añade aquí es el mismo registro que en Seguimiento Periódico de Peso). Un día bueno = ✓ en al menos 3 comidas sin superar en más de un 10% el objetivo de calorías; una comida libre planeada nunca rompe la racha. Los 🏅 logros se consiguen automáticamente (primera comida, día completo, rachas, hitos, kg menos, objetivo alcanzado, medidas, fotos y más), cada uno con una pequeña celebración, y se pueden compartir. Los logros de los hitos (primera semana, primer mes, 60 y 90) piden esa cantidad de días seguidos con ✓ en las comidas, no solo días desde el inicio.",
     faq_q_new_me_journey: "¿Qué son el «Día X», la racha y los logros?",
-    faq_a_new_me_free_meal: "Una vez por semana (de domingo a sábado), una comida se puede sustituir por una comida libre de hasta unas 700 calorías. Toca «🍕 Planear una comida libre» debajo de «Mi menú de hoy» (o elígela en la lista de 🔄 Cambiar) y luego elige el día y qué comida sustituye. Ese día, la tarjeta de la comida se convierte en comida libre: puedes escribir qué hay en el plato y las calorías (opcional; ~700 si se deja vacío) y tocar ✓ como siempre. El día sigue contando como día bueno en la racha aunque supere el objetivo de calorías. Una comida libre planeada no se incluye en la lista de compras y se puede cancelar en cualquier momento. Se puede planear con hasta 7 días de antelación, también para la semana siguiente; elegir otro día de la misma semana simplemente la traslada.",
+    faq_a_new_me_free_meal: "Una vez por semana (de domingo a sábado), una comida se puede sustituir por una comida libre, sin límite de calorías y sin contar. Toca «🍕 Planear una comida libre» debajo de «Mi menú de hoy» (o elígela en la lista de 🔄 Cambiar) y luego elige el día y qué comida sustituye. Ese día, la tarjeta de la comida se convierte en comida libre: puedes escribir qué hay en el plato y las calorías (opcional) y tocar ✓ como siempre. El día sigue contando como día bueno en la racha aunque supere el objetivo de calorías. Una comida libre planeada no se incluye en la lista de compras y se puede cancelar en cualquier momento. Se puede planear con hasta 7 días de antelación, también para la semana siguiente; elegir otro día de la misma semana simplemente la traslada.",
     faq_q_new_me_free_meal: "¿Qué es la comida libre planeada?",
     faq_a_new_me_swap: "Toca 🔄 Cambiar en cualquier comida de «Mi menú de hoy». Primero aparecen opciones de todo el menú (de los dos planes) con calorías similares, dentro de un ±15% de esa comida, y debajo el resto del menú. Cada opción muestra la diferencia de calorías respecto a ahora (por ejemplo, +30). Después de elegir, decides cada vez: «Solo hoy» (mañana vuelve la comida habitual) o «Desde ahora» (sustituye esa comida todos los días). La diferencia simplemente se acepta: el total del día en la parte superior del menú, el anillo y lo que queda para hoy se actualizan solos, y si la diferencia es grande aparece una nota amable. Una comida cambiada solo para hoy lleva la etiqueta «Solo hoy» y un botón «↩ Volver a la habitual». Para cambiar el orden de las comidas, arrastra el asa ⋮⋮: cada comida conserva su nombre y su hora de recordatorio, y solo cambia el orden. Si una comida ya estaba marcada ✓, la marca pasa a la nueva elección.",
     faq_q_new_me_swap: "¿Cómo funcionan los cambios y el orden de las comidas en NOT10 Nourish+?",
@@ -3373,13 +3373,13 @@ translations.es = {
     nm_free_confirm: "Guardar 🍕",
     nm_free_which_meal: "¿En lugar de qué comida?",
     nm_free_which_day: "¿Qué día?",
-    nm_free_sheet_hint: "Elige un día de la próxima semana y qué comida sustituye – una comida libre por semana (de domingo a sábado), hasta unas {kcal} calorías.",
-    nm_free_plan_sub: "Una vez por semana, en lugar de una comida, hasta ~{kcal} calorías – la racha se mantiene.",
+    nm_free_sheet_hint: "Elige un día de la próxima semana y qué comida sustituye – una comida libre por semana (de domingo a sábado).",
+    nm_free_plan_sub: "Una vez por semana, en lugar de una comida, sin contar nada – la racha se mantiene.",
     nm_free_plan_btn: "Planear una comida libre",
     nm_free_cancel: "Cancelar la comida libre",
     nm_free_over_note: "Un poco más de {kcal}: no pasa nada, mañana todo sigue como siempre.",
     nm_free_text_ph: "¿Qué hay en el plato? (opcional)",
-    nm_free_meal_hint: "¡Que aproveche! Hasta unas {kcal} calorías: hoy sigue contando en la racha.",
+    nm_free_meal_hint: "¡Que aproveche! Disfruta cada bocado: hoy sigue contando en la racha.",
     nm_free_meal: "Comida libre",
     nm_swap_revert: "Volver a la habitual",
     nm_swap_done_permanent: "Cambiado desde ahora ✓",
@@ -4391,4 +4391,4 @@ translations.es = {
     faq_q_contact_support: "¿Cómo contacto al soporte, y cuánto tardaré en recibir respuesta?", faq_a_contact_support: "El mismo botón 📬 Contáctanos en Ajustes es también la forma de contactar al soporte - esta app es creada y mantenida por una sola desarrolladora, no un equipo de soporte, así que cada mensaje se lee personalmente. No hay un tiempo de respuesta garantizado fijo, pero los problemas reales se toman en serio y se revisan lo antes posible.",
     faq_q_delete_account: "¿Cómo elimino mi cuenta de forma permanente?", faq_a_delete_account: "Al final de Ajustes > Cuenta y seguridad está la opción Eliminar Cuenta. Es definitiva e irreversible, así que tienes que escribir 'ELIMINAR' para confirmarla. Se elimina todo, incluidas las fotos que subiste. Si Google Calendar está conectado, la App lo desconecta primero: no se elimina nada de tu propio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.es = '824';

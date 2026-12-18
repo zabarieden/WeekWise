@@ -3167,7 +3167,7 @@ translations.cs = {
     faq_q_new_me_shopping: "Jak funguje nákupní seznam z menu?",
     faq_a_new_me_journey: "NOT10 Nourish+ počítá cestu den po dni, bez konce: „Den 1“ je den, kdy program začal, a horní karta ukazuje další milník – první týden (7), první měsíc (30), dva měsíce (60), 90 dní a dál. „Moje cesta“ ukazuje řadu milníků, aktuální a nejdelší sérii, dobré dny a také hmotnost: začátek, nyní a cíl, kolik kg ubylo, kolik procent cesty k cíli je hotovo a graf s čárou cíle (hmotnost přidaná tady je stejný záznam jako v „Pravidelné Sledování Váhy“). Dobrý den = ✓ alespoň u 3 jídel bez překročení kalorického cíle o více než 10 %; plánované volné jídlo sérii nikdy nepřeruší. 🏅 Úspěchy se získávají automaticky – první jídlo, kompletní den, série, milníky, shozená kila, dosažení cíle, měření, fotky a další – každý s malou oslavou a lze je sdílet. Úspěchy za milníky (první týden, první měsíc, 60 a 90) vyžadují tolik dní v řadě s ✓ u jídel, ne jen dny od začátku.",
     faq_q_new_me_journey: "Co je „Den X“, série a úspěchy?",
-    faq_a_new_me_free_meal: "Jednou týdně (od neděle do soboty) lze jedno jídlo nahradit volným jídlem zhruba do 700 kalorií. Klepněte na „🍕 Naplánovat volné jídlo“ pod dnešním menu (nebo ho vyberte ze seznamu 🔄 Vyměnit) a pak zvolte den a jídlo, které nahradí. V ten den se karta jídla změní na volné jídlo: můžete napsat, co je na talíři, a kalorie (nepovinné – pokud pole zůstane prázdné, počítá se ~700), a jako obvykle klepnout na ✓. Den se do série počítá jako dobrý, i když kalorický cíl překročí. Plánované volné jídlo se nezapočítává do nákupního seznamu a lze ho kdykoli zrušit. Dá se naplánovat až 7 dní dopředu, i na příští týden; výběr jiného dne ve stejném týdnu ho jen přesune.",
+    faq_a_new_me_free_meal: "Jednou týdně (od neděle do soboty) lze jedno jídlo nahradit volným jídlem – bez limitu kalorií a bez počítání. Klepněte na „🍕 Naplánovat volné jídlo“ pod dnešním menu (nebo ho vyberte ze seznamu 🔄 Vyměnit) a pak zvolte den a jídlo, které nahradí. V ten den se karta jídla změní na volné jídlo: můžete napsat, co je na talíři, a kalorie (nepovinné), a jako obvykle klepnout na ✓. Den se do série počítá jako dobrý, i když kalorický cíl překročí. Plánované volné jídlo se nezapočítává do nákupního seznamu a lze ho kdykoli zrušit. Dá se naplánovat až 7 dní dopředu, i na příští týden; výběr jiného dne ve stejném týdnu ho jen přesune.",
     faq_q_new_me_free_meal: "Co je plánované volné jídlo?",
     faq_a_new_me_swap: "Klepněte na 🔄 Vyměnit u kteréhokoli jídla v dnešním menu. Nejdřív se zobrazí možnosti z celého menu (z obou plánů) s podobnými kaloriemi – v rozmezí ±15 % od daného jídla – a pod nimi zbytek menu. U každé možnosti je vidět rozdíl kalorií oproti současnému jídlu (například +30). Po výběru se pokaždé rozhodněte: „Jen dnes“ (zítra se vrátí obvyklé jídlo) nebo „Odteď“ (nahradí toto jídlo každý den). Rozdíl se prostě přijme: součet dne nahoře v menu, kroužek i to, co dnes zbývá, se aktualizují samy a při velkém rozdílu se objeví jemná poznámka. Jídlo vyměněné jen na dnešek má štítek „Jen dnes“ a tlačítko „↩ Zpět na obvyklé“. Pořadí jídel změníte přetažením úchytu ⋮⋮ – každé jídlo si ponechá svůj název i čas připomínky, mění se jen pořadí. Jídlo, které už je odškrtnuté ✓, přenese odškrtnutí na novou volbu.",
     faq_q_new_me_swap: "Jak v NOT10 Nourish+ fungují výměny a pořadí jídel?",
@@ -3377,13 +3377,13 @@ translations.cs = {
     nm_free_confirm: "Uložit 🍕",
     nm_free_which_meal: "Místo kterého jídla?",
     nm_free_which_day: "Který den?",
-    nm_free_sheet_hint: "Vyberte den v nadcházejícím týdnu a jídlo, které nahradí – jedno volné jídlo týdně (od neděle do soboty), zhruba do {kcal} kcal.",
-    nm_free_plan_sub: "Jednou týdně místo jednoho z jídel, až ~{kcal} kcal – série zůstává.",
+    nm_free_sheet_hint: "Vyberte den v nadcházejícím týdnu a jídlo, které nahradí – jedno volné jídlo týdně (od neděle do soboty).",
+    nm_free_plan_sub: "Jednou týdně místo jednoho z jídel, bez počítání – série zůstává.",
     nm_free_plan_btn: "Naplánovat volné jídlo",
     nm_free_cancel: "Zrušit volné jídlo",
     nm_free_over_note: "Trochu nad {kcal} – úplně v pořádku, zítra se pokračuje jako obvykle.",
     nm_free_text_ph: "Co je na talíři? (nepovinné)",
-    nm_free_meal_hint: "Dobrou chuť! Zhruba do {kcal} kcal – dnešek se do série stále počítá.",
+    nm_free_meal_hint: "Dobrou chuť, vychutnejte si každé sousto – dnešek se do série stále počítá.",
     nm_free_meal: "Volné jídlo",
     nm_swap_revert: "Zpět na obvyklé",
     nm_swap_done_permanent: "Vyměněno – odteď ✓",
@@ -4397,4 +4397,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '824';

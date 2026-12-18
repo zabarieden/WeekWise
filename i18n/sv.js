@@ -3163,7 +3163,7 @@ translations.sv = {
     faq_q_new_me_shopping: "Hur fungerar inköpslistan från menyn?",
     faq_a_new_me_journey: "NOT10 Nourish+ räknar resan dag för dag, utan slut: ”Dag 1” är dagen då programmet började, och det översta kortet visar nästa milstolpe – första veckan (7), en månad (30), två månader (60), 90 dagar och vidare. ”Min resa” visar milstolpsvägen, nuvarande och längsta svit, bra dagar, plus vikten: start, nu och mål, hur många kg du har gått ner, hur långt du har kommit mot målet i procent och en graf med mållinjen (vikt som läggs till här är samma registrering som i Regelbunden Viktspårning). En bra dag = ✓ på minst 3 måltider utan att gå mer än 10% över kalorimålet; en planerad fri måltid bryter aldrig sviten. 🏅 Prestationer låses upp automatiskt – första måltiden, komplett dag, sviter, milstolpar, kg ner, målet nått, mått, bilder och mer – var och en med ett litet firande, och de kan delas. Milstolpsmärkena (första veckan, första månaden, 60 och 90) kräver lika många dagar i rad med ✓ på måltiderna, inte bara dagar sedan starten.",
     faq_q_new_me_journey: "Vad är ”Dag X”, sviten och prestationerna?",
-    faq_a_new_me_free_meal: "En gång i veckan (söndag till lördag) kan en måltid bytas mot en fri måltid på upp till cirka 700 kalorier. Tryck på ”🍕 Planera en fri måltid” under dagens meny (eller välj den i listan för 🔄 Byt) och välj sedan dag och vilken måltid den ersätter. Den dagen blir måltidskortet en fri måltid: du kan skriva vad som finns på tallriken och kalorierna (valfritt – ~700 om fältet lämnas tomt) och trycka på ✓ som vanligt. Dagen räknas ändå som en bra dag i sviten, även om den går över kalorimålet. En planerad fri måltid tas inte med i inköpslistan och kan avbrytas när som helst. Den kan planeras upp till 7 dagar i förväg, även in i nästa vecka; väljer man en annan dag samma vecka flyttas den bara.",
+    faq_a_new_me_free_meal: "En gång i veckan (söndag till lördag) kan en måltid bytas mot en fri måltid – utan kalorigräns och utan att räkna. Tryck på ”🍕 Planera en fri måltid” under dagens meny (eller välj den i listan för 🔄 Byt) och välj sedan dag och vilken måltid den ersätter. Den dagen blir måltidskortet en fri måltid: du kan skriva vad som finns på tallriken och kalorierna (valfritt) och trycka på ✓ som vanligt. Dagen räknas ändå som en bra dag i sviten, även om den går över kalorimålet. En planerad fri måltid tas inte med i inköpslistan och kan avbrytas när som helst. Den kan planeras upp till 7 dagar i förväg, även in i nästa vecka; väljer man en annan dag samma vecka flyttas den bara.",
     faq_q_new_me_free_meal: "Vad är den planerade fria måltiden?",
     faq_a_new_me_swap: "Tryck på 🔄 Byt vid valfri måltid i dagens meny. Först visas alternativ från hela menyn (båda planerna) med liknande kalorier – inom ±15% av den måltiden – och under dem resten av menyn. Varje alternativ visar kaloriskillnaden jämfört med nu (till exempel +30). När du har valt bestämmer du varje gång: ”Bara i dag” (i morgon kommer den vanliga måltiden tillbaka) eller ”Från och med nu” (den ersätter måltiden varje dag). Skillnaden accepteras helt enkelt: dagens totalsumma högst upp i menyn, ringen och det som är kvar för i dag uppdateras av sig själva, och vid en stor skillnad visas en vänlig notis. En måltid som bytts bara för i dag får etiketten ”Bara i dag” och en knapp ”↩ Ångra bytet”. För att ändra måltidernas ordning drar du i handtaget ⋮⋮ – varje måltid behåller sitt namn och sin påminnelsetid, bara ordningen ändras. En måltid som redan var avbockad ✓ flyttar sin bock till det nya valet.",
     faq_q_new_me_swap: "Hur fungerar byten och måltidsordningen i NOT10 Nourish+?",
@@ -3373,13 +3373,13 @@ translations.sv = {
     nm_free_confirm: "Spara 🍕",
     nm_free_which_meal: "I stället för vilken måltid?",
     nm_free_which_day: "Vilken dag?",
-    nm_free_sheet_hint: "Välj en dag under den kommande veckan och vilken måltid den ersätter – en fri måltid per vecka (söndag–lördag), upp till cirka {kcal} kalorier.",
-    nm_free_plan_sub: "En gång i veckan, i stället för en måltid, upp till ~{kcal} kalorier – sviten består.",
+    nm_free_sheet_hint: "Välj en dag under den kommande veckan och vilken måltid den ersätter – en fri måltid per vecka (söndag–lördag).",
+    nm_free_plan_sub: "En gång i veckan, i stället för en måltid, utan att räkna – sviten består.",
     nm_free_plan_btn: "Planera en fri måltid",
     nm_free_cancel: "Avbryt den fria måltiden",
     nm_free_over_note: "Lite över {kcal} – helt okej, i morgon fortsätter allt som vanligt.",
     nm_free_text_ph: "Vad finns på tallriken? (valfritt)",
-    nm_free_meal_hint: "Smaklig måltid! Upp till cirka {kcal} kalorier – dagen räknas fortfarande in i sviten.",
+    nm_free_meal_hint: "Smaklig måltid, njut av varje tugga – dagen räknas fortfarande in i sviten.",
     nm_free_meal: "Fri måltid",
     nm_swap_revert: "Ångra bytet",
     nm_swap_done_permanent: "Bytt – från och med nu ✓",
@@ -4393,4 +4393,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '824';

@@ -3163,7 +3163,7 @@ translations.ca = {
     faq_q_new_me_shopping: "Com funciona la llista de compres a partir del menú?",
     faq_a_new_me_journey: "NOT10 Nourish+ compta el camí dia a dia, sense final: el «Dia 1» és el dia que va començar el programa, i la targeta superior mostra la fita següent – primera setmana (7), un mes (30), dos mesos (60), 90 dies i més enllà. «El meu camí» mostra el recorregut de fites, la ratxa actual i la millor, els dies bons, a més del pes: inici, ara i objectiu, quants kg has perdut, el percentatge del camí cap a l'objectiu i un gràfic amb la línia de l'objectiu (el pes que afegeixis aquí és el mateix registre que al Seguiment Regular del Pes). Un dia bo = ✓ en almenys 3 àpats sense passar-se més d'un 10% de l'objectiu de calories; un àpat lliure planificat mai no trenca la ratxa. 🏅 Els assoliments s'aconsegueixen automàticament – primer àpat, dia complet, ratxes, fites, kg perduts, objectiu assolit, mesures, fotos i més – cadascun amb una petita celebració, i es poden compartir. Els assoliments de les fites (primera setmana, primer mes, 60 i 90) demanen aquests dies seguits amb ✓ als àpats, no només dies des de l'inici.",
     faq_q_new_me_journey: "Què són el «Dia X», la ratxa i els assoliments?",
-    faq_a_new_me_free_meal: "Un cop per setmana (de diumenge a dissabte) es pot substituir un àpat per un àpat lliure de fins a unes 700 calories. Toca «🍕 Planifica un àpat lliure» sota el menú d'avui (o tria'l a la llista de 🔄 Canvia) i després escull el dia i quin àpat substitueix. Aquell dia, la targeta de l'àpat es converteix en un àpat lliure: pots escriure què hi ha al plat i les calories (opcional – ~700 si es deixa en blanc), i tocar ✓ com sempre. El dia continua comptant com a dia bo a la ratxa encara que superi l'objectiu de calories. Un àpat lliure planificat queda fora de la llista de compres i es pot cancel·lar en qualsevol moment. Es pot planificar fins a 7 dies abans, també per a la setmana següent; triar un altre dia de la mateixa setmana simplement el trasllada.",
+    faq_a_new_me_free_meal: "Un cop per setmana (de diumenge a dissabte) es pot substituir un àpat per un àpat lliure, sense límit de calories i sense comptar. Toca «🍕 Planifica un àpat lliure» sota el menú d'avui (o tria'l a la llista de 🔄 Canvia) i després escull el dia i quin àpat substitueix. Aquell dia, la targeta de l'àpat es converteix en un àpat lliure: pots escriure què hi ha al plat i les calories (opcional), i tocar ✓ com sempre. El dia continua comptant com a dia bo a la ratxa encara que superi l'objectiu de calories. Un àpat lliure planificat queda fora de la llista de compres i es pot cancel·lar en qualsevol moment. Es pot planificar fins a 7 dies abans, també per a la setmana següent; triar un altre dia de la mateixa setmana simplement el trasllada.",
     faq_q_new_me_free_meal: "Què és l'àpat lliure planificat?",
     faq_a_new_me_swap: "Toca 🔄 Canvia a qualsevol àpat del menú d'avui. Primer apareixen opcions de tot el menú (dels dos plans) amb calories semblants – dins d'un ±15% d'aquell àpat – i a sota, la resta del menú. Cada opció mostra la diferència de calories respecte a ara (per exemple, +30). Després de triar, decideixes cada vegada: «Només avui» (demà torna l'àpat habitual) o «A partir d'ara» (substitueix aquell àpat cada dia). La diferència simplement s'accepta: el total del dia a dalt del menú, l'anell i el que queda per avui s'actualitzen sols, i si la diferència és gran apareix una nota amable. Un àpat canviat només per avui porta l'etiqueta «Només avui» i un botó «↩ Torna a l'habitual». Per canviar l'ordre dels àpats, arrossega la nansa ⋮⋮: cada àpat conserva el seu nom i l'hora del recordatori, i només canvia l'ordre. Si un àpat ja estava marcat ✓, la marca passa a la nova elecció.",
     faq_q_new_me_swap: "Com funcionen els canvis i l'ordre dels àpats a NOT10 Nourish+?",
@@ -3373,13 +3373,13 @@ translations.ca = {
     nm_free_confirm: "Desa 🍕",
     nm_free_which_meal: "En lloc de quin àpat?",
     nm_free_which_day: "Quin dia?",
-    nm_free_sheet_hint: "Tria un dia de la setmana vinent i quin àpat substitueix – un àpat lliure per setmana (de diumenge a dissabte), fins a unes {kcal} calories.",
-    nm_free_plan_sub: "Un cop per setmana, en lloc d'un àpat, fins a ~{kcal} calories – la ratxa es manté.",
+    nm_free_sheet_hint: "Tria un dia de la setmana vinent i quin àpat substitueix – un àpat lliure per setmana (de diumenge a dissabte).",
+    nm_free_plan_sub: "Un cop per setmana, en lloc d'un àpat, sense comptar res – la ratxa es manté.",
     nm_free_plan_btn: "Planifica un àpat lliure",
     nm_free_cancel: "Cancel·la l'àpat lliure",
     nm_free_over_note: "Una mica per sobre de {kcal} – cap problema, demà se segueix com sempre.",
     nm_free_text_ph: "Què hi ha al plat? (opcional)",
-    nm_free_meal_hint: "Bon profit! Fins a unes {kcal} calories – avui continua comptant per a la ratxa.",
+    nm_free_meal_hint: "Bon profit, gaudeix de cada mos – avui continua comptant per a la ratxa.",
     nm_free_meal: "Àpat lliure",
     nm_swap_revert: "Torna a l'habitual",
     nm_swap_done_permanent: "Canviat – a partir d'ara ✓",
@@ -4393,4 +4393,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '824';

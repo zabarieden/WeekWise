@@ -367,6 +367,12 @@ function nmIsOverride(slot) { return !!(nmToday && nmToday.overrides && nmValidK
 function nmTodayKey(slot) { return nmIsOverride(slot) ? nmToday.overrides[slot] : nmPermanentKey(slot); }
 function nmIsFree(slot) { return !!(nmToday && nmToday.free_slot === slot); }
 function nmFreeKcal() { return (nmToday && Number(nmToday.free_kcal)) || NEW_ME_FREE_MEAL_KCAL; }
+// ארוחה חופשית: מספר מוצג רק אם נכתב בעצמו (בקשתה 2026-12-18 - "בלי מספר, רק עדינות"); ההערכה הפנימית נשארת לחישוב היום בלבד
+function nmFreeOwnKcal() { const k = Number(nmToday && nmToday.free_kcal); return k > 0 ? k : 0; }
+function nmSlotKcalHtml(slot) {
+    if (nmIsFree(slot) && !nmFreeOwnKcal()) return '🍕';
+    return `<bdi dir="ltr">${nmFmt(nmSlotShownKcal(slot))}</bdi> ${nmEsc(t('calories_unit'))}`;
+}
 // לשאלון: האות שנבחרה לכל משבצת (פריט מכל התפריט → A)
 function nmChoice(slot) { const v = nmProfile && nmProfile['choice_' + slot]; return /^[A-J]$/.test(v || '') && nmHasOpt(nmProfile.plan, slot, v) ? v : (nmProfile ? nmFirstOpt(nmProfile.plan, slot) : 'A'); }
 // שתי אהובות לכל ארוחה (לפי בקשה מפורשת: "מתוך 6 אפשרויות או 4 הם יבחרו ב2 שהן הכי אוהבים וזה יהיה רשום בתפריט או זה
@@ -1248,7 +1254,7 @@ function nmMaybeKcalConfirm() {
 function nmOpenKcalConfirm() {
     const done = () => { try { localStorage.removeItem(nmKcalConfirmKey()); } catch {} };
     const noTimes = nmNoTimesSaved();
-    const rows = nmActiveOrder().map(slot => `<div class="nm-rem-row nm-kc-row"><span class="nm-rem-text"><b>${nmEsc(nmSlotName(slot))}</b>${noTimes ? '' : ` <bdi dir="ltr" class="nm-kc-time">${nmEsc(nmSlotReminderTime(slot))}</bdi>`}</span><span class="nm-kc-kcal"><bdi dir="ltr">${nmFmt(nmSlotShownKcal(slot))}</bdi> ${nmEsc(t('calories_unit'))}</span></div>`).join('');
+    const rows = nmActiveOrder().map(slot => `<div class="nm-rem-row nm-kc-row"><span class="nm-rem-text"><b>${nmEsc(nmSlotName(slot))}</b>${noTimes ? '' : ` <bdi dir="ltr" class="nm-kc-time">${nmEsc(nmSlotReminderTime(slot))}</bdi>`}</span><span class="nm-kc-kcal">${nmSlotKcalHtml(slot)}</span></div>`).join('');
     const ov = nmOpenSheet(`
         <h4>${nmEsc(t('nm_kc_title'))}</h4>
         <div class="nm-card nm-times-list">${rows}
@@ -2156,7 +2162,7 @@ function nmQuizTimelineAfter(on, was) {
 function nmMaybeAskTimeline() {
     if (nmTlAsked() || !nmProfile || nmQuiz || document.querySelector('.nm-sheet-overlay, .sr-reveal, .app-tour-layer, .nm1-stage, .magic-paint')) return false;
     const noTimes = nmNoTimesSaved();
-    const rows = nmActiveOrder().map(slot => `<div class="nm-rem-row nm-kc-row"><span class="nm-rem-text"><b>${nmEsc(nmSlotName(slot))}</b>${noTimes ? '' : ` <bdi dir="ltr" class="nm-kc-time">${nmEsc(nmSlotReminderTime(slot))}</bdi>`}</span><span class="nm-kc-kcal"><bdi dir="ltr">${nmFmt(nmSlotShownKcal(slot))}</bdi> ${nmEsc(t('calories_unit'))}</span></div>`).join('');
+    const rows = nmActiveOrder().map(slot => `<div class="nm-rem-row nm-kc-row"><span class="nm-rem-text"><b>${nmEsc(nmSlotName(slot))}</b>${noTimes ? '' : ` <bdi dir="ltr" class="nm-kc-time">${nmEsc(nmSlotReminderTime(slot))}</bdi>`}</span><span class="nm-kc-kcal">${nmSlotKcalHtml(slot)}</span></div>`).join('');
     const ov = nmOpenSheet(`
         <h4>📅 ${nmEsc(t('nm_tl_q'))}</h4>
         <div class="nm-card nm-times-list">${rows}</div>
@@ -3102,7 +3108,7 @@ function nmOpenHallMeal(slot) {
         <span class="nmh-meal-eyebrow">${nmEsc(nmSlotName(slot))}${remTime ? ` · <bdi dir="ltr">${nmEsc(remTime)}</bdi>` : ''}</span>
         <h4 class="nmh-meal-name">${free ? `🍕 ${nmEsc(t('nm_free_meal'))}` : nmEsc(nmItemShort(it))}</h4>
         ${free ? '' : `<p class="nmh-meal-text">${nmEsc(nmItemFull(it))}</p>`}
-        <span class="nmh-meal-meta">${free ? `<bdi dir="ltr">~${nmFmt(nmFreeKcal())}</bdi> ${nmEsc(t('calories_unit'))}` : nmMeta(it)}</span>
+        <span class="nmh-meal-meta">${free ? (Number(nmToday && nmToday.free_kcal) > 0 ? `<bdi dir="ltr">${nmFmt(Number(nmToday.free_kcal))}</bdi> ${nmEsc(t('calories_unit'))}` : nmEsc(t('nm_free_meal_hint'))) : nmMeta(it)}</span>
         ${free ? '' : nmAltRowHtml(slot)}
         ${free ? '' : nmExtraLineHtml(slot)}
         ${free ? '' : nmLaterRowHtml(slot)}
@@ -3215,7 +3221,7 @@ function nmRenderDay(root) {
                 <div class="nm-section-head">
                     <h3>${nmEsc(t('nm_tile_menu'))}</h3>
                     ${typeof scShareNmMenu === 'function' ? `<button type="button" class="nm-menu-share" onclick="scShareNmMenu()" aria-label="${nmEsc(t('share_picker_title'))}" title="${nmEsc(t('share_picker_title'))}">${typeof SPORT_SHARE_ICON !== 'undefined' ? SPORT_SHARE_ICON : '↗'}</button>` : ''}
-                    <span class="nm-total-chip${warn ? ' warn' : ''}" title="${nmEsc(t('nm_menu_total_title'))}"><bdi dir="ltr">~${nmFmt(menuTotal)} / ${nmFmt(plan)}</bdi></span>
+                    ${hasFreeToday && !nmFreeOwnKcal() ? '' : `<span class="nm-total-chip${warn ? ' warn' : ''}" title="${nmEsc(t('nm_menu_total_title'))}"><bdi dir="ltr">~${nmFmt(menuTotal)} / ${nmFmt(plan)}</bdi></span>`}
                 </div>
                 ${warn ? `<p class="nm-soft-warn">${nmEsc(t('nm_menu_over_warn').replace('{n}', nmFmt(over)))}</p>` : ''}
                 <div class="nm-menu-list" id="nm-menu-list">${active.map(s => nmMealCardHtml(s) + (s === 'meal1' && nmSideOn() ? nmSideCardHtml() : '')).join('')}</div>
@@ -3282,19 +3288,21 @@ function nmMealCardHtml(slot) {
             <button type="button" class="nm-check${done ? ' on' : ''}" onclick="nmToggleCheck('${slot}', this)" aria-pressed="${done}" aria-label="${nmEsc(t('nm_mark_eaten'))}">${NM_CHECK_SVG}</button>
         </div>`;
     if (nmIsFree(slot)) {
+        // בקשתה 2026-12-18: ארוחה חופשית בלי מספר ובלי "עד כמה" - רק מילים עדינות. הקלוריות שדה רשות בלבד,
+        // והמספר מופיע רק אם נכתב בעצמו (ההערכה הפנימית לחישוב היום לא מוצגת)
         const kcal = nmToday.free_kcal;
+        const own = Number(kcal) > 0;
         return `
             <div class="nm-meal nm-meal-free${done ? ' done' : ''}" data-slot="${slot}">
                 ${head}
                 <div class="nm-option-name">🍕 ${nmEsc(t('nm_free_meal'))}</div>
-                <div class="nm-option-text">${nmEsc(t('nm_free_meal_hint').replace('{kcal}', nmFmt(NEW_ME_FREE_MEAL_KCAL)))}</div>
+                <div class="nm-option-text">${nmEsc(t('nm_free_meal_hint'))}</div>
                 <div class="nm-free-fields">
                     <input type="text" class="nm-free-text" maxlength="120" value="${nmEsc(nmToday.free_text || '')}" placeholder="${nmEsc(t('nm_free_text_ph'))}" aria-label="${nmEsc(t('nm_free_text_ph'))}" onchange="nmSaveFreeDetails('${slot}', this)" ${done ? 'disabled' : ''}>
-                    <input type="number" class="nm-free-kcal" dir="ltr" inputmode="numeric" min="0" max="2500" value="${kcal != null ? nmEsc(kcal) : ''}" placeholder="~${NEW_ME_FREE_MEAL_KCAL}" aria-label="${nmEsc(t('calories_unit'))}" onchange="nmSaveFreeDetails('${slot}', this)" ${done ? 'disabled' : ''}>
+                    <input type="number" class="nm-free-kcal" dir="ltr" inputmode="numeric" min="0" max="2500" value="${kcal != null ? nmEsc(kcal) : ''}" placeholder="${nmEsc(t('calories_unit'))}" aria-label="${nmEsc(t('calories_unit'))}" onchange="nmSaveFreeDetails('${slot}', this)" ${done ? 'disabled' : ''}>
                 </div>
-                ${Number(kcal) > NEW_ME_FREE_MEAL_KCAL ? `<p class="nm-soft-warn">${nmEsc(t('nm_free_over_note').replace('{kcal}', nmFmt(NEW_ME_FREE_MEAL_KCAL)))}</p>` : ''}
                 <div class="nm-meal-foot">
-                    <span class="nm-option-meta"><bdi dir="ltr">~${nmFmt(nmFreeKcal())}</bdi> ${nmEsc(t('calories_unit'))}</span>
+                    ${own ? `<span class="nm-option-meta"><bdi dir="ltr">${nmFmt(Number(kcal))}</bdi> ${nmEsc(t('calories_unit'))}</span>` : '<span class="nm-option-meta"></span>'}
                     <span class="nm-meal-actions"><button type="button" class="nm-chip" onclick="nmCancelFreeMeal()">${nmEsc(t('nm_free_cancel'))}</button></span>
                 </div>
             </div>`;
@@ -3554,7 +3562,7 @@ function nmOpenSwap(slot, startTab, opts) {
             ${god ? '' : `<div class="nm-sheet-label">${nmTpl('nm_swap_similar', { p: Math.round(NEW_ME_SWAP_RANGE * 100) })}</div>`}
             ${near.length ? near.map(optHtml).join('') : `<p class="nm-fine">${nmEsc(t('nm_swap_none_near'))}</p>`}
             ${far.length ? `<details class="nm-swap-more"><summary>${nmEsc(t('nm_swap_show_all').replace('{n}', far.length))}</summary><div class="nm-swap-more-list">${far.map(optHtml).join('')}</div></details>` : ''}
-            ${freeAvailable ? `<button type="button" class="nm-option nm-option-free" data-free="1"><span class="nm-option-name">🍕 ${nmEsc(t('nm_swap_free_option'))}</span><span class="nm-option-text">${nmTpl('nm_free_plan_sub', { kcal: nmFmt(NEW_ME_FREE_MEAL_KCAL) })}</span></button>` : ''}
+            ${freeAvailable ? `<button type="button" class="nm-option nm-option-free" data-free="1"><span class="nm-option-name">🍕 ${nmEsc(t('nm_swap_free_option'))}</span><span class="nm-option-text">${nmEsc(t('nm_free_plan_sub'))}</span></button>` : ''}
             ${backBtn}`;
         bindTabs();
         sheet.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => renderConfirm(b.dataset.key)));
@@ -4032,7 +4040,7 @@ function nmFreeMealRowHtml() {
     if (days.some(ds => !nmFreeRowInWeekOf(ds))) {
         parts.push(`<button type="button" class="nm-free-plan-btn" onclick="nmOpenFreeMealSheet()">
             <span class="nm-free-plan-icon" aria-hidden="true">🍕</span>
-            <span class="nm-free-plan-text"><b>${nmEsc(t('nm_free_plan_btn'))}</b><span>${nmTpl('nm_free_plan_sub', { kcal: nmFmt(NEW_ME_FREE_MEAL_KCAL) })}</span></span>
+            <span class="nm-free-plan-text"><b>${nmEsc(t('nm_free_plan_btn'))}</b><span>${nmEsc(t('nm_free_plan_sub'))}</span></span>
         </button>`);
     }
     return parts.join('');
@@ -4050,7 +4058,7 @@ function nmOpenFreeMealSheet() {
         sheet.innerHTML = `
             <span class="nm-sheet-grip" aria-hidden="true"></span>
             <h4>🍕 ${nmEsc(t('nm_free_plan_btn'))}</h4>
-            <p class="nm-fine">${nmEsc(t('nm_free_sheet_hint').replace('{kcal}', nmFmt(NEW_ME_FREE_MEAL_KCAL)))}</p>
+            <p class="nm-fine">${nmEsc(t('nm_free_sheet_hint'))}</p>
             <div class="nm-sheet-label">${nmEsc(t('nm_free_which_day'))}</div>
             <div class="nm-chip-row">${days.map(ds => {
                 const isFree = !!nmWeekDays.find(d => d.day === ds && d.free_slot);
@@ -4728,7 +4736,7 @@ function myDayNewMeItems(evenWithoutSync) {
         const free = nmIsFree(slot);
         const text = free ? `🍕 ${t('nm_free_meal')}` : `${nmSlotName(slot)} · ${nmItemShort(nmItemInfo(nmTodayKey(slot)))}`;
         return {
-            slot, time: nmSlotReminderTime(slot), text, kcal: nmSlotShownKcal(slot), full: nmMealFullText(slot), done: !!nmTodayCheckins[slot],
+            slot, time: nmSlotReminderTime(slot), text, kcal: free && !nmFreeOwnKcal() ? 0 : nmSlotShownKcal(slot), full: nmMealFullText(slot), done: !!nmTodayCheckins[slot],
             toggle: async checked => { if (!!nmTodayCheckins[slot] !== checked) await nmToggleCheck(slot); nmRenderHomeTile(); if (typeof loadTodayTasks === 'function') loadTodayTasks(); },
         };
     });

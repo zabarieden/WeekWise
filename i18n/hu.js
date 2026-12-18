@@ -3163,7 +3163,7 @@ translations.hu = {
     faq_q_new_me_shopping: "Hogyan működik a bevásárlólista a menüből?",
     faq_a_new_me_journey: "A NOT10 Nourish+ napról napra számolja az utat, vég nélkül: az „1. nap” a program kezdőnapja, a felső kártya pedig a következő mérföldkövet mutatja – „Első hét” (7), „Egy hónap” (30), „Két hónap” (60), „90 nap” és tovább. „Az utam” megmutatja a mérföldkövek útvonalát, a jelenlegi és a legjobb sorozatot, a jó napokat, valamint a testsúlyt: kezdet, most és cél, hány kg ment le, a célig vezető út hány százaléka van meg, és egy grafikont a célvonallal (az itt hozzáadott testsúly ugyanaz a bejegyzés, mint a „Rendszeres Testsúlykövetés” részben). Jó nap = ✓ legalább 3 étkezésnél, és a kalóriacél túllépése nem több 10%-nál; egy tervezett szabad étkezés soha nem szakítja meg a sorozatot. A 🏅 kitüntetések automatikusan járnak – első étkezés, teljes nap, sorozatok, mérföldkövek, leadott kilók, elért cél, mérések, fotók és még sok más –, mindegyik egy kis ünnepléssel, és megoszthatók. A mérföldkő-jelvényekhez (első hét, első hónap, 60 és 90) ennyi egymás utáni nap kell ✓-val az étkezéseknél, nem csak a kezdés óta eltelt napok.",
     faq_q_new_me_journey: "Mi az az „X. nap”, a sorozat és a kitüntetések?",
-    faq_a_new_me_free_meal: "Hetente egyszer (vasárnaptól szombatig) egy étkezés kiváltható egy legfeljebb körülbelül 700 kalóriás szabad étkezéssel. Koppints a „🍕 Szabad étkezés tervezése” gombra a mai menü alatt (vagy válaszd a 🔄 Csere listából), majd válaszd ki a napot és azt, hogy melyik étkezést váltja ki. Azon a napon az étkezés kártyája szabad étkezéssé alakul: beírhatod, mi van a tányéron, és a kalóriát (nem kötelező – üresen hagyva ~700), majd a szokásos módon koppints a ✓-re. A nap akkor is jó napnak számít a sorozatban, ha túllépi a kalóriacélt. A tervezett szabad étkezés kimarad a bevásárlólistából, és bármikor törölhető. Legfeljebb 7 nappal előre tervezhető, akár a következő hétre is; ha ugyanazon a héten másik napot választasz, egyszerűen áthelyeződik.",
+    faq_a_new_me_free_meal: "Hetente egyszer (vasárnaptól szombatig) egy étkezés kiváltható egy szabad étkezéssel – kalórialimit és számolgatás nélkül. Koppints a „🍕 Szabad étkezés tervezése” gombra a mai menü alatt (vagy válaszd a 🔄 Csere listából), majd válaszd ki a napot és azt, hogy melyik étkezést váltja ki. Azon a napon az étkezés kártyája szabad étkezéssé alakul: beírhatod, mi van a tányéron, és a kalóriát (nem kötelező), majd a szokásos módon koppints a ✓-re. A nap akkor is jó napnak számít a sorozatban, ha túllépi a kalóriacélt. A tervezett szabad étkezés kimarad a bevásárlólistából, és bármikor törölhető. Legfeljebb 7 nappal előre tervezhető, akár a következő hétre is; ha ugyanazon a héten másik napot választasz, egyszerűen áthelyeződik.",
     faq_q_new_me_free_meal: "Mi az a tervezett szabad étkezés?",
     faq_a_new_me_swap: "Koppints a 🔄 Csere gombra a mai menü bármelyik étkezésénél. Először a teljes menüből (mindkét tervből) jönnek a hasonló kalóriájú lehetőségek – az adott étkezéshez képest ±15%-on belül –, alattuk pedig a menü többi része. Minden lehetőség mellett látszik a kalóriakülönbség a mostanihoz képest (például +30). A választás után minden alkalommal eldöntheted: „Csak ma” (holnap visszatér a szokásos étkezés) vagy „Mostantól” (minden nap ez kerül az adott étkezés helyére). A különbséget a rendszer egyszerűen elfogadja: a menü tetején a napi összeg, a gyűrű és a mára maradt keret magától frissül, nagy különbségnél pedig egy kedves megjegyzés jelenik meg. A csak mára lecserélt étkezésen „Csak ma” címke és „↩ Vissza a szokásoshoz” gomb látható. Az étkezések sorrendjének módosításához húzd a ⋮⋮ fogantyút – minden étkezés megtartja a nevét és az emlékeztető időpontját, csak a sorrend változik. A már kipipált ✓ étkezés pipája átkerül az új választásra.",
     faq_q_new_me_swap: "Hogyan működnek a cserék és az étkezések sorrendje a NOT10 Nourish+-ban?",
@@ -3373,13 +3373,13 @@ translations.hu = {
     nm_free_confirm: "Mentés 🍕",
     nm_free_which_meal: "Melyik étkezés helyett?",
     nm_free_which_day: "Melyik napon?",
-    nm_free_sheet_hint: "Válassz egy napot a következő hétből, és hogy melyik étkezést váltja ki – hetente (vasárnaptól szombatig) egy szabad étkezés, legfeljebb körülbelül {kcal} kalória.",
-    nm_free_plan_sub: "Hetente egyszer, egy étkezés helyett, legfeljebb ~{kcal} kalória – a sorozat megmarad.",
+    nm_free_sheet_hint: "Válassz egy napot a következő hétből, és hogy melyik étkezést váltja ki – hetente (vasárnaptól szombatig) egy szabad étkezés.",
+    nm_free_plan_sub: "Hetente egyszer, egy étkezés helyett, számolgatás nélkül – a sorozat megmarad.",
     nm_free_plan_btn: "Szabad étkezés tervezése",
     nm_free_cancel: "Szabad étkezés törlése",
     nm_free_over_note: "Kicsit több, mint {kcal} – teljesen rendben van, holnap minden a szokásos módon folytatódik.",
     nm_free_text_ph: "Mi van a tányéron? (nem kötelező)",
-    nm_free_meal_hint: "Jó étvágyat! Körülbelül {kcal} kalóriáig – a mai nap így is beleszámít a sorozatba.",
+    nm_free_meal_hint: "Jó étvágyat, élvezz minden falatot – a mai nap így is beleszámít a sorozatba.",
     nm_free_meal: "Szabad étkezés",
     nm_swap_revert: "Vissza a szokásoshoz",
     nm_swap_done_permanent: "Lecserélve – mostantól ✓",
@@ -4393,4 +4393,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '824';

@@ -3166,7 +3166,7 @@ translations.ro = {
     faq_q_new_me_shopping: "Cum funcționează lista de cumpărături din meniu?",
     faq_a_new_me_journey: "NOT10 Nourish+ numără călătoria zi de zi, fără sfârșit: „Ziua 1” este ziua în care a început programul, iar cardul de sus arată următoarea etapă – prima săptămână (7), o lună (30), două luni (60), 90 de zile și mai departe. „Călătoria mea” arată traseul etapelor, seria actuală și cea mai lungă, zilele bune, plus greutatea: început, acum și obiectiv, câte kg ai slăbit, procentul din drumul spre obiectiv și un grafic cu linia obiectivului (greutatea adăugată aici este aceeași înregistrare ca în „Monitorizare Regulată a Greutății”). O zi bună = ✓ la cel puțin 3 mese fără a depăși obiectivul de calorii cu mai mult de 10%; o masă liberă planificată nu întrerupe niciodată seria. 🏅 Realizările se obțin automat – prima masă, zi completă, serii, etape, kg pierdute, obiectiv atins, măsurători, fotografii și altele – fiecare cu o mică sărbătoare, și pot fi distribuite. Realizările de etapă (prima săptămână, prima lună, 60 și 90) cer atâtea zile la rând cu ✓ la mese, nu doar zile de la început.",
     faq_q_new_me_journey: "Ce înseamnă „Ziua X”, seria și realizările?",
-    faq_a_new_me_free_meal: "O dată pe săptămână (de duminică până sâmbătă) o masă poate fi înlocuită cu o masă liberă de până la aproximativ 700 de calorii. Apasă „🍕 Planifică o masă liberă” sub meniul de azi (sau alege-o din lista 🔄 Schimbă), apoi alege ziua și masa pe care o înlocuiește. În acea zi, cardul mesei devine o masă liberă: poți scrie ce e în farfurie și caloriile (opțional – ~700 dacă lași gol) și apeși ✓ ca de obicei. Ziua contează în continuare ca zi bună în serie, chiar dacă depășește obiectivul de calorii. O masă liberă planificată nu intră în lista de cumpărături și poate fi anulată oricând. Poate fi planificată cu până la 7 zile înainte, inclusiv pentru săptămâna următoare; dacă alegi altă zi din aceeași săptămână, doar se mută.",
+    faq_a_new_me_free_meal: "O dată pe săptămână (de duminică până sâmbătă) o masă poate fi înlocuită cu o masă liberă – fără limită de calorii și fără să numeri. Apasă „🍕 Planifică o masă liberă” sub meniul de azi (sau alege-o din lista 🔄 Schimbă), apoi alege ziua și masa pe care o înlocuiește. În acea zi, cardul mesei devine o masă liberă: poți scrie ce e în farfurie și caloriile (opțional) și apeși ✓ ca de obicei. Ziua contează în continuare ca zi bună în serie, chiar dacă depășește obiectivul de calorii. O masă liberă planificată nu intră în lista de cumpărături și poate fi anulată oricând. Poate fi planificată cu până la 7 zile înainte, inclusiv pentru săptămâna următoare; dacă alegi altă zi din aceeași săptămână, doar se mută.",
     faq_q_new_me_free_meal: "Ce este masa liberă planificată?",
     faq_a_new_me_swap: "Apasă 🔄 Schimbă la orice masă din meniul de azi. Mai întâi apar opțiuni din tot meniul (ambele planuri) cu calorii similare – în limita a ±15% față de masa respectivă – iar sub ele restul meniului. Fiecare opțiune arată diferența de calorii față de acum (de exemplu +30). După ce alegi, decizi de fiecare dată: „Doar azi” (mâine revine masa obișnuită) sau „De acum înainte” (o înlocuiește în fiecare zi). Diferența este pur și simplu acceptată: totalul zilei din partea de sus a meniului, inelul și ce mai rămâne azi se actualizează singure, iar la o diferență mare apare o notă blândă. O masă schimbată doar pentru azi are eticheta „Doar azi” și un buton „↩ Înapoi la normal”. Ca să schimbi ordinea meselor, trage de mânerul ⋮⋮ – fiecare masă își păstrează numele și ora mementoului, se schimbă doar ordinea. O masă deja bifată ✓ își mută bifa pe noua alegere.",
     faq_q_new_me_swap: "Cum funcționează schimbările și ordinea meselor în NOT10 Nourish+?",
@@ -3376,13 +3376,13 @@ translations.ro = {
     nm_free_confirm: "Salvează 🍕",
     nm_free_which_meal: "În locul cărei mese?",
     nm_free_which_day: "În ce zi?",
-    nm_free_sheet_hint: "Alege o zi din săptămâna următoare și ce masă înlocuiește – o masă liberă pe săptămână (de duminică până sâmbătă), până la aproximativ {kcal} kcal.",
-    nm_free_plan_sub: "O dată pe săptămână, în locul unei mese, până la ~{kcal} kcal – seria rămâne.",
+    nm_free_sheet_hint: "Alege o zi din săptămâna următoare și ce masă înlocuiește – o masă liberă pe săptămână (de duminică până sâmbătă).",
+    nm_free_plan_sub: "O dată pe săptămână, în locul unei mese, fără să numeri nimic – seria rămâne.",
     nm_free_plan_btn: "Planifică o masă liberă",
     nm_free_cancel: "Anulează masa liberă",
     nm_free_over_note: "Puțin peste {kcal} – e absolut în regulă, mâine continuăm ca de obicei.",
     nm_free_text_ph: "Ce e în farfurie? (opțional)",
-    nm_free_meal_hint: "Poftă bună! Până la aproximativ {kcal} kcal – ziua de azi contează în continuare pentru serie.",
+    nm_free_meal_hint: "Poftă bună, bucură-te de fiecare înghițitură – ziua de azi contează în continuare pentru serie.",
     nm_free_meal: "Masă liberă",
     nm_swap_revert: "Înapoi la normal",
     nm_swap_done_permanent: "Schimbat – de acum înainte ✓",
@@ -4396,4 +4396,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '824';

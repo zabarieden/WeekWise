@@ -3169,7 +3169,7 @@ translations.pl = {
     faq_q_new_me_shopping: "Jak działa lista zakupów z menu?",
     faq_a_new_me_journey: "NOT10 Nourish+ liczy podróż dzień po dniu, bez końca: „Dzień 1” to dzień, w którym zaczął się program, a górna karta pokazuje następny kamień milowy – tydzień (7), miesiąc (30), dwa miesiące (60), 90 dni i dalej. „Moja podróż” pokazuje ścieżkę kamieni milowych, obecną i najdłuższą serię, dobre dni, a także wagę: start, teraz i cel, ile kg ubyło, procent drogi do celu oraz wykres z linią celu (waga dodana tutaj to ten sam wpis co w „Okresowym Śledzeniu Wagi”). Dobry dzień = ✓ przy co najmniej 3 posiłkach bez przekroczenia celu kalorycznego o więcej niż 10%; zaplanowany swobodny posiłek nigdy nie przerywa serii. 🏅 Osiągnięcia są przyznawane automatycznie – pierwszy posiłek, pełny dzień, serie, kamienie milowe, utracone kilogramy, osiągnięcie celu, pomiary, zdjęcia i nie tylko – każde z małym świętowaniem, i można je udostępniać. Odznaki kamieni milowych (pierwszy tydzień, pierwszy miesiąc, 60 i 90) wymagają tylu dni z rzędu z ✓ przy posiłkach, a nie tylko dni od startu.",
     faq_q_new_me_journey: "Czym są „Dzień X”, seria i osiągnięcia?",
-    faq_a_new_me_free_meal: "Raz w tygodniu (od niedzieli do soboty) jeden posiłek można zastąpić swobodnym posiłkiem do około 700 kalorii. Dotknij „🍕 Zaplanuj swobodny posiłek” pod dzisiejszym menu (albo wybierz go z listy 🔄 Zamień), a potem wybierz dzień i posiłek, który zastąpi. Tego dnia karta posiłku zmienia się w swobodny posiłek: można wpisać, co jest na talerzu, i kalorie (opcjonalnie – jeśli pole zostanie puste, liczy się ~700), a potem jak zwykle dotknąć ✓. Dzień nadal liczy się do serii jako dobry, nawet jeśli cel kaloryczny zostanie przekroczony. Zaplanowany swobodny posiłek nie trafia na listę zakupów i można go anulować w dowolnej chwili. Można go zaplanować do 7 dni naprzód, także na następny tydzień; wybranie innego dnia w tym samym tygodniu po prostu go przenosi.",
+    faq_a_new_me_free_meal: "Raz w tygodniu (od niedzieli do soboty) jeden posiłek można zastąpić swobodnym posiłkiem – bez limitu kalorii i bez liczenia. Dotknij „🍕 Zaplanuj swobodny posiłek” pod dzisiejszym menu (albo wybierz go z listy 🔄 Zamień), a potem wybierz dzień i posiłek, który zastąpi. Tego dnia karta posiłku zmienia się w swobodny posiłek: można wpisać, co jest na talerzu, i kalorie (opcjonalnie), a potem jak zwykle dotknąć ✓. Dzień nadal liczy się do serii jako dobry, nawet jeśli cel kaloryczny zostanie przekroczony. Zaplanowany swobodny posiłek nie trafia na listę zakupów i można go anulować w dowolnej chwili. Można go zaplanować do 7 dni naprzód, także na następny tydzień; wybranie innego dnia w tym samym tygodniu po prostu go przenosi.",
     faq_q_new_me_free_meal: "Czym jest zaplanowany swobodny posiłek?",
     faq_a_new_me_swap: "Dotknij 🔄 Zamień przy dowolnym posiłku w dzisiejszym menu. Najpierw pojawiają się opcje z całego menu (z obu planów) o podobnej kaloryczności – w granicach ±15% danego posiłku – a pod nimi reszta menu. Przy każdej opcji widać różnicę kalorii w porównaniu z obecną (na przykład +30). Po wyborze za każdym razem zdecyduj: „Tylko dziś” (jutro wraca zwykły posiłek) albo „Od teraz” (opcja zastępuje ten posiłek każdego dnia). Różnica jest po prostu akceptowana: suma dnia u góry menu, pierścień i to, co zostało na dziś, aktualizują się same, a przy dużej różnicy pojawia się delikatna uwaga. Posiłek zamieniony tylko na dziś ma etykietę „Tylko dziś” i przycisk „↩ Wróć do zwykłego”. Aby zmienić kolejność posiłków, przeciągnij uchwyt ⋮⋮ – każdy posiłek zachowuje swoją nazwę i godzinę przypomnienia, zmienia się tylko kolejność. Jeśli posiłek był już odhaczony ✓, odhaczenie przechodzi na nowy wybór.",
     faq_q_new_me_swap: "Jak działają zamiany i kolejność posiłków w NOT10 Nourish+?",
@@ -3379,13 +3379,13 @@ translations.pl = {
     nm_free_confirm: "Zapisz 🍕",
     nm_free_which_meal: "Zamiast którego posiłku?",
     nm_free_which_day: "Który dzień?",
-    nm_free_sheet_hint: "Wybierz dzień w najbliższym tygodniu i posiłek, który zastąpi – jeden swobodny posiłek w tygodniu (od niedzieli do soboty), do około {kcal} kcal.",
-    nm_free_plan_sub: "Raz w tygodniu, zamiast jednego z posiłków, do ~{kcal} kcal – seria trwa dalej.",
+    nm_free_sheet_hint: "Wybierz dzień w najbliższym tygodniu i posiłek, który zastąpi – jeden swobodny posiłek w tygodniu (od niedzieli do soboty).",
+    nm_free_plan_sub: "Raz w tygodniu, zamiast jednego z posiłków, bez liczenia – seria trwa dalej.",
     nm_free_plan_btn: "Zaplanuj swobodny posiłek",
     nm_free_cancel: "Anuluj swobodny posiłek",
     nm_free_over_note: "Trochę ponad {kcal} – to zupełnie w porządku, jutro wszystko toczy się dalej jak zwykle.",
     nm_free_text_ph: "Co jest na talerzu? (opcjonalnie)",
-    nm_free_meal_hint: "Smacznego! Do około {kcal} kcal – dzisiejszy dzień nadal liczy się do serii.",
+    nm_free_meal_hint: "Smacznego, ciesz się każdym kęsem – dzisiejszy dzień nadal liczy się do serii.",
     nm_free_meal: "Swobodny posiłek",
     nm_swap_revert: "Wróć do zwykłego",
     nm_swap_done_permanent: "Zamienione – od teraz ✓",
@@ -4398,4 +4398,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '824';

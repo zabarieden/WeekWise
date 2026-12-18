@@ -630,7 +630,8 @@ function scPrintRecipe(recipe) {
 // השם עם סימן הכיוון שלו (כמו באפליקציה) - שה-+ לא יקפוץ להתחלה בעברית ובערבית
 function scNmName() { const n = String(typeof NM_NAME !== 'undefined' ? NM_NAME : 'NOT10 Nourish+'); return /‎/.test(n) ? n : n + '‎'; }
 function scNmSlotLine(slot, key) {
-    if (!key) return { name: t('nm_free_meal'), text: '', kcal: typeof NEW_ME_FREE_MEAL_KCAL !== 'undefined' ? NEW_ME_FREE_MEAL_KCAL : 0 };
+    // ארוחה חופשית: בלי מספר (בקשתה 2026-12-18), אלא אם נכתבו קלוריות בעצמן
+    if (!key) { const own = typeof nmFreeOwnKcal === 'function' ? nmFreeOwnKcal() : 0; return { name: `🍕 ${t('nm_free_meal')}`, text: '', kcal: own || null }; }
     const it = nmItemInfo(key);
     return { name: nmItemShort(it), text: nmItemFull(it), kcal: it.kcal };
 }
@@ -664,7 +665,8 @@ async function scShareNmMenu() {
         ctx.fillStyle = s.sub;
         ctx.font = scF(s, 700, 30);
         const right = s.rtl ? SC_PAD + 30 : SC_W - SC_PAD - 30;
-        scLtr(ctx, s, `~${nmFmt(x.kcal)}${x.time ? `  ·  ${x.time}` : ''}`, right, y + 40, s.rtl ? 'left' : 'right');
+        const meta = [x.kcal != null ? `~${nmFmt(x.kcal)}` : '', x.time || ''].filter(Boolean).join('  ·  ');
+        if (meta) scLtr(ctx, s, meta, right, y + 40, s.rtl ? 'left' : 'right');
         ctx.fillStyle = s.ink;
         ctx.font = scF(s, 800, 40);
         ctx.textAlign = 'start';
@@ -678,9 +680,10 @@ async function scShareNmMenu() {
     ctx.textAlign = 'center';
     ctx.fillStyle = s.ink;
     ctx.font = scF(s, 800, 38);
-    scLtr(ctx, s, `~${nmFmt(total)} / ${nmFmt(nmGoal())}`, SC_W / 2, y + 40);
+    // ביום עם ארוחה חופשית בלי מספר - בלי סכום היום (ההערכה הפנימית לא מוצגת)
+    if (!meals.some(x => x.kcal == null)) scLtr(ctx, s, `~${nmFmt(total)} / ${nmFmt(nmGoal())}`, SC_W / 2, y + 40);
     scFoot(ctx, s, H);
-    const text = [`🍽️ ${shareBold(title)}`, sub, '', ...meals.map(x => `${x.slotName}${x.time ? ` (${x.time})` : ''}: ${x.name} · ~${nmFmt(x.kcal)}`), '', '💜'].join('\n');
+    const text = [`🍽️ ${shareBold(title)}`, sub, '', ...meals.map(x => `${x.slotName}${x.time ? ` (${x.time})` : ''}: ${x.name}${x.kcal != null ? ` · ~${nmFmt(x.kcal)}` : ''}`), '', '💜'].join('\n');
     await scOpenShare(canvas, text, 'my-menu.jpg', title, scPrintNmWeek);
 }
 function scPrintNmWeek() {

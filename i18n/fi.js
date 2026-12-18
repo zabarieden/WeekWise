@@ -3163,7 +3163,7 @@ translations.fi = {
     faq_q_new_me_shopping: "Miten ruokalistan ostoslista toimii?",
     faq_a_new_me_journey: "NOT10 Nourish+ laskee matkaa päivä päivältä, ilman loppua: ”Päivä 1” on päivä, jona ohjelma alkoi, ja ylin kortti näyttää seuraavan virstanpylvään – ”1 viikko” (7), ”1 kuukausi” (30), ”2 kuukautta” (60), ”90 päivää” ja siitä eteenpäin. ”Matkani” näyttää virstanpylväiden polun, nykyisen ja parhaan putken, hyvät päivät sekä painon: alku, nyt ja tavoite, montako kiloa on lähtenyt, montako prosenttia matkasta tavoitteeseen on kuljettu ja käyrän tavoiteviivoineen (täällä lisätty paino on sama merkintä kuin näkymässä ”Säännöllinen Painonseuranta”). Hyvä päivä = ✓ vähintään 3 aterialla, ja kaloritavoite ylittyy enintään 10 %; suunniteltu vapaa ateria ei koskaan katkaise putkea. 🏅 Saavutukset ansaitaan automaattisesti – ensimmäinen ateria, täysi päivä, putket, virstanpylväät, pudotetut kilot, saavutettu tavoite, mitat, kuvat ja muuta – jokaiseen liittyy pieni juhlahetki, ja niitä voi jakaa. Virstanpylväsmerkit (ensimmäinen viikko, ensimmäinen kuukausi, 60 ja 90) vaativat yhtä monta päivää putkeen ✓ aterioissa, eivät vain päiviä aloituksesta.",
     faq_q_new_me_journey: "Mitä ovat ”Päivä X”, putki ja saavutukset?",
-    faq_a_new_me_free_meal: "Kerran viikossa (sunnuntaista lauantaihin) yhden aterian voi korvata vapaalla aterialla, jossa on enintään noin 700 kaloria. Napauta ”🍕 Suunnittele vapaa ateria” tämän päivän ruokalistan alla (tai valitse se 🔄 Vaihda-luettelosta) ja valitse sitten päivä ja se, minkä aterian tilalle se tulee. Sinä päivänä aterian kortista tulee vapaa ateria: voit kirjoittaa, mitä lautasella on, ja kalorit (valinnainen – ~700, jos kenttä jätetään tyhjäksi), ja napauttaa ✓ tavalliseen tapaan. Päivä lasketaan silti putkessa hyväksi päiväksi, vaikka kaloritavoite ylittyisi. Suunniteltu vapaa ateria jätetään pois ostoslistasta, ja sen voi perua milloin tahansa. Sen voi suunnitella enintään 7 päivää etukäteen, myös seuraavalle viikolle; jos valitset toisen päivän samalta viikolta, se vain siirtyy.",
+    faq_a_new_me_free_meal: "Kerran viikossa (sunnuntaista lauantaihin) yhden aterian voi korvata vapaalla aterialla – ilman kalorirajaa ja ilman laskemista. Napauta ”🍕 Suunnittele vapaa ateria” tämän päivän ruokalistan alla (tai valitse se 🔄 Vaihda-luettelosta) ja valitse sitten päivä ja se, minkä aterian tilalle se tulee. Sinä päivänä aterian kortista tulee vapaa ateria: voit kirjoittaa, mitä lautasella on, ja kalorit (valinnainen), ja napauttaa ✓ tavalliseen tapaan. Päivä lasketaan silti putkessa hyväksi päiväksi, vaikka kaloritavoite ylittyisi. Suunniteltu vapaa ateria jätetään pois ostoslistasta, ja sen voi perua milloin tahansa. Sen voi suunnitella enintään 7 päivää etukäteen, myös seuraavalle viikolle; jos valitset toisen päivän samalta viikolta, se vain siirtyy.",
     faq_q_new_me_free_meal: "Mikä on suunniteltu vapaa ateria?",
     faq_a_new_me_swap: "Napauta 🔄 Vaihda minkä tahansa aterian kohdalla tämän päivän ruokalistalla. Ensin tulevat koko ruokalistan (molempien ohjelmien) vaihtoehdot, joissa on samankaltaiset kalorit – enintään ±15% kyseisestä ateriasta – ja niiden alla loput ruokalistasta. Jokaisessa vaihtoehdossa näkyy kaloriero nykyiseen verrattuna (esimerkiksi +30). Valinnan jälkeen päätät joka kerta: ”Vain tänään” (huomenna tavallinen ateria palaa) tai ”Tästä lähtien” (se korvaa kyseisen aterian joka päivä). Ero yksinkertaisesti hyväksytään: päivän kokonaismäärä ruokalistan yläosassa, rengas ja tälle päivälle jäljellä oleva määrä päivittyvät itsestään, ja suuresta erosta näytetään lempeä huomautus. Vain tälle päivälle vaihdetussa ateriassa on ”Vain tänään” -tunniste ja ”↩ Takaisin tavalliseen” -painike. Muuta aterioiden järjestystä vetämällä ⋮⋮-kahvasta – jokainen ateria säilyttää nimensä ja muistutusaikansa, vain järjestys muuttuu. Jo ✓-merkityn aterian merkintä siirtyy uuteen valintaan.",
     faq_q_new_me_swap: "Miten vaihdot ja aterioiden järjestys toimivat NOT10 Nourish+:ssa?",
@@ -3373,13 +3373,13 @@ translations.fi = {
     nm_free_confirm: "Tallenna 🍕",
     nm_free_which_meal: "Minkä aterian tilalle?",
     nm_free_which_day: "Minä päivänä?",
-    nm_free_sheet_hint: "Valitse päivä tulevalta viikolta ja se, minkä aterian tilalle se tulee – yksi vapaa ateria viikossa (sunnuntaista lauantaihin), enintään noin {kcal} kaloria.",
-    nm_free_plan_sub: "Kerran viikossa yhden aterian tilalle, enintään ~{kcal} kaloria – putki säilyy.",
+    nm_free_sheet_hint: "Valitse päivä tulevalta viikolta ja se, minkä aterian tilalle se tulee – yksi vapaa ateria viikossa (sunnuntaista lauantaihin).",
+    nm_free_plan_sub: "Kerran viikossa yhden aterian tilalle, ilman laskemista – putki säilyy.",
     nm_free_plan_btn: "Suunnittele vapaa ateria",
     nm_free_cancel: "Peru vapaa ateria",
     nm_free_over_note: "Vähän yli {kcal} – ihan ok, huomenna jatketaan tavalliseen tapaan.",
     nm_free_text_ph: "Mitä lautasella on? (valinnainen)",
-    nm_free_meal_hint: "Nauti! Enintään noin {kcal} kaloria – tämä päivä lasketaan silti putkeen.",
+    nm_free_meal_hint: "Nauti jokaisesta suupalasta – tämä päivä lasketaan silti putkeen.",
     nm_free_meal: "Vapaa ateria",
     nm_swap_revert: "Takaisin tavalliseen",
     nm_swap_done_permanent: "Vaihdettu – tästä lähtien ✓",
@@ -4393,4 +4393,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '824';

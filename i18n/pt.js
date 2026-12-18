@@ -3163,7 +3163,7 @@ translations.pt = {
     faq_q_new_me_shopping: "Como funciona a lista de compras a partir do cardápio?",
     faq_a_new_me_journey: "O NOT10 Nourish+ conta a jornada dia a dia, sem fim: o “Dia 1” é o dia em que o programa começou, e o cartão do topo mostra o próximo marco – 1ª semana (7), um mês (30), dois meses (60), 90 dias e além. “Minha jornada” mostra o caminho dos marcos, a sequência atual e a melhor, os dias bons, além do peso: início, agora e meta, quantos kg a menos, a porcentagem do caminho até a meta e um gráfico com a linha da meta (o peso adicionado aqui é o mesmo registro do Acompanhamento Periódico de Peso). Dia bom = ✓ em pelo menos 3 refeições sem passar mais de 10% da meta de calorias; uma refeição livre planejada nunca quebra a sequência. As 🏅 conquistas são obtidas automaticamente – primeira refeição, dia completo, sequências, marcos, kg a menos, meta alcançada, medidas, fotos e mais –, cada uma com uma pequena comemoração, e podem ser compartilhadas. As conquistas dos marcos (primeira semana, primeiro mês, 60 e 90) pedem esse número de dias seguidos com ✓ nas refeições, não só dias desde o início.",
     faq_q_new_me_journey: "O que são o “Dia X”, a sequência e as conquistas?",
-    faq_a_new_me_free_meal: "Uma vez por semana (de domingo a sábado), uma refeição pode ser substituída por uma refeição livre de até cerca de 700 calorias. Toque em “🍕 Planejar uma refeição livre” abaixo de “Meu cardápio de hoje” (ou escolha-a na lista de 🔄 Trocar) e depois escolha o dia e qual refeição ela substitui. Nesse dia, o cartão da refeição vira uma refeição livre: dá para escrever o que tem no prato e as calorias (opcional – ~700 se ficar em branco) e tocar em ✓ como sempre. O dia continua contando como dia bom na sequência, mesmo que passe da meta de calorias. Uma refeição livre planejada fica fora da lista de compras e pode ser cancelada a qualquer momento. Ela pode ser planejada com até 7 dias de antecedência, inclusive para a próxima semana; escolher outro dia da mesma semana simplesmente a move.",
+    faq_a_new_me_free_meal: "Uma vez por semana (de domingo a sábado), uma refeição pode ser substituída por uma refeição livre – sem limite de calorias e sem contar. Toque em “🍕 Planejar uma refeição livre” abaixo de “Meu cardápio de hoje” (ou escolha-a na lista de 🔄 Trocar) e depois escolha o dia e qual refeição ela substitui. Nesse dia, o cartão da refeição vira uma refeição livre: dá para escrever o que tem no prato e as calorias (opcional) e tocar em ✓ como sempre. O dia continua contando como dia bom na sequência, mesmo que passe da meta de calorias. Uma refeição livre planejada fica fora da lista de compras e pode ser cancelada a qualquer momento. Ela pode ser planejada com até 7 dias de antecedência, inclusive para a próxima semana; escolher outro dia da mesma semana simplesmente a move.",
     faq_q_new_me_free_meal: "O que é a refeição livre planejada?",
     faq_a_new_me_swap: "Toque em 🔄 Trocar em qualquer refeição de “Meu cardápio de hoje”. Primeiro aparecem opções de todo o cardápio (dos dois planos) com calorias parecidas – dentro de ±15% daquela refeição – e, abaixo delas, o resto do cardápio. Cada opção mostra a diferença de calorias em relação a agora (por exemplo, +30). Depois de escolher, você decide a cada vez: “Só hoje” (amanhã volta a refeição de sempre) ou “A partir de hoje” (substitui aquela refeição todos os dias). A diferença é simplesmente aceita: o total do dia no topo do cardápio, o anel e o que resta para hoje se atualizam sozinhos, e uma diferença grande mostra um aviso gentil. Uma refeição trocada só para hoje tem a etiqueta “Só hoje” e um botão “↩ Voltar ao habitual”. Para mudar a ordem das refeições, arraste a alça ⋮⋮ – cada refeição mantém o nome e o horário do lembrete, e só a ordem muda. Se uma refeição já estava marcada ✓, a marcação passa para a nova escolha.",
     faq_q_new_me_swap: "Como funcionam as trocas e a ordem das refeições no NOT10 Nourish+?",
@@ -3373,13 +3373,13 @@ translations.pt = {
     nm_free_confirm: "Salvar 🍕",
     nm_free_which_meal: "No lugar de qual refeição?",
     nm_free_which_day: "Que dia?",
-    nm_free_sheet_hint: "Escolha um dia na próxima semana e qual refeição ela substitui – uma refeição livre por semana (de domingo a sábado), até cerca de {kcal} calorias.",
-    nm_free_plan_sub: "Uma vez por semana, no lugar de uma refeição, até ~{kcal} calorias – a sequência continua.",
+    nm_free_sheet_hint: "Escolha um dia na próxima semana e qual refeição ela substitui – uma refeição livre por semana (de domingo a sábado).",
+    nm_free_plan_sub: "Uma vez por semana, no lugar de uma refeição, sem contar nada – a sequência continua.",
     nm_free_plan_btn: "Planejar uma refeição livre",
     nm_free_cancel: "Cancelar a refeição livre",
     nm_free_over_note: "Um pouco acima de {kcal} – tudo bem, amanhã segue normalmente.",
     nm_free_text_ph: "O que tem no prato? (opcional)",
-    nm_free_meal_hint: "Bom apetite! Até cerca de {kcal} calorias – hoje continua contando na sequência.",
+    nm_free_meal_hint: "Bom apetite! Aproveite cada mordida – hoje continua contando na sequência.",
     nm_free_meal: "Refeição livre",
     nm_swap_revert: "Voltar ao habitual",
     nm_swap_done_permanent: "Trocado a partir de hoje ✓",
@@ -4391,4 +4391,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '824';

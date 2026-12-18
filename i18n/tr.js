@@ -3163,7 +3163,7 @@ translations.tr = {
     faq_q_new_me_shopping: "Menüden alışveriş listesi nasıl çalışır?",
     faq_a_new_me_journey: "NOT10 Nourish+ yolculuğu gün gün, sonu olmadan sayar: '1. gün' programın başladığı gündür ve üstteki kart bir sonraki kilometre taşını gösterir – 'İlk hafta' (7), 'Bir ay' (30), 'İki ay' (60), '90 gün' ve ötesi. 'Yolculuğum' kilometre taşı yolunu, mevcut ve en iyi seriyi, iyi günleri, ayrıca kiloyu gösterir: başlangıç, şimdi ve hedef, kaç kg verildiği, hedefe giden yolun yüzde kaçının tamamlandığı ve hedef çizgili bir grafik (burada eklenen kilo, Düzenli Kilo Takibi'ndeki kayıtla aynıdır). İyi gün = en az 3 öğünde ✓ ve kalori hedefinin %10'dan fazla aşılmaması; planlanmış serbest öğün seriyi asla bozmaz. 🏅 Başarılar otomatik olarak kazanılır – ilk öğün, eksiksiz gün, seriler, kilometre taşları, verilen kilolar, hedefe ulaşma, ölçüler, fotoğraflar ve daha fazlası – her biri küçük bir kutlamayla gelir ve paylaşılabilir. Kilometre taşı başarıları (ilk hafta, ilk ay, 60 ve 90) başlangıçtan beri geçen günlerle değil, öğünlerde ✓ ile art arda o kadar günle kazanılır.",
     faq_q_new_me_journey: "'X. gün', seri ve başarılar nedir?",
-    faq_a_new_me_free_meal: "Haftada bir kez (pazardan cumartesiye) bir öğün, yaklaşık 700 kaloriye kadar bir serbest öğünle değiştirilebilir. Bugünkü menünün altındaki '🍕 Serbest öğün planla' düğmesine dokun (veya 🔄 Değiştir listesinden seç), ardından günü ve hangi öğünün yerine geçeceğini seç. O gün öğün kartı serbest öğüne dönüşür: tabakta ne olduğunu ve kaloriyi yazabilirsin (isteğe bağlı – boş bırakılırsa ~700) ve her zamanki gibi ✓'e dokunabilirsin. Kalori hedefi aşılsa bile o gün seride iyi gün olarak sayılır. Planlanmış serbest öğün alışveriş listesine dahil edilmez ve istediğin zaman iptal edilebilir. En fazla 7 gün önceden, gelecek haftaya da planlanabilir; aynı haftada başka bir gün seçmek onu yalnızca o güne taşır.",
+    faq_a_new_me_free_meal: "Haftada bir kez (pazardan cumartesiye) bir öğün serbest bir öğünle değiştirilebilir – kalori sınırı yok, saymak da yok. Bugünkü menünün altındaki '🍕 Serbest öğün planla' düğmesine dokun (veya 🔄 Değiştir listesinden seç), ardından günü ve hangi öğünün yerine geçeceğini seç. O gün öğün kartı serbest öğüne dönüşür: tabakta ne olduğunu ve kaloriyi yazabilirsin (isteğe bağlı) ve her zamanki gibi ✓'e dokunabilirsin. Kalori hedefi aşılsa bile o gün seride iyi gün olarak sayılır. Planlanmış serbest öğün alışveriş listesine dahil edilmez ve istediğin zaman iptal edilebilir. En fazla 7 gün önceden, gelecek haftaya da planlanabilir; aynı haftada başka bir gün seçmek onu yalnızca o güne taşır.",
     faq_q_new_me_free_meal: "Planlanmış serbest öğün nedir?",
     faq_a_new_me_swap: "Bugünkü menüdeki herhangi bir öğünde 🔄 Değiştir'e dokun. Önce tüm menüden (iki plandan da) benzer kalorili seçenekler gelir – o öğünün ±%15'i içinde – ve altlarında menünün geri kalanı. Her seçenek şimdikine göre kalori farkını gösterir (örneğin +30). Seçtikten sonra her seferinde karar verirsin: 'Sadece bugün' (yarın normal öğün geri gelir) veya 'Bundan sonra' (her gün o öğünün yerini alır). Fark olduğu gibi kabul edilir: menünün üstündeki günlük toplam, halka ve bugün için kalan miktar kendiliğinden güncellenir; büyük bir farkta nazik bir not görünür. Yalnızca bugün için değiştirilen bir öğünde 'Sadece bugün' etiketi ve '↩ Normal öğüne dön' düğmesi bulunur. Öğünlerin sırasını değiştirmek için ⋮⋮ tutamacını sürükle – her öğün adını ve hatırlatma saatini korur, yalnızca sıra değişir. Zaten ✓ ile işaretlenmiş bir öğün, işaretini yeni seçime taşır.",
     faq_q_new_me_swap: "NOT10 Nourish+'ta değişimler ve öğün sırası nasıl çalışır?",
@@ -3373,13 +3373,13 @@ translations.tr = {
     nm_free_confirm: "Kaydet 🍕",
     nm_free_which_meal: "Hangi öğünün yerine?",
     nm_free_which_day: "Hangi gün?",
-    nm_free_sheet_hint: "Önümüzdeki haftadan bir gün ve hangi öğünün yerine geçeceğini seç – her hafta (Pazar–Cumartesi) bir serbest öğün, yaklaşık {kcal} kaloriye kadar.",
-    nm_free_plan_sub: "Haftada bir, bir öğünün yerine, ~{kcal} kaloriye kadar – seri korunur.",
+    nm_free_sheet_hint: "Önümüzdeki haftadan bir gün ve hangi öğünün yerine geçeceğini seç – her hafta (Pazar–Cumartesi) bir serbest öğün.",
+    nm_free_plan_sub: "Haftada bir, bir öğünün yerine, hiçbir şey saymadan – seri korunur.",
     nm_free_plan_btn: "Serbest öğün planla",
     nm_free_cancel: "Serbest öğünü iptal et",
     nm_free_over_note: "{kcal} kalorinin biraz üstünde – hiç sorun değil, yarın her şey normal şekilde devam eder.",
     nm_free_text_ph: "Tabakta ne var? (isteğe bağlı)",
-    nm_free_meal_hint: "Afiyet olsun! Yaklaşık {kcal} kaloriye kadar – bugün yine de seriye sayılır.",
+    nm_free_meal_hint: "Afiyet olsun, her lokmanın tadını çıkar – bugün yine de seriye sayılır.",
     nm_free_meal: "Serbest öğün",
     nm_swap_revert: "Normal öğüne dön",
     nm_swap_done_permanent: "Değiştirildi – bundan sonra ✓",
@@ -4392,4 +4392,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '824';

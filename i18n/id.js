@@ -3163,7 +3163,7 @@ translations.id = {
     faq_q_new_me_shopping: "Bagaimana cara kerja daftar belanja dari menu?",
     faq_a_new_me_journey: "NOT10 Nourish+ menghitung perjalanan hari demi hari, tanpa akhir: 'Hari 1' adalah hari program dimulai, dan kartu teratas menunjukkan tonggak berikutnya – minggu pertama (7), satu bulan (30), dua bulan (60), 90 hari, dan seterusnya. 'Perjalanan saya' menampilkan jalur tonggak, rentetan saat ini dan terpanjang, hari baik, serta berat badan: awal, sekarang, dan target, berapa kg yang sudah turun, persentase perjalanan menuju target, dan grafik dengan garis target (berat yang ditambahkan di sini adalah catatan yang sama dengan Pelacakan Berat Badan Berkala). Hari baik = ✓ pada minimal 3 makan tanpa melebihi target kalori lebih dari 10%; makan bebas terencana tidak pernah memutus rentetan. 🏅 Pencapaian diraih otomatis – makan pertama, hari lengkap, rentetan, tonggak, kg yang turun, target tercapai, ukuran tubuh, foto, dan lainnya – masing-masing dengan perayaan kecil, dan bisa dibagikan. Pencapaian tonggak (minggu pertama, bulan pertama, 60 dan 90) butuh hari berturut-turut sebanyak itu dengan ✓ di waktu makan, bukan sekadar hari sejak awal.",
     faq_q_new_me_journey: "Apa itu 'Hari X', rentetan, dan pencapaian?",
-    faq_a_new_me_free_meal: "Seminggu sekali (Minggu sampai Sabtu) satu makan bisa diganti dengan makan bebas hingga sekitar 700 kalori. Ketuk '🍕 Rencanakan makan bebas' di bawah menu hari ini (atau pilih dari daftar 🔄 Ganti), lalu pilih harinya dan makan mana yang digantikan. Pada hari itu kartu makan berubah menjadi makan bebas: isi apa yang ada di piring dan kalorinya (opsional – ~700 jika dikosongkan), lalu ketuk ✓ seperti biasa. Hari itu tetap dihitung sebagai hari baik dalam rentetan meskipun melewati target kalori. Makan bebas terencana tidak masuk ke daftar belanja, dan bisa dibatalkan kapan saja. Makan bebas bisa direncanakan hingga 7 hari ke depan, termasuk untuk minggu berikutnya; memilih hari lain di minggu yang sama cukup memindahkannya.",
+    faq_a_new_me_free_meal: "Seminggu sekali (Minggu sampai Sabtu) satu makan bisa diganti dengan makan bebas – tanpa batas kalori dan tanpa menghitung. Ketuk '🍕 Rencanakan makan bebas' di bawah menu hari ini (atau pilih dari daftar 🔄 Ganti), lalu pilih harinya dan makan mana yang digantikan. Pada hari itu kartu makan berubah menjadi makan bebas: isi apa yang ada di piring dan kalorinya (opsional), lalu ketuk ✓ seperti biasa. Hari itu tetap dihitung sebagai hari baik dalam rentetan meskipun melewati target kalori. Makan bebas terencana tidak masuk ke daftar belanja, dan bisa dibatalkan kapan saja. Makan bebas bisa direncanakan hingga 7 hari ke depan, termasuk untuk minggu berikutnya; memilih hari lain di minggu yang sama cukup memindahkannya.",
     faq_q_new_me_free_meal: "Apa itu makan bebas terencana?",
     faq_a_new_me_swap: "Ketuk 🔄 Ganti pada makan mana pun di menu hari ini. Pertama muncul pilihan dari seluruh menu (kedua rencana) dengan kalori serupa – dalam rentang ±15% dari makan tersebut – dan di bawahnya sisa menu. Setiap pilihan menunjukkan selisih kalori dibanding sekarang (misalnya +30). Setelah memilih, tentukan setiap kali: 'Hari ini saja' (besok kembali ke makan yang biasa) atau 'Mulai sekarang' (menggantikan makan itu setiap hari). Selisihnya diterima begitu saja: total hari itu di bagian atas menu, cincin, dan sisa hari ini diperbarui sendiri, dan selisih yang besar menampilkan catatan lembut. Makan yang diganti untuk hari ini saja memiliki label 'Hari ini saja' dan tombol '↩ Kembali ke yang biasa'. Untuk mengubah urutan makan, seret pegangan ⋮⋮ – setiap waktu makan tetap dengan nama dan jam pengingatnya, hanya urutannya yang berubah. Makan yang sudah dicentang ✓ memindahkan centangnya ke pilihan baru.",
     faq_q_new_me_swap: "Bagaimana cara kerja penggantian dan urutan makan di NOT10 Nourish+?",
@@ -3373,13 +3373,13 @@ translations.id = {
     nm_free_confirm: "Simpan 🍕",
     nm_free_which_meal: "Menggantikan makan yang mana?",
     nm_free_which_day: "Hari apa?",
-    nm_free_sheet_hint: "Pilih hari di minggu depan dan makan mana yang digantikan – satu makan bebas per minggu (Minggu–Sabtu), hingga sekitar {kcal} kalori.",
-    nm_free_plan_sub: "Seminggu sekali, menggantikan satu makan, hingga ~{kcal} kalori – rentetan tetap terjaga.",
+    nm_free_sheet_hint: "Pilih hari di minggu depan dan makan mana yang digantikan – satu makan bebas per minggu (Minggu–Sabtu).",
+    nm_free_plan_sub: "Seminggu sekali, menggantikan satu makan, tanpa menghitung – rentetan tetap terjaga.",
     nm_free_plan_btn: "Rencanakan makan bebas",
     nm_free_cancel: "Batalkan makan bebas",
     nm_free_over_note: "Sedikit di atas {kcal} – tidak masalah, besok lanjut seperti biasa.",
     nm_free_text_ph: "Apa yang ada di piring? (opsional)",
-    nm_free_meal_hint: "Selamat menikmati! Hingga sekitar {kcal} kalori – hari ini tetap dihitung dalam rentetan.",
+    nm_free_meal_hint: "Selamat menikmati setiap suapan – hari ini tetap dihitung dalam rentetan.",
     nm_free_meal: "Makan bebas",
     nm_swap_revert: "Kembali ke yang biasa",
     nm_swap_done_permanent: "Diganti – mulai sekarang ✓",
@@ -4391,4 +4391,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '824';

@@ -3163,7 +3163,7 @@ translations.sw = {
     faq_q_new_me_shopping: "Orodha ya ununuzi kutoka kwenye menyu hufanyaje kazi?",
     faq_a_new_me_journey: "NOT10 Nourish+ huhesabu safari siku kwa siku, bila mwisho: 'Siku ya 1' ni siku programu ilipoanza, na kadi ya juu huonyesha hatua muhimu inayofuata – wiki ya kwanza (7), mwezi mmoja (30), miezi miwili (60), siku 90 na zaidi. 'Safari yangu' huonyesha njia ya hatua muhimu, mfululizo wa sasa na mfululizo bora, siku nzuri, pamoja na uzito: mwanzo, sasa na lengo, kg ngapi zimepungua, asilimia ya safari kuelekea lengo na chati yenye mstari wa lengo (uzito unaoongezwa hapa ni rekodi ileile kama kwenye Ufuatiliaji wa Uzito wa Mara kwa Mara). Siku nzuri = ✓ kwenye angalau milo 3 bila kuzidi lengo la kalori kwa zaidi ya 10%; mlo huru uliopangwa haukatizi mfululizo kamwe. 🏅 Mafanikio hupatikana kiotomatiki – mlo wa kwanza, siku ya milo yote, mifululizo, hatua muhimu, kg zilizopungua, kufikia lengo, vipimo, picha na mengineyo – kila moja na sherehe ndogo, na yanaweza kushirikiwa. Mafanikio ya hatua muhimu (wiki ya kwanza, mwezi wa kwanza, 60 na 90) yanahitaji siku hizo mfululizo zenye ✓ kwenye milo, si siku tu tangu mwanzo.",
     faq_q_new_me_journey: "'Siku ya X', mfululizo na mafanikio ni nini?",
-    faq_a_new_me_free_meal: "Mara moja kwa wiki (Jumapili hadi Jumamosi) mlo mmoja unaweza kubadilishwa kwa mlo huru wa hadi takriban kalori 700. Gusa '🍕 Panga mlo huru' chini ya menyu ya leo (au uuchague kutoka kwenye orodha ya 🔄 Badilisha), kisha chagua siku na mlo utakaobadilishwa. Siku hiyo kadi ya mlo hugeuka kuwa mlo huru: unaweza kuandika kilicho kwenye sahani na kalori (si lazima – ~700 ikiachwa tupu), na kugusa ✓ kama kawaida. Siku hiyo bado inahesabiwa kama siku nzuri kwenye mfululizo hata ikizidi lengo la kalori. Mlo huru uliopangwa hauingii kwenye orodha ya ununuzi, na unaweza kughairiwa wakati wowote. Unaweza kuupanga hadi siku 7 mbele, hata kwa wiki ijayo; kuchagua siku nyingine katika wiki hiyo hiyo kunauhamisha tu.",
+    faq_a_new_me_free_meal: "Mara moja kwa wiki (Jumapili hadi Jumamosi) mlo mmoja unaweza kubadilishwa kwa mlo huru – bila kikomo cha kalori na bila kuhesabu. Gusa '🍕 Panga mlo huru' chini ya menyu ya leo (au uuchague kutoka kwenye orodha ya 🔄 Badilisha), kisha chagua siku na mlo utakaobadilishwa. Siku hiyo kadi ya mlo hugeuka kuwa mlo huru: unaweza kuandika kilicho kwenye sahani na kalori (si lazima), na kugusa ✓ kama kawaida. Siku hiyo bado inahesabiwa kama siku nzuri kwenye mfululizo hata ikizidi lengo la kalori. Mlo huru uliopangwa hauingii kwenye orodha ya ununuzi, na unaweza kughairiwa wakati wowote. Unaweza kuupanga hadi siku 7 mbele, hata kwa wiki ijayo; kuchagua siku nyingine katika wiki hiyo hiyo kunauhamisha tu.",
     faq_q_new_me_free_meal: "Mlo huru uliopangwa ni nini?",
     faq_a_new_me_swap: "Gusa 🔄 Badilisha kwenye mlo wowote katika menyu ya leo. Kwanza huja chaguo kutoka menyu nzima (mipango yote miwili) zenye kalori zinazokaribiana – ndani ya ±15% ya mlo huo – na chini yake menyu iliyobaki. Kila chaguo huonyesha tofauti ya kalori ukilinganisha na sasa (kwa mfano +30). Baada ya kuchagua, amua kila mara: 'Leo tu' (kesho mlo wa kawaida unarudi) au 'Kuanzia sasa' (unachukua nafasi ya mlo huo kila siku). Tofauti inakubaliwa tu: jumla ya siku juu ya menyu, pete na kilichobaki kwa leo husasishwa vyenyewe, na tofauti kubwa huonyesha ujumbe mpole. Mlo uliobadilishwa kwa leo tu una lebo ya 'Leo tu' na kitufe cha '↩ Rudi kwa mlo wa kawaida'. Ili kubadilisha mpangilio wa milo, buruta kishikio ⋮⋮ – kila mlo unabaki na jina lake na saa ya kikumbusho, mpangilio pekee ndio unabadilika. Mlo uliokwisha wekwa alama ✓ huhamishia alama yake kwenye chaguo jipya.",
     faq_q_new_me_swap: "Ubadilishaji na mpangilio wa milo hufanyaje kazi katika NOT10 Nourish+?",
@@ -3373,13 +3373,13 @@ translations.sw = {
     nm_free_confirm: "Hifadhi 🍕",
     nm_free_which_meal: "Badala ya mlo upi?",
     nm_free_which_day: "Siku gani?",
-    nm_free_sheet_hint: "Chagua siku ya wiki ijayo na mlo utakaobadilishwa – mlo huru mmoja kila wiki (Jumapili hadi Jumamosi), hadi takriban kalori {kcal}.",
-    nm_free_plan_sub: "Mara moja kwa wiki, badala ya mlo mmoja, hadi kalori ~{kcal} – mfululizo unabaki.",
+    nm_free_sheet_hint: "Chagua siku ya wiki ijayo na mlo utakaobadilishwa – mlo huru mmoja kila wiki (Jumapili hadi Jumamosi).",
+    nm_free_plan_sub: "Mara moja kwa wiki, badala ya mlo mmoja, bila kuhesabu chochote – mfululizo unabaki.",
     nm_free_plan_btn: "Panga mlo huru",
     nm_free_cancel: "Ghairi mlo huru",
     nm_free_over_note: "Juu kidogo ya {kcal} – ni sawa kabisa, kesho inaendelea kama kawaida.",
     nm_free_text_ph: "Kuna nini kwenye sahani? (si lazima)",
-    nm_free_meal_hint: "Furahia! Hadi takriban kalori {kcal} – leo bado inahesabiwa kwenye mfululizo.",
+    nm_free_meal_hint: "Furahia kila tonge – leo bado inahesabiwa kwenye mfululizo.",
     nm_free_meal: "Mlo huru",
     nm_swap_revert: "Rudi kwa mlo wa kawaida",
     nm_swap_done_permanent: "Imebadilishwa – kuanzia sasa ✓",
@@ -4393,4 +4393,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '824';

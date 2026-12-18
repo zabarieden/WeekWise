@@ -3163,7 +3163,7 @@ translations.nb = {
     faq_q_new_me_shopping: "Hvordan fungerer handlelisten fra menyen?",
     faq_a_new_me_journey: "NOT10 Nourish+ teller reisen dag for dag, uten slutt: «Dag 1» er dagen programmet startet, og det øverste kortet viser neste milepæl – første uke (7), én måned (30), to måneder (60), 90 dager og videre. «Min reise» viser milepælsstien, nåværende og lengste rekke, gode dager, pluss vekten: start, nå og mål, hvor mange kg du har gått ned, hvor langt du har kommet mot målet i prosent og en graf med mållinjen (vekt som legges til her, er den samme registreringen som i Periodisk Vektsporing). En god dag = ✓ på minst 3 måltider uten å gå mer enn 10% over kalorimålet; et planlagt fritt måltid bryter aldri rekken. 🏅 Prestasjoner oppnås automatisk – første måltid, komplett dag, rekker, milepæler, kg ned, målet nådd, kroppsmål, bilder og mer – hver med en liten feiring, og de kan deles. Milepælmerkene (første uke, første måned, 60 og 90) krever like mange dager på rad med ✓ på måltidene, ikke bare dager siden start.",
     faq_q_new_me_journey: "Hva er «Dag X», rekken og prestasjonene?",
-    faq_a_new_me_free_meal: "Én gang i uken (søndag til lørdag) kan ett måltid byttes ut med et fritt måltid på opptil omtrent 700 kalorier. Trykk «🍕 Planlegg et fritt måltid» under dagens meny (eller velg det fra 🔄 Bytt-listen), og velg deretter dag og hvilket måltid det erstatter. Den dagen blir måltidskortet et fritt måltid: du kan skrive hva som er på tallerkenen og kaloriene (valgfritt – ~700 hvis feltet står tomt), og trykke ✓ som vanlig. Dagen teller fortsatt som en god dag i rekken, selv om den går over kalorimålet. Et planlagt fritt måltid holdes utenfor handlelisten og kan avlyses når som helst. Det kan planlegges opptil 7 dager i forveien, også inn i neste uke; velger man en annen dag i samme uke, flyttes det bare.",
+    faq_a_new_me_free_meal: "Én gang i uken (søndag til lørdag) kan ett måltid byttes ut med et fritt måltid – uten kalorigrense og uten telling. Trykk «🍕 Planlegg et fritt måltid» under dagens meny (eller velg det fra 🔄 Bytt-listen), og velg deretter dag og hvilket måltid det erstatter. Den dagen blir måltidskortet et fritt måltid: du kan skrive hva som er på tallerkenen og kaloriene (valgfritt), og trykke ✓ som vanlig. Dagen teller fortsatt som en god dag i rekken, selv om den går over kalorimålet. Et planlagt fritt måltid holdes utenfor handlelisten og kan avlyses når som helst. Det kan planlegges opptil 7 dager i forveien, også inn i neste uke; velger man en annen dag i samme uke, flyttes det bare.",
     faq_q_new_me_free_meal: "Hva er det planlagte frie måltidet?",
     faq_a_new_me_swap: "Trykk 🔄 Bytt på et hvilket som helst måltid i dagens meny. Først kommer alternativer fra hele menyen (begge planene) med lignende kalorier – innenfor ±15% av det måltidet – og under dem resten av menyen. Hvert alternativ viser kaloriforskjellen sammenlignet med nå (for eksempel +30). Etter at du har valgt, bestemmer du hver gang: «Bare i dag» (i morgen kommer det vanlige måltidet tilbake) eller «Fra nå av» (det erstatter måltidet hver dag). Forskjellen godtas rett og slett: dagens total øverst i menyen, ringen og det som er igjen for i dag oppdateres av seg selv, og ved en stor forskjell vises en vennlig merknad. Et måltid som er byttet bare for i dag, får merket «Bare i dag» og en knapp «↩ Tilbake til vanlig». For å endre rekkefølgen på måltidene drar du i håndtaket ⋮⋮ – hvert måltid beholder navnet og påminnelsestidspunktet sitt, bare rekkefølgen endres. Et måltid som allerede var krysset av ✓, flytter krysset til det nye valget.",
     faq_q_new_me_swap: "Hvordan fungerer bytter og rekkefølgen på måltidene i NOT10 Nourish+?",
@@ -3373,13 +3373,13 @@ translations.nb = {
     nm_free_confirm: "Lagre 🍕",
     nm_free_which_meal: "I stedet for hvilket måltid?",
     nm_free_which_day: "Hvilken dag?",
-    nm_free_sheet_hint: "Velg en dag i den kommende uken og hvilket måltid det erstatter – ett fritt måltid per uke (søndag–lørdag), opptil omtrent {kcal} kalorier.",
-    nm_free_plan_sub: "Én gang i uken, i stedet for ett måltid, opptil ~{kcal} kalorier – rekken består.",
+    nm_free_sheet_hint: "Velg en dag i den kommende uken og hvilket måltid det erstatter – ett fritt måltid per uke (søndag–lørdag).",
+    nm_free_plan_sub: "Én gang i uken, i stedet for ett måltid, uten å telle – rekken består.",
     nm_free_plan_btn: "Planlegg et fritt måltid",
     nm_free_cancel: "Avlys det frie måltidet",
     nm_free_over_note: "Litt over {kcal} – helt i orden, i morgen fortsetter alt som vanlig.",
     nm_free_text_ph: "Hva er på tallerkenen? (valgfritt)",
-    nm_free_meal_hint: "God appetitt! Opptil omtrent {kcal} kalorier – dagen teller fortsatt med i rekken.",
+    nm_free_meal_hint: "God appetitt, nyt hver bit – dagen teller fortsatt med i rekken.",
     nm_free_meal: "Fritt måltid",
     nm_swap_revert: "Tilbake til vanlig",
     nm_swap_done_permanent: "Byttet – fra nå av ✓",
@@ -4393,4 +4393,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '824';

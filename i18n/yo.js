@@ -3163,7 +3163,7 @@ translations.yo = {
     faq_q_new_me_shopping: "Báwo ni àtòjọ ọjà láti inú àkójọ oúnjẹ ṣe ń ṣiṣẹ́?",
     faq_a_new_me_journey: "NOT10 Nourish+ ń ka ìrìn-àjò náà lójoojúmọ́, láìní òpin: 'Ọjọ́ 1' ni ọjọ́ tí ètò náà bẹ̀rẹ̀, káàdì òkè sì ń fi ìpele pàtàkì tó kàn hàn – ọ̀sẹ̀ àkọ́kọ́ (7), oṣù kan (30), oṣù méjì (60), ọjọ́ 90 àti lẹ́yìn rẹ̀. 'Ìrìn-àjò mi' ń fi ọ̀nà àwọn ìpele pàtàkì hàn, ọjọ́ léraléra ti ìsinsìnyí àti èyí tó gùn jù, ọjọ́ rere, pẹ̀lú ìwúwo: ìbẹ̀rẹ̀, ìsinsìnyí àti góńgó, kg mélòó ló ti dínkù, ìdá-ọgọ́rùn-ún ọ̀nà sí góńgó àti àtẹ ìlà pẹ̀lú ìlà góńgó (ìwúwo tí a fi kún un níbí jẹ́ àkọsílẹ̀ kan náà bí ti Àbójútó Ìwọ̀n Déédéé). Ọjọ́ rere = ✓ lórí ó kéré tán oúnjẹ 3 láìkọjá góńgó kálórì ju 10% lọ; oúnjẹ òmìnira tí a ṣètò kì í já ọjọ́ léraléra láé. 🏅 A ń gba àwọn àṣeyọrí fúnra wọn – oúnjẹ àkọ́kọ́, ọjọ́ kíkún, ọjọ́ léraléra, ìpele pàtàkì, kg tí ó dínkù, dídé góńgó, ìwọ̀n, àwòrán àti bẹ́ẹ̀ bẹ́ẹ̀ lọ – ọ̀kọ̀ọ̀kan pẹ̀lú ayẹyẹ kékeré, a sì lè pín wọn. Àṣeyọrí àwọn ìpele (ọ̀sẹ̀ àkọ́kọ́, oṣù àkọ́kọ́, 60 àti 90) nílò iye ọjọ́ yẹn léraléra pẹ̀lú ✓ lórí oúnjẹ, kì í ṣe ọjọ́ láti ìbẹ̀rẹ̀ nìkan.",
     faq_q_new_me_journey: "Kí ni 'Ọjọ́ X', ọjọ́ léraléra àti àwọn àṣeyọrí?",
-    faq_a_new_me_free_meal: "Ẹ̀ẹ̀kan lọ́sẹ̀ (Ọjọ́ Àìkú sí Ọjọ́ Àbámẹ́ta) a lè fi oúnjẹ òmìnira tí kò ju nǹkan bí kálórì 700 lọ rọ́pò oúnjẹ kan. Tẹ '🍕 Ṣètò oúnjẹ òmìnira' ní ìsàlẹ̀ àkójọ oúnjẹ òní (tàbí yàn án láti inú àtòjọ 🔄 Pààrọ̀), lẹ́yìn náà yan ọjọ́ náà àti oúnjẹ tí yóò rọ́pò. Ní ọjọ́ náà, káàdì oúnjẹ náà yóò di oúnjẹ òmìnira: o lè kọ ohun tó wà nínú àwo àti kálórì rẹ̀ (kò pọndandan – ~700 bí o bá fi sílẹ̀ ní òfo), kí o sì tẹ ✓ bí ti tẹ́lẹ̀. A ṣì ń ka ọjọ́ náà sí ọjọ́ rere nínú ọjọ́ léraléra kódà bí ó bá kọjá góńgó kálórì. Oúnjẹ òmìnira tí a ṣètò kì í wọ inú àtòjọ ọjà, a sì lè fagi lé e nígbàkígbà. A lè ṣètò rẹ̀ títí dé ọjọ́ 7 ṣáájú, kódà fún ọ̀sẹ̀ tó ń bọ̀; yíyan ọjọ́ mìíràn ní ọ̀sẹ̀ kan náà kàn ń gbé e lọ síbẹ̀.",
+    faq_a_new_me_free_meal: "Ẹ̀ẹ̀kan lọ́sẹ̀ (Ọjọ́ Àìkú sí Ọjọ́ Àbámẹ́ta) a lè fi oúnjẹ òmìnira rọ́pò oúnjẹ kan – kò sí ààlà kálórì, kò sì sí kíkà. Tẹ '🍕 Ṣètò oúnjẹ òmìnira' ní ìsàlẹ̀ àkójọ oúnjẹ òní (tàbí yàn án láti inú àtòjọ 🔄 Pààrọ̀), lẹ́yìn náà yan ọjọ́ náà àti oúnjẹ tí yóò rọ́pò. Ní ọjọ́ náà, káàdì oúnjẹ náà yóò di oúnjẹ òmìnira: o lè kọ ohun tó wà nínú àwo àti kálórì rẹ̀ (kò pọndandan), kí o sì tẹ ✓ bí ti tẹ́lẹ̀. A ṣì ń ka ọjọ́ náà sí ọjọ́ rere nínú ọjọ́ léraléra kódà bí ó bá kọjá góńgó kálórì. Oúnjẹ òmìnira tí a ṣètò kì í wọ inú àtòjọ ọjà, a sì lè fagi lé e nígbàkígbà. A lè ṣètò rẹ̀ títí dé ọjọ́ 7 ṣáájú, kódà fún ọ̀sẹ̀ tó ń bọ̀; yíyan ọjọ́ mìíràn ní ọ̀sẹ̀ kan náà kàn ń gbé e lọ síbẹ̀.",
     faq_q_new_me_free_meal: "Kí ni oúnjẹ òmìnira tí a ṣètò?",
     faq_a_new_me_swap: "Tẹ 🔄 Pààrọ̀ lórí oúnjẹ èyíkéyìí nínú àkójọ oúnjẹ òní. Àwọn àṣàyàn láti inú gbogbo àkójọ oúnjẹ (ètò méjèèjì) tí kálórì wọn jọra ló kọ́kọ́ ń hàn – láàrin ±15% ti oúnjẹ náà – ìyókù àkójọ oúnjẹ sì wà nísàlẹ̀ wọn. Àṣàyàn kọ̀ọ̀kan ń fi ìyàtọ̀ kálórì hàn ní ìfiwéra pẹ̀lú ìsinsìnyí (bí àpẹẹrẹ +30). Lẹ́yìn yíyàn, pinnu ní gbogbo ìgbà: 'Òní nìkan' (ní ọ̀la, oúnjẹ déédéé yóò padà) tàbí 'Láti ìsinsìnyí lọ' (ó rọ́pò oúnjẹ náà lójoojúmọ́). A kàn gba ìyàtọ̀ náà: àpapọ̀ ọjọ́ ní òkè àkójọ oúnjẹ, òrùka náà àti ohun tó kù fún òní ń ṣe àtúnṣe fúnra wọn, ìyàtọ̀ ńlá sì ń fi àkíyèsí jẹ́jẹ́ kan hàn. Oúnjẹ tí a pààrọ̀ fún òní nìkan ní àmì 'Òní nìkan' àti bọ́tìnnì '↩ Padà sí ti déédéé'. Láti yí ìtòlẹ́sẹẹsẹ àwọn oúnjẹ padà, fa ìdìmú ⋮⋮ – oúnjẹ kọ̀ọ̀kan ń pa orúkọ rẹ̀ àti àkókò ìránnilétí rẹ̀ mọ́, ìtòlẹ́sẹẹsẹ nìkan ló ń yí padà. Oúnjẹ tí a ti sàmì sí ✓ tẹ́lẹ̀ yóò gbé àmì rẹ̀ lọ sí àṣàyàn tuntun.",
     faq_q_new_me_swap: "Báwo ni pípààrọ̀ àti ìtòlẹ́sẹẹsẹ oúnjẹ ṣe ń ṣiṣẹ́ nínú NOT10 Nourish+?",
@@ -3373,13 +3373,13 @@ translations.yo = {
     nm_free_confirm: "Fi pamọ́ 🍕",
     nm_free_which_meal: "Dípò oúnjẹ wo?",
     nm_free_which_day: "Ọjọ́ wo?",
-    nm_free_sheet_hint: "Yan ọjọ́ kan ní ọ̀sẹ̀ tó ń bọ̀ àti oúnjẹ tí yóò rọ́pò – oúnjẹ òmìnira kan ní ọ̀sẹ̀ kọ̀ọ̀kan (Àìkú sí Àbámẹ́ta), títí dé nǹkan bí kálórì {kcal}.",
-    nm_free_plan_sub: "Ẹ̀ẹ̀kan lọ́sẹ̀, dípò oúnjẹ kan, títí dé ~{kcal} kálórì – ọjọ́ léraléra kò ní já.",
+    nm_free_sheet_hint: "Yan ọjọ́ kan ní ọ̀sẹ̀ tó ń bọ̀ àti oúnjẹ tí yóò rọ́pò – oúnjẹ òmìnira kan ní ọ̀sẹ̀ kọ̀ọ̀kan (Àìkú sí Àbámẹ́ta).",
+    nm_free_plan_sub: "Ẹ̀ẹ̀kan lọ́sẹ̀, dípò oúnjẹ kan, láìka nǹkankan – ọjọ́ léraléra kò ní já.",
     nm_free_plan_btn: "Ṣètò oúnjẹ òmìnira",
     nm_free_cancel: "Fagi lé oúnjẹ òmìnira",
     nm_free_over_note: "Ó ju {kcal} lọ díẹ̀ – kò sí wàhálà rárá, ọ̀la yóò máa bá a lọ bí ti tẹ́lẹ̀.",
     nm_free_text_ph: "Kí ló wà nínú àwo? (kò pọndandan)",
-    nm_free_meal_hint: "Gbádùn rẹ̀! Títí dé nǹkan bí kálórì {kcal} – a ṣì ń ka òní mọ́ ọjọ́ léraléra.",
+    nm_free_meal_hint: "Gbádùn gbogbo òkèlè – a ṣì ń ka òní mọ́ ọjọ́ léraléra.",
     nm_free_meal: "Oúnjẹ òmìnira",
     nm_swap_revert: "Padà sí ti déédéé",
     nm_swap_done_permanent: "A ti pààrọ̀ rẹ̀ – láti ìsinsìnyí lọ ✓",
@@ -4393,4 +4393,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '824';

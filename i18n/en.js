@@ -3164,7 +3164,7 @@ translations.en = {
     faq_q_new_me_shopping: "How does the shopping list from the menu work?",
     faq_a_new_me_journey: "NOT10 Nourish+ counts the journey day by day, with no end: 'Day 1' is the day the program started, and the top card shows the next milestone – first week (7), one month (30), two months (60), 90 days and beyond. 'My journey' shows the milestone path, the current and best streak, good days, plus the weight: start, now and goal, how many kg are down, the percentage of the way to the goal and a chart with the goal line (weight added here is the same record as in Periodic Weight Tracking). A good day = ✓ on at least 3 meals without going more than 10% over the calorie goal; a planned free meal never breaks the streak. 🏅 Achievements are earned automatically – first meal, full day, streaks, milestones, kg down, goal reached, measurements, photos and more – each with a small celebration, and they can be shared. The milestone badges (first week, first month, 60 and 90) need that many days in a row with ✓ on meals, not just days since the start.",
     faq_q_new_me_journey: "What are 'Day X', the streak and the achievements?",
-    faq_a_new_me_free_meal: "Once a week (Sunday to Saturday) one meal can be replaced with a free meal of up to about 700 calories. Tap '🍕 Plan a free meal' under today's menu (or choose it from the 🔄 Swap list), then pick the day and which meal it replaces. On that day the meal card turns into a free meal: you can write what's on the plate and the calories (optional – ~700 if left empty), and tap ✓ as usual. The day still counts as a good day in the streak even if it goes over the calorie goal. A planned free meal is left out of the shopping list, and it can be canceled at any time. It can be planned up to 7 days ahead, also into next week; picking another day in the same week simply moves it.",
+    faq_a_new_me_free_meal: "Once a week (Sunday to Saturday) one meal can be replaced with a free meal – no calorie limit and no counting. Tap '🍕 Plan a free meal' under today's menu (or choose it from the 🔄 Swap list), then pick the day and which meal it replaces. On that day the meal card turns into a free meal: you can write what's on the plate and the calories (optional), and tap ✓ as usual. The day still counts as a good day in the streak even if it goes over the calorie goal. A planned free meal is left out of the shopping list, and it can be canceled at any time. It can be planned up to 7 days ahead, also into next week; picking another day in the same week simply moves it.",
     faq_q_new_me_free_meal: "What is the planned free meal?",
     faq_a_new_me_swap: "Tap 🔄 Swap on any meal in today's menu. First come options from the whole menu (both plans) with similar calories – within ±15% of that meal – and below them the rest of the menu. Each option shows the calorie difference compared to now (for example +30). After choosing, decide each time: 'Today only' (tomorrow the regular meal returns) or 'From now on' (it replaces that meal every day). The difference is simply accepted: the day's total at the top of the menu, the ring and what's left for today update by themselves, and a big difference shows a gentle note. A meal swapped for today only has a 'Today only' tag and a '↩ Back to regular' button. To change the order of the meals, drag the ⋮⋮ handle – each meal keeps its name and reminder time, and only the order changes. A meal that was already checked ✓ moves its check to the new choice.",
     faq_q_new_me_swap: "How do swaps and the meal order work in NOT10 Nourish+?",
@@ -3374,13 +3374,13 @@ translations.en = {
     nm_free_confirm: "Save 🍕",
     nm_free_which_meal: "Instead of which meal?",
     nm_free_which_day: "Which day?",
-    nm_free_sheet_hint: "Choose a day in the coming week and which meal it replaces – one free meal per week (Sunday–Saturday), up to about {kcal} calories.",
-    nm_free_plan_sub: "Once a week, instead of one meal, up to ~{kcal} calories – the streak stays.",
+    nm_free_sheet_hint: "Choose a day in the coming week and which meal it replaces – one free meal per week (Sunday–Saturday).",
+    nm_free_plan_sub: "Once a week, instead of one meal, with no counting – the streak stays.",
     nm_free_plan_btn: "Plan a free meal",
     nm_free_cancel: "Cancel free meal",
     nm_free_over_note: "A bit above {kcal} – totally fine, tomorrow continues as usual.",
     nm_free_text_ph: "What's on the plate? (optional)",
-    nm_free_meal_hint: "Enjoy! Up to about {kcal} calories – today still counts in the streak.",
+    nm_free_meal_hint: "Enjoy every bite – today still counts in the streak.",
     nm_free_meal: "Free meal",
     nm_swap_revert: "Back to regular",
     nm_swap_done_permanent: "Swapped – from now on ✓",
@@ -4385,4 +4385,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '824';

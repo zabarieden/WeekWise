@@ -29511,7 +29511,7 @@ async function routineItemToNourish() {
     if (typeof ensureNourish === 'function') { try { await ensureNourish(); } catch {} }
     if (typeof nmEnsureHomeData !== 'function' || !(await nmEnsureHomeData())) return;
     const meals = myDayNewMeItems(true).filter(m => m.slot !== 'side');
-    picks.innerHTML = meals.map(m => `<button type="button" class="board-hour-chip" data-nm-slot="${escapeHtmlForReport(m.slot)}"><b>${escapeHtmlForReport(nmSlotName(m.slot))}</b> · <bdi dir="ltr">${Number(m.kcal || 0).toLocaleString(currentLang)}</bdi> ${escapeHtmlForReport(t('calories_unit'))}</button>`).join('');
+    picks.innerHTML = meals.map(m => `<button type="button" class="board-hour-chip" data-nm-slot="${escapeHtmlForReport(m.slot)}"><b>${escapeHtmlForReport(nmSlotName(m.slot))}</b>${m.kcal ? ` · <bdi dir="ltr">${Number(m.kcal).toLocaleString(currentLang)}</bdi> ${escapeHtmlForReport(t('calories_unit'))}` : ' · 🍕'}</button>`).join('');
     picks.classList.remove('hidden');
     btn.setAttribute('aria-expanded', 'true');
     picks.querySelectorAll('[data-nm-slot]').forEach(b => b.onclick = async () => {

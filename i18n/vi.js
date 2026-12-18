@@ -3163,7 +3163,7 @@ translations.vi = {
     faq_q_new_me_shopping: "Danh sách mua sắm từ thực đơn hoạt động thế nào?",
     faq_a_new_me_journey: "NOT10 Nourish+ đếm hành trình từng ngày, không có điểm kết thúc: ‘Ngày 1’ là ngày chương trình bắt đầu, và thẻ trên cùng hiển thị cột mốc tiếp theo – tuần đầu tiên (7), một tháng (30), hai tháng (60), 90 ngày và xa hơn nữa. ‘Hành trình của tôi’ hiển thị chặng đường các cột mốc, chuỗi ngày hiện tại và dài nhất, số ngày tốt, cùng cân nặng: lúc bắt đầu, hiện tại và mục tiêu, đã giảm bao nhiêu kg, phần trăm chặng đường đến mục tiêu và biểu đồ có đường mục tiêu (cân nặng thêm ở đây là cùng bản ghi với Theo Dõi Cân Nặng Định Kỳ). Ngày tốt = ✓ ở ít nhất 3 bữa mà không vượt mục tiêu calo quá 10%; bữa tự do đã lên kế hoạch không bao giờ làm đứt chuỗi ngày. 🏅 Thành tích được trao tự động – bữa đầu tiên, ngày trọn vẹn, chuỗi ngày, cột mốc, số kg đã giảm, đạt mục tiêu, số đo, ảnh và nhiều hơn nữa – mỗi thành tích kèm một màn ăn mừng nhỏ, và có thể chia sẻ. Thành tích các cột mốc (tuần đầu, tháng đầu, 60 và 90) cần đủ số ngày liên tiếp có ✓ cho bữa ăn, không chỉ là số ngày kể từ khi bắt đầu.",
     faq_q_new_me_journey: "‘Ngày X’, chuỗi ngày và thành tích là gì?",
-    faq_a_new_me_free_meal: "Mỗi tuần một lần (Chủ Nhật đến thứ Bảy) có thể thay một bữa bằng bữa tự do tối đa khoảng 700 calo. Chạm ‘🍕 Lên kế hoạch bữa tự do’ bên dưới thực đơn hôm nay (hoặc chọn từ danh sách 🔄 Đổi), rồi chọn ngày và bữa được thay thế. Vào ngày đó, thẻ bữa ăn chuyển thành bữa tự do: có thể ghi trên đĩa có gì và lượng calo (không bắt buộc – để trống thì tính ~700), rồi chạm ✓ như thường lệ. Ngày đó vẫn được tính là ngày tốt trong chuỗi ngày dù vượt mục tiêu calo. Bữa tự do đã lên kế hoạch không được đưa vào danh sách mua sắm, và có thể hủy bất cứ lúc nào. Có thể lên kế hoạch trước tối đa 7 ngày, kể cả sang tuần sau; chọn một ngày khác trong cùng tuần sẽ chỉ chuyển bữa tự do sang ngày đó.",
+    faq_a_new_me_free_meal: "Mỗi tuần một lần (Chủ Nhật đến thứ Bảy) có thể thay một bữa bằng bữa tự do – không giới hạn calo và không cần đếm. Chạm ‘🍕 Lên kế hoạch bữa tự do’ bên dưới thực đơn hôm nay (hoặc chọn từ danh sách 🔄 Đổi), rồi chọn ngày và bữa được thay thế. Vào ngày đó, thẻ bữa ăn chuyển thành bữa tự do: có thể ghi trên đĩa có gì và lượng calo (không bắt buộc), rồi chạm ✓ như thường lệ. Ngày đó vẫn được tính là ngày tốt trong chuỗi ngày dù vượt mục tiêu calo. Bữa tự do đã lên kế hoạch không được đưa vào danh sách mua sắm, và có thể hủy bất cứ lúc nào. Có thể lên kế hoạch trước tối đa 7 ngày, kể cả sang tuần sau; chọn một ngày khác trong cùng tuần sẽ chỉ chuyển bữa tự do sang ngày đó.",
     faq_q_new_me_free_meal: "Bữa tự do đã lên kế hoạch là gì?",
     faq_a_new_me_swap: "Chạm 🔄 Đổi trên bất kỳ bữa nào trong thực đơn hôm nay. Đầu tiên là các lựa chọn từ toàn bộ thực đơn (cả hai kế hoạch) có lượng calo tương tự – trong khoảng ±15% so với bữa đó – và bên dưới là phần còn lại của thực đơn. Mỗi lựa chọn hiển thị chênh lệch calo so với hiện tại (ví dụ +30). Sau khi chọn, mỗi lần đều quyết định: ‘Chỉ hôm nay’ (ngày mai sẽ trở lại bữa thường lệ) hoặc ‘Từ nay về sau’ (thay thế bữa đó mỗi ngày). Chênh lệch được chấp nhận luôn: tổng của ngày ở đầu thực đơn, vòng và lượng còn lại hôm nay tự cập nhật, và khi chênh lệch lớn sẽ có một ghi chú nhẹ nhàng. Bữa chỉ đổi cho hôm nay có nhãn ‘Chỉ hôm nay’ và nút ‘↩ Trở lại như cũ’. Để đổi thứ tự các bữa, kéo tay cầm ⋮⋮ – mỗi bữa giữ nguyên tên và giờ nhắc, chỉ thứ tự thay đổi. Bữa đã được đánh dấu ✓ sẽ chuyển dấu sang lựa chọn mới.",
     faq_q_new_me_swap: "Đổi món và thứ tự bữa ăn hoạt động thế nào trong NOT10 Nourish+?",
@@ -3373,13 +3373,13 @@ translations.vi = {
     nm_free_confirm: "Lưu 🍕",
     nm_free_which_meal: "Thay cho bữa nào?",
     nm_free_which_day: "Ngày nào?",
-    nm_free_sheet_hint: "Chọn một ngày trong tuần tới và bữa được thay thế – mỗi tuần (Chủ Nhật đến thứ Bảy) một bữa tự do, tối đa khoảng {kcal} calo.",
-    nm_free_plan_sub: "Mỗi tuần một lần, thay cho một bữa, tối đa ~{kcal} calo – chuỗi ngày vẫn được giữ.",
+    nm_free_sheet_hint: "Chọn một ngày trong tuần tới và bữa được thay thế – mỗi tuần (Chủ Nhật đến thứ Bảy) một bữa tự do.",
+    nm_free_plan_sub: "Mỗi tuần một lần, thay cho một bữa, không cần đếm gì – chuỗi ngày vẫn được giữ.",
     nm_free_plan_btn: "Lên kế hoạch bữa tự do",
     nm_free_cancel: "Hủy bữa tự do",
     nm_free_over_note: "Hơi quá {kcal} một chút – hoàn toàn ổn, ngày mai cứ tiếp tục như thường.",
     nm_free_text_ph: "Trên đĩa có gì? (không bắt buộc)",
-    nm_free_meal_hint: "Chúc ngon miệng! Tối đa khoảng {kcal} calo – hôm nay vẫn được tính vào chuỗi ngày.",
+    nm_free_meal_hint: "Chúc ngon miệng, hãy tận hưởng từng miếng – hôm nay vẫn được tính vào chuỗi ngày.",
     nm_free_meal: "Bữa tự do",
     nm_swap_revert: "Trở lại như cũ",
     nm_swap_done_permanent: "Đã đổi – từ nay về sau ✓",
@@ -4391,4 +4391,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '823';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '824';
