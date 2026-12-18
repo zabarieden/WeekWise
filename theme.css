@@ -15882,6 +15882,12 @@ html.light-mode .menu-premium-pill .mpp-text { text-shadow: none; }
 .myday-focus-chip.is-icon svg { width: 18px; height: 18px; }
 .myday-tabs-bar.is-tighter .myday-filter { padding: 0 9px; font-size: .8rem; }
 .myday-tabs-bar.is-fitting, .myday-tabs-bar.is-fitting * { transition: none !important; }
+/* ✓ "משימות" ריק - "אין משימות להיום" + "+ משימה" (2026-12-18) */
+.myday-tasks-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.myday-tasks-empty .today-tasks-empty { margin-bottom: 0; }
+.myday-tasks-add svg { flex: none; width: 15px; height: 15px; color: var(--accent-pink-text, var(--accent-pink)); }
+.myday-tasks-add { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 0; padding-inline: 14px 18px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-pink) 45%, transparent); background: color-mix(in srgb, var(--accent-pink) 12%, transparent); color: var(--text-primary); font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
+.myday-tasks-add:active { transform: scale(.95); }
 .myday-focus-chip svg { flex: none; width: 16px; height: 16px; color: var(--accent-pink-text, var(--accent-pink)); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent-pink) 55%, transparent)); }
 .myday-focus-chip:active { transform: scale(.94); }
 .myday-focus-chip:focus-visible { outline: 2px solid var(--accent-pink-text, var(--accent-pink)); outline-offset: 2px; }

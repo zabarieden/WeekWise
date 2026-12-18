@@ -659,12 +659,14 @@ function renderMyDayTimelineBody(container, items, focusItems) {
     if (focusBtn) { focusBtn.classList.toggle('hidden', !myDayFocusBtnShows(items)); myDayFocusChipFit(); }
     // "הכיוון של היום" לא מוצג בלשונית "תזונה" (בקשתה 2026-12-14)
     if (focusItems && focusItems.length && myDayFilter !== 'food') container.appendChild(buildDailyFocusBanner(focusItems));
-    // "כל הכבוד, סיימת את כל המשימות להיום" - רק בתוך "היום שלי" הפתוח, באמצע ובראש הרשימה, בכל לשונית (בקשתה 2026-12-13:
+    // 🥗 כל האוכל רק ב"תזונה" - לא ב"הכול" (בקשתה 2026-12-18: "כל האוכל רק בתזונה אבל כן שיהיה בפוקוס"). הפוקוס בונה את
+    // הרשימה שלו מכל myDayItems (renderHomeFocus), ולכן האוכל נשאר שם
+    const inTab = it => (myDayFilter === 'all' ? it.group !== 'food' : it.group === myDayFilter || it.alsoGroup === myDayFilter);
+    // "כל הכבוד, סיימת את כל המשימות להיום" - רק בתוך "היום שלי" הפתוח, באמצע ובראש הרשימה (בקשתה 2026-12-13:
     // "שיראו אותו באמצע אבל רק שפותחים את השגרה - אני מנסה שיהיה מנימליסטי ויעיל המסך"). בפס הסגור בבית - כלום (renderMyDayBar).
     // כאן ולא ב-loadTodayTasks, כי כל ציור מחדש של הציר (פתיחה, מעבר לשונית) מנקה את הרשימה.
-    // רק ב"הכול" (בקשתה 2026-12-14: "שיהיה רק בהכל"); ב"תזונה" יש הודעה משלה על היום באוכל (fdDayMood ב-food-day.js),
-    // וביום שכולו אוכל ("הכול" = הציר של האוכל) - ההודעה של האוכל, ולא שתיהן
-    const doneKey = myDayFilter === 'all' && !(typeof fdMoodNow === 'function' && items.length && items.every(it => it.group === 'food') && fdMoodNow(items)) ? myDayAllDoneKey(items) : null;
+    // רק ב"הכול" (בקשתה 2026-12-14: "שיהיה רק בהכל"), לפי מה שמופיע בו; ב"תזונה" יש הודעה משלה על היום באוכל (fdDayMood ב-food-day.js)
+    const doneKey = myDayFilter === 'all' ? myDayAllDoneKey(items.filter(inTab)) : null;
     if (doneKey) {
         const msg = document.createElement('p');
         msg.className = 'today-tasks-celebration is-all-done';
@@ -674,18 +676,29 @@ function renderMyDayTimelineBody(container, items, focusItems) {
     // 🥗 "תזונה" ביום בלי שום דבר של אוכל - הסיכום של האוכל (כמה נאכל מתוך היעד) ו-✎ לתפריט, במקום "אין כאן כלום"
     const foodEmpty = myDayFilter === 'food' && typeof fdRender === 'function' && !items.some(it => it.group === 'food' || it.alsoGroup === 'food');
     if (foodEmpty) { fdRender(container, []); return; }
+    // ✓ "משימות" ריק: "אין משימות להיום" + "+ משימה" (בקשתה 2026-12-18) - במקום "אין כאן כלום"
+    const tasksEmpty = () => {
+        const box = document.createElement('div');
+        box.className = 'myday-tasks-empty';
+        // ה-+ מצויר ולפני המילה (ולא תו "+" בטקסט, שבעברית קפץ לצד השני)
+        box.innerHTML = `<p class="today-tasks-empty">${myDayEsc(t('myday_tasks_empty'))}</p><button type="button" class="myday-tasks-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span>${myDayEsc(t('myday_task_add_btn'))}</span></button>`;
+        box.querySelector('button').addEventListener('click', () => openMyDayAddTask());
+        container.appendChild(box);
+    };
     if (!items.length) {
+        if (myDayFilter === 'tasks') { tasksEmpty(); return; }
         container.insertAdjacentHTML('beforeend', `<p class="today-tasks-empty">${myDayEsc(t(myDayFilter === 'all' ? 'today_tasks_empty_hint' : 'myday_filter_empty'))}</p>`);
         return;
     }
-    const shown = items.filter(it => myDayFilter === 'all' || it.group === myDayFilter || it.alsoGroup === myDayFilter);
+    const shown = items.filter(inTab);
     if (!shown.length) {
+        if (myDayFilter === 'tasks') { tasksEmpty(); return; }
         // רק כרטיס "יעד החודש" בלשונית (יעד של אוכל ב"תזונה") - בלי "אין כאן כלום" מתחתיו
         if (!myDayFocusGoalShows(myDayFilter)) container.insertAdjacentHTML('beforeend', `<p class="today-tasks-empty">${myDayEsc(t('myday_filter_empty'))}</p>`);
         return;
     }
-    // 🥗 "תזונה" (וגם "הכול" ביום שכולו אוכל) - הציר של היום באוכל: אכלתי מתוך התקציב, הארוחות, האימון (food-day.js)
-    if (typeof fdRender === 'function' && (myDayFilter === 'food' || (myDayFilter === 'all' && shown.every(it => it.group === 'food')))) {
+    // 🥗 "תזונה" - הציר של היום באוכל: אכלתי מתוך התקציב, הארוחות, האימון (food-day.js)
+    if (typeof fdRender === 'function' && myDayFilter === 'food') {
         fdRender(container, shown);
         return;
     }
