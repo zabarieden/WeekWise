@@ -56,9 +56,15 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(fetch(req).catch(() => caches.match('offline.html', { cacheName: OFFLINE_CACHE }).then((r) => r || Response.error())));
         return;
     }
-    // תמונת הספר (במסך הפתיחה, במסך ↻ ובדף "אין אינטרנט"): מהרשת, ובלי רשת - מהמטמון. כל שאר הבקשות - רגיל
+    // תמונת הספר (במסך הפתיחה, במסך ↻ ובדף "אין אינטרנט"): קודם מהמטמון שבמכשיר - מיד ושלמה. מהרשת רק כשעוד לא שמורה
+    // (בקשתה 2026-12-18: בפתיחה במחשב הספר נראה חתוך מלמטה - הוא הגיע מהרשת בחלקים כל פעם מחדש)
     if (req.method === 'GET' && /\/splash-book\.webp(\?|$)/.test(req.url)) {
-        event.respondWith(fetch(req).catch(() => caches.match('splash-book.webp?v=3', { cacheName: OFFLINE_CACHE }).then((r) => r || Response.error())));
+        event.respondWith(caches.match('splash-book.webp?v=3', { cacheName: OFFLINE_CACHE })
+            .then((hit) => hit || fetch(req).then((res) => {
+                if (res && res.ok) { const copy = res.clone(); caches.open(OFFLINE_CACHE).then((c) => c.put('splash-book.webp?v=3', copy)).catch(() => {}); }
+                return res;
+            }))
+            .catch(() => Response.error()));
     }
 });
 
