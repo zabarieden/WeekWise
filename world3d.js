@@ -71,7 +71,8 @@ function nmg3dAfterHallRender() {
 // עם מקום מכל הצדדים
 const NMG3D_ROOM = 140 / 105;
 const NMG3D_RADIUS = '140%';
-const NMG3D_ME_FRAMES = { 1: [90, 42, 327, 403], 2: [62, 72, 399, 365], 3: [42, 132, 425, 245] };
+// 4 = Sky הזהוב (me4.glb הוא Sky 3 בזהב - אותה מסגרת)
+const NMG3D_ME_FRAMES = { 1: [90, 42, 327, 403], 2: [62, 72, 399, 365], 3: [42, 132, 425, 245], 4: [42, 132, 425, 245] };
 async function nmg3dUpgradeMe(btn, stageN) {
     if (!btn || btn.querySelector('model-viewer') || nmg3dReduced() || nmg3dSlowNet() || !nmg3dWebgl()) return;
     const url = `world/3d/me${stageN}.glb`;
@@ -133,6 +134,8 @@ function nmg3dFaceLoop(el, mv) {
         const next = nmg3dTurnToward(theta, target, recent ? 0.22 : 0.06);
         if (Math.abs(next - theta) > 0.05) {
             theta = next;
+            // הכתר והמדליה של Sky הזהוב מצוירים מעל הדגם מלפנים - כשהוא מסתובב הם נעלמים לרגע
+            el.classList.toggle('is-turned', Math.abs(((theta % 360) + 540) % 360 - 180) > 28);
             mv.cameraOrbit = `${theta.toFixed(1)}deg 80deg ${NMG3D_RADIUS}`;
             if (typeof mv.jumpCameraToGoal === 'function') mv.jumpCameraToGoal();
         }
@@ -607,7 +610,7 @@ function nmg3dFollowDrop() {
 }
 // הסיבוב סביב החזה והראש של כל שלב (נמדד מהדגמים) ולא סביב מרכז הקופסה (שהזנב והכנפיים מזיזים) - כך הגוף נשאר בדיוק מעל
 // הטבעת מכל צד (לפי בקשה מפורשת, 2026-10-21: "והעיגול לא מתחתיו")
-const NMG3D_BODY = { 1: '0.01m auto 0.13m', 2: '0.18m auto 0.05m', 3: '0.10m auto -0.03m' };
+const NMG3D_BODY = { 1: '0.01m auto 0.13m', 2: '0.18m auto 0.05m', 3: '0.10m auto -0.03m', 4: '0.10m auto -0.03m' };
 async function nmg3dFollowLive(n) {
     if (nmg3dReduced() || nmg3dSlowNet() || !nmg3dWebgl()) return;
     const url = `world/3d/me${n}.glb`;

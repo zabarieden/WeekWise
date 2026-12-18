@@ -504,7 +504,8 @@ async function srpGenieToDiary(rows) {
     return true;
 }
 
-// הבקבוק מהים (המפתח האחרון): הפקק עף, והמכתב מהעבר נפתח. נרשם שנפתח רק כשהמפתחות אמיתיים -
+// הבקבוק מהים (המפתח האחרון): הפקק עף, והמכתב מהעבר נפתח. מ-2026-12-18 לא כותבים מכתב חדש (בחירה 8) - מי שלא כתב
+// מוצא בבקבוק פתק מ-Sky. נרשם שנפתח רק כשהמפתחות אמיתיים -
 // כפתור המפתחות של מנהלת המוצר לא "פותח" את המכתב שלה לפני הזמן
 async function srpOpenBottle(el) {
     if (el) { el.classList.add('is-open'); await new Promise(r => setTimeout(r, srpReduce() ? 0 : 650)); }
@@ -512,9 +513,9 @@ async function srpOpenBottle(el) {
     const has = !!(p.letter_written_at && p.letter_text);
     const body = has
         ? `<div class="nm-letter-paper srp-letter"><p class="nm-letter-body">${srEsc(p.letter_text).replace(/\n/g, '<br>')}</p><p class="nm-letter-date">${srEsc(t('nm_letter_written_on').replace('{date}', nmLongDate(String(p.letter_written_at).slice(0, 10))))}</p></div>`
-        : `<p class="nm-fine">${srEsc(t('nm_letter_none'))}</p>`;
+        : `<div class="nm-letter-paper srp-letter srp-sky-note"><p class="nm-letter-body">${srEsc(t('srp_bottle_sky_text'))}</p><p class="nm-letter-date">${srEsc(typeof NM_CHAR_NAME === 'string' ? NM_CHAR_NAME : 'Sky')}</p></div>`;
     const ov = nmOpenSheet(`
-        <h4>✉️ ${srEsc(t('nm_letter_gift_title'))}</h4>
+        <h4>✉️ ${srEsc(t(has ? 'nm_letter_gift_title' : 'srp_bottle_sky_title'))}</h4>
         ${body}
         <button type="button" class="nm-btn-ghost" data-close>${srEsc(t('close_btn'))}</button>`, 'srp-bottle-sheet', () => { if (el) el.classList.remove('is-open'); });
     const paper = ov.querySelector('.srp-letter');

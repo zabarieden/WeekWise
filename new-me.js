@@ -40,12 +40,11 @@ const NEW_ME_PRESET_CATEGORY_BY_POS = ['morning', 'snack', 'noon', 'snack'];
 const NEW_ME_TILE_ICONS = { day: '📋', challenges: '🏆', gift: '🎁', stats: '📊', journey: '📈', shop: '🛒', badges: '🏅', chjournal: '📓', measure: '📏', photos: '📸', month: '📅', table: '📋', reminders: '⏰', pdf: '📄', settings: '⚙️', bonus: '📰' };
 // אתגרים, מכתב מהעבר והמתנה בסוף (תעודה, מצב מתקדם וסטטיסטיקות) - new-me-challenges.js
 const NEW_ME_TILES = ['challenges', 'journey', 'shop', 'badges', 'chjournal', 'measure', 'photos', 'month', 'table', 'reminders', 'pdf'];
-const NEW_ME_VIEW_TITLES = { day: 'nm_hall_day', challenges: 'nm_tile_challenges', gift: 'nm_gift_title', stats: 'nm_stats_title', journey: 'nm_tile_journey', shop: 'nm_tile_shop', badges: 'nm_tile_badges', chjournal: 'nm_chj_title', measure: 'nm_tile_measure', photos: 'nm_tile_photos', month: 'nm_tile_calendar', table: 'nm_tile_table', reminders: 'nm_tile_reminders', pdf: 'nm_tile_pdf', settings: 'nm_hud_settings' };
-// אחרי כל האתגרים: אריח למתנה, ובמצב מתקדם - גם לסטטיסטיקות
+const NEW_ME_VIEW_TITLES = { day: 'nm_hall_day', challenges: 'nm_tile_challenges', gift: 'nm_gift_title', journey: 'nm_tile_journey', shop: 'nm_tile_shop', badges: 'nm_tile_badges', chjournal: 'nm_chj_title', measure: 'nm_tile_measure', photos: 'nm_tile_photos', month: 'nm_tile_calendar', table: 'nm_tile_table', reminders: 'nm_tile_reminders', pdf: 'nm_tile_pdf', settings: 'nm_hud_settings' };
+// אחרי כל האתגרים: אריח למתנה (המצב המתקדם והסטטיסטיקות שלו ירדו ב-2026-12-18, בחירה 8)
 function nmTiles() {
     const extra = [];
     if (typeof nmChAllDone === 'function' && nmChAllDone()) extra.push('gift');
-    if (nmGodMode()) extra.push('stats');
     return NEW_ME_TILES.slice(0, 1).concat(extra, NEW_ME_TILES.slice(1)).filter(k => k !== 'pdf' || nmPdfEnabled());
 }
 // הישגים: אייקון + סוג (תנאי). הטקסטים ב-i18n (nm_badge_*); streak/day/kg משתמשים בטקסט אחד עם {n}
@@ -1401,7 +1400,6 @@ function nmComposeOrder(active) { const hidden = nmHiddenSlots(); const queue = 
 // כמה ארוחות צריך לסמן כדי שהיום ייחשב "טוב" - 3, או כולן כשיש פחות
 function nmGoodDayChecks() { return Math.min(3, nmActiveOrder().length); }
 // God Mode - נפתח למי שסיים/ה את כל האתגרים (ר' "אתגרים" למטה); עד אז false
-function nmGodMode() { return typeof nmGodModeActive === 'function' ? nmGodModeActive() : false; }
 
 // מה ש-New Me זוכר במכשיר (סיור שנראה, הזמנות חד-פעמיות, היומן בתפריט) - נמחק כשאין עדיין פרופיל, כך שמי שמתחיל/ה
 // מחדש רואה הכול כמו בפעם הראשונה (המפתחות, המחשב וההעדפות של החדר - ר' roomLoad)
@@ -1883,9 +1881,6 @@ function nmStartQuiz(fromSettings, fresh) {
         choices2: Object.fromEntries(NEW_ME_SLOTS.map(s => [s, p ? nmChoice2(s) : null])),
         fromSettings: !!fromSettings,
         fresh: !!fresh,
-        // מכתב מהעבר (לא חובה) - שלב אחרון, רק כשעוד לא נכתב (גם בשאלון "כמו קונה חדש" - מכתב חתום לא נכתב מחדש)
-        withLetter: !(nmProfile && nmProfile.letter_written_at),
-        letter: '',
         name: (p && p.cert_name) || '',
         late: p ? nmLateChoice() : null,
         lateTime: p ? nmLateTime() : NEW_ME_LATE_TIME,
@@ -1911,7 +1906,8 @@ function nmStartQuiz(fromSettings, fresh) {
 // menuOnly = "בניית התפריט" מההגדרות של התוכנית, למי שכבר מילא את השאלון: רק שני השלבים האלה
 function nmQuizSteps() {
     if (nmQuiz && nmQuiz.menuOnly) return ['times', 'names', 'menu'];
-    return ['agree', 'about', 'plan', 'times', 'names', 'menu'].concat(nmQuiz && nmQuiz.withLetter ? ['letter'] : []);
+    // המכתב מהעבר כבר לא נכתב בשאלון (2026-12-18, בחירה 8 של המתנה בסוף) - מכתב שנכתב בעבר עדיין נפתח בבקבוק ובמתנה
+    return ['agree', 'about', 'plan', 'times', 'names', 'menu'];
 }
 function nmQuizTotal() { return nmQuizSteps().length; }
 function nmQuizStepId() { return nmQuiz ? nmQuizSteps()[nmQuiz.step] : null; }
@@ -1941,7 +1937,7 @@ function nmQuizDraftKey() { return `weekwise_nm_quiz_draft_${currentUserId || 'x
 function nmQuizSaveDraft() {
     const q = nmQuiz;
     if (!q || q.menuOnly || q.fromSettings) return;
-    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'withLetter', 'letter', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline'];
+    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline'];
     const data = { at: Date.now(), q: Object.fromEntries(keep.map(k => [k, q[k]])), times: nmTimes && nmTimes.inQuiz ? nmTimes : null };
     try { localStorage.setItem(nmQuizDraftKey(), JSON.stringify(data)); } catch { /* פרטי */ }
 }
@@ -2018,13 +2014,6 @@ function nmRenderQuiz(root) {
         body = `
             <h3 class="nm-step-title">🏷️ ${nmEsc(t('nm_names_title'))}</h3>
             <div id="nm-names-box">${nmNamesBodyHtml()}</div>`;
-    } else if (id === 'letter') {
-        body = `
-            <h3 class="nm-step-title">✉️ ${nmEsc(t('nm_letter_title'))}</h3>
-            <p class="nm-fine">${nmEsc(t('nm_letter_intro').replace('{n}', nmFmt(NEW_ME_CHALLENGES.length)))}</p>
-            <textarea class="nm-letter-input" rows="8" maxlength="4000" placeholder="${nmEsc(t('nm_letter_ph'))}" aria-label="${nmEsc(t('nm_letter_title'))}" oninput="nmQuiz.letter = this.value">${nmEsc(q.letter)}</textarea>
-            <p class="nm-fine">🔒 ${nmEsc(t('nm_letter_seal_note'))}</p>
-            <p class="nm-fine">${nmEsc(t('nm_letter_quiz_note'))}</p>`;
     } else {
         const menu = nmQuizMenuHtml(q);
         body = menu.body;
@@ -2433,8 +2422,6 @@ async function nmQuizNext() {
     if (q.menuOnly) { await nmQuizFinishMenuOnly(q); return; }
     // בפעם הראשונה (קונה חדש/ה, או "קנייה" של מנהלת המוצר) - בסוף Me1 שמח ומשם לסיור
     const firstTime = !q.fromSettings && (q.fresh || !nmProfile);
-    const letter = q.withLetter ? String(q.letter || '').trim().slice(0, 4000) : '';
-    if (letter && letter.length < NEW_ME_LETTER_MIN) { showAppToast(t('nm_letter_too_short'), 'error'); return; }
     const today = getLocalDateString();
     const goal = parseFloat(q.goal);
     const startW = parseFloat(q.weight);
@@ -2468,7 +2455,6 @@ async function nmQuizNext() {
     if (timesState) Object.assign(row, nmTimesProfileRow());
     // מסע חדש מתחיל ביום הראשון של התוכנית; מילוי השאלון מחדש לא מאפס את "יום X"
     if (!nmProfile) row.started_on = today;
-    if (letter) { row.letter_text = letter; row.letter_written_at = new Date().toISOString(); }
     const { data, error } = await supabaseClient.from('new_me_profile').upsert(row, { onConflict: 'user_id' }).select().maybeSingle();
     if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
     nmProfile = data || { ...nmProfile, ...row };
@@ -2485,7 +2471,6 @@ async function nmQuizNext() {
     nmView = 'home';
     if (firstTime && typeof nm1Joy === 'function') nm1JoyPending = true;
     renderNewMe();
-    if (letter) showAppToast(t('nm_letter_sealed_toast'));
 }
 
 // יעד הקלוריות היומי של האפליקציה = התוכנית, כדי שהצצה להיום/מדדי קלוריות יתאימו
@@ -2931,7 +2916,6 @@ function nmOpenSheet(html, cls, onClose) {
 function nmRenderView(root) {
     nmCaptureDrinkDrafts();
     // מצב מתקדם: מראה זהב בכל New Me (כולל הגיליונות)
-    document.documentElement.toggleAttribute('data-nm-god', nmGodMode());
     if (!NEW_ME_VIEW_TITLES[nmView] || nmView === 'pdf') nmView = 'home';
     // במסדרון בלי "חזרה למסך הבית" ובלי איור המטבח בתחתית - המסדרון הוא כל המסך
     const section = document.getElementById('new-me-section');
@@ -2949,7 +2933,7 @@ function nmRenderView(root) {
         </div>
         <div id="nm-view-body" class="nm-view-body"></div>`;
     const body = document.getElementById('nm-view-body');
-    const renderers = { day: nmRenderDay, challenges: nmRenderChallenges, gift: nmRenderGift, stats: nmRenderStats, journey: nmRenderJourney, shop: nmRenderShop, badges: nmRenderBadges, chjournal: nmRenderChJournal, measure: nmRenderMeasure, photos: nmRenderPhotos, month: nmRenderMonth, table: nmRenderTable, reminders: nmRenderReminders, settings: nmRenderSettings };
+    const renderers = { day: nmRenderDay, challenges: nmRenderChallenges, gift: nmRenderGift, journey: nmRenderJourney, shop: nmRenderShop, badges: nmRenderBadges, chjournal: nmRenderChJournal, measure: nmRenderMeasure, photos: nmRenderPhotos, month: nmRenderMonth, table: nmRenderTable, reminders: nmRenderReminders, settings: nmRenderSettings };
     renderers[nmView](body);
     if (nmView === 'day') nmRestoreDrinkDrafts();
     if (nmView === 'day') setTimeout(nmMaybeMealReview, 700);
@@ -3258,7 +3242,6 @@ function nmTileSub(k) {
     // ה-PDF בנוי ל-4 ארוחות ביום (לפי בקשה מפורשת: "תרשום הPDF הזה מתאים לככה ארוחות")
     if (k === 'pdf') return nmEsc(t('nm_pdf_meals'));
     if (k === 'challenges') return `<bdi dir="ltr">${nmChDoneMainCount()}/${NEW_ME_CHALLENGES.length}</bdi>`;
-    if (k === 'gift') return nmGodMode() ? '👑' : '';
     if (k === 'journey') return nmEsc(t('nm_day_n').replace('{n}', nmFmt(nmJourneyDay())));
     if (k === 'chjournal') return typeof nmChDone === 'function' ? `<bdi dir="ltr">${nmChDone().length}</bdi>` : '';
     if (k === 'badges') return `<bdi dir="ltr">${NEW_ME_BADGES.filter(b => nmBadges[b.key]).length}/${NEW_ME_BADGES.length}</bdi>`;
@@ -3511,8 +3494,6 @@ function nmSwapCandidates(slot) {
         all.push({ ...it, dist: Math.abs(it.kcal - target) / target, own });
     })));
     const sort = (a, b) => a.own - b.own || a.dist - b.dist;
-    // מצב מתקדם (בניית תפריט חופשית): כל האפשרויות ברשימה אחת, בלי חלוקה לפי קלוריות
-    if (nmGodMode()) return { near: all.sort(sort), far: [] };
     return {
         near: all.filter(x => x.dist <= NEW_ME_SWAP_RANGE).sort(sort),
         far: all.filter(x => x.dist > NEW_ME_SWAP_RANGE).sort(sort),
@@ -3522,7 +3503,7 @@ function nmSwapCandidates(slot) {
 // החלפה בשלוש לשוניות (לפי בקשה מפורשת): 🍽️ מהתפריט, ⭐ מהארוחות הקבועות (מאגר הארוחות
 // השמורות), ✨ כתיבה חופשית ל-AI. ארוחה מהמאגר או מה-AI נשמרת כארוחה אישית (c_<id>) וזורמת
 // לאותו אישור "רק להיום / קבוע". מה שנכנס: עד סך התוכנית - הקלוריות של הארוחה הנוכחית +
-// מה שפנוי בתפריט (למשל אחרי שהוסרה ארוחה). ב-God Mode אין מגבלה
+// מה שפנוי בתפריט (למשל אחרי שהוסרה ארוחה)
 // ✏️ לערוך ארוחה (לפי בקשה מפורשת: "אפשרות... לערוך את אחת הארוחות והחישוב גם יעשה עם הAI"): נפתח ב"כתיבה ל-AI"
 // עם הטקסט של הארוחה, משנים מה שרוצים (בלי לחם, עוד ביצה...) וה-AI מחשב מחדש
 function nmOpenSwap(slot, startTab, opts) {
@@ -3532,8 +3513,7 @@ function nmOpenSwap(slot, startTab, opts) {
     const room = nmMenuRoom();
     // מה שמגיע לארוחה הזו היום - כולל התיקון שלה (ר' nmBalance)
     const budget = cur.kcal + nmSlotExtra(slot) + room;
-    const god = nmGodMode();
-    const fitsBudget = kcal => god || kcal <= budget * 1.1;
+    const fitsBudget = kcal => kcal <= budget * 1.1;
     let tab = startTab || 'menu';
     let aiText = opts && opts.edit ? nmItemFull(cur) : '', aiResult = null, aiBusy = false;
     const ov = nmOpenSheet('', 'nm-swap-sheet');
@@ -3552,7 +3532,7 @@ function nmOpenSwap(slot, startTab, opts) {
         ${opts && opts.timeRow ? nmMealTimeRowHtml(slot) : ''}
         <div class="nm-swap-current"><span>${nmEsc(t('nm_swap_now'))}</span> <b>${nmEsc(nmItemShort(cur))}</b> · <bdi dir="ltr">~${cur.kcal}</bdi> ${nmEsc(t('calories_unit'))}</div>
         <div class="nm-swap-tabs" role="tablist">${TABS.map(([k, icon, label]) => `<button type="button" role="tab" class="nm-swap-tab${tab === k ? ' on' : ''}" aria-selected="${tab === k}" data-tab="${k}">${icon} ${nmEsc(t(label))}</button>`).join('')}</div>
-        ${room >= 40 && !god ? `<div class="nm-swap-budget">${nmTpl('nm_swap_budget', { n: nmFmt(budget) })}</div>` : ''}`;
+        ${room >= 40 ? `<div class="nm-swap-budget">${nmTpl('nm_swap_budget', { n: nmFmt(budget) })}</div>` : ''}`;
     const bindTabs = () => sheet.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
     const backBtn = `<button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_back'))}</button>`;
     const render = () => { if (tab === 'saved') renderSaved(); else if (tab === 'ai') renderAi(); else renderList(); sheet.scrollTop = 0; };
@@ -3561,7 +3541,7 @@ function nmOpenSwap(slot, startTab, opts) {
     const renderList = () => {
         sheet.innerHTML = `${headHtml()}
             ${personal.length ? `<div class="nm-sheet-label">${SPARK_ICON} ${nmEsc(t('nm_ai_menu_title'))}</div>${personal.map(optHtml).join('')}` : ''}
-            ${god ? '' : `<div class="nm-sheet-label">${nmTpl('nm_swap_similar', { p: Math.round(NEW_ME_SWAP_RANGE * 100) })}</div>`}
+            <div class="nm-sheet-label">${nmTpl('nm_swap_similar', { p: Math.round(NEW_ME_SWAP_RANGE * 100) })}</div>
             ${near.length ? near.map(optHtml).join('') : `<p class="nm-fine">${nmEsc(t('nm_swap_none_near'))}</p>`}
             ${far.length ? `<details class="nm-swap-more"><summary>${nmEsc(t('nm_swap_show_all').replace('{n}', far.length))}</summary><div class="nm-swap-more-list">${far.map(optHtml).join('')}</div></details>` : ''}
             ${freeAvailable ? `<button type="button" class="nm-option nm-option-free" data-free="1"><span class="nm-option-name">🍕 ${nmEsc(t('nm_swap_free_option'))}</span><span class="nm-option-text">${nmEsc(t('nm_free_plan_sub'))}</span></button>` : ''}
@@ -3657,7 +3637,7 @@ function nmOpenSwap(slot, startTab, opts) {
         // אחרי ההחלפה היום מתאזן מחדש (nmBalance): ההפרש מתחלק בין הארוחות, והסה"כ נשאר התוכנית
         const newTotal = nmMenuTotal({ [slot]: key });
         const absorbed = d - (newTotal - nmMenuTotal());
-        const big = !god && (Math.abs(d) >= 60 || newTotal > nmGoal() * 1.08) && newTotal > nmGoal();
+        const big = (Math.abs(d) >= 60 || newTotal > nmGoal() * 1.08) && newTotal > nmGoal();
         sheet.innerHTML = `
             <span class="nm-sheet-grip" aria-hidden="true"></span>
             <h4>${nmEsc(t('nm_swap_title').replace('{slot}', nmSlotName(slot)))}</h4>
@@ -4979,7 +4959,10 @@ async function nmAddWeight(btn) {
 // ---------- הישגים ----------
 function nmRenderBadges(body) {
     const earned = NEW_ME_BADGES.filter(b => nmBadges[b.key]).length;
+    // שורת זהב בראש ההישגים אחרי כל 22 האתגרים: המדליה ש-Sky עונד (בחירה 8, 2026-12-18)
+    const gold = typeof nmgGoldReached === 'function' && nmgGoldReached() && typeof NMG_MEDAL_SVG === 'string';
     body.innerHTML = `
+        ${gold ? `<div class="nm-badges-gold"><span class="nm-badges-gold-ic" aria-hidden="true">${NMG_MEDAL_SVG}</span><span class="nm-badges-gold-text"><b>${nmEsc(t('nm_gift_medal_title'))}</b><small>${nmEsc(t('nm_badges_gold_line').replace('{n}', nmFmt(NEW_ME_CHALLENGES.length)))}</small></span></div>` : ''}
         <div class="nm-badges-head"><b class="nm-num"><bdi dir="ltr">${earned}/${NEW_ME_BADGES.length}</bdi></b> <span>${nmEsc(t('nm_badges_earned'))}</span></div>
         <div class="nm-badges-grid">${NEW_ME_BADGES.map(b => {
             const at = nmBadges[b.key];

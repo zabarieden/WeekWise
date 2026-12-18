@@ -91,7 +91,6 @@ function nmOpenChallengeHelp(key) {
         ${nmChHelpHtml(key)}
         <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>`, 'nm-ch-help-sheet');
 }
-const NEW_ME_LETTER_MIN = 10;
 
 let nmChallenges = [];          // new_me_challenges - כל ההיסטוריה
 let nmChallengeDays = [];       // new_me_challenge_days של האתגרים הפעילים
@@ -872,9 +871,9 @@ async function nmAddDailyRoutineItem(title, time) {
     return !error;
 }
 
-// ---------- מכתב מהעבר ----------
-// נכתב בשאלון (או אחר כך ממסך האתגרים), נחתם - ואי אפשר לקרוא או לערוך אותו עד שכל 20 האתגרים
-// הושלמו. אז הוא נפתח כחלק מהמתנה
+// ---------- מכתב מהעבר (רק למי שכבר כתב) ----------
+// מ-2026-12-18 (בחירה 8 - המתנה בסוף) לא כותבים מכתב חדש: לא בשאלון ולא במסך האתגרים. מכתב שכבר נכתב ונחתם עדיין מחכה -
+// בבקבוק מהים בחדר הסודי, ובמתנה בסוף כל האתגרים
 // מעטפה: חתומה (חותם שעווה) או פתוחה עם דף שמציץ ממנה
 function nmEnvelopeSvg(sealed) {
     if (sealed) return `<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="4" width="60" height="40" rx="6" class="env-body"/><path d="M3.5 7.5L32 28 60.5 7.5" class="env-flap"/><circle cx="32" cy="28" r="7.5" class="env-seal"/><path d="M32 23.6l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" class="env-star"/></svg>`;
@@ -882,98 +881,21 @@ function nmEnvelopeSvg(sealed) {
 }
 
 function nmLetterCardHtml() {
+    if (!(nmProfile && nmProfile.letter_written_at)) return '';
     const total = NEW_ME_CHALLENGES.length;
-    if (nmProfile && nmProfile.letter_written_at) {
-        const open = nmChAllDone();
-        return `
-            <${open ? `button type="button" onclick="nmGo('gift')"` : 'div'} class="nm-letter-card sealed${open ? ' ready' : ''}">
-                <span class="nm-envelope">${nmEnvelopeSvg(true)}</span>
-                <span class="nm-letter-text">
-                    <b>✉️ ${nmEsc(t('nm_letter_title'))}</b>
-                    <span class="nm-fine">${nmEsc(t('nm_letter_sealed_line').replace('{date}', nmLongDate(String(nmProfile.letter_written_at).slice(0, 10))).replace('{n}', nmFmt(total)))}</span>
-                </span>
-            </${open ? 'button' : 'div'}>`;
-    }
+    const open = nmChAllDone();
     return `
-        <div class="nm-letter-card">
-            <span class="nm-envelope">${nmEnvelopeSvg(false)}</span>
+        <${open ? `button type="button" onclick="nmGo('gift')"` : 'div'} class="nm-letter-card sealed${open ? ' ready' : ''}">
+            <span class="nm-envelope">${nmEnvelopeSvg(true)}</span>
             <span class="nm-letter-text">
                 <b>✉️ ${nmEsc(t('nm_letter_title'))}</b>
-                <span class="nm-fine">${nmEsc(t('nm_letter_intro').replace('{n}', nmFmt(total)))}</span>
-                <button type="button" class="nm-chip" onclick="nmOpenLetterSheet()">${nmEsc(t('nm_letter_write'))}</button>
+                <span class="nm-fine">${nmEsc(t('nm_letter_sealed_line').replace('{date}', nmLongDate(String(nmProfile.letter_written_at).slice(0, 10))).replace('{n}', nmFmt(total)))}</span>
             </span>
-        </div>`;
+        </${open ? 'button' : 'div'}>`;
 }
 
-function nmOpenLetterSheet() {
-    const ov = nmOpenSheet(`
-        <h4>✉️ ${nmEsc(t('nm_letter_title'))}</h4>
-        <p class="nm-fine">${nmEsc(t('nm_letter_intro').replace('{n}', nmFmt(NEW_ME_CHALLENGES.length)))}</p>
-        <textarea class="nm-letter-input" rows="8" maxlength="4000" placeholder="${nmEsc(t('nm_letter_ph'))}" aria-label="${nmEsc(t('nm_letter_title'))}"></textarea>
-        <p class="nm-fine">🔒 ${nmEsc(t('nm_letter_seal_note'))}</p>
-        <button type="button" class="nm-btn-primary" data-seal>${nmEsc(t('nm_letter_seal'))}</button>
-        <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_back'))}</button>`, 'nm-letter-sheet');
-    const ta = ov.querySelector('.nm-letter-input');
-    ov.querySelector('[data-seal]').addEventListener('click', async e => {
-        const btn = e.currentTarget;
-        btn.disabled = true;
-        const ok = await nmSealLetter(ta.value);
-        if (ok) ov.remove(); else btn.disabled = false;
-    });
-    setTimeout(() => ta.focus(), 120);
-}
-
-async function nmSealLetter(text) {
-    const letter = String(text || '').trim().slice(0, 4000);
-    if (letter.length < NEW_ME_LETTER_MIN) { showAppToast(t('nm_letter_too_short'), 'error'); return false; }
-    const fields = { letter_text: letter, letter_written_at: new Date().toISOString(), letter_opened_at: null, updated_at: new Date().toISOString() };
-    const { error } = await supabaseClient.from('new_me_profile').update(fields).eq('user_id', currentUserId);
-    if (error) { showAppToast(t('nm_save_error'), 'error'); return false; }
-    Object.assign(nmProfile, fields);
-    showAppToast(t('nm_letter_sealed_toast'));
-    if (nmView === 'challenges') nmRenderView(nmRoot());
-    return true;
-}
-
-// ---------- המתנה (אחרי כל 20 האתגרים): המכתב, תעודת הוקרה, מצב מתקדם ----------
-// God Mode (מצב מתקדם) - נפתח רק אחרי כל האתגרים, ואפשר לכבות/להדליק. כשפעיל: מראה זהב בכל
-// New Me, החלפות בלי מגבלת קלוריות (בניית תפריט חופשית) ומסך סטטיסטיקות מתקדמות
-function nmGodModeActive() { return !!(nmProfile && nmProfile.god_mode && nmChAllDone()); }
-
-// התאריך שבו הושלם האתגר ה-20 (השלמה ראשונה של כל אחד מהם)
-function nmChAllDoneDate() {
-    const first = {};
-    nmChallenges.filter(c => c.status === 'done' && c.completed_at && nmChDef(c.challenge_key)).forEach(c => {
-        if (!first[c.challenge_key] || c.completed_at < first[c.challenge_key]) first[c.challenge_key] = c.completed_at;
-    });
-    const vals = Object.values(first).sort();
-    return vals.length ? String(vals[vals.length - 1]).slice(0, 10) : getLocalDateString();
-}
-
-// סיכום הדרך על התעודה (לפי בקשה מפורשת: "כל סיכום הדרך וההישגים בתזונה ובאורח חיים בריא"):
-// ימים במסע, אתגרים, ק"ג (או הרצף הארוך), ימים טובים, הישגים, ואימונים (או ארוחות מהתפריט עם ✓)
-let nmGiftWorkouts = null;
-async function nmLoadGiftExtras() {
-    if (nmGiftWorkouts != null) return;
-    const { data } = await supabaseClient.from('sport_sessions').select('id').eq('user_id', currentUserId).gte('session_date', nmStartDay());
-    nmGiftWorkouts = (data || []).length;
-}
-function nmGiftStats() {
-    const st = nmStreaks();
-    const kg = nmKgLost();
-    const badges = NEW_ME_BADGES.filter(b => nmBadges[b.key]).length;
-    const meals = nmStats.reduce((a, r) => a + (Number(r.checks) || 0), 0);
-    return [
-        { n: nmFmt(nmJourneyDay()), label: t('nm_cert_stat_days') },
-        { n: `${nmFmt(nmChDoneMainCount())}/${nmFmt(NEW_ME_CHALLENGES.length)}`, label: t('nm_cert_stat_challenges') },
-        kg > 0 ? { n: '−' + nmFmtNum(kg, 1), label: t('nm_cert_stat_kg') } : { n: nmFmt(st.best), label: t('nm_cert_stat_streak') },
-        { n: nmFmt(st.good), label: t('nm_cert_stat_good') },
-        { n: nmFmt(badges), label: t('nm_cert_stat_badges') },
-        nmGiftWorkouts > 0 ? { n: nmFmt(nmGiftWorkouts), label: t('nm_cert_stat_workouts') } : { n: nmFmt(meals), label: t('nm_cert_stat_meals') },
-    ];
-}
-
-let nmCertNameDefault = null;   // השם מחשבון Google (אם יש) - ברירת מחדל לשם על התעודה
+// השם מחשבון Google (אם יש) - ברירת מחדל לשם המלא בשאלון
+let nmCertNameDefault = null;
 async function nmCertDefaultName() {
     if (nmCertNameDefault != null) return nmCertNameDefault;
     nmCertNameDefault = '';
@@ -984,7 +906,16 @@ async function nmCertDefaultName() {
     } catch {}
     return nmCertNameDefault;
 }
-function nmCertName() { return String((nmProfile && nmProfile.cert_name) || nmCertNameDefault || '').trim(); }
+
+// ---------- המתנה בסוף כל 22 האתגרים (בחירה 8, 2026-12-18) ----------
+// לפי בקשה מפורשת: Sky בצורה האחרונה (זהב, כתר ומדליה - נשאר כך תמיד, ואי אפשר לקנות אותה, רק להגיע אליה), 200 פעולות AI
+// במתנה ("שלא יעלה לנו הרבה כסף" - פעם אחת; claim_nourish_gift_ai בשרת בודק את 22 האתגרים ואת NOT10 Nourish+), משפט על Sky
+// שגדל יחד עם המשתמש, ויומן משלו שנפתח: "האם כל החלומות התגשמו? ואם לא - מה החלום הבא?" (new_me_profile.dreams_*).
+// התעודה והמצב המתקדם ירדו (לא סומנו להישאר בדף הבחירות), וגם כתיבת המכתב מהעבר
+function nmGiftAiKey() { return `weekwise_nm_gift_ai_${currentUserId}`; }
+function nmGiftAiTaken() { try { return localStorage.getItem(nmGiftAiKey()) === '1'; } catch { return false; } }
+const NM_DREAMS_BOOK_SVG = '<svg viewBox="0 0 64 52" aria-hidden="true"><defs><linearGradient id="nmDreamsG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f5c75a"/><stop offset="1" stop-color="#b97f1f"/></linearGradient></defs><rect x="8" y="4" width="48" height="44" rx="5" fill="#3b2366" stroke="url(#nmDreamsG)" stroke-width="2.4"/><rect x="8" y="4" width="8" height="44" rx="3" fill="#2a1750"/><path d="M36 14l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="url(#nmDreamsG)"/><path d="M24 36h24M27 41h18" stroke="url(#nmDreamsG)" stroke-width="2" stroke-linecap="round"/></svg>';
+let nmDreamsOpen = false;
 
 function nmRenderGift(body) {
     const total = NEW_ME_CHALLENGES.length;
@@ -997,77 +928,111 @@ function nmRenderGift(body) {
             </div>`;
         return;
     }
-    const p = nmProfile;
-    const letterOpen = !!p.letter_opened_at;
-    let letterHtml;
-    if (!p.letter_written_at) letterHtml = `<p class="nm-fine">${nmEsc(t('nm_letter_none'))}</p>`;
-    else if (!letterOpen) letterHtml = `
+    const p = nmProfile || {};
+    const taken = nmGiftAiTaken();
+    if (!taken) nmGiftAiCheck();
+    const medal = typeof NMG_MEDAL_SVG === 'string' ? NMG_MEDAL_SVG : '';
+    let letterHtml = '';
+    if (p.letter_written_at && !p.letter_opened_at) letterHtml = `
         <div class="nm-gift-envelope" id="nm-gift-envelope">${nmEnvelopeSvg(true)}</div>
         <button type="button" class="nm-btn-primary nm-gold-btn" onclick="nmOpenLetter(this)">${nmEsc(t('nm_letter_open_btn'))}</button>`;
-    else letterHtml = `
+    else if (p.letter_written_at) letterHtml = `
         <div class="nm-letter-paper">
             <p class="nm-letter-body">${nmEsc(p.letter_text || '').replace(/\n/g, '<br>')}</p>
             <p class="nm-letter-date">${nmEsc(t('nm_letter_written_on').replace('{date}', nmLongDate(String(p.letter_written_at).slice(0, 10))))}</p>
         </div>`;
     body.innerHTML = `
         <div class="nm-gift-hero">
-            <div class="nm-gift-burst" aria-hidden="true">🎁</div>
+            <div class="nm-gift-sky" aria-hidden="true"><img src="world/3d/ava-me4.png" alt=""></div>
             <h3>${nmEsc(t('nm_gift_title'))}</h3>
-            <p class="nm-fine">${nmTpl('nm_gift_intro', { n: nmFmt(total) })}</p>
+            <p class="nm-gift-grew"><b>${nmEsc(t('nm_sky_grew_title'))}</b><span>${nmEsc(t('nm_sky_grew_text'))}</span></p>
         </div>
-        <section class="nm-gift-card">
-            <h4>✉️ ${nmEsc(t('nm_letter_gift_title'))}</h4>
-            ${letterHtml}
+        <section class="nm-gift-card nm-gift-medal">
+            <span class="nm-gift-medal-ic" aria-hidden="true">${medal}</span>
+            <div class="nm-gift-medal-text"><h4>${nmEsc(t('nm_gift_medal_title'))}</h4><p class="nm-fine">${nmEsc(t('nm_gift_medal_text'))}</p></div>
         </section>
-        <section class="nm-gift-card">
-            <h4>🏅 ${nmEsc(t('nm_cert_title'))}</h4>
-            <label class="nm-field"><span>${nmEsc(t('nm_cert_name_label'))}</span>
-                <input type="text" id="nm-cert-name" maxlength="40" autocomplete="name" value="${nmEsc(nmCertName())}" placeholder="${nmEsc(t('nm_cert_name_ph'))}"></label>
-            <div class="nm-cert-frame"><img class="nm-cert-preview" id="nm-cert-preview" alt="${nmEsc(t('nm_cert_title'))}"><div class="nm-loading-inline" id="nm-cert-loading"></div></div>
-            <div class="nm-gift-actions">
-                <button type="button" class="nm-btn-primary nm-gold-btn" onclick="nmDownloadCertificate(this)">${nmEsc(t('nm_cert_download'))}</button>
-                <button type="button" class="nm-btn-ghost" onclick="nmShareCertificate(this)">${nmEsc(t('nm_cert_share'))}</button>
-            </div>
+        <section class="nm-gift-card nm-gift-ai">
+            <h4>${typeof SPARK_SVG === 'string' ? SPARK_SVG : ''} ${nmEsc(t('nm_gift_ai_title'))}</h4>
+            <p class="nm-fine">${nmEsc(t('nm_gift_ai_text'))}</p>
+            ${taken
+                ? `<p class="nm-gift-ai-done">${NM_CHECK_SVG}<span>${nmEsc(t('nm_gift_ai_done'))}</span></p>`
+                : `<button type="button" class="nm-btn-primary nm-gold-btn" onclick="nmClaimGiftAi(this)">${nmEsc(t('nm_gift_ai_btn'))}</button>`}
         </section>
-        <section class="nm-gift-card nm-gift-god">
-            <h4>👑 ${nmEsc(t('nm_god_title'))}</h4>
-            <p class="nm-fine">${nmEsc(t('nm_god_desc'))}</p>
-            <ul class="nm-god-list"><li>${nmEsc(t('nm_god_f1'))}</li><li>${nmEsc(t('nm_god_f2'))}</li><li>${nmEsc(t('nm_god_f3'))}</li></ul>
-            <label class="nm-god-switch">
-                <span>${nmEsc(t('nm_god_toggle'))}</span>
-                <input type="checkbox" role="switch" ${p.god_mode ? 'checked' : ''} onchange="nmSetGodMode(this.checked)">
-                <span class="nm-god-switch-track" aria-hidden="true"></span>
-            </label>
-        </section>`;
-    const input = document.getElementById('nm-cert-name');
-    let timer = null;
-    input.addEventListener('input', () => {
-        clearTimeout(timer);
-        timer = setTimeout(async () => { await nmSaveCertName(input.value); nmRefreshCertPreview(); }, 500);
-    });
-    nmCertDefaultName().then(def => { if (!input.value && def && !(p.cert_name)) input.value = def; nmRefreshCertPreview(); });
+        <section class="nm-gift-card nm-dreams${nmDreamsOpen || p.dreams_at ? ' is-open' : ''}">
+            ${nmDreamsHtml(p)}
+        </section>
+        ${letterHtml ? `<section class="nm-gift-card"><h4>✉️ ${nmEsc(t('nm_letter_gift_title'))}</h4>${letterHtml}</section>` : ''}`;
 }
 
-async function nmSaveCertName(value) {
-    const name = String(value || '').trim().slice(0, 40) || null;
-    if ((nmProfile.cert_name || null) === name) return;
-    const { error } = await supabaseClient.from('new_me_profile').update({ cert_name: name, updated_at: new Date().toISOString() }).eq('user_id', currentUserId);
-    if (!error) nmProfile.cert_name = name;
+// היומן: ספר סגור עם כפתור, ונפתח לשני דפים - מה התגשם, ומה החלום הבא. נשמר בחשבון (אפשר לחזור ולשנות)
+function nmDreamsHtml(p) {
+    if (!(nmDreamsOpen || p.dreams_at)) return `
+        <div class="nm-dreams-closed">
+            <span class="nm-dreams-book">${NM_DREAMS_BOOK_SVG}</span>
+            <div><h4>${nmEsc(t('nm_dreams_title'))}</h4><p class="nm-fine">${nmEsc(t('nm_dreams_intro'))}</p></div>
+        </div>
+        <button type="button" class="nm-btn-primary nm-gold-btn" onclick="nmOpenDreams(this)">${nmEsc(t('nm_dreams_open'))}</button>`;
+    return `
+        <h4><span class="nm-dreams-book small">${NM_DREAMS_BOOK_SVG}</span>${nmEsc(t('nm_dreams_title'))}</h4>
+        <div class="nm-dreams-pages">
+            <label class="nm-dreams-page"><b>${nmEsc(t('nm_dreams_q1'))}</b>
+                <textarea id="nm-dreams-done" rows="4" maxlength="4000" placeholder="${nmEsc(t('nm_dreams_ph1'))}">${nmEsc(p.dreams_done || '')}</textarea></label>
+            <label class="nm-dreams-page"><b>${nmEsc(t('nm_dreams_q2'))}</b>
+                <textarea id="nm-dreams-next" rows="4" maxlength="4000" placeholder="${nmEsc(t('nm_dreams_ph2'))}">${nmEsc(p.dreams_next || '')}</textarea></label>
+        </div>
+        <button type="button" class="nm-btn-primary nm-gold-btn" onclick="nmSaveDreams(this)">${nmEsc(t('nm_dreams_save'))}</button>`;
+}
+function nmOpenDreams(btn) {
+    nmDreamsOpen = true;
+    const card = btn && btn.closest('.nm-dreams');
+    if (!card) { nmRenderView(nmRoot()); return; }
+    card.classList.add('is-open', 'just-opened');
+    card.innerHTML = nmDreamsHtml(nmProfile || {});
+    const ta = card.querySelector('textarea');
+    if (ta) setTimeout(() => ta.focus({ preventScroll: true }), 150);
+    if (typeof spawnGentleConfettiBurst === 'function') spawnGentleConfettiBurst(card, 22);
+}
+async function nmSaveDreams(btn) {
+    const done = String((document.getElementById('nm-dreams-done') || {}).value || '').trim().slice(0, 4000) || null;
+    const next = String((document.getElementById('nm-dreams-next') || {}).value || '').trim().slice(0, 4000) || null;
+    if (!done && !next) { showAppToast(t('nm_dreams_empty'), 'error'); return; }
+    if (btn) btn.disabled = true;
+    const fields = { dreams_done: done, dreams_next: next, dreams_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    const { error } = await supabaseClient.from('new_me_profile').update(fields).eq('user_id', currentUserId);
+    if (btn) btn.disabled = false;
+    if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
+    Object.assign(nmProfile, fields);
+    showAppToast(t('nm_dreams_saved'));
 }
 
-let nmCertSeq = 0;
-async function nmRefreshCertPreview() {
-    const img = document.getElementById('nm-cert-preview');
-    if (!img) return;
-    const seq = ++nmCertSeq;
-    const input = document.getElementById('nm-cert-name');
-    const canvas = await nmDrawCertificate(input ? input.value.trim() : nmCertName());
-    if (seq !== nmCertSeq || !img.isConnected) return;
-    // תצוגה מקדימה ב-JPEG (מהיר וקל); ההורדה והשיתוף - PNG באיכות מלאה
-    img.src = canvas.toDataURL('image/jpeg', 0.9);
-    img.classList.add('ready');
-    const ld = document.getElementById('nm-cert-loading');
-    if (ld) ld.remove();
+let nmGiftAiChecked = false;
+async function nmGiftAiCheck() {
+    if (nmGiftAiChecked || !supabaseClient || !currentUserId) return;
+    nmGiftAiChecked = true;
+    const { data } = await supabaseClient.from('ai_credit_packs').select('id').eq('user_id', currentUserId).eq('kind', 'gift_200').limit(1);
+    if (!(data && data.length)) return;
+    try { localStorage.setItem(nmGiftAiKey(), '1'); } catch {}
+    if (nmView === 'gift') nmRenderView(nmRoot());
+}
+// 200 הפעולות: השרת נותן אותן פעם אחת בלבד (גם נגיעה כפולה או מכשיר שני - לא מוסיפים עוד)
+async function nmClaimGiftAi(btn) {
+    if (btn) btn.disabled = true;
+    let res = null;
+    try {
+        const { data, error } = await supabaseClient.rpc('claim_nourish_gift_ai');
+        if (!error) res = data;
+    } catch {}
+    if (!res || !res.ok) {
+        if (btn) btn.disabled = false;
+        showAppToast(t('nm_gift_ai_err'), 'error');
+        return;
+    }
+    try { localStorage.setItem(nmGiftAiKey(), '1'); } catch {}
+    if (typeof aiqLoad === 'function') aiqLoad().catch(() => {});
+    showAppToast(t('nm_gift_ai_done'));
+    const card = btn && btn.closest('.nm-gift-ai');
+    if (card && typeof spawnGentleConfettiBurst === 'function') spawnGentleConfettiBurst(card, 30);
+    nmRenderView(nmRoot());
 }
 
 // פתיחת המכתב: המעטפה נפתחת (אנימציה קצרה), ואז הדף עם הטקסט. נרשם מתי נפתח לראשונה
@@ -1085,336 +1050,4 @@ async function nmOpenLetter(btn) {
         paper.classList.add('just-opened');
         if (typeof spawnGentleConfettiBurst === 'function') setTimeout(() => spawnGentleConfettiBurst(paper, 30), 200);
     }
-}
-
-async function nmSetGodMode(on) {
-    const { error } = await supabaseClient.from('new_me_profile').update({ god_mode: !!on, updated_at: new Date().toISOString() }).eq('user_id', currentUserId);
-    if (error) { showAppToast(t('nm_save_error'), 'error'); nmRenderView(nmRoot()); return; }
-    nmProfile.god_mode = !!on;
-    showAppToast(t(on ? 'nm_god_on_toast' : 'nm_god_off_toast'));
-    nmRenderView(nmRoot());
-}
-
-// ---------- תעודת ההוקרה: קנבס 1080×1350 (מתאים לפיד/סטורי), זכוכית וזהב ----------
-let nmCertFontReady = null;
-function nmLoadCertFont() {
-    if (nmCertFontReady) return nmCertFontReady;
-    nmCertFontReady = new Promise(resolve => {
-        const done = () => Promise.all(['700 80px "Frank Ruhl Libre"', '500 40px "Frank Ruhl Libre"'].map(f => document.fonts.load(f).catch(() => null))).then(() => resolve(), () => resolve());
-        let link = document.getElementById('nm-cert-font');
-        if (!link) {
-            link = document.createElement('link');
-            link.id = 'nm-cert-font';
-            link.rel = 'stylesheet';
-            link.href = 'https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&display=block';
-            link.onload = done;
-            link.onerror = () => resolve();
-            document.head.appendChild(link);
-        } else done();
-        setTimeout(resolve, 3000);
-    });
-    return nmCertFontReady;
-}
-
-async function nmDrawCertificate(name) {
-    await Promise.all([nmLoadCertFont(), nmLoadGiftExtras().catch(() => {})]);
-    const W = 1080, H = 1350, cx = W / 2;
-    const cv = document.createElement('canvas');
-    cv.width = W; cv.height = H;
-    const ctx = cv.getContext('2d');
-    const rtl = (document.documentElement.dir || getComputedStyle(document.body).direction) === 'rtl';
-    const serif = '"Frank Ruhl Libre", "Noto Serif", Georgia, "Times New Roman", serif';
-    const sans = 'Poppins, "Playpen Sans Hebrew", "Segoe UI", Roboto, sans-serif';
-    const gold = (x0, y0, x1, y1) => {
-        const g = ctx.createLinearGradient(x0, y0, x1, y1);
-        g.addColorStop(0, '#fff3c8'); g.addColorStop(0.28, '#f3c75e'); g.addColorStop(0.52, '#b8842a'); g.addColorStop(0.76, '#f7dc8e'); g.addColorStop(1, '#c8952e');
-        return g;
-    };
-    const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
-    // רקע: לילה סגול עמוק עם הילות צבע רכות וניצוצות
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#1d0f36'); bg.addColorStop(0.55, '#130a26'); bg.addColorStop(1, '#0a0615');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    const glow = (x, y, r, color) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
-    glow(170, 210, 540, 'rgba(139, 92, 246, 0.48)');
-    glow(960, 430, 500, 'rgba(236, 72, 153, 0.34)');
-    glow(540, 1290, 600, 'rgba(245, 199, 107, 0.32)');
-    let seed = 7;
-    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    for (let i = 0; i < 70; i++) {
-        const x = rnd() * W, y = rnd() * H, r = 0.6 + rnd() * 1.8;
-        ctx.fillStyle = `rgba(255, 240, 200, ${0.15 + rnd() * 0.5})`;
-        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    }
-    // לוח זכוכית: מילוי שקוף, ברק עליון ומסגרת זהב כפולה
-    rr(60, 60, W - 120, H - 120, 48);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.07)'; ctx.fill();
-    const sheen = ctx.createLinearGradient(0, 60, 0, 760);
-    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.17)'); sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = sheen; ctx.fill();
-    ctx.lineWidth = 3.5; ctx.strokeStyle = gold(60, 60, W - 60, H - 60); ctx.stroke();
-    rr(80, 80, W - 160, H - 160, 34);
-    ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255, 233, 180, 0.38)'; ctx.stroke();
-    // קישוטי פינות: יהלום זהב וקווים דקים
-    [[104, 104, 1, 1], [W - 104, 104, -1, 1], [104, H - 104, 1, -1], [W - 104, H - 104, -1, -1]].forEach(([x, y, sx, sy]) => {
-        ctx.fillStyle = gold(x - 12, y - 12, x + 12, y + 12);
-        ctx.beginPath(); ctx.moveTo(x, y - 11); ctx.lineTo(x + 11, y); ctx.lineTo(x, y + 11); ctx.lineTo(x - 11, y); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(243, 199, 94, 0.7)'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(x + sx * 20, y); ctx.lineTo(x + sx * 90, y); ctx.moveTo(x, y + sy * 20); ctx.lineTo(x, y + sy * 90); ctx.stroke();
-    });
-    // טקסטים
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    const fit = (text, weight, size, maxW, family) => {
-        let s = size;
-        do { ctx.font = `${weight} ${s}px ${family}`; s -= 2; } while (ctx.measureText(text).width > maxW && s > 18);
-    };
-    ctx.direction = 'ltr';
-    ctx.font = `600 28px ${sans}`;
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '10px';
-    ctx.fillStyle = '#f2d48a';
-    ctx.fillText('✦  NOT10 NOURISH+  ✦', cx, 178);
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    ctx.direction = rtl ? 'rtl' : 'ltr';
-    const title = t('nm_cert_title');
-    fit(title, 700, 88, 860, serif);
-    ctx.shadowColor = 'rgba(243, 199, 94, 0.35)'; ctx.shadowBlur = 24;
-    ctx.fillStyle = gold(cx - 420, 230, cx + 420, 310);
-    ctx.fillText(title, cx, 300);
-    ctx.shadowBlur = 0;
-    ctx.font = `500 34px ${serif}`;
-    ctx.fillStyle = 'rgba(246, 230, 196, 0.85)';
-    ctx.fillText(t('nm_cert_awarded'), cx, 385);
-    const who = (name || '').trim();
-    if (who) {
-        fit(who, 700, 100, 840, serif);
-        ctx.shadowColor = 'rgba(243, 199, 94, 0.55)'; ctx.shadowBlur = 30;
-        ctx.fillStyle = '#fffaf0';
-        ctx.fillText(who, cx, 498);
-        ctx.shadowBlur = 0;
-    }
-    const line = ctx.createLinearGradient(cx - 300, 0, cx + 300, 0);
-    line.addColorStop(0, 'rgba(243, 199, 94, 0)'); line.addColorStop(0.5, 'rgba(243, 199, 94, 0.95)'); line.addColorStop(1, 'rgba(243, 199, 94, 0)');
-    ctx.fillStyle = line; ctx.fillRect(cx - 300, 532, 600, 2.5);
-    // הסיבה - שבירת שורות לפי מילים, ומילה ארוכה מדי (יפנית, סינית, תאית - בלי רווחים) לפי תווים.
-    // עד 2 שורות: אם לא נכנס - הגופן קטן
-    // "NOT10 Nourish+" לא נשבר בין שורות (רווח בלתי שביר; השבירה רק ברווח רגיל)
-    const reason = t('nm_cert_reason').replace('{n}', nmFmt(NEW_ME_CHALLENGES.length)).replace(/NOT10 Nourish\+/g, 'NOT10 Nourish+');
-    const wrap = (text, maxW) => {
-        const out = [];
-        let cur = '';
-        const push = () => { if (cur.trim()) out.push(cur.trim()); cur = ''; };
-        text.split(/( +)/).forEach(tok => {
-            if (!tok) return;
-            if (ctx.measureText(cur + tok).width <= maxW) { cur += tok; return; }
-            if (/^ +$/.test(tok)) { push(); return; }
-            if (ctx.measureText(tok).width <= maxW) { push(); cur = tok; return; }
-            Array.from(tok).forEach(ch => { if (cur && ctx.measureText(cur + ch).width > maxW) push(); cur += ch; });
-        });
-        push();
-        return out;
-    };
-    let rs = 38, lines;
-    do { ctx.font = `500 ${rs}px ${serif}`; lines = wrap(reason, 820); rs -= 2; } while (lines.length > 2 && rs > 24);
-    ctx.fillStyle = 'rgba(246, 230, 196, 0.92)';
-    const lh = rs + 10;
-    lines.slice(0, 2).forEach((l, i) => ctx.fillText(l, cx, (lines.length > 1 ? 590 : 602) + i * lh));
-    // סיכום המסע: 6 שבבי זכוכית (3 × 2)
-    const stats = nmGiftStats();
-    const cols = 3, chipW = 262, chipH = 122, gapX = 17, gapY = 18, top = 676;
-    const gridW = cols * chipW + (cols - 1) * gapX;
-    stats.forEach((s, i) => {
-        const c = i % cols, col = rtl ? cols - 1 - c : c, row = Math.floor(i / cols);
-        const x = cx - gridW / 2 + col * (chipW + gapX), y = top + row * (chipH + gapY);
-        rr(x, y, chipW, chipH, 24);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'; ctx.fill();
-        ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(243, 199, 94, 0.55)'; ctx.stroke();
-        ctx.direction = 'ltr';
-        fit(s.n, 700, 50, chipW - 30, serif);
-        ctx.fillStyle = gold(x, y + 20, x + chipW, y + 80);
-        ctx.fillText(s.n, x + chipW / 2, y + 62);
-        ctx.direction = rtl ? 'rtl' : 'ltr';
-        fit(s.label, 500, 25, chipW - 24, serif);
-        ctx.fillStyle = 'rgba(246, 230, 196, 0.85)';
-        ctx.fillText(s.label, x + chipW / 2, y + 100);
-    });
-    // חותם זהב בתוך זר דפנה: שני ענפים מלמטה כלפי מעלה, עלים מחודדים לסירוגין
-    const sy = 1072, sr = 74, wr = sr + 30;
-    const leaf = (x, y, ang, len, wid) => {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
-        ctx.fillStyle = gold(0, -wid, len, wid);
-        ctx.beginPath(); ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(len * 0.45, -wid, len, 0);
-        ctx.quadraticCurveTo(len * 0.45, wid, 0, 0);
-        ctx.fill(); ctx.restore();
-    };
-    for (const side of [1, -1]) {
-        const a0 = side > 0 ? 1.38 : Math.PI - 1.38, a1 = side > 0 ? -0.98 : Math.PI + 0.98;
-        ctx.beginPath(); ctx.arc(cx, sy, wr, a0, a1, side > 0);
-        ctx.lineWidth = 3; ctx.strokeStyle = gold(cx - wr, sy - wr, cx + wr, sy + wr); ctx.stroke();
-        const steps = 9;
-        for (let i = 0; i <= steps; i++) {
-            const th = a0 + (a1 - a0) * (i / steps);
-            const px = cx + Math.cos(th) * wr, py = sy + Math.sin(th) * wr;
-            // כיוון ההתקדמות לאורך הענף (לכיוון הקצה העליון)
-            const dir = side > 0 ? Math.atan2(-Math.cos(th), Math.sin(th)) : Math.atan2(Math.cos(th), -Math.sin(th));
-            const size = 1 - i * 0.035;
-            if (i === steps) { leaf(px, py, dir, 30 * size, 10 * size); continue; }
-            leaf(px, py, dir - 0.55, 30 * size, 10.5 * size);
-            leaf(px, py, dir + 0.55, 30 * size, 10.5 * size);
-        }
-    }
-    ctx.beginPath();
-    for (let i = 0; i < 48; i++) {
-        const a = (i / 48) * Math.PI * 2, r = i % 2 ? sr - 6 : sr + 4;
-        const px = cx + Math.cos(a) * r, py = sy + Math.sin(a) * r;
-        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
-    }
-    ctx.closePath();
-    const sealG = ctx.createRadialGradient(cx - 22, sy - 26, 8, cx, sy, sr + 6);
-    sealG.addColorStop(0, '#fff4cc'); sealG.addColorStop(0.45, '#eebd52'); sealG.addColorStop(1, '#8f6214');
-    ctx.fillStyle = sealG;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8;
-    ctx.fill();
-    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.beginPath(); ctx.arc(cx, sy, sr - 18, 0, Math.PI * 2);
-    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(120, 80, 10, 0.55)'; ctx.stroke();
-    ctx.direction = 'ltr';
-    ctx.font = `64px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🏆', cx, sy + 4);
-    ctx.textBaseline = 'alphabetic';
-    // תאריך וכתובת
-    ctx.direction = rtl ? 'rtl' : 'ltr';
-    ctx.font = `500 30px ${serif}`;
-    ctx.fillStyle = 'rgba(246, 230, 196, 0.9)';
-    const dateFull = new Intl.DateTimeFormat(currentLang, { day: 'numeric', month: 'long', year: 'numeric' }).format(nmDate(nmChAllDoneDate()));
-    ctx.fillText(`${dateFull} · ${NM_NAME}`, cx, 1226);
-    ctx.direction = 'ltr';
-    ctx.font = `500 24px ${sans}`;
-    ctx.fillStyle = 'rgba(243, 212, 138, 0.75)';
-    ctx.fillText('app.not10.ai', cx, 1262);
-    return cv;
-}
-
-function nmCertBlob(canvas) { return new Promise(r => canvas.toBlob(r, 'image/png')); }
-
-async function nmDownloadCertificate(btn) {
-    if (btn) btn.disabled = true;
-    try {
-        const input = document.getElementById('nm-cert-name');
-        const blob = await nmCertBlob(await nmDrawCertificate(input ? input.value.trim() : nmCertName()));
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'new-me-certificate.png';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        showAppToast(t('nm_cert_downloaded'));
-    } finally { if (btn) btn.disabled = false; }
-}
-
-// שיתוף התמונה: בטלפון - תפריט השיתוף של המערכת (רק כך אפשר לשלוח קובץ תמונה לרשתות/לוואטסאפ
-// מתוך דפדפן); בלי תמיכה בקבצים - התמונה יורדת והטקסט נשלח דרך תפריט השיתוף של האפליקציה
-async function nmShareCertificate(btn) {
-    if (btn) btn.disabled = true;
-    try {
-        const input = document.getElementById('nm-cert-name');
-        const blob = await nmCertBlob(await nmDrawCertificate(input ? input.value.trim() : nmCertName()));
-        const file = new File([blob], 'new-me-certificate.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try { await navigator.share({ files: [file], text: `${t('nm_cert_share_text')}\nhttps://${typeof SHARE_APP_HOST !== 'undefined' ? SHARE_APP_HOST : 'app.not10.ai'}` }); } catch {}
-            return;
-        }
-        await nmDownloadCertificate(null);
-        openSharePicker(`${shareBold(t('nm_cert_share_text'))}\n\n🏆 ${t('nm_cert_reason').replace('{n}', NEW_ME_CHALLENGES.length)}`);
-    } finally { if (btn) btn.disabled = false; }
-}
-
-// ---------- סטטיסטיקות מתקדמות (מצב מתקדם) ----------
-function nmRenderStats(body) {
-    if (!nmGodMode()) {
-        body.innerHTML = `<p class="nm-empty">${nmEsc(t('nm_god_desc'))}</p>`;
-        return;
-    }
-    const plan = nmGoal();
-    const today = getLocalDateString();
-    const rows = nmStats.filter(r => r.day <= today);
-    const last30 = rows.slice(-30);
-    const logged = last30.filter(r => Number(r.kcal) > 0);
-    const avg = logged.length ? Math.round(logged.reduce((a, r) => a + Number(r.kcal), 0) / logged.length) : 0;
-    // קלוריות 30 יום מול התוכנית
-    const maxK = Math.max(plan * 1.3, ...last30.map(r => Number(r.kcal) || 0));
-    const BW = 300, BH = 120;
-    const bw = BW / Math.max(1, last30.length);
-    const bars = last30.map((r, i) => {
-        const k = Number(r.kcal) || 0;
-        const h = (k / maxK) * (BH - 8);
-        const cls = !k ? 'empty' : k > plan * 1.1 ? 'over' : 'ok';
-        return `<rect x="${(i * bw + bw * 0.15).toFixed(1)}" y="${(BH - h).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${Math.max(1.5, h).toFixed(1)}" rx="1.5" class="nm-stat-bar ${cls}"/>`;
-    }).join('');
-    const planY = (BH - (plan / maxK) * (BH - 8)).toFixed(1);
-    // ימים טובים לפי יום בשבוע
-    const wd = Array.from({ length: 7 }, () => ({ good: 0, all: 0 }));
-    rows.forEach(r => { const d = nmDate(r.day).getDay(); if (Number(r.checks) > 0 || Number(r.kcal) > 0) { wd[d].all++; if (nmIsGoodDay(r)) wd[d].good++; } });
-    const wdNames = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(currentLang, { weekday: 'short' }).format(new Date(2026, 0, 4 + i)));
-    const wdHtml = wd.map((w, i) => {
-        const pct = w.all ? Math.round((w.good / w.all) * 100) : 0;
-        return `<div class="nm-wd-col"><span class="nm-wd-bar"><span style="height:${Math.max(4, pct)}%"></span></span><b><bdi dir="ltr">${w.all ? pct + '%' : '–'}</bdi></b><small>${nmEsc(wdNames[i])}</small></div>`;
-    }).join('');
-    // מגמת משקל: קצב ב-4 השבועות האחרונים + הערכה מתי מגיעים ליעד
-    const ws = nmWeights.filter(w => Number(w.weight_value) > 0);
-    let weightHtml = `<p class="nm-fine">${nmEsc(t('nm_stats_weight_none'))}</p>`;
-    if (ws.length >= 2) {
-        const from = nmAddDays(today, -28);
-        const recent = ws.filter(w => w.weight_date >= from);
-        const pts = recent.length >= 2 ? recent : ws.slice(-2);
-        const a = pts[0], b = pts[pts.length - 1];
-        const days = Math.max(1, nmDaysBetween(a.weight_date, b.weight_date));
-        const perWeek = ((Number(b.weight_value) - Number(a.weight_value)) / days) * 7;
-        const goal = Number(nmProfile.goal_weight) || 0;
-        let eta = '';
-        if (goal && perWeek < -0.05 && Number(b.weight_value) > goal) {
-            const weeks = (Number(b.weight_value) - goal) / -perWeek;
-            if (weeks < 156) eta = `<p class="nm-fine">🎯 ${nmTpl('nm_stats_weight_eta', { date: nmLongDate(nmAddDays(b.weight_date, Math.round(weeks * 7))) })}</p>`;
-        }
-        weightHtml = `${nmWeightChart([{ weight_date: nmStartDay(), weight_value: nmProfile.start_weight }].filter(w => Number(w.weight_value) > 0).concat(ws.filter(w => w.weight_date >= nmStartDay())))}
-            <p class="nm-stat-line">${nmTpl('nm_stats_weight_rate', { n: (perWeek > 0 ? '+' : perWeek < 0 ? '−' : '') + nmFmtNum(Math.abs(perWeek), 2) })}</p>${eta}`;
-    }
-    // צ'ק-אין ערב
-    const ci = rows.filter(r => r.hunger != null || r.energy != null || r.mood != null);
-    const avgOf = k => { const v = ci.map(r => r[k]).filter(x => x != null); return v.length ? v.reduce((s, x) => s + Number(x), 0) / v.length : null; };
-    const ciHtml = ci.length ? `<div class="nm-ci-avgs">${['hunger', 'energy', 'mood'].map(k => { const v = avgOf(k); return `<div><span>${NEW_ME_CHECKIN_SCALES[k][Math.max(0, Math.min(4, Math.round((v || 1) - 1)))]}</span><b><bdi dir="ltr">${v == null ? '–' : nmFmtNum(v, 1)}/5</bdi></b><small>${nmEsc(t('nm_checkin_' + k))}</small></div>`; }).join('')}</div>` : `<p class="nm-fine">${nmEsc(t('nm_stats_checkin_none'))}</p>`;
-    // אתגרים: כמה הושלמו מתוך כמה שהתחילו (כולל חזרות)
-    const tries = nmChallenges.filter(c => c.start_date <= today).length;
-    const doneN = nmChallenges.filter(c => c.status === 'done').length;
-    const timeline = nmChallenges.filter(c => c.status === 'done' && nmChDef(c.challenge_key)).sort((x, y) => String(x.completed_at).localeCompare(String(y.completed_at)))
-        .map(c => `<li><span aria-hidden="true">${nmChDef(c.challenge_key).icon}</span><span>${nmEsc(nmChTitle(c.challenge_key))}</span><small>${nmEsc(nmShortDate(String(c.completed_at).slice(0, 10)))}</small></li>`).join('');
-    body.innerHTML = `
-        <section class="nm-stat-card">
-            <h4>🔥 ${nmEsc(t('nm_stats_kcal_title'))}</h4>
-            ${logged.length ? `
-            <svg class="nm-stat-chart" viewBox="0 0 ${BW} ${BH}" preserveAspectRatio="none" aria-hidden="true">${bars}<line x1="0" x2="${BW}" y1="${planY}" y2="${planY}" class="nm-chart-goal"/></svg>
-            <p class="nm-stat-line">${nmTpl('nm_stats_kcal_avg', { n: nmFmt(avg), plan: nmFmt(plan) })}</p>` : `<p class="nm-fine">${nmEsc(t('nm_stats_empty'))}</p>`}
-        </section>
-        <section class="nm-stat-card">
-            <h4>📅 ${nmEsc(t('nm_stats_weekday_title'))}</h4>
-            <div class="nm-wd-chart">${wdHtml}</div>
-            <p class="nm-fine">${nmEsc(t('nm_stats_weekday_hint'))}</p>
-        </section>
-        <section class="nm-stat-card">
-            <h4>⚖️ ${nmEsc(t('nm_stats_weight_title'))}</h4>
-            ${weightHtml}
-        </section>
-        <section class="nm-stat-card">
-            <h4>🌙 ${nmEsc(t('nm_stats_checkin_title'))}</h4>
-            ${ciHtml}
-        </section>
-        <section class="nm-stat-card">
-            <h4>🏆 ${nmEsc(t('nm_stats_challenges_title'))}</h4>
-            <p class="nm-stat-line">${nmTpl('nm_stats_challenges_line', { done: nmFmt(doneN), tries: nmFmt(tries) })}</p>
-            ${timeline ? `<ul class="nm-ch-timeline">${timeline}</ul>` : ''}
-        </section>`;
 }

@@ -7363,13 +7363,11 @@ button.nm-letter-card { cursor: pointer; }
 .nm-letter-input:focus { outline: none; border-color: var(--accent-pink); }
 @media (prefers-reduced-motion: reduce) { .nm-letter-card.ready .nm-envelope { animation: none; } }
 
-/* ---------- New Me: המתנה (מכתב, תעודה, מצב מתקדם), סטטיסטיקות מתקדמות ומראה זהב ---------- */
+/* ---------- NOT10 Nourish+: המתנה בסוף (Sky הזהוב, מדליה, 200 פעולות AI, יומן החלומות, מכתב שכבר נכתב) ---------- */
 .nm-gift-locked { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 8px; text-align: center; }
 .nm-gift-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 16px 18px; border-radius: 26px; text-align: center; background: radial-gradient(circle at 50% 0%, color-mix(in srgb, #f3c75e 26%, transparent), transparent 70%), var(--bg-glass); border: 1px solid color-mix(in srgb, #e3b04b 55%, var(--border-color)); box-shadow: 0 14px 34px color-mix(in srgb, #e3b04b 22%, transparent); }
 .nm-gift-hero h3 { margin: 0; font-size: 1.35rem; color: var(--text-primary); text-wrap: balance; }
 .nm-gift-hero .nm-fine { margin: 0; max-width: 34ch; }
-.nm-gift-burst { font-size: 2.6rem; line-height: 1; animation: nmGiftBob 3s ease-in-out infinite; }
-@keyframes nmGiftBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-4deg); } }
 .nm-gift-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 22px; border: 1px solid color-mix(in srgb, #e3b04b 30%, var(--border-color)); background: var(--bg-row); }
 .nm-gift-card h4 { margin: 0; font-size: 1.02rem; color: var(--text-primary); }
 .nm-gift-card .nm-fine { margin: 0; }
@@ -7381,60 +7379,12 @@ button.nm-letter-card { cursor: pointer; }
 .nm-gift-envelope.opening .env-seal, .nm-gift-envelope.opening .env-star { opacity: 0; transition: opacity .25s ease; }
 @keyframes nmEnvLift { 0% { transform: scale(1); } 40% { transform: scale(1.08) rotate(-3deg); } 100% { transform: scale(.92) translateY(10px); opacity: .4; } }
 .nm-gold-btn { background: linear-gradient(135deg, #f6d27a, #c48a24 55%, #f3c75e); color: #2b1a02; box-shadow: 0 8px 22px rgba(196, 138, 36, .35); }
-.nm-letter-paper { position: relative; padding: 22px 20px 18px; border-radius: 16px; background: linear-gradient(180deg, #fffaf0, #fbf0d9); color: #3a2a12; box-shadow: 0 10px 28px rgba(0, 0, 0, .18), inset 0 0 0 1px rgba(196, 138, 36, .25); background-image: repeating-linear-gradient(180deg, transparent 0 31px, rgba(196, 138, 36, .14) 31px 32px), linear-gradient(180deg, #fffaf0, #fbf0d9); }
+.nm-letter-paper { position: relative; padding: 22px 20px 18px; border-radius: 16px; background: linear-gradient(180deg, #fffaf0, #fbf0d9); color: #3a2a12; box-shadow: 0 10px 28px rgba(0, 0, 0, .18), inset 0 0 0 1px rgba(196, 138, 36, .25); background-image: repeating-linear-gradient(180deg, transparent 0 18px, rgba(196, 138, 36, .14) 18px 19px, transparent 19px 32px), linear-gradient(180deg, #fffaf0, #fbf0d9); }
 .nm-letter-paper.just-opened { animation: nmPaperIn .7s cubic-bezier(.2, 1.2, .4, 1); }
 @keyframes nmPaperIn { from { transform: translateY(24px) scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 .nm-letter-body { margin: 0; font-size: 1rem; line-height: 2; white-space: normal; overflow-wrap: anywhere; }
 .nm-letter-date { margin: 12px 0 0; font-size: .8rem; color: #8a6a2e; text-align: end; }
-.nm-cert-frame { position: relative; border-radius: 16px; overflow: hidden; background: #130a26; aspect-ratio: 4 / 5; box-shadow: 0 12px 30px rgba(0, 0, 0, .28); }
-.nm-cert-preview { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
-.nm-cert-preview.ready { opacity: 1; }
-.nm-cert-frame .nm-loading-inline { position: absolute; inset: 0; height: auto; border-radius: 0; background: #1d0f36; }
-.nm-gift-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.nm-gift-actions .nm-btn-ghost { width: 100%; }
-.nm-god-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: .88rem; color: var(--text-primary); }
-.nm-god-switch { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, #f3c75e 10%, var(--bg-glass)); font-weight: 700; cursor: pointer; }
-.nm-god-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.nm-god-switch-track { position: relative; width: 50px; height: 28px; flex-shrink: 0; border-radius: 999px; background: color-mix(in srgb, var(--text-secondary) 30%, transparent); transition: background .25s ease; }
-.nm-god-switch-track::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transition: inset-inline-start .25s ease; }
-.nm-god-switch input:checked + .nm-god-switch-track { background: linear-gradient(135deg, #f6d27a, #c48a24); }
-.nm-god-switch input:checked + .nm-god-switch-track::after { inset-inline-start: 25px; }
-.nm-god-switch input:focus-visible + .nm-god-switch-track { outline: 2px solid #e3b04b; outline-offset: 2px; }
-.nm-stat-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--bg-row); }
-.nm-stat-card h4 { margin: 0; font-size: 1rem; color: var(--text-primary); }
-.nm-stat-card .nm-fine { margin: 0; }
-.nm-stat-chart { width: 100%; height: 120px; display: block; }
-.nm-stat-bar.ok { fill: color-mix(in srgb, var(--accent-purple) 75%, transparent); }
-.nm-stat-bar.over { fill: color-mix(in srgb, var(--accent-gold) 85%, transparent); }
-.nm-stat-bar.empty { fill: color-mix(in srgb, var(--text-secondary) 25%, transparent); }
-.nm-stat-line { margin: 0; font-size: .86rem; font-weight: 700; color: var(--text-primary); }
-.nm-wd-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }
-.nm-wd-col { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.nm-wd-bar { position: relative; width: 100%; max-width: 30px; height: 90px; border-radius: 8px; background: color-mix(in srgb, var(--text-secondary) 14%, transparent); overflow: hidden; }
-.nm-wd-bar > span { position: absolute; inset-inline: 0; bottom: 0; border-radius: 8px; background: var(--nm-grad); }
-.nm-wd-col b { font-size: .72rem; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.nm-wd-col small { font-size: .7rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.nm-ci-avgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.nm-ci-avgs > div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: var(--bg-glass); }
-.nm-ci-avgs span { font-size: 1.4rem; }
-.nm-ci-avgs b { font-size: .9rem; color: var(--text-primary); }
-.nm-ci-avgs small { font-size: .72rem; color: var(--text-secondary); }
-.nm-ch-timeline { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
-.nm-ch-timeline li { display: flex; align-items: center; gap: 10px; font-size: .85rem; color: var(--text-primary); }
-.nm-ch-timeline li span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
-.nm-ch-timeline small { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-/* מצב מתקדם: מראה זהב */
-[data-nm-god] .nm-root, [data-nm-god] .nm-sheet-overlay { --nm-grad: linear-gradient(135deg, #f6d27a, #c48a24 55%, #f3c75e); }
-[data-nm-god] #nm-ring-grad stop:first-child { stop-color: #fbe7a6; }
-[data-nm-god] #nm-ring-grad stop:last-child { stop-color: #c48a24; }
-[data-nm-god] .nm-hero-card { border: 1.5px solid color-mix(in srgb, #e3b04b 75%, transparent); box-shadow: 0 14px 34px color-mix(in srgb, #e3b04b 30%, transparent); background: linear-gradient(160deg, color-mix(in srgb, #f3c75e 22%, var(--bg-glass)), color-mix(in srgb, #f3c75e 6%, var(--bg-glass))); }
-[data-nm-god] .nm-tile { background: linear-gradient(160deg, color-mix(in srgb, #f3c75e 10%, var(--bg-row)), var(--bg-row)); }
-[data-nm-god] .nm-section-head h3::before { content: "✦ "; color: #d9a43a; }
-[data-nm-god] .nm-hero-card .nm-eyebrow::after { content: ' 👑'; }
-[data-nm-god] .nm-tile, [data-nm-god] .nm-meal { border-color: color-mix(in srgb, #e3b04b 32%, var(--border-color)); }
-[data-nm-god] .nm-btn-primary { color: #2b1a02; box-shadow: 0 8px 22px rgba(196, 138, 36, .32); }
-[data-nm-god] .nm-check.on { color: #2b1a02; }
-@media (prefers-reduced-motion: reduce) { .nm-gift-burst, .nm-letter-paper.just-opened, .nm-gift-envelope.opening svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .nm-letter-paper.just-opened, .nm-gift-envelope.opening svg { animation: none; } }
 
 /* ---------- New Me: הזמנה לבחור אתגר (בלי "אתגר השבוע"), קישור לכל האתגרים, כרטיס שתייה מתקפל ---------- */
 .nm-ch-strip-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; font-size: .78rem; font-weight: 800; letter-spacing: .04em; color: var(--text-secondary); }
@@ -17161,6 +17111,75 @@ html.light-mode[data-color-theme="gold_sparkle"] .home-note-send { background: t
 .nmg-bag-back { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 4px; margin: 0 0 4px; padding: 7px 14px 7px 9px; border: 1px solid rgba(201, 182, 255, 0.5); border-radius: 999px; background: rgba(20, 12, 40, 0.5); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .nmg-bag-back svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 html[dir="rtl"] .nmg-bag-back svg { transform: scaleX(-1); }
+
+/* 🏆 NOT10 Nourish+: Sky הזהוב, המתנה בסוף ויומן החלומות (בחירה 8, 2026-12-18) */
+/* Sky גדל יחד עם הדרך: עם כל אתגר מתוך ה-22 הוא קצת יותר גדול ויותר מואר (--sky-lv 0..1, nmgGrowLevel) */
+.nmh-me { --sky-grow: calc(.9 + var(--sky-lv, 1) * .1); transform: scale(calc(var(--mes, 1) * var(--sky-grow))) rotate(var(--tilt, 0deg)); }
+.nmh-me:not(.has-3d)::before { content: ""; position: absolute; left: 6%; right: 6%; top: 18%; bottom: 0; z-index: 0; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 226, 150, calc(.06 + var(--sky-lv, 0) * .3)), rgba(255, 226, 150, 0)); }
+.nmh-me.has-3d::before { opacity: calc(.55 + var(--sky-lv, 0) * .45); transform: scale(calc(.85 + var(--sky-lv, 0) * .25)); }
+.nmh-me.is-gold img { filter: drop-shadow(0 0 10px rgba(255, 214, 120, .75)) drop-shadow(0 0 24px rgba(255, 190, 90, .35)); }
+.nmh-me.is-gold.has-3d::before { background: radial-gradient(closest-side, rgba(255, 214, 120, .5), rgba(255, 190, 90, .16) 62%, rgba(255, 190, 90, 0)); }
+/* הכתר והמדליה מעל הדגם החי - בדיוק במקום שלהם בתמונה (הראש והחזה), מרחפים איתו */
+.nmh-me .nmg-crown, .nmh-me .nmg-medal { display: none; }
+.nmh-me.is-gold.has-3d .nmg-crown, .nmh-me.is-gold.has-3d .nmg-medal { display: block; position: absolute; z-index: 2; pointer-events: none; transition: opacity .25s ease; animation: nmgMeFloat 4.4s ease-in-out infinite; }
+.nmh-me .nmg-crown { left: 16%; top: 60.5%; width: 14%; }
+.nmh-me .nmg-crown svg { display: block; width: 100%; height: auto; transform: rotate(-4deg); filter: drop-shadow(0 0 4px rgba(255, 214, 120, .8)); }
+.nmh-me .nmg-medal { left: 21.5%; top: 81.5%; width: 7.5%; }
+.nmh-me .nmg-medal svg { display: block; width: 100%; height: auto; }
+.nmh-me.is-turned .nmg-crown, .nmh-me.is-turned .nmg-medal, .nmh-me.is-flying .nmg-crown, .nmh-me.is-flying .nmg-medal { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .nmh-me.is-gold.has-3d .nmg-crown, .nmh-me.is-gold.has-3d .nmg-medal { animation: none; } }
+/* "הדמות שלי": ארבע צורות בשתי שורות, הזהובה עם מסגרת זהב, ופס הגדילה מתחת */
+.nmg-me-row:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nmg-me-row:has(> :nth-child(4)) .nmg-me-card { padding-top: 38px; }
+.nmg-me-card.is-gold { background: linear-gradient(160deg, color-mix(in srgb, #f5c75a 22%, var(--bg-row)), var(--bg-row)); }
+.nmg-me-card.is-gold.is-next img { filter: brightness(0) drop-shadow(0 0 6px rgba(255, 214, 120, .85)); opacity: .8; }
+.nmg-me-card.is-gold.is-now { box-shadow: 0 0 0 2px #e3b04b, 0 0 18px -4px #e3b04b; }
+.nmg-me-card.is-gold.is-now small { color: color-mix(in srgb, #b7791f 80%, var(--text-primary)); }
+.nmg-me-grow { display: flex; flex-direction: column; gap: 6px; margin: -4px 0 14px; font-size: .84rem; font-weight: 700; color: var(--text-primary); text-align: center; text-wrap: balance; }
+.nmg-me-grow-bar { display: block; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--text-secondary) 18%, transparent); overflow: hidden; }
+.nmg-me-grow-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a7f3d0, #d8b4fe, #f5c75a); }
+/* המהפך לצורה הזהובה: נצנצים בזהב והמשפט ש-Sky גדל יחד */
+.nmg-evolve.is-gold .nmg-ev-sparks i, .nmg-evolve.is-gold .nmg-ev-sparks i:nth-child(3n), .nmg-evolve.is-gold .nmg-ev-sparks i:nth-child(3n+1) { background: #ffd27a; box-shadow: 0 0 12px #f5c75a, 0 0 4px #fff; }
+.nmg-evolve.is-gold .nmg-ev-ring { border-color: rgba(255, 214, 120, .9); box-shadow: 0 0 48px rgba(255, 214, 120, .7), inset 0 0 40px rgba(255, 214, 120, .45); }
+.nmg-ev-text .nmg-ev-grew { max-width: 30ch; margin-inline: auto; font-size: .95rem; font-weight: 600; line-height: 1.5; opacity: .92; text-wrap: balance; }
+/* מסך המתנה */
+.nm-gift-sky { position: relative; width: min(280px, 82%); margin: 2px auto 4px; }
+.nm-gift-sky::before { content: ""; position: absolute; inset: -6% -4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 214, 120, .45), rgba(255, 214, 120, 0)); }
+.nm-gift-sky img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 0 14px rgba(255, 214, 120, .6)); animation: nmgMeFloat 4.4s ease-in-out infinite; }
+.nm-gift-grew { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 0; max-width: 36ch; text-wrap: balance; }
+.nm-gift-grew b { font-size: 1rem; color: color-mix(in srgb, #b7791f 70%, var(--text-primary)); }
+.nm-gift-grew span { font-size: .9rem; line-height: 1.55; color: var(--text-secondary); }
+.nm-gift-medal { flex-direction: row; align-items: center; gap: 14px; }
+.nm-gift-medal-ic { flex: 0 0 auto; width: 48px; }
+.nm-gift-medal-ic svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 10px rgba(185, 127, 31, .35)); }
+.nm-gift-medal-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nm-gift-card h4 .ic-spark-svg { width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+.nm-gift-ai-done { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 14px; font-weight: 800; color: var(--text-primary); background: color-mix(in srgb, #f5c75a 18%, var(--bg-glass)); }
+.nm-gift-ai-done svg { width: 20px; height: 20px; flex: 0 0 auto; color: #b7791f; }
+.nm-dreams-closed { display: flex; align-items: center; gap: 14px; }
+.nm-dreams-closed > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nm-dreams-book { flex: 0 0 auto; width: 58px; }
+.nm-dreams-book svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 14px rgba(59, 35, 102, .35)); }
+.nm-dreams-book.small { display: inline-block; width: 26px; margin-inline-end: 8px; vertical-align: middle; }
+.nm-dreams h4 { display: flex; align-items: center; }
+.nm-dreams-pages { display: flex; flex-direction: column; gap: 12px; }
+.nm-dreams-page { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; background: linear-gradient(180deg, #fffaf0, #fbf0d9); color: #3a2a12; box-shadow: 0 8px 20px rgba(0, 0, 0, .12); }
+.nm-dreams-page b { font-size: .95rem; text-wrap: balance; }
+.nm-dreams-page textarea { width: 100%; box-sizing: border-box; min-height: 96px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid rgba(185, 127, 31, .35); background: rgba(255, 255, 255, .7); color: #3a2a12; font: inherit; font-size: .95rem; line-height: 1.7; resize: vertical; }
+.nm-dreams-page textarea::placeholder { color: rgba(58, 42, 18, .5); }
+.nm-dreams-page textarea:focus { outline: none; border-color: #c48a24; }
+.nm-dreams.just-opened .nm-dreams-pages { animation: nmPaperIn .7s cubic-bezier(.2, 1.2, .4, 1); }
+@media (prefers-reduced-motion: reduce) { .nm-gift-sky img, .nm-dreams.just-opened .nm-dreams-pages { animation: none; } }
+/* שורת הזהב בראש ההישגים */
+.nm-badges-gold { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; padding: 12px 14px; border-radius: 18px; border: 1.5px solid color-mix(in srgb, #e3b04b 70%, transparent); background: linear-gradient(135deg, color-mix(in srgb, #f5c75a 26%, var(--bg-glass)), color-mix(in srgb, #f5c75a 8%, var(--bg-glass))); box-shadow: 0 10px 26px color-mix(in srgb, #e3b04b 22%, transparent); }
+.nm-badges-gold-ic { flex: 0 0 auto; width: 34px; }
+.nm-badges-gold-ic svg { display: block; width: 100%; height: auto; }
+.nm-badges-gold-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.nm-badges-gold-text b { font-size: .95rem; color: var(--text-primary); }
+.nm-badges-gold-text small { font-size: .8rem; color: var(--text-secondary); }
+/* הפתק מ-Sky בבקבוק (כשאין מכתב מהעבר) */
+.srp-sky-note .nm-letter-date { font-weight: 800; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

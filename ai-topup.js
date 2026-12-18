@@ -20,7 +20,8 @@ const AIQ_5000_ON = true;
 // גם לפרימיום / NOT10 Nourish+ בלי חבילה קודמת (2026-12-13) - דלוק: create-checkout-session עם אותו תנאי עלה לשרת באישורה
 const AIQ_5000_FOR_PAID = true;
 // promo_100 = 100 פעולות במתנה מקוד הטבה (2026-12-18) - נגמרות יחד עם הפרימיום של המתנה
-const AIQ_PACK_SIZE = { topup_100: 100, topup_1000: 1000, topup_5000: 5000, promo_100: 100 };
+// gift_200 = 200 פעולות במתנה בסוף כל 22 האתגרים של NOT10 Nourish+ (2026-12-18, claim_nourish_gift_ai) - פעם אחת, בלי תפוגה
+const AIQ_PACK_SIZE = { topup_100: 100, topup_1000: 1000, topup_5000: 5000, promo_100: 100, gift_200: 200 };
 
 // התוכנית של החשבון - בדיוק כמו aiPlanFor בשרת
 function aiqPlan() {

@@ -10,12 +10,22 @@
 // (בכפתור ובמסך התיק) הוא צילום של התיק שלה בתלת־ממד: world/3d/ava-bag.png
 // שם הדמות (לפי בקשה מפורשת, 2026-10-21: "מעכשיו בכל השפות קוראים לו Sky") - אותו שם בכל השפות; השלבים: Sky 1/2/3
 const NM_CHAR_NAME = 'Sky';
-function nmCharName(n) { return n ? `${NM_CHAR_NAME} ${n}` : NM_CHAR_NAME; }
+// הצורה האחרונה (בחירה 8, 2026-12-18): Sky הזהוב - כנפי זהב, כתר ומדליה. מגיעים אליה רק בסוף כל 22 האתגרים (nmChAllDone),
+// אי אפשר לקנות אותה, והיא נשארת לתמיד. התמונה world/3d/ava-me4.png (עם הכתר והמדליה) והדגם world/3d/me4.glb (Sky 3 בזהב)
+function nmCharName(n) { return n === 4 ? t('nm_me_gold_name') : n ? `${NM_CHAR_NAME} ${n}` : NM_CHAR_NAME; }
 const NMG_STAGES = [
     { n: 1, img: '3d/ava-me1.png', at: 0, ratio: 327 / 403 },
     { n: 2, img: '3d/ava-me2.png', at: 4, ratio: 399 / 365 },
     { n: 3, img: '3d/ava-me3.png', at: 9, ratio: 425 / 245 },
+    { n: 4, img: '3d/ava-me4.png', at: Infinity, ratio: 425 / 245, gold: true },
 ];
+// הכתר והמדליה המצוירים - על Sky הזהוב בתלת־ממד (בתמונה הם כבר מצוירים), במסך המתנה ובשורת הזהב בהישגים
+const NMG_CROWN_SVG = '<svg class="nmg-crown-svg" viewBox="0 0 64 44" aria-hidden="true"><defs><linearGradient id="nmgCrownG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f5c75a"/><stop offset="1" stop-color="#c08a26"/></linearGradient></defs><path d="M8 38L4 12l15 12L32 5l13 19 15-12-4 26z" fill="url(#nmgCrownG)" stroke="#8a5a12" stroke-width="2" stroke-linejoin="round"/><rect x="7" y="34" width="50" height="8" rx="3" fill="url(#nmgCrownG)" stroke="#8a5a12" stroke-width="2"/><circle cx="4" cy="11" r="3.4" fill="#fff3c4" stroke="#8a5a12" stroke-width="1.5"/><circle cx="32" cy="5" r="3.8" fill="#fff3c4" stroke="#8a5a12" stroke-width="1.5"/><circle cx="60" cy="11" r="3.4" fill="#fff3c4" stroke="#8a5a12" stroke-width="1.5"/><path d="M32 18l4 6-4 6-4-6z" fill="#c77dff" stroke="#6b2fa0" stroke-width="1.2"/><circle cx="18" cy="38" r="2.2" fill="#ff8fc8"/><circle cx="32" cy="38" r="2.2" fill="#a78bfa"/><circle cx="46" cy="38" r="2.2" fill="#ff8fc8"/></svg>';
+const NMG_MEDAL_SVG = '<svg class="nmg-medal-svg" viewBox="0 0 40 56" aria-hidden="true"><defs><linearGradient id="nmgMedalG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#f5c75a"/><stop offset="1" stop-color="#b97f1f"/></linearGradient></defs><path d="M6 0h11l6 22H12z" fill="#c77dff"/><path d="M34 0H23l-6 22h11z" fill="#ff8fc8"/><circle cx="20" cy="36" r="15" fill="url(#nmgMedalG)" stroke="#8a5a12" stroke-width="2"/><circle cx="20" cy="36" r="10.5" fill="none" stroke="#fff3c4" stroke-width="1.4" opacity=".8"/><path d="M20 28.5l2.3 4.7 5.2.8-3.75 3.65.9 5.15L20 40.4l-4.65 2.4.9-5.15-3.75-3.65 5.2-.8z" fill="#fff8dc" stroke="#a0701c" stroke-width=".8"/></svg>';
+function nmgGoldReached() { return typeof nmChAllDone === 'function' && typeof nmChallenges !== 'undefined' && nmChAllDone(); }
+// Sky גדל יחד עם הדרך (לפי בקשה מפורשת: "משתפר וגודל בדיוק כמו הדרך של המשתמש"): כל אתגר מתוך ה-22 מגדיל אותו קצת ומוסיף
+// לו אור (0..1), ובין לבין הוא מחליף צורה (Sky 1 → 2 → 3 → הזהוב בסוף)
+function nmgGrowLevel() { const total = typeof NEW_ME_CHALLENGES !== 'undefined' ? NEW_ME_CHALLENGES.length : 22; const d = typeof nmChDoneMainCount === 'function' ? nmChDoneMainCount() : 0; return Math.max(0, Math.min(1, d / Math.max(1, total))); }
 // המקומות במפה, לפי הסדר שבו הם נפתחים (המפתח הראשון = החדר)
 const NMG_MAP = [
     { id: 'hall', img: 'forest-gate.jpg', name: () => t('nm_map_gate'), at: 0 },
@@ -64,7 +74,7 @@ const NMG_ICONS = {
 };
 function nmgIcon(k) { return `<svg class="nmg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NMG_ICONS[k]}</svg>`; }
 function nmgKeys() { return typeof roomKeys === 'function' && typeof roomLoaded !== 'undefined' && roomLoaded ? roomKeys() : 0; }
-function nmgStage(keys = nmgKeys()) { return NMG_STAGES.slice().reverse().find(s => keys >= s.at) || NMG_STAGES[0]; }
+function nmgStage(keys = nmgKeys()) { return nmgGoldReached() ? NMG_STAGES[3] : NMG_STAGES.slice().reverse().find(s => keys >= s.at) || NMG_STAGES[0]; }
 // הדמות שמוצגת: מי שרוצה יכול להחזיר דמות קודמת (2026-10-16, לפי בקשה מפורשת) - new_me_room.me_pick; ריק = השלב שהמפתחות הגיעו אליו
 function nmgShownStage(keys = nmgKeys()) {
     const cur = nmgStage(keys);
@@ -205,7 +215,7 @@ const NMG_BAG_GROUPS = {
 };
 function nmgBagItems() {
     const all = nmTiles();
-    const extra = all.filter(k => k === 'gift' || k === 'stats');
+    const extra = all.filter(k => k === 'gift');
     return ['world', 'journey', 'feats', 'body', 'menuset', 'shop'].concat(extra);
 }
 function nmgBagGroupItems(g) { return NMG_BAG_GROUPS[g].items.filter(k => k !== 'pdf' || nmPdfEnabled()); }
@@ -338,10 +348,12 @@ function nmgMeScale(y) { return Math.max(0.6, Math.min(1, 0.6 + (y - 380) / 260 
 // the whole figure stays inside the hall, also turned sideways while flying (her report 2026-11-15: "כשהיא עפה ... נחתכת"):
 // half its width at this depth (it is smaller further back) plus a little for the glow. Doors 3 and 5 at the edge are still reachable
 function nmgMeClamp(p) { const y = Math.max(360, Math.min(650, p.y)), m = 66 * nmgMeScale(y) + 4; return { x: Math.max(m, Math.min(NMH_W - m, p.x)), y }; }
-function nmgMeStyle(p) { return `left:${nmhX(p.x - NMG_ME_W / 2)};top:${nmhY(p.y - NMG_ME_H / 2)};width:${nmhX(NMG_ME_W)};height:${nmhY(NMG_ME_H)};--mes:${nmgMeScale(p.y).toFixed(3)}`; }
+function nmgMeStyle(p) { return `left:${nmhX(p.x - NMG_ME_W / 2)};top:${nmhY(p.y - NMG_ME_H / 2)};width:${nmhX(NMG_ME_W)};height:${nmhY(NMG_ME_H)};--mes:${nmgMeScale(p.y).toFixed(3)};--sky-lv:${nmgGrowLevel().toFixed(3)}`; }
 function nmgMeHallHtml() {
     const s = nmgShownStage();
-    return `<button type="button" class="nmh-me nmg-me-${s.n}" style="${nmgMeStyle(nmgMePos || NMG_ME_HOME)}" onpointerdown="nmgMeDown(event)" onclick="nmgMeClick()" aria-label="${nmEsc(t('nm_me_aria').replace('{name}', nmCharName(s.n)))}"><img src="world/${s.img}" alt="" draggable="false"></button>`;
+    // הכתר והמדליה מעל הדגם החי (בתמונה הם כבר מצוירים) - נעלמים לרגע כשהוא מסתובב (is-turned), וחוזרים כשהוא פונה אלינו
+    const gold = s.gold ? `<span class="nmg-crown" aria-hidden="true">${NMG_CROWN_SVG}</span><span class="nmg-medal" aria-hidden="true">${NMG_MEDAL_SVG}</span>` : '';
+    return `<button type="button" class="nmh-me nmg-me-${s.n}${s.gold ? ' is-gold' : ''}" style="${nmgMeStyle(nmgMePos || NMG_ME_HOME)}" onpointerdown="nmgMeDown(event)" onclick="nmgMeClick()" aria-label="${nmEsc(t('nm_me_aria').replace('{name}', nmCharName(s.n)))}"><img src="world/${s.img}" alt="" draggable="false">${gold}</button>`;
 }
 function nmgMeClick() { if (nmgMeDragged) { nmgMeDragged = false; return; } nmgOpenMe(); }
 // הכניסות שאפשר לגעת בהן: דלתות 1–5 וקשת הפרחים לגג. hit = אזור הכניסה, front = איפה הדמות עומדת כשחוזרים משם
@@ -449,24 +461,29 @@ function nmgMeSpark(hall, p) {
     hall.appendChild(s);
     setTimeout(() => s.remove(), 900);
 }
-// "הדמות שלי": שלושת השלבים. כל דמות שכבר הגיעו אליה - נגיעה בוחרת אותה (גם להחזיר דמות קודמת), והמוצגת עם מסגרת
+// "הדמות שלי": ארבעת השלבים (הרביעי - Sky הזהוב, בסוף כל האתגרים), ומתחת - כמה Sky כבר גדל יחד עם הדרך. כל דמות שכבר הגיעו אליה - נגיעה בוחרת אותה (גם להחזיר דמות קודמת), והמוצגת עם מסגרת
 function nmgOpenMe() {
     const keys = nmgKeys();
     const cur = nmgStage(keys);
     const shown = nmgShownStage(keys);
+    const total = typeof NEW_ME_CHALLENGES !== 'undefined' ? NEW_ME_CHALLENGES.length : 22;
+    const doneMain = typeof nmChDoneMainCount === 'function' ? Math.min(total, nmChDoneMainCount()) : 0;
+    const goldLeft = Math.max(0, total - doneMain);
+    const nextText = s => s.gold ? (goldLeft === 1 ? t('wm_gate_left_one') : t('wm_gate_left_many').replace('{n}', nmFmt(goldLeft))) : t('nm_me_next').replace('{n}', nmFmt(s.at - keys));
     const ov = nmOpenSheet(`
         <h4>${nmEsc(t('nm_me_title'))}</h4>
         <div class="nmg-me-row">${NMG_STAGES.map(s => {
             const reached = s.n <= cur.n;
             const state = !reached ? 'is-next' : s.n === shown.n ? 'is-now' : 'is-past';
             const body = `<span class="nmg-me-pic"><img src="world/${s.img}" alt=""></span>
-                <b>${nmEsc(nmCharName(s.n))}</b>
-                <small>${state === 'is-now' ? nmEsc(t('nm_me_on_screen')) : state === 'is-past' ? nmEsc(t('nm_me_choose')) : nmEsc(t('nm_me_next').replace('{n}', nmFmt(s.at - keys)))}</small>`;
+                <b>${s.gold && !reached ? '?' : nmEsc(nmCharName(s.n))}</b>
+                <small>${state === 'is-now' ? nmEsc(t('nm_me_on_screen')) : state === 'is-past' ? nmEsc(t('nm_me_choose')) : nmEsc(nextText(s))}</small>`;
             // 💎 לכל Me שנפתח - כפתור קטן לשיתוף הכרטיס שלו (תמונה)
             return reached
-                ? `<div class="nmg-me-slot"><button type="button" class="nmg-me-card ${state}" data-me-pick="${s.n}" aria-pressed="${state === 'is-now'}">${body}</button><button type="button" class="nmg-me-share" data-me-share="${s.n}" aria-label="${nmEsc(t('nm_card_share'))} – ${nmEsc(nmCharName(s.n))}" title="${nmEsc(t('nm_card_share'))}">${NMG_SHARE_SVG}</button></div>`
-                : `<div class="nmg-me-slot"><div class="nmg-me-card ${state}">${body}</div></div>`;
+                ? `<div class="nmg-me-slot"><button type="button" class="nmg-me-card ${state}${s.gold ? ' is-gold' : ''}" data-me-pick="${s.n}" aria-pressed="${state === 'is-now'}">${body}</button><button type="button" class="nmg-me-share" data-me-share="${s.n}" aria-label="${nmEsc(t('nm_card_share'))} – ${nmEsc(nmCharName(s.n))}" title="${nmEsc(t('nm_card_share'))}">${NMG_SHARE_SVG}</button></div>`
+                : `<div class="nmg-me-slot"><div class="nmg-me-card ${state}${s.gold ? ' is-gold' : ''}">${body}</div></div>`;
         }).join('')}</div>
+        <div class="nmg-me-grow"><span>${nmEsc(t('nm_me_grow').replace('{done}', nmFmt(doneMain)).replace('{total}', nmFmt(total)))}</span><span class="nmg-me-grow-bar" aria-hidden="true"><i style="width:${Math.max(4, Math.round(doneMain / total * 100))}%"></i></span></div>
         <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>`, 'nmg-me-sheet');
     ov.querySelectorAll('[data-me-share]').forEach(b => b.addEventListener('click', async () => {
         if (b.disabled) return;
@@ -505,7 +522,7 @@ function nmgPlayEvolve(from, to) {
     nmgEvolving = true;
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ov = document.createElement('div');
-    ov.className = 'nmg-evolve';
+    ov.className = 'nmg-evolve' + (to.gold ? ' is-gold' : '');
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-label', t('nm_me_evolved'));
     const sparks = Array.from({ length: 18 }, (_, i) => `<i style="--a:${i * 20}deg;--d:${(i % 6) * 0.12}s"></i>`).join('');
@@ -517,7 +534,7 @@ function nmgPlayEvolve(from, to) {
             <img class="nmg-ev-to" src="world/${to.img}" alt="">
             <div class="nmg-ev-flash" aria-hidden="true"></div>
         </div>
-        <div class="nmg-ev-text"><b>${nmEsc(nmCharName(to.n))}</b><span>${nmEsc(t('nm_me_evolved'))}</span></div>
+        <div class="nmg-ev-text"><b>${nmEsc(nmCharName(to.n))}</b><span>${nmEsc(to.gold ? t('nm_sky_grew_title') : t('nm_me_evolved'))}</span>${to.gold ? `<span class="nmg-ev-grew">${nmEsc(t('nm_sky_grew_text'))}</span>` : ''}</div>
         <button type="button" class="nm-btn-primary nmg-ev-go">${nmEsc(t('nm_continue'))}</button>`;
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
     void ov.offsetWidth;
@@ -607,7 +624,7 @@ document.addEventListener('keydown', e => {
 // Me1 מדבר בלי פעלים בהווה (לא "אני אוהב/ת") - כדי שיתאים בכל שפה; למשתמש/ת - תמיד בלשון שמתאימה לכולם
 const NM1_ART = { hello: 'world/me1-hello.webp', dreams: 'world/me1-dreams.webp', joy: 'world/me1-joy.webp', heart: 'world/me1-heart.webp' };
 const NM1_INTRO = [['nm_m1_hi_title', 'nm_m1_hi_text'], [null, 'nm_m1_menu_text'], [null, 'nm_m1_day_text'], [null, 'nm_m1_magic_text'], [null, 'nm_m1_ready_text']];
-const NM1_STEP_LINES = { agree: 'nm_m1_q_agree', about: 'nm_m1_q_about', plan: 'nm_m1_q_plan', times: 'nm_m1_q_times', names: 'nm_m1_q_names', menu: 'nm_m1_q_menu', letter: 'nm_m1_q_letter' };
+const NM1_STEP_LINES = { agree: 'nm_m1_q_agree', about: 'nm_m1_q_about', plan: 'nm_m1_q_plan', times: 'nm_m1_q_times', names: 'nm_m1_q_names', menu: 'nm_m1_q_menu' };
 const NM1_TIPS = ['nm_m1_tip_rice', 'nm_m1_tip_love', 'nm_m1_tip_ai'];
 // בלי אימוג'י בשורות של Sky (לפי בקשה מפורשת, 2026-10-21): נורה מצוירת, וחץ קטן שמראה שיש עוד עצה (נגיעה = הבאה)
 const NM1_BULB_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>';
@@ -885,7 +902,7 @@ function nm1Resume(kind) {
 // (לפי בקשה מפורשת, 2026-10-20: "לעשות כרטיס לכל ME שנפתח ושיהיה אפשר לשלוח את זה בוואטסאפ שיהיה כמו כרטיס מגנט זכוכית
 // שאפשר יהיה להראות לחברים... שאי אפשר יהיה להעתיק רק להראות שיש כמו תמונה כזו שלי עם השם או משהו מעניין"). תמונה (לא קישור
 // ולא קובץ של הדמות): הדמות על כרטיס זכוכית בשמי לילה, בצבע של השלב, השם הפרטי, היום במסע והמפתחות, והמשפט של העולם הקסום
-const NMG_CARD_HUES = { 1: ['#a7f3d0', '#5eead4'], 2: ['#d8b4fe', '#a78bfa'], 3: ['#fde68a', '#f9a8d4'] };
+const NMG_CARD_HUES = { 1: ['#a7f3d0', '#5eead4'], 2: ['#d8b4fe', '#a78bfa'], 3: ['#fde68a', '#f9a8d4'], 4: ['#fde68a', '#f5c75a'] };
 const NMG_SHARE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 function nmgLoadImg(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
 function nmgHexA(hex, a) { const v = parseInt(hex.slice(1), 16); return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${a})`; }
