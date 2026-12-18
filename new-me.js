@@ -2115,16 +2115,23 @@ function nmQuizMenuHtml(q) {
 // בשאלון - בסוף שלב התפריט; למי שכבר באמצע התוכנית - פעם אחת בכניסה (nmMaybeAskTimeline). התשובה = new_me_profile.routine_sync
 // (אותו מתג כמו ב-⚙️ של "השגרה שלי"), ושנשאלו - בחשבון (calendar_prefs.nmTlAsk)
 function nmQuizTimelineOn(q) { return q && typeof q.timeline === 'boolean' ? q.timeline : nmRoutineSyncOn(); }
+// ❔ מה "לא" אומר (בקשתה 2026-12-18: "להסביר שלוחצים 'לא' מה זה אומר"): מופיע רק כש"לא" בחור - התפריט נשאר רק ב-Nourish+,
+// "היום שלי" והשגרה לא משתנים, ואיפה מכניסים אותו אחר כך (המתג ב-⚙️ של "השגרה שלי")
+function nmTlNoWhy() {
+    return t('nm_tl_no_why').replace('{myday}', t('today_tasks_title')).replace('{routine}', t('daily_board_title')).replace('{sync}', t('routine_newme_sync_label'));
+}
 function nmQuizTimelineHtml(q) {
     const on = nmQuizTimelineOn(q);
     const pick = (v, key) => `<button type="button" role="radio" class="nm-times-pick${on === v ? ' selected' : ''}" aria-checked="${on === v}" data-tl="${v ? 1 : 0}" onclick="nmQuizTimeline(${v}, this)">${nmEsc(t(key))}</button>`;
-    return `<div class="nm-quiz-slot nm-tl-q"><p class="nm-times-q">📅 ${nmEsc(t('nm_tl_q'))}</p><div class="nm-times-picks" role="radiogroup" aria-label="${nmEsc(t('nm_tl_q'))}">${pick(true, 'nm_tl_yes')}${pick(false, 'nm_tl_no')}</div></div>`;
+    return `<div class="nm-quiz-slot nm-tl-q"><p class="nm-times-q">📅 ${nmEsc(t('nm_tl_q'))}</p><div class="nm-times-picks" role="radiogroup" aria-label="${nmEsc(t('nm_tl_q'))}">${pick(true, 'nm_tl_yes')}${pick(false, 'nm_tl_no')}</div><p class="nm-tl-why${on ? ' hidden' : ''}" aria-live="polite">${nmEsc(nmTlNoWhy())}</p></div>`;
 }
 function nmQuizTimeline(v, btn) {
     if (!nmQuiz) return;
     nmQuiz.timeline = !!v;
     const box = btn && btn.closest('.nm-times-picks');
     if (box) box.querySelectorAll('.nm-times-pick').forEach(b => { const on = b === btn; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); });
+    const why = box && box.parentElement && box.parentElement.querySelector('.nm-tl-why');
+    if (why) why.classList.toggle('hidden', !!v);
     nmQuizSaveDraft();
 }
 function nmTlAsked() { return typeof calPrefs !== 'undefined' && !!(calPrefs && calPrefs.nmTlAsk); }
@@ -2160,13 +2167,15 @@ function nmMaybeAskTimeline() {
         if (on === nmRoutineSyncOn()) {
             nmTlMarkAsked();
             ov.remove();
-            showAppToast(t(on ? 'routine_newme_sync_on_toast' : 'routine_newme_sync_off_toast'));
+            showAppToast(on ? t('routine_newme_sync_on_toast') : nmTlNoWhy());
             return;
         }
         const ok = await nmSetRoutineSync(on);
         if (!ok) { ov.querySelectorAll('button').forEach(b => { b.disabled = false; }); return; }
         nmTlMarkAsked();
         ov.remove();
+        // "לא" - מה זה אומר, במקום ההודעה הכללית על כיבוי הסנכרון
+        if (!on) showAppToast(nmTlNoWhy());
     };
     ov.querySelector('[data-yes]').addEventListener('click', () => answer(true));
     ov.querySelector('[data-no]').addEventListener('click', () => answer(false));
@@ -2282,7 +2291,12 @@ function nmOwnMealOpen(slot) {
     let text = '', busy = false, result = null;
     const ov = nmOpenSheet('<div class="nm-own-body"></div>', 'nm-own-sheet');
     const box = ov.querySelector('.nm-own-body');
+    // הכמויות שנכתבו נשמרות כמו שהן (2026-11-25) - ואם יצא רחוק מהארוחה, אומרים שההפרש עובר לשאר הארוחות
+    const fitHtml = () => (result.rough && !result.edited) || !(result.kcal > 0) ? '' : Math.abs(result.kcal - target) <= target * 0.12
+        ? `<p class="nm-own-fit">✓ ${nmTpl('nm_own_meal_fit', { n: nmFmt(target) })}</p>`
+        : `<p class="nm-own-fit is-kept">✓ ${nmTpl('nm_own_meal_kept', { n: nmFmt(target) })}</p>`;
     const render = () => {
+        // ✏️ לפני ההוספה אפשר לתקן את הקלוריות והחלבון (בקשתה 2026-12-18)
         box.innerHTML = `
             <h4>${nmEsc(t('nm_own_meal_title').replace('{slot}', nmSlotName(slot)))}</h4>
             <textarea class="nm-ai-input" rows="3" maxlength="300" placeholder="${nmEsc(t('nm_own_meal_ph'))}" aria-label="${nmEsc(t('nm_own_meal_btn'))}">${nmEsc(text)}</textarea>
@@ -2290,16 +2304,26 @@ function nmOwnMealOpen(slot) {
             ${result ? `<div class="nm-swap-pick nm-ai-result">
                 <span class="nm-option-name">${SPARK_ICON} ${nmEsc(result.name)}</span>
                 ${result.description ? `<span class="nm-option-text">${nmEsc(result.description)}</span>` : ''}
-                <span class="nm-option-meta">${nmMeta({ kcal: result.kcal, protein: Math.round(result.protein) })}${result.rough ? ` · ${nmEsc(t('nm_swap_ai_rough'))}` : ''}</span>
-                ${result.rough ? '' : Math.abs(result.kcal - target) <= target * 0.12
-                    ? `<p class="nm-own-fit">✓ ${nmTpl('nm_own_meal_fit', { n: nmFmt(target) })}</p>`
-                    // הכמויות שנכתבו נשמרות כמו שהן (2026-11-25) - ואם יצא רחוק מהארוחה, אומרים שההפרש עובר לשאר הארוחות
-                    : `<p class="nm-own-fit is-kept">✓ ${nmTpl('nm_own_meal_kept', { n: nmFmt(target) })}</p>`}
+                <div class="nm-own-edit">
+                    <label class="nm-field"><span>${nmEsc(t('calories_unit'))}</span>
+                        <input type="number" inputmode="numeric" min="1" max="3000" step="5" value="${Math.round(result.kcal) || ''}" data-own-kcal></label>
+                    <label class="nm-field"><span>${nmEsc(t('nm_protein_unit'))}</span>
+                        <input type="number" inputmode="decimal" min="0" max="300" step="1" value="${Math.round(result.protein) || 0}" data-own-protein></label>
+                </div>
+                ${result.rough ? `<span class="nm-option-meta">${nmEsc(t('nm_swap_ai_rough'))}</span>` : ''}
+                <div class="nm-own-fit-slot">${fitHtml()}</div>
                 <button type="button" class="nm-btn-primary" data-add>${nmEsc(t('nm_own_meal_add'))}</button>
             </div>` : ''}
             <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_back'))}</button>`;
         const ta = box.querySelector('textarea');
         ta.addEventListener('input', () => { text = ta.value; });
+        const kIn = box.querySelector('[data-own-kcal]'), pIn = box.querySelector('[data-own-protein]');
+        if (kIn) kIn.addEventListener('input', () => {
+            result.kcal = Math.round(Number(kIn.value) || 0); result.edited = true;
+            const slotEl = box.querySelector('.nm-own-fit-slot');
+            if (slotEl) slotEl.innerHTML = fitHtml();
+        });
+        if (pIn) pIn.addEventListener('input', () => { result.protein = Math.max(0, Number(pIn.value) || 0); });
         box.querySelector('[data-go]').addEventListener('click', async () => {
             const v = text.trim();
             if (v.length < 2) { showAppToast(t('quick_add_missing_text'), 'error'); return; }
@@ -2310,6 +2334,7 @@ function nmOwnMealOpen(slot) {
         });
         const add = box.querySelector('[data-add]');
         if (add) add.addEventListener('click', async () => {
+            if (!(result.kcal >= 1 && result.kcal <= 3000)) { showAppToast(t('nm_save_error'), 'error'); if (kIn) kIn.focus(); return; }
             add.disabled = true;
             const key = await nmCreateCustomMeal({ name: result.name, description: result.description || null, kcal: result.kcal, protein: result.protein, source: 'ai' });
             if (!key) { add.disabled = false; return; }

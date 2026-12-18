@@ -3666,6 +3666,8 @@ summary.nm-weight-head .nm-fine { margin-inline-start: auto; }
 /* New Me – שעות האוכל: מהשגרה או לבחור כאן, כמה ארוחות, ושעה לכל ארוחה */
 .nm-times-q { margin: 2px 0 8px; font-weight: 800; color: var(--text-primary); }
 .nm-times-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+/* ❔ "לא" בשאלה "להכניס את התפריט לציר היום?" - מה זה אומר (מופיע רק כש"לא" בחור) */
+.nm-tl-why { margin: -4px 2px 12px; font-size: .84rem; line-height: 1.5; color: var(--text-secondary); }
 .nm-times-pick { min-height: 54px; padding: 8px 10px; border-radius: 16px; border: 1.5px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: 0.9rem; font-weight: 800; line-height: 1.3; cursor: pointer; }
 .nm-times-pick.selected { border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 14%, var(--bg-row)); }
 .nm-times-pick:focus-visible, .nm-times-count .nm-chip:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 2px; }
@@ -3687,6 +3689,10 @@ summary.nm-weight-head .nm-fine { margin-inline-start: auto; }
 .nm-notimes-text { margin: 0; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; }
 .nm-own-meal-btn { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; min-height: 46px; padding: 10px 14px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--accent-pink) 47%, var(--border-color)); background: transparent; color: var(--text-primary); font: inherit; font-size: 0.92rem; font-weight: 800; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
 .nm-own-fit { margin: 4px 0 6px; font-size: .86rem; font-weight: 700; color: var(--accent-pink); overflow-wrap: anywhere; }
+.nm-own-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 4px; width: 100%; }
+.nm-own-edit .nm-field { min-width: 0; }
+.nm-own-edit .nm-field span { overflow-wrap: anywhere; }
+.nm-own-edit .nm-field input { padding: 10px 8px; font-size: 1.1rem; text-align: center; font-variant-numeric: tabular-nums; }
 .nm-quiz .nm-chip.selected { border-color: var(--accent-pink); background: color-mix(in srgb, var(--accent-pink) 16%, var(--bg-row)); font-weight: 700; }
 .nm-quiz .nm-slot-name + .nm-chip-row { margin-top: 8px; }
 .nm-late-q { margin-top: 16px; }
@@ -11908,6 +11914,9 @@ img.yg-3d-mv.is-contain { object-fit: contain; }
 .nmg-week-dots { gap: 3px; margin-top: 1px; }
 .nmg-week-dot { width: 7px; height: 7px; border-width: 1px; }
 .nmg-week-check { width: 26px; height: 26px; font-size: 13px; border-width: 1.5px; }
+/* בשפות עם שם ארוך ("Een uitdaging kiezen") הכפתור יורד לשורה שנייה בתוך התגית - לא יוצא מהמסך (2026-12-18) */
+.nmg-week.is-empty { flex-wrap: wrap; row-gap: 4px; }
+.nmg-week.is-empty .nmg-week-cta { max-width: 100%; box-sizing: border-box; white-space: normal; text-align: center; }
 
 /* ✨ Me1 מלווה את הכניסה ל-New Me (2026-10-20): פורטל של אור בשמי לילה, Me1 עף ממנו ומדבר בבועת זכוכית; אחר כך ליד כל שאלה,
    שמח בסוף, והלב אחרי הסיור. עולם אחד קבוע (לילה קסום) בכל ערכת צבעים - כמו המשחק */
