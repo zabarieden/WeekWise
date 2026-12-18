@@ -4335,9 +4335,9 @@ translations.id = {
     habit_history_btn_title: "Lihat riwayat", habit_streak_at_risk_title: "Kemarin terlewat - centang hari ini atau rentetan akan berakhir", habit_history_stat_current: "🔥 Saat Ini", habit_history_stat_best: "🏆 Terbaik", habit_history_stat_total: "✓ Total",
     schedule_move_slot_title: "Pindahkan ke hari lain", schedule_move_slot_confirm_btn: "Pindahkan", schedule_move_slot_empty: "Tambahkan judul ke tugas ini sebelum memindahkannya", schedule_move_slot_success: "Tugas dipindahkan ✓",
     schedule_duplicate_slot_title: "Duplikasi ke hari berikutnya", schedule_duplicate_slot_success: "Tugas diduplikasi ke hari berikutnya ✓",
-    settings_help_faq_btn: "❓ Bantuan & FAQ", help_faq_search_placeholder: "Cari sebuah kata...", help_faq_no_results: "Tidak ada hasil ditemukan",
+    settings_help_faq_btn: "❔ Bantuan & FAQ", help_faq_search_placeholder: "Cari sebuah kata...", help_faq_no_results: "Tidak ada hasil ditemukan",
     settings_contact_us_btn: "📬 Hubungi Kami",
-    contact_us_category_bug: "🐛 Laporkan Bug", contact_us_category_feature: "💡 Sarankan Fitur", contact_us_category_help: "❓ Bantuan Menggunakan Aplikasi", contact_us_category_other: "💬 Lainnya",
+    contact_us_category_bug: "🐛 Laporkan Bug", contact_us_category_feature: "💡 Sarankan Fitur", contact_us_category_help: "❔ Bantuan Menggunakan Aplikasi", contact_us_category_other: "💬 Lainnya",
     contact_us_message_placeholder: "Jelaskan bug, ide, atau pertanyaan Anda...", contact_us_send_btn: "Kirim",
     contact_us_missing_message: "Mohon tulis pesan terlebih dahulu.", contact_us_sent: "Terkirim! Kami akan segera membalas Anda.", contact_us_error: "Terjadi kesalahan saat mengirim ini. Silakan coba lagi.",
     contact_us_reply_label: "Jawaban akan dikirim ke", contact_us_reply_check: "Pastikan ini email yang benar agar kami bisa membalas.", contact_us_need_email: "Perlu email yang valid agar jawabannya sampai", contact_us_sent_to: "Terkirim! Jawaban akan dikirim ke {email}", faq_q_contact_reply: "Bagaimana aku mendapat jawaban atas pesanku?", faq_a_contact_reply: "Di “📬 Hubungi Kami”, email akunmu muncul di “Jawaban akan dikirim ke”, dan bisa diganti dengan email lain. Setelah dikirim, jawabannya sampai ke sana.",
@@ -4401,4 +4401,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '831';

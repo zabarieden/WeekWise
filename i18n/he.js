@@ -4211,10 +4211,10 @@ translations.he = {
     settings_text_color_label: "צבע טקסט", settings_font_label: "גופן (פרימיום)", font_picker_default_option: "ברירת מחדל", font_search_placeholder: "חיפוש גופן...", settings_accessibility_label: "נגישות צבעים וניגודיות", settings_high_contrast_label: "מצב ניגודיות גבוהה", settings_color_filter_label: "מסנן צבע", color_filter_none: "ללא", color_filter_grayscale: "גווני אפור",
     settings_ui_scale_label: "גודל תצוגה", settings_ui_scale_small: "קטן", settings_ui_scale_medium: "בינוני", settings_ui_scale_large: "גדול", ui_scale_preview: "כך ייראה הטקסט באפליקציה",
     settings_country_label: "מדינה",
-    settings_help_faq_btn: "❓ עזרה ושאלות נפוצות", help_faq_search_placeholder: "חיפוש מילה...", help_faq_no_results: "לא נמצאו תוצאות",
+    settings_help_faq_btn: "❔ עזרה ושאלות נפוצות", help_faq_search_placeholder: "חיפוש מילה...", help_faq_no_results: "לא נמצאו תוצאות",
     settings_contact_us_btn: "📬 יצירת קשר",
     settings_terms_link: "📄 תנאי שימוש", settings_privacy_policy_link: "🔒 מדיניות פרטיות", settings_accessibility_statement_link: "♿ הצהרת נגישות",
-    contact_us_category_bug: "🐛 דיווח על באג", contact_us_category_feature: "💡 הצעת פיצ'ר", contact_us_category_help: "❓ עזרה בשימוש באפליקציה", contact_us_category_other: "💬 אחר",
+    contact_us_category_bug: "🐛 דיווח על באג", contact_us_category_feature: "💡 הצעת פיצ'ר", contact_us_category_help: "❔ עזרה בשימוש באפליקציה", contact_us_category_other: "💬 אחר",
     contact_us_message_placeholder: "כאן מתארים את הבאג, הרעיון או השאלה...", contact_us_send_btn: "שליחה",
     contact_us_missing_message: "יש לכתוב הודעה קודם.", contact_us_sent: "נשלח! נחזור עם תשובה בקרוב.", contact_us_error: "משהו השתבש בשליחה. כדאי לנסות שוב.",
     contact_us_reply_label: "התשובה תגיע למייל", contact_us_reply_check: "כדאי לוודא שזה המייל הנכון – כדי שנוכל לחזור אליך.", contact_us_need_email: "צריך מייל תקין כדי שהתשובה תגיע", contact_us_sent_to: "נשלח! התשובה תגיע ל-{email}", faq_q_contact_reply: "איך מקבלים תשובה על פנייה?", faq_a_contact_reply: "ב״📬 יצירת קשר״ מופיע המייל של החשבון בשורה ״התשובה תגיע למייל״, ואפשר לשנות אותו למייל אחר. אחרי השליחה התשובה מגיעה לשם.",
@@ -4395,4 +4395,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '831';

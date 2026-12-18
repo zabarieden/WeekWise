@@ -4335,9 +4335,9 @@ translations.pt = {
     habit_history_btn_title: "Ver histórico", habit_streak_at_risk_title: "Ontem foi perdido - marque hoje ou a sequência termina", habit_history_stat_current: "🔥 Atual", habit_history_stat_best: "🏆 Melhor", habit_history_stat_total: "✓ Total",
     schedule_move_slot_title: "Mover para outro dia", schedule_move_slot_confirm_btn: "Mover", schedule_move_slot_empty: "Adicione um título a esta tarefa antes de movê-la", schedule_move_slot_success: "Tarefa movida ✓",
     schedule_duplicate_slot_title: "Duplicar para o dia seguinte", schedule_duplicate_slot_success: "Tarefa duplicada para o dia seguinte ✓",
-    settings_help_faq_btn: "❓ Ajuda e Perguntas Frequentes", help_faq_search_placeholder: "Buscar uma palavra...", help_faq_no_results: "Nenhum resultado encontrado",
+    settings_help_faq_btn: "❔ Ajuda e Perguntas Frequentes", help_faq_search_placeholder: "Buscar uma palavra...", help_faq_no_results: "Nenhum resultado encontrado",
     settings_contact_us_btn: "📬 Fale conosco",
-    contact_us_category_bug: "🐛 Reportar um erro", contact_us_category_feature: "💡 Sugerir uma funcionalidade", contact_us_category_help: "❓ Ajuda com o app", contact_us_category_other: "💬 Outro",
+    contact_us_category_bug: "🐛 Reportar um erro", contact_us_category_feature: "💡 Sugerir uma funcionalidade", contact_us_category_help: "❔ Ajuda com o app", contact_us_category_other: "💬 Outro",
     contact_us_message_placeholder: "Descreva seu erro, ideia ou pergunta...", contact_us_send_btn: "Enviar",
     contact_us_missing_message: "Por favor, escreva uma mensagem primeiro.", contact_us_sent: "Enviado! Responderemos em breve.", contact_us_error: "Algo deu errado ao enviar isso. Tente novamente.",
     contact_us_reply_label: "A resposta chegará em", contact_us_reply_check: "Confira se este é o e-mail certo para podermos responder a você.", contact_us_need_email: "É preciso um e-mail válido para a resposta chegar", contact_us_sent_to: "Enviado! A resposta chegará em {email}", faq_q_contact_reply: "Como recebo resposta à minha mensagem?", faq_a_contact_reply: "Em “📬 Fale conosco”, o e-mail da sua conta aparece em “A resposta chegará em”, e você pode trocá-lo por outro. Depois do envio, a resposta chega lá.",
@@ -4401,4 +4401,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '831';

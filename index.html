@@ -187,7 +187,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=880" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=882" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -273,11 +273,11 @@
                     <a href="#" id="auth-back-to-login-link" data-i18n="auth_back_to_login">Back to login</a>
                 </p>
                 <p class="auth-legal-links">
-                    <a href="terms.html" class="legal-link-terms" target="_blank" rel="noopener" data-i18n="settings_terms_link">📄 Terms of Use</a>
+                    <a href="terms.html" class="legal-link-terms sup-legal" target="_blank" rel="noopener"><span class="sup-ic sup-ic-sm" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h6.6l4.4 4.4v12.6H7z"/><path d="M13.4 3.7v4.4h4.4M9.8 12.6h5.4M9.8 16.2h5.4"/></svg></span><span data-i18n="settings_terms_link" data-i18n-noemoji>Terms of Use</span></a>
                     <span>·</span>
-                    <a href="privacy.html" class="legal-link-privacy" target="_blank" rel="noopener" data-i18n="settings_privacy_policy_link">🔒 Privacy Policy</a>
+                    <a href="privacy.html" class="legal-link-privacy sup-legal" target="_blank" rel="noopener"><span class="sup-ic sup-ic-sm" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.4" width="14" height="10.1" rx="2.8"/><path d="M8.2 10.4V8a3.8 3.8 0 0 1 7.6 0v2.4"/><circle class="f" cx="12" cy="15.4" r="1.25"/></svg></span><span data-i18n="settings_privacy_policy_link" data-i18n-noemoji>Privacy Policy</span></a>
                     <span>·</span>
-                    <a href="accessibility.html" class="legal-link-accessibility" target="_blank" rel="noopener" data-i18n="settings_accessibility_statement_link">♿ Accessibility Statement</a>
+                    <a href="accessibility.html" class="legal-link-accessibility sup-legal" target="_blank" rel="noopener"><span class="sup-ic sup-ic-sm" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="f" cx="12" cy="7.5" r="1.35"/><path d="M7.7 10.1l4.3 1 4.3-1M12 11.1v3.1l-2.3 3.7M12 14.2l2.3 3.7"/></svg></span><span data-i18n="settings_accessibility_statement_link" data-i18n-noemoji>Accessibility Statement</span></a>
                 </p>
                 <!-- מה האפליקציה עושה - שורה קטנה בתחתית כרטיס הכניסה, על אותו רקע כמו הכרטיס (לפי בקשה מפורשת: "תוריד את
                      הרקע השחור תשים את ההסבר בקטן באותו הרקע של מסך הכניסה"). לא למחוק: אימות המיתוג של גוגל דורש שדף הבית
@@ -2863,8 +2863,8 @@
         <div id="modal-help-faq" class="apple-modal">
             <div class="modal-sheet help-faq-sheet">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
-                <button type="button" class="settings-back-btn" onclick="closeModal('modal-help-faq'); openModal('modal-settings-drawer'); openSettingsSubscreen('support');">🔙 <span data-i18n="settings_back_btn">Back</span></button>
-                <h3 data-i18n="settings_help_faq_btn">❓ Help &amp; FAQ</h3>
+                <button type="button" class="settings-back-btn" onclick="closeModal('modal-help-faq'); openModal('modal-settings-drawer'); openSettingsSubscreen('support');"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
+                <h3 class="sup-title"><span class="sup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.55 2.55 0 0 1 4.95.85c0 1.7-2.45 2.15-2.45 3.85"/><circle class="f" cx="12" cy="17.3" r="1.15"/></svg></span><span data-i18n="settings_help_faq_btn" data-i18n-noemoji>Help &amp; FAQ</span></h3>
                 <input type="text" id="help-faq-search" class="help-faq-search-input" oninput="filterHelpFaq()" data-i18n-placeholder="help_faq_search_placeholder" placeholder="Search a word...">
                 <div id="help-faq-tabs" class="help-faq-tabs" role="tablist"></div>
                 <div id="help-faq-list" class="help-faq-list"></div>
@@ -2878,8 +2878,8 @@
         <div id="modal-video-guide" class="apple-modal">
             <div class="modal-sheet video-guide-sheet">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
-                <button type="button" class="settings-back-btn" onclick="closeVideoGuide(); openModal('modal-settings-drawer'); openSettingsSubscreen('support');">🔙 <span data-i18n="settings_back_btn">Back</span></button>
-                <h3 data-i18n="settings_video_guide_btn">🎬 Video guide</h3>
+                <button type="button" class="settings-back-btn" onclick="closeVideoGuide(); openModal('modal-settings-drawer'); openSettingsSubscreen('support');"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
+                <h3 class="sup-title"><span class="sup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3.4"/><path class="f" d="M10.3 9.2v5.6l4.7-2.8z"/></svg></span><span data-i18n="settings_video_guide_btn" data-i18n-noemoji>Video guide</span></h3>
                 <div class="video-guide-frame"><video id="video-guide-player" playsinline controls preload="none"></video></div>
                 <button type="button" class="btn-clear-specific" onclick="closeVideoGuide()" data-i18n="close_btn">Close</button>
             </div>
@@ -2890,13 +2890,13 @@
         <div id="modal-contact-us" class="apple-modal">
             <div class="modal-sheet">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
-                <button type="button" class="settings-back-btn" onclick="closeModal('modal-contact-us'); openModal('modal-settings-drawer'); openSettingsSubscreen('support');">🔙 <span data-i18n="settings_back_btn">Back</span></button>
-                <h3 data-i18n="settings_contact_us_btn">📬 Contact Us</h3>
+                <button type="button" class="settings-back-btn" onclick="closeModal('modal-contact-us'); openModal('modal-settings-drawer'); openSettingsSubscreen('support');"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
+                <h3 class="sup-title"><span class="sup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4.6 7.6l7.4 5.5 7.4-5.5"/></svg></span><span data-i18n="settings_contact_us_btn" data-i18n-noemoji>Contact Us</span></h3>
                 <button type="button" class="language-select custom-select-trigger" onclick="openCustomSelectPicker('contact-us-category')"><span id="contact-us-category-display"></span></button>
                 <select id="contact-us-category" class="hidden">
                     <option value="bug" data-i18n="contact_us_category_bug">🐛 Bug Report</option>
                     <option value="feature" data-i18n="contact_us_category_feature">💡 Feature Suggestion</option>
-                    <option value="help" data-i18n="contact_us_category_help">❓ Help Using the App</option>
+                    <option value="help" data-i18n="contact_us_category_help">❔ Help Using the App</option>
                     <option value="other" data-i18n="contact_us_category_other">💬 Other</option>
                 </select>
                 <textarea id="contact-us-message" rows="4" data-i18n-placeholder="contact_us_message_placeholder" placeholder="Describe your bug, idea, or question..."></textarea>
@@ -3292,7 +3292,7 @@
                         <span class="settings-category-chevron">‹</span>
                     </button>
                     <button type="button" data-tour="s-support" class="settings-category-row" onclick="openSettingsSubscreen('support')">
-                        <span class="settings-category-icon">❓</span>
+                        <span class="settings-category-icon">❔</span>
                         <span class="settings-category-label" data-i18n="settings_cat_support">Support &amp; Info</span>
                         <span class="settings-category-chevron">‹</span>
                     </button>
@@ -3307,7 +3307,7 @@
 
                 <!-- 🛠 הגדרות מנהל (רק בחשבון שלה): פתוח / נעול ושימור (settings-dev-panel), מזג האוויר והערכות לתצוגה, וכל יום במסע הגילויים -->
                 <div id="settings-subscreen-admin" class="settings-subscreen settings-admin hidden">
-                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()">🔙 <span data-i18n="settings_back_btn">Back</span></button>
+                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
                     <h3 id="settings-admin-title">🛠</h3>
                     <div id="settings-dev-panel" class="settings-dev-panel hidden"></div>
                     <p class="settings-label admin-sec-label" id="admin-wx-label"></p>
@@ -3327,7 +3327,7 @@
 
                 <!-- 🎨 מראה ותצוגה -->
                 <div id="settings-subscreen-appearance" class="settings-subscreen hidden">
-                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()">🔙 <span data-i18n="settings_back_btn">Back</span></button>
+                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
                     <h3 data-i18n="settings_cat_appearance">Appearance &amp; Display</h3>
                     <label class="settings-label" data-i18n="settings_language_label">Language</label>
                     <button type="button" class="language-picker-trigger" onclick="openLanguagePicker()">
@@ -3501,7 +3501,7 @@
 
                 <!-- ⚙️ התאמה אישית ויומן -->
                 <div id="settings-subscreen-personalization" class="settings-subscreen hidden">
-                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()">🔙 <span data-i18n="settings_back_btn">Back</span></button>
+                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
                     <h3 data-i18n="settings_cat_personalization">Personalization &amp; Calendar</h3>
                     <!-- 📋 הרשימות שלי (בקשתה 2026-12-12, במקום כספת סיסמאות): רשימות כמו פתקים, עם שם, אייקון, צבע ומראה משלהן (lists.js).
                          הכי למעלה + ⓘ הסבר קטן (בקשתה 2026-12-12: "שיהיה הכי למעלה וגם עם הסבר קטן חדש") -->
@@ -3727,7 +3727,7 @@
 
                 <!-- 🔔 התראות -->
                 <div id="settings-subscreen-notifications" class="settings-subscreen hidden">
-                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()">🔙 <span data-i18n="settings_back_btn">Back</span></button>
+                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
                     <h3 data-i18n="settings_cat_notifications">Notifications</h3>
                     <div class="settings-toggle-row">
                         <label class="settings-label" data-i18n="settings_notifications_label">Reminder Notifications</label>
@@ -3776,7 +3776,7 @@
 
                 <!-- 👤 חשבון ואבטחה -->
                 <div id="settings-subscreen-account" class="settings-subscreen hidden">
-                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()">🔙 <span data-i18n="settings_back_btn">Back</span></button>
+                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
                     <h3 data-i18n="settings_cat_account">Account &amp; Security</h3>
 
                     <!-- מוצג רק כשעדיין לא פרימיום (renderSettingsSubscriptionSection) -
@@ -3843,22 +3843,22 @@
 
                 <!-- ❓ תמיכה ומידע -->
                 <div id="settings-subscreen-support" class="settings-subscreen hidden">
-                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()">🔙 <span data-i18n="settings_back_btn">Back</span></button>
+                    <button type="button" class="settings-back-btn" onclick="backToSettingsMain()"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
                     <h3 data-i18n="settings_cat_support">Support &amp; Info</h3>
-                    <button type="button" class="btn-secondary btn-settings-drawer-feature" onclick="closeModal('modal-settings-drawer'); openHelpFaqModal();" data-i18n="settings_help_faq_btn">❓ Help &amp; FAQ</button>
-                    <button type="button" class="btn-secondary btn-settings-drawer-feature" onclick="closeModal('modal-settings-drawer'); openAppTour(true);" data-i18n="settings_replay_tour_btn">🧭 App Tour</button>
+                    <button type="button" class="btn-secondary btn-settings-drawer-feature sup-row" onclick="closeModal('modal-settings-drawer'); openHelpFaqModal();"><span class="sup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.4a2.55 2.55 0 0 1 4.95.85c0 1.7-2.45 2.15-2.45 3.85"/><circle class="f" cx="12" cy="17.3" r="1.15"/></svg></span><span data-i18n="settings_help_faq_btn" data-i18n-noemoji>Help &amp; FAQ</span></button>
+                    <button type="button" class="btn-secondary btn-settings-drawer-feature sup-row" onclick="closeModal('modal-settings-drawer'); openAppTour(true);"><span class="sup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="h" d="M15.7 8.3l-2.15 5.25-5.25 2.15 2.15-5.25z"/></svg></span><span data-i18n="settings_replay_tour_btn" data-i18n-noemoji>App Tour</span></button>
                     <!-- 🎬 סרטון הדרכה של כדקה וחצי עם הרובוט, כתוביות בשפת האפליקציה (בקשתה 2026-12-17, video-guide.js) -->
-                    <button type="button" class="btn-secondary btn-settings-drawer-feature" onclick="closeModal('modal-settings-drawer'); openVideoGuide();" data-i18n="settings_video_guide_btn">🎬 Video guide</button>
-                    <button type="button" class="btn-secondary btn-settings-drawer-feature" onclick="closeModal('modal-settings-drawer'); openContactUsModal();" data-i18n="settings_contact_us_btn">📬 Contact Us</button>
-                    <button type="button" class="btn-secondary" style="width: 100%; margin-top: 8px;" onclick="shareApp()" data-i18n="settings_share_app_btn">💌 Share App with a Friend</button>
+                    <button type="button" class="btn-secondary btn-settings-drawer-feature sup-row" onclick="closeModal('modal-settings-drawer'); openVideoGuide();"><span class="sup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3.4"/><path class="f" d="M10.3 9.2v5.6l4.7-2.8z"/></svg></span><span data-i18n="settings_video_guide_btn" data-i18n-noemoji>Video guide</span></button>
+                    <button type="button" class="btn-secondary btn-settings-drawer-feature sup-row" onclick="closeModal('modal-settings-drawer'); openContactUsModal();"><span class="sup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M4.6 7.6l7.4 5.5 7.4-5.5"/></svg></span><span data-i18n="settings_contact_us_btn" data-i18n-noemoji>Contact Us</span></button>
+                    <button type="button" class="btn-secondary btn-settings-drawer-feature sup-row" onclick="shareApp()"><span class="sup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.3" cy="6" r="2.5"/><circle cx="6.7" cy="12" r="2.5"/><circle cx="17.3" cy="18" r="2.5"/><path d="M8.9 10.75l6.2-3.5M8.9 13.25l6.2 3.5"/></svg></span><span data-i18n="settings_share_app_btn" data-i18n-noemoji>Share App with a Friend</span></button>
 
                     <!-- קישורים משפטיים - נפתחים בטאב חדש, לא כמודל, כי אלה עמודים
                          עצמאיים (terms.html/privacy.html/accessibility.html) הנדרשים גם
                          כ-URL ציבורי נפרד עבור Google Play / App Store -->
                     <div class="settings-legal-links">
-                        <a href="terms.html" class="legal-link-terms" target="_blank" rel="noopener" data-i18n="settings_terms_link">📄 Terms of Use</a>
-                        <a href="privacy.html" class="legal-link-privacy" target="_blank" rel="noopener" data-i18n="settings_privacy_policy_link">🔒 Privacy Policy</a>
-                        <a href="accessibility.html" class="legal-link-accessibility" target="_blank" rel="noopener" data-i18n="settings_accessibility_statement_link">♿ Accessibility Statement</a>
+                        <a href="terms.html" class="legal-link-terms sup-legal" target="_blank" rel="noopener"><span class="sup-ic sup-ic-sm" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h6.6l4.4 4.4v12.6H7z"/><path d="M13.4 3.7v4.4h4.4M9.8 12.6h5.4M9.8 16.2h5.4"/></svg></span><span data-i18n="settings_terms_link" data-i18n-noemoji>Terms of Use</span></a>
+                        <a href="privacy.html" class="legal-link-privacy sup-legal" target="_blank" rel="noopener"><span class="sup-ic sup-ic-sm" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.4" width="14" height="10.1" rx="2.8"/><path d="M8.2 10.4V8a3.8 3.8 0 0 1 7.6 0v2.4"/><circle class="f" cx="12" cy="15.4" r="1.25"/></svg></span><span data-i18n="settings_privacy_policy_link" data-i18n-noemoji>Privacy Policy</span></a>
+                        <a href="accessibility.html" class="legal-link-accessibility sup-legal" target="_blank" rel="noopener"><span class="sup-ic sup-ic-sm" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="f" cx="12" cy="7.5" r="1.35"/><path d="M7.7 10.1l4.3 1 4.3-1M12 11.1v3.1l-2.3 3.7M12 14.2l2.3 3.7"/></svg></span><span data-i18n="settings_accessibility_statement_link" data-i18n-noemoji>Accessibility Statement</span></a>
                     </div>
 
                     <!-- ⚖️ שורת זכויות יוצרים מינימליסטית קטנה - כאן בהגדרות בלבד,
@@ -5610,7 +5610,7 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=830"></script>
+    <script src="i18n/core.js?v=831"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=45"></script>
     <script src="app.js?v=864"></script>

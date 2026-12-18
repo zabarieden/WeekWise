@@ -4335,9 +4335,9 @@ translations.de = {
     habit_history_btn_title: "Verlauf ansehen", habit_streak_at_risk_title: "Gestern wurde verpasst - heute abhaken, sonst endet die Serie", habit_history_stat_current: "🔥 Aktuell", habit_history_stat_best: "🏆 Bestwert", habit_history_stat_total: "✓ Gesamt",
     schedule_move_slot_title: "Auf einen anderen Tag verschieben", schedule_move_slot_confirm_btn: "Verschieben", schedule_move_slot_empty: "Füge dieser Aufgabe einen Titel hinzu, bevor du sie verschiebst", schedule_move_slot_success: "Aufgabe verschoben ✓",
     schedule_duplicate_slot_title: "Auf den nächsten Tag duplizieren", schedule_duplicate_slot_success: "Aufgabe auf den nächsten Tag dupliziert ✓",
-    settings_help_faq_btn: "❓ Hilfe & FAQ", help_faq_search_placeholder: "Nach einem Wort suchen...", help_faq_no_results: "Keine Ergebnisse gefunden",
+    settings_help_faq_btn: "❔ Hilfe & FAQ", help_faq_search_placeholder: "Nach einem Wort suchen...", help_faq_no_results: "Keine Ergebnisse gefunden",
     settings_contact_us_btn: "📬 Kontaktiere uns",
-    contact_us_category_bug: "🐛 Fehler melden", contact_us_category_feature: "💡 Funktion vorschlagen", contact_us_category_help: "❓ Hilfe zur App", contact_us_category_other: "💬 Sonstiges",
+    contact_us_category_bug: "🐛 Fehler melden", contact_us_category_feature: "💡 Funktion vorschlagen", contact_us_category_help: "❔ Hilfe zur App", contact_us_category_other: "💬 Sonstiges",
     contact_us_message_placeholder: "Beschreibe deinen Fehler, deine Idee oder Frage...", contact_us_send_btn: "Senden",
     contact_us_missing_message: "Bitte schreibe zuerst eine Nachricht.", contact_us_sent: "Gesendet! Wir melden uns bald bei dir.", contact_us_error: "Beim Senden ist etwas schiefgelaufen. Bitte versuche es erneut.",
     contact_us_reply_label: "Die Antwort kommt an", contact_us_reply_check: "Prüf, ob das die richtige E-Mail ist, damit wir dir antworten können.", contact_us_need_email: "Eine gültige E-Mail-Adresse ist nötig, damit die Antwort ankommt", contact_us_sent_to: "Gesendet! Die Antwort kommt an {email}", faq_q_contact_reply: "Wie bekomme ich eine Antwort auf meine Nachricht?", faq_a_contact_reply: "Unter „📬 Kontaktiere uns“ steht bei „Die Antwort kommt an“ die E-Mail deines Kontos, und du kannst sie in eine andere ändern. Nach dem Senden kommt die Antwort dort an.",
@@ -4401,4 +4401,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '831';

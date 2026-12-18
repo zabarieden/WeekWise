@@ -4341,9 +4341,9 @@ translations.ru = {
     habit_history_btn_title: "Посмотреть историю", habit_streak_at_risk_title: "Вчера был пропущен - отметьте сегодня, иначе серия прервётся", habit_history_stat_current: "🔥 Текущая", habit_history_stat_best: "🏆 Лучшая", habit_history_stat_total: "✓ Всего",
     schedule_move_slot_title: "Переместить на другой день", schedule_move_slot_confirm_btn: "Переместить", schedule_move_slot_empty: "Добавьте название этой задаче перед перемещением", schedule_move_slot_success: "Задача перемещена ✓",
     schedule_duplicate_slot_title: "Дублировать на следующий день", schedule_duplicate_slot_success: "Задача продублирована на следующий день ✓",
-    settings_help_faq_btn: "❓ Помощь и вопросы", help_faq_search_placeholder: "Поиск слова...", help_faq_no_results: "Результатов не найдено",
+    settings_help_faq_btn: "❔ Помощь и вопросы", help_faq_search_placeholder: "Поиск слова...", help_faq_no_results: "Результатов не найдено",
     settings_contact_us_btn: "📬 Связаться с нами",
-    contact_us_category_bug: "🐛 Сообщить об ошибке", contact_us_category_feature: "💡 Предложить функцию", contact_us_category_help: "❓ Помощь с приложением", contact_us_category_other: "💬 Другое",
+    contact_us_category_bug: "🐛 Сообщить об ошибке", contact_us_category_feature: "💡 Предложить функцию", contact_us_category_help: "❔ Помощь с приложением", contact_us_category_other: "💬 Другое",
     contact_us_message_placeholder: "Опишите ошибку, идею или вопрос...", contact_us_send_btn: "Отправить",
     contact_us_missing_message: "Пожалуйста, сначала напишите сообщение.", contact_us_sent: "Отправлено! Мы скоро ответим.", contact_us_error: "Что-то пошло не так при отправке. Попробуйте снова.",
     contact_us_reply_label: "Ответ придёт на", contact_us_reply_check: "Проверьте, что это правильный адрес, чтобы мы могли вам ответить.", contact_us_need_email: "Нужен правильный адрес почты, чтобы ответ дошёл", contact_us_sent_to: "Отправлено! Ответ придёт на {email}", faq_q_contact_reply: "Как получить ответ на сообщение?", faq_a_contact_reply: "В «📬 Связаться с нами» в строке «Ответ придёт на» указана почта аккаунта, и её можно заменить другой. После отправки ответ придёт туда.",
@@ -4407,4 +4407,4 @@ translations.ru = {
     faq_q_contact_support: "Как связаться с поддержкой, и сколько времени займёт ответ?", faq_a_contact_support: "Та же кнопка 📬 Связаться с нами в Настройках - это также способ связаться с поддержкой - это приложение создано и поддерживается одним разработчиком, а не командой поддержки, поэтому каждое сообщение читается лично. Нет фиксированного гарантированного времени ответа, но настоящие проблемы воспринимаются серьёзно и рассматриваются как можно скорее.",
     faq_q_delete_account: "Как навсегда удалить аккаунт?", faq_a_delete_account: "Внизу раздела Настройки > Аккаунт и безопасность есть пункт Удалить аккаунт - это окончательно и необратимо, поэтому для подтверждения нужно ввести 'УДАЛИТЬ'. Удаляется всё, включая загруженные фото. Если подключён Google Calendar, приложение сначала отключает его – из самого Google Calendar ничего не удаляется.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ru = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ru = '831';

@@ -4335,9 +4335,9 @@ translations.ja = {
     habit_history_btn_title: "履歴を見る", habit_streak_at_risk_title: "昨日は逃しました - 今日チェックしないと連続記録が終わります", habit_history_stat_current: "🔥 現在", habit_history_stat_best: "🏆 最高", habit_history_stat_total: "✓ 合計",
     schedule_move_slot_title: "別の日に移動", schedule_move_slot_confirm_btn: "移動", schedule_move_slot_empty: "移動する前にこのタスクにタイトルを追加してください", schedule_move_slot_success: "タスクを移動しました ✓",
     schedule_duplicate_slot_title: "翌日に複製", schedule_duplicate_slot_success: "タスクを翌日に複製しました ✓",
-    settings_help_faq_btn: "❓ ヘルプとFAQ", help_faq_search_placeholder: "単語を検索...", help_faq_no_results: "結果が見つかりません",
+    settings_help_faq_btn: "❔ ヘルプとFAQ", help_faq_search_placeholder: "単語を検索...", help_faq_no_results: "結果が見つかりません",
     settings_contact_us_btn: "📬 お問い合わせ",
-    contact_us_category_bug: "🐛 バグ報告", contact_us_category_feature: "💡 機能の提案", contact_us_category_help: "❓ アプリの使い方", contact_us_category_other: "💬 その他",
+    contact_us_category_bug: "🐛 バグ報告", contact_us_category_feature: "💡 機能の提案", contact_us_category_help: "❔ アプリの使い方", contact_us_category_other: "💬 その他",
     contact_us_message_placeholder: "バグ、アイデア、質問を記入してください...", contact_us_send_btn: "送信",
     contact_us_missing_message: "先にメッセージを入力してください。", contact_us_sent: "送信されました！すぐにご連絡します。", contact_us_error: "送信中に問題が発生しました。もう一度お試しください。",
     contact_us_reply_label: "返信の送り先", contact_us_reply_check: "返信できるように、メールアドレスが正しいか確認してください。", contact_us_need_email: "返信を届けるために正しいメールアドレスが必要です", contact_us_sent_to: "送信しました！返信は {email} に届きます", faq_q_contact_reply: "問い合わせへの返事はどう届きますか？", faq_a_contact_reply: "「📬 お問い合わせ」の「返信の送り先」にアカウントのメールが入っていて、別のメールに変えることもできます。送信後、返信はそこに届きます。",
@@ -4401,4 +4401,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '831';

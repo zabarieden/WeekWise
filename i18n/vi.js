@@ -4335,9 +4335,9 @@ translations.vi = {
     habit_history_btn_title: "Xem lịch sử", habit_streak_at_risk_title: "Hôm qua đã bị bỏ lỡ - hãy đánh dấu hôm nay nếu không chuỗi sẽ kết thúc", habit_history_stat_current: "🔥 Hiện tại", habit_history_stat_best: "🏆 Tốt nhất", habit_history_stat_total: "✓ Tổng cộng",
     schedule_move_slot_title: "Chuyển sang ngày khác", schedule_move_slot_confirm_btn: "Chuyển", schedule_move_slot_empty: "Thêm tiêu đề cho công việc này trước khi chuyển nó", schedule_move_slot_success: "Đã chuyển công việc ✓",
     schedule_duplicate_slot_title: "Sao chép sang ngày hôm sau", schedule_duplicate_slot_success: "Đã sao chép công việc sang ngày hôm sau ✓",
-    settings_help_faq_btn: "❓ Trợ giúp & Câu hỏi thường gặp", help_faq_search_placeholder: "Tìm một từ...", help_faq_no_results: "Không tìm thấy kết quả",
+    settings_help_faq_btn: "❔ Trợ giúp & Câu hỏi thường gặp", help_faq_search_placeholder: "Tìm một từ...", help_faq_no_results: "Không tìm thấy kết quả",
     settings_contact_us_btn: "📬 Liên hệ chúng tôi",
-    contact_us_category_bug: "🐛 Báo lỗi", contact_us_category_feature: "💡 Đề xuất tính năng", contact_us_category_help: "❓ Trợ giúp sử dụng ứng dụng", contact_us_category_other: "💬 Khác",
+    contact_us_category_bug: "🐛 Báo lỗi", contact_us_category_feature: "💡 Đề xuất tính năng", contact_us_category_help: "❔ Trợ giúp sử dụng ứng dụng", contact_us_category_other: "💬 Khác",
     contact_us_message_placeholder: "Mô tả lỗi, ý tưởng hoặc câu hỏi của bạn...", contact_us_send_btn: "Gửi",
     contact_us_missing_message: "Vui lòng viết tin nhắn trước.", contact_us_sent: "Đã gửi! Chúng tôi sẽ phản hồi bạn sớm.", contact_us_error: "Đã xảy ra lỗi khi gửi. Vui lòng thử lại.",
     contact_us_reply_label: "Câu trả lời sẽ gửi đến", contact_us_reply_check: "Hãy kiểm tra đây là email đúng để chúng tôi có thể trả lời.", contact_us_need_email: "Cần email hợp lệ để nhận câu trả lời", contact_us_sent_to: "Đã gửi! Câu trả lời sẽ gửi đến {email}", faq_q_contact_reply: "Nhận câu trả lời cho tin nhắn thế nào?", faq_a_contact_reply: "Trong “📬 Liên hệ chúng tôi”, email tài khoản hiện ở “Câu trả lời sẽ gửi đến”, và bạn có thể đổi sang email khác. Sau khi gửi, câu trả lời sẽ đến đó.",
@@ -4401,4 +4401,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '831';

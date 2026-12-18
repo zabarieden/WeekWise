@@ -4335,9 +4335,9 @@ translations.ko = {
     habit_history_btn_title: "기록 보기", habit_streak_at_risk_title: "어제를 놓쳤습니다 - 오늘 체크하지 않으면 연속 기록이 끝납니다", habit_history_stat_current: "🔥 현재", habit_history_stat_best: "🏆 최고", habit_history_stat_total: "✓ 총계",
     schedule_move_slot_title: "다른 날로 이동", schedule_move_slot_confirm_btn: "이동", schedule_move_slot_empty: "이동하기 전에 이 작업에 제목을 추가하세요", schedule_move_slot_success: "작업이 이동되었습니다 ✓",
     schedule_duplicate_slot_title: "다음 날로 복제", schedule_duplicate_slot_success: "작업이 다음 날로 복제되었습니다 ✓",
-    settings_help_faq_btn: "❓ 도움말 및 FAQ", help_faq_search_placeholder: "단어 검색...", help_faq_no_results: "결과를 찾을 수 없습니다",
+    settings_help_faq_btn: "❔ 도움말 및 FAQ", help_faq_search_placeholder: "단어 검색...", help_faq_no_results: "결과를 찾을 수 없습니다",
     settings_contact_us_btn: "📬 문의하기",
-    contact_us_category_bug: "🐛 버그 신고", contact_us_category_feature: "💡 기능 제안", contact_us_category_help: "❓ 앱 사용 도움말", contact_us_category_other: "💬 기타",
+    contact_us_category_bug: "🐛 버그 신고", contact_us_category_feature: "💡 기능 제안", contact_us_category_help: "❔ 앱 사용 도움말", contact_us_category_other: "💬 기타",
     contact_us_message_placeholder: "버그, 아이디어 또는 질문을 설명해 주세요...", contact_us_send_btn: "보내기",
     contact_us_missing_message: "먼저 메시지를 작성해 주세요.", contact_us_sent: "전송되었습니다! 곧 답변드리겠습니다.", contact_us_error: "전송 중 문제가 발생했습니다. 다시 시도해 주세요.",
     contact_us_reply_label: "답변 받을 이메일", contact_us_reply_check: "답변을 보내 드릴 수 있도록 이메일이 맞는지 확인해 주세요.", contact_us_need_email: "답변을 받으려면 올바른 이메일이 필요해요", contact_us_sent_to: "보냈어요! 답변은 {email}(으)로 가요", faq_q_contact_reply: "문의에 대한 답변은 어떻게 받나요?", faq_a_contact_reply: "'📬 문의하기'의 '답변 받을 이메일'에 계정 이메일이 들어 있고, 다른 이메일로 바꿀 수도 있어요. 보내고 나면 답변이 그곳으로 와요.",
@@ -4401,4 +4401,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '831';

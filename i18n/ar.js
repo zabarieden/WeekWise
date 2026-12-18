@@ -4340,9 +4340,9 @@ translations.ar = {
     habit_history_btn_title: "عرض السجل", habit_streak_at_risk_title: "الأمس كان يومًا فائتًا - ضع علامة اليوم وإلا ستنتهي السلسلة", habit_history_stat_current: "🔥 الحالية", habit_history_stat_best: "🏆 الأفضل", habit_history_stat_total: "✓ الإجمالي",
     schedule_move_slot_title: "نقل إلى يوم آخر", schedule_move_slot_confirm_btn: "نقل", schedule_move_slot_empty: "أضف عنوانًا لهذه المهمة قبل نقلها", schedule_move_slot_success: "تم نقل المهمة ✓",
     schedule_duplicate_slot_title: "تكرار لليوم التالي", schedule_duplicate_slot_success: "تم تكرار المهمة لليوم التالي ✓",
-    settings_help_faq_btn: "❓ المساعدة والأسئلة الشائعة", help_faq_search_placeholder: "ابحث عن كلمة...", help_faq_no_results: "لم يتم العثور على نتائج",
+    settings_help_faq_btn: "❔ المساعدة والأسئلة الشائعة", help_faq_search_placeholder: "ابحث عن كلمة...", help_faq_no_results: "لم يتم العثور على نتائج",
     settings_contact_us_btn: "📬 اتصل بنا",
-    contact_us_category_bug: "🐛 الإبلاغ عن خطأ", contact_us_category_feature: "💡 اقتراح ميزة", contact_us_category_help: "❓ مساعدة في استخدام التطبيق", contact_us_category_other: "💬 أخرى",
+    contact_us_category_bug: "🐛 الإبلاغ عن خطأ", contact_us_category_feature: "💡 اقتراح ميزة", contact_us_category_help: "❔ مساعدة في استخدام التطبيق", contact_us_category_other: "💬 أخرى",
     contact_us_message_placeholder: "صف الخطأ أو الفكرة أو السؤال...", contact_us_send_btn: "إرسال",
     contact_us_missing_message: "يرجى كتابة رسالة أولاً.", contact_us_sent: "تم الإرسال! سنرد عليك قريبًا.", contact_us_error: "حدث خطأ ما أثناء الإرسال. يرجى المحاولة مرة أخرى.",
     contact_us_reply_label: "سيصل الرد إلى", contact_us_reply_check: "تأكّد أن هذا هو البريد الصحيح حتى نتمكن من الرد عليك.", contact_us_need_email: "يلزم بريد إلكتروني صحيح كي يصل الرد", contact_us_sent_to: "تم الإرسال! سيصل الرد إلى {email}", faq_q_contact_reply: "كيف أحصل على رد على رسالتي؟", faq_a_contact_reply: "في «📬 اتصل بنا» يظهر بريد حسابك في «سيصل الرد إلى»، ويمكنك تغييره إلى بريد آخر. بعد الإرسال يصل الرد إليه.",
@@ -4406,4 +4406,4 @@ translations.ar = {
     faq_q_contact_support: "كيف أتواصل مع الدعم، وكم من الوقت سيستغرق حتى أحصل على رد؟", faq_a_contact_support: "نفس زر 📬 اتصل بنا في الإعدادات هو أيضًا وسيلة التواصل مع الدعم - هذا التطبيق مبني ويُصان من قبل مطورة واحدة، وليس فريق دعم، لذا تُقرأ كل رسالة شخصيًا. لا يوجد وقت استجابة مضمون ثابت، لكن المشكلات الحقيقية تُؤخذ على محمل الجد وتُراجع في أقرب وقت ممكن.",
     faq_q_delete_account: "كيف يمكن حذف الحساب نهائيًا؟", faq_a_delete_account: "في أسفل الإعدادات > الحساب والأمان يوجد خيار حذف الحساب - وهو نهائي ولا رجعة فيه، لذا يجب كتابة 'حذف' لتأكيده. يُحذف كل شيء، بما في ذلك الصور التي تم رفعها. وإذا كان تقويم جوجل متصلًا، يفصله التطبيق أولًا – ولا يُحذف أي شيء من تقويم جوجل نفسه.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ar = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ar = '831';

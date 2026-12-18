@@ -4211,10 +4211,10 @@ translations.en = {
     settings_text_color_label: "Text Color", settings_font_label: "Font (Premium)", font_picker_default_option: "Default", font_search_placeholder: "Search font...", settings_accessibility_label: "Color & Contrast Accessibility", settings_high_contrast_label: "High Contrast Mode", settings_color_filter_label: "Color Filter", color_filter_none: "None", color_filter_grayscale: "Grayscale",
     settings_ui_scale_label: "Display Size", settings_ui_scale_small: "Small", settings_ui_scale_medium: "Medium", settings_ui_scale_large: "Large", ui_scale_preview: "This is how text will look in the app",
     settings_country_label: "Country",
-    settings_help_faq_btn: "❓ Help & FAQ", help_faq_search_placeholder: "Search a word...", help_faq_no_results: "No results found",
+    settings_help_faq_btn: "❔ Help & FAQ", help_faq_search_placeholder: "Search a word...", help_faq_no_results: "No results found",
     settings_contact_us_btn: "📬 Contact Us",
     settings_terms_link: "📄 Terms of Use", settings_privacy_policy_link: "🔒 Privacy Policy", settings_accessibility_statement_link: "♿ Accessibility Statement",
-    contact_us_category_bug: "🐛 Bug Report", contact_us_category_feature: "💡 Feature Suggestion", contact_us_category_help: "❓ Help Using the App", contact_us_category_other: "💬 Other",
+    contact_us_category_bug: "🐛 Bug Report", contact_us_category_feature: "💡 Feature Suggestion", contact_us_category_help: "❔ Help Using the App", contact_us_category_other: "💬 Other",
     contact_us_message_placeholder: "Describe your bug, idea, or question...", contact_us_send_btn: "Send",
     contact_us_missing_message: "Please write a message first.", contact_us_sent: "Sent! We'll get back to you soon.", contact_us_error: "Something went wrong sending this. Please try again.",
     contact_us_reply_label: "The answer will come to", contact_us_reply_check: "Make sure this is the right email so we can get back to you.", contact_us_need_email: "A valid email is needed so the answer can reach you", contact_us_sent_to: "Sent! The answer will come to {email}", faq_q_contact_reply: "How do I get an answer to my message?", faq_a_contact_reply: "In “📬 Contact Us” your account email shows in “The answer will come to”, and you can change it to another email. After sending, the answer arrives there.",
@@ -4395,4 +4395,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '831';

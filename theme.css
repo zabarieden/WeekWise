@@ -17081,6 +17081,29 @@ html[dir="rtl"] .mc-nav svg { transform: scaleX(-1); }
 .video-guide-frame video { display: block; width: auto; max-width: 100%; height: min(64vh, 620px); aspect-ratio: 9 / 16; object-fit: contain; border-radius: 18px; background: #24133d; box-shadow: 0 10px 28px rgba(60, 20, 90, .22); }
 .video-guide-frame video::cue { font-size: .8rem; line-height: 1.35; color: #fff; background: rgba(24, 12, 40, .66); }
 
+/* ===== עזרה ושימוש: אייקונים מצוירים וזוהרים בצבעי הערכה במקום אימוג'י (בקשתה 2026-12-18: "את כל אלה תחליף לצבעים
+   של האפליקציה שיהיה זוהר ויפה") - גם בכותרות של עזרה / סרטון / יצירת קשר ובקישורים המשפטיים; חץ "חזרה" מצויר ===== */
+.sup-ic { position: relative; flex: 0 0 auto; width: 34px; height: 34px; display: inline-grid; place-items: center; border-radius: 12px; color: #fff; background: linear-gradient(140deg, var(--accent-purple), var(--accent-pink)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 12px color-mix(in srgb, var(--accent-pink) 45%, transparent), 0 0 16px color-mix(in srgb, var(--accent-purple) 40%, transparent); overflow: hidden; }
+.sup-ic::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.55), transparent 55%); pointer-events: none; }
+.sup-ic svg { position: relative; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.85)); }
+.sup-ic svg .f { fill: currentColor; stroke: none; }
+.sup-ic svg .h { fill: rgba(255, 255, 255, 0.35); }
+.sup-row { display: flex; align-items: center; gap: 12px; text-align: start; padding-inline: 12px 14px; min-height: 54px; }
+.sup-row > span:last-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.settings-legal-links .sup-legal, .auth-legal-links .sup-legal { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.sup-legal > span:last-child { text-decoration: underline; text-underline-offset: 2px; }
+.sup-ic.sup-ic-sm { width: 22px; height: 22px; border-radius: 8px; }
+.sup-ic.sup-ic-sm svg { width: 14px; height: 14px; stroke-width: 2.1; }
+.auth-legal-links .sup-ic.sup-ic-sm { width: 17px; height: 17px; border-radius: 6px; }
+.auth-legal-links .sup-ic.sup-ic-sm svg { width: 11px; height: 11px; }
+.auth-legal-links .sup-legal { gap: 4px; vertical-align: middle; }
+.auth-legal-links .sup-legal span { margin: 0; }
+.sup-title { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sup-title .sup-ic { width: 30px; height: 30px; border-radius: 10px; }
+.sup-title .sup-ic svg { width: 18px; height: 18px; }
+.settings-back-ic { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+html[dir="rtl"] .settings-back-ic { transform: scaleX(-1); }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

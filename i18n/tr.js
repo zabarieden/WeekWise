@@ -4335,9 +4335,9 @@ translations.tr = {
     habit_history_btn_title: "Geçmişi görüntüle", habit_streak_at_risk_title: "Dün kaçırıldı - bugün işaretle yoksa seri sona erer", habit_history_stat_current: "🔥 Güncel", habit_history_stat_best: "🏆 En İyi", habit_history_stat_total: "✓ Toplam",
     schedule_move_slot_title: "Başka bir güne taşı", schedule_move_slot_confirm_btn: "Taşı", schedule_move_slot_empty: "Taşımadan önce bu göreve bir başlık ekle", schedule_move_slot_success: "Görev taşındı ✓",
     schedule_duplicate_slot_title: "Ertesi güne çoğalt", schedule_duplicate_slot_success: "Görev ertesi güne çoğaltıldı ✓",
-    settings_help_faq_btn: "❓ Yardım ve SSS", help_faq_search_placeholder: "Bir kelime ara...", help_faq_no_results: "Sonuç bulunamadı",
+    settings_help_faq_btn: "❔ Yardım ve SSS", help_faq_search_placeholder: "Bir kelime ara...", help_faq_no_results: "Sonuç bulunamadı",
     settings_contact_us_btn: "📬 Bize Ulaş",
-    contact_us_category_bug: "🐛 Hata Bildir", contact_us_category_feature: "💡 Özellik Öner", contact_us_category_help: "❓ Uygulama Kullanım Yardımı", contact_us_category_other: "💬 Diğer",
+    contact_us_category_bug: "🐛 Hata Bildir", contact_us_category_feature: "💡 Özellik Öner", contact_us_category_help: "❔ Uygulama Kullanım Yardımı", contact_us_category_other: "💬 Diğer",
     contact_us_message_placeholder: "Hatanı, fikrini veya sorunu tarif et...", contact_us_send_btn: "Gönder",
     contact_us_missing_message: "Lütfen önce bir mesaj yaz.", contact_us_sent: "Gönderildi! Yakında sana geri döneceğiz.", contact_us_error: "Gönderirken bir şeyler ters gitti. Lütfen tekrar dene.",
     contact_us_reply_label: "Yanıtın gideceği e-posta", contact_us_reply_check: "Doğru e-posta olduğundan emin ol, böylece sana dönebiliriz.", contact_us_need_email: "Yanıtın ulaşması için geçerli bir e-posta gerekli", contact_us_sent_to: "Gönderildi! Yanıt {email} adresine gelecek", faq_q_contact_reply: "Mesajıma nasıl yanıt alırım?", faq_a_contact_reply: "“📬 Bize Ulaş” bölümünde “Yanıtın gideceği e-posta” satırında hesabının e-postası görünür ve başka bir e-postayla değiştirebilirsin. Gönderdikten sonra yanıt oraya gelir.",
@@ -4402,4 +4402,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '831';

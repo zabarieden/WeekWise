@@ -4335,9 +4335,9 @@ translations.hi = {
     habit_history_btn_title: "इतिहास देखें", habit_streak_at_risk_title: "कल छूट गया था - आज चेक करें वरना गिनती खत्म हो जाएगी", habit_history_stat_current: "🔥 वर्तमान", habit_history_stat_best: "🏆 सर्वश्रेष्ठ", habit_history_stat_total: "✓ कुल",
     schedule_move_slot_title: "किसी अन्य दिन ले जाएं", schedule_move_slot_confirm_btn: "स्थानांतरित करें", schedule_move_slot_empty: "इसे ले जाने से पहले इस कार्य में एक शीर्षक जोड़ें", schedule_move_slot_success: "कार्य स्थानांतरित किया गया ✓",
     schedule_duplicate_slot_title: "अगले दिन के लिए डुप्लिकेट करें", schedule_duplicate_slot_success: "कार्य अगले दिन के लिए डुप्लिकेट किया गया ✓",
-    settings_help_faq_btn: "❓ सहायता और अक्सर पूछे जाने वाले प्रश्न", help_faq_search_placeholder: "एक शब्द खोजें...", help_faq_no_results: "कोई परिणाम नहीं मिला",
+    settings_help_faq_btn: "❔ सहायता और अक्सर पूछे जाने वाले प्रश्न", help_faq_search_placeholder: "एक शब्द खोजें...", help_faq_no_results: "कोई परिणाम नहीं मिला",
     settings_contact_us_btn: "📬 हमसे संपर्क करें",
-    contact_us_category_bug: "🐛 बग रिपोर्ट करें", contact_us_category_feature: "💡 फीचर सुझाएं", contact_us_category_help: "❓ ऐप उपयोग में मदद", contact_us_category_other: "💬 अन्य",
+    contact_us_category_bug: "🐛 बग रिपोर्ट करें", contact_us_category_feature: "💡 फीचर सुझाएं", contact_us_category_help: "❔ ऐप उपयोग में मदद", contact_us_category_other: "💬 अन्य",
     contact_us_message_placeholder: "अपनी बग, विचार या प्रश्न का वर्णन करें...", contact_us_send_btn: "भेजें",
     contact_us_missing_message: "कृपया पहले एक संदेश लिखें।", contact_us_sent: "भेज दिया गया! हम जल्द ही आपसे संपर्क करेंगे।", contact_us_error: "इसे भेजने में कुछ गलत हो गया। कृपया फिर से प्रयास करें।",
     contact_us_reply_label: "जवाब इस ईमेल पर आएगा", contact_us_reply_check: "पक्का करें कि यह सही ईमेल है, ताकि हम आपको जवाब दे सकें।", contact_us_need_email: "जवाब पहुँचाने के लिए सही ईमेल चाहिए", contact_us_sent_to: "भेज दिया! जवाब {email} पर आएगा", faq_q_contact_reply: "मेरे संदेश का जवाब कैसे मिलेगा?", faq_a_contact_reply: "\"📬 हमसे संपर्क करें\" में \"जवाब इस ईमेल पर आएगा\" में आपके अकाउंट का ईमेल दिखता है, और आप उसे दूसरे ईमेल में बदल सकते हैं। भेजने के बाद जवाब वहीं आता है।",
@@ -4401,4 +4401,4 @@ translations.hi = {
     faq_q_contact_support: "मैं सहायता से कैसे संपर्क करूं, और जवाब मिलने में कितना समय लगेगा?", faq_a_contact_support: "सेटिंग्स में वही 📬 हमसे संपर्क करें बटन भी सहायता तक पहुंचने का तरीका है - यह ऐप एक सहायता टीम द्वारा नहीं, बल्कि एक अकेली डेवलपर द्वारा बनाया और बनाए रखा जाता है, इसलिए हर संदेश व्यक्तिगत रूप से पढ़ा जाता है। कोई निश्चित गारंटीकृत प्रतिक्रिया समय नहीं है, लेकिन वास्तविक मुद्दों को गंभीरता से लिया जाता है और जल्द से जल्द देखा जाता है।",
     faq_q_delete_account: "अपना खाता हमेशा के लिए कैसे हटाएं?", faq_a_delete_account: "सेटिंग्स > खाता और सुरक्षा में सबसे नीचे खाता हटाएं का विकल्प है - यह अंतिम है और वापस नहीं लिया जा सकता, इसलिए पुष्टि के लिए 'हटाएं' टाइप करना होगा। इसमें सब कुछ हट जाता है, अपलोड की गई तस्वीरें भी। अगर Google Calendar जुड़ा है, तो ऐप पहले उसे डिस्कनेक्ट करता है – आपके Google Calendar से कुछ भी नहीं हटता।",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hi = '830';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hi = '831';
