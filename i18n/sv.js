@@ -1259,7 +1259,7 @@ translations.sv = {
     faq_q_new_me_favorites: "Kan jag välja två favoritalternativ för en måltid i NOT10 Nourish+?",
     faq_q_theme_mode: "Varför blev appen mörk (eller ljus) när jag valde ett tema?",
     faq_q_sparkle_themes: "Vad händer i glittertemana?",
-    faq_a_sparkle_themes: "I alla Speciella Teman (Premium) följer små gnistor ditt finger eller musen, och varje tryck tänder ett litet fyrverkeri i temats färger. Bland dem finns de fyra glittertemana – guld, rosa, lila och turkos. Om din enhet är inställd på minskad rörelse visas de inte.",
+    faq_a_sparkle_themes: "I alla Speciella Teman (Premium) följer små gnistor ditt finger eller musen, och varje tryck tänder ett litet fyrverkeri i temats färger. Bland dem finns de fyra glittertemana – guld, rosa, lila och turkos. I de fyra glittertemana flyger dessutom ibland en komet av små stjärnor i en båge över skärmen och slutar i ett litet regn av gnistor i temats färger. Om din enhet är inställd på minskad rörelse visas de inte.",
     faq_q_water_month: "Var ser jag hur mycket vatten jag drack varje dag?",
     nm_diary_in_menu: "Dagboken i huvudmenyn",
     nm_diary_menu_added: "🪶 Dagboken finns nu i huvudmenyn",
@@ -4356,4 +4356,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '854';

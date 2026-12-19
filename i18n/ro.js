@@ -1259,7 +1259,7 @@ translations.ro = {
     faq_q_new_me_favorites: "Pot alege două opțiuni preferate pentru o masă în NOT10 Nourish+?",
     faq_q_theme_mode: "De ce aplicația a devenit întunecată (sau luminoasă) când am ales o temă?",
     faq_q_sparkle_themes: "Ce se întâmplă în temele cu sclipici?",
-    faq_a_sparkle_themes: "În toate Temele Speciale (Premium), sclipiri mici îți urmăresc degetul sau mouse-ul, iar fiecare atingere aprinde mici artificii în culorile temei. Printre ele sunt cele patru teme cu sclipici – auriu, roz, violet și turcoaz. Dacă dispozitivul e setat să reducă mișcarea, nu apar.",
+    faq_a_sparkle_themes: "În toate Temele Speciale (Premium), sclipiri mici îți urmăresc degetul sau mouse-ul, iar fiecare atingere aprinde mici artificii în culorile temei. Printre ele sunt cele patru teme cu sclipici – auriu, roz, violet și turcoaz. În cele patru teme cu sclipici, din când în când o cometă din stele mici traversează și ea ecranul în arc și se termină într-o mică explozie de scântei în culorile temei. Dacă dispozitivul e setat să reducă mișcarea, nu apar.",
     faq_q_water_month: "Unde văd câtă apă am băut în fiecare zi?",
     nm_diary_in_menu: "Jurnalul în meniul principal",
     nm_diary_menu_added: "🪶 Jurnalul e acum în meniul principal",
@@ -4359,4 +4359,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '854';

@@ -1259,7 +1259,7 @@ translations.pl = {
     faq_q_new_me_favorites: "Czy w NOT10 Nourish+ można wybrać dwie ulubione opcje na posiłek?",
     faq_q_theme_mode: "Dlaczego po wyborze motywu aplikacja zrobiła się ciemna (albo jasna)?",
     faq_q_sparkle_themes: "Co dzieje się w motywach z brokatem?",
-    faq_a_sparkle_themes: "We wszystkich Specjalnych Motywach (Premium) małe iskierki podążają za twoim palcem albo myszką, a każde dotknięcie odpala małe fajerwerki w kolorach motywu. Wśród nich są cztery motywy z brokatem – złoty, różowy, fioletowy i turkusowy. Jeśli urządzenie ma ustawione ograniczenie ruchu, nie pojawiają się.",
+    faq_a_sparkle_themes: "We wszystkich Specjalnych Motywach (Premium) małe iskierki podążają za twoim palcem albo myszką, a każde dotknięcie odpala małe fajerwerki w kolorach motywu. Wśród nich są cztery motywy z brokatem – złoty, różowy, fioletowy i turkusowy. W czterech motywach z brokatem od czasu do czasu przelatuje też łukiem przez ekran kometa z małych gwiazdek i kończy się małym wybuchem iskier w kolorach motywu. Jeśli urządzenie ma ustawione ograniczenie ruchu, nie pojawiają się.",
     faq_q_water_month: "Gdzie zobaczę, ile wody wypito każdego dnia?",
     nm_diary_in_menu: "Pamiętnik w menu głównym",
     nm_diary_menu_added: "🪶 Pamiętnik jest teraz w menu głównym",
@@ -4361,4 +4361,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '854';

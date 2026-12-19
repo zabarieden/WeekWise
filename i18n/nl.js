@@ -1259,7 +1259,7 @@ translations.nl = {
     faq_q_new_me_favorites: "Kan ik in NOT10 Nourish+ twee favoriete opties voor een maaltijd kiezen?",
     faq_q_theme_mode: "Waarom werd de app donker (of licht) toen ik een thema koos?",
     faq_q_sparkle_themes: "Wat gebeurt er in de glitterthema's?",
-    faq_a_sparkle_themes: "In alle Speciale Thema's (Premium) volgen kleine glinsteringen je vinger of muis, en elke tik laat een klein vuurwerk afgaan in de kleuren van het thema. Daaronder zijn de vier glitterthema's – goud, roze, paars en turquoise. Als je apparaat is ingesteld op minder beweging, verschijnen ze niet.",
+    faq_a_sparkle_themes: "In alle Speciale Thema's (Premium) volgen kleine glinsteringen je vinger of muis, en elke tik laat een klein vuurwerk afgaan in de kleuren van het thema. Daaronder zijn de vier glitterthema's – goud, roze, paars en turquoise. In de vier glitterthema's vliegt af en toe ook een komeet van kleine sterretjes in een boog over het scherm, die eindigt in een kleine uitbarsting van vonkjes in de kleuren van het thema. Als je apparaat is ingesteld op minder beweging, verschijnen ze niet.",
     faq_q_water_month: "Waar zie ik hoeveel water ik elke dag heb gedronken?",
     nm_diary_in_menu: "Het dagboek in het hoofdmenu",
     nm_diary_menu_added: "🪶 Het dagboek staat nu in het hoofdmenu",
@@ -4356,4 +4356,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '854';

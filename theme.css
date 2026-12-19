@@ -12086,36 +12086,39 @@ img.yg-3d-mv.is-contain { object-fit: contain; }
 @keyframes aiChatMicPulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-purple-text) 45%, transparent); } 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent-purple-text) 0%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .ai-chat-mic.listening { animation: none; } }
 
-/* 🖤 המחשב בחדר הסודי בשחור וזהב (לפי בחירה מפורשת, 2026-10-22: "המחשב הסודי - 30"): מסגרת זהב כפולה, יהלומי זהב
-   בפינות, גופן קלאסי, כפתורים במסגרת זהב */
-.sr-pc { background: radial-gradient(60% 40% at 50% 30%, rgba(201, 162, 74, .1), transparent 70%), #0b0b0c; }
-.sr-pc .sr-sub-head b { color: #efe2bf; font-family: 'Bellefair', 'Frank Ruhl Libre', serif; letter-spacing: .02em; }
-.sr-pc .sr-sub-back { border: 1px solid #c9a24a; background: transparent; color: #e6c873; }
-.sr-pc .sr-crt { position: relative; background: #111113; -webkit-backdrop-filter: none; backdrop-filter: none; border: 3px double #c9a24a; border-radius: 6px; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
-.sr-pc .sr-crt-orn { position: absolute; z-index: 2; width: 14px; height: 14px; border: 1px solid #c9a24a; transform: rotate(45deg); pointer-events: none; }
-.sr-pc .sr-crt-orn.o1 { top: 7px; inset-inline-start: 7px; }
-.sr-pc .sr-crt-orn.o2 { bottom: 7px; inset-inline-end: 7px; }
-.sr-pc .sr-crt-screen { font-family: 'Bellefair', 'Frank Ruhl Libre', serif; color: #efe2bf; background: transparent; border-radius: 2px; border-color: rgba(201, 162, 74, .32); }
-.sr-pc .sr-crt-meta { color: rgba(239, 226, 191, .6); }
-.sr-pc .sr-crt-bot:not(.sr-crt-meta) { background: rgba(239, 226, 191, .06); border-radius: 2px; color: #efe2bf; }
-.sr-pc .sr-crt-me { background: transparent; border: 1px solid #c9a24a; border-radius: 2px; color: #e6c873; }
-.sr-pc .sr-crt-task { border: 0; border-top: 1px solid rgba(201, 162, 74, .6); border-bottom: 1px solid rgba(201, 162, 74, .6); border-radius: 0; background: transparent; color: #efe2bf; }
-.sr-pc .sr-crt-ctrl button { border: 1px solid #c9a24a; border-radius: 2px; background: transparent; color: #efe2bf; font-family: inherit; }
-.sr-pc .sr-crt-ctrl button:hover, .sr-pc .sr-crt-ctrl button:focus-visible { background: rgba(201, 162, 74, .14); }
-.sr-pc .sr-crt-ctrl.is-end button { border-color: #c9a24a; color: #e6c873; }
-.sr-pc .sr-crt-navbtn { border: 1px solid rgba(201, 162, 74, .6); border-radius: 2px; color: #e6c873; font-family: inherit; }
-.sr-pc .sr-crt-navbtn:focus-visible { outline-color: #e6c873; }
-.sr-pc .sr-crt-input { border: 1px solid rgba(201, 162, 74, .5); border-radius: 2px; background: transparent; }
-.sr-pc .sr-crt-input input { color: #efe2bf; font-family: inherit; }
-.sr-pc .sr-crt-input input::placeholder { color: rgba(239, 226, 191, .45); }
-.sr-pc .sr-crt-input button { color: #e6c873; }
-.sr-pc .sr-crt-brand { color: #c9a24a; font-family: 'Bellefair', serif; letter-spacing: .2em; }
-.sr-pc .sr-crt-power::before { background: #e6c873; box-shadow: 0 0 8px rgba(230, 200, 115, .8); }
-.sr-pc .sr-crt-power.is-off::before { background: rgba(201, 162, 74, .3); box-shadow: none; }
-.sr-pc .sr-crt-screen.pc-off { background: rgba(0, 0, 0, .6); }
-.sr-pc .sr-crt-screen.pc-off::before { background: #e6c873; box-shadow: 0 0 16px 6px rgba(201, 162, 74, .5); }
-.sr-pc .sr-crt-breath { border-color: #c9a24a; box-shadow: 0 0 18px rgba(201, 162, 74, .35), inset 0 0 14px rgba(201, 162, 74, .25); }
-.sr-pc .sr-crt-private { color: rgba(239, 226, 191, .6); }
+/* 🌿 המחשב בחדר הסודי בזכוכית ירוקה (לפי בחירה מפורשת, 2026-12-19: "זכוכית צבעי הערכה אבל ירוק" - במקום השחור-זהב
+   מ-2026-10-22): רקע ירוק רך, מסגרת זכוכית שקופה עם פרח בשתי פינות, בועות לבנות, התשובה שלי בירוק כהה, כפתורים לבנים
+   עם מסגרת ירוקה, ובגופן של האפליקציה */
+.sr-pc { color: #1f4a35; background: radial-gradient(70% 40% at 20% 10%, #7fcf9a, transparent 70%), radial-gradient(70% 45% at 90% 90%, #cdeccf, transparent 70%), #f2fbf4; }
+.sr-pc .sr-sub-head b { color: #1f4a35; font-family: inherit; letter-spacing: normal; }
+.sr-pc .sr-sub-back { border: 0; background: rgba(255, 255, 255, .72); color: #1f4a35; }
+.sr-pc .sr-crt { position: relative; background: rgba(255, 255, 255, .4); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .85); border-radius: 30px; box-shadow: 0 14px 28px rgba(31, 74, 53, .14); }
+.sr-pc .sr-crt-orn { position: absolute; z-index: 2; width: 30px; height: 30px; border: 0; transform: none; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg fill='%237fcf9a'%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(0 15 15)'/%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(72 15 15)'/%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(144 15 15)'/%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(216 15 15)'/%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(288 15 15)'/%3E%3C/g%3E%3Ccircle cx='15' cy='15' r='3.6' fill='%23fff6c2'/%3E%3C/svg%3E") center / contain no-repeat; }
+.sr-pc .sr-crt-orn.o1 { top: -10px; inset-inline-start: -8px; }
+.sr-pc .sr-crt-orn.o2 { bottom: -8px; inset-inline-end: -8px; }
+.sr-pc .sr-crt-screen { font-family: inherit; color: #1f4a35; text-shadow: none; background: rgba(255, 255, 255, .55); border-radius: 22px; }
+.sr-pc .sr-crt-meta { align-self: center; text-align: center; color: rgba(31, 74, 53, .65); }
+.sr-pc .sr-crt-bot:not(.sr-crt-meta) { background: #fff; border: 0; border-radius: 16px; border-end-start-radius: 5px; color: #1f4a35; box-shadow: 0 2px 8px rgba(31, 74, 53, .06); }
+.sr-pc .sr-crt-me { background: #1f4a35; border: 0; border-radius: 16px; border-end-end-radius: 5px; color: #fff; font-weight: 700; }
+.sr-pc .sr-crt-task { border: 1.5px solid #7fcf9a; border-radius: 14px; background: rgba(255, 255, 255, .78); color: #1f4a35; }
+.sr-pc .sr-crt-ctrl button, .sr-pc .sr-crt-opts button, .sr-pc .sr-crt-sugs button { border: 1.5px solid #7fcf9a; border-radius: 14px; background: rgba(255, 255, 255, .8); color: #1f4a35; font-family: inherit; text-shadow: none; }
+.sr-pc .sr-crt-ctrl button:hover, .sr-pc .sr-crt-ctrl button:focus-visible, .sr-pc .sr-crt-sugs button:hover, .sr-pc .sr-crt-sugs button:focus-visible { background: #fff; border-color: #3f9a64; }
+.sr-pc .sr-crt-ctrl.is-end button { border-color: #1f4a35; color: #1f4a35; }
+.sr-pc .sr-crt-navbtn { border: 0; border-radius: 999px; background: rgba(255, 255, 255, .68); color: #1f4a35; font-family: inherit; text-shadow: none; }
+.sr-pc .sr-crt-navbtn:focus-visible { outline-color: #1f4a35; }
+.sr-pc .sr-crt-input { border: 0; border-radius: 14px; background: #fff; }
+.sr-pc .sr-crt-input input { color: #1f4a35; font-family: inherit; }
+.sr-pc .sr-crt-input input::placeholder { color: rgba(31, 74, 53, .45); }
+.sr-pc .sr-crt-input button { color: #3f9a64; }
+.sr-pc .sr-crt-brand { color: #1f4a35; font-family: inherit; letter-spacing: .14em; }
+.sr-pc .sr-crt-power::before { background: #7fcf9a; box-shadow: 0 0 8px #7fcf9a, inset 0 0 2px #fff; }
+.sr-pc .sr-crt-power.is-off::before { background: rgba(31, 74, 53, .25); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .2); }
+.sr-pc .sr-crt-power:focus-visible { outline-color: #1f4a35; }
+.sr-pc .sr-crt-screen.pc-off { background: rgba(31, 74, 53, .16); }
+.sr-pc .sr-crt-screen.pc-off::before { background: #fff; box-shadow: 0 0 16px 6px rgba(127, 207, 154, .7); }
+.sr-pc .sr-crt-breath { border-color: #3f9a64; box-shadow: 0 0 18px rgba(127, 207, 154, .5), inset 0 0 14px rgba(127, 207, 154, .35); }
+.sr-pc .sr-crt-private { color: #1f4a35; }
+.sr-pc .sr-crt-private svg { color: #3f9a64; }
 
 /* 📋 בטבלאות רואים את כל מה שכתוב (לפי בקשה מפורשת, 2026-10-22: "שיראו הכל שיהיה יותר מסודר ושכל מה שרשום שיראו"):
    טקסט, אפשרויות וכותרות יורדים שורה במקום "...", והשורה גדלה לפי התוכן */
@@ -12154,9 +12157,9 @@ img.yg-3d-mv.is-contain { object-fit: contain; }
 /* החתול במסדרון: המסגרת גדלה ביחס של המצלמה (140/105), אחרת הוא קטן ברבע ומרחף מעל הצל שלו */
 /* Sky: במקלדת - הצל מתחתיו זוהר (בלי ריבוע) */
 .nmh-me:focus-visible::after { background: radial-gradient(ellipse, rgba(255, 220, 140, .85), rgba(255, 220, 140, 0) 70%); }
-/* המחשב השחור-זהב: גם המסגרת הפנימית וגם עיגול הנשימה בזהב (לא לבן) */
-.sr-pc .sr-crt-screen { box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .32); }
-@media (prefers-reduced-motion: reduce) { .sr-pc .sr-crt-breath.in { background: rgba(201, 162, 74, .18); } }
+/* המחשב בזכוכית ירוקה: קו לבן דק סביב המסך, ועיגול הנשימה בירוק */
+.sr-pc .sr-crt-screen { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9); }
+@media (prefers-reduced-motion: reduce) { .sr-pc .sr-crt-breath.in { background: rgba(127, 207, 154, .25); } }
 /* העוזר: טקסט על צבע הערכה - כהה כשהצבע בהיר (צהוב, טורקיז, פסטל...), לבן כשהוא כהה; ופס ההצלחה/השגיאה חוזר */
 @supports (color: lch(from red l c h)) {
     .ai-chat-msg.is-me, .ai-chat-send, .ai-chat-orb, .ai-chat-mic.listening { color: lch(from var(--accent-purple-text) calc((70 - l) * 1000) 0 0); }

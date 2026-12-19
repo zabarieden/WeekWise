@@ -1259,7 +1259,7 @@ translations.fr = {
     faq_q_new_me_favorites: "Puis-je choisir deux options préférées pour un repas dans NOT10 Nourish+ ?",
     faq_q_theme_mode: "Pourquoi l'appli est-elle passée en sombre (ou en clair) quand j'ai choisi un thème ?",
     faq_q_sparkle_themes: "Que se passe-t-il dans les thèmes Paillettes ?",
-    faq_a_sparkle_themes: "Dans tous les Thèmes Spéciaux (Premium), de petites paillettes suivent votre doigt ou la souris, et chaque toucher déclenche un petit feu d'artifice aux couleurs du thème. Parmi eux, les quatre thèmes Paillettes – dorées, roses, violettes et turquoise. Si votre appareil est réglé pour réduire les animations, ces effets n'apparaissent pas.",
+    faq_a_sparkle_themes: "Dans tous les Thèmes Spéciaux (Premium), de petites paillettes suivent votre doigt ou la souris, et chaque toucher déclenche un petit feu d'artifice aux couleurs du thème. Parmi eux, les quatre thèmes Paillettes – dorées, roses, violettes et turquoise. Dans les quatre thèmes Paillettes, une comète de petites étoiles traverse aussi l'écran en arc de temps en temps et se termine par une petite gerbe d'étincelles aux couleurs du thème. Si votre appareil est réglé pour réduire les animations, ces effets n'apparaissent pas.",
     faq_q_water_month: "Où voir combien d'eau j'ai bu chaque jour ?",
     nm_diary_in_menu: "Le journal dans le menu principal",
     nm_diary_menu_added: "🪶 Le journal est maintenant dans le menu principal",
@@ -4354,4 +4354,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '854';

@@ -1259,7 +1259,7 @@ translations.nb = {
     faq_q_new_me_favorites: "Kan jeg velge to favorittalternativer for et måltid i NOT10 Nourish+?",
     faq_q_theme_mode: "Hvorfor ble appen mørk (eller lys) da jeg valgte et tema?",
     faq_q_sparkle_themes: "Hva skjer i glittertemaene?",
-    faq_a_sparkle_themes: "I alle Spesielle Temaer (Premium) følger små gnister fingeren eller musen din, og hvert trykk tenner et lite fyrverkeri i temaets farger. Blant dem er de fire glittertemaene – gull, rosa, lilla og turkis. Hvis enheten din er satt til redusert bevegelse, vises de ikke.",
+    faq_a_sparkle_themes: "I alle Spesielle Temaer (Premium) følger små gnister fingeren eller musen din, og hvert trykk tenner et lite fyrverkeri i temaets farger. Blant dem er de fire glittertemaene – gull, rosa, lilla og turkis. I de fire glittertemaene flyr det også av og til en komet av små stjerner i en bue over skjermen, og den ender i et lite gnistregn i temaets farger. Hvis enheten din er satt til redusert bevegelse, vises de ikke.",
     faq_q_water_month: "Hvor ser jeg hvor mye vann jeg drakk hver dag?",
     nm_diary_in_menu: "Dagboken i hovedmenyen",
     nm_diary_menu_added: "🪶 Dagboken er nå i hovedmenyen",
@@ -4356,4 +4356,4 @@ translations.nb = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tar det å få svar?", faq_a_contact_support: "Den samme 📬 Kontakt oss-knappen i Innstillinger er også måten å nå support på - denne appen bygges og vedlikeholdes av en enkelt utvikler, ikke et supportteam, så hver melding leses personlig. Det er ingen fast garantert svartid, men reelle problemer tas alvorlig og gjennomgås så snart som mulig.",
     faq_q_delete_account: "Hvordan sletter jeg kontoen min permanent?", faq_a_delete_account: "Nederst under Innstillinger > Konto og sikkerhet finnes valget Slett Konto - dette er endelig og kan ikke angres, så du må skrive 'DELETE' for å bekrefte. Alt slettes, også bilder du har lastet opp. Hvis Google Calendar er tilkoblet, kobler appen det fra først – ingenting slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nb = '854';

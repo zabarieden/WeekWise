@@ -1259,7 +1259,7 @@ translations.da = {
     faq_q_new_me_favorites: "Kan jeg vælge to yndlingsmuligheder til et måltid i NOT10 Nourish+?",
     faq_q_theme_mode: "Hvorfor blev appen mørk (eller lys), da jeg valgte et tema?",
     faq_q_sparkle_themes: "Hvad sker der i glittertemaerne?",
-    faq_a_sparkle_themes: "I alle Specielle Temaer (Premium) følger små gnister din finger eller musen, og hvert tryk tænder et lille fyrværkeri i temaets farver. Blandt dem er de fire glittertemaer – guld, lyserød, lilla og turkis. Hvis din enhed er indstillet til reduceret bevægelse, vises de ikke.",
+    faq_a_sparkle_themes: "I alle Specielle Temaer (Premium) følger små gnister din finger eller musen, og hvert tryk tænder et lille fyrværkeri i temaets farver. Blandt dem er de fire glittertemaer – guld, lyserød, lilla og turkis. I de fire glittertemaer flyver der også af og til en komet af små stjerner i en bue hen over skærmen, og den ender med en lille eksplosion af gnister i temaets farver. Hvis din enhed er indstillet til reduceret bevægelse, vises de ikke.",
     faq_q_water_month: "Hvor kan jeg se, hvor meget vand jeg drak hver dag?",
     nm_diary_in_menu: "Dagbogen i hovedmenuen",
     nm_diary_menu_added: "🪶 Dagbogen er nu i hovedmenuen",
@@ -4356,4 +4356,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '854';

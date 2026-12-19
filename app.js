@@ -14325,10 +14325,34 @@ document.addEventListener('touchmove', e => { const touch = e.touches[0]; if (to
 // כוכבים זהובים ולבנים עף בקשת על המסך ונגמר בהתפרצות של ניצוצות; אותם כוכבים (ליבה לבנה וזוהר זהוב) גם בכל נגיעה ובשובל
 // של האצבע / העכבר. קנבס אחד שלא תופס נגיעות, מצייר רק כשיש מה לראות, ולא למי שביקשו פחות תנועה
 const GOLD_FX_THEMES = ['gold_sparkle'];
-const goldFx = { cv: null, g: null, sp: null, parts: [], comet: null, raf: 0, timer: 0, dpr: 1 };
+const goldFx = { cv: null, g: null, sp: null, spKey: '', parts: [], comet: null, raf: 0, timer: 0, dpr: 1 };
 function goldFxOn() {
     if (!GOLD_FX_THEMES.includes(currentColorThemeName())) return false;
     return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+// 🌠 השביט עף גם בערכות הנצנצים הוורודה, הסגולה והטורקיז - כל אחת בצבעים שלה (בקשתה 2026-12-19: "כן תוסיף"). בהן רק
+// השביט וההתפרצות בסופו; הנגיעות והשובל של האצבע נשארים כמו שהיו. core = הכוכב, glow = ההילה, coreLight = הכוכב על רקע בהיר
+const COMET_FX_COLORS = {
+    gold_sparkle: { core: '#fde68a', glow: '251,191,36' },
+    pink_sparkle: { core: '#fbcfe8', glow: '236,72,153', coreLight: '#ec4899' },
+    purple_sparkle: { core: '#e9d5ff', glow: '168,85,247', coreLight: '#a855f7' },
+    turquoise_sparkle: { core: '#a5f3fc', glow: '34,211,238', coreLight: '#0891b2' },
+};
+function cometFxOn() {
+    if (!COMET_FX_COLORS[currentColorThemeName()]) return false;
+    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+// הזהב נשאר בדיוק כמו בסרטון; בשלוש האחרות על רקע בהיר הכוכב בצבע חזק (לבן לא נראה על לבן)
+function cometFxLight() { return currentColorThemeName() !== 'gold_sparkle' && document.documentElement.classList.contains('light-mode'); }
+function goldFxSprites() {
+    const name = currentColorThemeName(), c = COMET_FX_COLORS[name] || COMET_FX_COLORS.gold_sparkle, light = cometFxLight();
+    const key = name + (light ? ':light' : ':dark');
+    if (goldFx.spKey !== key) {
+        const main = goldFxSprite(light ? c.coreLight : c.core, c.glow);
+        goldFx.sp = { gold: main, white: light ? main : goldFxSprite('#fff', '255,255,255') };
+        goldFx.spKey = key;
+    }
+    return goldFx.sp;
 }
 function goldFxStarPath(x, cx, cy, r, k) {
     x.beginPath();
@@ -14355,7 +14379,6 @@ function goldFxCanvas() {
         document.body.appendChild(cv);
         goldFx.cv = cv;
         goldFx.g = cv.getContext('2d');
-        goldFx.sp = { gold: goldFxSprite('#fde68a', '251,191,36'), white: goldFxSprite('#fff', '255,255,255') };
     }
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
@@ -14370,7 +14393,7 @@ function goldFxBurst(x, y, now) {
     goldFxKick();
 }
 function goldFxComet() {
-    if (!goldFxOn() || document.hidden) return;
+    if (!cometFxOn() || document.hidden) return;
     const w = innerWidth, h = innerHeight;
     const bw = Math.min(w, 560), bh = Math.min(h, 900);
     const x0 = (w - bw) * Math.random(), y0 = (h - bh) / 2 + bh * (Math.random() * 0.24 - 0.12);
@@ -14381,11 +14404,12 @@ function goldFxComet() {
 }
 function goldFxFrame(now) {
     goldFx.raf = 0;
-    const cv = goldFxCanvas(), g = goldFx.g, dpr = goldFx.dpr, sp = goldFx.sp;
+    const cv = goldFxCanvas(), g = goldFx.g, dpr = goldFx.dpr;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, cv.width / dpr, cv.height / dpr);
-    if (!goldFxOn()) { goldFx.parts = []; goldFx.comet = null; return; }
-    g.globalCompositeOperation = 'lighter';
+    if (!cometFxOn()) { goldFx.parts = []; goldFx.comet = null; return; }
+    const sp = goldFxSprites();
+    g.globalCompositeOperation = cometFxLight() ? 'source-over' : 'lighter';
     const c = goldFx.comet, cols = ['gold', 'white', 'gold'];
     if (c) {
         const k = (now - c.t0) / 1000 / c.dur, head = Math.min(1, k);
@@ -14418,12 +14442,12 @@ function goldFxFrame(now) {
 }
 function goldFxLoop() {
     clearTimeout(goldFx.timer);
-    if (goldFxOn() && !document.hidden) goldFxComet();
+    if (cometFxOn() && !document.hidden) goldFxComet();
     goldFx.timer = setTimeout(goldFxLoop, 11000 + Math.random() * 6000);
 }
 goldFx.timer = setTimeout(goldFxLoop, 2500);
-// כשבוחרים את ערכת הזהב - שובל אחד מיד, כמו בסרטון
-new MutationObserver(() => { if (goldFxOn()) { clearTimeout(goldFx.timer); goldFx.timer = setTimeout(goldFxLoop, 500); } })
+// כשבוחרים ערכה עם שביט (זהב, ורוד, סגול, טורקיז) - שביט אחד מיד, כמו בסרטון
+new MutationObserver(() => { if (cometFxOn()) { clearTimeout(goldFx.timer); goldFx.timer = setTimeout(goldFxLoop, 500); } })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['data-color-theme'] });
 
 // אייקון עוזר ה-AI (הכפתור בפינה) - אותו דפוס בדיוק כמו applyColorTheme/

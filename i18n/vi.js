@@ -1259,7 +1259,7 @@ translations.vi = {
     faq_q_new_me_favorites: "Có thể chọn hai lựa chọn yêu thích cho một bữa trong NOT10 Nourish+ không?",
     faq_q_theme_mode: "Vì sao ứng dụng chuyển sang tối (hoặc sáng) khi tôi chọn một chủ đề?",
     faq_q_sparkle_themes: "Các chủ đề lấp lánh có gì?",
-    faq_a_sparkle_themes: "Trong tất cả Chủ Đề Đặc Biệt (Premium), những đốm lấp lánh nhỏ đi theo ngón tay hoặc chuột của bạn, và mỗi lần chạm lại bắn ra pháo hoa nhỏ theo màu của chủ đề. Trong đó có bốn chủ đề lấp lánh – vàng, hồng, tím và xanh ngọc. Nếu thiết bị đang bật giảm chuyển động thì hiệu ứng này không xuất hiện.",
+    faq_a_sparkle_themes: "Trong tất cả Chủ Đề Đặc Biệt (Premium), những đốm lấp lánh nhỏ đi theo ngón tay hoặc chuột của bạn, và mỗi lần chạm lại bắn ra pháo hoa nhỏ theo màu của chủ đề. Trong đó có bốn chủ đề lấp lánh – vàng, hồng, tím và xanh ngọc. Ở bốn chủ đề lấp lánh, thỉnh thoảng còn có một sao chổi kết từ những ngôi sao nhỏ bay vòng cung qua màn hình rồi tung ra những tia lấp lánh nhỏ theo màu của chủ đề. Nếu thiết bị đang bật giảm chuyển động thì hiệu ứng này không xuất hiện.",
     faq_q_water_month: "Xem mỗi ngày mình đã uống bao nhiêu nước ở đâu?",
     nm_diary_in_menu: "Cuốn nhật ký trong menu chính",
     nm_diary_menu_added: "🪶 Cuốn nhật ký đã có trong menu chính",
@@ -4354,4 +4354,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '854';

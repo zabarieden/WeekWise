@@ -1259,7 +1259,7 @@ translations.ca = {
     faq_q_new_me_favorites: "Puc triar dues opcions preferides per a un àpat a NOT10 Nourish+?",
     faq_q_theme_mode: "Per què l'app s'ha tornat fosca (o clara) quan he triat un tema?",
     faq_q_sparkle_themes: "Què passa als temes de purpurina?",
-    faq_a_sparkle_themes: "A tots els Temes Especials (Premium), petites espurnes segueixen el teu dit o el ratolí, i cada toc dispara uns petits focs artificials amb els colors del tema. Entre ells hi ha els quatre temes de purpurina – daurada, rosa, lila i turquesa. Si el dispositiu està configurat per reduir el moviment, no apareixen.",
+    faq_a_sparkle_themes: "A tots els Temes Especials (Premium), petites espurnes segueixen el teu dit o el ratolí, i cada toc dispara uns petits focs artificials amb els colors del tema. Entre ells hi ha els quatre temes de purpurina – daurada, rosa, lila i turquesa. En els quatre temes de purpurina, de tant en tant un cometa d'estrelletes també travessa la pantalla en arc i acaba en un petit esclat d'espurnes amb els colors del tema. Si el dispositiu està configurat per reduir el moviment, no apareixen.",
     faq_q_water_month: "On puc veure quanta aigua he begut cada dia?",
     nm_diary_in_menu: "El diari al menú principal",
     nm_diary_menu_added: "🪶 El diari ja és al menú principal",
@@ -4356,4 +4356,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '854';

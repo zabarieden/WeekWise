@@ -1259,7 +1259,7 @@ translations.id = {
     faq_q_new_me_favorites: "Bisakah memilih dua opsi favorit untuk satu waktu makan di NOT10 Nourish+?",
     faq_q_theme_mode: "Kenapa aplikasi jadi gelap (atau terang) saat saya memilih tema?",
     faq_q_sparkle_themes: "Apa yang terjadi di tema Kilau?",
-    faq_a_sparkle_themes: "Di semua Tema Spesial (Premium), kilau kecil mengikuti jari atau mouse Anda, dan setiap ketukan memunculkan kembang api kecil dengan warna tema. Di antaranya ada empat tema Kilau – Emas, Merah Muda, Ungu, dan Toska. Jika perangkat Anda diatur untuk mengurangi gerakan, efek ini tidak muncul.",
+    faq_a_sparkle_themes: "Di semua Tema Spesial (Premium), kilau kecil mengikuti jari atau mouse Anda, dan setiap ketukan memunculkan kembang api kecil dengan warna tema. Di antaranya ada empat tema Kilau – Emas, Merah Muda, Ungu, dan Toska. Di empat tema Kilau, sesekali juga ada komet dari bintang-bintang kecil yang melintas di layar membentuk lengkungan dan berakhir dengan percikan kecil dalam warna tema. Jika perangkat Anda diatur untuk mengurangi gerakan, efek ini tidak muncul.",
     faq_q_water_month: "Di mana saya bisa melihat berapa banyak air yang saya minum setiap hari?",
     nm_diary_in_menu: "Buku harian di menu utama",
     nm_diary_menu_added: "🪶 Buku harian sekarang ada di menu utama",
@@ -4354,4 +4354,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '854';

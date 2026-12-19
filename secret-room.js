@@ -531,17 +531,19 @@ function srWallWindow(keys) {
     const pcOpen = keys >= roomUnlockAt('computer');
     return `${srArtWall('tree-desk.jpg')}
         <defs>
-            <linearGradient id="${p}Screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ac0"/><stop offset="0.55" stop-color="#9b6bff"/><stop offset="1" stop-color="#5b3bd6"/></linearGradient>
-            <radialGradient id="${p}Glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ff9ad5" stop-opacity="0.32"/><stop offset="1" stop-color="#ff9ad5" stop-opacity="0"/></radialGradient>
+            <!-- 🌿 המסך מבחוץ באותה זכוכית ירוקה כמו המחשב מבפנים (לפי בקשה מפורשת, 2026-12-19: "וגם המחשב מבחוץ שיראה ככה") -->
+            <linearGradient id="${p}Screen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6fff8"/><stop offset="0.5" stop-color="#d6f2df"/><stop offset="1" stop-color="#a9e0bc"/></linearGradient>
+            <radialGradient id="${p}Glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#9be3b4" stop-opacity="0.4"/><stop offset="1" stop-color="#9be3b4" stop-opacity="0"/></radialGradient>
             <radialGradient id="${p}Orb" cx="0.32" cy="0.35" r="0.75"><stop offset="0" stop-color="#ff86c6"/><stop offset="0.55" stop-color="#d45ddb"/><stop offset="1" stop-color="#8b4cf0"/></radialGradient>
         </defs>
         ${pcOpen ? `<circle cx="269" cy="484" r="80" fill="url(#${p}Glow)" aria-hidden="true"/>` : ''}
         <g class="sr-hot${pcOpen ? '' : ' locked'}" data-hot="computer" role="button" tabindex="0" aria-label="${srEsc(roomItemName('computer'))}">
-            <rect x="${pcOpen ? 239 : 237}" y="457" width="${pcOpen ? 60 : 64}" height="49" rx="5" fill="${pcOpen ? `url(#${p}Screen)` : '#1a1424'}" opacity="${pcOpen ? 0.92 : 0.9}"/>
-            ${pcOpen ? `<text x="269" y="476" text-anchor="middle" font-size="8.5" fill="#ffffff" data-fit="52">${srEsc(t('room_pc_screen'))}</text>
-            <text x="269" y="488" text-anchor="middle" font-size="6.5" fill="#ffffff" opacity="0.7" data-fit="52">${srEsc(t('room_pc_screen_sub'))}</text>
-            <rect class="sr-blink" x="266" y="493" width="5" height="7" fill="#ffffff"/>
-            <circle class="sr-pulse" cx="269" cy="482" r="8" fill="none" stroke="#ffffff" stroke-width="1.6"/>` : srLockBadge(269, 478, 'computer')}
+            <rect x="${pcOpen ? 239 : 237}" y="457" width="${pcOpen ? 60 : 64}" height="49" rx="5" fill="${pcOpen ? `url(#${p}Screen)` : '#1a1424'}" opacity="${pcOpen ? 0.96 : 0.9}"${pcOpen ? ' stroke="#ffffff" stroke-opacity="0.9" stroke-width="1.2"' : ''}/>
+            ${pcOpen ? `<text x="269" y="476" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1f4a35" data-fit="52">${srEsc(t('room_pc_screen'))}</text>
+            <text x="269" y="488" text-anchor="middle" font-size="6.5" fill="#1f4a35" opacity="0.75" data-fit="52">${srEsc(t('room_pc_screen_sub'))}</text>
+            <rect class="sr-blink" x="266" y="493" width="5" height="7" rx="1" fill="#3f9a64"/>
+            <circle class="sr-pulse" cx="269" cy="482" r="8" fill="none" stroke="#3f9a64" stroke-width="1.6"/>
+            <g transform="translate(297 458)" aria-hidden="true">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-2.6" rx="1.6" ry="2.5" fill="#7fcf9a" transform="rotate(${a})"/>`).join('')}<circle r="1.3" fill="#fff6c2"/></g>` : srLockBadge(269, 478, 'computer')}
             <rect x="216" y="444" width="96" height="104" fill="transparent"/>
         </g>
         <!-- 📔 היומן הקסום על השולחן - מ-2026-10-20 תמונה של היומן שלה בתלת־ממד (world/3d/diary.png, לפי בקשה מפורשת: "הנה היומן החדש"); קודם הציור world/diary.png, ונגיעה פותחת את היומן האישי (לפי בקשה מפורשת, 2026-10-14) -->
@@ -1119,14 +1121,8 @@ function roomOpenComputer() {
     const stage = srStage();
     if (!stage) return;
     if (pcState) { pcStopTimers(); pcState = null; }
-    // הגופן של מראה "שחור וזהב" (לפי בחירה מפורשת, 2026-10-22: "המחשב הסודי - 30") - נטען רק כשפותחים את המחשב
-    if (!document.getElementById('sr-pc-font')) {
-        const fl = document.createElement('link');
-        fl.id = 'sr-pc-font';
-        fl.rel = 'stylesheet';
-        fl.href = 'https://fonts.googleapis.com/css2?family=Bellefair&family=Frank+Ruhl+Libre:wght@500;700&display=swap';
-        document.head.appendChild(fl);
-    }
+    // 🌿 מ-2026-12-19 המחשב בזכוכית ירוקה בגופן של האפליקציה (לפי בחירה מפורשת: "זכוכית צבעי הערכה אבל ירוק"), אז הגופן
+    // הקלאסי של השחור-זהב כבר לא נטען. שני ה-sr-crt-orn הם הפרחים בפינות (theme.css)
     const pc = document.createElement('div');
     pc.className = 'sr-pc';
     pc.innerHTML = `

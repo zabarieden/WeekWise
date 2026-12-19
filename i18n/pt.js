@@ -1259,7 +1259,7 @@ translations.pt = {
     faq_q_new_me_favorites: "Posso escolher duas opções favoritas para uma refeição no NOT10 Nourish+?",
     faq_q_theme_mode: "Por que o app ficou escuro (ou claro) quando escolhi um tema?",
     faq_q_sparkle_themes: "O que acontece nos temas de brilho?",
-    faq_a_sparkle_themes: "Em todos os Temas Especiais (Premium), pequenos brilhos seguem seu dedo ou o mouse, e cada toque solta pequenos fogos de artifício nas cores do tema. Entre eles estão os quatro temas de brilho – dourado, rosa, roxo e turquesa. Se o seu dispositivo estiver configurado para reduzir o movimento, eles não aparecem.",
+    faq_a_sparkle_themes: "Em todos os Temas Especiais (Premium), pequenos brilhos seguem seu dedo ou o mouse, e cada toque solta pequenos fogos de artifício nas cores do tema. Entre eles estão os quatro temas de brilho – dourado, rosa, roxo e turquesa. Nos quatro temas de brilho, de vez em quando um cometa de estrelinhas também cruza a tela em arco e termina numa pequena explosão de faíscas nas cores do tema. Se o seu dispositivo estiver configurado para reduzir o movimento, eles não aparecem.",
     faq_q_water_month: "Onde vejo quanta água bebi em cada dia?",
     nm_diary_in_menu: "O diário no menu principal",
     nm_diary_menu_added: "🪶 O diário agora está no menu principal",
@@ -4354,4 +4354,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '854';

@@ -1259,7 +1259,7 @@ translations.yo = {
     faq_q_new_me_favorites: "Ṣé mo lè yan àṣàyàn méjì tí mo fẹ́ràn fún oúnjẹ kan nínú NOT10 Nourish+?",
     faq_q_theme_mode: "Kí nìdí tí ohun èlò náà fi di dúdú (tàbí ìmọ́lẹ̀) nígbà tí mo yan àkòrí kan?",
     faq_q_sparkle_themes: "Kí ló ń ṣẹlẹ̀ nínú àwọn àkòrí dídán?",
-    faq_a_sparkle_themes: "Nínú gbogbo Àkòrí Pàtàkì (Premium), ìtànṣán kékeré máa ń tẹ̀lé ìka rẹ tàbí màúsì, ìfọwọ́kàn kọ̀ọ̀kan sì máa ń ta iná ọdún kékeré ní àwọn àwọ̀ àkòrí náà. Lára wọn ni àwọn àkòrí dídán mẹ́rẹ̀ẹ̀rin – wúrà, pínkì, àlùkò àti búlúù-ewé. Tí ẹ̀rọ rẹ bá ti ṣètò láti dín ìṣísẹ̀ kù, wọn kò ní hàn.",
+    faq_a_sparkle_themes: "Nínú gbogbo Àkòrí Pàtàkì (Premium), ìtànṣán kékeré máa ń tẹ̀lé ìka rẹ tàbí màúsì, ìfọwọ́kàn kọ̀ọ̀kan sì máa ń ta iná ọdún kékeré ní àwọn àwọ̀ àkòrí náà. Lára wọn ni àwọn àkòrí dídán mẹ́rẹ̀ẹ̀rin – wúrà, pínkì, àlùkò àti búlúù-ewé. Nínú àwọn àkòrí dídán mẹ́rẹ̀ẹ̀rin, lẹ́ẹ̀kọ̀ọ̀kan ìràwọ̀ onírù tí a fi àwọn ìràwọ̀ kékeré ṣe tún máa ń fò kọjá lórí ojú ìbòjú bí ọrun, ó sì máa ń parí pẹ̀lú ìbúgbàù kékeré ti ìtànṣán ní àwọn àwọ̀ àkòrí náà. Tí ẹ̀rọ rẹ bá ti ṣètò láti dín ìṣísẹ̀ kù, wọn kò ní hàn.",
     faq_q_water_month: "Níbo ni mo ti lè rí iye omi tí mo mu lójoojúmọ́?",
     nm_diary_in_menu: "Ìwé-ìrántí nínú àkójọ àṣàyàn àkọ́kọ́",
     nm_diary_menu_added: "🪶 Ìwé-ìrántí ti wà nínú àkójọ àṣàyàn àkọ́kọ́ báyìí",
@@ -4356,4 +4356,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '854';

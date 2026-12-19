@@ -1259,7 +1259,7 @@ translations.hu = {
     faq_q_new_me_favorites: "Választhatok két kedvenc lehetőséget egy étkezéshez a NOT10 Nourish+-ban?",
     faq_q_theme_mode: "Miért lett sötét (vagy világos) az app, amikor témát választottam?",
     faq_q_sparkle_themes: "Mi történik a csillámos témákban?",
-    faq_a_sparkle_themes: "Az összes Speciális Témában (Prémium) apró csillámok követik az ujjadat vagy az egeret, és minden koppintás kis tűzijátékot lő fel a téma színeiben. Köztük van a négy csillámos téma – arany, rózsaszín, lila és türkiz. Ha az eszközöd csökkentett mozgásra van állítva, nem jelennek meg.",
+    faq_a_sparkle_themes: "Az összes Speciális Témában (Prémium) apró csillámok követik az ujjadat vagy az egeret, és minden koppintás kis tűzijátékot lő fel a téma színeiben. Köztük van a négy csillámos téma – arany, rózsaszín, lila és türkiz. A négy csillámos témában időnként egy apró csillagokból álló üstökös is átrepül ívben a képernyőn, és a téma színeiben szikrázva szétpattan. Ha az eszközöd csökkentett mozgásra van állítva, nem jelennek meg.",
     faq_q_water_month: "Hol látom, mennyi vizet ittam az egyes napokon?",
     nm_diary_in_menu: "A napló a főmenüben",
     nm_diary_menu_added: "🪶 A napló most már a főmenüben van",
@@ -4356,4 +4356,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '854';

@@ -1260,7 +1260,7 @@ translations.en = {
     faq_q_new_me_favorites: "Can I choose two favorite options for a meal in NOT10 Nourish+?",
     faq_q_theme_mode: "Why did the app turn dark (or light) when I picked a theme?",
     faq_q_sparkle_themes: "What happens in the Sparkle themes?",
-    faq_a_sparkle_themes: "In all Special Themes (Premium), little sparkles follow your finger or mouse, and every tap sets off small fireworks in the theme's colors. Among them are the four Sparkle themes – Gold, Pink, Purple and Turquoise. If your device is set to reduce motion, they don't appear.",
+    faq_a_sparkle_themes: "In all Special Themes (Premium), little sparkles follow your finger or mouse, and every tap sets off small fireworks in the theme's colors. Among them are the four Sparkle themes – Gold, Pink, Purple and Turquoise. In the four Sparkle themes, a comet of little stars also flies across the screen in an arc now and then and ends in a small burst of sparkles in the theme's colors. If your device is set to reduce motion, they don't appear.",
     faq_q_water_month: "Where can I see how much water I drank each day?",
     nm_diary_in_menu: "The diary in the main menu",
     nm_diary_menu_added: "🪶 The diary is now in the main menu",
@@ -4348,4 +4348,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '854';

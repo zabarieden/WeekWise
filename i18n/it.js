@@ -1259,7 +1259,7 @@ translations.it = {
     faq_q_new_me_favorites: "Posso scegliere due opzioni preferite per un pasto in NOT10 Nourish+?",
     faq_q_theme_mode: "Perché l'app è diventata scura (o chiara) quando ho scelto un tema?",
     faq_q_sparkle_themes: "Cosa succede nei temi glitter?",
-    faq_a_sparkle_themes: "In tutti i Temi Speciali (Premium), piccoli brillantini seguono il tuo dito o il mouse, e ogni tocco fa partire dei piccoli fuochi d'artificio nei colori del tema. Tra questi ci sono i quattro temi glitter – oro, rosa, viola e turchese. Se il dispositivo è impostato per ridurre il movimento, non compaiono.",
+    faq_a_sparkle_themes: "In tutti i Temi Speciali (Premium), piccoli brillantini seguono il tuo dito o il mouse, e ogni tocco fa partire dei piccoli fuochi d'artificio nei colori del tema. Tra questi ci sono i quattro temi glitter – oro, rosa, viola e turchese. Nei quattro temi glitter, ogni tanto una cometa di piccole stelle attraversa anche lo schermo ad arco e finisce in una piccola esplosione di scintille nei colori del tema. Se il dispositivo è impostato per ridurre il movimento, non compaiono.",
     faq_q_water_month: "Dove vedo quanta acqua ho bevuto ogni giorno?",
     nm_diary_in_menu: "Il diario nel menu principale",
     nm_diary_menu_added: "🪶 Il diario ora è nel menu principale",
@@ -4354,4 +4354,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '854';

@@ -1259,7 +1259,7 @@ translations.zh = {
     faq_q_new_me_favorites: "在 NOT10 Nourish+ 里，一餐可以选两个最喜欢的选项吗？",
     faq_q_theme_mode: "为什么我选了主题后，应用变成了深色（或浅色）？",
     faq_q_sparkle_themes: "闪亮主题里会发生什么？",
-    faq_a_sparkle_themes: "在所有特殊主题（高级版）里，小小的闪光会跟着你的手指或鼠标，每次点击都会绽放主题颜色的小烟花。其中包括四个闪亮主题——金色、粉色、紫色和青绿。如果设备设置了减少动态效果，就不会出现。",
+    faq_a_sparkle_themes: "在所有特殊主题（高级版）里，小小的闪光会跟着你的手指或鼠标，每次点击都会绽放主题颜色的小烟花。其中包括四个闪亮主题——金色、粉色、紫色和青绿。在四个闪亮主题里，还会不时有一颗由小星星组成的彗星划过屏幕，最后迸出主题颜色的小火花。如果设备设置了减少动态效果，就不会出现。",
     faq_q_water_month: "在哪里可以看到每天喝了多少水？",
     nm_diary_in_menu: "在主菜单显示日记",
     nm_diary_menu_added: "🪶 日记已加入主菜单",
@@ -4354,4 +4354,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '854';

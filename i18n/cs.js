@@ -1259,7 +1259,7 @@ translations.cs = {
     faq_q_new_me_favorites: "Můžu v NOT10 Nourish+ vybrat dvě oblíbené možnosti pro jedno jídlo?",
     faq_q_theme_mode: "Proč se aplikace po výběru motivu přepnula na tmavou (nebo světlou)?",
     faq_q_sparkle_themes: "Co se děje v třpytivých motivech?",
-    faq_a_sparkle_themes: "Ve všech Speciálních Motivech (Premium) malé jiskřičky sledují váš prst nebo myš a každé klepnutí odpálí malý ohňostroj v barvách motivu. Patří mezi ně čtyři třpytivé motivy – zlaté, růžové, fialové a tyrkysové. Pokud má zařízení nastavené omezení pohybu, nezobrazí se.",
+    faq_a_sparkle_themes: "Ve všech Speciálních Motivech (Premium) malé jiskřičky sledují váš prst nebo myš a každé klepnutí odpálí malý ohňostroj v barvách motivu. Patří mezi ně čtyři třpytivé motivy – zlaté, růžové, fialové a tyrkysové. Ve čtyřech třpytivých motivech navíc občas přeletí obloukem přes obrazovku kometa z malých hvězdiček a skončí malým výbuchem jisker v barvách motivu. Pokud má zařízení nastavené omezení pohybu, nezobrazí se.",
     faq_q_water_month: "Kde uvidím, kolik vody se každý den vypilo?",
     nm_diary_in_menu: "Deník v hlavní nabídce",
     nm_diary_menu_added: "🪶 Deník je teď v hlavní nabídce",
@@ -4360,4 +4360,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '854';

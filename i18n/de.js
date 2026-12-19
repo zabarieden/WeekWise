@@ -1259,7 +1259,7 @@ translations.de = {
     faq_q_new_me_favorites: "Kann ich in NOT10 Nourish+ zwei Lieblingsoptionen für eine Mahlzeit wählen?",
     faq_q_theme_mode: "Warum wurde die App dunkel (oder hell), als ich ein Design gewählt habe?",
     faq_q_sparkle_themes: "Was passiert in den Glitzer-Designs?",
-    faq_a_sparkle_themes: "In allen Besonderen Designs (Premium) folgen kleine Funken deinem Finger oder der Maus, und jedes Tippen löst ein kleines Feuerwerk in den Farben des Designs aus. Dazu gehören die vier Glitzer-Designs – Gold, Rosa, Lila und Türkis. Wenn dein Gerät auf reduzierte Bewegung eingestellt ist, erscheinen sie nicht.",
+    faq_a_sparkle_themes: "In allen Besonderen Designs (Premium) folgen kleine Funken deinem Finger oder der Maus, und jedes Tippen löst ein kleines Feuerwerk in den Farben des Designs aus. Dazu gehören die vier Glitzer-Designs – Gold, Rosa, Lila und Türkis. In den vier Glitzer-Designs fliegt außerdem ab und zu ein Komet aus kleinen Sternen im Bogen über den Bildschirm und endet in einem kleinen Funkenregen in den Farben des Designs. Wenn dein Gerät auf reduzierte Bewegung eingestellt ist, erscheinen sie nicht.",
     faq_q_water_month: "Wo sehe ich, wie viel Wasser ich an jedem Tag getrunken habe?",
     nm_diary_in_menu: "Das Tagebuch im Hauptmenü",
     nm_diary_menu_added: "🪶 Das Tagebuch ist jetzt im Hauptmenü",
@@ -4354,4 +4354,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '854';

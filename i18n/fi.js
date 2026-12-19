@@ -1259,7 +1259,7 @@ translations.fi = {
     faq_q_new_me_favorites: "Voinko valita NOT10 Nourish+ -ohjelmassa kaksi suosikkivaihtoehtoa yhdelle aterialle?",
     faq_q_theme_mode: "Miksi sovellus muuttui tummaksi (tai vaaleaksi), kun valitsin teeman?",
     faq_q_sparkle_themes: "Mitä kimalleteemoissa tapahtuu?",
-    faq_a_sparkle_themes: "Kaikissa Erikoisteemoissa (Premium) pienet kimallukset seuraavat sormeasi tai hiirtä, ja jokainen napautus laukaisee pienen ilotulituksen teeman väreissä. Niiden joukossa ovat neljä kimalleteemaa – kulta, pinkki, violetti ja turkoosi. Jos laitteessasi on liikkeen vähentäminen päällä, niitä ei näy.",
+    faq_a_sparkle_themes: "Kaikissa Erikoisteemoissa (Premium) pienet kimallukset seuraavat sormeasi tai hiirtä, ja jokainen napautus laukaisee pienen ilotulituksen teeman väreissä. Niiden joukossa ovat neljä kimalleteemaa – kulta, pinkki, violetti ja turkoosi. Neljässä kimalleteemassa näytön poikki lentää lisäksi välillä kaarena pienistä tähdistä tehty komeetta, joka päättyy pieneen kipinäsuihkuun teeman väreissä. Jos laitteessasi on liikkeen vähentäminen päällä, niitä ei näy.",
     faq_q_water_month: "Mistä näen, paljonko vettä join kunakin päivänä?",
     nm_diary_in_menu: "Päiväkirja päävalikossa",
     nm_diary_menu_added: "🪶 Päiväkirja on nyt päävalikossa",
@@ -4356,4 +4356,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '854';

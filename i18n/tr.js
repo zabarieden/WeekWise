@@ -1259,7 +1259,7 @@ translations.tr = {
     faq_q_new_me_favorites: "NOT10 Nourish+'ta bir öğün için iki favori seçenek seçebilir miyim?",
     faq_q_theme_mode: "Bir tema seçince uygulama neden koyu (ya da açık) oldu?",
     faq_q_sparkle_themes: "Işıltı temalarında ne olur?",
-    faq_a_sparkle_themes: "Tüm Özel Temalar'da (Premium) küçük ışıltılar parmağını ya da fareyi takip eder, her dokunuşta temanın renklerinde küçük bir havai fişek patlar. Bunlar arasında dört Işıltı teması da var – Altın, Pembe, Mor ve Turkuaz. Cihazın hareketi azaltacak şekilde ayarlıysa görünmezler.",
+    faq_a_sparkle_themes: "Tüm Özel Temalar'da (Premium) küçük ışıltılar parmağını ya da fareyi takip eder, her dokunuşta temanın renklerinde küçük bir havai fişek patlar. Bunlar arasında dört Işıltı teması da var – Altın, Pembe, Mor ve Turkuaz. Dört Işıltı temasında ayrıca ara sıra küçük yıldızlardan bir kuyruklu yıldız ekranda yay çizerek uçar ve sonunda temanın renklerinde küçük bir kıvılcım patlamasıyla biter. Cihazın hareketi azaltacak şekilde ayarlıysa görünmezler.",
     faq_q_water_month: "Her gün ne kadar su içtiğimi nerede görebilirim?",
     nm_diary_in_menu: "Ana menüde günlük",
     nm_diary_menu_added: "🪶 Günlük artık ana menüde",
@@ -4355,4 +4355,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '853';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '854';
