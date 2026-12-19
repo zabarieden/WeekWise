@@ -17534,6 +17534,59 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .rcp-mailtext-file .rcp-mailtext-add { flex: 1 1 0; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .rcp-mail-busy svg { animation: none; } }
 
+/* 💜 יומן החלומות בצבעי העולם הקסום (בקשתה 2026-12-19: "שינצנץ כמו ערכת נושא הקסמים של הנוריש הסגולה, שיהיה יפה בגרדיאנט...
+   ותשנה את הצבעים - שהם ממש נוצצים"): כריכה בגרדיאנט סגול-ורוד-זהב שזורם לאט עם הבזק אור שעובר עליה, כותרת בזהב ונצנצים
+   צבעוניים; הדפים - לילה סגול קסום (כמו "יער קסום") עם הילות ורודות וזהב, אבק נצנצים שמרחף וכוכבים קטנים שמנצנצים.
+   הצבעים קבועים בכל ערכה (היומן הוא חפץ), והכול נעצר למי שביקש פחות תנועה */
+.dream-cover { overflow: hidden; background: linear-gradient(155deg, #4c0f9e 0%, #7c3aed 22%, #c026d3 48%, #ec4899 72%, #f6a93b 100%); background-size: 150% 150%; animation: dreamCoverFlow 10s ease-in-out infinite alternate; box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 34px rgba(192, 38, 211, .35); }
+@keyframes dreamCoverFlow { 0% { background-position: 0% 0%; } 100% { background-position: 100% 100%; } }
+.dream-cover::before { border-color: rgba(255, 226, 150, .8); box-shadow: inset 0 0 14px rgba(255, 214, 112, .3), 0 0 12px rgba(255, 214, 112, .3); }
+.dream-cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(112deg, transparent 32%, rgba(255, 255, 255, .34) 45%, rgba(255, 228, 160, .26) 50%, transparent 62%); background-size: 260% 100%; background-position: 130% 0; mix-blend-mode: screen; animation: dreamSheen 5.5s ease-in-out infinite; }
+@keyframes dreamSheen { 0%, 35% { background-position: 130% 0; } 75%, 100% { background-position: -30% 0; } }
+.dream-cover-title { color: #ffe9b0; text-shadow: 0 0 14px rgba(255, 200, 90, .55), 0 2px 10px rgba(40, 0, 60, .45); }
+.dream-cover-band { background: linear-gradient(#f4c45c, #fff4cf 30%, #e9a93a 55%, #fff0c2 80%, #d6912a); background-size: 100% 220%; opacity: .95; box-shadow: 0 0 10px rgba(255, 210, 110, .55); animation: dreamBand 4s ease-in-out infinite alternate; }
+@keyframes dreamBand { 0% { background-position: 0 0; } 100% { background-position: 0 100%; } }
+.dream-cover-glitter i { width: 3.5px; height: 3.5px; background: #fff3c4; box-shadow: 0 0 5px 1px rgba(255, 214, 112, .75); animation-name: dreamGlint; }
+.dream-cover-glitter i:nth-child(4n+2) { background: #ffd1f0; box-shadow: 0 0 5px 1px rgba(244, 114, 182, .8); }
+.dream-cover-glitter i:nth-child(4n+3) { background: #e9d8ff; box-shadow: 0 0 5px 1px rgba(167, 139, 250, .85); }
+.dream-cover-glitter i:nth-child(5n+1) { width: 11px; height: 11px; border-radius: 0; box-shadow: none; background: linear-gradient(135deg, #fffbe6, #ffd36b); clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); filter: drop-shadow(0 0 3px rgba(255, 214, 112, .95)); }
+@keyframes dreamGlint { 0%, 100% { opacity: .15; transform: scale(.6) rotate(0deg); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+/* הדפים: לילה סגול עם הילות, אבק נצנצים וכוכבים */
+.dream-pages { background: linear-gradient(165deg, #2a0f45 0%, #3f1768 36%, #5c1f7c 68%, #3b1354 100%); box-shadow: 0 24px 60px rgba(0, 0, 0, .5), 0 0 30px rgba(168, 85, 247, .28), inset 14px 0 18px -12px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(216, 180, 254, .22); }
+.dream-pages::before, .dream-pages::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.dream-pages::before { background: radial-gradient(60% 40% at 88% 6%, rgba(236, 72, 153, .3), transparent 70%), radial-gradient(55% 45% at 6% 92%, rgba(139, 92, 246, .38), transparent 70%), radial-gradient(35% 25% at 70% 62%, rgba(245, 158, 11, .14), transparent 70%),
+  radial-gradient(1.6px 1.6px at 12% 18%, #fff3c4, transparent), radial-gradient(1.4px 1.4px at 34% 8%, #ffd1f0, transparent), radial-gradient(1.8px 1.8px at 58% 22%, #e9d8ff, transparent), radial-gradient(1.4px 1.4px at 82% 34%, #fff3c4, transparent), radial-gradient(1.6px 1.6px at 22% 46%, #ffd1f0, transparent), radial-gradient(1.4px 1.4px at 66% 52%, #fff3c4, transparent), radial-gradient(1.8px 1.8px at 90% 70%, #e9d8ff, transparent), radial-gradient(1.4px 1.4px at 40% 74%, #fff3c4, transparent), radial-gradient(1.6px 1.6px at 8% 64%, #e9d8ff, transparent), radial-gradient(1.4px 1.4px at 74% 88%, #ffd1f0, transparent), radial-gradient(1.6px 1.6px at 50% 94%, #fff3c4, transparent);
+  animation: dreamDust 9s ease-in-out infinite alternate; }
+@keyframes dreamDust { 0% { transform: translateY(0); opacity: .75; } 100% { transform: translateY(-10px); opacity: 1; } }
+.dream-pages::after { background-repeat: no-repeat; animation: dreamStars 3.2s ease-in-out infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z' fill='%23ffe08a'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z' fill='%23ffc2ec'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z' fill='%23e4d3ff'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z' fill='%23ffe08a'/%3E%3C/svg%3E");
+  background-size: 13px 13px, 9px 9px, 11px 11px, 8px 8px; background-position: 99% 30%, 1% 48%, 99% 72%, 1% 92%; filter: drop-shadow(0 0 3px rgba(255, 214, 112, .8)); }
+@keyframes dreamStars { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.dream-page { position: relative; z-index: 1; color: #f6edff; }
+.dream-page::after { background: repeating-linear-gradient(transparent 0 33px, rgba(216, 180, 254, .16) 33px 34px); }
+.dream-h { color: #ffe3a1; text-shadow: 0 0 14px rgba(255, 190, 90, .5), 0 0 2px rgba(255, 240, 200, .5); }
+.dream-close, .dream-del { background: rgba(255, 255, 255, .1); border-color: rgba(233, 213, 255, .35); color: #f3e8ff; }
+.dream-check { background: rgba(255, 255, 255, .07); border-color: rgba(216, 180, 254, .6); box-shadow: 0 0 8px rgba(192, 132, 252, .3); }
+.dream-row.is-done .dream-check { box-shadow: 0 0 12px rgba(255, 200, 90, .8); }
+.dream-note { color: #d8c2f6; }
+.dream-row.is-done .dream-line { color: #ffe2a0; background: none; text-shadow: 0 0 10px rgba(255, 200, 90, .65); }
+.dream-ex-tag { border-color: rgba(216, 180, 254, .5); color: #dcc8f8; }
+.dream-in { color: #fff; border-bottom-color: rgba(216, 180, 254, .38); }
+.dream-in::placeholder { color: rgba(233, 213, 255, .58); }
+.dream-in:focus { border-bottom-color: #f0abfc; }
+.dream-add-btn, .dream-save { background: linear-gradient(120deg, #9333ea, #db2777 55%, #f59e0b 120%); background-size: 180% 100%; box-shadow: 0 4px 16px rgba(219, 39, 119, .4), inset 0 0 0 1px rgba(255, 255, 255, .18); animation: dreamBtn 4s ease-in-out infinite alternate; }
+@keyframes dreamBtn { 0% { background-position: 0 0; } 100% { background-position: 100% 0; } }
+.dream-done-h { color: #ffd27a; text-shadow: 0 0 12px rgba(255, 190, 90, .45); }
+.dream-tab { background: rgba(255, 255, 255, .08); border-color: rgba(216, 180, 254, .3); color: #efe2ff; box-shadow: none; }
+.dream-tab.is-on { background: linear-gradient(135deg, #a855f7, #ec4899); color: #fff; box-shadow: 0 0 14px rgba(236, 72, 153, .45); }
+.dream-tab-n { background: rgba(255, 255, 255, .14); color: #f5e9ff; }
+.dream-cat { background: rgba(255, 255, 255, .08); border-color: rgba(216, 180, 254, .28); }
+.dream-cat[aria-pressed="true"] { border-color: #f0abfc; background: rgba(240, 171, 252, .2); box-shadow: 0 0 0 3px rgba(240, 171, 252, .2), 0 0 12px rgba(240, 171, 252, .4); }
+.dream-dq-h { color: #f3e3ff; }
+.dream-dq-in.is-saved { border-bottom-color: #fcd34d; }
+.dream-mini { background: linear-gradient(150deg, #6d28d9, #c026d3 50%, #ec4899 75%, #f59e0b); box-shadow: inset 3px 0 0 rgba(0, 0, 0, .22), 0 0 12px rgba(236, 72, 153, .5); }
+@media (prefers-reduced-motion: reduce) { .dream-cover, .dream-cover::after, .dream-cover-band, .dream-pages::before, .dream-pages::after, .dream-add-btn, .dream-save { animation: none; } .dream-pages::after { opacity: .8; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
