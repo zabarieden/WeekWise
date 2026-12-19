@@ -17512,6 +17512,28 @@ html[dir="rtl"] .myday-progress-track > i { background: linear-gradient(270deg, 
 .nm-ch-medal.on[data-chc] { border-color: color-mix(in srgb, var(--chc) 75%, transparent); background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--chc) 38%, transparent), color-mix(in srgb, var(--chc) 12%, transparent)); box-shadow: 0 0 9px color-mix(in srgb, var(--chc) 50%, transparent); }
 @media (prefers-reduced-motion: reduce) { [data-chc] .nmi :is(.nmi-sp, .nmi-sp2) { animation: none; } }
 
+/* ✉️ "Invoices by email" on the invoices main screen, above the 3 circles (her pick A, 2026-12-19): the title opens the
+   address + steps; what arrived waits under it with "To home" / "To business" (one tap files it). Hidden inside a list */
+.rcp-inbox { margin: 0 0 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent-purple) 30%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 7%, var(--bg-glass)); overflow: hidden; }
+#receipts-section:has(.subview-panel.open) .rcp-inbox { display: none; }
+.rcp-inbox-head { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; min-height: 50px; padding: 10px 14px; border: 0; background: none; font: inherit; font-weight: 800; font-size: .95rem; line-height: 1.3; color: var(--text-primary); text-align: start; cursor: pointer; }
+.rcp-inbox-head > .rcp-ic:first-child { width: 22px; height: 22px; color: var(--accent-purple-light-text); }
+.rcp-inbox-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.rcp-inbox-head .rcp-mail-n { margin-inline-start: 0; }
+.rcp-inbox-chev { width: 18px; height: 18px; opacity: .55; }
+html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
+.rcp-inbox.has-items .rcp-inbox-head { border-bottom: 1px solid color-mix(in srgb, var(--accent-purple) 18%, var(--border-color)); }
+.rcp-inbox .rcp-mail-list { padding: 10px 12px 12px; gap: 12px; }
+.rcp-mail-file { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.rcp-mail-file .rcp-small-btn { min-width: 0; overflow-wrap: anywhere; }
+.rcp-mail-busy { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; margin-top: 6px; font-size: .8rem; font-weight: 700; color: var(--accent-purple-light-text); }
+.rcp-mail-busy svg { width: 15px; height: 15px; flex: none; animation: rcpMailRead 1.2s ease-in-out infinite; }
+@keyframes rcpMailRead { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.7); } }
+.rcp-mail-row.is-busy .rcp-mail-thumb { opacity: .7; }
+.rcp-mailtext-file { display: flex; gap: 8px; }
+.rcp-mailtext-file .rcp-mailtext-add { flex: 1 1 0; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .rcp-mail-busy svg { animation: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

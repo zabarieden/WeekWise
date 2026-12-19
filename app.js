@@ -5488,6 +5488,8 @@ function switchToTab(targetId) {
     showTabSection(targetId);
     // NOT10 Nourish+ נטען רק כשצריך (nourish-loader.js) - אם הגיעו אליו בדרך אחרת (קישור, חזרה למסך), טוענים ומציירים
     if (targetId === 'new-me-section' && !nourishLoaded()) ensureNourish().then(ok => { if (ok && typeof renderNewMe === 'function') renderNewMe(); });
+    // ✉️ חשבוניות וקבלות: הקופסה "חשבוניות מהמייל" במסך הראשי מתעדכנת בכל כניסה (receipts.js)
+    if (targetId === 'receipts-section' && typeof rcpMailLoad === 'function') rcpMailLoad();
     // הפתקים ורשימת הקניות בלי מסך ביניים (2026-10-20) - בלי בחירה נפתחים הפתקים
     if (targetId === 'my-center-section') {
         const section = document.getElementById(targetId);

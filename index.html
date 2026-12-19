@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=902" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=903" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1258,6 +1258,9 @@
                         <button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="rcp-info" data-i18n-aria-label="rcp_info_aria" aria-label="About this tool" onclick="toggleSettingsInfo(this)">i</button>
                     </div>
                     <p class="settings-info-text rcp-info-text hidden" id="rcp-info" data-i18n="rcp_info"></p>
+                    <!-- ✉️ חשבוניות מהמייל - הבחירה שלה A (2026-12-19): מעטפה אחת במסך הראשי, מעל שלושת העיגולים (ולא בתוך כל
+                         רשימה). מה שמגיע במייל מחכה כאן לבחירה, ו״לבית״ / ״לעסק״ שומרים בנגיעה אחת. receipts.js rcpMailRender -->
+                    <div id="rcp-mail-box" class="rcp-inbox"></div>
                     <div class="sub-tile-grid">
                         <div class="sub-tile" onclick="openReceiptCategory('home')">
                             <span class="sub-tile-icon rcp-tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4.5l8.5 7"/><path d="M6 10v9.5h12V10"/><path d="M10.2 19.5v-5h3.6v5"/></svg></span>
@@ -1279,15 +1282,12 @@
                             <div class="card-title-row">
                                 <h2 id="receipts-list-title"></h2>
                                 <div class="card-header-actions">
-                                    <!-- ✉️ חשבוניות מהמייל: הכתובת האישית, והמספר הקטן = כמה מחכים ב"הגיעו במייל" (receipts.js) -->
-                                    <button type="button" class="receipt-export-btn rcp-head-btn rcp-mail-btn" onclick="rcpOpenMail()" data-i18n-title="rcp_mail_title" data-i18n-aria-label="rcp_mail_title" title="Invoices by email" aria-label="Invoices by email"><svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/></svg><span class="rcp-mail-count hidden" id="rcp-mail-count" aria-hidden="true"></span></button>
                                     <button type="button" class="receipt-export-btn" onclick="shareAllReceiptPhotos()" data-i18n-title="receipt_photos_all" data-i18n-aria-label="receipt_photos_all" title="All the photos" aria-label="All the photos">🖼️</button>
                                     <button type="button" class="receipt-export-btn rcp-head-btn" onclick="exportReceiptsCategoryPdf(currentReceiptCategory)" data-i18n-title="receipts_total_tile" data-i18n-aria-label="receipts_total_tile" title="Summary &amp; export" aria-label="Summary &amp; export"><svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="4.6" rx="1.2"/><path d="M5 8.6v9.9A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V8.6"/><path d="M12 11.5v5M9.8 14.4 12 16.6l2.2-2.2"/></svg></button>
                                     <button type="button" class="btn-floating-add" onclick="openAddReceiptModal()" data-i18n-aria-label="receipts_add_btn" aria-label="Add a document">➕</button>
                                 </div>
                             </div>
                             <div class="card-body">
-                                <div id="rcp-mail-box" class="rcp-mail-box hidden"></div>
                                 <div id="receipts-filters" class="rcp-filters hidden"></div>
                                 <ul id="receipts-list" class="center-list rcp-list"></ul>
                             </div>
@@ -5633,10 +5633,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=845"></script>
+    <script src="i18n/core.js?v=846"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=58"></script>
-    <script src="app.js?v=872"></script>
+    <script src="app.js?v=873"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5678,7 +5678,7 @@
     <script src="progress.js?v=7"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=9"></script>
-    <script src="discover.js?v=36"></script>
+    <script src="discover.js?v=37"></script>
     <script src="goals-peek.js?v=6"></script>
     <script src="shop-depts.js?v=3"></script>
     <script src="shop-holidays.js?v=2"></script>
@@ -5692,7 +5692,7 @@
     <!-- 🎨 תצוגה מקדימה של ערכת צבעים בכל קבוצה (בהיר / כהה, 2026-12-15) - אחרי app.js -->
     <script src="theme-preview.js?v=2"></script>
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
-    <script src="receipts.js?v=12"></script>
+    <script src="receipts.js?v=13"></script>
     <!-- 🤖 פעולות AI: החלון "נגמרו פעולות ה-AI" עם שתי החבילות והכרטיס בהגדרות (2026-12-08) - אחרי app.js -->
     <script src="ai-topup.js?v=7"></script>
     <script>

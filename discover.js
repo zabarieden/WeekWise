@@ -203,8 +203,9 @@ const DISC_TOUR = {
         { id: 'x_myday_edit', ctx: 'myday', icon: '✏️', target: () => discEl('#today-peek-content-panel .myday-head-btn:not(.is-add)'), titleKey: 'myday_edit_routine', text: 'dt_myday_edit_text' }],
     receipts: ['m_receipts',
         { id: 'x_receipts', section: 'receipts-section', top: true, open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, icon: '🧾', target: () => discEl('#receipts-section .sub-tile-grid'), titleKey: 'dt_receipts_title', text: 'dt_receipts_text' },
-        // ✉️ חשבוניות מהמייל (בקשתה 2026-12-08: "גם תסביר בסיור סופר חשוב"): הכפתור בראש הרשימה של "מסמכי העסק"
-        { id: 'x_receipts_mail', section: 'receipts-section', sub: 'list', open: () => { navigateFromMenu('receipts-section'); openReceiptCategory('business'); }, icon: '✉️', target: () => discEl('#receipts-section .rcp-mail-btn'), titleKey: 'rcp_mail_title', text: 'dt_receipts_mail_text' }],
+        // ✉️ חשבוניות מהמייל (בקשתה 2026-12-08: "גם תסביר בסיור סופר חשוב"): מ-2026-12-19 (הבחירה שלה A) הקופסה במסך הראשי,
+        // מעל שלושת העיגולים - ולא בתוך הרשימה של "מסמכי העסק"
+        { id: 'x_receipts_mail', section: 'receipts-section', top: true, open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, icon: '✉️', target: () => discEl('#receipts-section .rcp-inbox'), titleKey: 'rcp_mail_title', text: 'dt_receipts_mail_text' }],
     meals: ['m_meals',
         { id: 'x_meals_row', section: 'nutrition-section', sub: 'meals', icon: '🍽️', target: () => discEl(document.querySelector('#nutrition-section [data-subview="meals"] .food-input')?.parentElement), titleKey: 'dt_meals_row_title', text: 'dt_meals_row_text' },
         // 🎯 כמה קלוריות ביום + הקלוריות ב'היום שלי' - נשאלים בתוך השלב (kcalTourMount ב-app.js), השורה שמתחת לארוחות מתעדכנת מיד
