@@ -137,6 +137,7 @@ function wlRenderCard() {
     if (!box) return;
     const draft = wl || wlLoadDraft();
     wlScanGateLoad();
+    wlResumeRest();
     box.innerHTML = `
         ${draft ? `<button type="button" class="btn-primary wl-big-btn" data-wl-card="resume">${wlEsc(t('wl_resume'))} · ${wlEsc(draft.name || t('wl_default_name'))}</button>` : `<button type="button" class="btn-primary wl-big-btn" data-wl-card="start">${wlEsc(t('wl_start'))}</button>`}
         ${WL_SCAN_ON ? `<button type="button" class="wl-scan-btn" data-wl-card="scan">${WL_CAM_SVG}<span>${wlEsc(t('wl_scan_btn'))}</span>${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''}</button>` : ''}
@@ -521,7 +522,6 @@ function wlOpen() {
             <button type="button" class="btn-primary wl-finish" data-wl="finish">${wlEsc(t('wl_finish'))}</button>
         </div>
         <div class="wl-body" id="wl-body"></div>
-        <div class="wl-rest hidden" id="wl-rest" role="status"></div>
     </div>`;
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
     ov.querySelector('#wl-name').addEventListener('input', e => { wl.name = e.target.value; wlSaveDraft(); });
@@ -532,11 +532,15 @@ function wlOpen() {
     wlRender();
     wlTick();
     wlKeepAwake(true);
+    wlResumeRest();
+    if (wlRestT) wlRestDraw();   // the bar moves back into the workout screen
 }
 function wlClose() {
     document.querySelectorAll('.wl-ov, .wl-pop').forEach(x => x.remove());
     wlKeepAwake(false);
-    wlStopRest();
+    // ⏱️ closing the workout (also by mistake) doesn't stop the rest: the bar stays at the bottom of every screen until it ends.
+    // Only a saved or deleted workout stops it
+    if (!wl) wlStopRest(); else if (wlRestT) wlRestDraw();
     wlRenderCard();
 }
 // ⏱️ כמה זמן עבר מתחילת האימון
@@ -565,36 +569,37 @@ function wlRender() {
     const body = document.getElementById('wl-body');
     if (!body || !wl) return;
     const unit = wlUnitLabel();
+    const cur = wlCurSet();
     const cards = wl.exercises.map((ex, i) => {
         const info = wlInfoOf(ex);
         const timed = !!(info && info.timed);
         const prev = wlPrevSets(ex);
         const ssWithPrev = i > 0 && ex.ss && wl.exercises[i - 1].ss === ex.ss;
         const hasPr = ex.sets.some(st => st.pr);
+        // 📋 every set is one line: [box] "Set 2 · 60 kg · 8 reps" - the numbers are typed right inside the line, the name of the
+        // set opens the set type (warm-up / failure / drop), and the set to do now has a soft highlight
         const rows = ex.sets.map((st, j) => {
-            const p = prev[j];
             const num = ex.sets.slice(0, j + 1).filter(x => x.t !== 'w').length;
-            // סט חימום לא נספר - בלי מספר; השם של הסוג מתחת לסט (לא אות)
-            const tag = st.t === 'w' ? '–' : String(num);
-            return `<div class="wl-row${st.done ? ' is-done' : ''}${st.pr ? ' is-pr' : ''}" data-j="${j}">
-                <button type="button" class="wl-tag wl-tag-${st.t}" data-wl="tag" data-i="${i}" data-j="${j}" aria-label="${wlEsc(t('wl_set_type_title') + ': ' + t('wl_type_' + st.t))}">${wlEsc(tag)}</button>
-                <button type="button" class="wl-prev" data-wl="prev" data-i="${i}" data-j="${j}"${p ? '' : ' disabled'}><bdi>${wlEsc(p ? wlSetLabel(p, info) : '–')}</bdi></button>
-                ${timed ? '<span class="wl-cell-empty"></span>' : `<input type="text" inputmode="decimal" class="wl-in" data-f="w" data-i="${i}" data-j="${j}" value="${wlEsc(wlToShow(st.w))}" placeholder="${info && info.bw ? '–' : '0'}" aria-label="${wlEsc(unit)}">`}
-                <input type="text" inputmode="numeric" class="wl-in" data-f="${timed ? 's' : 'r'}" data-i="${i}" data-j="${j}" value="${wlEsc(timed ? (st.s ?? '') : (st.r ?? ''))}" placeholder="0" aria-label="${wlEsc(t(timed ? 'wl_col_sec' : 'workout_ex_reps_ph'))}">
-                <button type="button" class="wl-ok" data-wl="ok" data-i="${i}" data-j="${j}" aria-pressed="${!!st.done}" aria-label="✓">✓</button>
-                ${st.t !== 'n' ? `<button type="button" class="wl-row-type wl-type-${st.t}" data-wl="tag" data-i="${i}" data-j="${j}">${wlEsc(t('wl_type_' + st.t))}</button>` : ''}
+            const label = st.t === 'w' ? t('wl_type_w') : t('wl_set_n').replace('{n}', num);
+            const isCur = !!(cur && cur.i === i && cur.j === j);
+            const wPart = timed ? '' : `<span class="wl-part"><input type="text" inputmode="decimal" class="wl-in wl-num" data-f="w" data-i="${i}" data-j="${j}" value="${wlEsc(wlToShow(st.w))}" placeholder="${info && info.bw ? '–' : '0'}" aria-label="${wlEsc(label + ' · ' + unit)}"><span class="wl-u">${wlEsc(unit)}</span></span><span class="wl-dot" aria-hidden="true">·</span>`;
+            const rPart = `<span class="wl-part"><input type="text" inputmode="numeric" class="wl-in wl-num" data-f="${timed ? 's' : 'r'}" data-i="${i}" data-j="${j}" value="${wlEsc(timed ? (st.s ?? '') : (st.r ?? ''))}" placeholder="0" aria-label="${wlEsc(label + ' · ' + t(timed ? 'wl_col_sec' : 'workout_ex_reps_ph'))}"><span class="wl-u">${wlEsc(t(timed ? 'wl_sec_unit' : 'wl_reps_unit'))}</span></span>`;
+            return `<div class="wl-ln${st.done ? ' is-done' : ''}${st.pr ? ' is-pr' : ''}${isCur ? ' is-cur' : ''}" data-j="${j}">
+                <button type="button" class="wl-box" data-wl="ok" data-i="${i}" data-j="${j}" aria-pressed="${!!st.done}" aria-label="${wlEsc(label)}">${WL_CHECK}</button>
+                <span class="wl-ln-t"><button type="button" class="wl-ln-k" data-wl="tag" data-i="${i}" data-j="${j}" aria-label="${wlEsc(t('wl_set_type_title') + ': ' + label)}">${wlEsc(label)}</button><span class="wl-dot" aria-hidden="true">·</span>${wPart}${rPart}${st.t === 'f' || st.t === 'd' ? `<button type="button" class="wl-row-type wl-type-${st.t}" data-wl="tag" data-i="${i}" data-j="${j}">${wlEsc(t('wl_type_' + st.t))}</button>` : ''}</span>
             </div>`;
         }).join('');
+        // "בפעם הקודמת" ליד השם: הסט הכי כבד מהפעם הקודמת, ונגיעה מעתיקה את כל המספרים לסטים שעוד לא סומנו
+        const prevTop = prev.filter(p => p && p.t !== 'w').sort((a, b) => (b.w || 0) - (a.w || 0) || (b.s || b.r || 0) - (a.s || a.r || 0))[0];
         return `<section class="wl-ex${ex.ss ? ' is-ss' : ''}${ssWithPrev ? ' is-ss-next' : ''}" data-i="${i}">
             ${ex.ss && !ssWithPrev ? `<span class="wl-ss-tag">${wlEsc(t('wl_superset'))}</span>` : ''}
             <div class="wl-ex-head">
-                <span class="wl-ex-ic">${wlIcon(info ? info.g : 'full')}</span>
                 <button type="button" class="wl-ex-name" data-wl="graph" data-i="${i}">${wlEsc(wlExName(ex))}</button>
                 ${hasPr ? `<span class="wl-pr">⭐ ${wlEsc(t('wl_pr'))}</span>` : ''}
+                ${prevTop ? `<button type="button" class="wl-prev-all" data-wl="prevall" data-i="${i}">${wlEsc(t('wl_col_prev'))} <bdi>${wlEsc(wlSetLabel(prevTop, info))}</bdi></button>` : ''}
                 <button type="button" class="wl-ex-more" data-wl="exmenu" data-i="${i}" aria-label="${wlEsc(t('workout_more_aria'))}">⋯</button>
             </div>
             ${wlMachineText(ex) ? `<button type="button" class="wl-mach" data-wl="mach" data-i="${i}" aria-label="${wlEsc(t('wl_menu_machine'))}: ${wlEsc(wlMachineText(ex))}">${WL_PIN}<span>${wlEsc(wlMachineText(ex))}</span></button>` : ''}
-            <div class="wl-grid wl-grid-head" aria-hidden="true"><span>${wlEsc(t('wl_col_set'))}</span><span>${wlEsc(t('wl_col_prev'))}</span><span>${timed ? '' : wlEsc(unit)}</span><span>${wlEsc(t(timed ? 'wl_col_sec' : 'workout_ex_reps_ph'))}</span><span>✓</span></div>
             ${rows}
             <button type="button" class="wl-add-set" data-wl="addset" data-i="${i}">${wlEsc(t('wl_add_set'))}</button>
         </section>`;
@@ -643,10 +648,9 @@ function wlOnClick(e) {
         wlSaveDraft(); wlRender(); return;
     }
     if (a === 'tag' && ex) { wlOpenSetType(i, j); return; }
-    if (a === 'prev' && ex) {
-        const p = wlPrevSets(ex)[j];
-        if (!p) return;
-        Object.assign(ex.sets[j], { w: p.w ?? null, r: p.r ?? null, s: p.s ?? null });
+    if (a === 'prevall' && ex) {
+        const prev = wlPrevSets(ex);
+        ex.sets.forEach((st, k) => { const p = prev[k]; if (p && !st.done) Object.assign(st, { w: p.w ?? null, r: p.r ?? null, s: p.s ?? null }); });
         wlSaveDraft(); wlRender(); return;
     }
     if (a === 'ok' && ex) { wlToggleSet(i, j); return; }
@@ -736,7 +740,7 @@ function wlToggleSet(i, j) {
     wlSaveDraft();
     wlRender();
     if (st.pr) {
-        const row = document.querySelector(`#wl-body .wl-ex[data-i="${i}"] .wl-row[data-j="${j}"]`);
+        const row = document.querySelector(`#wl-body .wl-ex[data-i="${i}"] .wl-ln[data-j="${j}"]`);
         if (row && typeof spawnGentleConfettiBurst === 'function') {
             const burst = document.createElement('div');
             burst.className = 'wl-burst';
@@ -751,35 +755,87 @@ function wlToggleSet(i, j) {
 }
 
 // ---------- ⏱️ טיימר מנוחה ----------
+// פס כהה למטה (המנוחה של מראה 2, בקשתה 2026-12-19: "16 ועם התוספת של 2 עם המנוחה... וגם שאם בטעות סוגרים אז את המנוחה
+// (שאנחנו קובעים) אנחנו רואים"): בתוך מסך האימון הוא בתחתית, ואחרי סגירה הוא נשאר בתחתית כל מסך - גם במצב פוקוס - עד
+// שהמנוחה נגמרת. נגיעה בו מחזירה לאימון. זמן הסיום נשמר בטיוטה, כך שגם אחרי רענון הוא ממשיך מאותו מקום
+const WL_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';
+// the next set to do: the first one without ✓
+function wlCurSet() {
+    if (!wl) return null;
+    for (let i = 0; i < wl.exercises.length; i++) {
+        const j = wl.exercises[i].sets.findIndex(st => !st.done);
+        if (j >= 0) return { i, j };
+    }
+    return null;
+}
+function wlRestBox() {
+    let box = document.getElementById('wl-rest');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'wl-rest';
+        box.className = 'wl-rest hidden';
+        box.setAttribute('role', 'status');
+        box.addEventListener('click', wlRestClick);
+    }
+    const sheet = document.querySelector('.wl-ov .wl-sheet');
+    const host = sheet || document.querySelector('.phone-wrapper') || document.body;
+    if (box.parentNode !== host) host.appendChild(box);
+    box.classList.toggle('is-float', !sheet);
+    return box;
+}
+function wlRestDraw() {
+    if (!wlRestT) return;
+    const left = Math.max(0, Math.round((wlRestT.end - Date.now()) / 1000));
+    if (left <= 0) {
+        try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch {}
+        wlStopRest();
+        return;
+    }
+    const box = wlRestBox();
+    const float = box.classList.contains('is-float');
+    if (box.dataset.built !== currentLang + (float ? 'f' : 's')) {
+        box.dataset.built = currentLang + (float ? 'f' : 's');
+        box.innerHTML = `<button type="button" class="wl-rest-main" data-rest="open"${float ? ` aria-label="${wlEsc(t('wl_rest') + ' · ' + t('wl_resume'))}"` : ' tabindex="-1"'}>${float ? wlIcon('full') : ''}<span class="wl-rest-label">${wlEsc(t('wl_rest'))}</span><b><bdi class="wl-rest-time"></bdi></b></button>
+            <span class="wl-rest-acts"><button type="button" class="wl-rest-btn" data-rest="15"><bdi>+15″</bdi></button><span class="wl-rest-sep" aria-hidden="true">·</span><button type="button" class="wl-rest-btn" data-rest="skip">${wlEsc(t('wl_rest_skip'))}</button></span>
+            <i class="wl-rest-bar"></i>`;
+    }
+    box.classList.remove('hidden');
+    box.querySelector('.wl-rest-time').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    box.querySelector('.wl-rest-bar').style.width = `${(100 * left / wlRestT.total).toFixed(1)}%`;
+}
+function wlRestClick(e) {
+    const b = e.target.closest('[data-rest]');
+    if (!b || !wlRestT) return;
+    const a = b.dataset.rest;
+    if (a === 'skip') { wlStopRest(); return; }
+    if (a === 'open') { if (!document.querySelector('.wl-ov')) { wl = wl || wlLoadDraft(); if (wl) wlOpen(); } return; }
+    wlRestT.end += 15000; wlRestT.total += 15;
+    if (wl) { wl.rest = { end: wlRestT.end, total: wlRestT.total }; wlSaveDraft(); }
+    wlRestDraw();
+}
 function wlStartRest(sec) {
     wlStopRest();
     wlRestT = { end: Date.now() + sec * 1000, total: sec };
-    const box = document.getElementById('wl-rest');
-    if (!box) return;
-    box.classList.remove('hidden');
-    const draw = () => {
-        const left = Math.max(0, Math.round((wlRestT.end - Date.now()) / 1000));
-        box.innerHTML = `<span class="wl-rest-label">${wlEsc(t('wl_rest'))}</span><b><bdi>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</bdi></b>
-            <i class="wl-rest-bar" style="width:${(100 * left / wlRestT.total).toFixed(1)}%"></i>
-            <button type="button" class="wl-rest-btn" data-rest="15">${wlEsc('+15″')}</button><button type="button" class="wl-rest-btn" data-rest="skip">${wlEsc(t('wl_rest_skip'))}</button>`;
-        if (left <= 0) {
-            try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch {}
-            wlStopRest();
-        }
-    };
-    box.onclick = e => {
-        const b = e.target.closest('[data-rest]');
-        if (!b || !wlRestT) return;
-        if (b.dataset.rest === 'skip') wlStopRest(); else { wlRestT.end += 15000; wlRestT.total += 15; draw(); }
-    };
-    draw();
-    wlRestT.timer = setInterval(draw, 500);
+    if (wl) { wl.rest = { end: wlRestT.end, total: sec }; wlSaveDraft(); }
+    wlRestDraw();
+    if (wlRestT) wlRestT.timer = setInterval(wlRestDraw, 500);
+}
+// after a refresh: the rest that was running goes on from where it was
+function wlResumeRest() {
+    if (wlRestT) return;
+    const d = wl || wlLoadDraft();
+    if (!d || !d.rest || !(d.rest.end > Date.now() + 1000)) return;
+    wl = wl || d;
+    wlRestT = { end: d.rest.end, total: d.rest.total || 90 };
+    wlRestDraw();
+    if (wlRestT) wlRestT.timer = setInterval(wlRestDraw, 500);
 }
 function wlStopRest() {
     if (wlRestT && wlRestT.timer) clearInterval(wlRestT.timer);
     wlRestT = null;
+    if (wl && wl.rest) { delete wl.rest; wlSaveDraft(); }
     const box = document.getElementById('wl-rest');
-    if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+    if (box) box.remove();
 }
 
 // ---------- ✍️ כתיבה מהירה: "סקוואט 3×10 40", "פלאנק 3×30", "שכיבות סמיכה 20" (גם מהכתבה). בלי AI ----------
