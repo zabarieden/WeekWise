@@ -25,7 +25,6 @@ const ROOM_UNLOCKS = [
     { n: 3, id: 'porch', place: 'porch' },
     { n: 4, id: 'music', place: 'music' },
     { n: 5, id: 'breath', place: 'breath' },
-    { n: 5, id: 'sand', place: 'breath' },
     { n: 6, id: 'outside', place: 'outside' },
     { n: 6, id: 'selfcare', place: 'outside' },
     { n: 6, id: 'yoga', place: 'yoga' },
@@ -1630,7 +1629,7 @@ function roomOpenShelf() {
     stage.appendChild(box);
     srRenderShelfView(box);
     const loads = [typeof roomFetchWishes === 'function' ? roomFetchWishes() : null, typeof roomFetchQuotes === 'function' ? roomFetchQuotes() : null];
-    Promise.all(loads).then(() => { if (box.isConnected) srRenderShelfView(box); }).catch(() => {});
+    Promise.all(loads).then(() => { if (box.isConnected) srRenderShelfView(box); }).catch(() => {}).then(() => { if (box.isConnected) srsTourMaybeStart(box); });
 }
 function srRefreshShelfView() {
     const stage = srStage();
@@ -1639,7 +1638,7 @@ function srRefreshShelfView() {
 }
 function srRenderShelfView(box) {
     box.innerHTML = `
-        <div class="sr-sub-head"><button type="button" class="sr-sub-back">${SR_CHEVRON.prev}${srEsc(t('room_back_to_room'))}</button><b>${srEsc(roomItemName('shelf'))}</b><span></span></div>
+        <div class="sr-sub-head"><button type="button" class="sr-sub-back">${SR_CHEVRON.prev}${srEsc(t('room_back_to_room'))}</button><b>${srEsc(roomItemName('shelf'))}</b><span class="srs-tour-slot"><button type="button" class="srs-tour-again" aria-label="${srEsc(t('srs_tour_again'))}" title="${srEsc(t('srs_tour_again'))}">?</button></span></div>
         <div class="sr-shelf-scene">${srShelfSceneSvg()}</div>`;
     if (typeof srFitTexts === 'function') srFitTexts(box);
     // המדף מקרוב - רק כשהציור שלם (בקשתה 2026-12-19: "לתקן" - הוא נראה חצי טעון)
@@ -1651,6 +1650,70 @@ function srRenderShelfView(box) {
         g.addEventListener('click', go);
         g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
     });
+    box.querySelector('.srs-tour-again').addEventListener('click', () => srsTourShow(box, 0));
+    // הציור התחלף (פתקים/ציטוטים נטענו) באמצע הסיור - הסיור ממשיך מאותו צעד
+    if (box._tour != null) srsTourShow(box, box._tour);
+}
+// ---------- סיור קטן במדף (בקשתה 2026-12-19: "הקטע עם הארון שפותחים אותו אפשר לספר קצת כמו סיור ממש קטן") ----------
+// בפעם הראשונה שהמדף נפתח: אור על כל דבר בתורו + בועה עם השם ומשפט אחד. "?" למעלה מראה אותו שוב
+const srsTourKey = () => 'weekwise_shelf_tour_' + (typeof currentUserId !== 'undefined' && currentUserId ? currentUserId : 'x');
+const SRS_TOUR = [
+    { id: 'books', name: () => t('room_shelf_books'), line: () => t('srs_tour_books') },
+    { id: 'jar', name: () => roomItemName('jar'), line: () => t('srs_tour_jar') },
+    { id: 'quotes', name: () => t('room_shelf_quotes'), line: () => t('srs_tour_quotes') },
+    { id: 'notebooks', name: () => t('room_shelf_notebooks'), line: () => t('srs_tour_notebooks').replace('{bag}', t('nm_tour_bag_title')) },
+    { id: 'photos', name: () => t('room_shelf_memories'), line: () => t('srs_tour_photos') }
+];
+function srsTourSeen() { try { return !!localStorage.getItem(srsTourKey()); } catch (e) { return true; } }
+function srsTourMaybeStart(box) {
+    if (srsTourSeen() || box._tour != null) return;
+    setTimeout(() => { if (box.isConnected && box._tour == null && !srsTourSeen()) srsTourShow(box, 0); }, 650);
+}
+function srsTourEnd(box) {
+    box._tour = null;
+    box.querySelector('.srs-tour')?.remove();
+    try { localStorage.setItem(srsTourKey(), '1'); } catch (e) {}
+}
+function srsTourShow(box, i) {
+    const step = SRS_TOUR[i];
+    // כל הדבר עם השלט שלו (הקבוצה, לא רק המלבן השקוף)
+    const hot = step && box.querySelector(`[data-go="${step.id}"]`);
+    if (!hot) { srsTourEnd(box); return; }
+    box._tour = i;
+    let ov = box.querySelector('.srs-tour');
+    if (!ov) {
+        ov = document.createElement('div');
+        ov.className = 'srs-tour';
+        ov.setAttribute('role', 'dialog');
+        ov.setAttribute('aria-modal', 'true');
+        box.appendChild(ov);
+    }
+    // המדף יכול לגלול קצת בטלפון: הדבר עולה לתוך המסך, והשכבה מכסה את כל הגובה
+    const r0 = hot.getBoundingClientRect(), b0 = box.getBoundingClientRect();
+    if (r0.bottom > b0.bottom - 150 || r0.top < b0.top + 60) box.scrollTop += (r0.top + r0.height / 2) - (b0.top + b0.height / 2);
+    const b = box.getBoundingClientRect(), r = hot.getBoundingClientRect();
+    const full = Math.max(box.scrollHeight, box.clientHeight);
+    ov.style.height = full + 'px';
+    const pad = 6, top0 = box.scrollTop;
+    const x = Math.max(4, r.left - b.left - pad), y = Math.max(4, r.top - b.top + top0 - pad);
+    const w = Math.min(b.width - x - 4, r.width + pad * 2), h = r.height + pad * 2;
+    const below = (r.top + r.height / 2) < (b.top + b.height / 2);
+    const last = i === SRS_TOUR.length - 1;
+    const dots = SRS_TOUR.map((s, k) => `<i class="${k === i ? 'is-on' : ''}"></i>`).join('');
+    ov.innerHTML = `
+        <div class="srs-tour-ring" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>
+        <div class="srs-tour-bubble ${below ? 'is-below' : 'is-above'}" style="${below ? `top:${Math.round(y + h + 12)}px` : `bottom:${Math.round(full - y + 12)}px`}" aria-live="polite">
+            <b class="srs-tour-name">${srEsc(step.name())}</b>
+            <p class="srs-tour-line">${srEsc(step.line())}</p>
+            <div class="srs-tour-foot">
+                <span class="srs-tour-dots" aria-hidden="true">${dots}</span>
+                ${last ? '' : `<button type="button" class="srs-tour-skip">${srEsc(t('wl_rest_skip'))}</button>`}
+                <button type="button" class="srs-tour-next">${srEsc(t(last ? 'onboarding_finish_btn' : 'myday_next'))}</button>
+            </div>
+        </div>`;
+    ov.querySelector('.srs-tour-next').addEventListener('click', () => (last ? srsTourEnd(box) : srsTourShow(box, i + 1)));
+    ov.querySelector('.srs-tour-skip')?.addEventListener('click', () => srsTourEnd(box));
+    ov.querySelector('.srs-tour-next').focus({ preventScroll: true });
 }
 function srShelfGo(id) {
     if (id === 'books') { roomOpenLibrary({ fromShelf: true }); return; }

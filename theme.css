@@ -17754,6 +17754,49 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .srp-genie-day.is-on { border-color: #7af0cf; background: rgba(90, 236, 196, .24); box-shadow: 0 0 8px rgba(90, 236, 196, .35); }
 .srp-genie-day:focus-visible { outline: 2px solid #7af0cf; outline-offset: 2px; }
 
+/* ⏱️ "סיימת את האימון?" (2026-12-19) */
+.wl-long-sub { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: .9rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.wl-long-sub b { color: var(--text-primary); font-size: 1rem; }
+
+/* 🪷 פנס הלוטוס בתוך המים ו-🍾 הבקבוק צף במים (2026-12-19): התנודה רק כלפי מטה, ואדוות רכות כל הזמן */
+.srp-lotus .sr-wish-inner { animation-name: srpLotusBobIn; }
+@keyframes srpLotusBobIn { 0%, 100% { transform: translateY(0) rotate(-1.2deg); } 50% { transform: translateY(1.5px) rotate(1.2deg); } }
+.srp-lotus-idle ellipse, .srp-bottle-ripples ellipse { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: srpWaterRing 4s ease-out infinite; }
+.srp-lotus-idle ellipse:nth-child(2), .srp-bottle-ripples ellipse:nth-child(2) { animation-delay: 2s; }
+@keyframes srpWaterRing { 0% { opacity: .55; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.7); } }
+.srp-lotus.is-flying .srp-lotus-idle { display: none; }
+@media (prefers-reduced-motion: reduce) { .srp-lotus-idle ellipse, .srp-bottle-ripples ellipse { animation: none !important; opacity: .35; } }
+
+/* 💬 ההודעה הקטנה (toast) תמיד נקראת - גם מעל מקום כהה (החדר הסודי, היער) כשהאפליקציה בהירה: רקע אטום בצבע החלונות
+   עם גוון סגול-ורוד, במקום רקע שקוף שהטקסט הכהה נבלע בו (2026-12-19: "יש תמונה שהוא אומר ולא רואים כלום לסדר את הצבעים") */
+.app-toast { background: linear-gradient(135deg, color-mix(in srgb, #a855f7 20%, var(--bg-sheet, #fff)), color-mix(in srgb, var(--accent-pink) 16%, var(--bg-sheet, #fff))); }
+.app-toast.error { background: linear-gradient(135deg, color-mix(in srgb, var(--accent-red) 20%, var(--bg-sheet, #fff)), color-mix(in srgb, var(--accent-pink) 14%, var(--bg-sheet, #fff))); }
+
+/* 📋 אימון ריק: תבניות, אימון קודם וצילום דף - בתוך מסך האימון (2026-12-19) */
+.wl-from { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 14px; }
+.wl-from .wk-fill-label:not(:first-child) { margin-top: 6px; }
+.wl-from .wk-fill-row.is-tools { margin-top: 8px; }
+.wl-from .wk-fill-row.is-tools .wk-fill-tool { flex: 1; }
+
+/* 📚 סיור קטן במדף (2026-12-19): אור זהוב סביב כל דבר בתורו, כל השאר מתעמעם, ובועה עם השם ומשפט אחד */
+.srs-tour-slot { display: flex; justify-content: flex-end; }
+.srs-tour-again { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 223, 160, 0.45); background: rgba(255, 223, 160, 0.12); color: #ffe2a6; font: inherit; font-size: 1rem; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.srs-tour { position: absolute; left: 0; top: 0; width: 100%; z-index: 8; overflow: hidden; }
+.srs-tour-ring { position: absolute; border-radius: 18px; border: 2px solid #ffd98a; box-shadow: 0 0 0 9999px rgba(10, 6, 20, 0.7), 0 0 22px rgba(255, 217, 138, 0.7), inset 0 0 18px rgba(255, 217, 138, 0.35); transition: left 0.35s ease, top 0.35s ease, width 0.35s ease, height 0.35s ease; pointer-events: none; animation: srsRingGlow 2.4s ease-in-out infinite; }
+@keyframes srsRingGlow { 50% { box-shadow: 0 0 0 9999px rgba(10, 6, 20, 0.7), 0 0 34px rgba(255, 217, 138, 0.95), inset 0 0 22px rgba(255, 217, 138, 0.5); } }
+.srs-tour-bubble { position: absolute; left: 50%; transform: translateX(-50%); width: min(310px, calc(100% - 28px)); box-sizing: border-box; padding: 14px 16px 12px; border-radius: 18px; background: linear-gradient(160deg, #3a2550, #24163a); border: 1px solid rgba(255, 217, 138, 0.4); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); color: #f8f1ff; animation: srsBubbleIn 0.3s ease-out; overflow-wrap: anywhere; }
+@keyframes srsBubbleIn { from { opacity: 0; transform: translateX(-50%) translateY(6px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+.srs-tour-name { display: block; font-size: 1.02rem; color: #ffe2a6; margin-bottom: 4px; }
+.srs-tour-line { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.45; color: #eadff7; }
+.srs-tour-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.srs-tour-dots { display: inline-flex; gap: 5px; margin-inline-end: auto; }
+.srs-tour-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
+.srs-tour-dots i.is-on { background: #ffd98a; box-shadow: 0 0 8px rgba(255, 217, 138, 0.8); }
+.srs-tour-skip, .srs-tour-next { min-height: 38px; padding: 0 16px; border-radius: 99px; font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+.srs-tour-skip { border: 1px solid rgba(255, 255, 255, 0.2); background: transparent; color: #d9cdea; }
+.srs-tour-next { border: 0; background: linear-gradient(135deg, #ffd98a, #f2b95c); color: #3a2410; }
+@media (prefers-reduced-motion: reduce) { .srs-tour-ring, .srs-tour-bubble { animation: none; transition: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

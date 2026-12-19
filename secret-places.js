@@ -305,13 +305,27 @@ function srpPorchScene(keys) {
             </g>
 
             ${bottle ? `<g class="srp-hot srp-bottle" data-place-hot="bottle" role="button" tabindex="0" aria-label="${srEsc(t('room_bottle_aria'))}">
-                <g class="srp-bottle-drift"><g class="srp-bottle-bob">
-                    <circle cx="236" cy="562" r="36" fill="url(#srpPBottle)"/>
-                    <!-- הבקבוק עם המכתב שבא מהים - מ-2026-10-20 הבקבוק שלה בתלת־ממד (world/3d/bottle.png, לפי בקשה מפורשת); קודם הציור world/bottle.png -->
-                    <image class="srp-bottle-art" href="${SRP_ART}3d/bottle.png" x="223.2" y="526" width="25.6" height="60" transform="rotate(-14 236 560)"/>
-                    <ellipse cx="236" cy="583" rx="22" ry="3" fill="none" stroke="#bff5e6" stroke-opacity="0.45"/>
-                </g></g>
-                <ellipse class="srp-hit" cx="238" cy="568" rx="38" ry="26" fill="transparent"/>
+                <!-- 🍾 הבקבוק צף בתוך המים (בקשתה 2026-12-19: "הבקבוק עושה בעיות - לסדר", "נראה לא טוב או לא במקום"): עבר מליד המנורה
+                     למים הפתוחים, שוכב על הצד, החצי התחתון מתחת לקו המים (חיתוך), עם השתקפות חלשה ואדוות סביבו -->
+                <defs>
+                    <clipPath id="srpPBottleUp"><rect x="90" y="470" width="120" height="90"/></clipPath>
+                    <clipPath id="srpPBottleDown"><rect x="90" y="560" width="120" height="44"/></clipPath>
+                    <linearGradient id="srpPBottleRefl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                    <mask id="srpPBottleReflMask"><rect x="90" y="560" width="120" height="44" fill="url(#srpPBottleRefl)"/></mask>
+                </defs>
+                <g class="srp-bottle-drift">
+                    <ellipse cx="150" cy="561" rx="42" ry="12" fill="url(#srpPBottle)"/>
+                    <g class="srp-bottle-ripples" aria-hidden="true"><ellipse cx="150" cy="561" rx="26" ry="4.5" fill="none" stroke="#e6f7ff" stroke-width="1.1"/><ellipse cx="150" cy="561" rx="26" ry="4.5" fill="none" stroke="#e6f7ff" stroke-width="0.9"/></g>
+                    <g clip-path="url(#srpPBottleDown)" mask="url(#srpPBottleReflMask)" opacity="0.4"><g class="srp-bottle-bob">
+                        <image href="${SRP_ART}3d/bottle.png" x="133.5" y="517.5" width="33" height="77" transform="translate(0 1120) scale(1 -1) rotate(-64 150 556)"/>
+                    </g></g>
+                    <g clip-path="url(#srpPBottleUp)"><g class="srp-bottle-bob">
+                        <!-- הבקבוק עם המכתב שבא מהים - מ-2026-10-20 הבקבוק שלה בתלת־ממד (world/3d/bottle.png, לפי בקשה מפורשת); קודם הציור world/bottle.png -->
+                        <image class="srp-bottle-art" href="${SRP_ART}3d/bottle.png" x="133.5" y="517.5" width="33" height="77" transform="rotate(-64 150 556)"/>
+                    </g></g>
+                    <path d="M116 561 Q133 557 150 561 T184 561" fill="none" stroke="#f0f9ff" stroke-opacity="0.55" stroke-width="1.4" stroke-linecap="round"/>
+                </g>
+                <ellipse class="srp-hit" cx="150" cy="552" rx="42" ry="26" fill="transparent"/>
             </g>` : ''}
             <!-- 🪔 מנורת אלאדין שעל השולחן (מצוירת): נגיעה - רוח היער יוצאת ממנה בערפל ושואלת מה המשאלה (srpOpenGenie) -->
             <g class="srp-hot srp-lamp" data-place-hot="lamp" role="button" tabindex="0" aria-label="${srEsc(t('room_genie_aria'))}">
@@ -769,7 +783,6 @@ async function srpOpenDiary() {
 // המקל בחול (עם חדר הנשימה; במקום הזריחה - לפי בקשה מפורשת: "למחוק את הזריחה בחוף ולעשות משהו אחר במקום"): מקל על החול -
 // כותבים בו מה רוצים לשחרר, וגל גדול בא ומוחק. לא נשמר בשום מקום
 function srpBreathScene(keys) {
-    const sand = keys >= roomUnlockAt('sand');
     // הציור (world/lake-sunset.jpg): אגם בשקיעה. מאז 2026-10-16 מקום שקט בלבד (לפי בקשה מפורשת): בלי השמש שעולה ויורדת
     // ובלי "להתחיל"; הגל הקטן על קו המים, והמקל הקסום שעל החול (בלי נצנוץ) הוא המקל לכתיבה
     return `
@@ -780,85 +793,14 @@ function srpBreathScene(keys) {
                     <path d="M-20 648 Q4 640 26 648 T74 648 T122 648 T170 648 T218 648 T266 648 T314 648 T362 648 T410 648 V655 Q386 662 362 655 T314 655 T266 655 T218 655 T170 655 T122 655 T74 655 T26 655 T-20 655 Z" fill="#fff" opacity="0.55"/>
                 </g>
             </g>
-            ${sand ? `<g class="srb-writing" role="button" tabindex="0" aria-label="${srEsc(t('room_sand_erase_aria'))}"><text class="srb-word-light" x="195" y="733" text-anchor="middle"></text><text class="srb-word" x="195" y="732" text-anchor="middle"></text></g>
             ${roomWishSvg()}
-            <g class="srb-bigwave" aria-hidden="true">
-                <path d="M-20 620 H410 V712 Q385 724 360 712 T310 712 T260 712 T210 712 T160 712 T110 712 T60 712 T10 712 T-20 712 Z" fill="#b9c4ee" opacity="0.6"/>
-                <path d="M-20 712 Q5 724 30 712 T80 712 T130 712 T180 712 T230 712 T280 712 T330 712 T380 712 T430 712" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.9"/>
-            </g>
-            <g class="srp-hot srb-stick" data-place-hot="sand" role="button" tabindex="0" aria-label="${srEsc(roomItemName('sand'))}">
-                <rect class="srp-hit" x="206" y="676" width="184" height="98" fill="transparent"/>
-            </g>` : ''}
         </svg>`;
 }
+// ✂️ הכתיבה בחול עם השרביט נמחקה (בקשתה 2026-12-19: "לכתוב על החול - אפשר למחוק", ובשאלה: "כן, למחוק לגמרי").
+// באגם נשאר פנס הלוטוס
 function srpInitBreath(box) {
-    srpInitSandErase(box);
     roomInitWish(box);
-    return { sand: () => srpWriteInSand(box) };
-}
-
-// כותבים בחול: המילים מופיעות אות אחרי אות, ואחרי רגע גל גדול עולה על החול ומוחק אותן (לא נשמר בשום מקום)
-// מחיקה ביד: משפשפים על הכתוב באצבע והוא הולך ונמחק (או Enter / רווח במקלדת)
-function srpInitSandErase(box) {
-    const g = box.querySelector('.srb-writing');
-    if (!g) return;
-    const words = [...box.querySelectorAll('.srb-word, .srb-word-light')];
-    const saved = srpPrefs().sand;
-    if (saved) { words.forEach(w => { w.textContent = saved; }); box.classList.add('is-writing'); fitSand(); }
-    function fitSand() {
-        const len = words[0] && words[0].getComputedTextLength ? words[0].getComputedTextLength() : 0;
-        if (len > 300) words.forEach(w => w.setAttribute('font-size', String(Math.max(14, Math.floor(32 * 300 / len)))));
-    }
-    let rub = 0, last = null;
-    const erase = () => {
-        box.classList.add('is-erasing');
-        srpSetPref('sand', '');
-        setTimeout(() => { words.forEach(w => { w.textContent = ''; w.removeAttribute('font-size'); }); g.style.opacity = ''; box.classList.remove('is-writing', 'is-erasing'); }, srpReduce() ? 0 : 500);
-    };
-    g.addEventListener('pointerdown', e => { if (!box.classList.contains('is-writing')) return; last = [e.clientX, e.clientY]; try { g.setPointerCapture(e.pointerId); } catch {} });
-    g.addEventListener('pointermove', e => {
-        if (!last || !box.classList.contains('is-writing')) return;
-        rub += Math.hypot(e.clientX - last[0], e.clientY - last[1]);
-        last = [e.clientX, e.clientY];
-        const left = Math.max(0, 1 - rub / 280);
-        g.style.opacity = String(left);
-        if (left === 0) { last = null; rub = 0; erase(); }
-    });
-    ['pointerup', 'pointercancel'].forEach(ev => g.addEventListener(ev, () => { last = null; }));
-    g.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && box.classList.contains('is-writing')) { e.preventDefault(); erase(); } });
-}
-function srpWriteInSand(box) {
-    const ov = nmOpenSheet(`
-        <h4>${srEsc(roomItemName('sand'))}</h4>
-        <input type="text" class="sr-wish-input srp-sand-input" maxlength="40" placeholder="${srEsc(t('room_sand_ph'))}" aria-label="${srEsc(t('room_sand_ph'))}">
-        <button type="button" class="nm-btn-primary" data-write>${srEsc(t('room_sand_write'))}</button>
-        <button type="button" class="nm-btn-ghost" data-close>${srEsc(t('close_btn'))}</button>`, 'srp-sand-sheet');
-    const input = ov.querySelector('.srp-sand-input');
-    const write = () => {
-        const text = input.value.trim().slice(0, 40);
-        if (!text) { input.focus(); return; }
-        ov.remove();
-        const words = [...box.querySelectorAll('.srb-word, .srb-word-light')];
-        if (!words.length) return;
-        box.classList.add('is-writing');
-        box.classList.remove('is-washing');
-        words.forEach(w => { w.textContent = ''; w.removeAttribute('font-size'); });
-        const chars = [...text];
-        const step = srpReduce() ? 0 : 85;
-        chars.forEach((ch, i) => setTimeout(() => {
-            if (!box.isConnected) return;
-            words.forEach(w => { w.textContent += ch; });
-            const len = words[0].getComputedTextLength ? words[0].getComputedTextLength() : 0;
-            if (len > 300) words.forEach(w => w.setAttribute('font-size', String(Math.max(14, Math.floor(32 * 300 / len)))));
-        }, i * step));
-        // נשאר בחול עד שמוחקים ביד (לפי בקשה מפורשת, 2026-10-11) - נשמר רק במכשיר הזה
-        srpSetPref('sand', text);
-        const g = box.querySelector('.srb-writing');
-        if (g) g.style.opacity = '';
-    };
-    ov.querySelector('[data-write]').addEventListener('click', write);
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); write(); } });
-    setTimeout(() => input.focus({ preventScroll: true }), 120);
+    return {};
 }
 
 // ---------- דלת 5: השביל ביער ----------
@@ -1009,17 +951,30 @@ function roomWishSvg() {
             <radialGradient id="srpLotusCore"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
         </defs>
         <g class="srp-lotus-ripples" aria-hidden="true"><ellipse cx="0" cy="1" rx="22" ry="4.5" fill="none" stroke="#f3eaff" stroke-width="1.2"/><ellipse cx="0" cy="1" rx="22" ry="4.5" fill="none" stroke="#f3eaff" stroke-width="1"/></g>
+        <!-- 🪷 הפנס יושב בתוך המים (בקשתה 2026-12-19: "הלוטוס... הוא לא נכנס למים אז שיכנס"): העלה שקוע מעט (שוליים בצבע המים),
+             השתקפות חלשה מתחת, ואדוות רכות כל הזמן; התנודה רק כלפי מטה, אל תוך המים -->
+        <g class="srp-lotus-idle" aria-hidden="true"><ellipse cx="0" cy="1.5" rx="21" ry="4" fill="none" stroke="#eef2ff" stroke-width="0.9"/><ellipse cx="0" cy="1.5" rx="21" ry="4" fill="none" stroke="#eef2ff" stroke-width="0.7"/></g>
         <g class="sr-wish-inner">
             <circle cx="0" cy="-14" r="30" fill="url(#srpLotusGlow)"/>
+            <g class="srp-lotus-refl" aria-hidden="true" transform="translate(0 3) scale(0.5 -0.32) translate(-60 -112)" opacity="0.3">
+                <path d="M60 112 C36 108 24 92 28 72 C42 80 52 92 60 112 Z" fill="#ffc4e2"/>
+                <path d="M60 112 C84 108 96 92 92 72 C78 80 68 92 60 112 Z" fill="#ffc4e2"/>
+                <path d="M60 112 C44 100 38 78 46 56 C56 70 60 90 60 112 Z" fill="#ffd6ec"/>
+                <path d="M60 112 C76 100 82 78 74 56 C64 70 60 90 60 112 Z" fill="#ffd6ec"/>
+                <path d="M60 110 C52 92 52 66 60 46 C68 66 68 92 60 110 Z" fill="#ffe3f1"/>
+            </g>
             <g transform="scale(0.5) translate(-60 -112)">
-                <ellipse cx="60" cy="112" rx="40" ry="9" fill="#7cc7a0" opacity="0.85"/>
-                <ellipse cx="60" cy="110" rx="36" ry="6" fill="#a7f3d0" opacity="0.55"/>
+                <ellipse cx="60" cy="113" rx="41" ry="9" fill="#6fb894" opacity="0.8"/>
+                <ellipse cx="60" cy="111" rx="36" ry="6" fill="#a7f3d0" opacity="0.5"/>
                 <path d="M60 112 C36 108 24 92 28 72 C42 80 52 92 60 112 Z" fill="url(#srpLotusPet2)"/>
                 <path d="M60 112 C84 108 96 92 92 72 C78 80 68 92 60 112 Z" fill="url(#srpLotusPet2)"/>
                 <path d="M60 112 C44 100 38 78 46 56 C56 70 60 90 60 112 Z" fill="url(#srpLotusPet)"/>
                 <path d="M60 112 C76 100 82 78 74 56 C64 70 60 90 60 112 Z" fill="url(#srpLotusPet)"/>
                 <path d="M60 110 C52 92 52 66 60 46 C68 66 68 92 60 110 Z" fill="url(#srpLotusPet)"/>
                 <circle cx="60" cy="96" r="18" fill="url(#srpLotusCore)"/>
+                <!-- קו המים: שוליים בצבע האגם על החלק התחתון של העלה, כאילו שקוע -->
+                <path d="M16 114 Q60 126 104 114 L104 124 L16 124 Z" fill="#b8c4ec" opacity="0.85"/>
+                <path d="M18 114.5 Q60 124 102 114.5" fill="none" stroke="#f5f7ff" stroke-width="1.6" stroke-opacity="0.7" stroke-linecap="round"/>
             </g>
         </g>
         <ellipse class="sr-wish-hit" cx="0" cy="-16" rx="30" ry="26" fill="transparent"/>

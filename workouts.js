@@ -1150,10 +1150,29 @@ function toggleWorkoutTimerPause() {
     const sheet = document.getElementById('modal-workout-today');
     if (sheet && sheet.classList.contains('open')) renderWorkoutTodaySheet();
 }
-async function finishWorkoutTimer() {
+// ⏱️ "סיימת את האימון?" גם לשעון הרגיל (בקשתה 2026-12-19, ר' wlLongCheck ב-workout-log.js): אחרי שעה וחצי שואלים בכל מסך;
+// כן = נרשם, עוד לא = שואלים שוב בעוד שעה. שעון שנשכח (יותר משעתיים) נרשם עם הזמן שתוכנן לאימון, לא עם כל השעות שעברו
+function wkLongTimerCheck() {
+    const tm = workoutTimer();
+    if (!tm || typeof wlAskPop !== 'function') return;
+    const el = workoutTimerElapsed(tm);
+    if (el < 90 * 60000 || Date.now() < (tm.askAt || 0)) return;
+    const row = workoutPlan.find(w => w.id === tm.id);
+    if (!row) { if (workoutPlanLoaded) saveWorkoutTimer(null); return; }
+    wlAskPop(wkName(row), Date.now() - el, async () => {
+        const mins = el <= 120 * 60000 ? Math.round(el / 60000) : (row.duration_minutes || 60);
+        await finishWorkoutTimer(mins);
+        return false;
+    }, () => {
+        const cur = workoutTimer();
+        if (cur) saveWorkoutTimer({ ...cur, askAt: Date.now() + 60 * 60000 });
+        showAppToast(t('wl_long_later'));
+    });
+}
+async function finishWorkoutTimer(forceMinutes) {
     const tm = workoutTimer();
     if (!tm) return;
-    const minutes = Math.max(1, Math.round(workoutTimerElapsed(tm) / 60000));
+    const minutes = Math.max(1, Number.isFinite(forceMinutes) ? Math.round(forceMinutes) : Math.round(workoutTimerElapsed(tm) / 60000));
     saveWorkoutTimer(null);
     if (wkIsDone(tm.id, tm.date)) {
         // כבר סומן ✓ בזמן שהטיימר רץ - מעדכנים את המשך לזמן האמיתי

@@ -37,7 +37,7 @@ const SYNC_LS_KEYS = [
     // 🔓 חשבון הפיתוח: 'הכול פתוח' - אותו מצב בכל מכשיר
     'weekwise_dev_open_all',
     // 🏡 החדר הסודי
-    'weekwise_room_prefs_{u}', 'weekwise_room_care_{u}',
+    'weekwise_room_prefs_{u}', 'weekwise_room_care_{u}', 'weekwise_shelf_tour_{u}',
     // ⏰ "תזכיר לי עוד מעט": מספר הדקות האחרון שנבחר
     'weekwise_snooze_min',
     // ↔️ סדר הלשוניות של "היום שלי" וסדר הצ'יפים של היעדים

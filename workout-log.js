@@ -412,6 +412,94 @@ function wlScanReview(workouts, onAdd) {
     });
 }
 
+// ---------- ⏱️ "סיימת את האימון?" (בקשתה 2026-12-19: "זה נתקע וממש על מיליון שניות שלא יקרה ואחרי שעה וחצי שישאל
+// אם סיימתי אימון אפילו אם אני במסך הבית שזה יסגר... ואם המשתמש אומר לא ולא מסיים אז שעה אחרי לשאול") ----------
+// אחרי שעה וחצי מתחילת האימון - שאלה בכל מסך: כן = נשמר (או נסגר, אם לא סומן בו כלום); עוד לא = שואלים שוב בעוד שעה.
+// אותו דבר לשעון הרגיל של האימון בטבלה (wkLongTimerCheck ב-workouts.js)
+const WL_ASK_AFTER = 90 * 60000, WL_ASK_AGAIN = 60 * 60000;
+function wlIsLong(d) { return !!(d && d.startedAt && Date.now() - d.startedAt >= WL_ASK_AFTER && Date.now() >= (d.askAt || 0)); }
+// אימון שכבר פתוח: ממשיכים בו. ואם הוא פתוח כבר יותר משעה וחצי - קודם שואלים אם הסתיים
+function wlResumeDraft() {
+    const d = wl || wlLoadDraft();
+    if (!d) return false;
+    wl = d;
+    if (wlIsLong(d)) wlAskFinished(true); else wlOpen();
+    return true;
+}
+function wlWhenText(ms) {
+    const d = new Date(ms);
+    let time;
+    try { time = d.toLocaleTimeString(currentLang, { hour: '2-digit', minute: '2-digit' }); } catch { time = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
+    if (getLocalDateString(d) === getLocalDateString()) return time;
+    let day;
+    try { day = d.toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'numeric' }); } catch { day = getLocalDateString(d); }
+    return `${day} ${time}`;
+}
+// החלון עצמו - בלי סגירה בנגיעה ברקע (רק כן / עוד לא), מעל כל מסך
+function wlAskPop(name, startedAt, onYes, onNo) {
+    document.querySelectorAll('.wl-long-pop').forEach(x => x.remove());
+    const pop = document.createElement('div');
+    pop.className = 'wl-pop is-top wl-long-pop';
+    pop.innerHTML = `<div class="wl-pop-card" role="alertdialog" aria-modal="true" aria-labelledby="wl-long-q">
+        <h3 id="wl-long-q">${wlEsc(t('wl_long_q'))}</h3>
+        <p class="wl-long-sub"><b>${wlEsc(name)}</b><span>${wlEsc(t('wl_long_since').replace('{when}', wlWhenText(startedAt)))}</span></p>
+        <div class="action-buttons-wrap is-stacked">
+            <button type="button" class="btn-primary" data-long="yes">${wlEsc(t('wl_long_yes'))}</button>
+            <button type="button" class="btn-secondary" data-long="no">${wlEsc(t('wl_long_no'))}</button>
+        </div></div>`;
+    pop.addEventListener('click', async e => {
+        const b = e.target.closest('[data-long]');
+        if (!b || b.disabled) return;
+        pop.querySelectorAll('[data-long]').forEach(x => { x.disabled = true; });
+        const keep = b.dataset.long === 'yes' ? await onYes() : (onNo(), false);
+        if (keep) { pop.querySelectorAll('[data-long]').forEach(x => { x.disabled = false; }); return; }
+        pop.remove();
+    });
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(pop);
+    const yes = pop.querySelector('[data-long="yes"]');
+    if (yes) yes.focus({ preventScroll: true });
+    return pop;
+}
+function wlAskFinished(openOnNo) {
+    wl = wl || wlLoadDraft();
+    if (!wl) return;
+    wlAskPop(wl.name || t('wl_default_name'), wl.startedAt, async () => {
+        document.querySelectorAll('#wl-body .wl-in').forEach(el => wlOnChange({ target: el }));
+        const sum = wlSummary();
+        const warm = wl.warm || {};
+        if (!sum.done.length && !Object.values(warm).some(w => w && w.done)) {
+            // לא סומן בו כלום - אין מה לשמור: האימון נסגר
+            wl = null;
+            wlSaveDraft();
+            wlStopRest();
+            wlClose();
+            showAppToast(t('wl_long_closed'));
+            return false;
+        }
+        const ok = await wlSave(sum);
+        if (!ok) return true;
+        wlAfterSave(sum);
+        return false;
+    }, () => {
+        wl.askAt = Date.now() + WL_ASK_AGAIN;
+        wlSaveDraft();
+        showAppToast(t('wl_long_later'));
+        if (openOnNo) wlOpen();
+    });
+}
+function wlLongCheck() {
+    if (typeof currentUserId === 'undefined' || !currentUserId || document.hidden) return;
+    if (document.querySelector('.wl-long-pop, .wl-pop')) return;
+    const lo = document.getElementById('login-overlay');
+    if (lo && lo.style.display !== 'none' && getComputedStyle(lo).display !== 'none') return;
+    const d = wl || wlLoadDraft();
+    if (wlIsLong(d)) { wl = d; wlAskFinished(false); return; }
+    if (typeof wkLongTimerCheck === 'function') wkLongTimerCheck();
+}
+setInterval(wlLongCheck, 60000);
+setTimeout(wlLongCheck, 6000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(wlLongCheck, 1500); });
+
 // ---------- להתחיל ----------
 function wlNewSession(name, exercises, templateId, kind) {
     wl = { name: name || t('wl_default_name'), kind: kind || 'strength', templateId: templateId || null, startedAt: Date.now(), exercises: exercises || [] };
@@ -436,7 +524,7 @@ const WL_PIN = '<svg class="wl-pin" viewBox="0 0 24 24" fill="none" stroke="curr
 function wlMachineSave(ex) { const o = {}; if (ex.machine) o.machine = String(ex.machine).slice(0, 12); if (ex.spot) o.spot = String(ex.spot).slice(0, 40); return o; }
 function wlMachineText(ex) { return [ex.machine ? t('workout_ex_machine_n').replace('{n}', ex.machine) : '', ex.spot || ''].filter(Boolean).join(' · '); }
 async function wlStart(template) {
-    if (wl || wlLoadDraft()) { wl = wl || wlLoadDraft(); wlOpen(); return; }
+    if (wlResumeDraft()) return;
     await wlLoadHist();
     if (template) {
         wlNewSession(template.name, wlCopyExercises(template.exercises), template.id, template.kind);
@@ -451,7 +539,7 @@ async function wlStartLast() {
     const hist = await wlLoadHist(true);
     if (!hist.length) { showAppToast(t('wl_last_none')); return; }
     const last = hist[0];
-    if (wl || wlLoadDraft()) { wl = wl || wlLoadDraft(); wlOpen(); return; }
+    if (wlResumeDraft()) return;
     wlNewSession(last.custom_type_name || null, wlCopyExercises(last.sets));
     wl.warm = wlWarmFresh(last.sets);
     wlSaveDraft();
@@ -462,7 +550,7 @@ async function wlAgain(sessionId) {
     const hist = await wlLoadHist(true);
     const row = hist.find(r => r.id === sessionId);
     if (!row) return;
-    if (wl || wlLoadDraft()) { wl = wl || wlLoadDraft(); wlOpen(); showAppToast(t('wl_hist_busy')); return; }
+    if (wlResumeDraft()) { showAppToast(t('wl_hist_busy')); return; }
     wlNewSession(row.custom_type_name || null, wlCopyExercises(row.sets));
     wl.warm = wlWarmFresh(row.sets);
     wlSaveDraft();
@@ -474,7 +562,7 @@ async function wlAgain(sessionId) {
 async function wlFromPlan(id) {
     const w = (typeof workoutPlan !== 'undefined' ? workoutPlan : []).find(x => x.id === id);
     if (!w) return;
-    if (wl || wlLoadDraft()) { wl = wl || wlLoadDraft(); wlOpen(); return; }
+    if (wlResumeDraft()) return;
     await wlLoadHist();
     const exs = (w.exercises || []).filter(e => e && e.name).map(e => {
         const n = wlNorm(e.name);
@@ -517,6 +605,9 @@ document.addEventListener('click', e => {
 // ---------- המסך המלא ----------
 function wlOpen() {
     if (!wl) return;
+    // 🏋️ נפתח מתוך החלון "האימון של היום" - החלון נסגר, כדי שמסך האימון לא ייפתח מאחוריו (2026-12-19: "זה נתקע ולא עושה שום דבר")
+    const todaySheet = document.getElementById('modal-workout-today');
+    if (todaySheet && todaySheet.classList.contains('open') && typeof closeModal === 'function') closeModal('modal-workout-today');
     document.querySelectorAll('.wl-ov').forEach(x => x.remove());
     const ov = document.createElement('div');
     ov.className = 'wl-ov';
@@ -538,7 +629,7 @@ function wlOpen() {
     ov.addEventListener('click', wlOnClick);
     ov.addEventListener('change', wlOnChange);
     ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wl-quick') { e.preventDefault(); wlQuickAdd(); } });
-    wlLoadHist().then(() => wlRender());
+    Promise.all([wlLoadHist(), wlLoadTpls()]).then(() => wlRender()).catch(() => {});
     wlRender();
     wlTick();
     wlKeepAwake(true);
@@ -561,7 +652,9 @@ function wlTick() {
         const el = document.getElementById('wl-clock');
         if (!el || !wl) { clearInterval(wlClockTimer); return; }
         const sec = Math.max(0, Math.floor((Date.now() - wl.startedAt) / 1000));
-        el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        // מעל שעה - שעות:דקות:שניות (לא "7639:33")
+        const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), p2 = n => String(n).padStart(2, '0');
+        el.textContent = h ? `${h}:${p2(m)}:${p2(sec % 60)}` : `${m}:${p2(sec % 60)}`;
     };
     draw();
     wlClockTimer = setInterval(draw, 1000);
@@ -622,10 +715,70 @@ function wlRender() {
     body.innerHTML = `
         <div class="wl-quick"><input type="text" id="wl-quick" class="wl-quick-in" placeholder="${wlEsc(t('wl_quick_ph'))}" aria-label="${wlEsc(t('wl_quick_ph'))}"><button type="button" class="wl-quick-btn" data-wl="quick">${wlEsc(t('sport_new_type_save_btn'))}</button></div>
         ${warmRow('pre')}
-        ${wl.exercises.length ? cards : `<p class="wl-empty">${wlEsc(t('wl_no_ex'))}</p>`}
+        ${wl.exercises.length ? cards : `<p class="wl-empty">${wlEsc(t('wl_no_ex'))}</p>${wlFromHtml()}`}
         <button type="button" class="btn-secondary wl-add-ex" data-wl="addex">${wlEsc(t('wl_add_ex'))}</button>
         ${warmRow('post')}
         ${typeof WK_PRO_NOTE === 'function' ? WK_PRO_NOTE() : ''}`;
+}
+// 📋 אימון ריק (גם מהכוכב / "להתחיל" באימון של היום): התבניות, אימון קודם וצילום דף - ישר בתוך מסך האימון
+// (בקשתה 2026-12-19: "אפשרות לתבנית שמוכנה לא נמצאת וגם צילום צריך להיות שם או אימון קודם")
+function wlFromHtml() {
+    const tpls = wlTpls || [];
+    const recent = wlRecentWorkouts(4);
+    const chip = (attr, label, cls) => `<button type="button" class="wk-fill-chip${cls || ''}" data-wl="from" ${attr}>${label}</button>`;
+    const day = r => (typeof formatSportDayLabel === 'function' ? ` <small><bdi>${wlEsc(formatSportDayLabel(r.session_date))}</bdi></small>` : '');
+    return `<div class="wl-from">
+        <span class="wk-fill-label">${wlEsc(t('wk_fill_tpl'))}</span>
+        <div class="wk-fill-row">${tpls.slice(0, 4).map(tp => chip(`data-tpl="${wlEsc(tp.id)}"`, wlEsc(tp.name))).join('')}${!tpls.length ? chip('data-k="tpls"', wlEsc(t('wl_tpl_title')), ' is-more') : tpls.length > 4 ? chip('data-k="tpls"', `${wlEsc(t('wl_pick_all'))} (${tpls.length})`, ' is-more') : ''}</div>
+        ${recent.length ? `<span class="wk-fill-label">${wlEsc(t('wk_fill_last'))}</span>
+        <div class="wk-fill-row">${recent.map(r => chip(`data-sess="${wlEsc(r.id)}"`, wlEsc(wlSessName(r)) + day(r), ' is-last')).join('')}</div>` : ''}
+        ${WL_SCAN_ON ? `<div class="wk-fill-row is-tools"><button type="button" class="wk-fill-tool" data-wl="from" data-k="scan">${WL_CAM_SVG}<span>${wlEsc(t('wl_scan_btn'))}</span></button></div>` : ''}
+    </div>`;
+}
+// התרגילים נכנסים לאימון הפתוח (באימון ריק - גם השם)
+function wlAddFrom(name, list, warm, tplId) {
+    if (!wl) return;
+    const was = wl.exercises.length;
+    wl.exercises = wl.exercises.concat((list || []).map(wlFillMachine));
+    if (!was && name) { wl.name = name; const n = document.getElementById('wl-name'); if (n) n.value = name; }
+    Object.entries(warm || {}).forEach(([k, w]) => { if (w && !(wl.warm && wl.warm[k])) { wl.warm = wl.warm || {}; wl.warm[k] = w; } });
+    if (tplId && !wl.templateId) wl.templateId = tplId;
+    wlSaveDraft();
+    wlRender();
+}
+function wlUseTpl(tp) {
+    wlAddFrom(tp.name, wlCopyExercises(tp.exercises), wlWarmFresh(tp.exercises), tp.id);
+    if (tp.id) supabaseClient.from('workout_templates').update({ last_used_at: new Date().toISOString() }).eq('id', tp.id).then(() => {}, () => {});
+}
+function wlFromPick(b) {
+    if (b.dataset.tpl) { const tp = (wlTpls || []).find(x => String(x.id) === b.dataset.tpl); if (tp) wlUseTpl(tp); return; }
+    if (b.dataset.sess) { const r = (wlHist || []).find(x => String(x.id) === b.dataset.sess); if (r) wlAddFrom(wlSessName(r), wlCopyExercises(r.sets), wlWarmFresh(r.sets)); return; }
+    if (b.dataset.k === 'tpls') { wlOpenTemplates(wlUseTpl); return; }
+    if (b.dataset.k === 'scan') wlScanPick(w => wlAddFrom(w.name, wlCopyExercises(w.exercises), wlWarmFresh(w.exercises)));
+}
+// ✕ / סיום בלי ✓: אפשר תמיד לצאת בלי לשמור (בקשתה 2026-12-19: "ואם רוצים לצאת בלי לשמור גם שיהיה אפשר")
+function wlTicked() { return !!wl && (wl.exercises.some(wlExDone) || Object.values(wl.warm || {}).some(w => w && w.done)); }
+function wlDiscardNow() { wl = null; wlSaveDraft(); wlClose(); }
+function wlExitNoSave() {
+    if (wlTicked()) showDangerConfirm(t('wl_exit_nosave'), t('wl_discard_q'), wlDiscardNow, t('wl_exit_nosave'));
+    else wlDiscardNow();
+}
+function wlExitAsk() {
+    if (!wl) { wlClose(); return; }
+    // אימון שעוד אין בו כלום - פשוט נסגר
+    if (!wl.exercises.length && !Object.keys(wl.warm || {}).length) { wlDiscardNow(); return; }
+    const pop = wlPop(`<h3>${wlEsc(t('wl_exit_q'))}</h3>
+        <div class="action-buttons-wrap is-stacked">
+            <button type="button" class="btn-primary" data-exit="later">${wlEsc(t('wl_exit_later'))}</button>
+            <button type="button" class="btn-secondary" data-exit="nosave">${wlEsc(t('wl_exit_nosave'))}</button>
+        </div>
+        <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('wl_keep_going'))}</button>`, 'is-top');
+    pop.addEventListener('click', e => {
+        const b = e.target.closest('[data-exit]');
+        if (!b) return;
+        pop.remove();
+        if (b.dataset.exit === 'later') { wlSaveDraft(); wlClose(); } else wlExitNoSave();
+    });
 }
 
 // ---------- נגיעות ----------
@@ -644,7 +797,8 @@ function wlOnClick(e) {
     if (!b) return;
     const a = b.dataset.wl, i = +b.dataset.i, j = +b.dataset.j;
     const ex = wl && wl.exercises[i];
-    if (a === 'close') { wlSaveDraft(); wlClose(); return; }
+    if (a === 'close') { wlExitAsk(); return; }
+    if (a === 'from') { wlFromPick(b); return; }
     if (a === 'finish') { wlFinish(); return; }
     if (a === 'settings') { wlOpenSettings(); return; }
     if (a === 'addex') { wlOpenPicker(); return; }
@@ -1180,7 +1334,8 @@ function wlSummary() {
     // ⏱️ הזמן: עד ה-✓ האחרון ועוד 5 דקות, ולא עד הנגיעה ב"סיום" - אימון שנשאר פתוח אחרי שנגמר לא נספר כאילו נמשך עוד
     // (בקשתה 2026-12-15: "הקלוריות גבוהות מדי")
     const end = wl.lastAt ? Math.min(Date.now(), wl.lastAt + 5 * 60000) : Date.now();
-    return { done, sets, prs, minutes: Math.max(1, Math.round((end - wl.startedAt) / 60000)) };
+    // אימון שנשכח פתוח בלי ✓ - לא יותר מ-4 שעות
+    return { done, sets, prs, minutes: Math.max(1, Math.min(240, Math.round((end - wl.startedAt) / 60000))) };
 }
 // התרגיל בחלקים: מה נעשה (בלי סטים של חימום), ומה לא סומן. סט בלי מספרים נקרא "סט 2"
 function wlExParts(e, label) {
@@ -1214,7 +1369,16 @@ function wlFinish() {
     const sum = wlSummary();
     const warm = wl.warm || {};
     // גם חימום / שחרור שסומן לבד הוא אימון
-    if (!sum.done.length && !Object.values(warm).some(w => w && w.done)) { showAppToast(t('wl_finish_empty'), 'error'); return; }
+    // עוד לא סומן כלום: חזרה לאימון, או לצאת בלי לשמור (ולא רק הודעה שאי אפשר)
+    if (!sum.done.length && !Object.values(warm).some(w => w && w.done)) {
+        const p = wlPop(`<h3>${wlEsc(t('wl_finish_empty'))}</h3>
+            <div class="action-buttons-wrap is-stacked">
+                <button type="button" class="btn-primary" data-pop-close>${wlEsc(t('wl_keep_going'))}</button>
+                <button type="button" class="btn-secondary" data-exit="nosave">${wlEsc(t('wl_exit_nosave'))}</button>
+            </div>`, 'is-top');
+        p.addEventListener('click', e => { if (e.target.closest('[data-exit]')) { p.remove(); wlDiscardNow(); } });
+        return;
+    }
     const pop = wlPop(`<h3>${wlEsc(t('wl_sum_title'))}</h3>
         <div class="wl-sum">
             <div><b><bdi>${sum.minutes}</bdi></b><span>${wlEsc(t('sport_minutes_unit'))}</span></div>
@@ -1247,7 +1411,8 @@ async function wlSave(sum) {
     sets.push(...warmRows.filter(r => r.wu === 'post'));
     const row = {
         user_id: currentUserId, username: currentUsername, sport_type: 'custom', custom_type_name: (wl.name || t('wl_default_name')).slice(0, 60),
-        duration_minutes: sum.minutes, distance_km: null, motivation: null, session_date: getLocalDateString(), notes: null, photo_url: null,
+        // נרשם ליום שבו האימון התחיל (גם כשנשמר רק למחרת, אחרי "סיימת את האימון?")
+        duration_minutes: sum.minutes, distance_km: null, motivation: null, session_date: getLocalDateString(new Date(wl.startedAt || Date.now())), notes: null, photo_url: null,
         calories_burned: sportBurnKcal(SPORT_LOG_MET, sum.minutes), sets,
     };
     // נפתח מהאימון של היום בטבלה - נרשם כ-✓ שלו
