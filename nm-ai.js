@@ -866,3 +866,184 @@ function naiOpenChYesterday(id) {
         render: r => `<p class="nai-answer">${nmEsc(r.text)}</p><div class="nai-step">${SPARK_ICON}<b>${nmEsc(r.step)}</b></div>`,
     });
 }
+
+// =====================================================================================================================
+// 🐾 Sky talks (ideas 12, 13, 14 - 2026-12-20). Sky's lines never have emoji (the server removes them).
+//   12 "A question for Sky": tap Sky in the hall → the window of the characters → a small chat, up to 3 questions a day
+//      (this device; the questions and answers of today only - kept here, never in the account).
+//   13 "How was today?": from 19:30 a thought bubble above Sky (the same cloud as the week's tip) → what went well today
+//      and one small thing for tomorrow. Once a day; it can be opened again from Sky's window.
+//   14 "I remembered something": once a day before the evening, when there is a wish in the jar or a goal - Sky mentions
+//      one of them (the same one all day) and one tiny thing for today.
+//   The week's tip comes first: the bubble shows only when there is no new tip.
+// =====================================================================================================================
+const NAI_MOON_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20.5 4.5a11.5 11.5 0 1 0 7 20.6A10 10 0 0 1 20.5 4.5z" fill="#f6d27a" stroke="#b8863b" stroke-width="1.4"/><path d="M24 7l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" fill="#b8863b"/></svg>';
+const NAI_NOTE_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="7" width="20" height="18" rx="3" fill="#ffd1e3" stroke="#c0337f" stroke-width="1.4" transform="rotate(-6 16 16)"/><path d="M16 21.5s-5-3-5-6.4a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 3.4-5 6.4-5 6.4z" fill="#c0337f"/></svg>';
+const NAI_SKY_MAX = 3;
+function naiSkyAvatar() { try { return `<img class="nai-sky-av" src="world/${nmgShownStage().img}" alt="">`; } catch { return ''; } }
+// what was already shown today (this device)
+function naiSkyKey() { return `weekwise_nai_sky_${currentUserId || ''}`; }
+function naiSkyState() {
+    const today = getLocalDateString();
+    try { const v = JSON.parse(localStorage.getItem(naiSkyKey()) || 'null'); return v && v.date === today ? v : { date: today }; } catch { return { date: today }; }
+}
+function naiSkySet(k) { const v = naiSkyState(); v[k] = 1; try { localStorage.setItem(naiSkyKey(), JSON.stringify(v)); } catch { /* not important */ } }
+
+// ---------- 14: the wishes in the jar and the written goals ----------
+let naiSkyGoals = null, naiSkyLoading = false;
+function naiSkyLoad() {
+    if (naiSkyLoading || !supabaseClient || !currentUserId) return;
+    naiSkyLoading = true;
+    const jobs = [];
+    if (typeof roomWishes !== 'undefined' && roomWishes === null && typeof roomFetchWishes === 'function') jobs.push(Promise.resolve(roomFetchWishes()).catch(() => {}));
+    if (naiSkyGoals === null) jobs.push(Promise.resolve(supabaseClient.from('vision_goals').select('*').eq('user_id', currentUserId).limit(30)).then(({ data }) => { naiSkyGoals = data || []; }, () => { naiSkyGoals = []; }));
+    Promise.all(jobs).then(() => { naiSkyLoading = false; naiSkyInsertBubble(); });
+}
+function naiSkyMemList() {
+    const out = [];
+    if (typeof roomWishes !== 'undefined' && Array.isArray(roomWishes)) roomWishes.forEach(w => { if (w && w.text) out.push(['wish', String(w.text)]); });
+    (Array.isArray(naiSkyGoals) ? naiSkyGoals : []).forEach(g => {
+        if (g && g.title && !(g.achieved || g.achieved_at || g.completed || g.completed_at || g.status === 'done' || g.archived || g.archived_at)) out.push(['goal', String(g.title)]);
+    });
+    return out;
+}
+// the same one all day (so the answer comes back free), another one tomorrow
+function naiSkyMemPick() {
+    const l = naiSkyMemList();
+    if (!l.length) return null;
+    const d = nmDaysBetween('2026-01-01', getLocalDateString());
+    return l[((d % l.length) + l.length) % l.length];
+}
+
+// ---------- the bubble above Sky in the hall ----------
+function naiSkyBubbleKind() {
+    if (!nmProfile) return null;
+    const st = naiSkyState();
+    if (typeof nmCheckinOpen === 'function' && nmCheckinOpen()) return st.eve ? null : 'eve';
+    if (st.mem) return null;
+    if (naiSkyGoals === null || (typeof roomWishes !== 'undefined' && roomWishes === null)) { naiSkyLoad(); return null; }
+    return naiSkyMemList().length ? 'mem' : null;
+}
+function naiSkyPos() { return (typeof nmgMePos !== 'undefined' && nmgMePos) || (typeof NMG_ME_HOME !== 'undefined' ? NMG_ME_HOME : { x: 195, y: 595 }); }
+function naiSkyBubbleHtml() {
+    const kind = naiSkyBubbleKind();
+    if (!kind) return '';
+    const a = nmTipAnchor(naiSkyPos());
+    return `<button type="button" class="nmh-weektip nai-sky-bub" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="naiOpenSky('${kind}')"><span class="nmh-weektip-ic">${kind === 'eve' ? NAI_MOON_SVG : NAI_NOTE_SVG}</span><span class="nmh-weektip-t">${nmEsc(t(kind === 'eve' ? 'naisky_eve_bub' : 'naisky_mem_bub'))}</span></button>`;
+}
+function naiSkyInsertBubble() {
+    const hall = document.querySelector('#new-me-root .nmh');
+    if (!hall || hall.querySelector('.nmh-weektip')) return;
+    const html = naiSkyBubbleHtml();
+    if (!html) return;
+    const tip = hall.querySelector('.nmh-tip');
+    if (tip) tip.insertAdjacentHTML('beforebegin', html); else hall.insertAdjacentHTML('beforeend', html);
+    nmTipFollow(naiSkyPos());
+}
+function naiOpenSky(kind) {
+    document.querySelectorAll('.nai-sky-bub').forEach(b => b.remove());
+    if (kind === 'eve') naiOpenSkyEve(); else naiOpenSkyMem();
+}
+
+// ---------- 13: this evening's summary ----------
+function naiSkyEveFacts() {
+    const c = naiCtx();
+    const out = [`Meals marked today: ${c.meals.filter(m => m.done).length} of ${c.meals.length}`];
+    try { const st = nmStreaks(); out.push(`Streak of good days: ${st.current} day(s)`); } catch { /* no streak */ }
+    if (typeof nmToday !== 'undefined' && nmToday && nmToday.checkin_at) out.push(`Evening check-in (1 to 5): mood ${nmToday.mood}, energy ${nmToday.energy}, hunger ${nmToday.hunger}`);
+    try { const ch = getPeekChallengeItems(); if (ch.length) out.push(`Challenges marked today: ${ch.filter(i => i.done).length} of ${ch.length}`); } catch { /* no challenges */ }
+    if (typeof nmIsFreeDay === 'function' && nmIsFreeDay(getLocalDateString())) out.push('Today is the planned free day of the week');
+    return out;
+}
+function naiOpenSkyEve() {
+    naiSkySet('eve');
+    naiAsk({
+        mode: 'skyeve', icon: naiSkyAvatar(), title: 'naisky_eve_title', auto: true, lastKey: 'skyeve',
+        facts: async () => naiSkyEveFacts(), ctx: () => naiCtx(),
+        ckey: (w, f) => `${getLocalDateString()}|${naiSig(f)}`,
+        render: r => `
+            <div class="nai-sky-say">
+                <p class="nai-answer">${nmEsc(r.good)}</p>
+                <div class="nm-sheet-label">${nmEsc(t('naisky_tomorrow'))}</div>
+                <div class="nai-step">${NAI_MOON_SVG}<b>${nmEsc(r.tomorrow)}</b></div>
+            </div>`,
+    });
+}
+
+// ---------- 14: Sky remembers ----------
+function naiOpenSkyMem() {
+    naiSkySet('mem');
+    const pick = naiSkyMemPick();
+    if (!pick) return;
+    naiAsk({
+        mode: 'skymem', icon: naiSkyAvatar(), title: 'naisky_mem_bub', auto: true, lastKey: 'skymem',
+        facts: async () => {
+            const c = naiCtx();
+            const h = new Date().getHours();
+            return [`${pick[0] === 'wish' ? 'A wish the person put in their wish jar' : 'A goal the person wrote'}: ${pick[1].slice(0, 160)}`,
+                `Time of day: ${h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}`,
+                `Meals marked today: ${c.meals.filter(m => m.done).length} of ${c.meals.length}`];
+        },
+        ckey: (w, f) => `${getLocalDateString()}|${naiSig(f.slice(0, 1))}`,
+        render: r => `<p class="nai-answer nai-sky-mem">${nmEsc(r.text)}</p>`,
+    });
+}
+
+// ---------- 12: a question for Sky (up to 3 a day) ----------
+function naiSkyChatKey() { return `weekwise_nai_skychat_${currentUserId || ''}`; }
+function naiSkyChat() {
+    try { const v = JSON.parse(localStorage.getItem(naiSkyChatKey()) || 'null'); return v && v.date === getLocalDateString() && Array.isArray(v.items) ? v.items : []; } catch { return []; }
+}
+function naiSkyChatSave(items) { try { localStorage.setItem(naiSkyChatKey(), JSON.stringify({ date: getLocalDateString(), items })); } catch { /* not important */ } }
+// in Sky's window (tap Sky in the hall): the question, and from 19:30 the evening summary too
+function naiSkyMeRowHtml() {
+    return `<div class="nai-tools nai-sky-row">
+        <button type="button" class="nm-chip" data-sky="ask"><span aria-hidden="true">💭</span> ${nmEsc(t('naisky_ask_btn'))}</button>
+        ${typeof nmCheckinOpen === 'function' && nmCheckinOpen() ? `<button type="button" class="nm-chip" data-sky="eve"><span aria-hidden="true">🌙</span> ${nmEsc(t('naisky_eve_title'))}</button>` : ''}
+    </div>`;
+}
+function naiSkyBindMeRow(ov) {
+    ov.querySelectorAll('[data-sky]').forEach(b => b.addEventListener('click', () => { ov.remove(); if (b.dataset.sky === 'ask') naiOpenSkyAsk(); else naiOpenSky('eve'); }));
+}
+function naiOpenSkyAsk() {
+    const ov = nmOpenSheet('', 'nai-sheet nai-sky-sheet', naiStopMic);
+    const sheet = ov.querySelector('.nm-sheet');
+    let busy = false, text = '';
+    const render = () => {
+        naiStopMic();
+        const items = naiSkyChat();
+        const left = Math.max(0, NAI_SKY_MAX - items.length);
+        sheet.innerHTML = `<span class="nm-sheet-grip" aria-hidden="true"></span>
+            <h4 class="nai-sky-h"><span aria-hidden="true">${naiSkyAvatar()}</span> ${nmEsc(t('naisky_ask_btn'))}</h4>
+            <div class="nai-sky-chat">
+                <div class="nai-sky-a">${nmEsc(t('naisky_hello'))}</div>
+                ${items.map(it => `<div class="nai-sky-q">${nmEsc(it.q)}</div><div class="nai-sky-a">${nmEsc(it.a)}</div>`).join('')}
+            </div>
+            ${left ? `${naiBoxHtml('nai-sky-input', 'naisky_ph', text, 2)}
+                <button type="button" class="nm-btn-primary" data-go ${busy ? 'disabled' : ''}>${nmEsc(t(busy ? 'nm_swap_ai_busy' : 'naisky_send'))}</button>
+                <p class="nai-sky-left">${nmEsc(left === 1 ? t('naisky_left_one') : t('naisky_left_many').replace('{n}', nmFmt(left)))}</p>`
+            : `<p class="nai-sky-left">${nmEsc(t('naisky_left_none'))}</p>`}
+            <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>`;
+        const ta = sheet.querySelector('#nai-sky-input');
+        if (ta) ta.addEventListener('input', () => { text = ta.value; });
+        const go = sheet.querySelector('[data-go]');
+        if (go) go.addEventListener('click', send);
+        const chat = sheet.querySelector('.nai-sky-chat');
+        chat.scrollTop = chat.scrollHeight;
+    };
+    const send = async () => {
+        naiStopMic();
+        const ta = sheet.querySelector('#nai-sky-input');
+        const q = (ta ? ta.value : text).trim().slice(0, 300);
+        text = q;
+        if (q.length < 2) { showAppToast(t('nai_need_words'), 'error'); if (ta) ta.focus(); return; }
+        if (busy || naiSkyChat().length >= NAI_SKY_MAX) return;
+        busy = true; render();
+        const r = await naiCall('skyask', { text: q, ctx: naiCtx(), ckey: `${getLocalDateString()}|${naiNorm(q)}` });
+        busy = false;
+        if (r && r.text) { const items = naiSkyChat(); items.push({ q, a: r.text }); naiSkyChatSave(items); text = ''; }
+        if (ov.isConnected) render();
+    };
+    render();
+    return ov;
+}

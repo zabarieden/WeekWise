@@ -250,6 +250,20 @@ const STEP = {
 };
 const CH_ABOUT = "You are a small helper in the challenges of NOT10 Nourish+, a gentle program in the NOT10 planner app (its motto \"not 10\": progress, not perfection). Challenges are small daily habits that are marked with a check each day. The person wants a kind, realistic answer.";
 
+// ---- Sky (12-20): 12, 13, 14 ----
+const SKYEVE = {
+    name: "evening", description: "Sky's short evening words.",
+    input_schema: {
+        type: "object",
+        properties: {
+            good: { type: "string", description: "1–2 warm sentences about what really went well today, at most 35 words" },
+            tomorrow: { type: "string", description: "ONE small, concrete thing for tomorrow, at most 20 words" },
+        },
+        required: ["good", "tomorrow"],
+    },
+};
+const SKY_ABOUT = "You are Sky, the small gentle guide of NOT10 Nourish+ – a soft little creature who walks with the person through the program (its motto \"not 10\": progress, not perfection). You talk like a warm, calm friend: short, simple and kind, in the first person, never preachy and never a lecture.";
+
 const MOVE_KINDS = ["walking", "running", "cycling", "strength", "functional", "hiit", "yoga", "pilates", "dance", "custom"];
 const MOVE = {
     name: "move", description: "One short workout.",
@@ -362,6 +376,19 @@ const MODES: Record<string, Mode> = {
         tool: SHOP, maxTokens: 1300, cache: "user",
         rules: "The facts list the person's own meals for the coming days (each with how many times it is planned). Use the shop tool: the products to buy for all of them together, with simple amounts, each in one supermarket group. Combine the same product into one line. Skip water, salt and basic spices. At most 30 items.",
     },
+    // ---- Sky (12-20): 12, 13, 14 ----
+    skyask: {
+        tool: ANSWER, maxTokens: 450, cache: "user", about: SKY_ABOUT,
+        rules: "The person asked you a short question, usually about food, the menu or their day. The facts give today's menu numbers and meals. Use the answer tool: 1–3 short sentences that really answer, practical and kind, using their meal names when it helps. Nothing medical: for a health question, say gently that a doctor or dietitian is the right person to ask. Never suggest skipping meals or eating less than the menu. If the question is about something else, answer briefly and kindly and bring it back to their day.",
+    },
+    skyeve: {
+        tool: SKYEVE, maxTokens: 450, cache: "user", about: SKY_ABOUT,
+        rules: "It is evening. The facts give how the person's day went in the program (meals marked, kcal against the menu, the evening check-in if there is one, challenges marked today, the streak). Use the evening tool: 'good' = what really went well today – find something true even on a hard day (one meal, a glass of water, opening the app, being honest in the check-in); 'tomorrow' = ONE small, concrete thing for tomorrow that fits what the facts show. No numbers lecture, no guilt, no \"you should\".",
+    },
+    skymem: {
+        tool: ANSWER, maxTokens: 400, cache: "user", about: SKY_ABOUT,
+        rules: "The facts give one wish the person put in their wish jar, or one goal they wrote, and the time of day. Use the answer tool: you gently remember it – 1–2 short warm sentences that mention it shortly in their words and connect it to one tiny thing that fits today. Never pressure, never \"you should\".",
+    },
     // ---- the challenges (12-20): 21, 22, 23 ----
     nextch: {
         tool: NEXTCH, maxTokens: 700, cache: "user", about: CH_ABOUT,
@@ -428,7 +455,7 @@ Deno.serve(async (req) => {
         if (image && (image.length > 6_000_000 || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mediaType))) return jsonResponse({ error: "bad_image" }, 400);
         if (mode.image === "required" && !image) return jsonResponse({ error: "missing_image" }, 400);
         if (!mode.image && image) return jsonResponse({ error: "bad_image" }, 400);
-        const needsText = ["event", "holiday", "travel", "convert", "explain", "times", "mych"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
+        const needsText = ["event", "holiday", "travel", "convert", "explain", "times", "mych", "skyask"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
         if (needsText && text.length < 2) return jsonResponse({ error: "missing_text" }, 400);
 
         const plan = num(ctx.plan, 0, 5000);
@@ -453,7 +480,7 @@ Deno.serve(async (req) => {
             const lines = ctx.facts.slice(0, 45).map((l: unknown) => clean(l, 180)).filter((l: string) => l.length > 1);
             if (lines.length) facts.push(lines.join("\n"));
         }
-        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum", "nextch", "chyday"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
+        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum", "nextch", "chyday", "skyeve", "skymem"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
         let candidateKeys = new Set<string>();
         if (modeName === "sweet" && Array.isArray(ctx.candidates)) {
             const list = ctx.candidates.slice(0, 14).filter((c: any) => /^[A-Za-z0-9_-]{1,40}$/.test(String(c?.key || "")));
@@ -586,6 +613,9 @@ Deno.serve(async (req) => {
             const title = txt(input.title, 40), task = txt(input.task, 90);
             const tips = (Array.isArray(input.tips) ? input.tips : []).map((x: unknown) => txt(x, 120)).filter((x: string) => x.length > 2).slice(0, 3);
             if (title && task) result = { title, task, desc: txt(input.description, 220), tips, area: MYCH_AREAS.includes(input.area) ? input.area : "self", icon };
+        } else if (mode.tool === SKYEVE) {
+            const g = txt(input.good, 240), tm = txt(input.tomorrow, 160);
+            if (g.length > 2 && tm.length > 2) result = { good: g, tomorrow: tm };
         } else if (mode.tool === STEP) {
             const t1 = txt(input.text, 200), st = txt(input.step, 160);
             if (t1.length > 2 && st.length > 2) result = { text: t1, step: st };

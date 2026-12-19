@@ -551,6 +551,7 @@ function nmgOpenMe() {
     const nextText = s => s.gold ? (goldLeft === 1 ? t('wm_gate_left_one') : t('wm_gate_left_many').replace('{n}', nmFmt(goldLeft))) : t('nm_me_next').replace('{n}', nmFmt(s.at - keys));
     const ov = nmOpenSheet(`
         <h4>${nmEsc(t('nm_me_title'))}</h4>
+        ${typeof naiSkyMeRowHtml === 'function' ? naiSkyMeRowHtml() : ''}
         <div class="nmg-me-row">${NMG_STAGES.map(s => {
             const reached = s.n <= cur.n;
             const state = !reached ? 'is-next' : s.n === shown.n ? 'is-now' : 'is-past';
@@ -564,6 +565,8 @@ function nmgOpenMe() {
         }).join('')}</div>
         <div class="nmg-me-grow"><span>${nmEsc(t('nm_me_grow').replace('{done}', nmFmt(doneMain)).replace('{total}', nmFmt(total)))}</span><span class="nmg-me-grow-bar" aria-hidden="true"><i style="width:${Math.max(4, Math.round(doneMain / total * 100))}%"></i></span></div>
         <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>`, 'nmg-me-sheet');
+    // 💭 a question for Sky / 🌙 the evening summary (nm-ai.js)
+    if (typeof naiSkyBindMeRow === 'function') naiSkyBindMeRow(ov);
     ov.querySelectorAll('[data-me-share]').forEach(b => b.addEventListener('click', async () => {
         if (b.disabled) return;
         b.disabled = true;

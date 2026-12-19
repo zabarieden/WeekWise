@@ -5981,7 +5981,8 @@ const NM_TIP_STARS = (() => {
     return `<svg class="nm-story-stars" viewBox="0 0 300 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="#fff">${dots}</g><g fill="#fff6d6">${sp(40, 70, 4, 0)}${sp(262, 120, 3, 0.9)}${sp(30, 300, 2.6, 1.4)}</g></svg>`;
 })();
 function nmTipHallHtml() {
-    if (!nmTipHasNew()) return '';
+    // no new tip → Sky's own thought bubble (nm-ai.js: the evening summary from 19:30, or "I remembered something")
+    if (!nmTipHasNew()) return typeof naiSkyBubbleHtml === 'function' ? naiSkyBubbleHtml() : '';
     const a = nmTipAnchor((typeof nmgMePos !== 'undefined' && nmgMePos) || (typeof NMG_ME_HOME !== 'undefined' ? NMG_ME_HOME : { x: 195, y: 595 }));
     return `<button type="button" class="nmh-weektip" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="nmOpenWeekTip()"><span class="nmh-weektip-ic">${NM_SCROLL_SVG}</span><span class="nmh-weektip-t">${nmEsc(t('nm_tip_week_label'))}</span></button>`;
 }
