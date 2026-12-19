@@ -8842,8 +8842,9 @@ async function loadTodayTasks() {
     const allEvents = (eventRows || []).filter(item => !workCalIds.has(item.id));
     const focusItems = allEvents.filter(item => item.source === 'daily_focus');
     const events = allEvents.filter(item => item.source !== 'daily_focus');
-    // משימות היעדים של היום (אתגר ימים, תזכורות) ומשימת הקריאה היומית (הספרים שלי); האתגרים של Nourish+ - בלשונית "תזונה"
-    const goalItems = getPeekGoalTaskItems().concat(typeof getPeekBookTaskItems === 'function' ? getPeekBookTaskItems() : [], typeof getPeekChallengeItems === 'function' ? getPeekChallengeItems().map(c => ({ ...c, food: true })) : []);
+    // משימות היעדים של היום (אתגר ימים, תזכורות) ומשימת הקריאה היומית (הספרים שלי); האתגרים של Nourish+ - בלשונית "תזונה",
+    // ואתגר השבוע (סידור המיטה, שיחה עם מישהו...) - גם ב"הכול" (בחירתה 2026-12-19, ר' buildMyDayItems ב-home.js)
+    const goalItems = getPeekGoalTaskItems().concat(typeof getPeekBookTaskItems === 'function' ? getPeekBookTaskItems() : [], typeof getPeekChallengeItems === 'function' ? getPeekChallengeItems().map(c => ({ ...c, food: !c.week })) : []);
     // "היום שלי" (ר' home.js): הלו"ז הקבוע, משימות/אירועים/פגישות של היום, הצעדים הקטנים, השגרה
     // של היום וארוחות New Me – בציר זמן אחד. התשובות ל"מה חשוב לך היום" הן בועות תזכורת ולא משימות,
     // ולא נספרות בחגיגת "הכל בוצע" למטה
@@ -28062,8 +28063,10 @@ function buildPeekGoalTaskRow(item) {
     row.appendChild(text);
     if (item.tag) {
         const tag = document.createElement('span');
-        tag.className = 'today-goal-task-tag';
+        tag.className = 'today-goal-task-tag' + (item.week ? ' is-week' : '');
         tag.textContent = item.tag;
+        // ✦ אתגר השבוע: הניצוץ המצויר לפני "אתגר השבוע" (ציור קבוע מהקוד, לא טקסט של המשתמש)
+        if (item.tagIcon) tag.insertAdjacentHTML('afterbegin', item.tagIcon);
         row.appendChild(tag);
     }
     // 🌙 ערב לכל יום: מ-17:00 (או כשכבר נכתב משהו היום) - "איך היה היום?"

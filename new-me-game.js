@@ -106,6 +106,7 @@ function nmgRenderHud() {
     // התיק הקסום לבד למטה (בלי בסיס מתחתיו, רק זוהר), והמסע שלי למעלה מתחת לאתגרים (לפי בקשה מפורשת, 2026-10-20). ✓ אכלתי - במשימה הבאה;
     // מפת העולם, הישגים, תזכורות, הגדרות, קניות, מדידות, תמונות ולוח חודשי - בתוך התיק (בצד נשארו כל היום ואתגרים).
     // מ-2026-12-19 גם "המסע שלי" רק בתיק (לפי בקשה מפורשת: "המסע שלי בנוריש יש בתיק לא צריך שיהיה גם במסך הבית")
+    // ומ-2026-12-19 (לפי בחירה מפורשת "הבית ואתגר השבוע - ד'"): כפתור הבית בעמודה של הצד מתחת ל"אתגרים", ואתגר השבוע למטה ליד התיק
     hud.innerHTML = `${NMG_SVG.defs}
         <div class="nmg-top">
             <button type="button" class="nmg-b nmg-day" onclick="nmgGo('journey')" aria-label="${nmEsc(t('nm_day_n').replace('{n}', nmFmt(nmJourneyDay())))}">${NMG_SVG.hex}<span class="nmg-dayt"><small>${nmEsc(t('nm_hud_day'))}</small><b>${nmFmt(nmJourneyDay())}</b></span></button>
@@ -113,7 +114,6 @@ function nmgRenderHud() {
             <span class="nmg-pill nmg-fire" aria-label="🔥 ${nmFmt(st.current)}">${NMG_SVG.fire}<span>${nmFmt(st.current)}</span></span>
             <button type="button" class="nmg-b nmg-pill nmg-en" onclick="nmgGo('day')" aria-label="${nmEsc(t('nm_eaten'))} ${nmFmt(eaten.kcal)} / ${nmFmt(goal)}">${NMG_SVG.bolt}<span class="nmg-track"><span class="nmg-fill" style="width:${pct}%"></span></span><span class="nmg-num"><bdi dir="ltr">${nmFmt(eaten.kcal)} / ${nmFmt(goal)}</bdi></span></button>
         </div>
-        <button type="button" class="nmg-b nmg-home" onclick="goHome()" aria-label="${nmEsc(t('back_to_home_btn'))}"><span class="nmg-btn">${NMG_SVG.hex}${nmgIcon('home')}</span></button>
         <button type="button" class="nmg-b nmg-hall" onclick="nmgBackToHall()" aria-label="${nmEsc(t('room_back_to_hall'))}"><span class="nmg-btn">${NMG_SVG.hex}${nmgIcon('gate')}</span><span class="nmg-lb">${nmEsc(t('room_back_to_hall'))}</span></button>
         ${next ? `<button type="button" class="nmg-b nmg-quest" onclick="nmOpenHallMeal('${next}')">
             <span class="nmg-q1">${NMG_SVG.meal}<span>${nmEsc(t('nm_hud_next').replace('{time}', nmSlotReminderTime(next)))}</span></span>
@@ -121,7 +121,7 @@ function nmgRenderHud() {
             ${nextKcal ? `<span class="nmg-q3"><bdi dir="ltr">~${nmFmt(nextKcal)}</bdi> ${nmEsc(t('calories_unit'))}</span>` : ''}
         </button>` : `<button type="button" class="nmg-b nmg-quest is-done" onclick="nmgGo('day')"><span class="nmg-q2">${nmEsc(t('nm_hall_all_done'))}</span></button>`}
         ${nmgWeekCardHtml()}
-        <div class="nmg-rail nmg-rr">${['day', 'challenges'].map(k => nmgButton(k, title(k))).join('')}</div>
+        <div class="nmg-rail nmg-rr">${['day', 'challenges'].map(k => nmgButton(k, title(k))).join('')}<button type="button" class="nmg-b nmg-home" onclick="goHome()" aria-label="${nmEsc(t('back_to_home_btn'))}"><span class="nmg-btn">${NMG_SVG.hex}${nmgIcon('home')}</span></button></div>
         <div class="nmg-dock">
             <button type="button" class="nmg-b nmg-it nmg-bagit is-big" data-hud="bag" onclick="nmgGo('bag')" aria-label="${nmEsc(t('nm_backpack'))}"><span class="nmg-bagv"><span class="nmg-plinth"></span><img class="nmg-bag" src="world/3d/ava-bag.png" alt=""></span><span class="nmg-lb">${nmEsc(t('nm_hud_bag'))}</span></button>
         </div>`;
@@ -1118,3 +1118,44 @@ async function nmgShareCard(n) {
     if (!blob) { showAppToast(t('nm_save_error'), 'error'); return; }
     if (typeof openSharePicker === 'function') openSharePicker(t('nm_card_share_text').replace('{n}', nmCharName(n)), { imageBlob: blob, imageName: `sky${n}.jpg`, subject: nmCharName(n) });
 }
+
+// 🖼️ ציורי העולם תמיד שלמים (בקשתה 2026-12-19: "לתקן" - המדף נראה חצי טעון, ו-Sky בשביל ביער כמו ריבוע לבן): ציור שלא
+// נטען עד הסוף (רשת חלשה, טעינה שנתקעה באמצע) לא מוצג חצי או שבור - הוא מוסתר עד שהוא שלם, ונטען שוב עד 3 פעמים
+// (כל פעם בכתובת קצת אחרת, כדי לא לקבל שוב את אותה טעינה תקועה)
+const NMG_ART_TRIES = 3;
+function nmgArtUrl(el) { return el.tagName === 'IMG' ? el.getAttribute('src') : (el.getAttribute('href') || el.getAttribute('xlink:href')); }
+function nmgArtSet(el, url) { if (el.tagName === 'IMG') { if (el.getAttribute('src') !== url) el.src = url; } else if (el.getAttribute('href') !== url) el.setAttribute('href', url); }
+function nmgArtRetry(el) {
+    const n = (Number(el.dataset.artTry) || 0) + 1;
+    el.style.visibility = 'hidden';
+    if (n > NMG_ART_TRIES) return;
+    el.dataset.artTry = String(n);
+    const base = String(el.dataset.artBase || nmgArtUrl(el) || '').replace(/[?&]r=\d+$/, '');
+    setTimeout(() => { if (el.isConnected) nmgArtLoad(el, `${base}${base.includes('?') ? '&' : '?'}r=${n}`); }, 700 * n);
+}
+// טוען את הציור במלואו ורק אז מראה אותו; טעינה שנתקעת 10 שניות - מנסים שוב
+function nmgArtLoad(el, url) {
+    if (!el || !url) return;
+    el.dataset.artBase = el.dataset.artBase || String(url).replace(/[?&]r=\d+$/, '');
+    const im = new Image();
+    im.src = url;
+    if (im.complete && im.naturalWidth) { nmgArtSet(el, url); el.style.visibility = ''; return; }
+    el.style.visibility = 'hidden';
+    let done = false;
+    const timer = setTimeout(() => { if (done) return; done = true; im.src = ''; nmgArtRetry(el); }, 10000);
+    im.onload = () => { if (done) return; done = true; clearTimeout(timer); nmgArtSet(el, url); el.style.visibility = ''; };
+    im.onerror = () => { if (done) return; done = true; clearTimeout(timer); nmgArtRetry(el); };
+}
+// כל הציורים של סצנה שצוירה עכשיו (הקירות של החדר, המדף מקרוב)
+function nmgHealArt(root) {
+    if (!root) return;
+    root.querySelectorAll('image.sr-art').forEach(el => { if (!el.dataset.artBase) nmgArtLoad(el, nmgArtUrl(el)); });
+}
+// ציור של העולם (תמונה או ציור בתוך SVG) שנכשל בכל מקום - לא נשאר שבור על המסך
+document.addEventListener('error', e => {
+    const el = e.target;
+    if (!el || (el.tagName !== 'IMG' && el.tagName !== 'image')) return;
+    // ציור שכבר נטען דרך nmgArtLoad - שם כבר מנסים שוב
+    if (el.dataset.artBase || !/(^|\/)world\//.test(String(nmgArtUrl(el) || ''))) return;
+    nmgArtRetry(el);
+}, true);

@@ -404,7 +404,8 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
         items.push({
             // הצעדים של היעדים חוזרים (כל יום / בשבוע) - ב"שגרה" (בחירתה 2026-12-09); צעד של אוכל - רק ב"תזונה", לא ב"שגרה"
             // (בקשתה 2026-12-08: "כל מה שקשור לתזונה יהיה בטאב של התזונה... ולא בכל השגרה")
-            kind: 'task', group: food ? 'food' : 'routine', foodRole: food ? 'step' : null, alsoGroup: null, minutes: linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null), done: !!gi.done, checkable: true, title: gi.text, toggle: checked => gi.toggle(checked),
+            // ✦ אתגר השבוע של Nourish+ - ב"הכול" וגם ב"תזונה" כמו קודם (בחירתה 2026-12-19: "אתגר השבוע בתוך 'היום שלי' - א")
+            kind: 'task', group: food ? 'food' : 'routine', foodRole: food || gi.week ? 'step' : null, alsoGroup: gi.week ? 'food' : null, minutes: linkedTime ? scheduleTimeToMinutes(linkedTime) : (gi.time ? scheduleTimeToMinutes(gi.time) : null), done: !!gi.done, checkable: true, title: gi.text, toggle: checked => gi.toggle(checked),
             build: () => {
                 // אותה שורה של הצצה להיום (✓ / תגית היעד / ⓘ), מסודרת מחדש לעמודות של הציר:
                 // [שעה] [נקודה] [טקסט + תגית] [ⓘ] [✓]
@@ -2197,15 +2198,23 @@ async function homeWeatherAskOnce() {
 async function toggleHomeWeather() {
     const toggle = document.getElementById('home-weather-toggle');
     const on = toggle ? toggle.checked : !isHomeWeatherOn();
+    // ⚡ מהיר (בקשתה 2026-12-19: "לוקח למזג אוויר מלא זמן לעבוד"): בכיבוי המיקום והתחזית האחרונה נשארים במכשיר (רק של אותו
+    // משתמש), כך שהדלקה מראה מיד את מה שידוע ומעדכנת ברקע - בלי לחכות שוב לאישור מיקום (עד 12 שניות במחשב) ולשרת
     if (!on) {
-        try { localStorage.setItem(HOME_WEATHER_KEY, 'false'); localStorage.removeItem(HOME_WEATHER_COORDS_KEY); localStorage.removeItem(HOME_WEATHER_CACHE_KEY); } catch {}
+        try { localStorage.setItem(HOME_WEATHER_KEY, 'false'); } catch {}
         applyHomeWeather(null);
         homeWeatherSaveAccount(false);
         return;
     }
     if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
-    const coords = homeWxManualPlace() ? null : await homeWeatherLocate();
-    if (!coords && !homeWxManualPlace()) {
+    const manual = homeWxManualPlace();
+    let owner = null;
+    try { owner = localStorage.getItem('weekwise_weather_uid'); } catch {}
+    if (owner && owner !== currentUserId) { try { localStorage.removeItem(HOME_WEATHER_COORDS_KEY); localStorage.removeItem(HOME_WEATHER_CACHE_KEY); } catch {} }
+    let known = null;
+    if (!manual) { try { known = JSON.parse(localStorage.getItem(HOME_WEATHER_COORDS_KEY) || 'null'); } catch {} }
+    const coords = manual || known ? null : await homeWeatherLocate();
+    if (!coords && !manual && !known) {
         if (toggle) toggle.checked = false;
         // 📍 בלי אישור מיקום - אפשר לבחור עיר ביד
         showAppToast(t('weather_location_denied'), 'error');
@@ -2214,7 +2223,13 @@ async function toggleHomeWeather() {
     }
     try { localStorage.setItem(HOME_WEATHER_KEY, 'true'); if (coords) localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(coords)); localStorage.setItem('weekwise_weather_uid', currentUserId); } catch {}
     homeWeatherSaveAccount(true);
-    await refreshHomeWeather(true);
+    await refreshHomeWeather(false);
+    // המקום הקודם הוצג מיד; אם עברנו מקום - מעדכנים ברקע
+    if (known) homeWeatherLocate().then(c => {
+        if (!c || !isHomeWeatherOn() || homeWxManualPlace() || (c.lat === known.lat && c.lon === known.lon)) return;
+        try { localStorage.setItem(HOME_WEATHER_COORDS_KEY, JSON.stringify(c)); } catch {}
+        refreshHomeWeather(true);
+    });
 }
 // ⛅ המתג בתפריט, מתחת להגדרות (בקשתה 2026-12-03) - מפעיל את אותו מתג שבהגדרות, וחוזר למצב האמיתי (למשל אם לא אושר מיקום)
 async function toggleMenuWeather(cb) {

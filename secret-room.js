@@ -451,6 +451,8 @@ function srRenderWall(dir) {
     if (cap) cap.textContent = t('room_wall_' + ROOM_WALL_IDS[roomWall] + '_title');
     srHideTip();
     srFitTexts(scene);
+    // הציור של הקיר - רק כשהוא שלם, ונטען שוב אם נתקע (nmgHealArt ב-new-me-game.js)
+    if (typeof nmgHealArt === 'function') nmgHealArt(scene);
     scene.querySelectorAll('[data-hot]').forEach(el => {
         // נקודה בתוך נקודה (הצנצנת על המדף בארון) - רק הפנימית מגיבה
         el.addEventListener('click', e => { if (e.target.closest('[data-hot]') !== el) return; srHotspot(el.dataset.hot, el); });
@@ -1644,6 +1646,8 @@ function srRenderShelfView(box) {
         <div class="sr-sub-head"><button type="button" class="sr-sub-back">${SR_CHEVRON.prev}${srEsc(t('room_back_to_room'))}</button><b>${srEsc(roomItemName('shelf'))}</b><span></span></div>
         <div class="sr-shelf-scene">${srShelfSceneSvg()}</div>`;
     if (typeof srFitTexts === 'function') srFitTexts(box);
+    // המדף מקרוב - רק כשהציור שלם (בקשתה 2026-12-19: "לתקן" - הוא נראה חצי טעון)
+    if (typeof nmgHealArt === 'function') nmgHealArt(box);
     // חזרה לקיר - מצויר מחדש, כדי שהצנצנת הקטנה בארון תראה את הפתקים החדשים
     box.querySelector('.sr-sub-back').addEventListener('click', () => { box.remove(); if (srIsOpen()) srRenderWall(); });
     box.querySelectorAll('[data-go]').forEach(g => {

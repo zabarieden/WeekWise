@@ -1021,6 +1021,35 @@ const RCP_MAIL_SVG = '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"
 // step = השלב הפתוח בהוראות (0 = אף אחד, אחרי "סיום"); done = שלבים שעברו עם "לשלב הבא"
 let rcpMail = { token: null, code: null, items: [], poll: null, autoOpen: false, step: 1, done: new Set(), busy: new Set() };
 const RCP_STEP_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>';
+// 🖼️ ציור קטן של המסך של Gmail בכל שלב (בקשתה 2026-12-19: "אני לא מבינה מזה כלום, תשנה את ההסבר שיהיה יותר מדויק את
+// השלבים"): בדיוק מה רואים ב-Gmail ואיפה לוחצים - מה שלוחצים עליו מסומן בוורוד. השמות באנגלית, כמו ב-Gmail, ולכן אותו ציור
+// בכל השפות (dir="ltr"); לקוראי מסך - רק הטקסט של השלב (aria-hidden)
+const RCP_GM_GEAR = `<svg class="rcp-gm-ic" viewBox="0 0 24 24"><g fill="#5f6368">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<rect x="10.4" y="1.6" width="3.2" height="5" rx="1" transform="rotate(${a} 12 12)"/>`).join('')}<circle cx="12" cy="12" r="7"/></g><circle cx="12" cy="12" r="2.8" fill="#fff"/></svg>`;
+const RCP_GM_LENS = '<svg class="rcp-gm-ic" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg>';
+const RCP_GM_TUNE = '<svg class="rcp-gm-ic" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="#fff"/><circle cx="15.5" cy="12" r="2.2" fill="#fff"/><circle cx="8" cy="17" r="2.2" fill="#fff"/></svg>';
+const RCP_GM = {
+    // שלב 1: ההגדרות של Gmail - גלגל השיניים למעלה, ובשורת הלשוניות "Forwarding and POP/IMAP"
+    s1: `<div class="rcp-gm-mock" dir="ltr" aria-hidden="true">
+            <span class="rcp-gm-top"><b class="rcp-gm-h">Settings</b><span class="rcp-gm-hit is-round">${RCP_GM_GEAR}</span></span>
+            <span class="rcp-gm-tabs"><span>General</span><span>Labels</span><span>Inbox</span><span>Accounts</span><span>Filters and Blocked Addresses</span><span class="rcp-gm-tab rcp-gm-hit">Forwarding and POP/IMAP</span></span>
+        </div>`,
+    // שלב 2: "Forwarding:" ← הכפתור, והחלון הקטן שנפתח: מדביקים ← Next
+    s2: `<div class="rcp-gm-mock" dir="ltr" aria-hidden="true">
+            <span class="rcp-gm-row"><b>Forwarding:</b><span class="rcp-gm-btn rcp-gm-hit">Add a forwarding address</span></span>
+            <span class="rcp-gm-dlg"><span>Please enter a new forwarding email address:</span><span class="rcp-gm-input rcp-gm-hit"><i class="rcp-gm-caret"></i></span><span class="rcp-gm-acts"><span class="rcp-gm-btn">Cancel</span><span class="rcp-gm-btn is-blue rcp-gm-hit">Next</span></span></span>
+            <span class="rcp-gm-acts is-start"><span class="rcp-gm-btn is-blue rcp-gm-hit">Proceed</span><span class="rcp-gm-arr">→</span><span class="rcp-gm-btn is-blue rcp-gm-hit">OK</span></span>
+        </div>`,
+    // שלב 3: באותו מקום ב-Gmail - התיבה של הקוד ו-Verify
+    s3: `<div class="rcp-gm-mock" dir="ltr" aria-hidden="true">
+            <span class="rcp-gm-row"><b>Forwarding:</b></span>
+            <span class="rcp-gm-row is-wrap"><span>Verify</span><span class="rcp-gm-input rcp-gm-hit">confirmation code</span><span class="rcp-gm-btn rcp-gm-hit">Verify</span></span>
+        </div>`,
+    // שלב 5: תיבת החיפוש למעלה ← הסמל של הפסים בקצה שלה ← "Create filter" בתחתית החלון
+    s5: `<div class="rcp-gm-mock" dir="ltr" aria-hidden="true">
+            <span class="rcp-gm-search">${RCP_GM_LENS}<span class="rcp-gm-ph">Search mail</span><span class="rcp-gm-hit is-round">${RCP_GM_TUNE}</span></span>
+            <span class="rcp-gm-dlg"><span class="rcp-gm-field">Has the words</span><span class="rcp-gm-field">Doesn't have</span><span class="rcp-gm-acts"><span class="rcp-gm-btn rcp-gm-hit">Create filter</span><span class="rcp-gm-btn is-blue">Search</span></span></span>
+        </div>`,
+};
 const RCP_TICK_SVG = '<svg class="rcp-tick-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m7.6 12.2 3 3 5.8-6"/></svg>';
 
 // 🔎 3 מסננים מוכנים ל-Gmail (בקשתה 12-08), במילים של שפת האפליקציה + אנגלית (ועברית למי שבישראל):
@@ -1357,9 +1386,9 @@ function rcpMailSheet(state) {
     const steps = [
         ['rcp_mail_s1', phone
             ? `<li class="rcp-mail-phone"><span>${rcpLtrNames(rcpEsc(t('rcp_mail_s1m')))}</span></li>` + line('rcp_mail_s1n')
-            : line('rcp_mail_s1a') + line('rcp_mail_s1b', ` ${open(RCP_MAIL_GMAIL_URL)}`) + line('rcp_mail_s1c')],
-        ['rcp_mail_s2', line('rcp_mail_s2a') + line('rcp_mail_s2b') + line('rcp_mail_s2c', ` ${copy('addr')}`) + line('rcp_mail_s2d')],
-        ['rcp_mail_s3', line('rcp_mail_g3', `<span class="rcp-mail-line" id="rcp-mail-code-row">${code}</span>`) + line('rcp_mail_s3b')],
+            : line('rcp_mail_s1a') + line('rcp_mail_s1b', ` ${open(RCP_MAIL_GMAIL_URL)}`) + line('rcp_mail_s1c'), RCP_GM.s1],
+        ['rcp_mail_s2', line('rcp_mail_s2a') + line('rcp_mail_s2b') + line('rcp_mail_s2c', ` ${copy('addr')}`) + line('rcp_mail_s2d'), RCP_GM.s2],
+        ['rcp_mail_s3', line('rcp_mail_g3', `<span class="rcp-mail-line" id="rcp-mail-code-row">${code}</span>`) + line('rcp_mail_s3b'), RCP_GM.s3],
         // 📮 בקשתה 2026-12-19 ("פה אין הסבר על כל זה... שיהיה היותר ברור"): אחרי האישור Gmail מסמן לפעמים לבד
         // "Forward a copy of incoming mail to" - אז כל הדואר עובר. ציור קטן של המסך של Gmail: איזה עיגול מסמנים, ו-Save Changes
         ['rcp_mail_s4', line('rcp_mail_s4a') + line('rcp_mail_s4b') + line('rcp_mail_s4c'), `<div class="rcp-gm-mock" dir="ltr" aria-hidden="true">
@@ -1367,7 +1396,7 @@ function rcpMailSheet(state) {
             <span class="rcp-gm-row is-off"><i class="rcp-gm-radio"></i><span>Forward a copy of incoming mail to</span></span>
             <span class="rcp-gm-save">Save Changes</span>
         </div>`],
-        ['rcp_mail_s5', line('rcp_mail_s5a') + line('rcp_mail_s5b') + line('rcp_mail_s5c'), filters + `<p class="rcp-step-note">${rcpEsc(t('rcp_mail_s5d'))}</p>`],
+        ['rcp_mail_s5', line('rcp_mail_s5a') + line('rcp_mail_s5b') + line('rcp_mail_s5c'), RCP_GM.s5 + filters + `<p class="rcp-step-note">${rcpEsc(t('rcp_mail_s5d'))}</p>`],
     ];
     const stepsHtml = steps.map(([title, lines, more], i) => {
         const n = i + 1, done = rcpMail.done.has(n);

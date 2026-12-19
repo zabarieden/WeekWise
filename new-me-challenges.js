@@ -428,10 +428,15 @@ function getPeekChallengeItems() {
         const st = nmChState(c);
         if (!st.canToday) return null;
         const mark = st.marks[st.today];
+        // ✦ אתגר השבוע (לפי בחירה מפורשת, 2026-12-19: "אתגר השבוע בתוך 'היום שלי' - א – שורה רגילה"): שורה רגילה גם ב"הכול",
+        // ומתחת לשם - "אתגר השבוע · 2 מתוך 7 ימים" עם הניצוץ המצויר. week - כדי ש"היום שלי" ישים אותו גם ב"הכול" (ולא רק ב"תזונה")
+        const week = c.kind === 'week';
         return {
+            week,
             icon: nmChDef(c.challenge_key).icon,
             text: nmChTask(c.challenge_key) + (mark === 'free' ? ` · 🍕 ${t('nm_ch_free_btn')}` : ''),
-            tag: nmChTitle(c.challenge_key),
+            tag: week ? `${t('nm_week_ch_label')} · ${t('nm_ch_progress_line').replace('{done}', nmFmt(st.done)).replace('{needed}', nmFmt(st.needed))}` : nmChTitle(c.challenge_key),
+            tagIcon: week ? SPARK_ICON : null,
             done: !!mark,
             toggle: checked => nmMarkChallengeDay(c.id, st.today, checked ? 'done' : null),
             info: c.kind === 'week' ? null : () => nmOpenChallengeHelp(c.challenge_key),

@@ -11550,7 +11550,8 @@ button.nmg-me-card:active { transform: scale(.97); }
 .srp-care-rope { position: absolute; top: -20px; left: 50%; width: 2px; height: 20px; margin-left: -1px; background: linear-gradient(180deg, rgba(255, 231, 168, 0), rgba(255, 231, 168, .75)); }
 .srp-care-rope::before { content: ''; position: absolute; top: -4px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: #6b8f4e; box-shadow: 0 0 6px rgba(167, 243, 208, .6); }
 @keyframes srpCareSway { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
-.srp-care-icon { font-size: 1.55rem; line-height: 1; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .4)); }
+.srp-care-icon { display: inline-flex; font-size: 1.55rem; line-height: 1; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .4)); }
+.srp-care-icon svg { width: 34px; height: 34px; display: block; }
 .srp-care-text { overflow-wrap: anywhere; }
 .srp-care-check { position: absolute; bottom: 7px; inset-inline-end: 10px; color: #ffd27a; font-size: .9rem; opacity: 0; transform: scale(.4); transition: opacity .25s, transform .3s cubic-bezier(.3, 1.6, .5, 1); text-shadow: 0 0 8px rgba(255, 210, 122, .9); }
 .srp-care-tag.on { border-color: rgba(255, 214, 140, .85); background: radial-gradient(circle at 50% 34%, rgba(255, 223, 150, .62), rgba(180, 110, 50, .22) 66%), linear-gradient(165deg, rgba(150, 100, 60, .55), rgba(70, 40, 30, .7)); box-shadow: 0 0 26px rgba(255, 210, 122, .6), 0 12px 24px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .3); }
@@ -14076,11 +14077,16 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 .books-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .books-title-row h2 { min-width: 0; }
 .brec-bag-btn { flex: none; width: 42px; height: 42px; display: grid; place-items: center; padding: 0; border: none; border-radius: 14px; background: none; cursor: pointer; animation: brecBob 2.6s ease-in-out infinite; }
-.brec-bag-svg { width: 36px; height: 36px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .3)); }
+.brec-bag-svg { width: 36px; height: 36px; overflow: visible; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .3)) drop-shadow(0 0 6px rgba(244, 114, 182, .55)); }
+/* הארון (2026-12-19): הניצוצות שלו מנצנצים לסירוגין, והוא זוהר בוורוד */
+.brec-bag-svg .brec-tw { transform-box: fill-box; transform-origin: center; animation: brecTw 2.2s ease-in-out infinite; }
+.brec-bag-svg .brec-tw2 { animation-delay: .7s; }
+.brec-bag-svg .brec-tw3 { animation-delay: 1.4s; }
+@keyframes brecTw { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.55); } }
 .brec-bag-btn.is-hop { animation: brecHop .55s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes brecBob { 50% { transform: translateY(-2px); } }
 @keyframes brecHop { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-10px) scale(1.08, .94); } 70% { transform: translateY(0) scale(.94, 1.06); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .brec-bag-btn, .brec-bag-btn.is-hop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .brec-bag-btn, .brec-bag-btn.is-hop, .brec-bag-svg .brec-tw { animation: none; } }
 .brec-ov { position: fixed; inset: 0; z-index: 2100; display: grid; place-items: center; padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px)); background: rgba(10, 6, 20, .55); backdrop-filter: blur(4px); }
 .brec-ov, .brec-ov * { box-sizing: border-box; }
 .brec-case { position: relative; display: flex; flex-direction: column; width: min(560px, 100%); height: min(88vh, 780px); padding: 12px 12px 0; border-radius: 20px; overflow: hidden; background: #fbf6ec; color: #2a2140; box-shadow: 0 24px 60px -18px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(90, 60, 30, .15); }
@@ -17697,6 +17703,40 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .wl-rest-sep { color: rgba(255, 255, 255, .5); }
 .wl-rest-bar { height: 3px; background: linear-gradient(90deg, #f08cc8, #b9a4f4); }
 .wl-rest.is-float { position: fixed; z-index: 3700; max-width: 440px; margin-inline: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+/* 🏠 באולם (לפי בחירה מפורשת, 2026-12-19: "הבית ואתגר השבוע - ד'"): הבית בעמודה של הצד מתחת ל"אתגרים",
+   ואתגר השבוע למטה, ליד התיק הקסום - עד התיק ולא עליו */
+.nmg-rr .nmg-home { position: static; top: auto; inset-inline-end: auto; }
+.nmg-week { top: auto; bottom: 22px; inset-inline-start: 12px; inset-inline-end: 132px; width: auto; }
+.phone-wrapper:has(.yg-talk) .nmg-week { display: none; }
+/* ✦ אתגר השבוע ב"היום שלי" (בחירתה 2026-12-19, א - שורה רגילה): מתחת לשם - "אתגר השבוע · 2 מתוך 7 ימים" בוורוד, עם ניצוץ מצויר */
+.myday-row .today-goal-task-tag.is-week, .today-goal-task-tag.is-week { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-top: 2px; padding: 0; background: none; font-size: .74rem; font-weight: 700; color: var(--accent-pink-text, var(--accent-pink)); }
+.today-goal-task-tag.is-week .ic-spark { flex: none; width: 13px; height: 13px; }
+/* 🖼️ חשבוניות במייל: ציור קטן של Gmail בכל שלב (בקשתה 2026-12-19: "יותר מדויק את השלבים") - מה שלוחצים עליו בוורוד */
+.rcp-gm-mock .rcp-gm-hit { border-radius: 6px; background: color-mix(in srgb, var(--accent-pink) 14%, #fff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-pink) 75%, transparent); font-weight: 700; }
+.rcp-gm-mock .rcp-gm-hit.is-round { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; flex: none; }
+.rcp-gm-ic { width: 20px; height: 20px; flex: none; display: block; }
+.rcp-gm-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rcp-gm-h { font-size: 1rem; font-weight: 400; }
+.rcp-gm-tabs { display: flex; flex-wrap: wrap; gap: 4px 10px; padding-bottom: 4px; border-bottom: 1px solid #dadce0; color: #5f6368; font-size: .76rem; }
+.rcp-gm-tabs > span { padding: 2px 4px; }
+.rcp-gm-mock .rcp-gm-tab { color: #202124; }
+.rcp-gm-row.is-wrap { flex-wrap: wrap; }
+.rcp-gm-btn { display: inline-block; padding: 3px 10px; border: 1px solid #dadce0; border-radius: 4px; background: #f8f9fa; color: #202124; }
+.rcp-gm-mock .rcp-gm-row > .rcp-gm-btn { min-width: auto; }
+.rcp-gm-row:has(> .rcp-gm-btn) { flex-wrap: wrap; }
+.rcp-gm-btn.is-blue { border-color: #1a73e8; background: #1a73e8; color: #fff; }
+.rcp-gm-mock .rcp-gm-btn.is-blue.rcp-gm-hit { background: #1a73e8; color: #fff; }
+.rcp-gm-dlg { display: flex; flex-direction: column; gap: 7px; margin: 2px 0 0 14px; padding: 9px 10px; border-radius: 8px; background: #fff; box-shadow: 0 1px 6px rgba(60, 64, 67, .3); }
+.rcp-gm-input { display: flex; align-items: center; min-height: 24px; padding: 2px 8px; border: 1px solid #80868b; border-radius: 4px; color: #5f6368; }
+.rcp-gm-caret { width: 1.5px; height: 14px; background: #1a73e8; animation: rcpGmBlink 1s steps(1) infinite; }
+@keyframes rcpGmBlink { 50% { opacity: 0; } }
+.rcp-gm-acts { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rcp-gm-acts.is-start { justify-content: flex-start; }
+.rcp-gm-arr { color: #5f6368; }
+.rcp-gm-search { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; border-radius: 999px; background: #eaf1fb; }
+.rcp-gm-ph { flex: 1; min-width: 0; color: #5f6368; }
+.rcp-gm-field { padding: 2px 0 4px; border-bottom: 1px solid #dadce0; color: #5f6368; font-size: .76rem; }
+@media (prefers-reduced-motion: reduce) { .rcp-gm-caret { animation: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

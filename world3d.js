@@ -607,7 +607,11 @@ function nmg3dFollowSync() {
     if (nmgFollow.stage !== s.n) {
         nmgFollow.stage = s.n;
         nmgFollow.el.dataset.sky = String(s.n);
-        nmgFollow.img.src = `world/${s.img}`;
+        // רק כשהתמונה שלמה, ונטענת שוב אם נתקעה - בלי ריבוע לבן (בקשתה 2026-12-19, nmgArtLoad ב-new-me-game.js)
+        if (typeof nmgArtLoad === 'function') {
+            delete nmgFollow.img.dataset.artBase; delete nmgFollow.img.dataset.artTry;
+            nmgArtLoad(nmgFollow.img, `world/${s.img}`);
+        } else nmgFollow.img.src = `world/${s.img}`;
         nmg3dFollowDrop();
     }
     if (!nmgFollow.watch) nmgFollow.watch = setInterval(nmg3dFollowWatch, 500);
@@ -622,7 +626,7 @@ function nmg3dFollowDrop() {
 // הטבעת מכל צד (לפי בקשה מפורשת, 2026-10-21: "והעיגול לא מתחתיו")
 const NMG3D_BODY = { 1: '0.01m auto 0.13m', 2: '0.18m auto 0.05m', 3: '0.10m auto -0.03m', 4: '0.10m auto -0.03m' };
 async function nmg3dFollowLive(n) {
-    if (nmg3dReduced() || nmg3dSlowNet() || !nmg3dWebgl()) return;
+    if (nmg3dReduced() || nmg3dSlowNet() || !nmg3dWebgl() || (nmgFollow.mvFails || 0) >= 2) return;
     const url = `world/3d/me${n}.glb`;
     if (!(await nmg3dExists(url)) || !(await nmg3dLoadViewer()) || nmgFollow.stage !== n || nmgFollow.mv || !nmgFollow.layer || !nmgFollow.layer.offsetParent) return;
     const mv = document.createElement('model-viewer');
@@ -632,6 +636,11 @@ async function nmg3dFollowLive(n) {
     };
     Object.entries(attrs).forEach(([k, v]) => mv.setAttribute(k, v));
     mv.addEventListener('load', () => nmgFollow.el.classList.add('has-3d'), { once: true });
+    // הדגם החי לא נטען - נשארת התמונה של Sky (ולא ריבוע ריק); אחרי שתי טעינות שנכשלו - רק התמונה, עד הפעם הבאה שהאפליקציה נפתחת
+    mv.addEventListener('error', () => {
+        nmgFollow.mvFails = (nmgFollow.mvFails || 0) + 1;
+        if (nmgFollow.mv === mv) nmg3dFollowDrop(); else mv.remove();
+    }, { once: true });
     nmg3dHallMeSleep();
     (nmgFollow.fly || nmgFollow.el).appendChild(mv);
     nmgFollow.mv = mv;
