@@ -367,7 +367,7 @@ translations.en = {
     room_genie_again_q: "Back again? Would you like to change something else in your life?",
     room_genie_again_yes: "Yes",
     room_genie_bye: "See you",
-    room_genie_rest: "The forest spirit is resting now – come back tomorrow", room_genie_me_lbl: "Me", room_genie_spirit_lbl: "Forest spirit", room_genie_how_q: "How could you start changing it? One small step, this week", room_genie_sum_first: "The first step", room_genie_to_myday: "Add to “{name}”", room_genie_myday_done: "Added to “{name}”", room_genie_to_dream: "Save in “{name}”", room_genie_dream_done: "Saved in “{name}”",
+    room_genie_rest: "The forest spirit is resting now – come back tomorrow", room_genie_me_lbl: "Me", room_genie_spirit_lbl: "Forest spirit", room_genie_how_q: "How could you start changing it? One small step, this week", room_genie_sum_first: "The first step", room_genie_to_myday: "Add to “{name}”", room_genie_myday_done: "Added to “{name}”", room_genie_days_q: "For how many days?", room_genie_to_dream: "Save in “{name}”", room_genie_dream_done: "Saved in “{name}”",
     faq_a_shop_holidays: "In the Shopping List, tap the gift: the holidays of your country (from Settings) appear in order, with their dates – calculated automatically every year. Tap a holiday for a ready-made list of what people buy for it; everything is selected (whatever is already on your list is not), uncheck what you don't need and tap \"Add to the list\". Two weeks before a holiday a small card appears at the top of the list; ✕ hides it until the next holiday.",
     faq_q_shop_holidays: "How does \"What to buy for the holiday\" work?",
     shop_hol_add: "Add to the list ({n})",
@@ -502,7 +502,7 @@ translations.en = {
     books_home_q: "Which page am I on?",
     books_home_save: "Save",
     faq_a_books_home_chip: "Yes. In the Reading Corner, on the card of a book you are reading, tap 📌 On the home screen. A small button with the book and the page appears under the greeting on the home screen – tap it, type the new page number and save, and the progress is tracked (in the Reading Corner too). Tapping 📌 again takes it off. Several books can be there together – a button for each – and it is the same on every device. Up to 3 books, one under the other.",
-    faq_a_room_genie: "On the porch by the sea, a tap on Aladdin's lamp brings out the forest spirit – and a short talk of 3 questions starts: what your wish is, how it will feel when it comes true, and how you could start changing things – one small step. At the end the step can be added to “My Day” or the wish kept in the “Dream diary” – and then the spirit says goodbye. Nothing is saved unless one of them is chosen. From the second visit on, the spirit first asks whether your heart wants to change something else: yes – the same talk; not right now – a reminder to reach the goals already set. The spirit comes out once a day: after a wish is saved (or after “Not right now”), it rests until tomorrow.",
+    faq_a_room_genie: "On the porch by the sea, a tap on Aladdin's lamp brings out the forest spirit – and a short talk of 3 questions starts: what your wish is, how it will feel when it comes true, and how you could start changing things – one small step. At the end the step can be added to “My Day” or the wish kept in the “Dream diary” – and then the spirit says goodbye. Nothing is saved unless one of them is chosen. From the second visit on, the spirit first asks whether your heart wants to change something else: yes – the same talk; not right now – a reminder to reach the goals already set. The spirit comes out once a day: after a wish is saved (or after “Not right now”), it rests until tomorrow. When adding the step to “My Day”, you choose for how many days – from 1 to 21 – and it shows up there every day.",
     faq_q_books_home_chip: "Can I see my book and page on the home screen?",
     faq_q_room_genie: "What does the genie of the lamp do?",
     room_genie_diary_done: "Saved in the diary",
@@ -875,7 +875,7 @@ translations.en = {
     workout_view_board: "Weekly board",
     workout_view_timeline: "Timeline",
     faq_a_sport_workout_plan: "In Workout Routine, under \"My workouts\": + Workout – type, days, time, duration, intensity and place (also \"Other\"). Strength, functional and swimming workouts can hold a list of exercises, and Rest marks a rest day. You can also start from a ready plan. Today's workout shows big, with the whole week under it; ✓ logs it in the workout history together with its intensity. In ⋯ you set a weekly goal (workouts or minutes) – every workout you do drops its star into the jar. To edit a workout: ✏️ Edit on today's card, or tap a workout in the week (it has a small ✏️ next to it). Tapping the time opens the time picker straight away.",
-    faq_a_sport_workout_today: "In My Day, next to the water, a small chip shows today's workout – a tap opens the details, ✓ and ▶. ▶ starts a timer that keeps running in the chip on the home screen, and \"Finish\" logs the workout with the real time. If the \"Two weeks of movement\" challenge in NOT10 Nourish+ is running, a logged workout counts in it by itself.",
+    faq_a_sport_workout_today: "In My Day, next to the water, a small chip shows today's workout – a tap opens the details, ✓ and ▶. ▶ starts a timer that keeps running in the chip on the home screen, and \"Finish\" logs the workout with the real time. If the \"Two weeks of movement\" challenge in NOT10 Nourish+ is running, a logged workout counts in it by itself. For strength and functional workouts, ▶ (or a tap on the star) opens the workout screen with exercises and sets – and if this workout was done before, with the exercises and weights from last time.",
     faq_q_sport_workout_plan: "How do I plan my workout week?",
     faq_q_sport_workout_today: "Where do I see today's workout, and how does the timer work?",
     myday_workout_aria: "Today's workout",
@@ -4348,4 +4348,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '854';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '855';

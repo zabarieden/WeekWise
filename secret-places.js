@@ -381,12 +381,31 @@ const SRP_GENIE_STEPS = [
     { k: 'feel', q: 'room_genie_feel_q', react: 'room_genie_react_wish' },
     { k: 'step1', q: 'room_genie_how_q', react: 'room_genie_react_feel' },
 ];
+// 📅 לכמה ימים הצעד נכנס ל"היום שלי" (ברירת המחדל - שבוע). כל יום = משימה משלה באותה סדרה (recurrence_group_id),
+// כך שאפשר לסמן ✓ כל יום בנפרד, ובעריכה / מחיקה נשאל "רק את זה או גם את הבאים"
+const SRP_GENIE_DAYS = [1, 3, 7, 14, 21];
+const srpGenieNum = n => { try { return Number(n).toLocaleString(currentLang); } catch { return String(n); } };
+async function srpGenieAddDays(title, days) {
+    const n = Math.max(1, Math.min(21, Number(days) || 1));
+    if (n === 1) return pcAddTodayTask(title);
+    if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return false; }
+    const groupId = crypto.randomUUID();
+    const start = new Date();
+    const rows = Array.from({ length: n }, (_, k) => {
+        const d = getLocalDateString(new Date(start.getFullYear(), start.getMonth(), start.getDate() + k, 12));
+        return { username: currentUsername, user_id: currentUserId, event_title: title, event_date: d, kind: 'task', recurrence_group_id: groupId, recurrence_original_date: d };
+    });
+    const { error } = await supabaseClient.from('calendar_events').insert(rows);
+    if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return false; }
+    if (typeof loadTodayTasks === 'function') loadTodayTasks();
+    return true;
+}
 // השמות של המקומות בשפה של האפליקציה: "היום שלי" ו"יומן החלומות"
 const srpGenieTo = (key, where) => t(key).replace('{name}', t(where === 'dream' ? 'dream_title' : 'today_tasks_title'));
 function srpGenieTalk(layer, close, opts = {}) {
     const card = layer.querySelector('.srp-genie-ask');
     const a = {};
-    let i = 0, saved = { myday: false, dream: false };
+    let i = 0, saved = { myday: false, dream: false }, days = 7;
     const val = k => String(a[k] || '').trim();
     const field = (k, ph) => `<textarea class="srp-genie-input" data-k="${k}" rows="3" maxlength="400" placeholder="${srEsc(t(ph))}">${srEsc(a[k] || '')}</textarea>`;
     const summaryRows = () => [
@@ -399,6 +418,7 @@ function srpGenieTalk(layer, close, opts = {}) {
                 <button type="button" class="srp-genie-x" data-close aria-label="${srEsc(t('close_btn'))}">${SR_CLOSE_SVG}</button>
                 <b class="srp-genie-q">${srEsc(t('room_genie_sum_title'))}</b>
                 <div class="srp-genie-scroll">${summaryRows().map(([k, v]) => `<div class="srp-genie-row"><span class="srp-genie-row-k">${srEsc(t(k))}</span><span class="srp-genie-row-v">${srEsc(v)}</span></div>`).join('')}</div>
+                ${saved.myday ? '' : `<div class="srp-genie-days" role="radiogroup" aria-label="${srEsc(t('room_genie_days_q'))}"><span class="srp-genie-days-q">${srEsc(t('room_genie_days_q'))}</span><span class="srp-genie-days-chips">${SRP_GENIE_DAYS.map(n => `<button type="button" class="srp-genie-day${n === days ? ' is-on' : ''}" role="radio" aria-checked="${n === days}" data-days="${n}"><bdi>${srpGenieNum(n)}</bdi></button>`).join('')}</span></div>`}
                 <div class="srp-genie-acts">
                     <button type="button" class="srp-genie-btn is-main" data-myday ${saved.myday ? 'disabled' : ''}>${srEsc(srpGenieTo(saved.myday ? 'room_genie_myday_done' : 'room_genie_to_myday', 'myday'))}</button>
                     <button type="button" class="srp-genie-btn" data-dream ${saved.dream ? 'disabled' : ''}>${srEsc(srpGenieTo(saved.dream ? 'room_genie_dream_done' : 'room_genie_to_dream', 'dream'))}</button>
@@ -439,9 +459,14 @@ function srpGenieTalk(layer, close, opts = {}) {
         });
         const back = card.querySelector('[data-back]');
         if (back) back.addEventListener('click', () => { collect(); i = Math.max(0, i - 1); render(); });
-        // נשמר - הרוח נסגרת (לא חוזרים לענות שוב). הצעד הראשון (או המשאלה, אם לא נכתב צעד) = משימה ב"היום שלי" של היום
+        card.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => {
+            days = Number(b.dataset.days) || 7;
+            card.querySelectorAll('[data-days]').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
+        }));
+        // נשמר - הרוח נסגרת (לא חוזרים לענות שוב). הצעד הראשון (או המשאלה, אם לא נכתב צעד) = משימה ב"היום שלי"
+        // 📅 לכמה ימים שבוחרים (בקשתה 2026-12-19: "זה כל יום או רק היום ? תעשה שזה יהיה כמה ימים") - מהיום, כל יום מחדש
         const myday = card.querySelector('[data-myday]');
-        if (myday) myday.addEventListener('click', async () => { myday.disabled = true; if (await pcAddTodayTask((val('step1') || val('wish')).slice(0, 200))) { saved.myday = true; srpGenieMarkDone(); showAppToast(srpGenieTo('room_genie_myday_done', 'myday')); close(); return; } render(); });
+        if (myday) myday.addEventListener('click', async () => { myday.disabled = true; if (await srpGenieAddDays((val('step1') || val('wish')).slice(0, 200), days)) { saved.myday = true; srpGenieMarkDone(); showAppToast(srpGenieTo('room_genie_myday_done', 'myday')); close(); return; } render(); });
         const dream = card.querySelector('[data-dream]');
         if (dream) dream.addEventListener('click', async () => { dream.disabled = true; if (await srpGenieToDream(a)) { saved.dream = true; srpGenieMarkDone(); showAppToast(srpGenieTo('room_genie_dream_done', 'dream')); close(); return; } render(); });
     };

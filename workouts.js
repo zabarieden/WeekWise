@@ -564,6 +564,10 @@ function wkTodayHtml() {
     const ex = Array.isArray(main.exercises) && wkHasExercises(main) ? main.exercises.filter(e => e && e.name) : [];
     const open = workoutExpanded.has(main.id);
     const exTicks = wkExerciseTicks(main.id, today);
+    // 🏋️ כוח ופונקציונלי (בקשתה 2026-12-19: "איפה הכוח שדיברנו עליו... שבחרתי בנראות"): "התחלה" והכוכב פותחים את מסך
+    // האימון (רשימת התרגילים והסטים), גם כשאין תרגילים בתוכנית. שאר הסוגים - שעון רגיל כמו קודם
+    const logKind = ['strength', 'functional'].includes(main.kind) && typeof wlFromPlan === 'function';
+    const startAttr = logKind ? `data-wl-from-plan="${main.id}"` : `data-wk-start="${main.id}"`;
     let actions;
     if (timed) {
         const paused = !!tm.pausedAt;
@@ -578,19 +582,19 @@ function wkTodayHtml() {
         actions = `<button type="button" class="wk-done-state" data-wk-check="${main.id}" data-wk-date="${today}" aria-pressed="true" aria-label="${wkEsc(t('workout_check_aria'))}">${WK_ICONS.check}<span>${wkEsc(t('workout_done_state'))}</span></button>`;
     } else {
         actions = `
-            <button type="button" class="wk-go" data-wk-start="${main.id}">${WK_ICONS.play}<span>${wkEsc(t('workout_start'))}</span></button>
+            <button type="button" class="wk-go" ${startAttr}>${WK_ICONS.play}<span>${wkEsc(t('workout_start'))}</span></button>
             <button type="button" class="wk-check-big" data-wk-check="${main.id}" data-wk-date="${today}" aria-pressed="false" aria-label="${wkEsc(t('workout_check_aria'))}" title="${wkEsc(t('workout_done_btn'))}">${WK_ICONS.check}</button>`;
     }
     return `
         <div class="wk-today${done ? ' is-done' : ''}"${wkCVar(main)}>
             <div class="wk-today-top"><span class="wk-today-when">${wkEsc(whenLabel)}</span><button type="button" class="wk-edit-btn" data-wk-edit="${main.id}" data-wk-day-ctx="${todayIdx}" aria-label="${wkEsc(t('workout_edit_title'))}: ${wkEsc(wkName(main))}">${WK_ICONS.pen}<span>${wkEsc(t('edit_btn'))}</span></button></div>
-            <span class="wk-today-icon" aria-hidden="true">${wkDayStar(main, today, null)}</span>
+            ${!done && !timed ? `<button type="button" class="wk-today-icon wk-today-icon-btn" ${startAttr} aria-label="${wkEsc(t('workout_start'))}: ${wkEsc(wkName(main))}">${wkDayStar(main, today, null)}</button>` : `<span class="wk-today-icon" aria-hidden="true">${wkDayStar(main, today, null)}</span>`}
             <b class="wk-today-name">${wkEsc(wkName(main))}</b>
             <span class="wk-today-meta">${wkMetaLine(main, null, !timed)}${main.intensity ? ' ' + wkIntensityChip(main.intensity) : ''}</span>
             ${ex.length ? `
                 <button type="button" class="wk-ex-toggle" data-wk-ex-toggle="${main.id}" aria-expanded="${open}">${wkEsc(t('workout_ex_count').replace('{n}', ex.length))} <span aria-hidden="true">${open ? '▴' : '▾'}</span></button>
                 ${open ? `<ul class="wk-ex-list">${ex.map((e, i) => `<li><label><input type="checkbox" data-wk-ex-tick="${main.id}" data-i="${i}"${exTicks.includes(i) ? ' checked' : ''}><span>${wkEsc(e.name)}${wkExWhere(e) ? `<small class="wk-ex-where">${wkEsc(wkExWhere(e))}</small>` : ''}</span>${wkExSR(e) ? `<span class="wk-ex-sr">${wkExSRHtml(e)}</span>` : ''}</label></li>`).join('')}</ul>` : ''}` : ''}
-            ${ex.length && !done && !timed && typeof wlFromPlan === 'function' ? `<button type="button" class="wk-wl-link" data-wl-from-plan="${main.id}">${WK_ICONS.dumbbell}<span>${wkEsc(t('wl_card_title'))}</span></button>` : ''}
+            ${(ex.length && !done && !timed && !logKind && typeof wlFromPlan === 'function') || (timed && logKind) ? `<button type="button" class="wk-wl-link" data-wl-from-plan="${main.id}">${WK_ICONS.dumbbell}<span>${wkEsc(t('wl_card_title'))}</span></button>` : ''}
             <div class="wk-today-actions">${actions}</div>
         </div>`;
 }

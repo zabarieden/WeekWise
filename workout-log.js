@@ -93,7 +93,7 @@ function wlLoadDraft() { try { const d = JSON.parse(localStorage.getItem(wlDraft
 async function wlLoadHist(force) {
     if (wlHist && !force) return wlHist;
     if (!supabaseClient || !currentUserId) return [];
-    const { data } = await supabaseClient.from('sport_sessions').select('id, session_date, created_at, sets, custom_type_name, duration_minutes')
+    const { data } = await supabaseClient.from('sport_sessions').select('id, session_date, created_at, sets, custom_type_name, duration_minutes, source_workout_id')
         .eq('user_id', currentUserId).not('sets', 'is', null).order('session_date', { ascending: false }).order('created_at', { ascending: false }).limit(200);
     wlHist = (data || []).filter(r => Array.isArray(r.sets) && r.sets.length);
     return wlHist;
@@ -494,8 +494,18 @@ async function wlFromPlan(id) {
         });
         return ex;
     });
-    wlNewSession(typeof wkName === 'function' ? wkName(w) : null, exs, null, w.kind);
+    // 🏋️ אימון כוח בלי תרגילים בתוכנית (בקשתה 2026-12-19: "לחצתי על הכוכב להתחיל וזה לא עשה שום דבר"): נפתח אותו מסך
+    // אימון, ואם האימון הזה כבר נעשה - עם התרגילים, הסטים והמשקלים מהפעם הקודמת
+    const prevRow = exs.length ? null : (wlHist || []).find(r => r.source_workout_id === w.id);
+    wlNewSession(typeof wkName === 'function' ? wkName(w) : null, prevRow ? wlCopyExercises(prevRow.sets) : exs, null, w.kind);
+    if (prevRow) wl.warm = wlWarmFresh(prevRow.sets);
     wl.planId = w.id;
+    // ⏱️ שעון רגיל שכבר רץ לאימון הזה - המסך ממשיך מאותו רגע, והשעון הרגיל נעצר
+    const tm = typeof workoutTimer === 'function' ? workoutTimer() : null;
+    if (tm && tm.id === w.id) {
+        wl.startedAt = Date.now() - workoutTimerElapsed(tm);
+        cancelWorkoutTimer();
+    }
     wlSaveDraft();
     wlOpen();
 }
