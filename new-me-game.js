@@ -180,7 +180,7 @@ function nmgWeekCardHtml() {
     return `<div class="nmg-week${st.scheduled ? ' is-scheduled' : ''}">
         <button type="button" class="nmg-b nmg-week-main" onclick="nmOpenChallenge('${c.challenge_key}')">
             <span class="nmg-week-eyebrow">${SPARK_ICON} ${nmEsc(t('nm_week_ch_label'))}${st.scheduled ? ` · ⏳ ${nmEsc(nmShortDate(c.start_date))}` : ''}</span>
-            <b class="nmg-week-title"><span aria-hidden="true">${def.icon}</span> ${nmEsc(nmChTitle(c.challenge_key))}</b>
+            <b class="nmg-week-title">${nmChIco(def)} ${nmEsc(nmChTitle(c.challenge_key))}</b>
             <span class="nmg-week-dots" aria-label="${nmEsc(t('nm_ch_progress_line').replace('{done}', st.done).replace('{needed}', st.needed))}">${dots}</span>
         </button>
         ${st.canToday ? `<button type="button" class="nmg-b nmg-week-check${mark === 'done' ? ' on' : ''}" onclick="nmMarkChallengeDay('${c.id}', '${st.today}', 'done')" aria-pressed="${mark === 'done'}" aria-label="${nmEsc(t('nm_ch_mark_today'))}">✓</button>` : ''}

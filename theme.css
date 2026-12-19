@@ -17454,6 +17454,64 @@ html[dir="rtl"] .myday-progress-track > i { background: linear-gradient(270deg, 
 .nmh-me.is-flying::after { transition: none; }
 @media (prefers-reduced-motion: reduce) { .nmh-me::after { transition: none; } }
 
+/* 🌟 Challenge icons in the magical world's colours (2026-12-19, her request: "the challenges in the colour of the
+   magical world with sparkles", same idea as the drawn menu icons). Every challenge icon is a glowing orb in its
+   group's colour - big = lantern gold, mini = fairy turquoise, each weekly area its own - with two twinkling
+   sparkles. Not-yet-done medals on the shelf stay faded; done tiles keep a gold ring. Gradients: nm-icons.js NMI_CH_PAL */
+[data-chc="big"] { --chc: #ffc86b; --chd: #b7791f; }
+[data-chc="big"] .nmi .nmi-f { fill: url(#nmiCF-big); }
+[data-chc="big"] .nmi :is(.nmi-f, .nmi-s) { stroke: url(#nmiCS-big); }
+[data-chc="big"] .nmi.is-dk :is(.nmi-f, .nmi-s) { stroke: url(#nmiCD-big); }
+[data-chc="mini"] { --chc: #6fe3ea; --chd: #0f8a94; }
+[data-chc="mini"] .nmi .nmi-f { fill: url(#nmiCF-mini); }
+[data-chc="mini"] .nmi :is(.nmi-f, .nmi-s) { stroke: url(#nmiCS-mini); }
+[data-chc="mini"] .nmi.is-dk :is(.nmi-f, .nmi-s) { stroke: url(#nmiCD-mini); }
+[data-chc="self"] { --chc: #ff9fd0; --chd: #c0337f; }
+[data-chc="self"] .nmi .nmi-f { fill: url(#nmiCF-self); }
+[data-chc="self"] .nmi :is(.nmi-f, .nmi-s) { stroke: url(#nmiCS-self); }
+[data-chc="self"] .nmi.is-dk :is(.nmi-f, .nmi-s) { stroke: url(#nmiCD-self); }
+[data-chc="calm"] { --chc: #7fe0ae; --chd: #1f8a5a; }
+[data-chc="calm"] .nmi .nmi-f { fill: url(#nmiCF-calm); }
+[data-chc="calm"] .nmi :is(.nmi-f, .nmi-s) { stroke: url(#nmiCS-calm); }
+[data-chc="calm"] .nmi.is-dk :is(.nmi-f, .nmi-s) { stroke: url(#nmiCD-calm); }
+[data-chc="home"] { --chc: #ffb27f; --chd: #c2562a; }
+[data-chc="home"] .nmi .nmi-f { fill: url(#nmiCF-home); }
+[data-chc="home"] .nmi :is(.nmi-f, .nmi-s) { stroke: url(#nmiCS-home); }
+[data-chc="home"] .nmi.is-dk :is(.nmi-f, .nmi-s) { stroke: url(#nmiCD-home); }
+[data-chc="mind"] { --chc: #9db7ff; --chd: #3554c9; }
+[data-chc="mind"] .nmi .nmi-f { fill: url(#nmiCF-mind); }
+[data-chc="mind"] .nmi :is(.nmi-f, .nmi-s) { stroke: url(#nmiCS-mind); }
+[data-chc="mind"] .nmi.is-dk :is(.nmi-f, .nmi-s) { stroke: url(#nmiCD-mind); }
+[data-chc="others"] { --chc: #ffb08f; --chd: #c4475e; }
+[data-chc="others"] .nmi .nmi-f { fill: url(#nmiCF-others); }
+[data-chc="others"] .nmi :is(.nmi-f, .nmi-s) { stroke: url(#nmiCS-others); }
+[data-chc="others"] .nmi.is-dk :is(.nmi-f, .nmi-s) { stroke: url(#nmiCD-others); }
+[data-chc="brave"] { --chc: #c3a6ff; --chd: #6d3fd6; }
+[data-chc="brave"] .nmi .nmi-f { fill: url(#nmiCF-brave); }
+[data-chc="brave"] .nmi :is(.nmi-f, .nmi-s) { stroke: url(#nmiCS-brave); }
+[data-chc="brave"] .nmi.is-dk :is(.nmi-f, .nmi-s) { stroke: url(#nmiCD-brave); }
+.nmi .nmi-sp2 { display: none; }
+[data-chc] .nmi .nmi-f { fill-opacity: .92; }
+[data-chc] .nmi .nmi-sp2 { display: inline; }
+[data-chc] .nmi :is(.nmi-sp, .nmi-sp2) { fill: #fffbe8; filter: drop-shadow(0 0 1.4px var(--chc)); transform-box: fill-box; transform-origin: center; animation: nmChTw 2.8s ease-in-out infinite; }
+[data-chc] .nmi .nmi-sp2 { animation-delay: 1.4s; }
+[data-chc] .nmi.is-dk :is(.nmi-sp, .nmi-sp2) { fill: var(--chd); filter: none; }
+@keyframes nmChTw { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.55); } }
+.nm-ch-tile .nm-ch-tile-icon[data-chc], .nm-ch-icon[data-chc], .nm-growth-opt-icon[data-chc] {
+    border-radius: 50%; border: 1px solid color-mix(in srgb, var(--chc) 60%, transparent);
+    background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 46%), radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--chc) 40%, transparent), color-mix(in srgb, var(--chc) 10%, transparent) 74%);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--chc) 40%, transparent), inset 0 0 8px color-mix(in srgb, var(--chc) 28%, transparent);
+}
+.nm-ch-tile.done .nm-ch-tile-icon[data-chc] { border: 1.5px solid color-mix(in srgb, var(--accent-gold) 85%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-gold) 24%, transparent), 0 0 14px color-mix(in srgb, var(--chc) 40%, transparent); }
+.nm-medal[data-chc][aria-hidden] {
+    border-color: transparent;
+    background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 48%), linear-gradient(150deg, color-mix(in srgb, var(--chc) 75%, #fff), color-mix(in srgb, var(--chc) 70%, #3b2a62));
+    box-shadow: 0 0 16px color-mix(in srgb, var(--chc) 50%, transparent), inset 0 0 10px rgba(255, 255, 255, .25);
+}
+.nm-medal.big[data-chc][aria-hidden] { box-shadow: 0 0 34px color-mix(in srgb, var(--chc) 60%, transparent), 0 14px 30px rgba(30, 14, 56, .35), inset 0 0 14px rgba(255, 255, 255, .3); }
+.nm-ch-medal.on[data-chc] { border-color: color-mix(in srgb, var(--chc) 75%, transparent); background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--chc) 38%, transparent), color-mix(in srgb, var(--chc) 12%, transparent)); box-shadow: 0 0 9px color-mix(in srgb, var(--chc) 50%, transparent); }
+@media (prefers-reduced-motion: reduce) { [data-chc] .nmi :is(.nmi-sp, .nmi-sp2) { animation: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

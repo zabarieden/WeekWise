@@ -188,6 +188,12 @@ const NMI_ICONS = {
     '⚡': ['M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z', ''],
     '💭': ['M7.5 15.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.4-1 4.3 4.3 0 0 1-.4 9z', NMI_C(6.5, 18.8, 1.3) + NMI_C(3.8, 21.2, 0.8)],
     '🧭': [NMI_C(12, 12, 8.5), 'M15.5 8.5l-2 5-5 2 2-5zM12 3.5V5M12 19v1.5M3.5 12H5M19 12h1.5'],
+    // challenges that got their own picture (2026-12-19)
+    '🕯': ['M8.5 10.5h7v9.6a1.4 1.4 0 0 1-1.4 1.4H9.9a1.4 1.4 0 0 1-1.4-1.4zM12 2.6c1.7 1.9 2.5 3.2 2.5 4.4a2.5 2.5 0 0 1-5 0c0-1.2.8-2.5 2.5-4.4z', 'M12 9.5v1M8.5 13c1.1 0 1.1 1.8 2.2 1.8M6 21.5h12'],
+    '🫧': [NMI_C(9.5, 14, 6) + NMI_C(17.2, 6.8, 3.4) + NMI_C(18.3, 16.6, 2.2), 'M6.4 12.6a3.5 3.5 0 0 1 2.5-2.7M15.7 5.6a1.8 1.8 0 0 1 1.3-1'],
+    '💐': [NMI_C(8.6, 7.2, 2.7) + NMI_C(15.4, 7.2, 2.7) + NMI_C(12, 4.9, 2.7) + 'M6.5 11h11l-4 10.5h-3z', 'M12 7.6V11M9.8 9.6l1.1 1.4M14.2 9.6l-1.1 1.4M9.6 15.5l2.4 1.3 2.4-1.3'],
+    '🎟': ['M3.5 6.5h17v3.7a1.8 1.8 0 0 0 0 3.6v3.7h-17v-3.7a1.8 1.8 0 0 0 0-3.6z', 'M15.5 8v8M7 10.5h5M7 13.5h3.5'],
+    '🧩': ['M5 8h4.2a2.4 2.4 0 1 1 3.6 0H17v3.2a2.4 2.4 0 1 1 0 3.6V20H5z', 'M8 17v-2.5'],
     '❔': [NMI_C(12, 12, 9), 'M9.3 9.3a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4.4M12 17.6h.01'],
     '➕': ['M10.3 4.5h3.4v5.8h5.8v3.4h-5.8v5.8h-3.4v-5.8H4.5v-3.4h5.8z', ''],
     '➖': ['M4.5 10.3h15v3.4h-15z', ''],
@@ -197,20 +203,27 @@ const NMI_ICONS = {
     '➡': ['', 'M5 12h14M13 6l6 6-6 6'],
 };
 const NMI_SPARK_D = NMI_SPARK(22, 2.2, 2.1);
+// a second, smaller sparkle - shown only on challenge icons (theme.css [data-chc] .nmi-sp2)
+const NMI_SPARK2_D = NMI_SPARK(1.2, 21.6, 1.5);
 
 // one drawn icon (markup) - also for code that wants an icon directly
 function nmiSvg(emoji) {
     const ic = NMI_ICONS[String(emoji || '').replace(/️/g, '')];
     if (!ic) return '';
-    return `<svg class="nmi" viewBox="-2 -2 28 28" aria-hidden="true" focusable="false">${ic[0] ? `<path class="nmi-f" d="${ic[0]}"/>` : ''}${ic[1] ? `<path class="nmi-s" d="${ic[1]}"/>` : ''}<path class="nmi-sp" d="${NMI_SPARK_D}"/></svg>`;
+    return `<svg class="nmi" viewBox="-2 -2 28 28" aria-hidden="true" focusable="false">${ic[0] ? `<path class="nmi-f" d="${ic[0]}"/>` : ''}${ic[1] ? `<path class="nmi-s" d="${ic[1]}"/>` : ''}<path class="nmi-sp" d="${NMI_SPARK_D}"/><path class="nmi-sp2" d="${NMI_SPARK2_D}"/></svg>`;
 }
+
+// challenge colours (2026-12-19, her request: "in the colour of the magical world with sparkles") - one set per group:
+// big = lantern gold, mini = fairy turquoise, the weekly areas each their own. Used by theme.css [data-chc="…"]
+const NMI_CH_PAL = {"big":["#fff3c4","#f5ad48","#fffbea","#ffe3a3","#b7791f","#d9822b"],"mini":["#c9fbf2","#56c9df","#f0fffb","#b5f3ee","#0f8a94","#2b8fc9"],"self":["#ffd9ef","#ee76b8","#fff2fa","#ffc6e6","#c0337f","#d9468f"],"calm":["#d8fbe4","#63c993","#f2fff6","#bdf0d2","#1f8a5a","#2f9e6e"],"home":["#ffe6cc","#f5925f","#fff6ec","#ffd2b3","#c2562a","#d9703f"],"mind":["#dce8ff","#7b9bff","#f3f7ff","#c7d6ff","#3554c9","#5a5fd6"],"others":["#ffe9c2","#ff8a9b","#fff7ea","#ffd0c0","#c4475e","#d06a2a"],"brave":["#ece0ff","#9d78f7","#f8f3ff","#dccbff","#6d3fd6","#8b4fe0"]};
+const NMI_CH_DEFS = g => Object.entries(NMI_CH_PAL).map(([k, c]) => g('nmiCF-' + k, c[0], c[1]) + g('nmiCS-' + k, c[2], c[3]) + g('nmiCD-' + k, c[4], c[5])).join('');
 
 // the colors (one set of gradients for the whole page; on a light surface the deeper set)
 function nmiDefs() {
     if (document.getElementById('nmi-defs')) return;
     const g = (id, a, b) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
     const box = document.createElement('div');
-    box.innerHTML = `<svg id="nmi-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>${g('nmiF', '#d9c8ff', '#ff9fd0')}${g('nmiS', '#f3edff', '#ffcce6')}${g('nmiFd', '#c4b5fd', '#f9a8d4')}${g('nmiSd', '#7c3aed', '#db2777')}</defs></svg>`;
+    box.innerHTML = `<svg id="nmi-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>${g('nmiF', '#d9c8ff', '#ff9fd0')}${g('nmiS', '#f3edff', '#ffcce6')}${g('nmiFd', '#c4b5fd', '#f9a8d4')}${g('nmiSd', '#7c3aed', '#db2777')}${NMI_CH_DEFS(g)}</defs></svg>`;
     document.body.appendChild(box.firstChild);
 }
 

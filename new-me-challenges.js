@@ -53,17 +53,22 @@ const NEW_ME_GROWTH = [
     // g_self_honest, g_brave_me - נוספו 2026-12-18 לפי בקשה מפורשת
     ['self', 'g_self_good', '✍️'], ['self', 'g_self_mirror', '🪞'], ['self', 'g_self_nocompare', '🙈'], ['self', 'g_self_no', '✋'],
     ['self', 'g_self_me_time', '🛋️'], ['self', 'g_self_feel', '💭'], ['self', 'g_self_honest', '🧭'], ['self', 'g_self_proud', '🏅'], ['self', 'g_self_forgive', '🕊️'],
-    ['calm', 'g_calm_breath', '🌬️'], ['calm', 'g_calm_walk', '🚶'], ['calm', 'g_calm_three_good', '🌼'], ['calm', 'g_calm_sky', '☁️'],
-    ['calm', 'g_calm_screen_night', '🌙'], ['calm', 'g_calm_cup', '🍵'], ['calm', 'g_calm_song', '🎵'],
+    ['calm', 'g_calm_breath', '🌬️'], ['calm', 'g_calm_walk', '🌳'], ['calm', 'g_calm_three_good', '🌼'], ['calm', 'g_calm_sky', '☁️'],
+    ['calm', 'g_calm_screen_night', '🕯️'], ['calm', 'g_calm_cup', '🍵'], ['calm', 'g_calm_song', '🎵'],
     ['home', 'g_home_bed', '🛏️'], ['home', 'g_home_sleep', '😴'], ['home', 'g_home_let_go', '📦'], ['home', 'g_calm_tidy', '🧺'], ['home', 'g_home_calm_morning', '🌄'],
-    ['home', 'g_home_plant', '🪴'], ['home', 'g_home_sink', '🍽️'], ['home', 'g_home_money', '💰'], ['home', 'g_home_sun', '☀️'],
+    ['home', 'g_home_plant', '🪴'], ['home', 'g_home_sink', '🫧'], ['home', 'g_home_money', '💰'], ['home', 'g_home_sun', '☀️'],
     ['mind', 'read_2_pages', '📖', 'read'], ['mind', 'g_mind_word', '🔤'], ['mind', 'g_mind_learn', '🎧'], ['mind', 'g_mind_question', '❔'],
     ['mind', 'g_mind_journal', '📓'], ['mind', 'g_mind_hobby', '🎨'], ['mind', 'g_mind_slow_morning', '🌅'], ['mind', 'g_mind_plan', '📝'],
-    ['others', 'g_oth_message', '💌'], ['others', 'g_oth_listen', '👂'], ['others', 'g_oth_thanks', '🙏'], ['others', 'g_oth_compliment', '🌼'],
+    ['others', 'g_oth_message', '💌'], ['others', 'g_oth_listen', '👂'], ['others', 'g_oth_thanks', '🙏'], ['others', 'g_oth_compliment', '💐'],
     ['others', 'g_oth_call', '📞'], ['others', 'g_oth_kind_act', '🤲'], ['others', 'g_oth_quality', '🫶'], ['others', 'g_oth_ask_help', '🙋'],
     ['brave', 'g_brave_new', '🌱'], ['brave', 'g_brave_start', '⏱️'], ['brave', 'g_brave_speak', '🗣️'], ['brave', 'g_brave_hello', '👋'],
-    ['brave', 'g_brave_mistake', '🎯'], ['brave', 'g_brave_dream', '🌠'], ['brave', 'g_brave_alone', '☕'], ['brave', 'g_brave_ask', '💡'], ['brave', 'g_brave_me', '🌻'],
+    ['brave', 'g_brave_mistake', '🧩'], ['brave', 'g_brave_dream', '🌠'], ['brave', 'g_brave_alone', '🎟️'], ['brave', 'g_brave_ask', '💡'], ['brave', 'g_brave_me', '🌻'],
 ].map(([area, key, icon, auto]) => ({ key, kind: 'week', days: 7, area, icon, ...(auto ? { auto } : {}) }));
+// 2026-12-19 (בקשה מפורשת: "שהאתגרים יהיו בצבע של העולם הקסום עם נצנצים"): כל אתגר מצויר בצבע של הקבוצה שלו -
+// גדולים זהב של פנס, מיני טורקיז, ובאתגרי השבוע צבע לכל תחום. 6 אתגרים שחלקו ציור עם אתגר אחר קיבלו ציור משלהם
+// (הליכה 🌳, בלי מסכים 🕯️, כיור 🫧, מחמאה 💐, לטעות 🧩, לבד 🎟️). הצבעים עצמם ב-theme.css ([data-chc])
+function nmChPal(def) { return def ? (def.area || def.kind) : ''; }
+function nmChIco(def) { return def ? `<span class="nm-chi" data-chc="${nmChPal(def)}" aria-hidden="true">${def.icon}</span>` : ''; }
 const NEW_ME_CH_SPORT_MIN = 20;      // "שבועיים של תנועה": אימון של 20 דקות לפחות מסמן את היום לבד
 const NEW_ME_CH_START_AHEAD = 14;    // אפשר לתזמן התחלה עד שבועיים קדימה
 // משימה יומית משותפת (ובמיני-אתגרים השם עצמו הוא המשימה)
@@ -85,7 +90,7 @@ function nmOpenChallengeHelp(key) {
     if (!def) return;
     nmOpenSheet(`
         <div class="nm-ch-sheet-head">
-            <span class="nm-ch-icon big" aria-hidden="true">${def.icon}</span>
+            <span class="nm-ch-icon big" data-chc="${nmChPal(def)}" aria-hidden="true">${def.icon}</span>
             <div><span class="nm-ch-kind">ⓘ ${nmEsc(t('nm_ch_help_btn'))}</span><h4>${nmEsc(nmChTitle(key))}</h4></div>
         </div>
         ${nmChHelpHtml(key)}
@@ -225,7 +230,7 @@ function nmAskChallengeYesterday(id) {
     if (!c) return;
     const st = nmChState(c);
     const ov = nmOpenSheet(`
-        <h4>${nmChDef(c.challenge_key).icon} ${nmEsc(nmChTitle(c.challenge_key))}</h4>
+        <h4>${nmChIco(nmChDef(c.challenge_key))} ${nmEsc(nmChTitle(c.challenge_key))}</h4>
         <p class="nm-fine">${nmEsc(t('nm_ch_yesterday_q'))} · ${nmEsc(nmLongDate(st.yesterday))}</p>
         <button type="button" class="nm-btn-primary" data-y="done">${nmEsc(t('nm_ch_yesterday_done'))}</button>
         ${c.free_days ? `<button type="button" class="nm-btn-ghost" data-y="free" ${st.freeLeft > 0 ? '' : 'disabled'}>${nmEsc(t('nm_ch_yesterday_free'))}</button>` : ''}
@@ -296,7 +301,7 @@ function nmCelebrateChallenge(c, opts = {}) {
     const afterClose = () => { if (typeof roomCheckNewKeys === 'function') setTimeout(roomCheckNewKeys, 260); };
     const ov = nmOpenSheet(`
         <div class="nm-celebrate-eyebrow">🏆 ${nmEsc(nmChKindLabel(c.kind))}</div>
-        <div class="nm-medal big" aria-hidden="true"><span>${def.icon}</span></div>
+        <div class="nm-medal big" data-chc="${nmChPal(def)}" aria-hidden="true"><span>${def.icon}</span></div>
         <h3 class="nm-celebrate-title">${nmEsc(t('nm_ch_complete_title'))}</h3>
         <p class="nm-celebrate-desc"><b>${nmEsc(nmChTitle(c.challenge_key))}</b></p>
         <p class="nm-celebrate-desc">${week ? `🔑 ${nmEsc(t('nm_week_done_desc'))}` : all ? nmEsc(t('nm_ch_all_done_desc')) : nmTpl('nm_ch_complete_desc', { n: nmFmt(n), total: nmFmt(total) })}</p>
@@ -340,7 +345,7 @@ function nmOpenChallengeReflect(id, onClose) {
     let mood = Number(c.reflect_mood) || 0;
     const ov = nmOpenSheet(`
         <div class="nm-chj-head">
-            <span class="nm-medal" aria-hidden="true"><span>${def.icon}</span></span>
+            <span class="nm-medal" data-chc="${nmChPal(def)}" aria-hidden="true"><span>${def.icon}</span></span>
             <span class="nm-chj-head-text"><b>${nmEsc(nmChTitle(c.challenge_key))}</b><small>${nmEsc(t('nm_ch_done_on').replace('{date}', nmLongDate(nmChDoneDate(c))))}</small></span>
         </div>
         <h4>${nmEsc(t('nm_chj_q'))}</h4>
@@ -393,7 +398,7 @@ function nmRenderChJournal(body) {
             ? `${c.reflect_mood ? `<span class="nm-chj-row-mood">${NM_CHJ_MOODS[c.reflect_mood - 1]}</span>` : ''}${first ? `<span class="nm-chj-row-text">${nmEsc(first)}</span>` : ''}`
             : `<span class="nm-chj-row-write">📝 ${nmEsc(t('nm_chj_write'))}</span>`;
         return `<button type="button" class="nm-option nm-chj-row" data-chj="${c.id}">
-            <span class="nm-medal" aria-hidden="true"><span>${def.icon}</span></span>
+            <span class="nm-medal" data-chc="${nmChPal(def)}" aria-hidden="true"><span>${def.icon}</span></span>
             <span class="nm-chj-row-main">
                 <b>${nmEsc(nmChTitle(c.challenge_key))}</b>
                 <small>${nmEsc(nmChKindLabel(c.kind))} · ${nmEsc(t('nm_ch_days_n').replace('{n}', nmFmt(c.days || 7)))} · ${nmEsc(nmShortDate(nmChDoneDate(c)))}</small>
@@ -409,7 +414,7 @@ function nmChBadgesSectionHtml() {
     return `<h3 class="nm-chj-badges-title">🏆 ${nmEsc(t('nm_badges_challenges'))}</h3>
         <div class="nm-badges-grid">${list.map(c => `
             <button type="button" class="nm-badge earned" data-chj="${c.id}">
-                <span class="nm-medal" aria-hidden="true"><span>${nmChDef(c.challenge_key).icon}</span></span>
+                <span class="nm-medal" data-chc="${nmChPal(nmChDef(c.challenge_key))}" aria-hidden="true"><span>${nmChDef(c.challenge_key).icon}</span></span>
                 <span class="nm-badge-title">${nmEsc(nmChTitle(c.challenge_key))}</span>
                 <span class="nm-badge-sub">${nmEsc(nmShortDate(nmChDoneDate(c)))}</span>
             </button>`).join('')}</div>`;
@@ -475,7 +480,7 @@ function nmChallengeCardHtml(c, mode) {
                 <b class="nm-ch-title">${nmEsc(task)}</b>
             </div>` : `
         <div class="nm-ch-head">
-            <span class="nm-ch-icon" aria-hidden="true">${def.icon}</span>
+            <span class="nm-ch-icon" data-chc="${nmChPal(def)}" aria-hidden="true">${def.icon}</span>
             <button type="button" class="nm-ch-head-text" onclick="nmOpenChallenge('${c.challenge_key}')">
                 <span class="nm-ch-kind">${sub}</span>
                 <b class="nm-ch-title">${nmEsc(title)}</b>
@@ -562,7 +567,7 @@ function nmChallengeEndedHtml(c) {
     return `
         <div class="nm-ch-card kind-${c.kind} is-ended" data-ch="${c.id}">
             <div class="nm-ch-head">
-                <span class="nm-ch-icon" aria-hidden="true">${def.icon}</span>
+                <span class="nm-ch-icon" data-chc="${nmChPal(def)}" aria-hidden="true">${def.icon}</span>
                 <div class="nm-ch-head-text"><span class="nm-ch-kind">${nmEsc(t('nm_ch_ended_title'))}</span><b class="nm-ch-title">${nmEsc(nmChTitle(c.challenge_key))}</b></div>
                 <button type="button" class="nm-ch-x" onclick="nmDismissEndedChallenge('${c.id}')" aria-label="${nmEsc(t('close_btn'))}">✕</button>
             </div>
@@ -598,7 +603,7 @@ function nmRenderChallenges(body) {
     const n = nmChDoneMainCount(), total = NEW_ME_CHALLENGES.length;
     const done = nmChDoneKeys();
     const active = nmChActive();
-    const shelf = kind => NEW_ME_CHALLENGES.filter(c => c.kind === kind).map(c => `<span class="nm-ch-medal${done.has(c.key) ? ' on' : ''}" title="${nmEsc(nmChTitle(c.key))}">${c.icon}</span>`).join('');
+    const shelf = kind => NEW_ME_CHALLENGES.filter(c => c.kind === kind).map(c => `<span class="nm-ch-medal${done.has(c.key) ? ' on' : ''}" data-chc="${nmChPal(c)}" title="${nmEsc(nmChTitle(c.key))}">${c.icon}</span>`).join('');
     body.innerHTML = `
         <div class="nm-ch-hero${nmChAllDone() ? ' is-open' : ''}">
             <div class="nm-ch-hero-top">
@@ -641,7 +646,7 @@ function nmChTileHtml(def) {
     return `
         <button type="button" class="nm-ch-tile${isDone ? ' done' : ''}${act ? ' active' : ''}" data-ch="${def.key}" onclick="nmOpenChallenge('${def.key}')" aria-label="${nmEsc(label)}">
             ${isDone ? '<span class="nm-ch-tile-check" aria-hidden="true">✓</span>' : ''}
-            <span class="nm-ch-tile-icon" aria-hidden="true">${def.icon}</span>
+            <span class="nm-ch-tile-icon" data-chc="${nmChPal(def)}" aria-hidden="true">${def.icon}</span>
             <b class="nm-ch-tile-title">${nmEsc(title)}</b>
             <span class="nm-ch-tile-days">${nmEsc(days)}</span>
             ${status ? `<span class="nm-ch-tile-status">${nmEsc(status)}</span>` : ''}
@@ -697,7 +702,7 @@ function nmOpenChallenge(key) {
         sheet.innerHTML = `
             <span class="nm-sheet-grip" aria-hidden="true"></span>
             <div class="nm-ch-sheet-head">
-                <span class="nm-ch-icon big" aria-hidden="true">${def.icon}</span>
+                <span class="nm-ch-icon big" data-chc="${nmChPal(def)}" aria-hidden="true">${def.icon}</span>
                 <div><span class="nm-ch-kind">${nmEsc(nmChKindLabel(def.kind))}</span><h4>${nmEsc(nmChTitle(key))}</h4></div>
             </div>
             <p class="nm-ch-desc">${nmEsc(t('nm_ch_' + key + '_desc'))}</p>
@@ -742,7 +747,7 @@ let nmGrowthArea = 'self';
 function nmGrowthAreaName(id) { return t('nm_growth_area_' + id); }
 function nmChActiveWeek() { return nmChActiveOfKind('week'); }
 function nmGrowthTabsHtml(cur, attr) {
-    return `<div class="nm-growth-tabs" role="tablist">${NEW_ME_GROWTH_AREAS.map(a => `<button type="button" role="tab" class="nm-growth-tab${a.id === cur ? ' on' : ''}" aria-selected="${a.id === cur}" ${attr}="${a.id}"><span aria-hidden="true">${a.icon}</span>${nmEsc(nmGrowthAreaName(a.id))}</button>`).join('')}</div>`;
+    return `<div class="nm-growth-tabs" role="tablist">${NEW_ME_GROWTH_AREAS.map(a => `<button type="button" role="tab" class="nm-growth-tab${a.id === cur ? ' on' : ''}" aria-selected="${a.id === cur}" ${attr}="${a.id}"><span class="nm-chi" data-chc="${a.id}" aria-hidden="true">${a.icon}</span>${nmEsc(nmGrowthAreaName(a.id))}</button>`).join('')}</div>`;
 }
 // "בשבוע הבא" = היום הראשון בשבוע הבא לפי המדינה של המכשיר (ראשון בישראל ובארה״ב, שני באירופה…) - לפי בקשה
 // מפורשת (2026-10-18): "כל אחד והמדינה שלו". השבוע של האתגר עצמו מתחיל ביום שבוחרים ונמשך 7 ימים
@@ -826,7 +831,7 @@ function nmOpenGrowthPicker(area) {
             ${nmGrowthTabsHtml(cur, 'data-pick-area')}
             <div class="nm-growth-list">${NEW_ME_GROWTH.filter(c => c.area === cur).map(c => `
                 <button type="button" class="nm-option nm-growth-opt${done.has(c.key) ? ' is-done' : ''}" data-pick="${c.key}">
-                    <span class="nm-growth-opt-icon" aria-hidden="true">${c.icon}</span>
+                    <span class="nm-growth-opt-icon" data-chc="${nmChPal(c)}" aria-hidden="true">${c.icon}</span>
                     <span class="nm-growth-opt-text"><b>${nmEsc(nmChTitle(c.key))}</b><span>${nmEsc(t('nm_ch_' + c.key + '_desc'))}</span></span>
                     ${done.has(c.key) ? '<span class="nm-growth-opt-done" aria-hidden="true">✓</span>' : ''}
                 </button>`).join('')}</div>
