@@ -1602,7 +1602,7 @@ translations.en = {
     nm_hall_eaten: "Eaten",
     nm_tour_lamps_text: "Each lamp is one of today's meals: gold – eaten, pink – next, off – later. Tap a lamp to open its meal.",
     nm_tour_lamps_title: "The lamps",
-    faq_a_room_computer: "It's a small chat that starts with \"How's your day going so far?\" – good, busy or hard – and goes on with you step by step, all the way to one small mission at the end (which can also go straight into My Day). The answers can be tapped or typed freely – what's typed connects to the closest answer. \"↩ Back\" returns one step so you can answer differently, and \"New chat\" starts over at any moment. After a busy or hard day you can come back to the computer later the same day: \"I'm back...\" continues the conversation. The green light at the bottom turns the computer off and on. Only the choices are kept, only on this device and only until the end of the day.",
+    faq_a_room_computer: "It's a small chat that starts with \"How's your day going so far?\" – good, busy or hard – and goes on with you step by step, all the way to one small mission at the end (which can also go straight into My Day). You can tap an answer or write freely: a short answer that matches one of the buttons (like \"good\") counts as tapping it, and anything else is answered by AI – briefly and gently, sometimes with one small step you can add to My Day. Each AI reply is one AI action. \"↩ Back\" returns one step so you can answer differently, and \"New chat\" starts over at any moment. After a busy or hard day you can come back to the computer later the same day: \"I'm back...\" continues the conversation. The green light at the bottom turns the computer off and on. Chats are saved in your account, on all your devices: the bubble button at the top opens \"My chats\" – there you can go back to a chat, start a new one or delete one with ✕.",
     faq_q_room_computer: "How does the computer in the secret room work?",
     pcx_a1_o1: "I just got into focus and didn't look at my phone",
     pcx_a1_o2: "I broke the tasks into small steps in advance",
@@ -1929,7 +1929,7 @@ translations.en = {
     room_pc_heard: "I hear you. Thank you for sharing. It stays here.",
     room_pc_input: "Write here",
     room_pc_ok: "So-so",
-    room_pc_private: "This chat stays only on this device, and clears at the end of the day",
+    room_pc_private: "Your chats are saved in your account, and you can delete any of them", room_pc_chats: "My chats", room_pc_chats_empty: "No saved chats yet", room_pc_chat_delete_title: "Delete this chat?", room_pc_chat_delete_confirm: "The chat will be deleted from all your devices, and it can't be brought back.", room_pc_ai_fail: "I couldn't answer this time. You can send it again in a moment.", room_pc_try_again: "That didn't work this time. You can try again in a moment.",
     room_pc_q: "How are you today?",
     room_pc_r_good: "Lovely. What small thing did you good today?",
     room_pc_r_hard: "I'm here. Hard days pass. Want to try one small thing?",
@@ -4348,4 +4348,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '858';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '859';

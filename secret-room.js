@@ -391,7 +391,7 @@ function closeSecretRoom() {
     // הפטיפון שבחדר מנגן רק בזמן שהחדר פתוח
     if (typeof srpMusicStop === 'function') srpMusicStop();
     if (typeof srpCleanup === 'function') srpCleanup();
-    if (pcState) { pcStopTimers(); pcState = null; }
+    pcClose();
     document.getElementById('sr-overlay')?.remove();
     roomRenderDevKeys();
     if (typeof nmgRenderHud === 'function') nmgRenderHud();
@@ -823,24 +823,108 @@ const PCX = {
     cr2_wd: { say: ['pcx_vent_s'], go: 'here_end' },
     cr3: { say: ['pcx_cr3_s'], go: 'here_end' },
     here_end: { say: ['pcx_here_end'], end: true },
+    // 🤖 מה שנכתב חופשי ותשובת ה-AI (room-pc-ai): { node: 'ai', said, reply, task?, added? }
+    ai: { ai: true },
 };
 const PCX_ROOT_PATHS = ['a', 'b', 'c'];
 const PCX_WHEN = [0, 30, 60]; // "עכשיו" / "בעוד חצי שעה" / "בעוד שעה"
 let pcState = null; // { el, lines, history: [{ node, pick, opts?, lines?, time? }], timers, busy, saved, writing }
 
+// עד 2026-12-19 השיחה נשמרה רק במכשיר ועד סוף היום (המפתח הזה). נשאר רק כדי למחוק את מה שנשאר ממנו
 function pcStoreKey() { return `weekwise_room_pc_${currentUserId || 'me'}`; }
-// השיחה של היום (רק אם כבר ענו בה משהו) - כדי להציע "חזרתי..." / לחזור אליה
-function pcLoadSaved() {
-    try {
-        const s = JSON.parse(localStorage.getItem(pcStoreKey()) || 'null');
-        return s && s.date === getLocalDateString() && Array.isArray(s.history) && s.history.some(e => e.pick !== undefined && e.pick !== null) ? s : null;
-    } catch { return null; }
+
+// 💾 השיחות נשמרות בחשבון, בכל המכשירים (room_pc_chats; בקשתה 2026-12-19: "אפשר לשמור שיחות כמו בגמיני ויש היסטוריה
+// בצד בקטן", ובשאלה: "בחשבון, בכל המכשירים"). כל שיחה = שורה אחת עם כל מה שבמסך. נשמרת רק שיחה שכבר ענו בה משהו,
+// רגע אחרי כל שינוי. כל שיחה נמחקת לבד מ"השיחות שלי"
+const PC_SAVE_DELAY = 700;
+const PC_LIST_MAX = 60;
+function pcCanSync() { return !!(supabaseClient && currentUserId); }
+function pcAnswered(history) { return (history || []).some(e => e && (e.node === 'ai' || (e.pick !== undefined && e.pick !== null))); }
+// הכותרת ברשימה: מה שנכתב ל-AI ראשון, אחר כך מה שנכתב חופשי (גם "טוב" שהתחבר לכפתור), ואם אין - התשובה
+// הראשונה שנבחרה (מילים שלמות, לא חותכים באמצע)
+function pcTitleOf(history) {
+    const said = history.find(e => e.node === 'ai') || history.find(e => e.lines && e.lines.length) || history.find(e => e.said);
+    let s = said ? (said.said || (said.lines && said.lines[0]) || '') : '';
+    if (!s) { const e = history.find(x => x.node !== 'welcome' && x.pick !== undefined && x.pick !== null); s = e ? (pcMeText(e) || '') : ''; }
+    s = pcNoEmoji(String(s).replace(/\s+/g, ' ')).trim();
+    if (s.length > 70) { const cut = s.slice(0, 70); s = cut.slice(0, Math.max(cut.lastIndexOf(' '), 40)); }
+    return s;
+}
+function pcSnapshot(st) {
+    return st.history.map(e => {
+        const o = { node: e.node };
+        ['pick', 'opts', 'time', 'lines', 'said', 'reply', 'task', 'added'].forEach(k => { if (e[k] !== undefined && e[k] !== null) o[k] = e[k]; });
+        return o;
+    });
 }
 function pcSave() {
     if (!pcState) return;
-    // בלי מה שנכתב חופשי - רק כמה שורות היו
-    const history = pcState.history.map(e => ({ node: e.node, pick: e.pick, opts: e.opts, time: e.time, n: e.lines ? e.lines.length : e.n }));
-    try { localStorage.setItem(pcStoreKey(), JSON.stringify({ date: getLocalDateString(), history })); } catch { /* פרטי */ }
+    clearTimeout(pcState.saveTimer);
+    pcState.saveTimer = setTimeout(() => pcSaveNow(), PC_SAVE_DELAY);
+}
+async function pcSaveNow(st = pcState) {
+    if (!st || !pcCanSync()) return;
+    clearTimeout(st.saveTimer);
+    st.saveTimer = null;
+    const history = pcSnapshot(st);
+    // שיחה שחזרו בה עד ההתחלה (בלי שום תשובה) - נמחקת, לא נשארת ריקה ברשימה
+    if (!pcAnswered(history)) {
+        if (st.chatId) { const id = st.chatId; st.chatId = null; await supabaseClient.from('room_pc_chats').delete().eq('id', id).eq('user_id', currentUserId); pcListDrop(id); }
+        return;
+    }
+    const row = { title: pcTitleOf(history), history, updated_at: new Date().toISOString() };
+    // שמירה אחת בכל פעם: מה שהשתנה בזמן השמירה נשמר מיד אחריה (וכך שיחה חדשה לא נוצרת פעמיים)
+    if (st.saving) { st.saveAgain = true; return; }
+    st.saving = true;
+    // seq משתנה כשעוברים לשיחה אחרת (חדשה / מהרשימה): המספר של שיחה שנוצרה עכשיו שייך רק לשיחה שממנה נשמרה
+    const seq = st.seq;
+    let id = st.chatId;
+    try {
+        if (id) {
+            await supabaseClient.from('room_pc_chats').update(row).eq('id', id).eq('user_id', currentUserId);
+        } else {
+            const { data } = await supabaseClient.from('room_pc_chats').insert({ ...row, user_id: currentUserId }).select('id').single();
+            id = data && data.id ? data.id : null;
+            if (id && st.seq === seq) st.chatId = id;
+        }
+        if (id) pcListPut({ id, title: row.title, updated_at: row.updated_at });
+    } catch { /* בפעם הבאה */ }
+    st.saving = false;
+    if (st.saveAgain) { st.saveAgain = false; pcSaveNow(st); }
+}
+// יוצאים מהמחשב (או מהחדר): מה שעוד לא נשמר נשמר עכשיו
+function pcClose() {
+    if (!pcState) return;
+    const st = pcState;
+    pcStopTimers();
+    if (st.saveTimer) pcSaveNow(st);
+    st.el.remove();
+    pcState = null;
+}
+async function pcFetchList() {
+    if (!pcCanSync()) return [];
+    try {
+        const { data } = await supabaseClient.from('room_pc_chats').select('id, title, updated_at').eq('user_id', currentUserId).order('updated_at', { ascending: false }).limit(PC_LIST_MAX);
+        return data || [];
+    } catch { return []; }
+}
+async function pcFetchChat(id) {
+    if (!pcCanSync()) return null;
+    try {
+        const { data } = await supabaseClient.from('room_pc_chats').select('history').eq('id', id).eq('user_id', currentUserId).maybeSingle();
+        const h = data && Array.isArray(data.history) ? data.history.filter(e => e && PCX[e.node]) : null;
+        return h && h.length ? h : null;
+    } catch { return null; }
+}
+function pcListPut(item) {
+    if (!pcState) return;
+    pcState.chats = [item, ...(pcState.chats || []).filter(c => c.id !== item.id)];
+    pcHistRender();
+}
+function pcListDrop(id) {
+    if (!pcState) return;
+    pcState.chats = (pcState.chats || []).filter(c => c.id !== id);
+    pcHistRender();
 }
 // באיזה מסלול השיחה (בשביל ההמשך כשחוזרים): לפי התשובה הראשונה, או לפי "חזרתי..."
 function pcPathOf(history) {
@@ -893,8 +977,8 @@ function pcScroll() {
     l.scrollTop = newQ ? Math.min(bottom, Math.max(0, rel(newQ) - 6)) : bottom;
 }
 
-// טקסט חופשי במקום כפתור (לפי בקשה מפורשת): מתחברים לתשובה הכי קרובה. ההתאמה כאן במכשיר בלבד - שום דבר
-// לא נשלח לשרת, כי השיחה נשארת במכשיר. מילים משותפות עם התשובה (עם ובלי ו/ה/ב/ל/מ/ש/כ בהתחלה, ובלי
+// טקסט חופשי במקום כפתור (לפי בקשה מפורשת): מתחברים לתשובה הכי קרובה. מ-2026-12-19 רק לטקסט קצר (עד 3 מילים, כמו
+// "טוב" / "בעוד שעה") - כל השאר נענה ב-AI (pcAsk). ההתאמה כאן במכשיר. מילים משותפות עם התשובה (עם ובלי ו/ה/ב/ל/מ/ש/כ בהתחלה, ובלי
 // אותיות סופיות), ולשאלות הקצרות גם מילים נרדפות. אם אין שום רמז - שואלים מה הכי קרוב, והכפתורים נשארים
 const PCX_HINTS = {
     pcx_o_good: 'טוב טובה טובים מעולה מצוין מצוינת נהדר נפלא שמח שמחה כיף אחלה סבבה בסדר אנרגיה פרודוקטיבי פרודוקטיבית מדהים מדהימה רגוע רגועה good great happy fine okay awesome amazing productive energy nice calm',
@@ -1119,13 +1203,13 @@ function pcTaskCard(id, live) {
 function roomOpenComputer() {
     const stage = srStage();
     if (!stage) return;
-    if (pcState) { pcStopTimers(); pcState = null; }
+    pcClose();
     // 🌿 מ-2026-12-19 המחשב בזכוכית ירוקה בגופן של האפליקציה (לפי בחירה מפורשת: "זכוכית צבעי הערכה אבל ירוק"), אז הגופן
     // הקלאסי של השחור-זהב כבר לא נטען. שני ה-sr-crt-orn הם הפרחים בפינות (theme.css)
     const pc = document.createElement('div');
     pc.className = 'sr-pc';
     pc.innerHTML = `
-        <div class="sr-sub-head"><button type="button" class="sr-sub-back">${SR_CHEVRON.prev}${srEsc(t('room_back_to_room'))}</button><b>${srEsc(roomItemName('computer'))}</b><span></span></div>
+        <div class="sr-sub-head"><button type="button" class="sr-sub-back">${SR_CHEVRON.prev}${srEsc(t('room_back_to_room'))}</button><b>${srEsc(roomItemName('computer'))}</b><span>${pcCanSync() ? `<button type="button" class="sr-pc-histbtn" aria-expanded="false" aria-label="${srEsc(t('room_pc_chats'))}" title="${srEsc(t('room_pc_chats'))}">${PC_CHATS_SVG}</button>` : ''}</span></div>
         <div class="sr-crt">
             <span class="sr-crt-orn o1" aria-hidden="true"></span><span class="sr-crt-orn o2" aria-hidden="true"></span>
             <div class="sr-crt-screen">
@@ -1135,39 +1219,148 @@ function roomOpenComputer() {
                         <button type="button" class="sr-crt-navbtn" data-pc="back">${srEsc(t('pcx_back'))}</button>
                         <button type="button" class="sr-crt-navbtn" data-pc="new">☆ ${srEsc(t('pcx_new'))}</button>
                     </div>
-                    <form class="sr-crt-input"><label aria-hidden="true">‹</label><input type="text" maxlength="300" placeholder="${srEsc(t('room_pc_input'))}" aria-label="${srEsc(t('room_pc_input'))}"><button type="submit" aria-label="${srEsc(t('room_pc_send'))}">↵</button></form>
+                    <form class="sr-crt-input"><label aria-hidden="true">‹</label><input type="text" maxlength="600" placeholder="${srEsc(t('room_pc_input'))}" aria-label="${srEsc(t('room_pc_input'))}"><button type="submit" aria-label="${srEsc(t('room_pc_send'))}">↵</button></form>
                 </div>
             </div>
             <div class="sr-crt-brand"><span>NOT10</span><button type="button" class="sr-crt-power" aria-pressed="true" aria-label="${srEsc(t('room_pc_power'))}" title="${srEsc(t('room_pc_power'))}"></button></div>
         </div>
         <p class="sr-crt-private">${SR_LOCK_SVG}${srEsc(t('room_pc_private'))}</p>`;
     stage.appendChild(pc);
-    pcState = { el: pc, lines: pc.querySelector('.sr-crt-lines'), history: [], timers: [], busy: false, saved: null, writing: null, off: false, anchor: null };
+    pcState = { el: pc, lines: pc.querySelector('.sr-crt-lines'), history: [], timers: [], busy: false, saved: null, writing: null, off: false, anchor: null, chatId: null, chats: null, seq: 0, saveTimer: null };
+    // 🗂️ "השיחות שלי" - רשימה קטנה שנפתחת מהצד (כמו בגמיני)
+    if (pcCanSync()) {
+        pc.insertAdjacentHTML('beforeend', `<div class="sr-pc-hist-dim" hidden></div>
+            <aside class="sr-pc-hist" hidden aria-label="${srEsc(t('room_pc_chats'))}">
+                <div class="sr-pc-hist-head"><b>${PC_CHATS_SVG}${srEsc(t('room_pc_chats'))}</b><button type="button" class="sr-pc-hist-x" aria-label="${srEsc(t('close_btn'))}">✕</button></div>
+                <button type="button" class="sr-pc-hist-new">☆ ${srEsc(t('pcx_new'))}</button>
+                <div class="sr-pc-hist-list"></div>
+            </aside>`);
+        pc.querySelector('.sr-pc-histbtn').addEventListener('click', () => pcHistToggle());
+        pc.querySelector('.sr-pc-hist-x').addEventListener('click', () => pcHistToggle(false));
+        pc.querySelector('.sr-pc-hist-dim').addEventListener('click', () => pcHistToggle(false));
+        pc.querySelector('.sr-pc-hist-new').addEventListener('click', () => { pcHistToggle(false); pcNew(); });
+    }
+    try { localStorage.removeItem(pcStoreKey()); } catch { /* פרטי */ }
     pcBoot();
     pc.querySelector('[data-pc="back"]').addEventListener('click', pcBack);
     pc.querySelector('[data-pc="new"]').addEventListener('click', pcNew);
     pc.querySelector('.sr-crt-input').addEventListener('submit', e => { e.preventDefault(); pcSubmitText(); });
     pc.querySelector('.sr-crt-power').addEventListener('click', pcPower);
-    pc.querySelector('.sr-sub-back').addEventListener('click', () => { pcStopTimers(); pc.remove(); pcState = null; });
+    pc.querySelector('.sr-sub-back').addEventListener('click', pcClose);
 }
 
-// כמו להדליק את המחשב: חוזרים באותו יום → להמשיך את השיחה, "חזרתי..." (אחרי עמוס / קשה), או שיחה חדשה
-function pcBoot() {
-    const saved = pcLoadSaved();
-    pcState.saved = null;
-    pcState.anchor = null;
-    if (saved) {
-        pcState.saved = saved.history;
-        const path = pcPathOf(saved.history);
-        const opts = [['pcx_back_resume', '@resume']];
-        if (path === 'b') opts.push(['pcx_br_me', 'br']);
-        if (path === 'c') opts.push(['pcx_cr_me', 'cr']);
-        opts.push(['pcx_new', '@new']);
-        pcState.history = [{ node: 'welcome', opts }];
-    } else {
-        pcState.history = [{ node: 'root' }];
+// כמו להדליק את המחשב: אם הייתה שיחה היום → להמשיך אותה, "חזרתי..." (אחרי עמוס / קשה), או שיחה חדשה.
+// השיחה האחרונה מגיעה מהחשבון (גם ממכשיר אחר) - בינתיים "···", ואחרי 2.5 שניות בלי תשובה מתחילים רגיל
+async function pcBoot() {
+    const st = pcState;
+    st.saved = null;
+    st.anchor = null;
+    st.chatId = null;
+    st.history = [{ node: 'root' }];
+    const seq = ++st.seq;
+    if (pcCanSync()) {
+        st.lines.innerHTML = '';
+        pcLine('···', 'bot', 'sr-crt-typing');
+        st.busy = true;
+        const timeout = new Promise(r => setTimeout(() => r(null), 2500));
+        const list = await Promise.race([pcFetchList(), timeout]);
+        if (pcState !== st || seq !== st.seq) return;
+        if (list) { st.chats = list; pcHistRender(); }
+        const last = list && list[0];
+        if (last && pcIsToday(last.updated_at)) {
+            const hist = await Promise.race([pcFetchChat(last.id), new Promise(r => setTimeout(() => r(null), 2500))]);
+            if (pcState !== st || seq !== st.seq) return;
+            if (hist && pcAnswered(hist)) {
+                st.saved = { id: last.id, history: hist };
+                const path = pcPathOf(hist);
+                const opts = [['pcx_back_resume', '@resume']];
+                if (path === 'b') opts.push(['pcx_br_me', 'br']);
+                if (path === 'c') opts.push(['pcx_cr_me', 'cr']);
+                opts.push(['pcx_new', '@new']);
+                st.history = [{ node: 'welcome', opts }];
+            }
+        }
+        st.busy = false;
     }
     pcRenderAll(true);
+}
+function pcIsToday(iso) {
+    const d = new Date(iso);
+    return !isNaN(d) && getLocalDateString(d) === getLocalDateString();
+}
+
+// ---------- 🗂️ השיחות שלי ----------
+const SR_CHECK_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PC_CHATS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 7.5h8M8 11h5"/></svg>';
+// בכל שורה ברשימה: בועה קטנה עם פרח (כמו הפרחים בפינות המחשב)
+const PC_CHAT_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3z" fill="#7fcf9a" opacity=".38"/><g fill="#3f9a64"><circle cx="12" cy="6.9" r="1.8"/><circle cx="15.2" cy="9.2" r="1.8"/><circle cx="14" cy="12.9" r="1.8"/><circle cx="10" cy="12.9" r="1.8"/><circle cx="8.8" cy="9.2" r="1.8"/></g><circle cx="12" cy="10.2" r="1.6" fill="#fff6c2"/></svg>';
+function pcHistToggle(open) {
+    if (!pcState) return;
+    const panel = pcState.el.querySelector('.sr-pc-hist');
+    if (!panel) return;
+    const show = open === undefined ? panel.hidden : open;
+    panel.hidden = !show;
+    pcState.el.querySelector('.sr-pc-hist-dim').hidden = !show;
+    pcState.el.querySelector('.sr-pc-histbtn')?.setAttribute('aria-expanded', String(show));
+    if (show) {
+        pcHistRender();
+        // מה שנשמר ממכשיר אחר בינתיים
+        pcFetchList().then(list => { if (pcState && list) { pcState.chats = list; pcHistRender(); } });
+        setTimeout(() => panel.querySelector('.sr-pc-hist-x')?.focus(), 30);
+    }
+}
+function pcChatWhen(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    if (pcIsToday(iso)) return new Intl.DateTimeFormat(currentLang, { hour: '2-digit', minute: '2-digit' }).format(d);
+    const days = (Date.now() - d.getTime()) / 86400000;
+    return new Intl.DateTimeFormat(currentLang, days < 6 ? { weekday: 'long' } : { day: 'numeric', month: 'short' }).format(d);
+}
+function pcHistRender() {
+    if (!pcState) return;
+    const box = pcState.el.querySelector('.sr-pc-hist-list');
+    if (!box) return;
+    const list = pcState.chats;
+    if (!list) { box.innerHTML = '<span class="sr-pc-hist-wait" aria-hidden="true">···</span>'; return; }
+    if (!list.length) { box.innerHTML = `<p class="sr-pc-hist-empty">${srEsc(t('room_pc_chats_empty'))}</p>`; return; }
+    box.innerHTML = list.map(c => `<div class="sr-pc-chat${c.id === pcState.chatId ? ' is-on' : ''}" data-id="${srEsc(c.id)}">
+            <button type="button" class="sr-pc-chat-open"${c.id === pcState.chatId ? ' aria-current="true"' : ''}>${PC_CHAT_ICO}<span><b>${srEsc(c.title || t('room_item_computer'))}</b><small>${srEsc(pcChatWhen(c.updated_at))}</small></span></button>
+            <button type="button" class="sr-pc-chat-del" aria-label="${srEsc(t('recipe_delete_btn'))}">✕</button>
+        </div>`).join('');
+    box.querySelectorAll('.sr-pc-chat').forEach(row => {
+        const id = row.dataset.id;
+        row.querySelector('.sr-pc-chat-open').addEventListener('click', () => pcOpenChat(id));
+        row.querySelector('.sr-pc-chat-del').addEventListener('click', () => pcDeleteChat(id));
+    });
+}
+async function pcOpenChat(id) {
+    if (!pcState || pcState.off) return;
+    const st = pcState;
+    if (id === st.chatId) { pcHistToggle(false); return; }
+    if (st.saveTimer) pcSaveNow(st);
+    const seq = ++st.seq;
+    const hist = await pcFetchChat(id);
+    if (pcState !== st || seq !== st.seq) return;
+    if (!hist) { showAppToast(t('room_pc_try_again'), 'error'); return; }
+    pcStopTimers();
+    st.history = hist.map(e => ({ ...e }));
+    st.chatId = id;
+    st.saved = null;
+    st.writing = null;
+    pcHistToggle(false);
+    pcRenderAll(false);
+}
+function pcDeleteChat(id) {
+    showDangerConfirm(t('room_pc_chat_delete_title'), t('room_pc_chat_delete_confirm'), async () => {
+        if (!pcCanSync()) return;
+        const { error } = await supabaseClient.from('room_pc_chats').delete().eq('id', id).eq('user_id', currentUserId);
+        if (error) { showAppToast(t('room_pc_try_again'), 'error'); return; }
+        if (!pcState) return;
+        // השיחה שפתוחה עכשיו נמחקה → מתחילים שיחה חדשה
+        if (pcState.chatId === id) { clearTimeout(pcState.saveTimer); pcState.saveTimer = null; pcState.chatId = null; pcNew(); }
+        if (pcState.saved && pcState.saved.id === id) pcState.saved = null;
+        pcListDrop(id);
+    }, t('recipe_delete_btn'));
 }
 
 // הנורה הירוקה = כפתור הדלקה (לפי בקשה מפורשת: "יסגור ויפתח את המחשב כאילו אמיתי"): המסך מתכווץ לפס
@@ -1205,6 +1398,12 @@ function pcRenderAll(animateLast) {
     h.forEach((entry, i) => {
         const node = PCX[entry.node];
         const isLast = i === h.length - 1;
+        if (node.ai) {
+            pcLine(entry.said, 'me', 'is-free');
+            pcLine(entry.reply, 'bot');
+            if (entry.task) pcAiTask(entry);
+            return;
+        }
         if (isLast && animateLast) return;
         (node.say || []).forEach(k => pcLine(t(k), 'bot'));
         if (node.task) pcTaskCard(node.task, isLast && entry.pick === undefined);
@@ -1220,7 +1419,7 @@ function pcRenderAll(animateLast) {
     });
     pcCondense();
     const last = pcLast();
-    if (animateLast) pcEnter(last, true);
+    if (animateLast && !PCX[last.node].ai) pcEnter(last, true);
     else pcShowControls(last);
     pcScroll();
     pcUpdateNav();
@@ -1248,6 +1447,7 @@ function pcShowControls(entry) {
     pcState.writing = null;
     if (entry.pick !== undefined && entry.pick !== null) return;
     const node = PCX[entry.node];
+    if (node.ai) return;
     const box = document.createElement('div');
     box.className = 'sr-crt-ctrl';
     const btn = (label, onClick, cls) => {
@@ -1292,7 +1492,7 @@ function pcPick(value, said) {
     const entry = pcLast();
     if (entry.node === 'welcome') {
         const target = entry.opts[value][1];
-        if (target === '@resume') { pcState.history = pcState.saved.map(e => ({ ...e })); pcRenderAll(false); pcSave(); return; }
+        if (target === '@resume') { pcState.history = pcState.saved.history.map(e => ({ ...e })); pcState.chatId = pcState.saved.id; pcState.saved = null; pcRenderAll(false); pcHistRender(); return; }
         if (target === '@new') { pcNew(); return; }
     }
     pcState.lines.querySelector('.sr-crt-ctrl')?.remove();
@@ -1352,23 +1552,33 @@ function pcSubmitText() {
         if (entry.lines.length === 1) pcSay([t('pcx_write_more')], () => { const c = pcState && pcState.lines.querySelector('.sr-crt-ctrl'); if (c) { pcState.lines.appendChild(c); pcScroll(); } });
         return;
     }
-    // בסוף שיחה (או בשלב שכבר נענה): מתחילים שיחה חדשה, ומה שנכתב עונה על השאלה הראשונה
-    if (PCX[entry.node].end || (entry.pick !== undefined && entry.pick !== null)) {
+    // 🤖 עם AI השיחה פשוט ממשיכה (גם בסוף שיחה). בלי חיבור - כמו קודם: בסוף שיחה (או בשלב שכבר נענה) מתחילים
+    // שיחה חדשה, ומה שנכתב עונה על השאלה הראשונה
+    if (!pcCanAsk() && (PCX[entry.node].end || PCX[entry.node].ai || (entry.pick !== undefined && entry.pick !== null))) {
         pcState.history = [{ node: 'root' }];
         pcState.saved = null;
+        pcState.chatId = null;
         pcRenderAll(false);
     }
     pcFree(text);
 }
-// מה שנכתב חופשי → התשובה הכי קרובה בשלב הזה
+function pcCanAsk() { return pcCanSync() && typeof SUPABASE_URL !== 'undefined'; }
+function pcWordCount(text) { return pcSplit(pcFold(text).replace(/[^\p{L}\p{N}\p{M}\s]/gu, ' ')).filter(Boolean).length; }
+// מה שנכתב חופשי: קצר (עד 3 מילים) ומתאים לאחת התשובות בשלב הזה ("טוב", "בעוד שעה") → כמו ללחוץ עליה, בלי AI.
+// כל השאר → AI שמבין מה נכתב ועונה לזה (pcAsk). בלי חיבור - התשובה הכי קרובה, כמו קודם
 function pcFree(text) {
     const entry = pcLast();
     const node = PCX[entry.node];
     const opts = pcOpts(entry);
+    const open = !node.ai && !node.end && (entry.pick === undefined || entry.pick === null);
+    const ask = pcCanAsk();
     let value = null;
-    if (opts) value = pcMatch(text, opts.map(([key], i) => ({ key, value: i })));
-    else if (node.task) value = pcMatch(text, [{ key: 'pcx_task_today', value: 'today' }]) || 'ok';
-    else if (node.when) value = pcMatch(text, PCX_WHEN.map((_, i) => ({ key: 'pcx_when_' + i, value: i })));
+    if (open && (!ask || pcWordCount(text) <= 3)) {
+        if (opts) value = pcMatch(text, opts.map(([key], i) => ({ key, value: i })));
+        else if (node.task) value = pcMatch(text, [{ key: 'pcx_task_today', value: 'today' }]) || 'ok';
+        else if (node.when) value = pcMatch(text, PCX_WHEN.map((_, i) => ({ key: 'pcx_when_' + i, value: i })));
+    }
+    if (value === null && ask) { pcAsk(text); return; }
     if (value === null) {
         pcLine(text, 'me', 'is-free');
         pcCondense();
@@ -1382,6 +1592,108 @@ function pcFree(text) {
     }
     if (node.when) { pcPickWhen(value, text); return; }
     pcPick(value, text);
+}
+
+// 🤖 AI עונה למה שנכתב (room-pc-ai; בחירתה 2026-12-19, רעיונות 31 + 34): המחשב "מקליד", ואז תשובה קצרה ורכה - ולפעמים
+// צעד קטן אחד שאפשר להוסיף להיום שלי. כל תשובה = פעולת AI אחת. אם לא הצליח - מה שנכתב חוזר לשורת הכתיבה, ולא נספר
+async function pcAsk(text) {
+    const st = pcState;
+    if (!st || st.busy) return;
+    st.lines.querySelector('.sr-crt-ctrl')?.remove();
+    st.lines.querySelectorAll('.sr-crt-note').forEach(el => el.remove());
+    const convo = pcTranscript();
+    const me = pcLine(text, 'me', 'is-free');
+    pcCondense();
+    const typing = pcLine('···', 'bot', 'sr-crt-typing');
+    pcScroll();
+    st.busy = true;
+    const seq = st.seq;
+    let res = null, out = {};
+    try {
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
+        if (!token) throw new Error('no session');
+        res = await fetch(`${SUPABASE_URL}/functions/v1/room-pc-ai`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ text, history: convo, lang: currentLang }),
+        });
+        out = await res.json().catch(() => ({}));
+    } catch (e) {
+        out = { error: 'failed' };
+    }
+    // בינתיים יצאו מהמחשב / פתחו שיחה אחרת / כיבו - התשובה לא נכנסת לשום מקום
+    if (pcState !== st || seq !== st.seq || !typing.isConnected) return;
+    typing.remove();
+    st.busy = false;
+    const giveBack = () => {
+        me.remove();
+        const input = st.el.querySelector('.sr-crt-input input');
+        if (input && !input.value) input.value = text;
+        pcCondense();
+        pcShowControls(pcLast());
+        pcScroll();
+    };
+    if (res && (res.status === 402 || out.error === 'limit_reached')) {
+        giveBack();
+        if (typeof openAiTopupSheet === 'function') openAiTopupSheet();
+        else showAppToast(t('ai_monthly_limit_reached'), 'error');
+        return;
+    }
+    if (!res || !res.ok || !out.ok || !out.reply) {
+        giveBack();
+        pcLine(t('room_pc_ai_fail'), 'bot', 'sr-crt-note');
+        pcScroll();
+        return;
+    }
+    const entry = { node: 'ai', said: text, reply: String(out.reply) };
+    if (out.task) entry.task = String(out.task);
+    st.history.push(entry);
+    pcLine(entry.reply, 'bot');
+    if (entry.task) pcAiTask(entry);
+    pcScroll();
+    pcUpdateNav();
+    pcSave();
+    if (typeof loadAiUsage === 'function') loadAiUsage().catch(() => {});
+}
+// מה שבמסך עד עכשיו (המחשב / אני), השורות האחרונות - כדי שה-AI יבין את ההמשך
+function pcTranscript() {
+    const out = [];
+    Array.from(pcState.lines.children).forEach(el => {
+        if (el.classList.contains('sr-crt-meta') || el.classList.contains('sr-crt-typing') || el.classList.contains('sr-crt-note')) return;
+        if (el.classList.contains('sr-crt-me')) { const x = el.textContent.trim(); if (x && x !== '✍️ ···') out.push({ who: 'me', text: x }); }
+        else if (el.classList.contains('sr-crt-bot')) { const x = el.textContent.trim(); if (x) out.push({ who: 'bot', text: x }); }
+        else if (el.classList.contains('sr-crt-task')) { const x = el.querySelector('span')?.textContent.trim(); if (x) out.push({ who: 'bot', text: x }); }
+    });
+    return out.slice(-24);
+}
+// הצעד הקטן שה-AI הציע: כרטיס עם "להיום שלי" (נכנס כמשימה להיום, פעם אחת)
+function pcAiTask(entry) {
+    const card = document.createElement('div');
+    card.className = 'sr-crt-task sr-crt-aitask' + (entry.added ? ' is-done' : '');
+    card.innerHTML = `<b>${srEsc(pcNoEmoji(t('pcx_task_label')))}</b><span>${srEsc(entry.task)}</span>`;
+    if (entry.added) {
+        card.insertAdjacentHTML('beforeend', `<em class="sr-crt-aitask-ok">${SR_CHECK_SVG}${srEsc(pcNoEmoji(t('pcx_task_added')))}</em>`);
+    } else {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sr-crt-aitask-add';
+        b.textContent = pcNoEmoji(t('pcx_task_today'));
+        b.addEventListener('click', async () => {
+            if (b.disabled) return;
+            b.disabled = true;
+            const ok = await pcAddTodayTask(entry.task);
+            if (!ok) { b.disabled = false; return; }
+            entry.added = true;
+            showAppToast(t('pcx_task_added'));
+            card.classList.add('is-done');
+            b.outerHTML = `<em class="sr-crt-aitask-ok">${SR_CHECK_SVG}${srEsc(pcNoEmoji(t('pcx_task_added')))}</em>`;
+            pcSave();
+        });
+        card.appendChild(b);
+    }
+    pcState.lines.appendChild(card);
+    return card;
 }
 async function pcWriteDone(saveNote) {
     if (!pcState || pcState.writing !== pcLast()) return;
@@ -1437,6 +1749,14 @@ function pcBack() {
     if (!pcState) return;
     pcStopTimers();
     const h = pcState.history;
+    // תשובת AI: חזרה = מורידים אותה (ומה שנכתב לפניה), והשלב שלפניה חוזר כמו שהיה
+    if (PCX[pcLast().node].ai) {
+        h.pop();
+        pcState.writing = null;
+        pcRenderAll(false);
+        pcSave();
+        return;
+    }
     const answered = e => e.pick !== undefined && e.pick !== null;
     if (!answered(pcLast())) {
         if (h.length <= 1) return;
@@ -1453,10 +1773,15 @@ function pcBack() {
 function pcNew() {
     if (!pcState || pcState.off) return;
     pcStopTimers();
+    // השיחה הקודמת כבר שמורה (ונשארת ב"השיחות שלי") - החדשה תישמר כשיענו בה משהו
+    if (pcState.saveTimer) pcSaveNow(pcState);
+    pcState.seq++;
     pcState.history = [{ node: 'root' }];
     pcState.saved = null;
+    pcState.chatId = null;
+    pcState.writing = null;
     pcRenderAll(true);
-    pcSave();
+    pcHistRender();
 }
 function pcUpdateNav() {
     if (!pcState) return;

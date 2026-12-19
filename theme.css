@@ -17809,6 +17809,47 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .srs-tour-next { border: 0; background: linear-gradient(135deg, #ffd98a, #f2b95c); color: #3a2410; }
 @media (prefers-reduced-motion: reduce) { .srs-tour-ring, .srs-tour-bubble { animation: none; transition: none; } }
 
+/* 💻 המחשב עם AI (2026-12-19): "השיחות שלי" - כפתור קטן למעלה ורשימה שנפתחת מהצד, בזכוכית הירוקה של המחשב */
+.sr-pc .sr-sub-head > span { display: flex; justify-content: flex-end; }
+.sr-pc-histbtn { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .72); color: #1f4a35; box-shadow: 0 4px 12px rgba(31, 74, 53, .14); cursor: pointer; }
+.sr-pc-histbtn svg { width: 21px; height: 21px; }
+.sr-pc-histbtn[aria-expanded="true"] { background: #1f4a35; color: #fff; }
+.sr-pc-histbtn:focus-visible { outline: 2px solid #1f4a35; outline-offset: 2px; }
+.sr-pc-hist-dim { position: absolute; inset: 0; z-index: 39; background: rgba(31, 74, 53, .22); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: srFadeIn .2s ease-out; }
+.sr-pc-hist { position: absolute; top: 0; bottom: 0; inset-inline-start: 0; z-index: 40; width: min(84%, 310px); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 18px 12px 16px; border-start-end-radius: 26px; border-end-end-radius: 26px; background: linear-gradient(180deg, #f7fdf8, #e8f5eb); border-inline-end: 1px solid #fff; box-shadow: 10px 0 34px rgba(31, 74, 53, .18); color: #1f4a35; animation: srPcHistIn .28s ease-out; }
+.sr-pc-hist[hidden], .sr-pc-hist-dim[hidden] { display: none; }
+[dir="rtl"] .sr-pc-hist { box-shadow: -10px 0 34px rgba(31, 74, 53, .18); animation-name: srPcHistInRtl; }
+@keyframes srPcHistIn { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes srPcHistInRtl { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* פרח קטן בפינה התחתונה של הרשימה - כמו הפרחים בפינות המחשב */
+.sr-pc-hist::after { content: ""; position: absolute; bottom: 14px; inset-inline-end: 14px; width: 34px; height: 34px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cg fill='%237fcf9a'%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(0 15 15)'/%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(72 15 15)'/%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(144 15 15)'/%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(216 15 15)'/%3E%3Cellipse cx='15' cy='7.5' rx='4.5' ry='7' transform='rotate(288 15 15)'/%3E%3C/g%3E%3Ccircle cx='15' cy='15' r='3.6' fill='%23fff6c2'/%3E%3C/svg%3E") center / contain no-repeat; opacity: .85; pointer-events: none; }
+.sr-pc-hist-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 4px; }
+.sr-pc-hist-head b { display: flex; align-items: center; gap: 8px; font-size: 1.02rem; min-width: 0; overflow-wrap: anywhere; }
+.sr-pc-hist-head b svg { flex: none; width: 20px; height: 20px; color: #3f9a64; }
+.sr-pc-hist-x { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .8); color: #1f4a35; font: inherit; font-size: .95rem; cursor: pointer; }
+.sr-pc-hist-new { min-height: 42px; padding: 8px 14px; border: 1.5px solid #7fcf9a; border-radius: 14px; background: #fff; color: #1f4a35; font: inherit; font-size: .9rem; font-weight: 700; text-align: center; cursor: pointer; }
+.sr-pc-hist-new:hover, .sr-pc-hist-new:focus-visible { border-color: #3f9a64; outline: none; }
+.sr-pc-hist-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px 2px 44px; }
+.sr-pc-chat { display: flex; align-items: stretch; gap: 2px; border-radius: 14px; background: rgba(255, 255, 255, .62); }
+.sr-pc-chat.is-on { background: #fff; box-shadow: inset 0 0 0 1.5px #7fcf9a; }
+.sr-pc-chat-open { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.sr-pc-chat-open > svg { flex: none; width: 24px; height: 24px; margin-top: 1px; }
+.sr-pc-chat-open > span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sr-pc-chat-open b { font-size: .86rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.sr-pc-chat-open small { font-size: .74rem; color: rgba(31, 74, 53, .62); }
+.sr-pc-chat-open:focus-visible { outline: 2px solid #3f9a64; outline-offset: -2px; border-radius: 14px; }
+.sr-pc-chat-del { flex: none; width: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: rgba(31, 74, 53, .5); font: inherit; font-size: .8rem; cursor: pointer; border-radius: 12px; }
+.sr-pc-chat-del:hover, .sr-pc-chat-del:focus-visible { color: #7a4fc0; background: rgba(122, 79, 192, .08); outline: none; }
+.sr-pc-hist-empty { margin: 10px 4px; font-size: .86rem; line-height: 1.5; color: rgba(31, 74, 53, .7); text-align: center; }
+.sr-pc-hist-wait { align-self: center; padding: 12px; letter-spacing: .25em; color: rgba(31, 74, 53, .55); }
+/* הצעד הקטן שה-AI הציע, ו"לא הצלחתי לענות" */
+.sr-pc .sr-crt-aitask { gap: 6px; }
+.sr-crt-aitask-add { align-self: flex-start; min-height: 36px; padding: 6px 14px; border: 0; border-radius: 99px; background: #1f4a35; color: #fff; font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; }
+.sr-crt-aitask-add:disabled { opacity: .6; cursor: default; }
+.sr-crt-aitask-ok { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-size: .82rem; font-weight: 700; color: #3f9a64; }
+.sr-pc .sr-crt-bot.sr-crt-note { background: rgba(255, 255, 255, .6); color: rgba(31, 74, 53, .8); font-size: .88rem; }
+@media (prefers-reduced-motion: reduce) { .sr-pc-hist, .sr-pc-hist-dim { animation: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
