@@ -531,6 +531,7 @@ function nmChallengeCardHtml(c, mode) {
             <div class="nm-ch-actions">
                 ${c.free_days ? `<button type="button" class="nm-chip${mark === 'free' ? ' on' : ''}" onclick="nmMarkChallengeDay('${c.id}', '${st.today}', 'free')" ${st.freeLeft > 0 || mark === 'free' ? '' : 'disabled'} title="${nmEsc(t('nm_ch_free_left').replace('{n}', Math.max(0, st.freeLeft)))}">🍕 ${nmEsc(t('nm_ch_free_btn'))} · <bdi dir="ltr">${nmFmt(Math.max(0, st.freeLeft))}</bdi></button>` : ''}
                 ${yesterdayOpen ? `<button type="button" class="nm-link-btn" onclick="nmAskChallengeYesterday('${c.id}')">${nmEsc(t('nm_ch_yesterday_q'))}</button>` : ''}
+                ${mode !== 'sheet' && typeof frcCardChipHtml === 'function' ? frcCardChipHtml(c) : ''}
                 ${full ? '' : `<button type="button" class="nm-link-btn nm-ch-more" onclick="nmOpenChallenge('${c.challenge_key}')">${nmEsc(t('nm_ch_details'))}</button>`}
             </div>
         </div>`;
@@ -690,6 +691,7 @@ function nmOpenChallenge(key) {
         if (act) {
             main = `
                 ${nmChallengeCardHtml(act, 'sheet')}
+                ${typeof frcOwnerBlockHtml === 'function' ? frcOwnerBlockHtml(act) : ''}
                 ${confirmCancel
                     ? `<p class="nm-soft-warn">${nmEsc(t('nm_ch_cancel_confirm'))}</p>
                        <button type="button" class="nm-row-btn nm-danger" data-cancel-yes>${nmEsc(t('nm_ch_cancel'))}</button>`
@@ -734,6 +736,8 @@ function nmOpenChallenge(key) {
             const ok = await nmStartChallenge(key, other ? otherDate : sel);
             if (ok) ov.remove(); else sb.disabled = false;
         });
+        // 🤝 אתגר עם חבר (friend-challenge.js): ההזמנה / החברים
+        if (act && typeof frcBindOwner === 'function') frcBindOwner(sheet, act);
         const kb = sheet.querySelector('[data-keep]');
         if (kb) kb.addEventListener('click', () => { ov.remove(); nmKeepAsDaily(key); });
         const cb = sheet.querySelector('[data-cancel]');

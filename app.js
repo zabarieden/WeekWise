@@ -4250,6 +4250,8 @@ async function initAppAfterAuth(user) {
     const toursFresh = await devToursFreshStart(user);
     handleCheckoutReturn();
     handlePromoLink();
+    // 🤝 אתגר עם חבר (friend-challenge.js): האתגרים המשותפים, וקישור הזמנה (?fc=) שחיכה להתחברות
+    if (typeof frcAfterLogin === 'function') frcAfterLogin();
     recordAppOpen();
     // loadFinanceCycleSetting מחוץ ל-Promise.all שלמטה ומחכה לו קודם: loadFinanceData
     // (בפנים ה-Promise.all) קורא ל-getFinanceCycleStartDay באופן סינכרוני כדי לחשב
@@ -8844,7 +8846,8 @@ async function loadTodayTasks() {
     const events = allEvents.filter(item => item.source !== 'daily_focus');
     // משימות היעדים של היום (אתגר ימים, תזכורות) ומשימת הקריאה היומית (הספרים שלי); האתגרים של Nourish+ - בלשונית "תזונה",
     // ואתגר השבוע (סידור המיטה, שיחה עם מישהו...) - גם ב"הכול" (בחירתה 2026-12-19, ר' buildMyDayItems ב-home.js)
-    const goalItems = getPeekGoalTaskItems().concat(typeof getPeekBookTaskItems === 'function' ? getPeekBookTaskItems() : [], typeof getPeekChallengeItems === 'function' ? getPeekChallengeItems().map(c => ({ ...c, food: !c.week })) : []);
+    // 🤝 אתגר עם חבר שהצטרפתי אליו (friend-challenge.js) - ב"הכול", לכל מי שיש לו את האפליקציה (גם בלי Nourish+)
+    const goalItems = getPeekGoalTaskItems().concat(typeof getPeekBookTaskItems === 'function' ? getPeekBookTaskItems() : [], typeof getPeekChallengeItems === 'function' ? getPeekChallengeItems().map(c => ({ ...c, food: !c.week })) : [], typeof getPeekFriendChallengeItems === 'function' ? getPeekFriendChallengeItems() : []);
     // "היום שלי" (ר' home.js): הלו"ז הקבוע, משימות/אירועים/פגישות של היום, הצעדים הקטנים, השגרה
     // של היום וארוחות New Me – בציר זמן אחד. התשובות ל"מה חשוב לך היום" הן בועות תזכורת ולא משימות,
     // ולא נספרות בחגיגת "הכל בוצע" למטה
@@ -9569,7 +9572,7 @@ function visionCheckedOn(goalId, milestoneId, dateStr) {
 function calendarGoalItemsForDate(dateStr) {
     const today = getLocalDateString();
     if (dateStr === today) {
-        return getPeekGoalTaskItems().concat(typeof getPeekBookTaskItems === 'function' ? getPeekBookTaskItems() : [], typeof getPeekChallengeItems === 'function' ? getPeekChallengeItems() : []).map(item => ({ ...item, live: true }));
+        return getPeekGoalTaskItems().concat(typeof getPeekBookTaskItems === 'function' ? getPeekBookTaskItems() : [], typeof getPeekChallengeItems === 'function' ? getPeekChallengeItems() : [], typeof getPeekFriendChallengeItems === 'function' ? getPeekFriendChallengeItems() : []).map(item => ({ ...item, live: true }));
     }
     const [y, m, d] = dateStr.split('-').map(Number);
     const weekday = new Date(y, m - 1, d).getDay();
@@ -13601,7 +13604,7 @@ document.addEventListener('pointerdown', e => {
 const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'video_guide', 'ai_help', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'press_twice', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
-    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'myday_all_done', 'myday_food', 'fd_mood', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_note_glow','home_lists_btn', 'home_focus', 'place_nav', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
+    { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'friend_challenge_link', 'myday_all_done', 'myday_food', 'fd_mood', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_note_glow','home_lists_btn', 'home_focus', 'place_nav', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'keep', 'my_lists'] },
@@ -13618,7 +13621,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_food_qty', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
     { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_custom_kcal', 'new_me_tracking', 'new_me_ai_log', 'new_me_swap', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_free_day', 'new_me_month','new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link', 'nm_hunger', 'nm_week_tip'] },
-    { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'new_me_week_challenge', 'new_me_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar'] },
+    { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'new_me_week_challenge', 'new_me_challenges', 'nm_friend_challenge', 'new_me_challenge_journal', 'new_me_letter_gift', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar'] },
     { tab: 'settings', head: 'settings_cat_appearance', ids: ['change_language', 'night_mode', 'theme_mode', 'text_size', 'settings_folds', 'ai_icon'] },
     { tab: 'settings', head: 'settings_cat_personalization', ids: ['myday_water_toggle', 'ai_budget_switch'] },
     { tab: 'settings', head: 'settings_cat_notifications', ids: ['notifications_not_arriving', 'reminder_chime', 'notification_action_buttons', 'reminders_one_place'] },
@@ -28087,7 +28090,8 @@ function buildPeekGoalTaskRow(item) {
     row.appendChild(text);
     if (item.tag) {
         const tag = document.createElement('span');
-        tag.className = 'today-goal-task-tag' + (item.week ? ' is-week' : '');
+        // 🤝 wrapTag (אתגר עם חבר - "אתגר עם {שם}"): השם שמישהו בחר לא נחתך, גם מחוץ ל"היום שלי"
+        tag.className = 'today-goal-task-tag' + (item.week ? ' is-week' : '') + (item.wrapTag ? ' is-wrap' : '');
         tag.textContent = item.tag;
         // ✦ אתגר השבוע: הניצוץ המצויר לפני "אתגר השבוע" (ציור קבוע מהקוד, לא טקסט של המשתמש)
         if (item.tagIcon) tag.insertAdjacentHTML('afterbegin', item.tagIcon);

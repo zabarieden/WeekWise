@@ -17850,6 +17850,53 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .sr-pc .sr-crt-bot.sr-crt-note { background: rgba(255, 255, 255, .6); color: rgba(31, 74, 53, .8); font-size: .88rem; }
 @media (prefers-reduced-motion: reduce) { .sr-pc-hist, .sr-pc-hist-dim { animation: none; } }
 
+/* 🤝 אתגר עם חבר (friend-challenge.js): הגיליונות של ההזמנה, ההצטרפות ו"כולם" - על הבסיס של הגיליונות של Nourish+
+   (גם למי שאין Nourish+), ובתוך Nourish+ החברים בגיליון האתגר ובכרטיס */
+.frc-overlay { --nm-grad: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); }
+.frc-sheet .frc-icon { font-size: 1.7rem; }
+.frc-task { margin: 0; font-size: .92rem; line-height: 1.5; color: var(--text-primary); font-weight: 600; }
+.frc-input { width: 100%; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .95rem; padding: 12px 14px; }
+.frc-input:focus { outline: none; border-color: var(--accent-purple); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-purple) 18%, transparent); }
+.frc-msg { resize: vertical; min-height: 96px; line-height: 1.5; }
+.frc-input.frc-need { border-color: var(--accent-purple); animation: frcNeed .35s ease 2; }
+@keyframes frcNeed { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.frc-ai-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: normal; text-align: start; }
+.frc-ai-btn.is-busy { opacity: .6; animation: frcBusy 1.1s ease-in-out infinite; }
+@keyframes frcBusy { 50% { opacity: .35; } }
+.frc-members { display: flex; flex-direction: column; gap: 8px; }
+.frc-member { padding: 10px 12px; border-radius: 14px; background: var(--bg-row); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.frc-member.is-me { border-color: color-mix(in srgb, var(--accent-purple) 45%, var(--border-color)); }
+.frc-member-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.frc-name { min-width: 0; overflow-wrap: anywhere; font-size: .92rem; color: var(--text-primary); }
+.frc-me { font-weight: 600; color: var(--text-secondary); font-size: .8rem; }
+.frc-count { flex-shrink: 0; font-size: .8rem; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.frc-dots { display: flex; flex-wrap: wrap; gap: 5px; }
+.frc-dot { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; box-sizing: border-box; border: 1.5px solid var(--border-color); color: #fff; }
+.frc-dot.done { background: var(--nm-grad); border-color: transparent; }
+.frc-dot.future { opacity: .45; }
+.frc-dot.past { opacity: .6; }
+.frc-dot.today { outline: 2px solid var(--accent-pink); outline-offset: 1px; }
+.frc-check { width: 13px; height: 13px; display: block; }
+.frc-today-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.frc-today-btn .frc-check { width: 18px; height: 18px; }
+.frc-today-btn.is-on { background: color-mix(in srgb, var(--accent-purple) 14%, var(--bg-row)); color: var(--text-primary); box-shadow: none; border: 1px solid color-mix(in srgb, var(--accent-purple) 40%, transparent); }
+.frc-today-btn.is-on .frc-check { color: var(--accent-purple); }
+/* בתוך Nourish+: החברים בגיליון האתגר */
+.frc-owner { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 16px; background: var(--bg-row); border: 1px solid var(--border-color); }
+.frc-owner-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: .86rem; font-weight: 700; color: var(--text-primary); }
+.frc-owner-head .nm-link-btn { align-self: center; flex-shrink: 0; }
+.frc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.frc-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 5px 10px; border-radius: 999px; font-size: .8rem; border: 1px solid var(--border-color); color: var(--text-primary); overflow-wrap: anywhere; }
+.frc-chip.on { background: var(--nm-grad); color: #fff; border-color: transparent; }
+.frc-chip .frc-check { width: 12px; height: 12px; }
+.frc-wait { font-size: .82rem; color: var(--text-secondary); }
+.frc-card-chip { display: inline-flex; align-items: center; gap: 4px; }
+/* השורה ב"היום שלי" / ביום בלוח השנה: "אתגר עם {שם}" יורד שורה ולא נחתך */
+.today-goal-task-tag.is-wrap { max-width: 100%; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+/* שיתוף שנפתח מתוך גיליון (אתגר עם חבר ועוד) - מעל הגיליון */
+#modal-share-picker.apple-modal { z-index: 2700; }
+@media (prefers-reduced-motion: reduce) { .frc-input.frc-need, .frc-ai-btn.is-busy { animation: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

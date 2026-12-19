@@ -7,7 +7,7 @@
 const NOURISH_SCRIPTS = [
     'new-me-data.js?v=28',
     'new-me.js?v=126',
-    'new-me-challenges.js?v=25',
+    'new-me-challenges.js?v=26',
     'secret-room.js?v=47',
     'secret-places.js?v=45',
     'new-me-game.js?v=30',

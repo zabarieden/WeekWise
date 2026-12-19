@@ -1929,7 +1929,7 @@ translations.zh = {
     room_pc_heard: "我听到了。谢谢你说出来。这些只留在这里。",
     room_pc_input: "写在这里",
     room_pc_ok: "一般般",
-    room_pc_private: "你的对话保存在你的账户中，每一段都可以删除", room_pc_chats: "我的对话", room_pc_chats_empty: "还没有保存的对话", room_pc_chat_delete_title: "删除这段对话？", room_pc_chat_delete_confirm: "这段对话会从你的所有设备上删除，且无法恢复。", room_pc_ai_fail: "这次没能回复。稍等片刻可以再发送一次。", room_pc_try_again: "这次没有成功。稍后可以再试一次。",
+    room_pc_private: "你的对话保存在你的账户中，每一段都可以删除", room_pc_chats: "我的对话", room_pc_chats_empty: "还没有保存的对话", room_pc_chat_delete_title: "删除这段对话？", room_pc_chat_delete_confirm: "这段对话会从你的所有设备上删除，且无法恢复。", room_pc_ai_fail: "这次没能回复。稍等片刻可以再发送一次。", room_pc_try_again: "这次没有成功。稍后可以再试一次。", frc_kind: "和朋友一起挑战", frc_invite_btn: "邀请朋友加入挑战", frc_invite_more: "邀请更多朋友", frc_see_all: "查看所有人", frc_tag_with: "与 {name} 的挑战", frc_me: "我", frc_ended: "挑战已结束", frc_mark_today: "今天完成了", frc_marked_today: "今天已打卡", frc_leave: "退出挑战", frc_leave_confirm: "要退出吗？你的 ✓ 会从挑战中移除，之后可以通过链接重新加入。", frc_stop: "关闭共享挑战", frc_stop_confirm: "要关闭吗？共享挑战会对所有人关闭，你自己的挑战照常继续。", frc_stopped: "共享挑战已关闭", frc_left: "你已退出挑战", frc_waiting: "还没有朋友加入", frc_name_label: "大家会看到的名字", frc_msg_label: "邀请内容", frc_invite_msg: "要不要和我一起做个挑战？“{title}”– {n} 天。每天打个 ✓，还能看到大家的进展 💜", frc_ai_btn: "用 AI 写个性化邀请", frc_ai_fail: "暂时无法生成，请再试一次", frc_send_btn: "发送邀请", frc_invite_from: "来自 {name} 的邀请", frc_members_n: "已加入：{n} 人", frc_join_btn: "加入挑战", frc_joined: "挑战已添加到“{myday}”", frc_link_bad: "这个链接无法使用 – 可以请对方发个新链接", frc_link_ended: "这个挑战已经结束了", frc_full: "这个挑战已满 – 每个挑战最多 10 人", frc_all_today: "今天大家都打卡了 ✓", faq_q_nm_friend_challenge: "怎么和朋友一起做挑战？", faq_a_nm_friend_challenge: "在进行中的挑战页面里有“邀请朋友加入挑战”：选一个大家会看到的名字，邀请内容已经写好了（可以修改，也可以用“用 AI 写个性化邀请”– 1 次 AI 操作），然后发送链接。任何在应用里有账号的人都可以通过链接加入，不需要 NOT10 Nourish+。在共享挑战里，大家只能看到挑战名称、天数、名字和每个人的 ✓，看不到 Nourish+ 的其他内容（比如菜单和体重都不会显示）。你的 ✓ 会在你打卡挑战时自动同步，朋友们会显示在挑战页面和挑战卡片上（“查看所有人”）。每个挑战最多 10 人。你可以随时关闭共享挑战，你自己的挑战照常继续。", faq_q_friend_challenge_link: "收到了和朋友一起挑战的链接，该怎么做？", faq_a_friend_challenge_link: "打开链接并登录应用（或注册）。会出现一个邀请，显示挑战名称、来自谁以及天数：选一个大家会看到的名字，点“加入挑战”。之后，这个挑战会在“我的一天”（“全部”标签）里有一行，可以给今天打 ✓，旁边的 ⓘ 可以看到所有人：每个人的名字和每天的 ✓。大家只能看到你选的名字和你的 ✓，看不到应用里的其他内容。“退出挑战”会删除你的 ✓，之后还可以用同一个链接重新加入。",
     room_pc_q: "今天过得怎么样？",
     room_pc_r_good: "真好。今天有什么小事让你感觉不错？",
     room_pc_r_hard: "我在这儿。难熬的日子会过去的。要不要试一件小事？",
@@ -4354,4 +4354,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '859';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '861';
