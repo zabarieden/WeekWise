@@ -333,7 +333,7 @@ function srpInitPorch(box) {
 // מהפיה של המנורה, הרוח (world/genie.png) יוצאת קטנה ומסתובבת בספירלה עד שהיא גדולה באמצע, ואז שואלת. ההמשך - בהמשך
 const SRP_GENIE_FROM = { x: 254 / 390, y: 586 / 844 };   // הפיה של המנורה בציור
 // פעם ביום (לפי בקשה מפורשת, 2026-10-20: "באותו היום אי אפשר שוב לחזור לגיני אחרי שרשמנו מה שרשמנו"): אחרי שמשאלה
-// נשמרה (ליעד / ליומן) או שענו "לא" - הרוח נחה עד מחר. מהפעם השנייה היא שואלת קודם "רוצים לשנות עוד משהו בחיים?"
+// נשמרה (ל"היום שלי" / ל"יומן החלומות") או שענו "לא" - הרוח נחה עד מחר. מהפעם השנייה היא שואלת קודם "רוצים לשנות עוד משהו בחיים?"
 // (new_me_room.genie_last_at)
 function srpGenieLastDay() {
     const at = typeof roomState !== 'undefined' && roomState && roomState.genie_last_at;
@@ -372,57 +372,50 @@ function srpOpenGenie(box, opts = {}) {
     srpCleanups.push(() => layer.remove());
 }
 
-// 🧞 השיחה עם רוח היער: משאלה → איך זה ירגיש → מה קשה → איך הופכים את הקושי לטובה → כמה זמן → צעד ראשון → עוד שני
-// צעדים → "אם… אז…" → המשאלה מסוכמת על מגילה, ואפשר להפוך אותה ליעד ב"היעדים שלי" (הצעדים = התחנות בשביל) או לשמור
-// ביומן. בלי AI ובלי לשמור כלום עד שבוחרים (דרך WOOP הידועה: משאלה, תוצאה, מכשול, תוכנית)
+// 🧞 השיחה עם רוח היער - בלי AI ובלי לשמור כלום עד שבוחרים
+// ✂️ 3 שאלות קלילות בלבד (בקשתה 2026-12-19: "נפרק את כל הדברים הראשונים ונשאיר כזה 3 שאלות קלילות ואיך אפשר לשנות את זה"
+// + "שלא יהיה ארוך מידי"): המשאלה, איך זה ירגיש, ואיך מתחילים - צעד קטן אחד. בסוף: הצעד נכנס ל"היום שלי", או המשאלה
+// נשמרת ב"יומן החלומות"
 const SRP_GENIE_STEPS = [
-    // שאלה אחת (לפי בקשה מפורשת, 2026-10-22: "אני רוצה שהשאלות יהיו ביחד - תסנכרן אותם למשהו אחד נורמלי")
     { k: 'wish', q: 'room_genie_q1', ph: 'room_genie_ph_wish', need: true },
     { k: 'feel', q: 'room_genie_feel_q', react: 'room_genie_react_wish' },
-    { k: 'hard', q: 'room_genie_hard_q', react: 'room_genie_react_feel' },
-    { k: 'turn', q: 'room_genie_turn_q', sub: 'room_genie_turn_ex', react: 'room_genie_react_hard' },
-    { k: 'time', q: 'room_genie_time_q', react: 'room_genie_react_turn', chips: ['week', 'month', 'months', 'year', 'more'] },
-    { k: 'step1', q: 'room_genie_step1_q', react: 'room_genie_react_time' },
-    { k: 'steps', q: 'room_genie_steps_q', react: 'room_genie_react_step1', two: ['step2', 'step3'] },
-    { k: 'plan', q: 'room_genie_plan_q', react: 'room_genie_react_steps', two: ['if', 'then'] },
+    { k: 'step1', q: 'room_genie_how_q', react: 'room_genie_react_feel' },
 ];
-const SRP_GENIE_DAYS = { week: 7, month: 30, months: 90, year: 365 };
+// השמות של המקומות בשפה של האפליקציה: "היום שלי" ו"יומן החלומות"
+const srpGenieTo = (key, where) => t(key).replace('{name}', t(where === 'dream' ? 'dream_title' : 'today_tasks_title'));
 function srpGenieTalk(layer, close, opts = {}) {
     const card = layer.querySelector('.srp-genie-ask');
     const a = {};
-    let i = 0, saved = { goal: false, diary: false };
+    let i = 0, saved = { myday: false, dream: false };
     const val = k => String(a[k] || '').trim();
-    const field = (k, ph, multi) => multi
-        ? `<textarea class="srp-genie-input" data-k="${k}" rows="3" maxlength="400" placeholder="${srEsc(t(ph))}">${srEsc(a[k] || '')}</textarea>`
-        : `<input type="text" class="srp-genie-input" data-k="${k}" maxlength="160" placeholder="${srEsc(ph)}" value="${srEsc(a[k] || '')}">`;
+    const field = (k, ph) => `<textarea class="srp-genie-input" data-k="${k}" rows="3" maxlength="400" placeholder="${srEsc(t(ph))}">${srEsc(a[k] || '')}</textarea>`;
     const summaryRows = () => [
-        ['🌠', 'room_genie_sum_wish', val('wish')], ['🌈', 'room_genie_sum_feel', val('feel')], ['🪨', 'room_genie_sum_hard', val('hard')],
-        ['💡', 'room_genie_sum_turn', val('turn')], ['⏳', 'room_genie_sum_time', a.time ? t('room_genie_time_' + a.time) : ''],
-        ['🪜', 'room_genie_sum_steps', [val('step1'), val('step2'), val('step3')].filter(Boolean).map((x, j) => `${j + 1}. ${x}`).join('\n')],
-        ['🛡️', 'room_genie_sum_plan', val('if') || val('then') ? `${t('room_genie_if_ph')} ${val('if')} – ${t('room_genie_then_ph')} ${val('then')}` : ''],
-    ].filter(r => r[2]);
+        ['room_genie_sum_wish', val('wish')], ['room_genie_sum_feel', val('feel')], ['room_genie_sum_first', val('step1')],
+    ].filter(r => r[1]);
     const render = () => {
         layer.classList.toggle('is-talking', true);
         if (i >= SRP_GENIE_STEPS.length) {
             card.innerHTML = `
                 <button type="button" class="srp-genie-x" data-close aria-label="${srEsc(t('close_btn'))}">${SR_CLOSE_SVG}</button>
                 <b class="srp-genie-q">${srEsc(t('room_genie_sum_title'))}</b>
-                <div class="srp-genie-scroll">${summaryRows().map(([ic, k, v]) => `<div class="srp-genie-row"><span class="srp-genie-row-k">${ic} ${srEsc(t(k))}</span><span class="srp-genie-row-v">${srEsc(v)}</span></div>`).join('')}</div>
+                <div class="srp-genie-scroll">${summaryRows().map(([k, v]) => `<div class="srp-genie-row"><span class="srp-genie-row-k">${srEsc(t(k))}</span><span class="srp-genie-row-v">${srEsc(v)}</span></div>`).join('')}</div>
                 <div class="srp-genie-acts">
-                    <button type="button" class="srp-genie-btn is-main" data-goal ${saved.goal ? 'disabled' : ''}>${saved.goal ? '✓ ' + srEsc(t('room_genie_goal_done')) : srEsc(t('room_genie_to_goal'))}</button>
-                    <button type="button" class="srp-genie-btn" data-diary ${saved.diary ? 'disabled' : ''}>${saved.diary ? '✓ ' + srEsc(t('room_genie_diary_done')) : srEsc(t('room_genie_to_diary'))}</button>
+                    <button type="button" class="srp-genie-btn is-main" data-myday ${saved.myday ? 'disabled' : ''}>${srEsc(srpGenieTo(saved.myday ? 'room_genie_myday_done' : 'room_genie_to_myday', 'myday'))}</button>
+                    <button type="button" class="srp-genie-btn" data-dream ${saved.dream ? 'disabled' : ''}>${srEsc(srpGenieTo(saved.dream ? 'room_genie_dream_done' : 'room_genie_to_dream', 'dream'))}</button>
                 </div>`;
         } else {
             const st = SRP_GENIE_STEPS[i];
-            let body;
-            if (st.chips) body = `<div class="srp-genie-chips">${st.chips.map(c => `<button type="button" class="srp-genie-chip${a.time === c ? ' on' : ''}" data-chip="${c}" aria-pressed="${a.time === c}">${srEsc(t('room_genie_time_' + c))}</button>`).join('')}</div>`;
-            else if (st.two) body = st.two.map((k, j) => field(k, st.k === 'plan' ? t(k === 'if' ? 'room_genie_if_ph' : 'room_genie_then_ph') : t('room_genie_step_ph').replace('{n}', j + 2), false)).join('');
-            else body = field(st.k, st.ph || 'room_genie_ph_answer', true);
+            const body = field(st.k, st.ph || 'room_genie_ph_answer');
+            // 💬 כמו שיחה (בקשתה 2026-12-19: "מה אני רשמתי מה הוא רשם צריך לתקן פה"): למעלה בועה עם מה שכתבתי בשאלה הקודמת,
+            // מתחתיה "רוח היער" - התגובה שלה והשאלה הבאה, כך שברור מי אמר מה
+            const prev = i > 0 ? SRP_GENIE_STEPS[i - 1] : null;
+            const mine = prev ? val(prev.k) : '';
             card.innerHTML = `
                 <button type="button" class="srp-genie-x" data-close aria-label="${srEsc(t('close_btn'))}">${SR_CLOSE_SVG}</button>
+                ${mine ? `<div class="srp-genie-me"><small>${srEsc(t('room_genie_me_lbl'))}</small><span>${srEsc(mine)}</span></div>` : ''}
+                <span class="srp-genie-who"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5.5-13 14-14-.6 8.6-5.6 14-14 14z"/><path d="M5 19l7.5-7.5"/></svg>${srEsc(t('room_genie_spirit_lbl'))}</span>
                 ${st.react ? `<span class="srp-genie-react">${srEsc(t(st.react))}</span>` : ''}
                 <b class="srp-genie-q">${srEsc(t(st.q))}</b>
-                ${st.sub ? `<span class="srp-genie-sub">${srEsc(t(st.sub))}</span>` : ''}
                 ${body}
                 <div class="srp-genie-dots" aria-hidden="true">${SRP_GENIE_STEPS.map((_, j) => `<i class="${j < i ? 'done' : j === i ? 'on' : ''}"></i>`).join('')}</div>
                 <div class="srp-genie-acts">
@@ -437,7 +430,6 @@ function srpGenieTalk(layer, close, opts = {}) {
     const collect = () => card.querySelectorAll('[data-k]').forEach(el => { a[el.dataset.k] = el.value; });
     const bind = () => {
         card.querySelector('[data-close]').addEventListener('click', close);
-        card.querySelectorAll('[data-chip]').forEach(b => b.addEventListener('click', () => { a.time = b.dataset.chip; i++; render(); }));
         const next = card.querySelector('[data-next]');
         if (next) next.addEventListener('click', () => {
             collect();
@@ -447,11 +439,11 @@ function srpGenieTalk(layer, close, opts = {}) {
         });
         const back = card.querySelector('[data-back]');
         if (back) back.addEventListener('click', () => { collect(); i = Math.max(0, i - 1); render(); });
-        const goal = card.querySelector('[data-goal]');
-        // נשמר - הרוח נסגרת (לא חוזרים לענות שוב; את היעד אפשר לשנות ב"היעדים שלי")
-        if (goal) goal.addEventListener('click', async () => { goal.disabled = true; if (await srpGenieToGoal(a)) { saved.goal = true; srpGenieMarkDone(); showAppToast(t('room_genie_goal_done')); close(); return; } render(); });
-        const diary = card.querySelector('[data-diary]');
-        if (diary) diary.addEventListener('click', async () => { diary.disabled = true; if (await srpGenieToDiary(summaryRows())) { saved.diary = true; srpGenieMarkDone(); showAppToast(t('room_genie_diary_done')); close(); return; } render(); });
+        // נשמר - הרוח נסגרת (לא חוזרים לענות שוב). הצעד הראשון (או המשאלה, אם לא נכתב צעד) = משימה ב"היום שלי" של היום
+        const myday = card.querySelector('[data-myday]');
+        if (myday) myday.addEventListener('click', async () => { myday.disabled = true; if (await pcAddTodayTask((val('step1') || val('wish')).slice(0, 200))) { saved.myday = true; srpGenieMarkDone(); showAppToast(srpGenieTo('room_genie_myday_done', 'myday')); close(); return; } render(); });
+        const dream = card.querySelector('[data-dream]');
+        if (dream) dream.addEventListener('click', async () => { dream.disabled = true; if (await srpGenieToDream(a)) { saved.dream = true; srpGenieMarkDone(); showAppToast(srpGenieTo('room_genie_dream_done', 'dream')); close(); return; } render(); });
     };
     // מהפעם השנייה: קודם "רוצים לשנות עוד משהו בחיים?" - כן = אותה שיחה; לא = "קודם להגשים את היעדים שכבר הצבתם…"
     const ask = () => {
@@ -480,27 +472,17 @@ function srpGenieTalk(layer, close, opts = {}) {
         ? `<b class="srp-genie-q">${srEsc(t('room_genie_again_q'))}</b>`
         : `<b class="srp-genie-q">${srEsc(t('room_genie_q1'))}</b>`;
 }
-// יעד ב"היעדים שלי": המשאלה = היעד, הצעדים = התחנות בשביל, תאריך לפי "כמה זמן"
-async function srpGenieToGoal(a) {
+// 🌙 "יומן החלומות" (dream-diary.js): המשאלה = החלום, והצעד הראשון בשורה הקטנה מתחתיו
+async function srpGenieToDream(a) {
     if (!supabaseClient || !currentUserId) return false;
-    const days = SRP_GENIE_DAYS[a.time];
-    let target = null;
-    if (days) { const d = new Date(); d.setDate(d.getDate() + days); target = getLocalDateString(d); }
-    const steps = [a.step1, a.step2, a.step3].map(x => String(x || '').trim()).filter(Boolean);
-    const { data: goal, error } = await supabaseClient.from('vision_goals').insert({
-        user_id: currentUserId, title: String(a.wish || '').trim().slice(0, 140), icon: '🧞', category: 'personal',
-        track_type: 'steps', target_date: target,
-    }).select().single();
-    if (error || !goal) { showAppToast(t('nm_save_error'), 'error'); return false; }
-    if (steps.length) await supabaseClient.from('vision_goal_milestones').insert(steps.map((title, j) => ({ goal_id: goal.id, user_id: currentUserId, title: title.slice(0, 140), is_done: false, sort_order: (j + 1) * 10 })));
-    if (typeof loadVisionGoals === 'function') loadVisionGoals();
-    return true;
-}
-async function srpGenieToDiary(rows) {
-    if (!supabaseClient || !currentUserId) return false;
-    const body = `🧞 ${t('room_genie_sum_title')}\n\n` + rows.map(([ic, k, v]) => `${ic} ${t(k)}\n${v}`).join('\n\n');
-    const { error } = await supabaseClient.from('new_me_diary').insert({ user_id: currentUserId, body: body.slice(0, 8000) });
-    if (error) { showAppToast(t('nm_save_error'), 'error'); return false; }
+    const text = String(a.wish || '').trim().slice(0, 200);
+    if (!text) return false;
+    const note = String(a.step1 || '').trim().slice(0, 80) || null;
+    const items = typeof dreamItems !== 'undefined' && Array.isArray(dreamItems) ? dreamItems : [];
+    const sort = items.reduce((m, d) => Math.max(m, Number(d.sort_order) || 0), 0) + 10;
+    const { data, error } = await supabaseClient.from('dream_items').insert({ user_id: currentUserId, text, note, sort_order: sort, category: null }).select().single();
+    if (error || !data) { showAppToast(t('nm_save_error'), 'error'); return false; }
+    if (typeof dreamItems !== 'undefined' && Array.isArray(dreamItems) && typeof dreamLoadedFor !== 'undefined' && dreamLoadedFor === currentUserId) dreamItems.push(data);
     return true;
 }
 

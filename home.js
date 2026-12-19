@@ -2256,7 +2256,7 @@ async function refreshHomeWeather(force) {
         // temp / tmax (°C) - ל"יום חם" ביעד המים המומלץ (water.js); place - שם העיר בשפה של האפליקציה
         const keepPlace = cache && cache.placeKey === placeKey ? cache.place : '';
         const place = manual ? manual.n : (typeof out.place === 'string' && out.place ? out.place.slice(0, 80) : keepPlace);
-        const next = { sky: out.sky, day: !!out.day, at: Date.now(), key: coordsKey, ...(place ? { place } : {}), placeKey: manual ? '' : (out.place ? placeKey : (keepPlace ? placeKey : '')), ...(Number.isFinite(out.temp) ? { temp: out.temp } : {}), ...(Number.isFinite(out.tmax) ? { tmax: out.tmax } : {}) };
+        const next = { sky: out.sky, day: !!out.day, at: Date.now(), key: coordsKey, ...(place ? { place } : {}), placeKey: manual ? '' : (out.place ? placeKey : (keepPlace ? placeKey : '')), ...(Number.isFinite(out.temp) ? { temp: out.temp } : {}), ...(Number.isFinite(out.tmax) ? { tmax: out.tmax } : {}), ...(Array.isArray(out.tline) ? { tline: out.tline.slice(0, 8) } : {}) };
         try { localStorage.setItem(HOME_WEATHER_CACHE_KEY, JSON.stringify(next)); } catch {}
         applyHomeWeather(next);
     } catch (e) {
@@ -2271,6 +2271,7 @@ const HOME_WEATHER_EMOJI = { clear: '☀️', night: '🌙', partly: '⛅', clou
 // 🌡️ המעלות עכשיו במקום שבו נמצאים (לפי בקשה מפורשת, 2026-12-05: "מעלות לכל עיר/ארץ... פרנהייט או צלזיוס"): צ'יפ קטן מתחת
 // לתאריך כשמזג האוויר דלוק; נגיעה בו מחליפה בין °C ל-°F. ברירת המחדל לפי האזור של המכשיר, והבחירה נשמרת בחשבון (calendar_prefs.wxUnit)
 let homeWxState = null;
+let homeWxChipKey = '';
 function homeWxDefaultUnit() {
     let region = '';
     try { region = new Intl.Locale(navigator.language || 'en').maximize().region || ''; } catch {}
@@ -2282,6 +2283,20 @@ function homeWxUnit() {
     let local = null;
     try { local = localStorage.getItem(`weekwise_wx_unit_${currentUserId}`); } catch {}
     return local === 'C' || local === 'F' ? local : homeWxDefaultUnit();
+}
+// 🌡️ המעלות של הרגע הזה (בקשתה 2026-12-19: "המעלות תמיד מראה מעלה אחת פחות"): השרת שולח את המעלות של השעות הקרובות
+// (tline: [דקות מ-1970, °C]), וכאן מחשבים בין שתי השעות לפי השעה עכשיו - גם כשמזג האוויר נשמר במכשיר עד 40 דקות
+function homeWxTempNow(st) {
+    if (!st) return null;
+    const line = Array.isArray(st.tline) ? st.tline : null;
+    if (line && line.length > 1) {
+        const m = Date.now() / 60000;
+        for (let i = 0; i < line.length - 1; i++) {
+            const [m1, c1] = line[i], [m2, c2] = line[i + 1];
+            if (m >= m1 && m <= m2 && m2 > m1) return c1 + (c2 - c1) * (m - m1) / (m2 - m1);
+        }
+    }
+    return st.temp;
 }
 function homeWxTempText(c) {
     const n = Number(c);
@@ -2426,7 +2441,7 @@ async function setHomeWxSide(side) {
 function homeWxChipHtml() {
     const st = homeWxState;
     if (!st || st.preview || !isHomeWeatherOn() || !homeWxTempOn()) return '';
-    const text = homeWxTempText(st.temp);
+    const text = homeWxTempText(homeWxTempNow(st));
     if (!text) return '';
     const icon = HOME_WEATHER_EMOJI[st.sky === 'clear' && st.day === false ? 'night' : st.sky] || '';
     const place = homeWxManualPlace() ? homeWxManualPlace().n : (st.place || '');
@@ -2484,12 +2499,13 @@ function applyHomeWeather(state) {
     const real = !!(sky && !(state && state.preview));
     if (nowEl) {
         nowEl.classList.toggle('hidden', !real);
-        const temp = real ? homeWxTempText(state.temp) : '';
+        const temp = real ? homeWxTempText(homeWxTempNow(state)) : '';
         if (real) nowEl.textContent = t('weather_now').replace('{sky}', `${HOME_WEATHER_EMOJI[sky === 'clear' && night ? 'night' : sky] || ''} ${t('weather_sky_' + sky)}${temp ? ` · ${temp}` : ''}`.trim());
     }
     // 🌡️ הצ'יפ של המעלות במסך הבית - מתעדכן רק כשהחום או השמיים השתנו
-    const wxKey = real ? `${sky}|${night}|${state.temp}|${state.place || ''}` : '';
-    const prevKey = homeWxState && !homeWxState.preview ? `${homeWxState.sky}|${homeWxState.day === false}|${homeWxState.temp}|${homeWxState.place || ''}` : '';
+    const wxKey = real ? `${sky}|${night}|${Math.round(Number(homeWxTempNow(state)))}|${state.place || ''}` : '';
+    const prevKey = homeWxChipKey;
+    homeWxChipKey = wxKey;
     homeWxState = real ? state : null;
     homeWxSyncUnitRow();
     if (wxKey !== prevKey) renderHomeChips();

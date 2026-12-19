@@ -675,6 +675,24 @@ const TODAY_TASKS_ROTATING_MESSAGE_KEYS = [
     'today_tasks_rotate_1', 'today_tasks_rotate_2', 'today_tasks_rotate_3', 'today_tasks_rotate_4',
     'today_tasks_rotate_5', 'today_tasks_rotate_6', 'today_tasks_rotate_7',
 ];
+// 🖍️ אייקון מצויר לכל משפט במקום האימוג'י (בקשתה 2026-12-19: "תשנה את האייקונים שלהם"): ☕ נראה כמו עיגול כהה, 🎯 אדום,
+// 🧱 לבנים אדומות. כל ציור מתאים למה שהמשפט אומר, בצבע של ערכת הנושא: כוס עם אדים (לנוח), שמש עולה (להרים את הראש),
+// עקבות (הצעד הבא), סוללה שנטענת (תודה לעצמך אחר כך), אבנים מאוזנות (שקט נפשי), מדליה (מרתון), אופניים (איזון)
+const TODAY_LINE_ICONS = {
+    today_tasks_rotate_1: '<path d="M5 10h11v3.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11.2h1.4a2.4 2.4 0 0 1 0 4.8H15.6"/><path d="M8.6 3.6c-.9 1.1.9 2.1 0 3.3M12.2 3.6c-.9 1.1.9 2.1 0 3.3"/><path d="M4.5 21h13"/>',
+    today_tasks_rotate_2: '<path d="M2.8 18.5h18.4"/><path d="M6.8 18.5a5.2 5.2 0 0 1 10.4 0"/><path d="M12 9.6V6.4M6.6 12l-2-1.8M17.4 12l2-1.8M9.3 21.2h5.4"/>',
+    today_tasks_rotate_3: '<path d="M8.6 20.6c-1.8 0-2.8-1.6-2.6-3.6.2-2.4 1.1-4.3 2.7-4.3s2.4 1.9 2.4 4.1c0 2.2-.9 3.8-2.5 3.8z"/><path d="M15.4 11.4c-1.6 0-2.5-1.6-2.5-3.8 0-2.2.8-4.1 2.4-4.1s2.5 1.9 2.7 4.3c.2 2-.8 3.6-2.6 3.6z"/>',
+    today_tasks_rotate_4: '<rect x="2.8" y="7.4" width="16" height="9.2" rx="2.6"/><path d="M21.2 10.6v2.8"/><path d="M11.6 9l-2.6 3.4h3.2l-2.2 3"/>',
+    today_tasks_rotate_5: '<ellipse cx="12" cy="18.2" rx="7.2" ry="2.6"/><ellipse cx="12" cy="12.9" rx="5.1" ry="2.3"/><ellipse cx="12" cy="8.2" rx="3.2" ry="1.9"/><path d="M18.6 3.6v2.6M17.3 4.9h2.6"/>',
+    today_tasks_rotate_6: '<path d="M8 2.8l3 6.4M16 2.8l-3 6.4"/><circle cx="12" cy="15.2" r="5.6"/><path d="M12 12.4l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 14.5l2-.3z"/>',
+    today_tasks_rotate_7: '<circle cx="6" cy="16.4" r="3.7"/><circle cx="18" cy="16.4" r="3.7"/><path d="M6 16.4l3.6-6.6h6.2L18 16.4M9.6 9.8l3.3 6.6H6M12.9 16.4l2.9-6.6M14.4 6.6h2.8"/>',
+};
+function todayLineHtml(key) {
+    const text = String(t(key)).replace(/\s*[\p{Extended_Pictographic}️‍]+\s*/gu, ' ').trim();
+    const ic = TODAY_LINE_ICONS[key];
+    if (!ic) return withDrawnHeart(escapeHtmlForReport(t(key)));
+    return `<span class="tt-line-text">${escapeHtmlForReport(text)}</span><svg class="tt-line-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
+}
 
 // סף-סבירות למנה/פריט בודד - לא חוסם שמירה, רק מסמן ויזואלית + טוסט חד-פעמי
 // בכניסה למצב-אזהרה. נועד לתפוס בדיוק את סוג התקלה שהתגלתה בפועל (פירוט-
@@ -8899,7 +8917,7 @@ async function loadTodayTasks() {
             const messageKey = viewCount >= 7
                 ? TODAY_TASKS_ROTATING_MESSAGE_KEYS[Math.floor((viewCount - 7) / 2) % TODAY_TASKS_ROTATING_MESSAGE_KEYS.length]
                 : 'today_tasks_still_time_message';
-            encouragement.innerHTML = withDrawnHeart(escapeHtmlForReport(t(messageKey)));
+            encouragement.innerHTML = todayLineHtml(messageKey);
             container.appendChild(encouragement);
         }
     }
@@ -14257,6 +14275,7 @@ function sparkleFxHost() {
     return host;
 }
 function sparkleTapFirework(e) {
+    if (goldFxOn()) { goldFxBurst(e.clientX, e.clientY, performance.now()); return; }
     const colors = sparkleFxColors();
     if (!colors) return;
     const fw = document.createElement('div');
@@ -14276,6 +14295,12 @@ function sparkleTrail(x, y) {
     const now = performance.now();
     const dx = x - sparkleTrailX, dy = y - sparkleTrailY;
     if (now - sparkleTrailAt < 24 || dx * dx + dy * dy < 64) return;
+    if (goldFxOn()) {
+        sparkleTrailAt = now; sparkleTrailX = x; sparkleTrailY = y;
+        goldFx.parts.push({ t0: now, life: 750, x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10, z: 9 + Math.random() * 6, kind: Math.random() < 0.34 ? 'white' : 'gold' });
+        goldFxKick();
+        return;
+    }
     const colors = sparkleFxColors();
     if (!colors) return;
     sparkleTrailAt = now;
@@ -14294,6 +14319,111 @@ document.addEventListener('pointerdown', sparkleTapFirework, { passive: true });
 // עכבר ועט דרך pointermove; אצבע דרך touchmove (בגלילה הדפדפן מפסיק לשלוח pointermove)
 document.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') sparkleTrail(e.clientX, e.clientY); }, { passive: true });
 document.addEventListener('touchmove', e => { const touch = e.touches[0]; if (touch) sparkleTrail(touch.clientX, touch.clientY); }, { passive: true });
+
+// 🌠 ערכת הנצנצים הזהובים - בדיוק כמו בסרטון ההדרכה (בקשתה 2026-12-19: "אני רוצה בדיוק כמו בסרטון"): מדי פעם שובל של
+// כוכבים זהובים ולבנים עף בקשת על המסך ונגמר בהתפרצות של ניצוצות; אותם כוכבים (ליבה לבנה וזוהר זהוב) גם בכל נגיעה ובשובל
+// של האצבע / העכבר. קנבס אחד שלא תופס נגיעות, מצייר רק כשיש מה לראות, ולא למי שביקשו פחות תנועה
+const GOLD_FX_THEMES = ['gold_sparkle'];
+const goldFx = { cv: null, g: null, sp: null, parts: [], comet: null, raf: 0, timer: 0, dpr: 1 };
+function goldFxOn() {
+    if (!GOLD_FX_THEMES.includes(currentColorThemeName())) return false;
+    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function goldFxStarPath(x, cx, cy, r, k) {
+    x.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * k : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+    x.closePath();
+}
+function goldFxSprite(core, glow) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d');
+    const gr = x.createRadialGradient(64, 64, 0, 64, 64, 60);
+    gr.addColorStop(0, `rgba(${glow},.55)`);
+    gr.addColorStop(1, `rgba(${glow},0)`);
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    x.fillStyle = core; goldFxStarPath(x, 64, 64, 46, 0.16); x.fill();
+    x.fillStyle = '#fff'; goldFxStarPath(x, 64, 64, 20, 0.3); x.fill();
+    return c;
+}
+function goldFxCanvas() {
+    if (!goldFx.cv) {
+        const cv = document.createElement('canvas');
+        cv.id = 'gold-fx';
+        cv.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(cv);
+        goldFx.cv = cv;
+        goldFx.g = cv.getContext('2d');
+        goldFx.sp = { gold: goldFxSprite('#fde68a', '251,191,36'), white: goldFxSprite('#fff', '255,255,255') };
+    }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+    if (goldFx.cv.width !== W || goldFx.cv.height !== H) { goldFx.cv.width = W; goldFx.cv.height = H; }
+    goldFx.dpr = dpr;
+    return goldFx.cv;
+}
+function goldFxKick() { if (!goldFx.raf) goldFx.raf = requestAnimationFrame(goldFxFrame); }
+// התפרצות של 16 כוכבים לכל הכיוונים - הסוף של השובל, וגם כל נגיעה
+function goldFxBurst(x, y, now) {
+    for (let i = 0; i < 16; i++) goldFx.parts.push({ t0: now, life: 900, x, y, a: (i / 16) * Math.PI * 2, d: 40 + (i % 3) * 14, z: 11, kind: i % 3 === 1 ? 'white' : 'gold', burst: true });
+    goldFxKick();
+}
+function goldFxComet() {
+    if (!goldFxOn() || document.hidden) return;
+    const w = innerWidth, h = innerHeight;
+    const bw = Math.min(w, 560), bh = Math.min(h, 900);
+    const x0 = (w - bw) * Math.random(), y0 = (h - bh) / 2 + bh * (Math.random() * 0.24 - 0.12);
+    const flip = Math.random() < 0.5;
+    const path = u => { const f = 0.12 + 0.74 * u; return { x: x0 + bw * (flip ? 1 - f : f), y: y0 + bh * (0.66 - 0.18 * Math.sin(u * 3.4) - 0.1 * u) }; };
+    goldFx.comet = { t0: performance.now(), dur: 1.5, path, burst: false };
+    goldFxKick();
+}
+function goldFxFrame(now) {
+    goldFx.raf = 0;
+    const cv = goldFxCanvas(), g = goldFx.g, dpr = goldFx.dpr, sp = goldFx.sp;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cv.width / dpr, cv.height / dpr);
+    if (!goldFxOn()) { goldFx.parts = []; goldFx.comet = null; return; }
+    g.globalCompositeOperation = 'lighter';
+    const c = goldFx.comet, cols = ['gold', 'white', 'gold'];
+    if (c) {
+        const k = (now - c.t0) / 1000 / c.dur, head = Math.min(1, k);
+        for (let i = 0; i < 22; i++) {
+            const u = head - i * 0.028;
+            if (u < 0) break;
+            const age = (k - u) * c.dur;
+            if (age > 0.75) continue;
+            const p = c.path(u), z = (18 - i * 0.6) * (1 - age / 0.75);
+            g.globalAlpha = 1 - age / 0.75;
+            g.drawImage(sp[cols[i % 3]], p.x - z + Math.sin(i * 7.1) * 6, p.y - z + Math.cos(i * 5.3) * 6, 2 * z, 2 * z);
+        }
+        if (k >= 1 && !c.burst) { c.burst = true; const p = c.path(1); goldFxBurst(p.x, p.y, now); }
+        if (k > 1 + 0.75 / c.dur) goldFx.comet = null;
+    }
+    goldFx.parts = goldFx.parts.filter(q => {
+        const e = (now - q.t0) / q.life;
+        if (e >= 1) return false;
+        if (e < 0) return true;
+        let x = q.x, y = q.y;
+        if (q.burst) { const d = q.d * (1 - Math.pow(1 - e, 3)); x += Math.cos(q.a) * d; y += Math.sin(q.a) * d; }
+        const z = q.z * (1 - e);
+        g.globalAlpha = 1 - e;
+        g.drawImage(sp[q.kind], x - z, y - z, 2 * z, 2 * z);
+        return true;
+    });
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    if (goldFx.comet || goldFx.parts.length) goldFxKick();
+}
+function goldFxLoop() {
+    clearTimeout(goldFx.timer);
+    if (goldFxOn() && !document.hidden) goldFxComet();
+    goldFx.timer = setTimeout(goldFxLoop, 11000 + Math.random() * 6000);
+}
+goldFx.timer = setTimeout(goldFxLoop, 2500);
+// כשבוחרים את ערכת הזהב - שובל אחד מיד, כמו בסרטון
+new MutationObserver(() => { if (goldFxOn()) { clearTimeout(goldFx.timer); goldFx.timer = setTimeout(goldFxLoop, 500); } })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-color-theme'] });
 
 // אייקון עוזר ה-AI (הכפתור בפינה) - אותו דפוס בדיוק כמו applyColorTheme/
 // selectColorTheme/loadColorTheme למעלה, על עמודה נפרדת (user_premium.ai_icon).
