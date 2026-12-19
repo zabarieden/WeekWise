@@ -17897,6 +17897,55 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 #modal-share-picker.apple-modal { z-index: 2700; }
 @media (prefers-reduced-motion: reduce) { .frc-input.frc-need, .frc-ai-btn.is-busy { animation: none; } }
 
+/* 🤖 העוזרים של Nourish+ (nm-ai.js): "עזרה ליום", הכלים ב"החלפה", צילום הצלחת, המיקרופון */
+.nai-help-btn { border-color: color-mix(in srgb, var(--accent-pink) 45%, transparent); background: color-mix(in srgb, var(--accent-pink) 8%, transparent); }
+.nai-help-btn svg, .nai-meal .nm-option-name svg { width: 1.05em; height: 1.05em; flex: none; }
+.nai-busy-row { margin-top: 10px; }
+#nai-busy-slot:empty { display: none; }
+.nai-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nai-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 74px; padding: 12px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-weight: 700; font-size: .86rem; line-height: 1.3; text-align: start; cursor: pointer; overflow-wrap: anywhere; min-width: 0; }
+.nai-tile-icon { font-size: 1.3rem; line-height: 1; }
+.nai-tile-text { min-width: 0; }
+.nai-box { position: relative; }
+.nai-box .nai-input { min-height: 64px; }
+.nai-box:has(.nai-mic) .nai-input { padding-inline-end: 54px; }
+.nai-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nai-lines li { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent-pink) 8%, transparent); line-height: 1.5; overflow-wrap: anywhere; }
+.nai-dot { flex: none; display: grid; place-items: center; width: 14px; height: 1.5em; color: var(--accent-pink-text); }
+.nai-dot svg { width: 12px; height: 12px; }
+.nai-answer { margin: 0; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--accent-pink) 8%, transparent); line-height: 1.55; overflow-wrap: anywhere; }
+.nai-medical { margin: 0; font-size: .8rem; color: var(--text-secondary); text-align: center; }
+.nai-busy-line { margin: 0; font-weight: 700; font-size: .88rem; }
+.nai-ways { display: flex; flex-direction: column; gap: 8px; }
+.nai-why, .nai-how { font-size: .86rem; line-height: 1.45; overflow-wrap: anywhere; }
+.nai-how { color: var(--text-secondary); }
+.nai-way .nm-btn-primary, .nai-meal .nm-btn-primary { margin-top: 6px; }
+.nai-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.nai-tools .nm-chip { white-space: normal; text-align: start; overflow-wrap: anywhere; max-width: 100%; }
+.nai-photo-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nai-thumb { position: relative; width: 58px; height: 58px; border-radius: 12px; overflow: hidden; flex: none; border: 1px solid var(--border-color); }
+.nai-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nai-thumb-x { position: absolute; inset-block-start: 3px; inset-inline-end: 3px; width: 22px; height: 22px; padding: 0; border-radius: 50%; border: none; background: rgba(0, 0, 0, .55); color: #fff; font-size: .7rem; cursor: pointer; }
+.nai-plate-photo { border-radius: 16px; overflow: hidden; max-height: 170px; display: flex; justify-content: center; background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
+.nai-plate-photo img { max-width: 100%; max-height: 170px; object-fit: contain; display: block; }
+.nai-foods { display: flex; flex-direction: column; gap: 8px; }
+.nai-food { display: flex; flex-direction: column; gap: 8px; padding: 11px 12px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-row); }
+.nai-food.is-off { opacity: .55; }
+.nai-food.is-off .nai-food-name { text-decoration: line-through; }
+.nai-food-top { display: flex; align-items: center; gap: 8px; }
+.nai-food-name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.nai-food-kcal { flex: none; font-size: .82rem; color: var(--text-secondary); }
+.nai-food-x { flex: none; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--border-color); background: none; color: inherit; font: inherit; font-size: .8rem; cursor: pointer; }
+.nai-sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.nai-size { min-width: 0; padding: 7px 4px; border-radius: 999px; border: 1px solid var(--border-color); background: none; color: inherit; font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; line-height: 1.2; }
+.nai-size.on { background: var(--nm-grad); color: #fff; border-color: transparent; }
+.nai-grams { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+.nai-grams input { width: 90px; padding: 7px 10px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-sheet); color: var(--text-primary); font: inherit; }
+.nai-total { font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.nai-slot-list { display: flex; flex-direction: column; gap: 8px; }
+.nai-slot { display: flex; flex-direction: column; gap: 2px; }
+.nai-slot span { font-weight: 400; font-size: .85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

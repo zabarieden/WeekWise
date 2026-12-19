@@ -3327,6 +3327,7 @@ function nmRenderDay(root) {
                 ${nmDrinksHtml()}
                 ${nmExtrasHtml()}
                 <button type="button" class="nm-hunger-btn" onclick="nmOpenHunger()"><span aria-hidden="true">🥒</span> ${nmEsc(t('nm_hunger_btn'))}</button>
+                ${typeof naiHelpBtnHtml === 'function' ? naiBusyRowHtml() + naiHelpBtnHtml() : ''}
                 ${nmGoalReminderHtml()}
             </section>
             ${nmCheckinHtml()}
@@ -3344,6 +3345,8 @@ function nmRenderDay(root) {
             <button type="button" class="nm-gear" onclick="nmGo('settings')" title="${nmEsc(t('nm_hud_settings'))}" aria-label="${nmEsc(t('nm_hud_settings'))}">⚙️</button>
         </div>`;
     nmInitDrag(document.getElementById('nm-menu-list'));
+    // 📅 a full calendar today → a small "which meals to take from home" row (nm-ai.js)
+    if (typeof naiBusyFill === 'function') naiBusyFill();
 }
 
 function nmTileSub(k) {
@@ -3418,6 +3421,7 @@ function nmMealCardHtml(slot) {
                 <span class="nm-option-meta">${nmMeta(it)}${crossed && Math.abs(diff) >= 5 ? ' ' + nmDiffChip(diff) : ''}${done && nmTodayCheckins[slot].partial_kcal ? ` · <span class="nm-partial-tag">${nmTpl('nm_partial_eaten', { n: nmFmt(nmTodayCheckins[slot].kcal) })}</span>` : ''}</span>
                 <span class="nm-meal-actions">
                     ${done ? `<button type="button" class="nm-chip" onclick="nmOpenPartial('${slot}')">🍽️ ${nmEsc(t('nm_partial_btn'))}</button>` : ''}
+                    ${!done && typeof naiPlateBtnHtml === 'function' ? naiPlateBtnHtml(slot) : ''}
                     <button type="button" class="nm-chip" onclick="nmOpenSwap('${slot}')">🔄 ${nmEsc(t('nm_swap'))}</button>
                     <button type="button" class="nm-chip" data-edit onclick="nmOpenSwap('${slot}', 'ai', { edit: true })">✏️ ${nmEsc(t('nm_edit_meal'))}</button>
                     ${nmIsOverride(slot) ? `<button type="button" class="nm-chip" onclick="nmRevertToday('${slot}')">↩ ${nmEsc(t('nm_swap_revert'))}</button>` : ''}
@@ -3624,7 +3628,7 @@ function nmOpenSwap(slot, startTab, opts) {
     const fitsBudget = kcal => kcal <= budget * 1.1;
     let tab = startTab || 'menu';
     let aiText = opts && opts.edit ? nmItemFull(cur) : '', aiResult = null, aiBusy = false;
-    const ov = nmOpenSheet('', 'nm-swap-sheet');
+    const ov = nmOpenSheet('', 'nm-swap-sheet', () => { if (typeof naiStopMic === 'function') naiStopMic(); });
     const sheet = ov.querySelector('.nm-sheet');
     if (opts && opts.timeRow) nmBindMealTimeRow(sheet, slot);
     const optHtml = c => `
@@ -3706,13 +3710,19 @@ function nmOpenSwap(slot, startTab, opts) {
             </div>`;
     };
     const renderAi = () => {
+        // 🎤 voice (nm-ai.js, idea 91): the mic only writes into the box - fix the words, then the usual check before saving
+        if (typeof naiStopMic === 'function') naiStopMic();
+        const mic = typeof naiMicHtml === 'function' ? naiMicHtml('nm-swap-ai-input') : '';
         sheet.innerHTML = `${headHtml()}
             <p class="nm-fine">${nmEsc(t('nm_swap_ai_hint'))}</p>
-            <textarea class="nm-ai-input" rows="3" maxlength="300" placeholder="${nmEsc(t('nm_swap_ai_ph'))}" aria-label="${nmEsc(t('nm_swap_tab_ai'))}">${nmEsc(aiText)}</textarea>
+            <div class="nai-box"><textarea id="nm-swap-ai-input" class="nm-ai-input nai-input" rows="3" maxlength="300" placeholder="${nmEsc(t('nm_swap_ai_ph'))}" aria-label="${nmEsc(t('nm_swap_tab_ai'))}">${nmEsc(aiText)}</textarea>${mic}</div>
             <button type="button" class="nm-btn-primary" data-estimate ${aiBusy ? 'disabled' : ''}>${nmEsc(t(aiBusy ? 'nm_swap_ai_busy' : 'nm_swap_ai_go'))}</button>
             ${aiResult ? aiResultHtml() : ''}
+            ${!aiResult && typeof naiSwapToolsHtml === 'function' ? naiSwapToolsHtml() : ''}
             ${backBtn}`;
         bindTabs();
+        // 🥦 fridge / 🍽️ restaurant / 💰 cheaper / 🌱 vegan… (nm-ai.js, ideas 2, 3, 94, 95) - each answer goes to the same check screen
+        if (typeof naiBindSwapTools === 'function') naiBindSwapTools(sheet, { slot, cur, budget, back: render, confirm: renderConfirm });
         const ta = sheet.querySelector('.nm-ai-input');
         ta.addEventListener('input', () => { aiText = ta.value; });
         sheet.querySelector('[data-estimate]').addEventListener('click', async () => {
@@ -4685,10 +4695,11 @@ function nmOpenAddFood() {
     const ov = nmOpenSheet('', 'nm-addfood-sheet');
     const sheet = ov.querySelector('.nm-sheet');
     const render = () => {
+        if (typeof naiStopMic === 'function') naiStopMic();
         sheet.innerHTML = `
             <span class="nm-sheet-grip" aria-hidden="true"></span>
             <h4>➕ ${nmEsc(t('nm_add_food'))}</h4>
-            <textarea class="nm-ai-input" rows="3" maxlength="300" placeholder="${nmEsc(t('nm_add_food_ph'))}" aria-label="${nmEsc(t('nm_add_food'))}">${nmEsc(text)}</textarea>
+            <div class="nai-box"><textarea id="nm-addfood-input" class="nm-ai-input nai-input" rows="3" maxlength="300" placeholder="${nmEsc(t('nm_add_food_ph'))}" aria-label="${nmEsc(t('nm_add_food'))}">${nmEsc(text)}</textarea>${typeof naiMicHtml === 'function' ? naiMicHtml('nm-addfood-input') : ''}</div>
             <button type="button" class="nm-btn-primary" data-estimate ${busy ? 'disabled' : ''}>${nmEsc(t(busy ? 'nm_swap_ai_busy' : 'nm_swap_ai_go'))}</button>
             ${res ? `<div class="nm-swap-pick nm-ai-result">
                 <span class="nm-option-name">${SPARK_ICON} ${nmEsc(res.name)}</span>
