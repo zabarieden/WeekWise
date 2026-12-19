@@ -2,7 +2,7 @@
 // שקשה להם וגם לעשות כתוביות קטנות לכל השפות"). כדקה וחצי: הרובוט מסביר באנגלית את שורת הכתיבה וההקלטה (גם במחברות),
 // "היום שלי", העוזר, התפריט, סימן השאלה של העזרה, ההגדרות ו-33 השפות - והכתוביות בשפת האפליקציה (video/subs/<lang>.vtt, כל 33 השפות).
 // הסרטון נטען רק כשפותחים אותו (preload="none"), ונעצר כשהחלון נסגר בכל דרך שהיא
-const VIDEO_GUIDE_V = 5;
+const VIDEO_GUIDE_V = 6;
 const VIDEO_GUIDE_LANGS = ['en', 'he', 'es', 'fr', 'ar', 'ru', 'de', 'pt', 'ja', 'zh', 'hi', 'ko', 'tr', 'id', 'it', 'vi', 'pl', 'th', 'ur', 'bn', 'sw', 'uk', 'el', 'nl', 'ca', 'ro', 'yo', 'sv', 'nb', 'da', 'cs', 'hu', 'fi'];
 
 function videoGuideLang() {
