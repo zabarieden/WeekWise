@@ -3123,6 +3123,7 @@ function nmRenderHome(root) {
             ${doorBtns}
             <button type="button" class="nmh-hatch-btn" style="left:${nmhX(NMH_ROOF.hit[0])};top:${nmhY(NMH_ROOF.hit[1])};width:${nmhX(NMH_ROOF.hit[2])};height:${nmhY(NMH_ROOF.hit[3])}" onclick="nmhHatchTap()" aria-label="${nmEsc(t('nm_hatch_label'))}"></button>
             ${typeof nmgMeHallHtml === 'function' ? nmgMeHallHtml() : ''}
+            ${nmTipHallHtml()}
             <div class="nmh-tip" role="status" aria-live="polite"></div>
         </div>`;
     // משהו נפתח ועוד לא הגיעו אליו - החץ מראה לאן ללכת (ר' roomGuideHallway)
@@ -5838,7 +5839,52 @@ async function nmChangePlan(p, goal) {
 
 // ---------- "דגשי תזונה": כרטיסי סטורי (אחד לכל נושא, איור + נקודה מרכזית) ----------
 // הקשה בצד הקריאה / החלקה / חיצים עוברים כרטיס. 3 הטיפים של התוכנית (מה-PDF) נכנסו לכאן
-const NEW_ME_STORIES = ['cover', 'tip_water', 'tip_hunger', 'tip_veggies', 'tip_personal', 'tip_spread', 'tip_pita', 'tip_salad', 'raw', 'pot', 'after', 'weekly', 'out', 'estimate', 'control', 'outro'];
+// 📜 טיפ של השבוע (בחירתה 2026-12-19): הכרטיסים נפתחים אחד בכל שבוע מתחילת התוכנית (20 טיפים = 20 שבועות). Sky מביא את
+// החדש במסדרון, ואחרי הקריאה המפה נפתחת ומראה אותו נדלק על השביל. מה שעוד סגור - בתיק › התפריט עם מנעול וכמה ימים נשארו.
+// כשכולם נפתחו - כל הכתבה פתוחה בתיק, כמו קודם. כמה כבר הובאו נשמר בחשבון (sync-prefs), כדי שלא יחזור במכשיר אחר
+const NM_TIPS = ['tip_water', 'tip_hunger', 'tip_veggies', 'slow', 'tip_personal', 'tip_spread', 'tip_pita', 'tip_salad', 'bowl', 'raw', 'pot', 'after', 'prep', 'shop', 'weekly', 'sleep', 'out', 'estimate', 'control', 'event'];
+const NEW_ME_STORIES = ['cover', ...NM_TIPS, 'outro'];
+function nmTipsOpen() { return Math.max(1, Math.min(NM_TIPS.length, Math.floor(nmDaysBetween(nmStartDay(), getLocalDateString()) / 7) + 1)); }
+function nmTipOpensIn(j) { return Math.max(1, nmDaysBetween(getLocalDateString(), nmAddDays(nmStartDay(), j * 7))); }
+function nmTipOpensText(j) { const n = nmTipOpensIn(j); return n === 1 ? t('nm_tip_opens_one') : t('nm_tip_opens_many').replace('{n}', nmFmt(n)); }
+function nmTipsSeenKey() { return `weekwise_nm_tips_seen_${currentUserId}`; }
+function nmTipsSeen() { try { return Number(localStorage.getItem(nmTipsSeenKey())) || 0; } catch { return 0; } }
+function nmSetTipsSeen(n) { try { if (n > nmTipsSeen()) localStorage.setItem(nmTipsSeenKey(), String(n)); } catch { /* not important */ } }
+function nmTipHasNew() { return !!nmProfile && nmTipsOpen() > nmTipsSeen(); }
+// מגילה מצוירת (המסדרון, המפה, הרשימה) - בלי אימוג'י
+const NM_SCROLL_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="18" height="20" rx="2" fill="#fbecc9" stroke="#b8863b" stroke-width="1.6"/><rect x="4.5" y="4" width="23" height="5" rx="2.5" fill="#f3d79a" stroke="#b8863b" stroke-width="1.6"/><rect x="4.5" y="23" width="23" height="5" rx="2.5" fill="#f3d79a" stroke="#b8863b" stroke-width="1.6"/><path d="M11 13.5h10M11 17h8M11 20.5h9" fill="none" stroke="#b8863b" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const NM_LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+// במסדרון: המגילה מרחפת מעל Sky עד שקוראים אותה
+function nmTipHallHtml() {
+    if (!nmTipHasNew()) return '';
+    const p = (typeof nmgMePos !== 'undefined' && nmgMePos) || (typeof NMG_ME_HOME !== 'undefined' ? NMG_ME_HOME : { x: 195, y: 595 });
+    const x = Math.max(80, Math.min(NMH_W - 80, p.x)), y = Math.max(300, p.y - 92);
+    return `<button type="button" class="nmh-weektip" style="left:${nmhX(x)};top:${nmhY(y)}" onclick="nmOpenWeekTip()"><span class="nmh-weektip-ic">${NM_SCROLL_SVG}</span><span class="nmh-weektip-t">${nmEsc(t('nm_tip_week_label'))}</span></button>`;
+}
+function nmOpenWeekTip() {
+    const j = nmTipsOpen() - 1;
+    nmOpenStories({ week: j, onClose: () => {
+        nmSetTipsSeen(j + 1);
+        document.querySelectorAll('.nmh-weektip').forEach(b => b.remove());
+        // Sky מראה שהטיפ נדלק במפה
+        if (typeof wmOpen === 'function') wmOpen({ tip: j });
+    } });
+}
+// בתיק › התפריט: כל 20 הטיפים - הפתוחים נפתחים בנגיעה, הסגורים עם מנעול וכמה ימים נשארו
+function nmOpenTipsList() {
+    const open = nmTipsOpen();
+    const rows = NM_TIPS.map((k, j) => j < open
+        ? `<li><button type="button" class="nm-tips-row" data-j="${j}"><svg class="nm-story-art nm-tips-art" viewBox="0 0 160 160" aria-hidden="true">${NEW_ME_STORY_ART[k] || NEW_ME_STORY_ART.cover}</svg><span class="nm-tips-num"><bdi dir="ltr">${nmFmt(j + 1)}</bdi></span><span class="nm-tips-t">${nmEsc(nmStoryContent(k).title)}</span></button></li>`
+        : `<li><div class="nm-tips-row is-locked"><span class="nm-tips-lock">${NM_LOCK_SVG}</span><span class="nm-tips-num"><bdi dir="ltr">${nmFmt(j + 1)}</bdi></span><span class="nm-tips-t">${nmEsc(nmTipOpensText(j))}</span></div></li>`).join('');
+    const ov = nmOpenSheet(`
+        <h4 class="nm-tips-h"><span class="nm-tips-h-ic">${NM_SCROLL_SVG}</span>${nmEsc(t('nutrition_daily_tile_title'))}</h4>
+        <p class="nm-tips-sub">${nmEsc(t('nm_tips_count').replace('{n}', nmFmt(open)).replace('{total}', nmFmt(NM_TIPS.length)))}</p>
+        <button type="button" class="nm-btn-primary nm-tips-read" data-read>${nmEsc(t('nm_tips_read'))}</button>
+        <ol class="nm-tips-list">${rows}</ol>
+        <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>`, 'nm-tips-sheet');
+    ov.querySelector('[data-read]').addEventListener('click', () => { ov.remove(); nmOpenStories({ start: true }); });
+    ov.querySelectorAll('.nm-tips-row[data-j]').forEach(b => b.addEventListener('click', () => { ov.remove(); nmOpenStories({ at: +b.dataset.j }); }));
+}
 // 🥒 רעב בין הארוחות (בקשה מפורשת 2026-12-01, סעיף 20: "לחתוך ירקות ולשבת לאכול / לשתות מים / קפה על בסיס מים -
 // לשים הצעות אלה בנוריש"): כפתור מתחת לתפריט של היום שפותח את שלושת הטיפים, וגם כרטיס ב"דגשי תזונה"
 const NM_HUNGER_TIPS = [['🥒', 'nm_hunger_veg'], ['💧', 'nm_hunger_water'], ['☕', 'nm_hunger_coffee']];
@@ -5854,6 +5900,13 @@ const NEW_ME_STORY_ART = {
     tip_spread: '<circle cx="80" cy="82" r="56" class="sa-soft"/><rect x="52" y="62" width="56" height="58" rx="10" class="sa-fill"/><rect x="52" y="62" width="56" height="58" rx="10" class="sa-line"/><rect x="48" y="50" width="64" height="14" rx="5" class="sa-accent"/><path d="M62 92h36" class="sa-line sa-thin"/><path d="M104 36l-26 44" class="sa-line"/><ellipse cx="76" cy="84" rx="8" ry="5" class="sa-accent-soft"/>',
     tip_pita: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M34 98a46 46 0 0 1 92 0z" class="sa-fill"/><path d="M34 98a46 46 0 0 1 92 0z" class="sa-line"/><path d="M50 98a30 30 0 0 1 60 0" class="sa-line sa-thin"/><circle cx="64" cy="80" r="3" class="sa-accent"/><circle cx="86" cy="72" r="3" class="sa-accent"/><circle cx="100" cy="88" r="3" class="sa-accent"/>',
     tip_salad: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M36 86h88a44 32 0 0 1-88 0z" class="sa-fill"/><path d="M36 86h88a44 32 0 0 1-88 0z" class="sa-line"/><path d="M56 86c-4-14 4-24 14-26 2 12-4 20-14 26z" class="sa-accent-soft"/><path d="M78 86c0-16 10-24 20-24 0 12-8 20-20 24z" class="sa-accent-soft"/><circle cx="98" cy="82" r="6" class="sa-accent"/>',
+    // 6 הטיפים שנוספו עם "טיפ של השבוע" (2026-12-19): לאט, מהקערה, הכנה מראש, רשימת קניות, שינה, אירוע
+    slow: '<circle cx="80" cy="82" r="56" class="sa-soft"/><ellipse cx="72" cy="98" rx="40" ry="22" class="sa-fill"/><ellipse cx="72" cy="98" rx="40" ry="22" class="sa-line"/><ellipse cx="72" cy="98" rx="24" ry="12" class="sa-line sa-thin"/><path d="M42 76l42 16" class="sa-line sa-thick"/><path d="M36 68l6 10M42 65l5 9M48 63l4 9" class="sa-line sa-thin"/><circle cx="114" cy="54" r="18" class="sa-accent-soft"/><circle cx="114" cy="54" r="18" class="sa-line"/><path d="M114 44v10l7 5" class="sa-line"/>',
+    bowl: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M96 48h30l-4 70H100z" class="sa-fill"/><path d="M96 48h30l-4 70H100z" class="sa-line"/><path d="M96 48l4-8h22l4 8" class="sa-line sa-thin"/><path d="M30 92h60a30 22 0 0 1-60 0z" class="sa-fill"/><path d="M30 92h60a30 22 0 0 1-60 0z" class="sa-line"/><circle cx="46" cy="86" r="6" class="sa-accent"/><circle cx="60" cy="83" r="6" class="sa-accent-soft"/><circle cx="74" cy="87" r="5" class="sa-accent"/>',
+    prep: '<circle cx="80" cy="82" r="56" class="sa-soft"/><rect x="38" y="78" width="74" height="40" rx="10" class="sa-fill"/><rect x="38" y="78" width="74" height="40" rx="10" class="sa-line"/><rect x="34" y="66" width="82" height="14" rx="6" class="sa-accent-soft"/><rect x="34" y="66" width="82" height="14" rx="6" class="sa-line"/><line x1="75" y1="82" x2="75" y2="114" class="sa-line sa-thin"/><path d="M124 34a14 14 0 1 0 10 24 16 16 0 0 1-10-24z" class="sa-accent"/>',
+    shop: '<circle cx="80" cy="82" r="56" class="sa-soft"/><rect x="46" y="38" width="62" height="86" rx="8" class="sa-fill"/><rect x="46" y="38" width="62" height="86" rx="8" class="sa-line"/><path d="M56 58l4 4 7-8M56 78l4 4 7-8M56 98l4 4 7-8" class="sa-line"/><line x1="74" y1="58" x2="98" y2="58" class="sa-line sa-thin"/><line x1="74" y1="78" x2="96" y2="78" class="sa-line sa-thin"/><line x1="74" y1="98" x2="92" y2="98" class="sa-line sa-thin"/><circle cx="116" cy="112" r="12" class="sa-accent"/>',
+    sleep: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M92 40a38 38 0 1 0 28 62 42 42 0 0 1-28-62z" class="sa-fill"/><path d="M92 40a38 38 0 1 0 28 62 42 42 0 0 1-28-62z" class="sa-line"/><path d="M110 46l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="sa-accent"/><path d="M128 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" class="sa-accent"/><circle cx="66" cy="88" r="3" class="sa-dot"/>',
+    event: '<circle cx="80" cy="82" r="56" class="sa-soft"/><rect x="40" y="82" width="80" height="36" rx="8" class="sa-fill"/><rect x="40" y="82" width="80" height="36" rx="8" class="sa-line"/><path d="M40 94c10 6 20 6 27 0s20-6 27 0 19 6 26 0" class="sa-line sa-thin"/><path d="M42 82c0-8 8-12 38-12s38 4 38 12z" class="sa-accent-soft"/><line x1="80" y1="70" x2="80" y2="52" class="sa-line"/><path d="M80 36c-5 6-5 11 0 13 5-2 5-7 0-13z" class="sa-accent"/><circle cx="46" cy="50" r="3" class="sa-dot"/><circle cx="116" cy="46" r="3" class="sa-dot"/><circle cx="124" cy="64" r="2.4" class="sa-dot"/>',
     cover: '<circle cx="80" cy="80" r="56" class="sa-soft"/><rect x="46" y="44" width="68" height="78" rx="8" class="sa-fill"/><rect x="46" y="44" width="68" height="78" rx="8" class="sa-line"/><line x1="58" y1="62" x2="102" y2="62" class="sa-line"/><line x1="58" y1="76" x2="96" y2="76" class="sa-line sa-thin"/><line x1="58" y1="88" x2="100" y2="88" class="sa-line sa-thin"/><line x1="58" y1="100" x2="86" y2="100" class="sa-line sa-thin"/><path d="M118 34l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="sa-accent"/><path d="M36 108l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" class="sa-accent"/>',
     tip_water: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M54 40h52l-6 84a8 8 0 0 1-8 7H68a8 8 0 0 1-8-7z" class="sa-fill"/><path d="M57 74c8 5 16 5 23 0s15-5 23 0l-3 50a8 8 0 0 1-8 7H68a8 8 0 0 1-8-7z" class="sa-accent-soft"/><path d="M54 40h52l-6 84a8 8 0 0 1-8 7H68a8 8 0 0 1-8-7z" class="sa-line"/><path d="M118 52c0 0-8 10-8 15a8 8 0 0 0 16 0c0-5-8-15-8-15z" class="sa-accent"/><circle cx="72" cy="98" r="3" class="sa-dot"/><circle cx="86" cy="110" r="2.2" class="sa-dot"/>',
     tip_veggies: '<circle cx="80" cy="84" r="56" class="sa-soft"/><path d="M34 88h92a46 30 0 0 1-92 0z" class="sa-fill"/><path d="M34 88h92a46 30 0 0 1-92 0z" class="sa-line"/><path d="M58 88c-6-16 2-30 14-34 2 14-4 26-14 34z" class="sa-accent"/><path d="M80 88c0-18 10-30 22-32-1 14-9 26-22 32z" class="sa-accent-soft"/><circle cx="98" cy="80" r="8" class="sa-accent"/><circle cx="66" cy="80" r="6" class="sa-accent-soft"/><path d="M118 46c-6 0-10 4-10 10" class="sa-line sa-thin"/><circle cx="120" cy="44" r="4" class="sa-dot"/>',
@@ -5877,34 +5930,45 @@ function nmStoryContent(k) {
     if (k === 'cover') return { title: t('nutrition_daily_tile_title'), text: t('nm_story_cover_sub') };
     return { title: t('nm_story_' + k + '_title'), text: t('nm_story_' + k + '_text') };
 }
-function nmOpenStories() {
-    let i = 0;
+// opts: week = הטיפ של השבוע לבד (מהמסדרון), at = מתחילים מהטיפ הזה, start = מהשער; בלי כלום - כשעוד לא הכול נפתח, הרשימה
+function nmOpenStories(opts = {}) {
+    const allOpen = nmTipsOpen() >= NM_TIPS.length;
+    if (opts.week == null && opts.at == null && !opts.start && !allOpen) { nmOpenTipsList(); return; }
+    const week = opts.week != null;
+    const deck = week ? [NM_TIPS[opts.week]] : allOpen ? NEW_ME_STORIES : ['cover', ...NM_TIPS.slice(0, nmTipsOpen())];
+    let i = opts.at != null ? Math.max(0, deck.indexOf(NM_TIPS[opts.at])) : 0;
     const rtl = document.documentElement.dir === 'rtl' || document.body.dir === 'rtl' || getComputedStyle(document.body).direction === 'rtl';
     const ov = document.createElement('div');
     ov.className = 'nm-story-overlay';
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
-    ov.setAttribute('aria-label', t('nutrition_daily_tile_title'));
+    ov.setAttribute('aria-label', t(week ? 'nm_tip_week_label' : 'nutrition_daily_tile_title'));
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
-    const close = () => { document.removeEventListener('keydown', onKey); ov.remove(); };
-    const go = d => { const n = i + d; if (n < 0) return; if (n >= NEW_ME_STORIES.length) { close(); return; } i = n; render(); };
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; document.removeEventListener('keydown', onKey); ov.remove(); if (opts.onClose) opts.onClose(); };
+    const go = d => { const n = i + d; if (n < 0) return; if (n >= deck.length) { close(); return; } i = n; render(); };
     const render = () => {
-        const k = NEW_ME_STORIES[i];
+        const k = deck[i];
         const c = nmStoryContent(k);
-        const last = i === NEW_ME_STORIES.length - 1;
+        const last = i === deck.length - 1;
+        const nextAt = nmTipsOpen();
+        const eyebrow = week ? `<div class="nm-story-eyebrow nm-story-week"><span class="nm-story-week-ic">${NM_SCROLL_SVG}</span>${nmEsc(t('nm_tip_week_label'))} · ${nmEsc(t('nm_tip_week_n').replace('{n}', nmFmt(opts.week + 1)))}</div>`
+            : k === 'cover' ? `<div class="nm-story-eyebrow">🎁 ${nmEsc(t('nm_bonus_label'))} · ${NM_NAME}</div>` : '';
+        const next = last && !allOpen ? `<p class="nm-story-next"><span class="nm-story-next-ic">${NM_LOCK_SVG}</span>${nmEsc(t('nm_tip_next_label'))} · ${nmEsc(nmTipOpensText(nextAt))}</p>` : '';
         ov.innerHTML = `
-            <div class="nm-story" data-k="${k}">
-                <div class="nm-story-bars" aria-hidden="true">${NEW_ME_STORIES.map((_, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
+            <div class="nm-story${week ? ' is-week' : ''}" data-k="${k}">
+                <div class="nm-story-bars" aria-hidden="true">${deck.map((_, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
                 <button type="button" class="nm-story-close" aria-label="${nmEsc(t('close_btn'))}">✕</button>
                 <div class="nm-story-body">
                     <svg class="nm-story-art" viewBox="0 0 160 160" aria-hidden="true">${NEW_ME_STORY_ART[k] || NEW_ME_STORY_ART.cover}</svg>
-                    ${k === 'cover' ? `<div class="nm-story-eyebrow">🎁 ${nmEsc(t('nm_bonus_label'))} · ${NM_NAME}</div>` : ''}
+                    ${eyebrow}
                     <h3 class="nm-story-title">${nmEsc(c.title)}</h3>
                     <p class="nm-story-text">${nmEsc(c.text)}</p>
                     ${k === 'cover' ? `<p class="nm-story-hint">${nmEsc(t('nm_story_hint'))}</p>` : ''}
-                    ${last ? `<div class="nm-story-end"><button type="button" class="nm-btn-ghost" data-restart>↺ ${nmEsc(t('nm_story_restart'))}</button><button type="button" class="nm-btn-primary" data-done>${nmEsc(t('close_btn'))}</button></div>` : ''}
+                    ${next}
+                    ${last ? `<div class="nm-story-end">${week ? '' : `<button type="button" class="nm-btn-ghost" data-restart>↺ ${nmEsc(t('nm_story_restart'))}</button>`}<button type="button" class="nm-btn-primary" data-done>${nmEsc(t('close_btn'))}</button></div>` : ''}
                 </div>
-                <div class="nm-story-foot"><span class="nm-num"><bdi dir="ltr">${i + 1} / ${NEW_ME_STORIES.length}</bdi></span></div>
+                <div class="nm-story-foot"><span class="nm-num"><bdi dir="ltr">${week ? nmFmt(opts.week + 1) + ' / ' + nmFmt(NM_TIPS.length) : (i + 1) + ' / ' + deck.length}</bdi></span></div>
                 <button type="button" class="nm-story-tap prev" aria-label="${nmEsc(t('nm_story_prev'))}" ${i === 0 ? 'disabled' : ''}></button>
                 <button type="button" class="nm-story-tap next" aria-label="${nmEsc(t('nm_story_next'))}"></button>
             </div>`;

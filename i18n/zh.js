@@ -770,7 +770,7 @@ translations.zh = {
     myday_water_toggle_label: "在「我的一天」显示喝水",
     faq_a_routine_newme_sync: "有 NOT10 Nourish+ 时，「我的日常」的 ⚙️ 里有一个「与 NOT10 Nourish+ 同步」开关。开启时（默认），今天的 NOT10 Nourish+ 餐食会显示在「我的一天」和「我的日常」里——代替被隐藏的日常餐食。关闭后，NOT10 Nourish+ 的餐食会从两处移出，日常完全恢复原样。不会删除任何内容——再次开启会恢复一切，并询问要隐藏日常中的哪些餐食。 NOT10 Nourish+ 的问卷也会问同样的问题（“把菜单放进一天的时间线？”），已经在计划中的人会被问一次。“好，放进去”会打开同步：在“我的一天”的“营养”标签里，每一餐按时间排在时间线上，点它的圆圈就记录卡路里，“更换”可以为这一餐选另一个选项，当天的目标就是计划的目标。“不用”会关闭同步。",
     faq_q_nm_routine_link: "怎样把我的日常和 NOT10 Nourish+‎ 连接起来?", faq_a_nm_routine_link: "有两种方式。在“我的日常”里打开一个饮食事项,点“连接到 NOT10 Nourish+‎ 的一餐”,再选这是哪一餐(含热量):之后 NOT10 Nourish+‎ 的这一餐会带着热量显示在“我的日常”和“我的一天”里,时间就是日常里的时间。或者在 NOT10 Nourish+‎ →“用餐时间”里选“有，从日常里导入”:在每一餐下面选它对应日常里的哪个时间(第 1、2、3…餐)。最后能看到每一餐的时间和热量,以及全天合计——点“热量没问题”或“在菜单中修改或添加”。只写了“吃饭”的项目也算一餐。如果日常里只写了时间和食物，就会显示日常里的所有时间供选择(还有“日常里的更多项目”)，选中的项目会换成带热量的那一餐。 每个答案下面都会展开一棵小树：每餐和它的时间一起折叠着，点一下就会打开时间和选项。",
-    nm_hunger_btn: "两餐之间饿了?", nm_hunger_title: "两餐之间饿了?这些有帮助", nm_hunger_veg: "切些新鲜蔬菜,坐下来慢慢吃——量多、热量低", nm_hunger_water: "喝一大杯水——有时是渴了,不是饿了", nm_hunger_coffee: "用水冲的咖啡(不加奶和糖)——几乎没有热量", faq_q_nm_hunger: "两餐之间饿了怎么办?", faq_a_nm_hunger: "在 NOT10 Nourish+‎ 今天菜单的下方有“两餐之间饿了?”,里面有三个小建议:切些新鲜蔬菜坐下来慢慢吃,喝一大杯水(有时是渴了,不是饿了),或者不加奶和糖、用水冲的咖啡。同样的建议在“营养小知识”里也有。 在魔法背包 → 菜单 → “营养小知识”。",
+    nm_hunger_btn: "两餐之间饿了?", nm_hunger_title: "两餐之间饿了?这些有帮助", nm_hunger_veg: "切些新鲜蔬菜,坐下来慢慢吃——量多、热量低", nm_hunger_water: "喝一大杯水——有时是渴了,不是饿了", nm_hunger_coffee: "用水冲的咖啡(不加奶和糖)——几乎没有热量", faq_q_nm_hunger: "两餐之间饿了怎么办?", faq_a_nm_hunger: "在 NOT10 Nourish+‎ 今天菜单的下方有“两餐之间饿了?”,里面有三个小建议:切些新鲜蔬菜坐下来慢慢吃,喝一大杯水(有时是渴了,不是饿了),或者不加奶和糖、用水冲的咖啡。同样的建议在“营养小知识”里也有。 在魔法背包 → 菜单 → “营养小知识”。", faq_q_nm_week_tip: "什么是本周小贴士?", faq_a_nm_week_tip: "在 NOT10 Nourish+‎ 里,从计划开始的那天起,每周会开启一张新的“营养小知识”卡片——20 周共 20 条。新的一条开启时,Sky 会把它带来:一卷发光的卷轴飘在他上方,点一下就能打开。之后,世界地图会显示这条贴士在小路上亮起——每条贴士在那里都有一个卷轴,点一下可以再读一次。在魔法背包 → 菜单 → “营养小知识”里有全部 20 条:已开启的点一下就能看,未开启的显示一把锁和还剩几天。20 周后,整篇文章都会一直开放。",
     faq_q_routine_newme_sync: "如何开启或关闭 NOT10 Nourish+ 与「我的日常」和「我的一天」的同步？",
     routine_newme_sync_label: "与 NOT10 Nourish+ 同步", nm_tl_q: "把菜单放进一天的时间线？", nm_tl_yes: "好，放进去", nm_tl_no: "不用", nm_tl_no_why: "菜单只留在 NOT10 Nourish+ 里，「{myday}」和日常安排保持不变。随时可以加入：「{routine}」里的 ⚙️ →「{sync}」。",
     routine_newme_sync_off_toast: "同步已关闭——NOT10 Nourish+ 的餐食已移出「我的一天」，你的日常恢复原样",
@@ -3130,7 +3130,7 @@ translations.zh = {
     nm_sales_f7: "进步之旅：里程碑、成就、身体围度，以及可选的前后对比照片",
     nm_sales_f6: "根据所选菜单自动生成购物清单，以及用餐提醒",
     nm_sales_f5: "一点即换——每一餐都能换成菜单里的另一个选项，热量差不多",
-    nm_story_outro_text: "许多个好日子，一步一步来。",
+    nm_story_outro_text: "许多个好日子，一步一步来。", nm_story_slow_title: "慢慢吃", nm_story_slow_text: "坐下来,每吃一口就放下叉子,好好享受——饱腹感大约20分钟后才会到来。", nm_story_bowl_title: "用碗装,别直接从袋子里吃", nm_story_bowl_text: "直接从袋子里吃零食,很容易就吃掉半袋。倒一份到碗里,就清楚自己吃了多少。", nm_story_prep_title: "前一晚就准备好", nm_story_prep_text: "今晚就把明天的饭装好,或者至少决定吃什么——饿的时候就不用临时凑合。", nm_story_shop_title: "带着清单去购物", nm_story_shop_text: "按本周菜单列的清单(背包里就有一份)能帮你少买多余的东西,也少受购物车里的诱惑。", nm_story_sleep_title: "睡得好,饿得更平稳", nm_story_sleep_text: "睡得少,第二天更容易饿。固定的睡觉时间对菜单也有帮助。", nm_story_event_title: "有聚会?尽情享受,然后继续", nm_story_event_text: "家庭聚餐或庆祝时:选你最爱吃的,好好享受,下一餐就回到菜单——不用等到明天。", nm_tip_week_label: "本周小贴士", nm_tip_week_n: "第{n}周", nm_tips_count: "已开启{n}/{total} · 每周一条新贴士", nm_tip_opens_one: "明天开启", nm_tip_opens_many: "{n}天后开启", nm_tip_next_label: "下一条贴士", nm_tips_read: "从头阅读", nm_tip_map_toast: "{name}:看,本周小贴士在地图上亮起来了!",
     nm_story_outro_title: "坚持就是秘诀",
     nm_story_control_text: "用准确的食材在家制作，并在应用中保存为已保存的食物——下次点一下就行。",
     nm_story_control_title: "完全掌控",
@@ -4354,4 +4354,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '842';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '843';

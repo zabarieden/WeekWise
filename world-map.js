@@ -123,7 +123,7 @@ function wmDate(day) {
 }
 
 // ---------- open / close ----------
-function wmOpen() {
+function wmOpen(opts = {}) {
     if (typeof nmgCloseBag === 'function') nmgCloseBag();
     if (typeof nmgCloseMap === 'function') nmgCloseMap();
     const box = document.createElement('div');
@@ -152,7 +152,8 @@ function wmOpen() {
     window.addEventListener('resize', wmOnResize);
     wmLoad3d();
     requestAnimationFrame(wmSkyLife);
-    wmCatchUp();
+    const mine = wm;
+    wmCatchUp().then(() => { if (wm === mine && opts.tip != null) wmShowTip(opts.tip); });
 }
 function wmClose() {
     window.removeEventListener('resize', wmOnResize);
@@ -238,6 +239,7 @@ function wmBuild() {
         return { x: pt.x, y: pt.y, at };
     }));
     world.querySelectorAll('.wm-stone').forEach(b => b.addEventListener('click', () => wmTapStone(+b.dataset.n)));
+    wmBuildTips();
     WM_PLACES.forEach((p, i) => {
         world.insertAdjacentHTML('beforeend', `<button type="button" class="wm-station" data-i="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px"></button><span class="wm-label" data-i="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px"></span>`);
     });
@@ -248,6 +250,56 @@ function wmBuild() {
     if (wm.mv) { wm.sky.querySelector('.wm-sky-bob').appendChild(wm.mv); wm.sky.classList.toggle('has-3d', !!wm.mvLoaded); wm.sky.classList.toggle('no-3d', !wm.mvLoaded); }
     wmPaint(false);
     wmPlaceSky(wmLightPoint());
+}
+
+// ---------- 📜 the tips of the week (her pick 2026-12-19) ----------
+// One scroll for every weekly tip of "Nutrition Highlights", spread along the whole path beside the stones: an open tip glows and
+// opens on a tap, a closed one shows a lock and how many days are left. Sky brings a new tip in the hallway, and the map then
+// shows it lighting up (wmShowTip)
+function wmBuildTips() {
+    if (typeof NM_TIPS === 'undefined' || !wm.segs.length) return;
+    const lens = wm.segs.map(sg => +sg.dataset.len), all = lens.reduce((a, b) => a + b, 0);
+    const open = typeof nmTipsOpen === 'function' ? nmTipsOpen() : 0;
+    // clear of the places: the station and its name hanging under it
+    const near = (x, y) => wm.pts.some(p => p && Math.abs(p.x - x) < 96 && y - p.y > -60 && y - p.y < 96);
+    NM_TIPS.forEach((k, j) => {
+        let at = all * (j + 0.55) / NM_TIPS.length, pt = null, x = 0, y = 0;
+        for (let tries = 0; tries < 6; tries++) {
+            let left = Math.min(all - 1, at), si = 0;
+            while (si < lens.length - 1 && left > lens[si]) { left -= lens[si]; si++; }
+            const sg = wm.segs[si], a = sg.getPointAtLength(Math.max(0, left - 2)), b = sg.getPointAtLength(Math.min(lens[si], left + 2));
+            pt = sg.getPointAtLength(left);
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, side = j % 2 ? 1 : -1;
+            x = Math.max(24, Math.min(wm.W - 24, pt.x - dy / d * 38 * side));
+            y = pt.y + dx / d * 38 * side;
+            if (!near(x, y)) break;
+            at += 70;
+        }
+        const isOpen = j < open;
+        wm.world.insertAdjacentHTML('beforeend', `<button type="button" class="wm-tip${isOpen ? ' is-open' : ''}" data-j="${j}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" aria-label="${wmEsc(isOpen ? nmStoryContent(k).title : t('nm_tip_week_n').replace('{n}', wmFmt(j + 1)))}">${NM_SCROLL_SVG}${isOpen ? '' : `<span class="wm-tip-lock">${NM_LOCK_SVG}</span>`}</button>`);
+    });
+    wm.world.querySelectorAll('.wm-tip').forEach(b => b.addEventListener('click', () => wmTapTip(+b.dataset.j)));
+}
+function wmTapTip(j) {
+    if (typeof nmTipsOpen !== 'function') return;
+    // the newest tip read here counts as brought (the scroll in the hallway goes away)
+    if (j < nmTipsOpen()) { if (j === nmTipsOpen() - 1) nmSetTipsSeen(j + 1); nmOpenStories({ at: j }); }
+    else wmToast(`${t('nm_tip_week_n').replace('{n}', wmFmt(j + 1))} · ${nmTipOpensText(j)}`, 3000, wm.box.querySelector('.wm-top'));
+}
+async function wmShowTip(j) {
+    const mine = wm;
+    const b = wm && wm.world.querySelector(`.wm-tip[data-j="${j}"]`);
+    if (!b) return;
+    const pt = { x: parseFloat(b.style.left), y: parseFloat(b.style.top) };
+    wmScrollTo(pt.y, true);
+    await wmWait(wmReduce() ? 0 : 800);
+    if (wm !== mine) return;
+    b.classList.add('is-open', 'is-new');
+    b.querySelector('.wm-tip-lock')?.remove();
+    wmBurst(pt, 26, 46);
+    if (!wm.busy) wmSkyDo('loop', performance.now(), true);
+    wmToast(t('nm_tip_map_toast').replace('{name}', typeof NM_CHAR_NAME !== 'undefined' ? NM_CHAR_NAME : 'Sky'), 4600, wm.box.querySelector('.wm-top'));
+    setTimeout(() => b.classList.remove('is-new'), 4200);
 }
 
 // ---------- state on screen ----------
