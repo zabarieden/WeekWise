@@ -5891,6 +5891,14 @@ function nmTipFollow(p) {
     b.style.left = nmhX(x);
     b.style.top = nmhY(a.y);
 }
+// 🌙 הדף של הטיפ = שמי לילה וירח (בחירתה 2026-12-19, "ב"): כוכבים קטנים ושלושה נצנוצים מנצנצים, והציור בתוך ירח
+const NM_TIP_STARS = (() => {
+    let seed = 7, dots = '';
+    const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 46; i++) dots += `<circle cx="${(r() * 300).toFixed(1)}" cy="${(r() * 560).toFixed(1)}" r="${(0.5 + r() * 1.2).toFixed(2)}" opacity="${(0.3 + r() * 0.6).toFixed(2)}"/>`;
+    const sp = (x, y, s, d) => `<path class="nm-tip-tw" style="animation-delay:${d}s" d="M${x} ${y - s}Q${x + s * 0.18} ${y - s * 0.18} ${x + s} ${y}Q${x + s * 0.18} ${y + s * 0.18} ${x} ${y + s}Q${x - s * 0.18} ${y + s * 0.18} ${x - s} ${y}Q${x - s * 0.18} ${y - s * 0.18} ${x} ${y - s}z"/>`;
+    return `<svg class="nm-story-stars" viewBox="0 0 300 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="#fff">${dots}</g><g fill="#fff6d6">${sp(40, 70, 4, 0)}${sp(262, 120, 3, 0.9)}${sp(30, 300, 2.6, 1.4)}</g></svg>`;
+})();
 function nmTipHallHtml() {
     if (!nmTipHasNew()) return '';
     const a = nmTipAnchor((typeof nmgMePos !== 'undefined' && nmgMePos) || (typeof NMG_ME_HOME !== 'undefined' ? NMG_ME_HOME : { x: 195, y: 595 }));
@@ -5992,6 +6000,7 @@ function nmOpenStories(opts = {}) {
         const next = last && !allOpen ? `<p class="nm-story-next"><span class="nm-story-next-ic">${NM_LOCK_SVG}</span>${nmEsc(t('nm_tip_next_label'))} · ${nmEsc(nmTipOpensText(nextAt))}</p>` : '';
         ov.innerHTML = `
             <div class="nm-story${week ? ' is-week' : ''}" data-k="${k}">
+                ${week ? NM_TIP_STARS : ''}
                 <div class="nm-story-bars" aria-hidden="true">${deck.map((_, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
                 <button type="button" class="nm-story-close" aria-label="${nmEsc(t('close_btn'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
                 <div class="nm-story-body">
