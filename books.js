@@ -421,7 +421,23 @@ function buildBookShelf(books) {
         });
         wrap.appendChild(row);
     }
+    requestAnimationFrame(() => bookFitSpines(wrap));
     return wrap;
+}
+
+// שם ארוך על גב הספר: קודם שורה אחת, אחר כך כמה שורות, ואז אות קטנה יותר - אף פעם לא חותכים
+function bookFitSpines(root) {
+    (root || document).querySelectorAll('.book-spine-title').forEach(el => {
+        const spine = el.parentElement;
+        if (!spine || !spine.clientHeight) return;
+        el.classList.remove('is-wrap');
+        el.style.fontSize = '';
+        const fits = () => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1 && el.offsetWidth <= spine.clientWidth - 2;
+        if (fits()) return;
+        el.classList.add('is-wrap');
+        let size = parseFloat(getComputedStyle(el).fontSize) || 10.5;
+        while (!fits() && size > 6.5) { size -= .5; el.style.fontSize = `${size}px`; }
+    });
 }
 
 // --- פעולות ---

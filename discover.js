@@ -155,6 +155,14 @@ const DISC_TOUR = {
     books: ['m_books',
         { id: 'x_books_add', section: 'books-section', open: () => openBooksSection(), icon: '📚', target: () => discEl('#books-section .books-add-btn'), titleKey: 'dt_books_add_title', text: 'dt_books_add_text' },
         { id: 'x_books_tabs', section: 'books-section', open: () => openBooksSection(), icon: '📖', target: () => discEl('#books-tabs'), titleKey: 'dt_books_tabs_title', text: 'dt_books_tabs_text' },
+        // 📚 הסיור המלא של פינת הקריאה (בקשתה 2026-12-19): ספר בקריאה, הבית, "סיימתי", המדף, המספרים והיעד - עם הדגמה
+        // כשאין ספר אמיתי בלשונית (bkDemoTarget)
+        { id: 'x_books_reading', bookDemo: true, section: 'books-section', open: () => openBooksSection(), icon: '📖', target: () => bkDemoTarget('reading', '.book-card'), titleKey: 'books_tab_reading', text: 'dt_books_reading_text' },
+        { id: 'x_books_home', deep: true, bookDemo: true, section: 'books-section', open: () => openBooksSection(), icon: '🏠', target: () => bkDemoTarget('reading', '.book-home-pin'), titleKey: 'books_home_pin', text: 'dt_books_home_text' },
+        { id: 'x_books_finish', deep: true, bookDemo: true, section: 'books-section', open: () => openBooksSection(), icon: '⭐', target: () => bkDemoTarget('reading', '.book-finish-btn'), titleKey: 'books_finish_btn', text: 'dt_books_finish_text' },
+        { id: 'x_books_shelf', deep: true, bookDemo: true, section: 'books-section', open: () => openBooksSection(), icon: '📚', target: () => bkDemoTarget('read', '.book-shelf-wrap'), titleKey: 'books_tab_read', text: 'dt_books_shelf_text' },
+        { id: 'x_books_stats', deep: true, soft: true, section: 'books-section', open: () => openBooksSection(), icon: '🔥', target: () => discEl('#books-stats'), titleKey: 'dt_books_stats_title', text: 'dt_books_stats_text' },
+        { id: 'x_books_goal', deep: true, soft: true, section: 'books-section', open: () => openBooksSection(), icon: '🎯', target: () => discEl('#books-goal-chip'), titleKey: 'books_goal_link_btn', text: 'dt_books_goal_text' },
         { id: 'x_books_quotes', deep: true, soft: true, section: 'books-section', open: () => openBooksSection(), icon: '💬', target: () => discEl('#books-section .books-quotes-chip'), titleKey: 'books_quotes_chip', text: 'dt_books_quotes_text' },
         { id: 'x_books_bag', section: 'books-section', open: () => openBooksSection(), icon: '🎒', target: () => discEl('#books-section .brec-bag-btn'), titleKey: 'brec_title', text: 'dt_books_bag_text' }],
     shopping: ['m_shopping',
@@ -404,6 +412,7 @@ function ndClearCal() {
 function ndStep(step) {
     ndStopTimers();
     const k = step && step.noteDemo;
+    if (!(step && step.bookDemo)) bkClear();
     if (k !== 'notes') ndClearNotes();
     if (k !== 'today') ndClearToday();
     if (k !== 'cal') ndClearCal();
@@ -412,6 +421,56 @@ function ndStep(step) {
 function ndClear(all) {
     ndStep(null);
     if (all) ndSet = null;
+}
+
+// ---------- 📚 הדגמת פינת הקריאה בסיור ----------
+// בקשתה 2026-12-19: "תעשה סיור בפינת קריאה גם ותסביר על הכל וגם על הציטוטים והתיק המוכן עם ההמלצות". כשאין ספר אמיתי
+// בלשונית של השלב - ספר לדוגמה בקריאה, או מדף לדוגמה ב"קראתי" (רק בתצוגה, לא נשמרים בשום מקום, ואי אפשר לגעת בהם).
+// ספרים אמיתיים בלשונית = מראים אותם. הלשונית שהייתה פתוחה חוזרת כשעוברים לשלב בלי הדגמה או סוגרים (bkClear מ-ndStep)
+let bkPrevTab = null;
+function bkDemoTitles() { return String(t('dt_books_demo_titles') || '').split('|').map(s => s.trim()).filter(Boolean); }
+function bkDemoMark(el, tab) {
+    el.classList.add('bk-demo');
+    el.dataset.tab = tab;
+    el.inert = true;
+    el.setAttribute('aria-hidden', 'true');
+    return el;
+}
+function bkDemoReading() {
+    const titles = bkDemoTitles();
+    const book = { id: 'bk-demo-0', title: titles[0] || '…', author: '', status: 'reading', total_pages: 240, current_page: 96, deadline: addDaysToDateStr(getLocalDateString(), 12) };
+    return bkDemoMark(buildReadingBookCard(book), 'reading');
+}
+function bkDemoShelf() {
+    const year = String(new Date().getFullYear());
+    const pages = [180, 320, 240, 410, 150, 270], stars = [5, 4, 5, 3, 4, 5];
+    const books = bkDemoTitles().slice(1, 7).map((title, i) => ({ id: 'bk-demo-s' + i, title, status: 'read', total_pages: pages[i], rating: stars[i], finished_at: `${year}-0${i + 1}-10` }));
+    const wrap = buildBookShelf(books);
+    const line = wrap.querySelector('.books-year-line span');
+    if (line) line.textContent = t('books_year_line').replace('{year}', year).replace('{books}', bookFmt(books.length)).replace('{pages}', bookFmt(books.reduce((s, b) => s + b.total_pages, 0)));
+    return bkDemoMark(wrap, 'read');
+}
+// הלשונית של השלב פתוחה, ובה ספרים אמיתיים או ההדגמה; מחזיר את מה שהשלב מצביע עליו
+function bkDemoTarget(tab, sel) {
+    if (typeof booksActiveTab === 'undefined' || typeof renderBooks !== 'function') return null;
+    const list = document.getElementById('books-list');
+    if (!list) return null;
+    if (bkPrevTab === null) bkPrevTab = booksActiveTab;
+    if (booksActiveTab !== tab) { booksActiveTab = tab; renderBooks(); }
+    const real = (typeof booksCache !== 'undefined' ? booksCache : []).some(b => b.status === tab);
+    const demo = list.querySelector('.bk-demo');
+    if (!real && (!demo || demo.dataset.tab !== tab)) {
+        list.innerHTML = '';
+        list.appendChild(tab === 'read' ? bkDemoShelf() : bkDemoReading());
+    }
+    return discEl(list.querySelector(sel));
+}
+function bkClear() {
+    if (bkPrevTab === null) return;
+    const tab = bkPrevTab;
+    bkPrevTab = null;
+    document.querySelectorAll('.bk-demo').forEach(el => el.remove());
+    if (typeof renderBooks === 'function') { booksActiveTab = tab; renderBooks(); }
 }
 
 // ---------- המצב ----------

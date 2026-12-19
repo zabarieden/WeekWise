@@ -2790,7 +2790,7 @@ const APP_TOUR_WORLDS = {
     calendar: { icon: '📅', key: 'nav_myweek', ids: ['m_myweek', 'x_cal_date', 'x_cal_today', 'x_cal_views', 'x_cal_grid', 'x_cal_add', 'x_cal_form', 'x_cal_free', 'x_cal_search', 'x_cal_share', 'x_cal_settings', 'x_cal_cals', 'x_cal_more', 'x_cal_week', 'x_cal_all', 'x_cal_meetings', 's_gcal_inside'] },
     routine: { icon: '⏰', key: 'daily_board_title', ids: ['routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
     goals: { icon: '🎯', key: 'vision_board_title', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_me', 'x_me_card', 'g_change', 'x_me_treat', 'x_me_dream', 'g_lib'] },
-    books: { icon: '📚', key: 'books_menu_label', ids: ['m_books', 'x_books_add', 'x_books_tabs', 'x_books_quotes', 'x_books_bag'] },
+    books: { icon: '📚', key: 'books_menu_label', ids: ['m_books', 'x_books_add', 'x_books_tabs', 'x_books_reading', 'x_books_home', 'x_books_finish', 'x_books_shelf', 'x_books_stats', 'x_books_goal', 'x_books_quotes', 'x_books_bag'] },
     recipes: { icon: '🧑‍🍳', key: 'nav_recipes', ids: ['m_recipes', 'x_rec_add', 'x_rec_search', 'x_rec_ai'] },
     presets: { icon: '⭐', key: 'menu_saved_meals', ids: ['m_presets', 'x_presets_search', 'x_presets_tabs', 'x_presets_add'] },
     meals: { icon: '🍽️', key: 'nutrition_daily_tracker_title', ids: ['m_meals', 'x_meals_row', 'x_meals_goal', 'x_meals_copy', 'x_meals_repeat'] },
