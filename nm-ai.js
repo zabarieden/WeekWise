@@ -456,7 +456,7 @@ async function naiPlate(slot) {
 // Round 2 (ideas 8, 32, 37, 60, 62, 63, 65): one helper in its own small sheet - naiAsk
 // o: { mode, icon, title (key), ph (placeholder key - '' = no box), needsText, intro (html above the button),
 //      ready () → true when the button can be tapped, facts: async words → [lines] (null = not enough yet → o.empty key),
-//      ckey: words → string, lastKey, render: result → html, notMedical }
+//      ckey: words → string, lastKey, render: result → html, bindResult (sheet, result, overlay), notMedical }
 // =====================================================================================================================
 function naiResultHtml(r) {
     if (r.lines) return naiLinesHtml(r.lines);
@@ -486,6 +486,7 @@ function naiAsk(o) {
         const ta = sheet.querySelector('#nai-ask-input');
         if (ta) ta.addEventListener('input', () => { text = ta.value; });
         if (o.bindIntro && !result) o.bindIntro(sheet, render);
+        if (o.bindResult && result) o.bindResult(sheet, result, ov);
         const go = sheet.querySelector('[data-go]');
         if (go) go.addEventListener('click', run);
         const again = sheet.querySelector('[data-again]');
@@ -732,3 +733,136 @@ async function naiShopFill(btn) {
     if (body && nmView === 'shop') nmRenderShop(body);
 }
 function naiShopLines() { return naiShopItemsOn().map(x => x.amount ? `${x.name} — ${x.amount}` : x.name); }
+
+// =====================================================================================================================
+// 🏆 The challenges (ideas 21, 22, 23 - 2026-12-20)
+//   🧭 "Which challenge fits me?" (21): the person's challenges so far (finished / stopped, how it felt, what helped or was
+//      hard) → 2 challenges from the app's own list, each with one warm reason → "Details" opens its usual sheet.
+//   ✏️ "A challenge in my words" (22): a few words ("stop snacking at night") → a week challenge: a name, ONE daily task,
+//      a short description, tips, an icon. The name and the task can be fixed; nothing is saved until the start is chosen in
+//      the challenge's usual sheet (new-me-challenges.js: nmChCustomPending → the row's column custom).
+//   🌙 "What happened yesterday?" (23): in "Yesterday isn't marked yet" - one gentle question (what got in the way) →
+//      a kind line and one small step for today. Nothing is marked and nothing is saved.
+// =====================================================================================================================
+function naiChCardHtml() {
+    if (!nmChallengesLoaded) return '';
+    const mine = [], seen = new Set();
+    for (let i = nmChallenges.length - 1; i >= 0; i--) {
+        const c = nmChallenges[i];
+        if (!c.custom || seen.has(c.challenge_key)) continue;
+        seen.add(c.challenge_key);
+        const d = nmChDef(c.challenge_key);
+        if (d && !nmChActiveOfKey(c.challenge_key)) mine.push(d);
+    }
+    return `
+        <section class="nm-card nai-ch">
+            <div class="nm-sheet-label">${SPARK_ICON} ${nmEsc(t('naic_title'))}</div>
+            <div class="nai-tools">
+                <button type="button" class="nm-chip" onclick="naiOpenNextCh()"><span aria-hidden="true">🧭</span> ${nmEsc(t('naic_next_btn'))}</button>
+                <button type="button" class="nm-chip" onclick="naiOpenMyCh()"><span aria-hidden="true">✏️</span> ${nmEsc(t('naic_mine_btn'))}</button>
+            </div>
+            ${mine.length ? `<div class="nm-sheet-label nai-ch-mine-label">${nmEsc(t('naic_mine_list'))}</div><div class="nm-ch-tiles">${mine.slice(0, 6).map(nmChTileHtml).join('')}</div>` : ''}
+        </section>`;
+}
+
+// ---------- 🧭 the next challenge that fits (21) ----------
+const NAI_CH_STATUS = { done: 'finished', ended: 'ended before it was finished', cancelled: 'stopped', active: 'running now' };
+const NAI_MOOD_EN = ['very hard', 'hard', 'okay', 'good', 'very good'];
+function naiChHistory() {
+    return nmChallenges.filter(c => NAI_CH_STATUS[c.status] && nmChDef(c.challenge_key)).slice(-14).map(c => {
+        let line = `${nmChTitle(c.challenge_key)} (${c.kind}, ${c.days} days): ${NAI_CH_STATUS[c.status]}`;
+        if (c.status === 'active') { const st = nmChState(c); line += st.scheduled ? ', starts soon' : `, day ${st.dayN}, ${st.done} done`; }
+        if (c.reflect_mood) line += `; felt ${NAI_MOOD_EN[c.reflect_mood - 1] || ''}`;
+        if (c.reflect_helped) line += `; helped: ${String(c.reflect_helped).slice(0, 50)}`;
+        if (c.reflect_hard) line += `; hard: ${String(c.reflect_hard).slice(0, 50)}`;
+        return line;
+    });
+}
+function naiChOptions() {
+    const act = new Set(nmChActive().map(c => c.challenge_key));
+    return NEW_ME_CHALLENGES.concat(NEW_ME_GROWTH).filter(d => !act.has(d.key))
+        .map(d => ({ key: d.key, name: nmChTitle(d.key), kind: d.kind, days: d.days, ...(d.area ? { area: d.area } : {}) }));
+}
+function naiOpenNextCh() {
+    naiAsk({
+        mode: 'nextch', icon: '🧭', title: 'naic_next_btn', auto: true, lastKey: 'nextch',
+        facts: async () => { const h = naiChHistory(); return h.length ? h : ['No challenges yet - this will be the first one']; },
+        ctx: () => ({ options: naiChOptions() }),
+        ckey: (w, f) => `${getLocalDateString()}|${naiSig(f)}`,
+        render: r => `<div class="nai-ch-picks">${(r.picks || []).map(p => {
+            const d = nmChDef(p.key);
+            return d ? `
+                <div class="nai-ch-pick">
+                    <div class="nai-ch-pick-head">
+                        <span class="nm-ch-icon" data-chc="${nmChPal(d)}" aria-hidden="true">${d.icon}</span>
+                        <div class="nai-ch-pick-text"><span class="nm-ch-kind">${nmEsc(nmChKindLabel(d.kind))} · ${nmEsc(t('nm_ch_days_n').replace('{n}', nmFmt(d.days)))}</span><b>${nmEsc(nmChTitle(p.key))}</b></div>
+                    </div>
+                    <p class="nai-answer">${nmEsc(p.why)}</p>
+                    <button type="button" class="nm-btn-primary" data-nai-ch="${p.key}">${nmEsc(t('nm_ch_details'))}</button>
+                </div>` : '';
+        }).join('')}</div>`,
+        bindResult: (sheet, r, ov) => sheet.querySelectorAll('[data-nai-ch]').forEach(b => b.addEventListener('click', () => { ov.remove(); nmOpenChallenge(b.dataset.naiCh); })),
+    });
+}
+
+// ---------- ✏️ a challenge in my words (22) ----------
+function naiMyChPal(r) { return NM_CH_CUSTOM_AREAS.includes(r.area) ? r.area : 'mini'; }
+function naiOpenMyCh() {
+    naiAsk({
+        mode: 'mych', icon: '✏️', title: 'naic_mine_btn', ph: 'naic_ph_mine', needsText: true, rows: 3, lastKey: 'mych',
+        ckey: w => naiNorm(w),
+        render: r => `
+            <div class="nai-mych">
+                <div class="nm-ch-sheet-head">
+                    <span class="nm-ch-icon big" data-chc="${naiMyChPal(r)}" aria-hidden="true">${r.icon}</span>
+                    <span class="nm-ch-kind">${nmEsc(t('nm_week_ch_label'))} · ${nmEsc(t('nm_ch_days_n').replace('{n}', nmFmt(7)))}</span>
+                </div>
+                <label class="nm-sheet-label" for="nai-mych-title">${nmEsc(t('naic_f_title'))}</label>
+                <input type="text" id="nai-mych-title" class="nm-ai-input nai-input nai-mych-in" maxlength="40" value="${nmEsc(r.title)}">
+                <label class="nm-sheet-label" for="nai-mych-task">${nmEsc(t('naic_f_task'))}</label>
+                <textarea id="nai-mych-task" class="nm-ai-input nai-input nai-mych-in" rows="2" maxlength="90">${nmEsc(r.task)}</textarea>
+                ${r.desc ? `<p class="nm-ch-desc">${nmEsc(r.desc)}</p>` : ''}
+                ${(r.tips || []).length ? `<div class="nm-sheet-label">💡 ${nmEsc(t('naic_tips'))}</div>${naiLinesHtml(r.tips)}` : ''}
+                <button type="button" class="nm-btn-primary" data-mych-go>${nmEsc(t('naic_mych_next'))}</button>
+            </div>`,
+        bindResult: (sheet, r, ov) => {
+            const go = sheet.querySelector('[data-mych-go]');
+            if (!go) return;
+            go.addEventListener('click', () => {
+                const ti = sheet.querySelector('#nai-mych-title'), ta = sheet.querySelector('#nai-mych-task');
+                const title = ti.value.trim().slice(0, 40), task = ta.value.trim().slice(0, 90);
+                if (!title || !task) { showAppToast(t('nai_need_words'), 'error'); (title ? ta : ti).focus(); return; }
+                const key = 'ai_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+                nmChCustomPending[key] = { title, task, desc: r.desc || '', tips: (r.tips || []).slice(0, 3), area: r.area || 'self', icon: r.icon || '🌱' };
+                ov.remove();
+                nmOpenChallenge(key);
+            });
+        },
+    });
+}
+
+// ---------- 🌙 what happened yesterday? (23) ----------
+const NAI_YDAY = ['tired', 'busy', 'event', 'forgot', 'mood', 'other'];
+const NAI_YDAY_EN = { tired: 'tiredness', busy: 'a very busy day', event: 'an event or going out', forgot: 'simply forgot', mood: 'a hard day emotionally', other: 'something else' };
+function naiOpenChYesterday(id) {
+    const c = nmChallenges.find(x => x.id === id);
+    if (!c || !nmChDef(c.challenge_key)) return;
+    let why = null;
+    naiAsk({
+        mode: 'chyday', icon: '🌙', title: 'naic_y_title', ph: 'nai_ph_more', lastKey: `chyday_${id}`,
+        intro: () => `
+            <p class="nai-y-ch">${nmChIco(nmChDef(c.challenge_key))} <b>${nmEsc(nmChTitle(c.challenge_key))}</b></p>
+            <div class="nm-sheet-label">${nmEsc(t('naic_y_q'))}</div>
+            <div class="nai-tools nai-qs" role="group" aria-label="${nmEsc(t('naic_y_q'))}">${NAI_YDAY.map(k => `<button type="button" class="nm-chip${why === k ? ' on' : ''}" data-why="${k}" aria-pressed="${why === k}">${nmEsc(t('naic_y_' + k))}</button>`).join('')}</div>`,
+        bindIntro: (sheet, render) => sheet.querySelectorAll('[data-why]').forEach(b => b.addEventListener('click', () => { why = b.dataset.why; render(); })),
+        ready: () => !!why,
+        facts: async () => {
+            const st = nmChState(c);
+            return [`Challenge: ${nmChTitle(c.challenge_key)} - each day: ${nmChTask(c.challenge_key)}`,
+                `Day ${st.dayN} of ${c.days}; days done so far: ${st.done}`,
+                `What got in the way yesterday: ${NAI_YDAY_EN[why] || 'something else'}`];
+        },
+        ckey: w => `${c.id}|${nmChState(c).yesterday}|${why}|${naiNorm(w)}`,
+        render: r => `<p class="nai-answer">${nmEsc(r.text)}</p><div class="nai-step">${SPARK_ICON}<b>${nmEsc(r.step)}</b></div>`,
+    });
+}

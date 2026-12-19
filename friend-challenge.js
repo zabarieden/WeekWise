@@ -300,7 +300,8 @@ function frcInviteTemplate(title, days) {
 }
 async function frcOpenInvite(c) {
     const existing = frcForChallenge(c.id);
-    const title = frcKeyText(`nm_ch_${c.challenge_key}_title`, c.challenge_key);
+    // a challenge in the person's own words (key ai_…) has its name in the row, not in the translations
+    const title = typeof nmChTitle === 'function' ? nmChTitle(c.challenge_key) : frcKeyText(`nm_ch_${c.challenge_key}_title`, c.challenge_key);
     const def = typeof nmChDef === 'function' ? nmChDef(c.challenge_key) : null;
     const icon = def ? def.icon : '🤝';
     const name = (existing && frcMyName(existing)) || await frcDefaultName();

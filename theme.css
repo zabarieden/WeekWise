@@ -17995,6 +17995,27 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .mvai-wk-name { font-weight: 700; overflow-wrap: anywhere; }
 .mvai-sheet .wk-pro-note { margin: 0; }
 
+/* 🏆 NOT10 Nourish+ - the challenges with AI (ideas 21, 22, 23 - nm-ai.js) */
+.nai-ch { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.nai-ch .nm-sheet-label svg, .nai-step svg { width: 1em; height: 1em; flex: none; }
+.nai-ch .nai-tools .nm-chip svg { width: 1em; height: 1em; }
+.nai-ch .nm-ch-tiles { margin-top: 0; }
+.nai-ch-picks { display: flex; flex-direction: column; gap: 12px; }
+.nai-ch-pick { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 18px; border: 1px solid var(--border-color); background: var(--bg-row); min-width: 0; }
+.nai-ch-pick-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nai-ch-pick-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.nai-ch-pick .nm-btn-primary { white-space: normal; overflow-wrap: anywhere; }
+.nai-mych { display: flex; flex-direction: column; gap: 8px; }
+.nai-mych .nm-ch-sheet-head { gap: 12px; margin-bottom: 4px; min-width: 0; }
+.nai-mych .nm-ch-kind { min-width: 0; overflow-wrap: anywhere; }
+.nai-mych .nai-mych-in { min-height: 0; }
+.nai-mych input.nai-mych-in { padding-block: 11px; }
+.nai-mych .nm-ch-desc { margin: 2px 0; line-height: 1.5; overflow-wrap: anywhere; }
+.nai-mych .nm-btn-primary, .nai-y-btn { white-space: normal; overflow-wrap: anywhere; }
+.nai-step { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent-pink) 40%, transparent); line-height: 1.5; overflow-wrap: anywhere; }
+.nai-step svg { margin-top: .25em; color: var(--accent-pink-text); }
+.nai-y-ch { margin: 0; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; min-width: 0; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

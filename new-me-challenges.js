@@ -67,7 +67,7 @@ const NEW_ME_GROWTH = [
 // 2026-12-19 (בקשה מפורשת: "שהאתגרים יהיו בצבע של העולם הקסום עם נצנצים"): כל אתגר מצויר בצבע של הקבוצה שלו -
 // גדולים זהב של פנס, מיני טורקיז, ובאתגרי השבוע צבע לכל תחום. 6 אתגרים שחלקו ציור עם אתגר אחר קיבלו ציור משלהם
 // (הליכה 🌳, בלי מסכים 🕯️, כיור 🫧, מחמאה 💐, לטעות 🧩, לבד 🎟️). הצבעים עצמם ב-theme.css ([data-chc])
-function nmChPal(def) { return def ? (def.area || def.kind) : ''; }
+function nmChPal(def) { return def ? (def.pal || def.area || def.kind) : ''; }
 function nmChIco(def) { return def ? `<span class="nm-chi" data-chc="${nmChPal(def)}" aria-hidden="true">${def.icon}</span>` : ''; }
 const NEW_ME_CH_SPORT_MIN = 20;      // "שבועיים של תנועה": אימון של 20 דקות לפחות מסמן את היום לבד
 const NEW_ME_CH_START_AHEAD = 14;    // אפשר לתזמן התחלה עד שבועיים קדימה
@@ -77,6 +77,9 @@ const NEW_ME_CH_TASK_KEYS = { no_sugar_21: 'no_sugar_5' };
 // שאפשר לפתוח"). שורה שמתחילה ב-• היא פריט ברשימה; 21 יום בלי סוכר - אותה רשימה כמו 3 ימים
 const NEW_ME_CH_HELP_KEYS = { no_sugar_21: 'no_sugar_5' };
 function nmChHelpHtml(key) {
+    // ✏️ an own-words challenge: its tips (what helps)
+    const cd = nmChCustomData(key);
+    if (cd) return `<div class="nm-ch-help"><ul class="nm-ch-help-list">${(cd.tips || []).map(l => `<li>${nmEsc(l)}</li>`).join('')}</ul></div>`;
     const lines = t(`nm_ch_${NEW_ME_CH_HELP_KEYS[key] || key}_help`).split('\n').map(s => s.trim()).filter(Boolean);
     let html = '';
     let list = [];
@@ -101,9 +104,32 @@ let nmChallenges = [];          // new_me_challenges - כל ההיסטוריה
 let nmChallengeDays = [];       // new_me_challenge_days של האתגרים הפעילים
 let nmChallengesLoaded = false;
 
-function nmChDef(key) { return NEW_ME_CHALLENGES.find(c => c.key === key) || NEW_ME_GROWTH.find(c => c.key === key) || null; }
-function nmChTitle(key) { return t('nm_ch_' + key + '_title'); }
+function nmChDef(key) { return NEW_ME_CHALLENGES.find(c => c.key === key) || NEW_ME_GROWTH.find(c => c.key === key) || nmChCustomDef(key); }
+// ✏️ "a challenge in my words" (AI idea 22, 2026-12-20): a week challenge that the AI built from what the person wrote and
+// they fixed and confirmed. key 'ai_…'; its words live in the row itself (column custom: title, task, desc, tips, area,
+// icon), so it works on every device and can be started again. Before the start - only here (nmChCustomPending)
+let nmChCustomPending = {};
+const NM_CH_CUSTOM_AREAS = ['self', 'calm', 'home', 'mind', 'others', 'brave'];
+function nmChCustomData(key) {
+    if (!String(key || '').startsWith('ai_')) return null;
+    for (let i = nmChallenges.length - 1; i >= 0; i--) {
+        const c = nmChallenges[i];
+        if (c.challenge_key === key && c.custom && typeof c.custom === 'object' && c.custom.title) return c.custom;
+    }
+    return nmChCustomPending[key] || null;
+}
+function nmChCustomDef(key) {
+    const d = nmChCustomData(key);
+    if (!d) return null;
+    const area = NM_CH_CUSTOM_AREAS.includes(d.area) ? d.area : null;
+    // food → the turquoise of the small food challenges
+    return { key, kind: 'week', days: 7, ...(area ? { area } : {}), pal: area || 'mini', icon: d.icon || '🌱', custom: d };
+}
+function nmChTitle(key) { const d = nmChCustomData(key); return d ? d.title : t('nm_ch_' + key + '_title'); }
+function nmChDesc(key) { const d = nmChCustomData(key); return d ? (d.desc || '') : t('nm_ch_' + key + '_desc'); }
 function nmChTask(key) {
+    const cd = nmChCustomData(key);
+    if (cd) return cd.task || cd.title;
     const k = 'nm_ch_' + (NEW_ME_CH_TASK_KEYS[key] || key) + '_task';
     const v = t(k);
     return v && v !== k ? v : nmChTitle(key);
@@ -238,7 +264,10 @@ function nmAskChallengeYesterday(id) {
         <p class="nm-fine">${nmEsc(t('nm_ch_yesterday_q'))} · ${nmEsc(nmLongDate(st.yesterday))}</p>
         <button type="button" class="nm-btn-primary" data-y="done">${nmEsc(t('nm_ch_yesterday_done'))}</button>
         ${c.free_days ? `<button type="button" class="nm-btn-ghost" data-y="free" ${st.freeLeft > 0 ? '' : 'disabled'}>${nmEsc(t('nm_ch_yesterday_free'))}</button>` : ''}
+        ${typeof naiOpenChYesterday === 'function' ? `<button type="button" class="nm-btn-ghost nai-y-btn" data-y-missed>🌙 ${nmEsc(t('naic_y_btn'))}</button>` : ''}
         <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_back'))}</button>`, 'nm-ch-yesterday-sheet');
+    const mb = ov.querySelector('[data-y-missed]');
+    if (mb) mb.addEventListener('click', () => { ov.remove(); naiOpenChYesterday(id); });
     ov.querySelectorAll('[data-y]').forEach(b => b.addEventListener('click', async () => { ov.remove(); await nmMarkChallengeDay(id, st.yesterday, b.dataset.y); }));
 }
 
@@ -251,9 +280,11 @@ async function nmStartChallenge(key, startDate) {
     const current = nmChActiveOfKind(def.kind);
     if (current && !(await nmSetChallengeStatus(current, 'cancelled'))) { showAppToast(t('nm_save_error'), 'error'); return false; }
     const row = { user_id: currentUserId, challenge_key: key, kind: def.kind, start_date: startDate, days: def.days, free_days: nmChFreeDays(def), status: 'active' };
+    if (def.custom) { const d = def.custom; row.custom = { title: d.title, task: d.task, desc: d.desc || '', tips: (d.tips || []).slice(0, 3), area: d.area || 'self', icon: d.icon || '🌱' }; }
     const { data, error } = await supabaseClient.from('new_me_challenges').insert(row).select().single();
     if (error || !data) { showAppToast(t('nm_save_error'), 'error'); return false; }
     nmChallenges.push(data);
+    delete nmChCustomPending[key];
     showAppToast(startDate === today ? t('nm_ch_started_toast') : t('nm_ch_scheduled_toast').replace('{date}', nmLongDate(startDate)));
     nmAfterChallengeChange();
     // אימון שכבר נרשם היום / ארוחות שכבר סומנו - נספרים מיד
@@ -633,6 +664,7 @@ function nmRenderChallenges(body) {
             ${active.map(c => nmChallengeCardHtml(c, 'home')).join('')}
             ${nmChEndedNotices().map(nmChallengeEndedHtml).join('')}
         </section>` : ''}
+        ${typeof naiChCardHtml === 'function' ? naiChCardHtml() : ''}
         <p class="nm-ch-list-hint">👆 ${nmEsc(t('nm_ch_list_hint'))}</p>
         ${['big', 'mini'].map(kind => `
         <section class="nm-ch-section">
@@ -717,8 +749,8 @@ function nmOpenChallenge(key) {
                 <span class="nm-ch-icon big" data-chc="${nmChPal(def)}" aria-hidden="true">${def.icon}</span>
                 <div><span class="nm-ch-kind">${nmEsc(nmChKindLabel(def.kind))}</span><h4>${nmEsc(nmChTitle(key))}</h4></div>
             </div>
-            <p class="nm-ch-desc">${nmEsc(t('nm_ch_' + key + '_desc'))}</p>
-            ${def.kind === 'week' ? '' : `<details class="nm-ch-help-details"${helpOpen ? ' open' : ''}><summary>ⓘ ${nmEsc(t('nm_ch_help_btn'))}</summary>${nmChHelpHtml(key)}</details>`}
+            ${nmChDesc(key) ? `<p class="nm-ch-desc">${nmEsc(nmChDesc(key))}</p>` : ''}
+            ${def.kind === 'week' && !(def.custom && (def.custom.tips || []).length) ? '' : `<details class="nm-ch-help-details"${helpOpen ? ' open' : ''}><summary>ⓘ ${nmEsc(t('nm_ch_help_btn'))}</summary>${nmChHelpHtml(key)}</details>`}
             ${key === 'lose5_month' ? `<p class="nm-soft-warn">💛 ${nmEsc(t('nm_ch_lose5_note'))}</p>` : ''}
             ${act ? '' : facts}
             ${main}
@@ -849,7 +881,10 @@ function nmOpenGrowthPicker(area) {
                     <span class="nm-growth-opt-text"><b>${nmEsc(nmChTitle(c.key))}</b><span>${nmEsc(t('nm_ch_' + c.key + '_desc'))}</span></span>
                     ${done.has(c.key) ? '<span class="nm-growth-opt-done" aria-hidden="true">✓</span>' : ''}
                 </button>`).join('')}</div>
+            ${typeof naiOpenMyCh === 'function' ? `<button type="button" class="nm-row-btn nai-row-btn" data-mych><span aria-hidden="true">✏️</span> ${nmEsc(t('naic_mine_btn'))}</button>` : ''}
             <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_back'))}</button>`;
+        const mc = sheet.querySelector('[data-mych]');
+        if (mc) mc.addEventListener('click', () => { ov.remove(); naiOpenMyCh(); });
         if (keepLeft != null) { const row = sheet.querySelector('.nm-growth-tabs'); if (row) row.scrollLeft = keepLeft; }
         sheet.querySelectorAll('[data-pick-area]').forEach(b => b.addEventListener('click', () => { cur = b.dataset.pickArea; nmGrowthArea = cur; render(); sheet.scrollTop = 0; }));
         sheet.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => { ov.remove(); nmOpenChallenge(b.dataset.pick); }));

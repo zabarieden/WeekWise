@@ -203,6 +203,53 @@ const SHOP = {
 };
 
 // the workouts screen (41, 46, 48): the kinds of the app's workouts table; custom = anything else, named by the title / name
+// ---- the challenges (12-20): 21, 22, 23 ----
+// the next challenge that fits (21): keys only from the options list the app sends
+const NEXTCH = {
+    name: "next_challenge", description: "The challenges that fit best now.",
+    input_schema: {
+        type: "object",
+        properties: {
+            picks: {
+                type: "array", description: "Exactly 2 picks, the best first",
+                items: { type: "object", properties: { key: { type: "string", description: "a key from the options list" }, why: { type: "string", description: "one warm sentence, at most 25 words, about why it fits now" } }, required: ["key", "why"] },
+            },
+        },
+        required: ["picks"],
+    },
+};
+// a challenge from the person's words (22): icons that have a drawing in the app
+const MYCH_ICONS = ["🌱", "🌿", "🌙", "☀️", "💧", "🥗", "🍎", "🥦", "🍓", "🍵", "🚶", "🏃", "🧘", "👟", "💪", "🌬️", "🐢", "📖", "✍️", "📝", "🎨", "🎵", "🎧", "🛏️", "😴", "🧺", "🪴", "💗", "🫶", "🙏", "📞", "💌", "🦋", "🌟", "📵", "🕯️", "🧭", "🙅", "⏱️", "💡"];
+const MYCH_AREAS = ["food", "self", "calm", "home", "mind", "others", "brave"];
+const MYCH = {
+    name: "my_challenge", description: "The week challenge made from the person's words.",
+    input_schema: {
+        type: "object",
+        properties: {
+            title: { type: "string", description: "a short friendly name, 2–5 words" },
+            task: { type: "string", description: "the ONE small action for each day, that can be marked done – at most 12 words" },
+            description: { type: "string", description: "1–2 short warm sentences: what the week is about and why it helps" },
+            tips: { type: "array", items: { type: "string" }, description: "2–3 short practical tips that make it easier, each at most 15 words" },
+            area: { type: "string", enum: MYCH_AREAS, description: "food = eating and drinking; self = self-kindness; calm = rest and calm; home = home, sleep and routine; mind = learning and focus; others = people; brave = courage and new things" },
+            icon: { type: "string", enum: MYCH_ICONS },
+        },
+        required: ["title", "task", "description", "tips", "area", "icon"],
+    },
+};
+// "what happened yesterday?" (23): a kind line and one small step
+const STEP = {
+    name: "small_step", description: "A kind word and one small step.",
+    input_schema: {
+        type: "object",
+        properties: {
+            text: { type: "string", description: "1 short warm sentence, no guilt, at most 25 words" },
+            step: { type: "string", description: "ONE small concrete step for today that makes the challenge easier, at most 20 words" },
+        },
+        required: ["text", "step"],
+    },
+};
+const CH_ABOUT = "You are a small helper in the challenges of NOT10 Nourish+, a gentle program in the NOT10 planner app (its motto \"not 10\": progress, not perfection). Challenges are small daily habits that are marked with a check each day. The person wants a kind, realistic answer.";
+
 const MOVE_KINDS = ["walking", "running", "cycling", "strength", "functional", "hiit", "yoga", "pilates", "dance", "custom"];
 const MOVE = {
     name: "move", description: "One short workout.",
@@ -315,6 +362,19 @@ const MODES: Record<string, Mode> = {
         tool: SHOP, maxTokens: 1300, cache: "user",
         rules: "The facts list the person's own meals for the coming days (each with how many times it is planned). Use the shop tool: the products to buy for all of them together, with simple amounts, each in one supermarket group. Combine the same product into one line. Skip water, salt and basic spices. At most 30 items.",
     },
+    // ---- the challenges (12-20): 21, 22, 23 ----
+    nextch: {
+        tool: NEXTCH, maxTokens: 700, cache: "user", about: CH_ABOUT,
+        rules: "The facts are the person's challenges so far: finished or stopped, how it felt (1 to 5) and what they wrote helped or was hard, and the ones running now. The options list holds the challenges that can be started (key, name, kind, days). Use the next_challenge tool: choose the 2 options that fit best now. Build on what went well; after a hard or stopped one, choose something a bit easier or shorter; never one that is running now; a finished one only if what they wrote shows it really helped and they may want it again. Mix if it makes sense (for example one about food and one small personal one). For each, one warm sentence that refers to what the facts show, without blame. If there is no history yet, choose 2 easy, short starts.",
+    },
+    mych: {
+        tool: MYCH, maxTokens: 700, cache: "user", about: CH_ABOUT,
+        rules: "The person wrote, in their own words, a habit they want to build or stop. Use the my_challenge tool: turn it into a kind, realistic 7-day challenge with ONE small daily action that is easy to understand and to mark as done each day (for example \"I want to stop snacking at night\" → after dinner the kitchen closes, with a warm tea instead). Small and doable, never extreme. If the wish is unsafe or harsh (skipping meals, fasting, eating very little, losing weight very fast, hurting oneself, extreme exercise), make a safe, gentle version instead (for example regular meals, a short walk, being kind to oneself). Choose the area and the icon that fit. The tips are concrete help for the hard moments.",
+    },
+    chyday: {
+        tool: STEP, maxTokens: 400, cache: "user", about: CH_ABOUT,
+        rules: "Yesterday the person did not mark their challenge. The facts give the challenge, how far it is, and what they tapped or wrote about what got in the way. Use the small_step tool: one short warm sentence that it is completely fine and one day does not erase the progress (no guilt, no \"you should\"), and ONE small, concrete step for today that makes the challenge easier with exactly that obstacle (for example: tired → a smaller version; busy → put it at a fixed time; an event → plan it before; forgot → a reminder or a note in a visible place).",
+    },
     // ---- the workouts screen (12-20): 41, 48, 46, 49 ----
     quick: {
         tool: MOVE, maxTokens: 900, cache: "user", about: MOVE_ABOUT,
@@ -368,7 +428,7 @@ Deno.serve(async (req) => {
         if (image && (image.length > 6_000_000 || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mediaType))) return jsonResponse({ error: "bad_image" }, 400);
         if (mode.image === "required" && !image) return jsonResponse({ error: "missing_image" }, 400);
         if (!mode.image && image) return jsonResponse({ error: "bad_image" }, 400);
-        const needsText = ["event", "holiday", "travel", "convert", "explain", "times"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
+        const needsText = ["event", "holiday", "travel", "convert", "explain", "times", "mych"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
         if (needsText && text.length < 2) return jsonResponse({ error: "missing_text" }, 400);
 
         const plan = num(ctx.plan, 0, 5000);
@@ -393,12 +453,19 @@ Deno.serve(async (req) => {
             const lines = ctx.facts.slice(0, 45).map((l: unknown) => clean(l, 180)).filter((l: string) => l.length > 1);
             if (lines.length) facts.push(lines.join("\n"));
         }
-        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
+        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum", "nextch", "chyday"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
         let candidateKeys = new Set<string>();
         if (modeName === "sweet" && Array.isArray(ctx.candidates)) {
             const list = ctx.candidates.slice(0, 14).filter((c: any) => /^[A-Za-z0-9_-]{1,40}$/.test(String(c?.key || "")));
             candidateKeys = new Set(list.map((c: any) => String(c.key)));
             if (list.length) facts.push("Options list (sweet options from the program that can replace a snack today):\n" + list.map((c: any) => `- key ${c.key}: ${txt(c.name, 60)} (~${num(c.kcal, 0, 1500)} kcal, replaces ${txt(c.slot, 30)})`).join("\n"));
+        }
+        let optionKeys = new Set<string>();
+        if (modeName === "nextch") {
+            const list = (Array.isArray(ctx.options) ? ctx.options : []).slice(0, 90).filter((c: any) => /^[A-Za-z0-9_]{1,40}$/.test(String(c?.key || "")));
+            if (!list.length) return jsonResponse({ error: "missing_facts" }, 400);
+            optionKeys = new Set(list.map((c: any) => String(c.key)));
+            facts.push("Options list (challenges that can be started):\n" + list.map((c: any) => `- key ${c.key}: ${txt(c.name, 60)} (${["big", "mini", "week"].includes(c?.kind) ? c.kind : "week"}, ${num(c.days, 1, 60)} days${c?.area ? `, ${txt(c.area, 20)}` : ""})`).join("\n"));
         }
         if (modeName === "diet") {
             const v = VARIANTS[clean(ctx.variant, 20)];
@@ -507,6 +574,21 @@ Deno.serve(async (req) => {
                 kind: MOVE_KINDS.includes(x?.kind) ? x.kind : "custom", name: txt(x?.name, 40), minutes: num(x?.minutes, 5, 30),
             })).filter((x: any) => x.name && x.time && !seen.has(x.day) && seen.add(x.day)).slice(0, 4);
             if (items.length) result = { items, note: txt(input.note, 200) };
+        }
+        else if (mode.tool === NEXTCH) {
+            const seen = new Set<string>();
+            const picks = (Array.isArray(input.picks) ? input.picks : []).map((p: any) => ({ key: String(p?.key || ""), why: txt(p?.why, 200) }))
+                .filter((p: any) => optionKeys.has(p.key) && !seen.has(p.key) && seen.add(p.key)).slice(0, 2);
+            if (picks.length) result = { picks };
+        } else if (mode.tool === MYCH) {
+            const strip = (v: string) => v.replace(/\uFE0F/g, "");
+            const icon = MYCH_ICONS.find(i => strip(i) === strip(String(input.icon || ""))) || "🌱";
+            const title = txt(input.title, 40), task = txt(input.task, 90);
+            const tips = (Array.isArray(input.tips) ? input.tips : []).map((x: unknown) => txt(x, 120)).filter((x: string) => x.length > 2).slice(0, 3);
+            if (title && task) result = { title, task, desc: txt(input.description, 220), tips, area: MYCH_AREAS.includes(input.area) ? input.area : "self", icon };
+        } else if (mode.tool === STEP) {
+            const t1 = txt(input.text, 200), st = txt(input.step, 160);
+            if (t1.length > 2 && st.length > 2) result = { text: t1, step: st };
         }
         if (!result) return jsonResponse({ error: "no_reply" }, 422);
 
