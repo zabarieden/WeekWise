@@ -17778,6 +17778,18 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .wl-from .wk-fill-row.is-tools { margin-top: 8px; }
 .wl-from .wk-fill-row.is-tools .wk-fill-tool { flex: 1; }
 
+/* 🌿 יום חופשי בשבוע (2026-12-19): שלוש תשובות בשאלון, ימי השבוע כצ'יפים, ופס עדין מעל התפריט ביום עצמו */
+.nm-free-day-desc { margin: 0 0 12px; }
+.nm-free-day-ans { display: flex; flex-direction: column; gap: 8px; }
+.nm-free-day-label { display: block; margin: 16px 0 8px; font-size: .86rem; font-weight: 700; color: var(--text-secondary); }
+.nm-fd-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.nm-fd-chip { min-height: 38px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border-color); background: var(--bg-row, transparent); color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.nm-fd-chip.is-on { border-color: transparent; background: linear-gradient(135deg, var(--accent-pink, #ec4899), #a855f7); color: #fff; }
+.nm-fd-chip.is-none:not(.is-on) { color: var(--text-secondary); }
+.nm-free-day-banner { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, color-mix(in srgb, #a855f7 14%, transparent), color-mix(in srgb, var(--accent-pink, #ec4899) 12%, transparent)); border: 1px solid color-mix(in srgb, #a855f7 30%, transparent); overflow-wrap: anywhere; }
+.nm-free-day-banner b { font-size: .98rem; color: var(--text-primary); }
+.nm-free-day-banner span { font-size: .86rem; color: var(--text-secondary); line-height: 1.45; }
+
 /* 📚 סיור קטן במדף (2026-12-19): אור זהוב סביב כל דבר בתורו, כל השאר מתעמעם, ובועה עם השם ומשפט אחד */
 .srs-tour-slot { display: flex; justify-content: flex-end; }
 .srs-tour-again { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 223, 160, 0.45); background: rgba(255, 223, 160, 0.12); color: #ffe2a6; font: inherit; font-size: 1rem; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }

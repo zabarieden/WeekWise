@@ -701,11 +701,15 @@ async function handleRequest(): Promise<Response> {
         });
         if (dueMeals.length) {
             const [{ data: prof }, { data: eatenRows }] = await Promise.all([
-                supabase.from("new_me_profile").select("reminders_on").eq("user_id", userId).maybeSingle(),
+                supabase.from("new_me_profile").select("reminders_on, free_day, free_day_since").eq("user_id", userId).maybeSingle(),
                 supabase.from("new_me_checkins").select("slot").eq("user_id", userId).eq("checkin_date", wallClock.dateStr),
             ]);
             const eaten = new Set((eatenRows ?? []).map((c) => c.slot));
-            for (const r of prof?.reminders_on ? dueMeals : []) {
+            // 🌿 the weekly free day (a day without the menu, 2026-12-19): no meal reminders on it
+            const freeDay = prof?.free_day == null ? null : Number(prof.free_day);
+            const isFreeDay = freeDay != null && new Date(wallClock.dateStr + "T12:00:00Z").getUTCDay() === freeDay
+                && !(prof?.free_day_since && wallClock.dateStr < prof.free_day_since);
+            for (const r of prof?.reminders_on && !isFreeDay ? dueMeals : []) {
                 if (eaten.has(r.slot)) {
                     await supabase.from("new_me_reminders").update({ last_sent_date: wallClock.dateStr }).eq("user_id", userId).eq("position", r.position);
                     continue;

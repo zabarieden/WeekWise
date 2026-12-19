@@ -138,12 +138,16 @@ function nmChState(c) {
     const marks = {};
     nmChallengeDays.filter(d => d.challenge_id === c.id).forEach(d => { marks[d.day] = d.state; });
     const vals = Object.values(marks);
-    const done = vals.filter(s => s === 'done').length;
+    // 🌿 היום החופשי של השבוע (nmIsFreeDay) שלא סומן - לא הוחמץ, ונספר כאילו נעשה: אין הפסד באתגר (2026-12-19)
+    const isFree = d => typeof nmIsFreeDay === 'function' && nmIsFreeDay(d);
+    let excused = 0;
+    for (let d = c.start_date; d <= end && d <= today; d = nmAddDays(d, 1)) if (!marks[d] && isFree(d)) excused++;
+    const done = vals.filter(s => s === 'done').length + excused;
     const freeMarked = vals.filter(s => s === 'free').length;
     // ימים שכבר אי אפשר לסמן (עד שלשום) ולא סומנו - נחשבים ימים חופשיים
     const lastFinal = nmAddDays(today, -2);
     let missed = 0;
-    for (let d = c.start_date; d <= end && d <= lastFinal; d = nmAddDays(d, 1)) if (!marks[d]) missed++;
+    for (let d = c.start_date; d <= end && d <= lastFinal; d = nmAddDays(d, 1)) if (!marks[d] && !isFree(d)) missed++;
     const needed = (Number(c.days) || 0) - (Number(c.free_days) || 0);
     const freeLeft = c.free_days - freeMarked - missed;
     const scheduled = today < c.start_date;
@@ -546,7 +550,8 @@ function nmChGridHtml(c, st) {
     const lastFinal = nmAddDays(st.today, -2);
     const cells = Array.from({ length: c.days }, (_, i) => {
         const d = nmAddDays(c.start_date, i);
-        const s = st.marks[d];
+        // היום החופשי של השבוע שלא סומן - נראה כמו יום חופשי
+        const s = st.marks[d] || (d <= st.today && typeof nmIsFreeDay === 'function' && nmIsFreeDay(d) ? 'free' : undefined);
         const cls = s === 'done' ? 'done' : s === 'free' ? 'free' : d > st.today ? 'future' : d <= lastFinal ? 'missed' : 'open';
         return `<span class="nm-ch-cell ${cls}${d === st.today ? ' today' : ''}" title="${nmEsc(nmShortDate(d))}">${s === 'done' ? '✓' : s === 'free' ? '🍕' : nmFmt(i + 1)}</span>`;
     });

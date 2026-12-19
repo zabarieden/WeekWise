@@ -1935,6 +1935,9 @@ function nmStartQuiz(fromSettings, fresh) {
         // 🕐 הארוחה הקטנה הנוספת של ארוחת הבוקר הקטנה (ר' NEW_ME_SIDE_OPTIONS)
         side: p ? p.side_choice : null,
         sideTime: p ? p.side_time : null,
+        // 🌿 יום חופשי בשבוע: 'yes' + יום, 'no', או 'unsure' (אפשר להוסיף אחר כך בהגדרות)
+        freeAns: p && p.free_day != null ? 'yes' : null,
+        freeDay: p && p.free_day != null ? Number(p.free_day) : null,
     };
     // 🍽️ בלוק האוכל בשגרה - נבדק כבר עכשיו, כדי שבשלב של שעות האוכל השאלה עליו תהיה שם מיד
     nmFoodBlockP = nmRoutineFoodBlock().catch(() => null);
@@ -1952,7 +1955,7 @@ function nmStartQuiz(fromSettings, fresh) {
 function nmQuizSteps() {
     if (nmQuiz && nmQuiz.menuOnly) return ['times', 'names', 'menu'];
     // המכתב מהעבר כבר לא נכתב בשאלון (2026-12-18, בחירה 8 של המתנה בסוף) - מכתב שנכתב בעבר עדיין נפתח בבקבוק ובמתנה
-    return ['agree', 'about', 'plan', 'times', 'names', 'menu'];
+    return ['agree', 'about', 'plan', 'free', 'times', 'names', 'menu'];
 }
 function nmQuizTotal() { return nmQuizSteps().length; }
 function nmQuizStepId() { return nmQuiz ? nmQuizSteps()[nmQuiz.step] : null; }
@@ -1982,7 +1985,7 @@ function nmQuizDraftKey() { return `weekwise_nm_quiz_draft_${currentUserId || 'x
 function nmQuizSaveDraft() {
     const q = nmQuiz;
     if (!q || q.menuOnly || q.fromSettings) return;
-    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline'];
+    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline', 'freeAns', 'freeDay'];
     const data = { at: Date.now(), q: Object.fromEntries(keep.map(k => [k, q[k]])), times: nmTimes && nmTimes.inQuiz ? nmTimes : null };
     try { localStorage.setItem(nmQuizDraftKey(), JSON.stringify(data)); } catch { /* פרטי */ }
 }
@@ -2046,6 +2049,16 @@ function nmRenderQuiz(root) {
             </div>
             <p class="nm-fine">${nmEsc(t('nm_q_plan_note'))}</p>`;
         canContinue = !q.custom || nmGoalOk(q.kcal);
+    } else if (id === 'free') {
+        body = `
+            <h3 class="nm-step-title">${nmEsc(t('nm_free_day_title'))}</h3>
+            <p class="nm-fine nm-free-day-desc">${nmEsc(t('nm_free_day_desc'))}</p>
+            <div class="nm-free-day-ans" role="radiogroup" aria-label="${nmEsc(t('nm_free_day_title'))}">
+                ${['yes', 'no', 'unsure'].map(a => `<button type="button" role="radio" class="nm-option${q.freeAns === a ? ' selected' : ''}" aria-checked="${q.freeAns === a}" onclick="nmQuizFreeAns('${a}')"><span class="nm-option-name">${nmEsc(t('nm_free_day_' + a))}</span></button>`).join('')}
+            </div>
+            ${q.freeAns === 'yes' ? `<span class="nm-free-day-label">${nmEsc(t('nm_free_day_which'))}</span>${nmFreeDayChipsHtml(q.freeDay, 'nmQuizFreeDay', false)}` : ''}
+            ${q.freeAns === 'unsure' ? `<p class="nm-fine">${nmEsc(t('nm_free_day_later'))}</p>` : ''}`;
+        canContinue = !!q.freeAns && (q.freeAns !== 'yes' || q.freeDay != null);
     } else if (id === 'times') {
         // שעות האוכל: מהשגרה, או כמה ארוחות ומתי (ר' nmTimesBodyHtml)
         if (!nmTimes) nmTimesStart({ fresh: q.fresh, inQuiz: true });
@@ -2081,6 +2094,41 @@ function nmRenderQuiz(root) {
 }
 
 function nmQuizLate(c) { nmQuiz.late = c; nmRenderQuiz(nmRoot()); }
+// 🌿 יום חופשי: ימי השבוע לפי הסדר של השפה (ראשון / שני), בשמות מלאים
+function nmFreeDayOrder() {
+    let first = 0;
+    try { const loc = new Intl.Locale(currentLang); const wi = typeof loc.getWeekInfo === 'function' ? loc.getWeekInfo() : loc.weekInfo; if (wi && wi.firstDay) first = wi.firstDay % 7; } catch (e) { /* ישן */ }
+    return Array.from({ length: 7 }, (_, i) => (first + i) % 7);
+}
+function nmFreeDayName(d) { return new Intl.DateTimeFormat(currentLang, { weekday: 'long' }).format(new Date(2026, 11, 20 + d)); }
+function nmFreeDayChipsHtml(sel, fn, withNone) {
+    const chip = (d, label) => `<button type="button" class="nm-fd-chip${sel === d ? ' is-on' : ''}" aria-pressed="${sel === d}" onclick="${fn}(${d})">${nmEsc(label)}</button>`;
+    return `<div class="nm-fd-chips">${nmFreeDayOrder().map(d => chip(d, nmFreeDayName(d))).join('')}${withNone ? chip(-1, t('nm_free_day_none')).replace('nm-fd-chip', 'nm-fd-chip is-none') : ''}</div>`;
+}
+function nmQuizFreeAns(a) { if (!nmQuiz) return; nmQuiz.freeAns = a; if (a !== 'yes') nmQuiz.freeDay = null; nmRenderQuiz(nmRoot()); }
+function nmQuizFreeDay(d) { if (!nmQuiz) return; nmQuiz.freeDay = d; nmRenderQuiz(nmRoot()); }
+// השורה לשמירה: רק כשנענה. יום חדש / אחר מתחיל מהיום (ימים שעברו לא משתנים)
+function nmFreeDayRow(fd) {
+    const row = { free_day: fd };
+    if (fd != null && nmFreeWeekday() !== fd) row.free_day_since = getLocalDateString();
+    return row;
+}
+// מההגדרות: נגיעה ביום שומרת מיד; "בלי" (-1) מבטל
+async function nmSetFreeDay(d) {
+    if (!nmProfile) return;
+    const fd = d >= 0 ? d : null;
+    if (fd === nmFreeWeekday()) return;
+    const row = nmFreeDayRow(fd);
+    const { error } = await supabaseClient.from('new_me_profile').update({ ...row, updated_at: new Date().toISOString() }).eq('user_id', currentUserId);
+    if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
+    Object.assign(nmProfile, row);
+    showAppToast(t('item_updated_success'));
+    if (nmView === 'settings') renderNewMe();
+}
+function nmFreeDayBannerHtml() {
+    if (!nmIsFreeDay(getLocalDateString())) return '';
+    return `<div class="nm-free-day-banner" role="note"><b>${nmEsc(t('nm_free_day_banner_title'))}</b><span>${nmEsc(t('nm_free_day_banner'))}</span></div>`;
+}
 
 // 🍽️ התפריט בשאלון (לפי בקשה מפורשת, 2026-10-14 - בלי AI): כל האפשרויות של כל ארוחה שבתפריט, לפי מה שנבחר בשלב הקודם
 // (כמה ארוחות ומתי). בוחרים עד 2 אהובות לכל ארוחה ("זה או זה"), ובאפשרויות עם בחירות (פיתה וממרח, קורנפלקס וחלב, משהו
@@ -2487,6 +2535,8 @@ async function nmQuizNext() {
         updated_at: new Date().toISOString(),
     };
     if (q.late) row.late_choice = q.late;
+    // 🌿 יום חופשי בשבוע (רק אם נענה)
+    if (q.freeAns) Object.assign(row, nmFreeDayRow(q.freeAns === 'yes' && q.freeDay != null ? q.freeDay : null));
     // הבחירות שבתוך אפשרויות (ממרחים, דגני בוקר, חלב, דברים קלים)
     row.picks = nmQuizPicksRow(q);
     Object.assign(row, nmQuizSideRow(q));
@@ -2797,16 +2847,25 @@ function nmJourneyDay() { return Math.max(1, nmDaysBetween(nmStartDay(), getLoca
 const NM_FIXED_GOAL_FROM = '2026-12-17';
 function nmDayGoal(r) { return nmGoal() + (r && r.day < NM_FIXED_GOAL_FROM ? Number(r.burned) || 0 : 0); }
 function nmIsGoodDay(r) { return r.checks >= nmGoodDayChecks() && (r.free || r.kcal <= nmDayGoal(r) * 1.1); }
+// 🌿 יום חופשי בשבוע (בקשתה 2026-12-19: "כמו ארוחת צ'יט אבל יום שלם בלי להשתגע אבל אפשר לאכול קצת מהכל"): יום אחד בשבוע
+// בלי התפריט. ביום הזה הרצף לא נשבר (וגם לא גדל), ובאתגרים הוא לא נחשב יום שהוחמץ. free_day = 0 (ראשון) עד 6, מ-free_day_since
+function nmFreeWeekday() { const v = nmProfile && nmProfile.free_day; return v === null || v === undefined || v === '' ? null : Number(v); }
+function nmIsFreeDay(ds) {
+    const w = nmFreeWeekday();
+    if (w == null || !ds) return false;
+    if (nmProfile.free_day_since && ds < nmProfile.free_day_since) return false;
+    return nmDate(ds).getDay() === w;
+}
 function nmStreaks() {
     const today = getLocalDateString();
     const rows = nmStats.filter(r => r.day >= nmStartDay() && r.day <= today);
     let best = 0, run = 0;
-    rows.forEach(r => { run = nmIsGoodDay(r) ? run + 1 : 0; best = Math.max(best, run); });
-    // היום נספר ברצף רק כשהוא כבר "טוב"; עד אז סופרים עד אתמול (היום עוד פתוח)
+    rows.forEach(r => { if (nmIsGoodDay(r)) run++; else if (!nmIsFreeDay(r.day)) run = 0; best = Math.max(best, run); });
+    // היום נספר ברצף רק כשהוא כבר "טוב"; עד אז סופרים עד אתמול (היום עוד פתוח). יום חופשי - מדלגים עליו
     let current = 0;
     for (let i = rows.length - 1; i >= 0; i--) {
         if (nmIsGoodDay(rows[i])) current++;
-        else if (rows[i].day === today) continue;
+        else if (rows[i].day === today || nmIsFreeDay(rows[i].day)) continue;
         else break;
     }
     return { current, best, good: rows.filter(nmIsGoodDay).length, perfect: rows.filter(r => r.checks >= nmActiveOrder().length).length };
@@ -3230,7 +3289,7 @@ function nmRenderDay(root) {
     const menuTotal = nmMenuTotal();
     const over = menuTotal - plan;
     const hasFreeToday = active.some(nmIsFree);
-    const warn = !hasFreeToday && over > plan * 0.08;
+    const warn = !hasFreeToday && !nmIsFreeDay(getLocalDateString()) && over > plan * 0.08;
     root.innerHTML = `
         <div class="nm-dash">
             <div class="nm-hero-card">
@@ -3257,6 +3316,7 @@ function nmRenderDay(root) {
                     ${typeof scShareNmMenu === 'function' ? `<button type="button" class="nm-menu-share" onclick="scShareNmMenu()" aria-label="${nmEsc(t('share_picker_title'))}" title="${nmEsc(t('share_picker_title'))}">${typeof SPORT_SHARE_ICON !== 'undefined' ? SPORT_SHARE_ICON : '↗'}</button>` : ''}
                     ${hasFreeToday && !nmFreeOwnKcal() ? '' : `<span class="nm-total-chip${warn ? ' warn' : ''}" title="${nmEsc(t('nm_menu_total_title'))}"><bdi dir="ltr">~${nmFmt(menuTotal)} / ${nmFmt(plan)}</bdi></span>`}
                 </div>
+                ${nmFreeDayBannerHtml()}
                 ${warn ? `<p class="nm-soft-warn">${nmEsc(t('nm_menu_over_warn').replace('{n}', nmFmt(over)))}</p>` : ''}
                 <div class="nm-menu-list" id="nm-menu-list">${active.map(s => nmMealCardHtml(s) + (s === 'meal1' && nmSideOn() ? nmSideCardHtml() : '')).join('')}</div>
                 ${nmDaySummaryHtml()}
@@ -5730,6 +5790,10 @@ function nmRenderSettings(body) {
                 ${nmCustomPlanCardHtml(nmIsCustomGoal() && !nmIsGain(nmProfile.kcal_goal), nmProfile.kcal_goal, "nmOpenCustomGoal('settings')")}
             </div>
             <p class="nm-fine">${nmEsc(t('nm_q_plan_note'))}</p>
+        </div>
+        <div class="nm-settings-block">
+            <div class="nm-slot-name">${nmEsc(t('nm_free_day_settings'))}</div>
+            ${nmFreeDayChipsHtml(nmFreeWeekday() == null ? -1 : nmFreeWeekday(), 'nmSetFreeDay', true)}
         </div>
         <div class="nm-settings-block">
             <label class="nm-field"><span>${nmEsc(t('nm_q_full_name'))}</span>
