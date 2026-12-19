@@ -17959,6 +17959,42 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .nai-shop { display: flex; flex-direction: column; gap: 10px; }
 .nai-shop .nm-btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: normal; overflow-wrap: anywhere; }
 
+/* 🏃 AI in the workouts (move-ai.js, ideas 41/46/48/49): a row of small buttons under today's workout, "5 minutes instead"
+   on today's card, and sheets in the Nourish+ look (for everyone - the colours are set here, not by .nm-root). No emoji. */
+.mvai-overlay { --nm-grad: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); }
+.mvai-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 14px; }
+.mvai-row-spark { display: inline-flex; color: var(--accent-purple, #a78bfa); }
+.mvai-row-spark .wk-ico { width: 18px; height: 18px; }
+.mvai-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 7px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple, #a78bfa) 45%, transparent); background: color-mix(in srgb, var(--accent-purple, #a78bfa) 10%, var(--bg-row)); color: var(--text-primary); font: inherit; font-size: .82rem; font-weight: 700; line-height: 1.3; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.mvai-chip .wk-ico { width: 15px; height: 15px; flex: none; color: var(--accent-purple, #a78bfa); }
+.mvai-swap { grid-area: swap; justify-self: center; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin-top: 6px; padding: 6px 12px; border: none; border-radius: 999px; background: color-mix(in srgb, var(--text-primary) 7%, transparent); color: var(--text-secondary); font: inherit; font-size: .8rem; font-weight: 700; line-height: 1.3; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.mvai-swap .wk-ico { width: 15px; height: 15px; flex: none; }
+.wk-today:has(.mvai-swap) { grid-template-areas: "when when" "icon name" "icon meta" "ex ex" "list list" "actions actions" "swap swap"; }
+.wk-today:has(.wk-wl-link):has(.mvai-swap) { grid-template-areas: "when when" "icon name" "icon meta" "ex ex" "list list" "wl wl" "actions actions" "swap swap"; }
+.mvai-title { display: flex; align-items: center; gap: 8px; }
+.mvai-title .wk-ico { width: 20px; height: 20px; flex: none; color: var(--accent-purple, #a78bfa); }
+.mvai-title span { min-width: 0; overflow-wrap: anywhere; }
+.mvai-card { --wk-c: var(--accent-purple); display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 18px; background: linear-gradient(140deg, color-mix(in srgb, var(--wk-c) 22%, var(--bg-row)), color-mix(in srgb, var(--wk-c) 6%, var(--bg-row))); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wk-c) 30%, transparent); }
+.mvai-card-top { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; min-width: 0; }
+.mvai-card-top b { min-width: 0; overflow-wrap: anywhere; }
+.mvai-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .84rem; color: var(--text-secondary); }
+.mvai-moves { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; counter-reset: mvai; }
+.mvai-moves li { counter-increment: mvai; display: flex; align-items: baseline; gap: 8px; padding: 7px 10px; border-radius: 12px; background: color-mix(in srgb, var(--text-primary) 6%, transparent); font-size: .9rem; line-height: 1.4; }
+.mvai-moves li::before { content: counter(mvai); flex: none; min-width: 1.2em; font-weight: 800; color: var(--wk-c); }
+.mvai-move { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mvai-amt { flex: none; max-width: 45%; font-weight: 700; color: var(--text-secondary); text-align: end; overflow-wrap: anywhere; }
+.mvai-note { margin: 2px 0 0; font-size: .86rem; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
+.mvai-did { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.mvai-did .wk-ico { width: 18px; height: 18px; }
+.mvai-week { display: flex; flex-direction: column; gap: 6px; }
+.mvai-wk-item { --wk-c: var(--accent-purple); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--bg-row); border: 1px solid color-mix(in srgb, var(--wk-c) 35%, var(--border-color)); color: var(--text-primary); cursor: pointer; }
+.mvai-wk-item input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--accent-purple); }
+.mvai-wk-item:has(input:not(:checked)) { opacity: .55; }
+.mvai-wk-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mvai-wk-day { font-size: .8rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.mvai-wk-name { font-weight: 700; overflow-wrap: anywhere; }
+.mvai-sheet .wk-pro-note { margin: 0; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

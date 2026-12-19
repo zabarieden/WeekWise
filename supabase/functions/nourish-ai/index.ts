@@ -18,6 +18,10 @@
 //   times (60)     shifts / changing days → meal times for each kind of day
 //   hunger (32)    three tapped answers → one gentle suggestion: drink, wait 10 minutes or eat calmly
 //   shop (8)       the person's own meals for the coming days → products with amounts, by supermarket group
+//   quick (41, 48) energy + minutes + place (or the planned workout that won't happen today) → one short workout
+//   moveweek (46)  the routine's times (no titles) + the workouts table → 3 short workouts placed in the week
+//   movesum (49)   this week's and last week's workouts → what got stronger, what stayed behind, one small step
+//   The last three live in the workouts screen (move-ai.js, for everyone in the app, not only Nourish+).
 //
 // Cost (her decision 2026-12-19): 1 AI action of the shared allowance (_shared/ai-allowance.ts) for each answer. An answer
 // that was already given (same question, same day - or the same word for "explain") comes back from public.nm_ai_cache
@@ -198,8 +202,62 @@ const SHOP = {
     },
 };
 
+// the workouts screen (41, 46, 48): the kinds of the app's workouts table; custom = anything else, named by the title / name
+const MOVE_KINDS = ["walking", "running", "cycling", "strength", "functional", "hiit", "yoga", "pilates", "dance", "custom"];
+const MOVE = {
+    name: "move", description: "One short workout.",
+    input_schema: {
+        type: "object",
+        properties: {
+            title: { type: "string", description: "a short friendly name for the workout, at most 30 characters" },
+            kind: { type: "string", enum: MOVE_KINDS, description: "custom = anything else, for example stretching" },
+            minutes: { type: "integer", description: "the total minutes" },
+            intensity: { type: "string", enum: ["easy", "medium", "hard"] },
+            moves: {
+                type: "array",
+                items: {
+                    type: "object",
+                    properties: {
+                        name: { type: "string", description: "the move, short, at most 40 characters" },
+                        amount: { type: "string", description: "how much, short: 40 seconds, 12 times, 2 rounds, 3 minutes" },
+                    },
+                    required: ["name", "amount"],
+                },
+            },
+            note: { type: "string", description: "optional one short kind line (or empty)" },
+        },
+        required: ["title", "kind", "minutes", "moves"],
+    },
+};
+const MOVEWEEK = {
+    name: "move_week", description: "Short workouts placed in the week.",
+    input_schema: {
+        type: "object",
+        properties: {
+            items: {
+                type: "array",
+                items: {
+                    type: "object",
+                    properties: {
+                        day: { type: "integer", description: "0 = Sunday, 1 = Monday ... 6 = Saturday" },
+                        time: { type: "string", description: "HH:MM, 24-hour" },
+                        kind: { type: "string", enum: MOVE_KINDS },
+                        name: { type: "string", description: "a short name, at most 30 characters" },
+                        minutes: { type: "integer", description: "10 to 25" },
+                    },
+                    required: ["day", "time", "kind", "name", "minutes"],
+                },
+            },
+            note: { type: "string", description: "optional one short line (or empty)" },
+        },
+        required: ["items"],
+    },
+};
+
 // ---------- the modes ----------
-type Mode = { tool: any; rules: string; image?: "required" | "optional"; cache?: "user" | "global"; maxTokens?: number };
+// about: who the helper is (the workouts helpers are not inside Nourish+)
+type Mode = { tool: any; rules: string; image?: "required" | "optional"; cache?: "user" | "global"; maxTokens?: number; about?: string };
+const MOVE_ABOUT = "You are a small helper in the workouts part of NOT10, a gentle planner app (its motto \"not 10\": progress, not perfection). The person wants a quick, kind, practical answer about moving their body. Safe, common, beginner-friendly movements only; nothing that needs a trainer to be safe.";
 const ADVICE_RULES = "- Use the lines tool: 2–4 short, concrete lines the person can do today. Refer to their meals by the names given. Never suggest skipping a whole meal, fasting to compensate, or eating less than the menu; the day stays the menu's size.";
 const MODES: Record<string, Mode> = {
     plate: {
@@ -256,6 +314,19 @@ const MODES: Record<string, Mode> = {
     shop: {
         tool: SHOP, maxTokens: 1300, cache: "user",
         rules: "The facts list the person's own meals for the coming days (each with how many times it is planned). Use the shop tool: the products to buy for all of them together, with simple amounts, each in one supermarket group. Combine the same product into one line. Skip water, salt and basic spices. At most 30 items.",
+    },
+    // ---- the workouts screen (12-20): 41, 48, 46, 49 ----
+    quick: {
+        tool: MOVE, maxTokens: 900, cache: "user", about: MOVE_ABOUT,
+        rules: "The facts give how much energy the person has right now, how many minutes and where they are - or, when a planned workout won't happen today, what was planned (then it is exactly 5 minutes, keeping its spirit: a brisk walk for a run, a few strength moves for strength, gentle stretching for yoga). Use the move tool: ONE short workout that really fits. The moves together take about the minutes given (never more); 3–6 simple moves with clear amounts. Low energy: only gentle moves (easy walking, stretching, mobility, slow breathing) - no jumping, no hard work. Some energy: a light, easy mix. Full energy: a stronger short circuit, still safe. At home: no equipment (a chair or a wall at most), quiet moves. Outside: walking or bodyweight moves. Gym: simple machines or weights only if obvious. Follow what the person wrote (for example no jumping, a sore knee). In the note, when it helps, one gentle line such as to stop if something hurts. Title short and friendly.",
+    },
+    moveweek: {
+        tool: MOVEWEEK, maxTokens: 1000, cache: "user", about: MOVE_ABOUT,
+        rules: "The facts give the times of the person's daily routine for each weekday (only the times, without what they are), the workouts already in their table and, maybe, what they wrote. Use the move_week tool: place exactly 3 SHORT workouts this week that make sense - 10 to 25 minutes each, on 3 different days that have no workout yet, spread over the week (not 3 days in a row when possible). Times: at a free moment, at least 30 minutes away from any routine time on that day, between 06:30 and 21:00. Mix sensibly and keep it easy to do: for example a brisk walk, a short strength or functional session at home, yoga or pilates. Follow what the person wrote (for example only mornings, not on Friday). Names short. If the week is very full, choose 10-minute workouts.",
+    },
+    movesum: {
+        tool: LINES, maxTokens: 650, cache: "user", about: MOVE_ABOUT,
+        rules: "The facts are the person's workouts this week and last week (day, kind, minutes, effort), the weekly goal, the streak of weeks, and planned workouts that did not happen. Use the lines tool: 3 short lines - what got stronger this week (consistency, more minutes, a new kind, the streak), what stayed behind (gently, without blame - for example a kind that was skipped or fewer minutes), and one small concrete step for next week. Only what the facts show. If there was almost nothing this week, be warm and suggest one easy start.",
     },
 };
 const VARIANTS: Record<string, string> = { vegan: "vegan", gluten_free: "gluten-free", lactose_free: "lactose-free" };
@@ -322,7 +393,7 @@ Deno.serve(async (req) => {
             const lines = ctx.facts.slice(0, 45).map((l: unknown) => clean(l, 180)).filter((l: string) => l.length > 1);
             if (lines.length) facts.push(lines.join("\n"));
         }
-        if (["weight", "protein", "helped", "moodfood", "hunger", "shop"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
+        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
         let candidateKeys = new Set<string>();
         if (modeName === "sweet" && Array.isArray(ctx.candidates)) {
             const list = ctx.candidates.slice(0, 14).filter((c: any) => /^[A-Za-z0-9_-]{1,40}$/.test(String(c?.key || "")));
@@ -345,7 +416,7 @@ Deno.serve(async (req) => {
             (language === "he" ? "; in Hebrew never use gendered forms: use infinitives and impersonal phrasing (\"אפשר\", \"כדאי\", \"לשתות\", \"לבחור\"), never gendered second-person verbs or adjectives and never slash forms" : "") +
             ".\n";
         const system =
-            "You are a small helper inside NOT10 Nourish+, a gentle daily-menu program in the NOT10 planner app (its motto \"not 10\": progress, not perfection). The person follows a calorie menu and wants a quick, kind, practical answer.\n\n" +
+            (mode.about || "You are a small helper inside NOT10 Nourish+, a gentle daily-menu program in the NOT10 planner app (its motto \"not 10\": progress, not perfection). The person follows a calorie menu and wants a quick, kind, practical answer.") + "\n\n" +
             mode.rules + "\n" +
             "- Warm, short and practical. No guilt or shame, no diet-culture words (cheat, bad food, clean eating, sin), never the word \"perfect\" or its translations. No medical claims. No emoji. Numbers are approximate.\n" +
             "- Do not name any company, brand, app or website.\n" +
@@ -422,6 +493,20 @@ Deno.serve(async (req) => {
             const groups = ["protein", "dairy", "produce", "grains", "pantry", "other"];
             const items = (Array.isArray(input.items) ? input.items : []).map((x: any) => ({ name: txt(x?.name, 40), amount: txt(x?.amount, 30), group: groups.includes(x?.group) ? x.group : "other" })).filter((x: any) => x.name).slice(0, 30);
             if (items.length) result = { items };
+        } else if (mode.tool === MOVE) {
+            const moves = (Array.isArray(input.moves) ? input.moves : []).map((m: any) => ({ name: txt(m?.name, 50), amount: txt(m?.amount, 30) })).filter((m: any) => m.name).slice(0, 8);
+            const minutes = num(input.minutes, 1, 60);
+            if (moves.length && minutes) result = {
+                title: txt(input.title, 40) || moves[0].name, kind: MOVE_KINDS.includes(input.kind) ? input.kind : "custom", minutes,
+                intensity: ["easy", "medium", "hard"].includes(input.intensity) ? input.intensity : "easy", moves, note: txt(input.note, 200),
+            };
+        } else if (mode.tool === MOVEWEEK) {
+            const seen = new Set<number>();
+            const items = (Array.isArray(input.items) ? input.items : []).map((x: any) => ({
+                day: num(x?.day, 0, 6), time: TIME_RE.test(String(x?.time || "")) ? String(x.time) : "",
+                kind: MOVE_KINDS.includes(x?.kind) ? x.kind : "custom", name: txt(x?.name, 40), minutes: num(x?.minutes, 5, 30),
+            })).filter((x: any) => x.name && x.time && !seen.has(x.day) && seen.add(x.day)).slice(0, 4);
+            if (items.length) result = { items, note: txt(input.note, 200) };
         }
         if (!result) return jsonResponse({ error: "no_reply" }, 422);
 

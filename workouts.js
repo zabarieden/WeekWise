@@ -387,6 +387,7 @@ function renderWorkoutPlan() {
                 <b class="wk-empty-title">${wkEsc(t('workout_empty_title'))}</b>
                 <div class="wk-ready-list">${wkReadyChipsHtml()}</div>
                 ${WK_PRO_NOTE()}
+                ${typeof mvaiRowHtml === 'function' ? mvaiRowHtml(true) : ''}
                 <button type="button" class="btn-secondary wk-add-btn" data-wk-add>${wkEsc(t('workout_add_btn'))}</button>
             </div>`;
         wkBindCard(body);
@@ -397,6 +398,7 @@ function renderWorkoutPlan() {
         ${wkHeadHtml()}
         ${workoutPanel ? wkPanelHtml() : ''}
         ${wkTodayHtml()}
+        ${typeof mvaiRowHtml === 'function' ? mvaiRowHtml(false) : ''}
         ${board ? wkBoardHtml() : wkTimelineHtml()}
         <button type="button" class="btn-secondary wk-add-btn" data-wk-add>${wkEsc(t('workout_add_btn'))}</button>`;
     wkBindCard(body);
@@ -596,6 +598,7 @@ function wkTodayHtml() {
                 ${open ? `<ul class="wk-ex-list">${ex.map((e, i) => `<li><label><input type="checkbox" data-wk-ex-tick="${main.id}" data-i="${i}"${exTicks.includes(i) ? ' checked' : ''}><span>${wkEsc(e.name)}${wkExWhere(e) ? `<small class="wk-ex-where">${wkEsc(wkExWhere(e))}</small>` : ''}</span>${wkExSR(e) ? `<span class="wk-ex-sr">${wkExSRHtml(e)}</span>` : ''}</label></li>`).join('')}</ul>` : ''}` : ''}
             ${(ex.length && !done && !timed && !logKind && typeof wlFromPlan === 'function') || (timed && logKind) ? `<button type="button" class="wk-wl-link" data-wl-from-plan="${main.id}">${WK_ICONS.dumbbell}<span>${wkEsc(t('wl_card_title'))}</span></button>` : ''}
             <div class="wk-today-actions">${actions}</div>
+            ${!done && !timed && typeof mvaiSwapBtnHtml === 'function' ? mvaiSwapBtnHtml(main) : ''}
         </div>`;
 }
 // האימון הבא בשבעת הימים הקרובים (כשאין אימון היום)
