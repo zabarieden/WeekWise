@@ -104,7 +104,8 @@ function nmgRenderHud() {
     const title = k => t(NEW_ME_VIEW_TITLES[k]);
     // למטה (2026-10-20, לפי בקשה מפורשת: "מפת העולם שים בתוך התיק ואת התיק שים מצד שמאל ואת המסע שלי מצד ימין"):
     // התיק הקסום לבד למטה (בלי בסיס מתחתיו, רק זוהר), והמסע שלי למעלה מתחת לאתגרים (לפי בקשה מפורשת, 2026-10-20). ✓ אכלתי - במשימה הבאה;
-    // מפת העולם, הישגים, תזכורות, הגדרות, קניות, מדידות, תמונות ולוח חודשי - בתוך התיק (בצד נשארו כל היום ואתגרים)
+    // מפת העולם, הישגים, תזכורות, הגדרות, קניות, מדידות, תמונות ולוח חודשי - בתוך התיק (בצד נשארו כל היום ואתגרים).
+    // מ-2026-12-19 גם "המסע שלי" רק בתיק (לפי בקשה מפורשת: "המסע שלי בנוריש יש בתיק לא צריך שיהיה גם במסך הבית")
     hud.innerHTML = `${NMG_SVG.defs}
         <div class="nmg-top">
             <button type="button" class="nmg-b nmg-day" onclick="nmgGo('journey')" aria-label="${nmEsc(t('nm_day_n').replace('{n}', nmFmt(nmJourneyDay())))}">${NMG_SVG.hex}<span class="nmg-dayt"><small>${nmEsc(t('nm_hud_day'))}</small><b>${nmFmt(nmJourneyDay())}</b></span></button>
@@ -120,7 +121,7 @@ function nmgRenderHud() {
             ${nextKcal ? `<span class="nmg-q3"><bdi dir="ltr">~${nmFmt(nextKcal)}</bdi> ${nmEsc(t('calories_unit'))}</span>` : ''}
         </button>` : `<button type="button" class="nmg-b nmg-quest is-done" onclick="nmgGo('day')"><span class="nmg-q2">${nmEsc(t('nm_hall_all_done'))}</span></button>`}
         ${nmgWeekCardHtml()}
-        <div class="nmg-rail nmg-rr">${['day', 'challenges', 'journey'].map(k => nmgButton(k, title(k))).join('')}</div>
+        <div class="nmg-rail nmg-rr">${['day', 'challenges'].map(k => nmgButton(k, title(k))).join('')}</div>
         <div class="nmg-dock">
             <button type="button" class="nmg-b nmg-it nmg-bagit is-big" data-hud="bag" onclick="nmgGo('bag')" aria-label="${nmEsc(t('nm_backpack'))}"><span class="nmg-bagv"><span class="nmg-plinth"></span><img class="nmg-bag" src="world/3d/ava-bag.png" alt=""></span><span class="nmg-lb">${nmEsc(t('nm_hud_bag'))}</span></button>
         </div>`;
@@ -135,6 +136,15 @@ function nmgFitLabels(hud) {
         if (!el.clientWidth) return;
         let size = parseFloat(getComputedStyle(el).fontSize);
         while (el.scrollWidth > el.clientWidth + 1 && size > 7.5) { size -= 0.5; el.style.fontSize = `${size}px`; }
+    });
+    // the next meal's name (2 lines): a long one (Swahili "Kifungua kinywa: Mayai, mkate na parachichi") gets a little smaller
+    // until it fits; only if it still doesn't - a third line, never cut
+    hud.querySelectorAll('.nmg-q2').forEach(el => {
+        el.style.fontSize = ''; el.style.webkitLineClamp = '';
+        if (!el.clientHeight) return;
+        let size = parseFloat(getComputedStyle(el).fontSize);
+        while (el.scrollHeight > el.clientHeight + 1 && size > 10) { size -= 0.5; el.style.fontSize = `${size}px`; }
+        if (el.scrollHeight > el.clientHeight + 1) el.style.webkitLineClamp = '3';
     });
     hud.querySelectorAll('.nmg-lb').forEach(el => {
         el.style.fontSize = '';
@@ -276,7 +286,7 @@ function nmgCloseBag() {
 // ---------- מפת העולם ----------
 function nmgPlaceOpen(p, keys) {
     if (p.id === 'hall') return true;
-    if (p.id === 'room') return keys >= 1;
+    if (p.id === 'room') return keys >= 1 || (typeof devOpenAll === 'function' && devOpenAll());
     return typeof roomUnlockAt === 'function' && keys >= roomUnlockAt(p.id);
 }
 function nmgOpenMap() {
@@ -353,7 +363,25 @@ function nmgMeScale(y) { return Math.max(0.6, Math.min(1, 0.6 + (y - 380) / 260 
 // the whole figure stays inside the hall, also turned sideways while flying (her report 2026-11-15: "כשהיא עפה ... נחתכת"):
 // half its width at this depth (it is smaller further back) plus a little for the glow. Doors 3 and 5 at the edge are still reachable
 function nmgMeClamp(p) { const y = Math.max(360, Math.min(650, p.y)), m = 66 * nmgMeScale(y) + 4; return { x: Math.max(m, Math.min(NMH_W - m, p.x)), y }; }
-function nmgMeStyle(p) { return `left:${nmhX(p.x - NMG_ME_W / 2)};top:${nmhY(p.y - NMG_ME_H / 2)};width:${nmhX(NMG_ME_W)};height:${nmhY(NMG_ME_H)};--mes:${nmgMeScale(p.y).toFixed(3)};--sky-lv:${nmgGrowLevel().toFixed(3)}`; }
+function nmgMeStyle(p) { return `left:${nmhX(p.x - NMG_ME_W / 2)};top:${nmhY(p.y - NMG_ME_H / 2)};width:${nmhX(NMG_ME_W)};height:${nmhY(NMG_ME_H)};--mes:${nmgMeScale(p.y).toFixed(3)};--sky-lv:${nmgGrowLevel().toFixed(3)}${nmgShadowVars(p)}`; }
+// 🌑 the glowing shadow lands on the ground under Sky (her request 2026-12-19: "שהצל של SKY יהיה באדמה... מעל איפה שהוא מרחף
+// שהצל שלו יהיה בצורה הגיונית על האדמה"): when he hovers in front of the tree or a door, it falls straight down to where the
+// ground begins below him - smaller and paler the higher he is. NMG_GROUND = the back edge of the ground in the painting (x → y)
+const NMG_GROUND = [[0, 518], [70, 518], [82, 512], [156, 512], [168, 492], [226, 492], [240, 524], [390, 524]];
+function nmgGroundAt(x) {
+    const G = NMG_GROUND;
+    for (let i = 1; i < G.length; i++) if (x <= G[i][0]) { const [x0, y0] = G[i - 1], [x1, y1] = G[i]; return y0 + (y1 - y0) * (x - x0) / ((x1 - x0) || 1); }
+    return G[G.length - 1][1];
+}
+function nmgShadowVars(p) {
+    const s = nmgMeScale(p.y) * (0.9 + nmgGrowLevel() * 0.1);
+    // the shadow's middle sits 1.5% of his height under the box (bottom -7%, height 11%); the box scales around 50% 80%
+    const oy = p.y + NMG_ME_H * 0.3, at = oy + (p.y + NMG_ME_H * 0.515 - oy) * s;
+    const drop = Math.max(0, nmgGroundAt(p.x) + 6 - at);
+    return `;--shd:${(drop / s / NMG_ME_H * 100).toFixed(2)}%;--shd-k:${Math.max(0.5, 1 - drop / 260).toFixed(3)}`;
+}
+// moves Sky - and the scroll of the week's tip stays right above his head (nmTipFollow)
+function nmgMePlace(me, p, extra = '') { me.style.cssText = nmgMeStyle(p) + (extra ? ';' + extra : ''); if (typeof nmTipFollow === 'function') nmTipFollow(p); }
 function nmgMeHallHtml() {
     const s = nmgShownStage();
     // הכתר והמדליה מעל הדגם החי (בתמונה הם כבר מצוירים) - נעלמים לרגע כשהוא מסתובב (is-turned), וחוזרים כשהוא פונה אלינו
@@ -437,7 +465,7 @@ function nmgMeDown(e) {
         const el = tg && hall.querySelector(tg.sel);
         if (el) el.classList.add('is-near');
     };
-    const place = (p, tilt = 0) => { me.style.cssText = `${nmgMeStyle(p)};--tilt:${tilt}deg`; };
+    const place = (p, tilt = 0) => nmgMePlace(me, p, `--tilt:${tilt}deg`);
     const stop = () => {
         clearTimeout(timer);
         me.removeEventListener('pointermove', move);
@@ -501,7 +529,7 @@ function nmgMePushBack(me, pos, tg) {
     const [x, y, w, h] = tg.hit;
     const away = nmgMeClamp({ x: pos.x + (pos.x < x + w / 2 ? -30 : 30), y: Math.max(pos.y, y + h) + 40 });
     nmgMePos = away;
-    me.style.cssText = `${nmgMeStyle(away)};--tilt:0deg`;
+    nmgMePlace(me, away, '--tilt:0deg');
 }
 // אבקת כוכבים קטנה מאחורי הדמות כשהיא עפה
 function nmgMeSpark(hall, p) {
@@ -618,10 +646,10 @@ function nmgKeyEnter(me, hall, tg) {
     nmgKey.near = null;
     me.classList.remove('is-flying');
     me.classList.add('is-entering');
-    me.style.cssText = nmgMeStyle({ x: x + w / 2, y: y + h * 0.6 });
+    nmgMePlace(me, { x: x + w / 2, y: y + h * 0.6 });
     setTimeout(() => {
         tg.go();
-        setTimeout(() => { me.classList.remove('is-entering'); me.style.cssText = nmgMeStyle(nmgMePos); }, 400);
+        setTimeout(() => { me.classList.remove('is-entering'); nmgMePlace(me, nmgMePos); }, 400);
     }, reduce ? 0 : 420);
 }
 document.addEventListener('keydown', e => {
@@ -648,10 +676,10 @@ document.addEventListener('keydown', e => {
     const pos = nmgMeClamp({ x: (nmgMePos || NMG_ME_HOME).x + dx * NMG_KEY_STEP, y: (nmgMePos || NMG_ME_HOME).y + dy * NMG_KEY_STEP });
     nmgMePos = pos;
     me.classList.add('is-flying');
-    me.style.cssText = `${nmgMeStyle(pos)};--tilt:${dx * 10}deg`;
+    nmgMePlace(me, pos, `--tilt:${dx * 10}deg`);
     if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) nmgMeSpark(hall, pos);
     clearTimeout(nmgKey.idle);
-    nmgKey.idle = setTimeout(() => { me.classList.remove('is-flying'); me.style.cssText = nmgMeStyle(nmgMePos || NMG_ME_HOME); }, 320);
+    nmgKey.idle = setTimeout(() => { me.classList.remove('is-flying'); nmgMePlace(me, nmgMePos || NMG_ME_HOME); }, 320);
     const tg = nmgMeHit(pos, nmgMeTargets());
     if (tg !== nmgKey.near) {
         nmgKey.near = tg;

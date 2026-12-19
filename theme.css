@@ -3755,7 +3755,8 @@ summary.nm-weight-head .nm-fine { margin-inline-start: auto; }
 .nm-story-bars span { flex: 1; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 18%, transparent); }
 .nm-story-bars span.done, .nm-story-bars span.now { background: var(--nm-grad); }
 .nm-story-bars span.now { box-shadow: 0 0 8px color-mix(in srgb, var(--accent-pink) 60%, transparent); }
-.nm-story-close { position: absolute; top: 26px; inset-inline-end: 12px; z-index: 4; width: 36px; height: 36px; border-radius: 50%; border: none; background: color-mix(in srgb, var(--text-primary) 10%, transparent); color: var(--text-primary); font-size: 1rem; cursor: pointer; }
+.nm-story-close { position: absolute; top: 26px; inset-inline-end: 12px; z-index: 4; width: 36px; height: 36px; border-radius: 50%; border: none; background: color-mix(in srgb, var(--text-primary) 10%, transparent); color: var(--text-primary); font-size: 1rem; cursor: pointer; display: grid; place-items: center; padding: 0; line-height: 0; }
+.nm-story-close svg { display: block; width: 16px; height: 16px; }
 .nm-story-body { position: relative; z-index: 3; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px 28px; text-align: center; pointer-events: none; animation: nmStoryIn .35s cubic-bezier(.25, 1, .5, 1); }
 .nm-story-body button { pointer-events: auto; }
 .nm-story-art { width: min(190px, 52vw); height: auto; margin-bottom: 6px; color: var(--accent-purple); }
@@ -11581,7 +11582,7 @@ button.nmg-me-card:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .srp-care-steam path, .srp-care-jarglow, .srp-care-jarfly { animation: none; } }
 /* 🐈 החתול של הכוכבים (תלת־ממד) מטייל על השביל במסדרון - מאחורי התיק, לפני Me, ולא תופס לחיצות */
 /* 🐈 החתול במסדרון (2026-12-18): צילומים מוכנים של מחזור ההליכה (6 × 4) - התמונה זזה בקפיצות (steps) והחתול כולו ב-transform; ההליכה עצמה ב-world3d.js */
-.nmg3d-cat { position: absolute; z-index: 4; aspect-ratio: 240 / 180; direction: ltr; pointer-events: none; opacity: 0; will-change: transform, opacity; transform-origin: 50% 97.8%; }
+.nmg3d-cat { position: absolute; z-index: 2; aspect-ratio: 240 / 180; direction: ltr; pointer-events: none; opacity: 0; will-change: transform, opacity; transform-origin: 50% 97.8%; }
 .nmg3d-cat.is-on { opacity: 1; }
 .nmg3d-cat-spr { position: absolute; inset: 0; overflow: hidden; }
 .nmg3d-cat-rows { width: 100%; height: 400%; animation: nmgCatRows var(--cycle, 1.25s) steps(4) infinite paused; }
@@ -17334,20 +17335,40 @@ html.light-mode[data-color-theme="gold_sparkle"] .home-note-line { border-width:
 .mi .mi-w { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .mi .mi-kv { fill: none; stroke: #7c3aed; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ☀️ מתג מזג האוויר ב-☰ = עיצוב 5 שבחרה (2026-12-19): מסילה דקה, והידית היא שמש מצוירת שמתגלגלת לצד השני כשמדליקים.
-   כבוי = שמש אפורה ומסילה שקופה למחצה (בצבע הטקסט של הערכה, אז רואים אותה בבהיר ובכהה); דולק = מסילה זהב-ורוד */
+/* ☀️ מתג מזג האוויר ב-☰ = עיצוב 7 שבחרה (2026-12-19 בערב): זריחה מעל גבעה, עם שמש עדינה יותר - עיגול רך בלי קו מסביב,
+   הילה חמה וטבעת קרניים דקה ושקופה שמסתובבת לאט. כבוי = שמיים של לילה עם נצנצים, והשמש שקועה מאחורי הגבעה; דולק = שמיים של בוקר
+   והשמש עולה. בלי תזוזה לצדדים, אז אין הבדל בין ימין לשמאל */
 .menu-wx-row { gap: 0; padding-inline: 12px 14px; }
-.wx-rail .wx-switch-track { width: 50px; height: 28px; background: none; box-shadow: none; overflow: visible; }
-.wx-rail .wx-switch-track::before { content: ""; position: absolute; inset-inline: 4px; top: 11px; width: auto; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--text-primary, #f5eefa) 24%, transparent); box-shadow: none; opacity: 1; transition: background .3s; }
-.wx-rail .wx-switch-track::after { display: none; }
-.wx-rail input:checked + .wx-switch-track { background: none; }
-.wx-rail input:checked + .wx-switch-track::before { opacity: 1; background: linear-gradient(90deg, #f0a92a, #f472b6); }
-.wx-rail .wx-switch-knob { top: 0; inset-inline-start: 0; width: 28px; height: 28px; border-radius: 0; background: none; box-shadow: none; filter: grayscale(1) opacity(.6); transition: transform .45s cubic-bezier(.3, 1.3, .6, 1), filter .3s; }
-.wx-rail .wx-switch-knob .mi { width: 100%; height: 100%; }
-.wx-rail input:checked + .wx-switch-track .wx-switch-knob { transform: translateX(22px) rotate(90deg); background: none; box-shadow: none; filter: none; }
-[dir="rtl"] .wx-rail input:checked + .wx-switch-track .wx-switch-knob { transform: translateX(-22px) rotate(90deg); }
-.wx-rail input:focus-visible + .wx-switch-track { outline: 2px solid var(--accent-purple, #a78bfa); outline-offset: 3px; border-radius: 999px; }
-@media (prefers-reduced-motion: reduce) { .wx-rail .wx-switch-knob, .wx-rail .wx-switch-track::before { transition: none; } }
+.wx-switch.wx-dawn .wx-switch-track { width: 56px; height: 30px; border-radius: 999px; background: linear-gradient(180deg, #3b2a62, #77589f); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45), 0 1px 4px rgba(60, 30, 110, .22); overflow: hidden; isolation: isolate; }
+.wx-switch.wx-dawn input:checked + .wx-switch-track { background: linear-gradient(180deg, #3b2a62, #77589f); }
+.wx-switch.wx-dawn .wx-switch-track::before { content: ""; position: absolute; inset: 0; inset-inline: 0; width: auto; height: auto; border-radius: inherit; background: linear-gradient(180deg, #a9dcff, #ffd9ec); box-shadow: none; opacity: 0; transition: opacity .5s ease; }
+.wx-switch.wx-dawn input:checked + .wx-switch-track::before { opacity: 1; }
+.wx-switch.wx-dawn .wx-switch-track::after { display: none; }
+.wxd-stars { position: absolute; inset: 0; transition: opacity .4s ease; }
+.wxd-stars svg { display: block; width: 100%; height: 100%; }
+.wxd-stars path { fill: #fff6d6; filter: drop-shadow(0 0 1.4px rgba(255, 240, 190, .95)); animation: wxdTwinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.wxd-stars path:nth-child(2) { animation-delay: .7s; }
+.wxd-stars path:nth-child(3) { animation-delay: 1.3s; }
+.wxd-stars path:nth-child(4) { animation-delay: 1.9s; }
+.wxd-stars path:nth-child(5) { animation-delay: .4s; }
+@keyframes wxdTwinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.7); } }
+.wx-dawn input:checked + .wx-switch-track .wxd-stars { opacity: 0; }
+.wxd-sun { position: absolute; left: 50%; top: 5px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #fffdf2 0%, #ffeeb4 42%, #ffcf86 100%); box-shadow: 0 0 6px 1px rgba(255, 222, 140, .75), 0 0 14px 4px rgba(255, 196, 150, .32); transform: translateY(17px); opacity: .75; transition: transform .7s cubic-bezier(.3, 1.25, .5, 1), opacity .5s ease; }
+.wxd-sun::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 228, 160, .85) 0deg 7deg, transparent 7deg 30deg); -webkit-mask: radial-gradient(circle closest-side, transparent 70%, #000 75%, #000 94%, transparent 100%); mask: radial-gradient(circle closest-side, transparent 70%, #000 75%, #000 94%, transparent 100%); opacity: 0; transition: opacity .5s ease .15s; animation: wxdRays 16s linear infinite; }
+@keyframes wxdRays { to { transform: rotate(360deg); } }
+.wx-dawn input:checked + .wx-switch-track .wxd-sun { transform: translateY(0); opacity: 1; }
+.wx-dawn input:checked + .wx-switch-track .wxd-sun::before { opacity: 1; }
+.wxd-hill { position: absolute; left: 0; bottom: 0; width: 100%; height: 13px; filter: brightness(.62) saturate(.75); transition: filter .5s ease; }
+.wxd-hill-b { fill: #86dcb8; }
+.wxd-hill-f { fill: #3fb88c; opacity: .6; }
+.wx-dawn input:checked + .wx-switch-track .wxd-hill { filter: none; }
+.wx-dawn input:focus-visible + .wx-switch-track { outline: 2px solid var(--accent-purple, #a78bfa); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .wxd-stars path, .wxd-sun::before { animation: none; } .wxd-sun, .wxd-sun::before, .wxd-stars, .wxd-hill, .wx-switch.wx-dawn .wx-switch-track::before { transition: none; } }
+
+/* 🍲 הסיר של "המתכונים שלי" (בחירה 3 בלי הכובע, 2026-12-19 בערב): שלושה קווי אדים עדינים - דקים ושקופים יותר מהקו הרגיל */
+.mi .mi-t { fill: none; stroke: color-mix(in srgb, var(--mi-ol) 58%, transparent); stroke-width: .95; stroke-linecap: round; stroke-linejoin: round; }
+/* ⚙️ חמש הקטגוריות בהגדרות - אייקונים מצוירים (הבחירות שלה 2026-12-19 בערב) בתוך העיגול הקיים */
+.settings-category-icon .mi { width: 22px; height: 22px; }
 
 /* 📅 ראש "היום שלי" (הבחירה שלה 2026-12-19, רעיונות 6 + 9 + 2 ביחד): ה-✕ בשורת הידית למעלה, ✎ בגלולת זכוכית שקטה,
    + בולט לידה, ומתחת לכותרת פס התקדמות דק - "0 מתוך 4" בקצה אחד ו-847🔥 בשני. הלשוניות לא זזות */
@@ -17375,6 +17396,7 @@ html[dir="rtl"] .myday-progress-track > i { background: linear-gradient(270deg, 
 .nmh-weektip-ic { flex: none; width: calc(26 * var(--u)); height: calc(26 * var(--u)); filter: drop-shadow(0 0 calc(5 * var(--u)) rgba(255, 210, 122, .8)); }
 .nmh-weektip-ic svg { display: block; width: 100%; height: 100%; }
 .nmh-weektip-t { min-width: 0; text-align: start; overflow-wrap: anywhere; }
+.nmh-weektip { transition: left .3s ease, top .3s ease; width: max-content; } /* full width wherever Sky is - near the right edge an absolute box would shrink and break the words */
 @keyframes nmhWeekTip { 0%, 100% { transform: translate(-50%, -100%); } 50% { transform: translate(-50%, calc(-100% - 6 * var(--u))); } }
 .nm-story-week { display: inline-flex; align-items: center; gap: 6px; letter-spacing: .04em; }
 .nm-story-week-ic { flex: none; width: 22px; height: 22px; }
@@ -17404,6 +17426,33 @@ html[dir="rtl"] .myday-progress-track > i { background: linear-gradient(270deg, 
 @keyframes wmTipPop { 0% { transform: scale(.4); } 55% { transform: scale(1.55); } 100% { transform: scale(1); } }
 @keyframes wmTipFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .nmh-weektip, .wm-tip.is-open, .wm-tip.is-new { animation: none; } }
+
+/* 🎒 בתוך התיק של NOT10 Nourish+ - צבעים רכים של העולם במקום הוורוד החזק של ערכת הנושא (בקשתה 2026-12-19: "הצבע הורוד הזה בהכל
+   כבד מידי תשנה אותו למשהו יותר נעים בכל הדברים בתוך התיק"): לבנדר בהיר וורוד עתיק לטקסט ולמסגרות, ומילוי עמום וסגלגל
+   לכפתורים ולעיגולים עם כתב לבן. גם בחלונות שנפתחים מעל העולם */
+#new-me-section.active-tab:not(.nm-hall-mode),
+.phone-wrapper:has(#new-me-section.active-tab) > :is(.nm-sheet-overlay, .nm-story-overlay),
+.phone-wrapper:has(#sr-overlay) > :is(.nm-sheet-overlay, .nm-story-overlay) {
+    --accent-pink: #eaa9cc; --accent-pink-text: #f3c4de; --accent-purple: #b9a4f4; --accent-purple-light-text: #e9dcff; --accent-purple-text: #e9dcff;
+}
+#new-me-section.active-tab:not(.nm-hall-mode) input[type="date"] { background: rgba(255, 255, 255, .1) !important; color: #f1e8ff !important; border-color: rgba(255, 255, 255, .28) !important; color-scheme: dark; }
+#new-me-section.active-tab:not(.nm-hall-mode) input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) brightness(1.1); opacity: .7; }
+#new-me-section.active-tab:not(.nm-hall-mode) .nm-root,
+.phone-wrapper:has(#new-me-section.active-tab) > :is(.nm-sheet-overlay, .nm-story-overlay),
+.phone-wrapper:has(#sr-overlay) > :is(.nm-sheet-overlay, .nm-story-overlay) {
+    --nm-grad: linear-gradient(135deg, #7f6acb, #ad78a6);
+}
+#new-me-section.active-tab:not(.nm-hall-mode) .nm-btn-primary,
+.phone-wrapper:has(#new-me-section.active-tab) > :is(.nm-sheet-overlay, .nm-story-overlay) .nm-btn-primary,
+.phone-wrapper:has(#sr-overlay) > :is(.nm-sheet-overlay, .nm-story-overlay) .nm-btn-primary {
+    border: 1px solid rgba(255, 255, 255, .28); box-shadow: 0 6px 18px rgba(127, 106, 203, .28), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+
+/* 🌑 הצל הזוהר של Sky על האדמה (לפי בקשה מפורשת, 2026-12-19: "שהצל שלו יהיה בצורה הגיונית על האדמה"): --shd מוריד אותו ישר
+   למטה עד קו האדמה שמתחתיו כשהוא מרחף מול העץ או מול דלת, ו---shd-k מקטין ומחוויר אותו ככל שהוא גבוה יותר (nmgShadowVars) */
+.nmh-me::after { bottom: calc(-7% - var(--shd, 0%)); scale: var(--shd-k, 1); filter: opacity(var(--shd-k, 1)); transition: bottom .35s ease, scale .35s ease; }
+.nmh-me.is-flying::after { transition: none; }
+@media (prefers-reduced-motion: reduce) { .nmh-me::after { transition: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

@@ -87,7 +87,7 @@ function wmLadderOpen(app) {
     return app === 'room' ? k >= 1 : typeof roomLadderAt === 'function' && k >= roomLadderAt(app);
 }
 // a gate is passed by its challenges - or when keys already opened that place before the gates (nothing open ever closes)
-function wmGatePassed(i) { const n = wmGateNeed(i); return !n || wmChDone() >= n || wmLadderOpen(WM_PLACES[i].app); }
+function wmGatePassed(i) { const n = wmGateNeed(i); return !n || (typeof devOpenAll === 'function' && devOpenAll()) || wmChDone() >= n || wmLadderOpen(WM_PLACES[i].app); }
 function wmGatesPassed() { return WM_PLACES.reduce((a, p, i) => a + (wmGateNeed(i) && wmGatePassed(i) ? 1 : 0), 0); }
 function wmGateLeftText(i) {
     const left = Math.max(1, wmGateNeed(i) - wmChDone());
@@ -97,6 +97,8 @@ function wmGateNeedText(i) { const n = wmGateNeed(i); return n === 1 ? t('wm_gat
 function wmGateRuleText() {
     return t('wm_gate_rule').replace('{n}', wmFmt(WM_ALL));
 }
+// how many places are open on the map: by good days - or all of them with the dev account's "everything open"
+function wmOpenCount(days) { return (typeof devOpenAll === 'function' && devOpenAll()) ? WM_PLACES.length : wmStateFor(days).open; }
 function wmStonesTo(i) { return WM_STONES.slice(0, i).reduce((a, b) => a + b, 0); }
 // all good days of every journey (the places the map opened stay open in the app in the next journeys too) - a short memo,
 // because roomUnlockAt asks this many times while the room is drawn
@@ -283,7 +285,7 @@ function wmBuildTips() {
 function wmTapTip(j) {
     if (typeof nmTipsOpen !== 'function') return;
     // the newest tip read here counts as brought (the scroll in the hallway goes away)
-    if (j < nmTipsOpen()) { if (j === nmTipsOpen() - 1) nmSetTipsSeen(j + 1); nmOpenStories({ at: j }); }
+    if (j < nmTipsOpen()) { if (j === (typeof nmTipsWeek === 'function' ? nmTipsWeek() : nmTipsOpen()) - 1) nmSetTipsSeen(j + 1); nmOpenStories({ at: j }); }
     else wmToast(`${t('nm_tip_week_n').replace('{n}', wmFmt(j + 1))} · ${nmTipOpensText(j)}`, 3000, wm.box.querySelector('.wm-top'));
 }
 async function wmShowTip(j) {
@@ -308,8 +310,9 @@ function wmPaint(animate) {
     const { world } = wm;
     const { open, lit } = wmStateFor(wm.days);
     const goal = wmGoalDone();
+    const shownOpen = wmOpenCount(wm.days);
     WM_PLACES.forEach((p, i) => {
-        const isOpen = i < open;
+        const isOpen = i < shownOpen;
         const gate = wmGateNeed(i) > 0;
         const shut = isOpen && gate && !wmGatePassed(i);
         const top = p.key === 'treetop';
@@ -577,7 +580,7 @@ function wmEnter(i) {
     if (typeof nmgMapGo === 'function') nmgMapGo(p.app);
 }
 function wmTapPlace(i, btn) {
-    const { open } = wmStateFor(wm.days);
+    const open = wmOpenCount(wm.days);
     if (i >= open) {
         const left = wmStonesTo(i) - wm.days;
         wmToast(i === open && left > 0 ? `${t('wm_fog')} · ${wmDaysLeftText(left)}` : t('wm_fog'));

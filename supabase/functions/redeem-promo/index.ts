@@ -5,7 +5,7 @@
 //                   one DB transaction by redeem_promo_free (once per account, max uses, locks the code row).
 //  * premium_half - a discount on the paid plans: nothing is written here, the app keeps the code and sends it with
 //                   the checkout (create-checkout-session passes the Lemon Squeezy discount code).
-// Returns { ok, kind, until?, ai?, months?, percent? } or { error: bad_code | already_used | used_up | already_premium }.
+// Returns { ok, kind, until?, ai?, months?, percent? } or { error: bad_code | already_used | used_up | already_premium | half_used }.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -32,6 +32,11 @@ export function normalizeCode(raw: unknown): string {
     return String(raw ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 24);
 }
 
+// a paid Premium subscription ever started (the Lemon Squeezy webhook writes its status; the gift code writes promo / promo_ended)
+function paidBefore(status: string | null | undefined): boolean {
+    return !!status && status !== "promo" && status !== "promo_ended";
+}
+
 Deno.serve(async (req) => {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS_HEADERS });
     if (req.method !== "POST") return jsonResponse({ error: "method_not_allowed" }, 405);
@@ -55,8 +60,11 @@ Deno.serve(async (req) => {
 
         if (row.kind === "premium_half") {
             const { data: plan } = await supabase.from("user_premium")
-                .select("is_premium, tier").eq("user_id", userId).maybeSingle();
+                .select("is_premium, tier, subscription_status").eq("user_id", userId).maybeSingle();
             if (plan?.is_premium && plan?.tier !== "promo") return jsonResponse({ error: "already_premium" });
+            // once per person (her question 2026-12-19: "they could use it every 3 months?"): only for someone who never had a
+            // paid Premium - cancelling and subscribing again does not bring the half price back. The gift Premium doesn't count
+            if (paidBefore(plan?.subscription_status)) return jsonResponse({ error: "half_used" });
             return jsonResponse({ ok: true, kind: "premium_half", code, percent: 50, months: row.months });
         }
 

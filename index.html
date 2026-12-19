@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=900" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=901" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1822,7 +1822,7 @@
 
                     <div class="hamburger-drawer-section-title" data-i18n="hamburger_group_nutrition">Nutrition &amp; Metrics</div>
                     <button type="button" data-tour="m-recipes" class="hamburger-drawer-item" onclick="navigateFromMenu('nutrition-section', 'recipes')">
-                        <span class="hamburger-drawer-item-icon"><svg class="mi mi-chef" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M7 14.5c-2.6-.3-4-2.3-3.6-4.5.4-2.1 2.6-3.3 4.4-2.7.6-2.2 2.4-3.6 4.2-3.6s3.6 1.4 4.2 3.6c1.8-.6 4 .6 4.4 2.7.4 2.2-1 4.2-3.6 4.5z" fill="url(#mi-c)"/><path class="mi-o" d="M8.2 14.5h7.6a1.2 1.2 0 0 1 1.2 1.2v3.1a1.2 1.2 0 0 1-1.2 1.2h-7.6a1.2 1.2 0 0 1-1.2-1.2v-3.1a1.2 1.2 0 0 1 1.2-1.2z" fill="url(#mi-g)"/><path class="mi-l" d="M9.5 17h5"/><path class="mi-s" d="M20.5 2Q20.77 3.23 22 3.5Q20.77 3.77 20.5 5Q20.23 3.77 19 3.5Q20.23 3.23 20.5 2z" fill="url(#mi-s)"/></svg></span>
+                        <span class="hamburger-drawer-item-icon"><svg class="mi mi-pot" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-t" d="M8.4 8.4c-.7-.8.7-1.5 0-2.3s.7-1.5 0-2.3"/><path class="mi-t" d="M12 7.2c-.7-.8.7-1.5 0-2.3s.7-1.5 0-2.3"/><path class="mi-t" d="M15.6 8.4c-.7-.8.7-1.5 0-2.3s.7-1.5 0-2.3"/><path class="mi-l" d="M2.4 14.6h2.2M19.4 14.6h2.2"/><path class="mi-o" d="M4.8 10h14.4a1.2 1.2 0 0 1 1.2 1.2v0a1.2 1.2 0 0 1-1.2 1.2h-14.4a1.2 1.2 0 0 1-1.2-1.2v-0a1.2 1.2 0 0 1 1.2-1.2z" fill="url(#mi-v)"/><path class="mi-o" d="M13 9.2a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" fill="url(#mi-y)"/><path class="mi-o" d="M4.6 12.4h14.8v5.1a3.4 3.4 0 0 1-3.4 3.4H8a3.4 3.4 0 0 1-3.4-3.4z" fill="url(#mi-p)"/><path d="M9.1 16.2a1.1 1.8 0 1 1-2.2 0 1.1 1.8 0 0 1 2.2 0z" fill="#fff" fill-opacity=".62"/></svg></span>
                         <span class="hamburger-drawer-item-title" data-i18n="nav_recipes">My Recipes</span>
                     </button>
                     <!-- 🍽️ מעקב הארוחות היומי - מקום שני ברשימה, מיד אחרי המתכונים (לפי בקשתה 12-16: "מעקב ארוחות יומי שיהיה מקום שני ברשימה") -->
@@ -1866,10 +1866,10 @@
                         <span class="hamburger-drawer-item-title" data-i18n="settings_title">Settings</span>
                     </button>
                     <!-- ⛅ מזג האוויר - מתג קטן וחמוד ממש מתחת להגדרות (בקשתה 2026-12-03: "שיהיה פשוט"); אותו מתג כמו בהגדרות (toggleMenuWeather).
-                         בלי המילה (בקשתה 2026-12-07); השם נשאר לקוראי מסך. מ-2026-12-19 עיצוב 5 שבחרה: מסילה דקה, והידית היא שמש מצוירת
-                         שמתגלגלת כשמדליקים (כבוי = שמש אפורה), בלי ⛅ לידה -->
+                         בלי המילה (בקשתה 2026-12-07); השם נשאר לקוראי מסך. מ-2026-12-19 בערב עיצוב 7 שבחרה: זריחה מעל גבעה, עם שמש
+                         עדינה יותר (בלי קו מסביב, הילה רכה וקרניים דקות). כבוי = לילה עם נצנצים, דולק = בוקר והשמש עולה -->
                     <label class="hamburger-drawer-item menu-wx-row" for="menu-weather-toggle">
-                        <span class="wx-switch wx-rail"><input type="checkbox" id="menu-weather-toggle" aria-label="Weather in the sky" data-i18n-aria-label="disc_t_weather" onchange="toggleMenuWeather(this)"><span class="wx-switch-track" aria-hidden="true"><span class="wx-switch-knob"><svg class="mi mi-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-k" d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"/><path class="mi-o" d="M16.8 12a4.8 4.8 0 1 1-9.6 0 4.8 4.8 0 0 1 9.6 0z" fill="url(#mi-y)"/><path d="M11.9 10.4a1.5 1 0 1 1-3 0 1.5 1 0 0 1 3 0z" fill="#fff" fill-opacity=".62"/></svg></span></span></span>
+                        <span class="wx-switch wx-dawn"><input type="checkbox" id="menu-weather-toggle" aria-label="Weather in the sky" data-i18n-aria-label="disc_t_weather" onchange="toggleMenuWeather(this)"><span class="wx-switch-track" aria-hidden="true"><span class="wxd-stars"><svg viewBox="0 0 56 30" aria-hidden="true" focusable="false"><path d="M9 6.5Q9.27 7.73 10.5 8Q9.27 8.27 9 9.5Q8.73 8.27 7.5 8Q8.73 7.73 9 6.5z"/><path d="M47 4.8Q47.22 5.78 48.2 6Q47.22 6.22 47 7.2Q46.78 6.22 45.8 6Q46.78 5.78 47 4.8z"/><path d="M37 11.6Q37.16 12.34 37.9 12.5Q37.16 12.66 37 13.4Q36.84 12.66 36.1 12.5Q36.84 12.34 37 11.6z"/><path d="M19 12.7Q19.14 13.36 19.8 13.5Q19.14 13.64 19 14.3Q18.86 13.64 18.2 13.5Q18.86 13.36 19 12.7z"/><path d="M28 4.3Q28.13 4.87 28.7 5Q28.13 5.13 28 5.7Q27.87 5.13 27.3 5Q27.87 4.87 28 4.3z"/></svg></span><span class="wxd-sun"></span><svg class="wxd-hill" viewBox="0 0 56 13" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="wxd-hill-b" d="M0 7c9-7 20-7 28-2.6s19 3.5 28-2.6V13H0z"/><path class="wxd-hill-f" d="M0 10c12-4.4 27-1.8 37 0s14 0 19-1.8V13H0z"/></svg></span></span>
                     </label>
                     <!-- 💎 NOT10 Nourish+ - ממש מתחת למזג האוויר, למי שרוצה לקנות (לפי בקשה מפורשת, 2026-12-05: "שים אותו מתחת למזג האוויר... יותר קסום ואולי גרדיאנטי").
                          גרדיאנט שזז לאט, הילה רכה ושלושה ניצוצות מצוירים שמנצנצים (לא הסמל ✨) -->
@@ -3286,27 +3286,27 @@
                 <div id="settings-main-menu">
                     <h3 data-i18n="settings_title">Settings</h3>
                     <button type="button" data-tour="s-appearance" class="settings-category-row" onclick="openSettingsSubscreen('appearance')">
-                        <span class="settings-category-icon">🎨</span>
+                        <span class="settings-category-icon"><svg class="mi mi-fan" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M10.6 3h2.8a1.6 1.6 0 0 1 1.6 1.6v11.8a1.6 1.6 0 0 1-1.6 1.6h-2.8a1.6 1.6 0 0 1-1.6-1.6v-11.8a1.6 1.6 0 0 1 1.6-1.6z" fill="url(#mi-m)" transform="rotate(-30 12 18)"/><path class="mi-o" d="M10.6 3h2.8a1.6 1.6 0 0 1 1.6 1.6v11.8a1.6 1.6 0 0 1-1.6 1.6h-2.8a1.6 1.6 0 0 1-1.6-1.6v-11.8a1.6 1.6 0 0 1 1.6-1.6z" fill="url(#mi-b)" transform="rotate(-8 12 18)"/><path class="mi-o" d="M10.6 3h2.8a1.6 1.6 0 0 1 1.6 1.6v11.8a1.6 1.6 0 0 1-1.6 1.6h-2.8a1.6 1.6 0 0 1-1.6-1.6v-11.8a1.6 1.6 0 0 1 1.6-1.6z" fill="url(#mi-p)" transform="rotate(16 12 18)"/><path class="mi-o" d="M13.4 18a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z" fill="url(#mi-c)"/></svg></span>
                         <span class="settings-category-label" data-i18n="settings_cat_appearance">Appearance &amp; Display</span>
                         <span class="settings-category-chevron">‹</span>
                     </button>
                     <button type="button" data-tour="s-personalization" class="settings-category-row" onclick="openSettingsSubscreen('personalization')">
-                        <span class="settings-category-icon">📅</span>
+                        <span class="settings-category-icon"><svg class="mi mi-cal-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M6 4.5h12a3 3 0 0 1 3 3v10.5a3 3 0 0 1-3 3h-12a3 3 0 0 1-3-3v-10.5a3 3 0 0 1 3-3z" fill="url(#mi-g)"/><path class="mi-o" d="M3 7.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2H3z" fill="url(#mi-p)"/><path class="mi-l" d="M8 3v3.5M16 3v3.5"/><path class="mi-kv" d="M8.3 14.6l2.4 2.4 4.8-5.2"/></svg></span>
                         <span class="settings-category-label" data-i18n="settings_cat_personalization">Personalization &amp; Calendar</span>
                         <span class="settings-category-chevron">‹</span>
                     </button>
                     <button type="button" data-tour="s-notifications" class="settings-category-row" onclick="openSettingsSubscreen('notifications')">
-                        <span class="settings-category-icon">🔔</span>
+                        <span class="settings-category-icon"><svg class="mi mi-bell" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M12 3a6 6 0 0 0-6 6v4.2L4.3 16a.8.8 0 0 0 .7 1.2h14a.8.8 0 0 0 .7-1.2L18 13.2V9a6 6 0 0 0-6-6z" fill="url(#mi-y)"/><path class="mi-o" d="M13.9 19.4a1.9 1.9 0 1 1-3.8 0 1.9 1.9 0 0 1 3.8 0z" fill="url(#mi-p)"/><path d="M10.8 8.6a1.2 2 0 1 1-2.4 0 1.2 2 0 0 1 2.4 0z" fill="#fff" fill-opacity=".62"/><path class="mi-s" d="M20.4 2.3Q20.71 3.69 22.1 4Q20.71 4.31 20.4 5.7Q20.09 4.31 18.7 4Q20.09 3.69 20.4 2.3z" fill="url(#mi-s)"/><path class="mi-s" d="M3.6 4.3Q3.8 5.2 4.7 5.4Q3.8 5.6 3.6 6.5Q3.4 5.6 2.5 5.4Q3.4 5.2 3.6 4.3z" fill="url(#mi-s)"/></svg></span>
                         <span class="settings-category-label" data-i18n="settings_cat_notifications">Notifications</span>
                         <span class="settings-category-chevron">‹</span>
                     </button>
                     <button type="button" data-tour="s-account" class="settings-category-row" onclick="openSettingsSubscreen('account')">
-                        <span class="settings-category-icon">👤</span>
+                        <span class="settings-category-icon"><svg class="mi mi-shield" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M12 2.5l7.5 3v6c0 4.8-3.2 8.6-7.5 10-4.3-1.4-7.5-5.2-7.5-10v-6z" fill="url(#mi-v)"/><path d="M7 6.2l5-2 .1 7.3H6.6z" fill="#fff" fill-opacity=".62"/><path class="mi-w" d="M8.4 12l2.5 2.5 4.7-5.1"/></svg></span>
                         <span class="settings-category-label" data-i18n="settings_cat_account">Account &amp; Security</span>
                         <span class="settings-category-chevron">‹</span>
                     </button>
                     <button type="button" data-tour="s-support" class="settings-category-row" onclick="openSettingsSubscreen('support')">
-                        <span class="settings-category-icon">❔</span>
+                        <span class="settings-category-icon"><svg class="mi mi-help" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="url(#mi-g)"/><path class="mi-kv" d="M10 7.6a2.2 2.2 0 1 1 3.1 2c-.7.3-1.1.9-1.1 1.6"/><path class="mi-o" d="M13 13.4a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" fill="url(#mi-v)"/></svg></span>
                         <span class="settings-category-label" data-i18n="settings_cat_support">Support &amp; Info</span>
                         <span class="settings-category-chevron">‹</span>
                     </button>
@@ -5633,17 +5633,17 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=843"></script>
+    <script src="i18n/core.js?v=845"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=56"></script>
-    <script src="app.js?v=871"></script>
+    <script src="nourish-loader.js?v=57"></script>
+    <script src="app.js?v=872"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
     <script src="food-find.js?v=2"></script>
     <script src="calendar-views.js?v=9"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
-    <script src="sync-prefs.js?v=13"></script>
+    <script src="sync-prefs.js?v=14"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=8"></script>
     <script src="calendar-extras.js?v=3"></script>

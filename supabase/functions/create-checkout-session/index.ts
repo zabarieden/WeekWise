@@ -100,7 +100,10 @@ Deno.serve(async (req) => {
         if (promo && (tier === "monthly" || tier === "yearly" || tier === "semiannual")) {
             const { data: pc } = await supabase.from("promo_codes")
                 .select("kind, active, expires_at, ls_discount_code").eq("code", promo).maybeSingle();
-            if (pc && pc.active && pc.kind === "premium_half" && pc.ls_discount_code
+            // once per person: never for someone who already had a paid Premium (same rule as redeem-promo)
+            const { data: had } = await supabase.from("user_premium").select("subscription_status").eq("user_id", userId).maybeSingle();
+            const paidBefore = !!had?.subscription_status && had.subscription_status !== "promo" && had.subscription_status !== "promo_ended";
+            if (pc && pc.active && pc.kind === "premium_half" && pc.ls_discount_code && !paidBefore
                 && !(pc.expires_at && new Date(pc.expires_at) <= new Date())) {
                 discountCode = pc.ls_discount_code;
             }
@@ -129,6 +132,9 @@ Deno.serve(async (req) => {
                         product_options: {
                             redirect_url: `${SITE_URL}/index.html?checkout=${redirectParam}`,
                         },
+                        // the code box on the payment page shows only when the app sent a code it checked -
+                        // so nobody can type NOT10HALF there by hand and skip the once-per-person rule
+                        checkout_options: { discount: !!discountCode },
                     },
                     relationships: {
                         store: { data: { type: "stores", id: LEMONSQUEEZY_STORE_ID } },

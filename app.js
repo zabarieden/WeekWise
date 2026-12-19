@@ -3139,7 +3139,8 @@ function appTourLabelFromTarget(el) {
     if (el.classList.contains('settings-category-row')) {
         const icon = el.querySelector('.settings-category-icon');
         const label = el.querySelector('.settings-category-label');
-        return { icon: icon ? icon.textContent.trim() : '', label: label ? label.textContent.trim() : '' };
+        // אייקון מצויר (מ-2026-12-19 לחמש הקטגוריות) עובר כמו שהוא, כמו בתפריט
+        return { icon: icon ? (icon.querySelector('svg') ? icon.innerHTML.trim() : icon.textContent.trim()) : '', label: label ? label.textContent.trim() : '' };
     }
     // המנעול של New Me (למי שעוד לא רכש/ה) לא חלק מהכותרת
     let label = el.textContent.replace(/\s*🔒\s*$/u, '').trim();
@@ -12084,6 +12085,10 @@ let newMeBilling = null;
 // ברכישות אמיתיות. "קנייה" = אותה חזרה מהתשלום כמו אצל כולם (חגיגת הפרימיום / פתיחת New Me), בלי תשלום ---
 function nmDevLockedPreview() { try { return localStorage.getItem('weekwise_nm_dev_locked') === '1'; } catch { return false; } }
 function devPremiumLockedPreview() { try { return localStorage.getItem('weekwise_dev_premium_locked') === '1'; } catch { return false; } }
+// 🔓 "הכול פתוח" (חשבון הפיתוח בלבד, בקשתה 2026-12-19: "לי אישית תפתח את כל המגילות... ותפתח לי את כל הדלתות...
+// שיהיה לי הכל פתוח לתקן ולבדוק"): כל הטיפים של השבוע, הדלתות במסדרון, הגג, החדר הסודי והמקומות במפה פתוחים.
+// תצוגה בלבד - ההתקדמות, המפתחות, המתנות ו-Sky לא משתנים. פתוח כברירת מחדל; כיבוי מראה בדיוק מה שכולם רואים
+function devOpenAll() { if (!isDevSuperuserAccount) return false; try { return localStorage.getItem('weekwise_dev_open_all') !== '0'; } catch { return true; } }
 // המתג מסונכרן בכל המכשירים (לפי בקשה מפורשת, 2026-10-16: "New Me פתוח בנייד אבל במחשב... עדיין לא נפתח, אני רוצה
 // שגם זה יהיה מסונכרן בכל המכשירים"): המצב נשמר ב-user_premium (dev_premium_locked / dev_nm_locked), וה-localStorage
 // הוא רק העותק של המכשיר. עמודה ריקה = פתוח
@@ -12237,7 +12242,16 @@ function devRenderSettingsPanel() {
             </label>
         </div>`;
     const retLabel = RETENTION_TEXT[currentLang === 'he' ? 'he' : 'en'].title;
-    box.innerHTML = `<p class="settings-dev-title">🛠 ${esc(t('dev_sim_panel_title'))}</p>${row('premium', 'Premium', !devPremiumLockedPreview())}${row('new_me', NM_NAME, !!hasNewMe)}<button type="button" class="settings-dev-retention" onclick="closeModal('modal-settings-drawer'); openRetentionSheet();">📈 ${esc(retLabel)}</button>`;
+    const openAll = devOpenAll(), openAllLabel = currentLang === 'he' ? 'הכול פתוח (רק אצלי)' : 'Everything open (only me)';
+    const openAllRow = `
+        <div class="settings-toggle-row">
+            <span class="settings-label">${openAll ? '🔓' : '🔒'} ${esc(openAllLabel)}</span>
+            <label class="switch">
+                <input type="checkbox" ${openAll ? 'checked' : ''} aria-label="${esc(openAllLabel)}" onchange="devSettingsToggle('open_all')">
+                <span class="switch-slider"></span>
+            </label>
+        </div>`;
+    box.innerHTML = `<p class="settings-dev-title">🛠 ${esc(t('dev_sim_panel_title'))}</p>${row('premium', 'Premium', !devPremiumLockedPreview())}${row('new_me', NM_NAME, !!hasNewMe)}${openAllRow}<button type="button" class="settings-dev-retention" onclick="closeModal('modal-settings-drawer'); openRetentionSheet();">📈 ${esc(retLabel)}</button>`;
     // 📚 הכפתור "כתיבה מראש של תיאורי הספרים" הוסר (בקשתה 2026-12-17: "תמחק... כי זה כבר קרה") - התיאורים כבר כתובים בשרת
     // 🌦️ מזג האוויר והערכות לתצוגה (עבר לכאן ממסך הבית)
     if (typeof renderHomeDevWx === 'function') renderHomeDevWx();
@@ -12307,6 +12321,12 @@ async function openRetentionSheet() {
 }
 function devSettingsToggle(kind) {
     if (!isDevSuperuserAccount) return;
+    if (kind === 'open_all') {
+        try { localStorage.setItem('weekwise_dev_open_all', devOpenAll() ? '0' : '1'); } catch {}
+        devRenderSettingsPanel();
+        if (typeof nmView !== 'undefined' && nmView === 'home' && typeof nmRenderView === 'function' && document.getElementById('new-me-root')) nmRenderView(nmRoot());
+        return;
+    }
     // New Me נפתח / ננעל ישר מול העיניים - ההגדרות נסגרות; פרימיום נטען מחדש (עם החגיגה כשנפתח)
     if (kind === 'new_me') closeModal('modal-settings-drawer');
     devSimToggle(kind);
@@ -13212,7 +13232,8 @@ async function applyPromoCode(btn) {
         });
         const result = await res.json().catch(() => ({}));
         if (!res.ok && !result.error) { showAppToast(t('settings_billing_error_toast'), 'error'); return; }
-        const errKey = { bad_code: 'promo_err_bad', already_used: 'promo_err_used', used_up: 'promo_err_used_up', already_premium: 'promo_err_premium' }[result.error];
+        // half_used = קוד חצי המחיר רק למנוי פרימיום ראשון (בקשתה 2026-12-19: שלא ישתמשו בו שוב כל 3 חודשים)
+        const errKey = { bad_code: 'promo_err_bad', already_used: 'promo_err_used', used_up: 'promo_err_used_up', already_premium: 'promo_err_premium', half_used: 'promo_err_half_used' }[result.error];
         if (errKey) { promoShowMsg(t(errKey), false); return; }
         if (!result.ok) { showAppToast(t('settings_billing_error_toast'), 'error'); return; }
         if (result.kind === 'premium_half') {

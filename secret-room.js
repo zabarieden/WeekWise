@@ -70,7 +70,8 @@ function srIsOpen() { return !!document.getElementById('sr-overlay'); }
 // (good days, and for a gate its challenges - wmOpensApp) is open with no keys at all; what keys opened stays open
 function roomLadderAt(id) { const u = ROOM_UNLOCKS.find(x => x.id === id); return u ? u.n : Infinity; }
 function roomMapOpened(id) { return typeof wmOpensApp === 'function' && wmOpensApp(id); }
-function roomUnlockAt(id) { return roomMapOpened(id) ? 0 : roomLadderAt(id); }
+// חשבון הפיתוח עם "הכול פתוח" (devOpenAll) - הכול פתוח בלי מפתחות, תצוגה בלבד
+function roomUnlockAt(id) { return (typeof devOpenAll === 'function' && devOpenAll()) || roomMapOpened(id) ? 0 : roomLadderAt(id); }
 function roomIsUnlocked(id) { return roomKeys() >= roomUnlockAt(id); }
 // האתגר הקטן הראשון: ימים שונים עם ✓ על ארוחה (מתוך סיכומי המסע של New Me)
 function roomStarterDays() {
@@ -98,7 +99,9 @@ async function roomSetDevDelta(n) {
     await roomSave({ dev_keys: n });
 }
 function roomKeys() { return Math.max(0, roomRealKeys() + roomDevDelta()); }
-function roomNextUnlock(keys) { return ROOM_UNLOCKS.find(u => u.n > keys && !roomMapOpened(u.id)) || null; }
+// נכנסים לחדר: מפתח אחד לפחות, או "הכול פתוח" של חשבון הפיתוח
+function roomCanEnter() { return roomKeys() >= 1 || (typeof devOpenAll === 'function' && devOpenAll()); }
+function roomNextUnlock(keys) { return (typeof devOpenAll === 'function' && devOpenAll()) ? null : ROOM_UNLOCKS.find(u => u.n > keys && !roomMapOpened(u.id)) || null; }
 function roomItemName(id) { return t('room_item_' + id); }
 function roomKeysLeftText(left) { return left === 1 ? t('room_keys_left_one') : t('room_keys_left_many').replace('{n}', srFmt(left)); }
 
@@ -349,7 +352,7 @@ function roomShowKeyReveal(from, to, reason) {
 // ---------- החדר ----------
 function openSecretRoom(opts = {}) {
     if (!roomLoaded || !roomState) { roomLoad().then(() => openSecretRoom(opts)); return; }
-    if (roomKeys() < 1) { roomLockedHint(); return; }
+    if (!roomCanEnter()) { roomLockedHint(); return; }
     document.getElementById('sr-overlay')?.remove();
     roomWall = Number.isInteger(opts.wall) ? opts.wall : roomWall;
     const ov = document.createElement('div');
@@ -1991,6 +1994,6 @@ async function roomDevRemoveKey() {
     if ((Number(roomState.keys_seen) || 0) > keys) await roomSave({ keys_seen: keys });
     const closed = ROOM_UNLOCKS.find(u => u.n === before);
     showAppToast(closed ? t('room_dev_closed').replace('{item}', roomItemName(closed.id)) : t('room_dev_count').replace('{n}', srFmt(keys)));
-    if (keys < 1 && srIsOpen()) closeSecretRoom();
+    if (keys < 1 && !roomCanEnter() && srIsOpen()) closeSecretRoom();
     roomAfterKeysChange();
 }

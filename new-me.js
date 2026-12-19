@@ -3043,7 +3043,7 @@ const NMH_ROOF = { hit: [274, 504, 116, 150], glow: [332, 588, 54], lock: [332, 
 // דלת 1 נכנסת לחדר הסודי; 2–5 - המקומות שבחרה (secret-places.js), כל אחד נפתח במפתח משלו
 function nmhDoorPlace(n) { return typeof SRP_DOOR_PLACE !== 'undefined' ? SRP_DOOR_PLACE[n] || null : null; }
 function nmhDoorOpen(n, keys) {
-    if (n === 1) return keys >= 1;
+    if (n === 1) return keys >= 1 || (typeof devOpenAll === 'function' && devOpenAll());
     const id = nmhDoorPlace(n);
     return !!id && typeof roomUnlockAt === 'function' && keys >= roomUnlockAt(id);
 }
@@ -3128,6 +3128,8 @@ function nmRenderHome(root) {
         </div>`;
     // משהו נפתח ועוד לא הגיעו אליו - החץ מראה לאן ללכת (ר' roomGuideHallway)
     if (typeof roomGuideHallway === 'function') setTimeout(roomGuideHallway, 0);
+    // המגילה של השבוע - ליד הראש של Sky, לא על הכפתורים שבצד (הם נכנסים למסך יחד עם המסדרון)
+    if (root.querySelector('.nmh-weektip')) requestAnimationFrame(() => nmTipFollow((typeof nmgMePos !== 'undefined' && nmgMePos) || (typeof NMG_ME_HOME !== 'undefined' ? NMG_ME_HOME : { x: 195, y: 595 })));
 }
 
 // נגיעה בשם הזוהר או במנורה: הארוחה עצמה - מה אוכלים, ✓ אכלתי (או ביטול), 🔄 החלפה, והתפריט המלא
@@ -3162,7 +3164,7 @@ function nmOpenHallMeal(slot) {
 // הדלת בסוף המסדרון: יש מפתח - נכנסים לחדר; עוד אין - איך מקבלים את המפתח הראשון
 function nmOpenHallDoor() {
     if (typeof roomKeys !== 'function') return;
-    if (roomKeys() >= 1) openSecretRoom({ wall: 0 });
+    if (roomCanEnter()) openSecretRoom({ wall: 0 });
     else roomLockedHint();
 }
 // "כל היום": התפריט המלא, שתייה, תוספות, צ'ק-אין וכל מה שהיה במסך הקודם; מהקנקן - ישר לשתייה
@@ -5844,25 +5846,58 @@ async function nmChangePlan(p, goal) {
 // כשכולם נפתחו - כל הכתבה פתוחה בתיק, כמו קודם. כמה כבר הובאו נשמר בחשבון (sync-prefs), כדי שלא יחזור במכשיר אחר
 const NM_TIPS = ['tip_water', 'tip_hunger', 'tip_veggies', 'slow', 'tip_personal', 'tip_spread', 'tip_pita', 'tip_salad', 'bowl', 'raw', 'pot', 'after', 'prep', 'shop', 'weekly', 'sleep', 'out', 'estimate', 'control', 'event'];
 const NEW_ME_STORIES = ['cover', ...NM_TIPS, 'outro'];
-function nmTipsOpen() { return Math.max(1, Math.min(NM_TIPS.length, Math.floor(nmDaysBetween(nmStartDay(), getLocalDateString()) / 7) + 1)); }
+// nmTipsWeek = the real week; nmTipsOpen = what is open to read (all of them with the dev account's "everything open")
+function nmTipsWeek() { return Math.max(1, Math.min(NM_TIPS.length, Math.floor(nmDaysBetween(nmStartDay(), getLocalDateString()) / 7) + 1)); }
+function nmTipsOpen() { return typeof devOpenAll === 'function' && devOpenAll() ? NM_TIPS.length : nmTipsWeek(); }
 function nmTipOpensIn(j) { return Math.max(1, nmDaysBetween(getLocalDateString(), nmAddDays(nmStartDay(), j * 7))); }
 function nmTipOpensText(j) { const n = nmTipOpensIn(j); return n === 1 ? t('nm_tip_opens_one') : t('nm_tip_opens_many').replace('{n}', nmFmt(n)); }
 function nmTipsSeenKey() { return `weekwise_nm_tips_seen_${currentUserId}`; }
 function nmTipsSeen() { try { return Number(localStorage.getItem(nmTipsSeenKey())) || 0; } catch { return 0; } }
 function nmSetTipsSeen(n) { try { if (n > nmTipsSeen()) localStorage.setItem(nmTipsSeenKey(), String(n)); } catch { /* not important */ } }
-function nmTipHasNew() { return !!nmProfile && nmTipsOpen() > nmTipsSeen(); }
+function nmTipHasNew() { return !!nmProfile && nmTipsWeek() > nmTipsSeen(); }
 // מגילה מצוירת (המסדרון, המפה, הרשימה) - בלי אימוג'י
 const NM_SCROLL_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="18" height="20" rx="2" fill="#fbecc9" stroke="#b8863b" stroke-width="1.6"/><rect x="4.5" y="4" width="23" height="5" rx="2.5" fill="#f3d79a" stroke="#b8863b" stroke-width="1.6"/><rect x="4.5" y="23" width="23" height="5" rx="2.5" fill="#f3d79a" stroke="#b8863b" stroke-width="1.6"/><path d="M11 13.5h10M11 17h8M11 20.5h9" fill="none" stroke="#b8863b" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const NM_LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-// במסדרון: המגילה מרחפת מעל Sky עד שקוראים אותה
+// במסדרון: המגילה מרחפת ממש מעל הראש של Sky עד שקוראים אותה, וזזה איתו לכל מקום (בקשתה 2026-12-19: "שהמגילה תהיה
+// יותר קרובה לSKY לא משנה איפה הוא עומד (או מרחף)") - לפי הגודל שלו בעומק המסדרון ולפי הצורה שלו (איפה הציור מתחיל בתיבה)
+function nmTipAnchor(p) {
+    const W = typeof NMG_ME_W !== 'undefined' ? NMG_ME_W : 124, H = typeof NMG_ME_H !== 'undefined' ? NMG_ME_H : 150;
+    const s = (typeof nmgMeScale === 'function' ? nmgMeScale(p.y) : 1) * (0.9 + (typeof nmgGrowLevel === 'function' ? nmgGrowLevel() : 1) * 0.1);
+    let top = 0;
+    try { const E = NMG_EYES[nmgShownStage().n]; if (E) { const [w, h] = E.size; top = H - h * Math.min(W / w, H / h); } } catch { /* the whole box */ }
+    const oy = p.y - H / 2 + H * 0.8;
+    const head = oy - (oy - (p.y - H / 2 + top)) * s;
+    return { x: Math.max(64, Math.min(NMH_W - 64, p.x)), y: Math.max(120, head + 6) };
+}
+// ...and never over the buttons on the side (כל היום / אתגרים / המסע שלי): then it moves sideways, still beside his head
+function nmTipFollow(p) {
+    const b = document.querySelector('#new-me-root .nmh-weektip');
+    const hall = b && b.closest('.nmh');
+    if (!b || !hall) return;
+    const a = nmTipAnchor(p);
+    let x = a.x;
+    const hr = hall.getBoundingClientRect();
+    if (hr.width > 0) {
+        const k = NMH_W / hr.width, half = b.offsetWidth * k / 2, h = b.offsetHeight * k + 8;
+        document.querySelectorAll('.nmg-rail').forEach(rail => {
+            const r = rail.getBoundingClientRect();
+            if (!r.width) return;
+            const L = (r.left - hr.left) * k, R = (r.right - hr.left) * k, T = (r.top - hr.top) * k, B = (r.bottom - hr.top) * k;
+            if (a.y - h > B || a.y < T || x + half < L || x - half > R) return;
+            x = (L + R) / 2 < NMH_W / 2 ? R + half + 4 : L - half - 4;
+        });
+        x = Math.max(half + 4, Math.min(NMH_W - half - 4, x));
+    }
+    b.style.left = nmhX(x);
+    b.style.top = nmhY(a.y);
+}
 function nmTipHallHtml() {
     if (!nmTipHasNew()) return '';
-    const p = (typeof nmgMePos !== 'undefined' && nmgMePos) || (typeof NMG_ME_HOME !== 'undefined' ? NMG_ME_HOME : { x: 195, y: 595 });
-    const x = Math.max(80, Math.min(NMH_W - 80, p.x)), y = Math.max(300, p.y - 92);
-    return `<button type="button" class="nmh-weektip" style="left:${nmhX(x)};top:${nmhY(y)}" onclick="nmOpenWeekTip()"><span class="nmh-weektip-ic">${NM_SCROLL_SVG}</span><span class="nmh-weektip-t">${nmEsc(t('nm_tip_week_label'))}</span></button>`;
+    const a = nmTipAnchor((typeof nmgMePos !== 'undefined' && nmgMePos) || (typeof NMG_ME_HOME !== 'undefined' ? NMG_ME_HOME : { x: 195, y: 595 }));
+    return `<button type="button" class="nmh-weektip" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="nmOpenWeekTip()"><span class="nmh-weektip-ic">${NM_SCROLL_SVG}</span><span class="nmh-weektip-t">${nmEsc(t('nm_tip_week_label'))}</span></button>`;
 }
 function nmOpenWeekTip() {
-    const j = nmTipsOpen() - 1;
+    const j = nmTipsWeek() - 1;
     nmOpenStories({ week: j, onClose: () => {
         nmSetTipsSeen(j + 1);
         document.querySelectorAll('.nmh-weektip').forEach(b => b.remove());
@@ -5958,7 +5993,7 @@ function nmOpenStories(opts = {}) {
         ov.innerHTML = `
             <div class="nm-story${week ? ' is-week' : ''}" data-k="${k}">
                 <div class="nm-story-bars" aria-hidden="true">${deck.map((_, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
-                <button type="button" class="nm-story-close" aria-label="${nmEsc(t('close_btn'))}">✕</button>
+                <button type="button" class="nm-story-close" aria-label="${nmEsc(t('close_btn'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
                 <div class="nm-story-body">
                     <svg class="nm-story-art" viewBox="0 0 160 160" aria-hidden="true">${NEW_ME_STORY_ART[k] || NEW_ME_STORY_ART.cover}</svg>
                     ${eyebrow}
