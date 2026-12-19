@@ -11862,7 +11862,8 @@ img.yg-3d-mv.is-contain { object-fit: contain; }
 .nmg-week.is-empty { flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; }
 .nmg-week.is-empty .nmg-week-title { display: none; }
 .nmg-week-eyebrow { font-size: 9.5px; white-space: nowrap; }
-.nmg-week-title { font-size: 11px; }
+/* השם של האתגר תמיד מלא, גם אם הוא יורד לשורה שנייה - בלי שלוש נקודות בסוף (2026-12-19) */
+.nmg-week-title { font-size: 11px; display: block; -webkit-line-clamp: unset; overflow: visible; overflow-wrap: anywhere; }
 .nmg-week-cta { margin-top: 0; padding: 2px 8px; font-size: 9.5px; white-space: nowrap; }
 .nmg-week-dots { gap: 3px; margin-top: 1px; }
 .nmg-week-dot { width: 7px; height: 7px; border-width: 1px; }
