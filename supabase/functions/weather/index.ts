@@ -225,7 +225,22 @@ Deno.serve(async (req) => {
         // 💧 the temperature now and the highest one in the next 12 hours (°C, whole degrees) - for the
         // "hot day" bump of the suggested water goal (water.js); nothing about it is stored on the server
         const tempOf = (p: any) => Number(p?.data?.instant?.details?.air_temperature);
-        const temp = tempOf(step);
+        // 🌡️ the temperature RIGHT NOW, not the one at the top of the hour: MET gives a value per full hour, and the hour's
+        // start value lagged behind the real one (her note 12-19: "always one degree less"). tline = the next hours
+        // (minutes since 1970, °C with one decimal), so the app can keep it right between two calls too
+        const at0 = series.indexOf(step);
+        const tline = series.slice(Math.max(0, at0), Math.max(0, at0) + 8)
+            .map((p) => [Math.round(Date.parse(p.time) / 60000), Math.round(tempOf(p) * 10) / 10])
+            .filter(([m, c]) => Number.isFinite(m) && Number.isFinite(c));
+        const tempAt = (ms: number) => {
+            const m = ms / 60000;
+            for (let i = 0; i < tline.length - 1; i++) {
+                const [m1, c1] = tline[i], [m2, c2] = tline[i + 1];
+                if (m >= m1 && m <= m2 && m2 > m1) return c1 + (c2 - c1) * (m - m1) / (m2 - m1);
+            }
+            return tempOf(step);
+        };
+        const temp = tempAt(now);
         const until = now + 12 * 3600 * 1000;
         const ahead = series.filter((p) => { const at = Date.parse(p.time); return at >= now - 3600 * 1000 && at <= until; }).map(tempOf).filter(Number.isFinite);
         const tmax = ahead.length ? Math.max(...ahead) : temp;
@@ -263,6 +278,7 @@ Deno.serve(async (req) => {
                 ...(place ? { place } : {}),
                 ...(Number.isFinite(temp) ? { temp: Math.round(temp) } : {}),
                 ...(Number.isFinite(tmax) ? { tmax: Math.round(tmax) } : {}),
+                ...(tline.length > 1 ? { tline } : {}),
                 daily,
             },
             200,
