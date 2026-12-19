@@ -1820,9 +1820,11 @@ function roomOpenGame() {
                 <small class="sr-game-tag">${srEsc(t('room_game_tag'))}</small>
                 <p>${srEsc(t('room_game_how'))}</p>
                 <button type="button" class="sr-game-start">${srEsc(t('room_game_start'))}</button>
+                ${typeof naiOpenTrivia === 'function' ? `<button type="button" class="sr-game-start is-ghost" data-trivia>${srEsc(t('nair_trivia_btn'))}</button>` : ''}
             </div>
         </div>`;
     stage.appendChild(box);
+    box.querySelector('[data-trivia]')?.addEventListener('click', () => naiOpenTrivia(box));
     box.querySelector('.sr-sub-back').addEventListener('click', () => { roomStopGame(); box.remove(); srRenderWall(); });
     box.querySelector('.sr-game-start').addEventListener('click', () => roomStartGame(box));
 }

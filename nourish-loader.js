@@ -8,13 +8,13 @@ const NOURISH_SCRIPTS = [
     'new-me-data.js?v=28',
     'new-me.js?v=129',
     'new-me-challenges.js?v=27',
-    'secret-room.js?v=47',
-    'secret-places.js?v=45',
+    'secret-room.js?v=48',
+    'secret-places.js?v=46',
     'new-me-game.js?v=31',
     'world3d.js?v=23',
     'world-map.js?v=8',
     'nm-icons.js?v=2',
-    'nm-ai.js?v=4',
+    'nm-ai.js?v=5',
 ];
 let nourishPromise = null;
 // true only after ALL the files ran (Sentry JAVASCRIPT-5: new-me.js was already there but new-me-challenges.js not yet,

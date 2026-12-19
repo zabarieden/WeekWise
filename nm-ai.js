@@ -468,7 +468,7 @@ function naiAsk(o) {
     const sheet = ov.querySelector('.nm-sheet');
     const grip = '<span class="nm-sheet-grip" aria-hidden="true"></span>';
     const lk = o.lastKey || o.mode;
-    const last = naiLast(lk);
+    const last = o.noLast ? null : naiLast(lk);
     let text = last ? last.text : '', result = last ? last.result : null, busy = false, empty = false;
     const render = () => {
         naiStopMic();
@@ -477,7 +477,7 @@ function naiAsk(o) {
             <h4><span aria-hidden="true">${o.icon}</span> ${nmEsc(t(o.title))}</h4>
             ${result || empty ? '' : o.intro ? o.intro() : ''}
             ${result || empty || !o.ph ? '' : naiBoxHtml('nai-ask-input', o.ph, text, o.rows || 2)}
-            ${result || empty ? '' : `<button type="button" class="nm-btn-primary" data-go ${canGo ? '' : 'disabled'}>${nmEsc(t(busy ? 'nm_swap_ai_busy' : 'nai_go'))}</button>`}
+            ${result || empty ? '' : `<button type="button" class="nm-btn-primary" data-go ${canGo ? '' : 'disabled'}>${nmEsc(t(busy ? 'nm_swap_ai_busy' : (o.go || 'nai_go')))}</button>`}
             ${empty ? `<p class="nai-answer">${nmEsc(t(o.empty || 'nai_ins_little'))}</p>` : ''}
             ${result ? (o.render ? o.render(result) : naiResultHtml(result)) : ''}
             ${result && o.notMedical ? `<p class="nai-medical">${nmEsc(t('nai_not_medical'))}</p>` : ''}
@@ -507,7 +507,7 @@ function naiAsk(o) {
         const r = await naiCall(o.mode, { text: words, ctx: { ...(o.ctx ? o.ctx() : {}), facts: facts || [] }, ckey: o.ckey ? o.ckey(words, facts) : '' });
         busy = false;
         if (!ov.isConnected) return;
-        if (r) { result = r; naiSaveLast(lk, words, r); }
+        if (r) { result = r; if (!o.noLast) naiSaveLast(lk, words, r); }
         render();
     };
     render();
@@ -1039,11 +1039,229 @@ function naiOpenSkyAsk() {
         if (q.length < 2) { showAppToast(t('nai_need_words'), 'error'); if (ta) ta.focus(); return; }
         if (busy || naiSkyChat().length >= NAI_SKY_MAX) return;
         busy = true; render();
-        const r = await naiCall('skyask', { text: q, ctx: naiCtx(), ckey: `${getLocalDateString()}|${naiNorm(q)}` });
+        const r = await naiCall('skyask', { text: q, ctx: naiCtx(), ckey: `${getLocalDateString()}|${naiSig([naiNorm(q)])}` });
         busy = false;
         if (r && r.text) { const items = naiSkyChat(); items.push({ q, a: r.text }); naiSkyChatSave(items); text = ''; }
         if (ov.isConnected) render();
     };
     render();
     return ov;
+}
+
+// =====================================================================================================================
+// 🗝️ The secret room with AI (12-20, her picks 33, 35, 36, 39, 40, 71, 88)
+//   33 the diary: "this week" - 3 lines on what came back in the pages of the last 7 days and what helped
+//   36 the diary: "the good things letter" - the good things written this month as a small letter (only when there are)
+//   35 the wish jar: "the worry jar" - a worry taken apart: what can be done (each one can go to My Day) and what can be
+//      let go. Nothing is saved anywhere: no cache, no last answer
+//   39 the genie: "3 small steps" for the wish; tapping one makes it the first step (the one that goes to My Day)
+//   40 Flora: a box to write to her; she answers what was really written and may invite to a breathing pose. Not saved
+//   71 the quotes: "a quote for today" - one quote from the person's own collection (never invented) and why
+//   88 the game machine: 5 questions on what the weekly tips already taught; one set a week (the same set again is free)
+// =====================================================================================================================
+const naiChunks = (s, n = 170, max = 2) => {
+    const out = [];
+    let v = String(s || '').replace(/\s+/g, ' ').trim();
+    while (v && out.length < max) { out.push(v.slice(0, n)); v = v.slice(n); }
+    return out;
+};
+function naiRoomChip(key, icon, label) { return `<button type="button" class="nm-chip" data-nair="${key}"><span aria-hidden="true">${icon}</span> ${nmEsc(t(label))}</button>`; }
+
+// ---------- 33 + 36: the diary ----------
+function naiDiaryToolsHtml() { return `<div class="nai-tools nai-room-tools" data-nair-diary>${naiRoomChip('week', '📓', 'nair_week_btn')}</div>`; }
+function naiDiaryBind(ov, pages) {
+    const row = ov.querySelector('[data-nair-diary]');
+    if (!row) return;
+    row.querySelector('[data-nair="week"]').addEventListener('click', () => naiOpenDiaryWeek(pages));
+    naiGoodMonthRows().then(rows => {
+        if (!rows.length || !row.isConnected || row.querySelector('[data-nair="good"]')) return;
+        row.insertAdjacentHTML('beforeend', naiRoomChip('good', '💌', 'nair_good_btn'));
+        row.querySelector('[data-nair="good"]').addEventListener('click', () => naiOpenGoodMonth(rows));
+    });
+}
+function naiWeekStart() { return nmAddDays(getLocalDateString(), -6); }
+function naiOpenDiaryWeek(pages) {
+    return naiAsk({
+        mode: 'diaryweek', icon: '📓', title: 'nair_week_title', auto: true, noLast: true, empty: 'nair_week_empty',
+        facts: async () => {
+            const from = naiWeekStart(), out = [];
+            (pages || []).slice().reverse().forEach(p => {
+                const d = new Date(p.created_at);
+                if (isNaN(d) || getLocalDateString(d) < from) return;
+                naiChunks(p.body).forEach((c, i) => out.push(`${getLocalDateString(d)}${i ? ' (more)' : ''}: ${c}`));
+            });
+            return out.slice(-40);
+        },
+        ckey: (w, f) => `${naiWeekStart()}|${naiSig(f)}`,
+        render: r => naiLinesHtml(r.lines.slice(0, 3)),
+    });
+}
+async function naiGoodMonthRows() {
+    if (!supabaseClient || !currentUserId) return [];
+    const from = getLocalDateString().slice(0, 8) + '01';
+    try {
+        const { data } = await supabaseClient.from('good_things').select('day, items').eq('user_id', currentUserId).gte('day', from).order('day', { ascending: true }).limit(31);
+        return (data || []).map(r => ({ day: r.day, items: (Array.isArray(r.items) ? r.items : []).map(x => String(x || '').trim()).filter(Boolean) })).filter(r => r.items.length);
+    } catch { return []; }
+}
+function naiOpenGoodMonth(rows) {
+    return naiAsk({
+        mode: 'goodmonth', icon: '💌', title: 'nair_good_title', auto: true, noLast: true,
+        facts: async () => rows.map(r => `${r.day}: ${r.items.join('; ')}`.slice(0, 178)).slice(-31),
+        ckey: (w, f) => `${getLocalDateString().slice(0, 7)}|${naiSig(f)}`,
+        render: r => `<div class="nm-letter-paper nai-letter"><p class="nm-letter-body">${nmEsc(r.text).replace(/\n/g, '<br>')}</p></div>`,
+    });
+}
+
+// ---------- 35: the worry jar (in the wish jar) ----------
+function naiOpenWorry() {
+    return naiAsk({
+        mode: 'worry', icon: '🫙', title: 'nair_worry_btn', ph: 'nair_worry_ph', rows: 3, needsText: true, noLast: true, go: 'nair_worry_go',
+        ckey: () => '',
+        render: r => `
+            ${r.line ? `<p class="nai-answer">${nmEsc(r.line)}</p>` : ''}
+            ${r.can.length ? `<div class="nm-sheet-label">${nmEsc(t('nair_worry_can'))}</div>
+                <div class="nai-worry-can">${r.can.map((c, i) => `<div class="nai-worry-row"><span class="nai-dot">${NAI_DOT_SVG}</span><span class="nai-worry-t">${nmEsc(c)}</span><button type="button" class="nai-worry-add" data-can="${i}">${nmEsc(t('pcx_task_today'))}</button></div>`).join('')}</div>` : ''}
+            ${r.let.length ? `<div class="nm-sheet-label">${nmEsc(t('nair_worry_let'))}</div>
+                <div class="nai-worry-let">${r.let.map(l => `<span class="nai-worry-leaf">${nmEsc(l)}</span>`).join('')}</div>
+                <button type="button" class="nm-btn-primary" data-let>${nmEsc(t('nair_worry_release'))}</button>` : ''}`,
+        bindResult: (sheet, r) => {
+            sheet.querySelectorAll('[data-can]').forEach(b => b.addEventListener('click', async () => {
+                b.disabled = true;
+                const ok = typeof pcAddTodayTask === 'function' ? await pcAddTodayTask(r.can[Number(b.dataset.can)].slice(0, 200)) : false;
+                if (ok) { showAppToast(t('pcx_task_added')); b.innerHTML = NM_CHECK_SVG; } else b.disabled = false;
+            }));
+            const go = sheet.querySelector('[data-let]');
+            if (go) go.addEventListener('click', () => {
+                const box = sheet.querySelector('.nai-worry-let');
+                box.classList.add('is-gone');
+                go.outerHTML = `<p class="nai-answer nai-worry-after">${nmEsc(t('nair_worry_after'))}</p>`;
+            });
+        },
+    });
+}
+
+// ---------- 39: the genie - 3 small steps for the wish ----------
+async function naiGenieSteps(a) {
+    const wish = String(a.wish || '').trim();
+    if (!wish) return null;
+    const facts = [`The wish: ${wish.slice(0, 170)}`];
+    if (String(a.feel || '').trim()) facts.push(`How it would feel: ${String(a.feel).trim().slice(0, 160)}`);
+    if (String(a.step1 || '').trim()) facts.push(`The first step they wrote: ${String(a.step1).trim().slice(0, 150)}`);
+    const r = await naiCall('genie', { text: wish.slice(0, 300), ctx: { facts }, ckey: `g|${naiSig([naiNorm(wish), naiNorm(a.feel), naiNorm(a.step1)])}` });
+    return r && Array.isArray(r.lines) && r.lines.length ? r.lines.slice(0, 3) : null;
+}
+
+// ---------- 40: Flora answers what was written ----------
+function naiFloraFacts() {
+    const out = [];
+    if (!ygState) return out;
+    ygState.path.forEach(entry => {
+        if (entry.id === 'ai') {
+            out.push(`The person: ${String(entry.q || '').slice(0, 160)}`);
+            if (entry.a) out.push(`Flora: ${String(entry.a).slice(0, 160)}`);
+            return;
+        }
+        const node = YG_TREE[entry.id];
+        if (!node) return;
+        node.say.forEach(([who, key]) => out.push(`${who === 'g' ? 'Flora' : 'A forest friend'}: ${t(key).replace(/💛/g, '').slice(0, 160)}`));
+        if (entry.pick) out.push(`The person tapped: ${String(entry.pick).slice(0, 120)}`);
+    });
+    return out.slice(-10);
+}
+async function naiFloraSend(input) {
+    if (!ygState) return;
+    const q = input.value.trim().slice(0, 300);
+    if (q.length < 2) { showAppToast(t('nai_need_words'), 'error'); input.focus(); return; }
+    const facts = naiFloraFacts();
+    const entry = { id: 'ai', q, a: null, next: '' };
+    ygState.path.push(entry);
+    input.value = '';
+    ygRender(false);
+    const r = await naiCall('flora', { text: q, ctx: { facts: facts.length ? facts : ['(the talk just started)'] }, ckey: '' });
+    if (!ygState || !ygState.path.includes(entry)) return;
+    if (!r || !r.text) { ygState.path.splice(ygState.path.indexOf(entry), 1); input.value = q; ygRender(false); return; }
+    entry.a = r.text;
+    entry.next = YG_TREE[r.next] ? r.next : '';
+    ygRender(false);
+}
+
+// ---------- 71: a quote for today, from the person's own quotes ----------
+function naiQuoteTodayHtml(list) { return (list || []).length >= 2 ? `<div class="nai-tools nai-room-tools">${naiRoomChip('quote', '📖', 'nair_quote_btn')}</div>` : ''; }
+function naiOpenQuoteToday(list) {
+    const quotes = (list || []).filter(q => q && q.id && q.quote).slice(0, 60);
+    return naiAsk({
+        mode: 'quote', icon: '📖', title: 'nair_quote_title', auto: true, noLast: true,
+        facts: async () => {
+            const out = [`Today: ${new Date().toLocaleDateString('en', { weekday: 'long' })}`];
+            try {
+                const from = new Date(); from.setHours(0, 0, 0, 0);
+                const { data } = await supabaseClient.from('new_me_diary').select('body, created_at').eq('user_id', currentUserId).gte('created_at', from.toISOString()).order('created_at', { ascending: true }).limit(10);
+                (data || []).forEach(p => naiChunks(p.body).forEach(c => out.push(`Written in the diary today: ${c}`)));
+            } catch { /* no diary */ }
+            if (typeof nmToday !== 'undefined' && nmToday && nmToday.checkin_at) out.push(`Evening check-in (1 to 5): mood ${nmToday.mood}, energy ${nmToday.energy}`);
+            return out.slice(0, 24);
+        },
+        ctx: () => ({ options: quotes.map(q => ({ key: String(q.id), name: String(q.quote).slice(0, 220), by: [q.book_title, q.author].filter(Boolean).join(' · ').slice(0, 60) })) }),
+        ckey: (w, f) => `${getLocalDateString()}|${quotes.length}|${naiSig(f)}`,
+        render: r => {
+            const q = quotes.find(x => String(x.id) === r.key);
+            if (!q) return `<p class="nai-answer">${nmEsc(t('nai_fail'))}</p>`;
+            return `<figure class="nai-quote"><blockquote dir="auto">${nmEsc(q.quote)}</blockquote>${q.book_title || q.author ? `<figcaption dir="auto">${nmEsc([q.book_title, q.author].filter(Boolean).join(' · '))}</figcaption>` : ''}</figure>
+                ${r.why ? `<p class="nai-answer">${nmEsc(r.why)}</p>` : ''}`;
+        },
+    });
+}
+
+// ---------- 88: the game machine - questions on what Nourish already taught ----------
+function naiTriviaFacts() {
+    const out = [];
+    const n = typeof nmTipsOpen === 'function' ? nmTipsOpen() : 1;
+    NM_TIPS.slice(0, n).forEach(k => { const c = nmStoryContent(k); naiChunks(`${c.title}: ${c.text}`).forEach(x => out.push(x)); });
+    return out.slice(0, 44);
+}
+async function naiOpenTrivia(box) {
+    const field = box.querySelector('.sr-game-field');
+    if (!field) return;
+    const week = typeof nmTipsOpen === 'function' ? nmTipsOpen() : 1;
+    // the firefly score and clock are hidden, and the title says what is playing
+    const head = box.querySelector('.sr-sub-head b'), oldTitle = head ? head.textContent : '';
+    box.classList.add('is-trivia');
+    if (head) head.textContent = t('nair_trivia_btn');
+    field.innerHTML = `<div class="sr-game-intro nai-trivia"><p class="nai-trivia-wait">${nmEsc(t('nm_swap_ai_busy'))}</p></div>`;
+    const facts = naiTriviaFacts();
+    const r = facts.length ? await naiCall('trivia', { ctx: { facts }, ckey: `w${week}|${naiSig(facts)}` }) : null;
+    if (!field.isConnected) return;
+    if (!r || !Array.isArray(r.questions) || !r.questions.length) { box.remove(); roomOpenGame(); return; }
+    const qs = r.questions;
+    let i = 0, right = 0, picked = -1;
+    const draw = () => {
+        if (!field.isConnected) return;
+        if (i >= qs.length) {
+            field.innerHTML = `
+                <div class="sr-game-intro nai-trivia">
+                    ${roomJarSvg('big is-full')}
+                    <h4>${nmEsc(t('nair_trivia_done').replace('{n}', nmFmt(right)).replace('{m}', nmFmt(qs.length)))}</h4>
+                    <button type="button" class="sr-game-start" data-again>${nmEsc(t('room_game_again'))}</button>
+                    <button type="button" class="sr-game-start is-ghost" data-ff>${nmEsc(t('room_game_title'))}</button>
+                </div>`;
+            if (right === qs.length && typeof spawnGentleConfettiBurst === 'function') spawnGentleConfettiBurst(field, 30, undefined, undefined, ['#ffd27a', '#ffe46b', '#c8ffb0']);
+            field.querySelector('[data-again]').addEventListener('click', () => { i = 0; right = 0; picked = -1; draw(); });
+            field.querySelector('[data-ff]').addEventListener('click', () => { box.classList.remove('is-trivia'); if (head) head.textContent = oldTitle; roomStartGame(box); });
+            return;
+        }
+        const q = qs[i];
+        field.innerHTML = `
+            <div class="sr-game-intro nai-trivia">
+                <small class="sr-game-tag">${nmEsc(t('nair_trivia_n').replace('{n}', nmFmt(i + 1)).replace('{m}', nmFmt(qs.length)))}</small>
+                <p class="nai-trivia-q">${nmEsc(q.q)}</p>
+                <div class="nai-trivia-opts">${q.options.map((o, j) => `<button type="button" class="nai-trivia-opt${picked >= 0 ? (j === q.answer ? ' is-right' : j === picked ? ' is-wrong' : '') : ''}" data-opt="${j}" ${picked >= 0 ? 'disabled' : ''}>${nmEsc(o)}</button>`).join('')}</div>
+                ${picked >= 0 ? `<p class="nai-trivia-why"><b>${nmEsc(t(picked === q.answer ? 'nair_trivia_right' : 'nair_trivia_wrong'))}</b> ${nmEsc(q.why || '')}</p>
+                    <button type="button" class="sr-game-start" data-next>${nmEsc(t('nm_continue'))}</button>` : ''}
+            </div>`;
+        field.querySelectorAll('[data-opt]').forEach(b => b.addEventListener('click', () => { picked = Number(b.dataset.opt); if (picked === q.answer) right++; draw(); }));
+        const next = field.querySelector('[data-next]');
+        if (next) next.addEventListener('click', () => { i++; picked = -1; draw(); });
+    };
+    draw();
 }

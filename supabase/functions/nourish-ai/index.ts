@@ -264,6 +264,72 @@ const SKYEVE = {
 };
 const SKY_ABOUT = "You are Sky, the small gentle guide of NOT10 Nourish+ – a soft little creature who walks with the person through the program (its motto \"not 10\": progress, not perfection). You talk like a warm, calm friend: short, simple and kind, in the first person, never preachy and never a lecture.";
 
+// ---- the secret room (12-20): 33, 35, 36, 39, 40, 71, 88 ----
+const WORRY = {
+    name: "worry", description: "The worry, taken apart gently.",
+    input_schema: {
+        type: "object",
+        properties: {
+            can: { type: "array", items: { type: "string" }, description: "1–3 small, concrete things that are in the person's hands, each at most 14 words, starting with a verb" },
+            let: { type: "array", items: { type: "string" }, description: "1–3 parts of the worry that are not in their hands and can be let go for now, each at most 14 words" },
+            line: { type: "string", description: "one short warm sentence, at most 20 words" },
+        },
+        required: ["can", "let", "line"],
+    },
+};
+const LETTER = {
+    name: "letter", description: "A small warm letter.",
+    input_schema: { type: "object", properties: { text: { type: "string", description: "the letter, 60–110 words, one or two short paragraphs" } }, required: ["text"] },
+};
+const FLORA = {
+    name: "flora", description: "Flora's short answer.",
+    input_schema: {
+        type: "object",
+        properties: {
+            text: { type: "string", description: "1–3 short, soft sentences, at most 45 words" },
+            next: { type: "string", enum: ["", "pose_tree", "pose_child", "pose_heart"], description: "a short breathing pose to invite to, or empty" },
+        },
+        required: ["text", "next"],
+    },
+};
+const QPICK = {
+    name: "quote_pick", description: "The quote for today.",
+    input_schema: {
+        type: "object",
+        properties: {
+            key: { type: "string", description: "the key of ONE quote from the options list" },
+            why: { type: "string", description: "one short warm sentence, at most 22 words" },
+        },
+        required: ["key", "why"],
+    },
+};
+const TRIVIA = {
+    name: "trivia", description: "A small quiz.",
+    input_schema: {
+        type: "object",
+        properties: {
+            questions: {
+                type: "array",
+                items: {
+                    type: "object",
+                    properties: {
+                        q: { type: "string", description: "the question, at most 16 words" },
+                        options: { type: "array", items: { type: "string" }, description: "exactly 3 short options, at most 7 words each" },
+                        answer: { type: "integer", description: "the index of the right option: 0, 1 or 2" },
+                        why: { type: "string", description: "one short line that explains, at most 18 words" },
+                    },
+                    required: ["q", "options", "answer", "why"],
+                },
+            },
+        },
+        required: ["questions"],
+    },
+};
+const ROOM_ABOUT = "You are a gentle helper in the secret room of NOT10 Nourish+, a warm, private place for writing, calm and dreams inside a gentle program (its motto \"not 10\": progress, not perfection). You write like a kind, calm friend: short, simple and warm.";
+const GENIE_ABOUT = "You are the gentle forest spirit from the lamp in the secret room of NOT10 Nourish+ (a gentle program; its motto \"not 10\": progress, not perfection). You help turn a wish into small, real steps.";
+const FLORA_ABOUT = "You are Flora, the calm, gentle yoga teacher of the forest in the secret room of NOT10 Nourish+ (its motto \"not 10\": progress, not perfection). You talk softly in the first person, short and kind, like a warm teacher who really listens.";
+const TRIVIA_ABOUT = "You write a small, cheerful quiz for the game machine in the secret room of NOT10 Nourish+, a gentle daily-menu program (its motto \"not 10\": progress, not perfection).";
+
 const MOVE_KINDS = ["walking", "running", "cycling", "strength", "functional", "hiit", "yoga", "pilates", "dance", "custom"];
 const MOVE = {
     name: "move", description: "One short workout.",
@@ -389,6 +455,35 @@ const MODES: Record<string, Mode> = {
         tool: ANSWER, maxTokens: 400, cache: "user", about: SKY_ABOUT,
         rules: "The facts give one wish the person put in their wish jar, or one goal they wrote, and the time of day. Use the answer tool: you gently remember it – 1–2 short warm sentences that mention it shortly in their words and connect it to one tiny thing that fits today. Never pressure, never \"you should\".",
     },
+    // ---- the secret room (12-20) ----
+    diaryweek: {
+        tool: LINES, maxTokens: 650, cache: "user", about: ROOM_ABOUT,
+        rules: "The facts are the pages the person wrote in their private diary in the last 7 days (date and text; long pages come in parts). Use the lines tool: exactly 3 short lines, speaking to the person – 1) what came back again this week (a feeling, a theme or a situation), said gently; 2) what helped them, as they described it (if nothing is clear, one small thing that seemed to do them good); 3) one kind thought or tiny idea for the coming week. Never diagnose, never judge, never quote long parts. If the pages mention wanting to hurt themselves or being in danger, the 3rd line says warmly that talking to someone they trust or a professional can really help.",
+    },
+    goodmonth: {
+        tool: LETTER, maxTokens: 700, cache: "user", about: ROOM_ABOUT,
+        rules: "The facts are the good things the person wrote this month (each evening up to 3 short things). Use the letter tool: a small warm letter to the person, 60–110 words, that gathers the good things of the month – mention a few of them shortly in their words, notice what kind of things made them glad (people, small moments, things they did themselves), and end with one gentle line. Start directly, without a name, without a heading and without a signature. No lists.",
+    },
+    worry: {
+        tool: WORRY, maxTokens: 600, cache: "user", about: ROOM_ABOUT,
+        rules: "The person wrote a worry into the worry jar. Use the worry tool to take it apart gently: 'can' = 1–3 small, concrete things that are in their hands (starting with a verb); 'let' = 1–3 parts that are not in their hands and can be let go for now; 'line' = one short warm sentence. Never dismiss or belittle the worry. If it is about health, safety or danger, one 'can' item is to talk to a professional or to someone they trust. If they write about wanting to hurt themselves or being in danger, 'line' says warmly that they deserve support right now and to reach out to someone they trust or a local emergency or crisis line.",
+    },
+    genie: {
+        tool: LINES, maxTokens: 500, cache: "user", about: GENIE_ABOUT,
+        rules: "The facts give the person's wish, how it would feel, and the first step they wrote (if any). Use the lines tool: exactly 3 small, concrete steps that start making this wish real, in order – the first one tiny and doable today or tomorrow; each at most 14 words, starting with a verb, without numbers in front. Realistic and kind; if the wish is unsafe or harsh, give safe, gentle steps instead.",
+    },
+    flora: {
+        tool: FLORA, maxTokens: 450, cache: "user", about: FLORA_ABOUT,
+        rules: "The person wrote to you in your yoga corner in the forest. The facts give the last lines of your talk. Use the flora tool: 'text' = 1–3 short, soft sentences that really answer what they wrote – listen, reflect it kindly, and if it fits, invite them to a short calm moment; 'next' = pose_tree (feeling stuck, low energy, wanting balance or strength), pose_child (hard feelings, tired, overwhelmed, a harsh inner voice) or pose_heart (loneliness, sadness, wanting kindness) when a short breathing pose fits, or empty when it does not. Nothing medical: if they write about pain, an injury or feeling unwell, say gently to rest and to ask a doctor, and 'next' is empty. If they write about wanting to hurt themselves or being in danger, say warmly that they deserve support right now and to reach out to someone they trust or a local emergency or crisis line, and 'next' is empty.",
+    },
+    quote: {
+        tool: QPICK, maxTokens: 350, cache: "user", about: ROOM_ABOUT,
+        rules: "The facts give how the person's day goes and what they wrote today (if anything); the options list holds the quotes from their own collection. Use the quote_pick tool: choose the ONE quote that fits today best, and 'why' = one short warm sentence that connects it to today. Never invent or change a quote; the key must be from the list.",
+    },
+    trivia: {
+        tool: TRIVIA, maxTokens: 1800, cache: "user", about: TRIVIA_ABOUT,
+        rules: "The facts are things the person already learned in the program (the weekly tips and the menu's simple rules). Use the trivia tool: exactly 5 short, friendly multiple-choice questions, each based ONLY on one of these facts (a different fact for each question when possible); 3 short options each; 'answer' = the index of the right option (mix the positions); 'why' = one short line that explains. Only clear, common nutrition knowledge; no trick questions, no numbers to memorise, nothing about losing weight fast, no shame.",
+    },
     // ---- the challenges (12-20): 21, 22, 23 ----
     nextch: {
         tool: NEXTCH, maxTokens: 700, cache: "user", about: CH_ABOUT,
@@ -455,7 +550,7 @@ Deno.serve(async (req) => {
         if (image && (image.length > 6_000_000 || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mediaType))) return jsonResponse({ error: "bad_image" }, 400);
         if (mode.image === "required" && !image) return jsonResponse({ error: "missing_image" }, 400);
         if (!mode.image && image) return jsonResponse({ error: "bad_image" }, 400);
-        const needsText = ["event", "holiday", "travel", "convert", "explain", "times", "mych", "skyask"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
+        const needsText = ["event", "holiday", "travel", "convert", "explain", "times", "mych", "skyask", "worry", "genie", "flora"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
         if (needsText && text.length < 2) return jsonResponse({ error: "missing_text" }, 400);
 
         const plan = num(ctx.plan, 0, 5000);
@@ -480,7 +575,7 @@ Deno.serve(async (req) => {
             const lines = ctx.facts.slice(0, 45).map((l: unknown) => clean(l, 180)).filter((l: string) => l.length > 1);
             if (lines.length) facts.push(lines.join("\n"));
         }
-        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum", "nextch", "chyday", "skyeve", "skymem"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
+        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum", "nextch", "chyday", "skyeve", "skymem", "diaryweek", "goodmonth", "genie", "flora", "quote", "trivia"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
         let candidateKeys = new Set<string>();
         if (modeName === "sweet" && Array.isArray(ctx.candidates)) {
             const list = ctx.candidates.slice(0, 14).filter((c: any) => /^[A-Za-z0-9_-]{1,40}$/.test(String(c?.key || "")));
@@ -493,6 +588,13 @@ Deno.serve(async (req) => {
             if (!list.length) return jsonResponse({ error: "missing_facts" }, 400);
             optionKeys = new Set(list.map((c: any) => String(c.key)));
             facts.push("Options list (challenges that can be started):\n" + list.map((c: any) => `- key ${c.key}: ${txt(c.name, 60)} (${["big", "mini", "week"].includes(c?.kind) ? c.kind : "week"}, ${num(c.days, 1, 60)} days${c?.area ? `, ${txt(c.area, 20)}` : ""})`).join("\n"));
+        }
+        let quoteKeys = new Set<string>();
+        if (modeName === "quote") {
+            const list = (Array.isArray(ctx.options) ? ctx.options : []).slice(0, 60).filter((c: any) => /^[A-Za-z0-9_-]{1,40}$/.test(String(c?.key || "")) && txt(c?.name, 10));
+            if (!list.length) return jsonResponse({ error: "missing_facts" }, 400);
+            quoteKeys = new Set(list.map((c: any) => String(c.key)));
+            facts.push("Options list (the person's own quotes):\n" + list.map((c: any) => `- key ${c.key}: "${txt(c.name, 220)}"${c?.by ? ` (${txt(c.by, 60)})` : ""}`).join("\n"));
         }
         if (modeName === "diet") {
             const v = VARIANTS[clean(ctx.variant, 20)];
@@ -616,6 +718,26 @@ Deno.serve(async (req) => {
         } else if (mode.tool === SKYEVE) {
             const g = txt(input.good, 240), tm = txt(input.tomorrow, 160);
             if (g.length > 2 && tm.length > 2) result = { good: g, tomorrow: tm };
+        } else if (mode.tool === WORRY) {
+            const list = (v: unknown) => (Array.isArray(v) ? v : []).map((x: unknown) => txt(x, 120)).filter((x: string) => x.length > 2).slice(0, 3);
+            const can = list(input.can), lt = list(input.let);
+            if (can.length || lt.length) result = { can, let: lt, line: txt(input.line, 200) };
+        } else if (mode.tool === LETTER) {
+            const t1 = txt(input.text, 900);
+            if (t1.length > 20) result = { text: t1 };
+        } else if (mode.tool === FLORA) {
+            const t1 = txt(input.text, 320);
+            if (t1.length > 2) result = { text: t1, next: ["pose_tree", "pose_child", "pose_heart"].includes(input.next) ? input.next : "" };
+        } else if (mode.tool === QPICK) {
+            const key = String(input.key || "");
+            if (quoteKeys.has(key)) result = { key, why: txt(input.why, 200) };
+        } else if (mode.tool === TRIVIA) {
+            const qs = (Array.isArray(input.questions) ? input.questions : []).map((x: any) => {
+                const opts = (Array.isArray(x?.options) ? x.options : []).map((o: unknown) => txt(o, 70)).filter((o: string) => o.length > 0);
+                const a = Number(x?.answer);
+                return opts.length === 3 && Number.isInteger(a) && a >= 0 && a <= 2 && txt(x?.q, 160) ? { q: txt(x.q, 160), options: opts, answer: a, why: txt(x?.why, 180) } : null;
+            }).filter(Boolean).slice(0, 5);
+            if (qs.length >= 3) result = { questions: qs };
         } else if (mode.tool === STEP) {
             const t1 = txt(input.text, 200), st = txt(input.step, 160);
             if (t1.length > 2 && st.length > 2) result = { text: t1, step: st };

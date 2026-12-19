@@ -420,6 +420,7 @@ function srpGenieTalk(layer, close, opts = {}) {
     const card = layer.querySelector('.srp-genie-ask');
     const a = {};
     let i = 0, saved = { myday: false, dream: false }, days = 7;
+    let plan = null, planBusy = false;   // ✦ 3 small steps with AI (nm-ai.js naiGenieSteps)
     const val = k => String(a[k] || '').trim();
     const field = (k, ph) => `<textarea class="srp-genie-input" data-k="${k}" rows="3" maxlength="400" placeholder="${srEsc(t(ph))}">${srEsc(a[k] || '')}</textarea>`;
     const summaryRows = () => [
@@ -431,7 +432,9 @@ function srpGenieTalk(layer, close, opts = {}) {
             card.innerHTML = `
                 <button type="button" class="srp-genie-x" data-close aria-label="${srEsc(t('close_btn'))}">${SR_CLOSE_SVG}</button>
                 <b class="srp-genie-q">${srEsc(t('room_genie_sum_title'))}</b>
-                <div class="srp-genie-scroll">${summaryRows().map(([k, v]) => `<div class="srp-genie-row"><span class="srp-genie-row-k">${srEsc(t(k))}</span><span class="srp-genie-row-v">${srEsc(v)}</span></div>`).join('')}</div>
+                <div class="srp-genie-scroll">${summaryRows().map(([k, v]) => `<div class="srp-genie-row"><span class="srp-genie-row-k">${srEsc(t(k))}</span><span class="srp-genie-row-v">${srEsc(v)}</span></div>`).join('')}
+                    ${typeof naiGenieSteps !== 'function' || saved.myday ? '' : plan ? `<div class="srp-genie-plan"><span class="srp-genie-days-q">${srEsc(t('nair_genie_pick'))}</span>${plan.map((p, j) => `<button type="button" class="srp-genie-step${val('step1') === p ? ' is-on' : ''}" data-step="${j}" aria-pressed="${val('step1') === p}">${srEsc(p)}</button>`).join('')}</div>`
+                        : `<button type="button" class="srp-genie-btn is-ghost srp-genie-planbtn" data-plan ${planBusy ? 'disabled' : ''}>${srEsc(t(planBusy ? 'nm_swap_ai_busy' : 'nair_genie_plan'))}</button>`}</div>
                 ${saved.myday ? '' : `<div class="srp-genie-days" role="radiogroup" aria-label="${srEsc(t('room_genie_days_q'))}"><span class="srp-genie-days-q">${srEsc(t('room_genie_days_q'))}</span><span class="srp-genie-days-chips">${SRP_GENIE_DAYS.map(n => `<button type="button" class="srp-genie-day${n === days ? ' is-on' : ''}" role="radio" aria-checked="${n === days}" data-days="${n}"><bdi>${srpGenieNum(n)}</bdi></button>`).join('')}</span></div>`}
                 <div class="srp-genie-acts">
                     <button type="button" class="srp-genie-btn is-main" data-myday ${saved.myday ? 'disabled' : ''}>${srEsc(srpGenieTo(saved.myday ? 'room_genie_myday_done' : 'room_genie_to_myday', 'myday'))}</button>
@@ -473,6 +476,15 @@ function srpGenieTalk(layer, close, opts = {}) {
         });
         const back = card.querySelector('[data-back]');
         if (back) back.addEventListener('click', () => { collect(); i = Math.max(0, i - 1); render(); });
+        const planBtn = card.querySelector('[data-plan]');
+        if (planBtn) planBtn.addEventListener('click', async () => {
+            planBusy = true; render();
+            const steps = await naiGenieSteps(a);
+            planBusy = false;
+            if (steps) plan = steps;
+            if (layer.isConnected) render();
+        });
+        card.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => { a.step1 = plan[Number(b.dataset.step)] || a.step1; render(); }));
         card.querySelectorAll('[data-days]').forEach(b => b.addEventListener('click', () => {
             days = Number(b.dataset.days) || 7;
             card.querySelectorAll('[data-days]').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
@@ -686,6 +698,7 @@ async function srpOpenDiary() {
         <h4>${srEsc(t('room_diary_title'))}</h4>
         <textarea class="srp-diary-input" rows="6" maxlength="8000" placeholder="${srEsc(t('room_diary_ph'))}" aria-label="${srEsc(t('room_diary_title'))}"></textarea>
         <button type="button" class="nm-btn-primary" data-save>${srEsc(t('room_diary_save'))}</button>
+        ${typeof naiDiaryToolsHtml === 'function' ? naiDiaryToolsHtml() : ''}
         <div class="srp-cal${srpDiaryCal.open ? ' open' : ''}">
             <button type="button" class="srp-cal-fold" aria-expanded="${srpDiaryCal.open}"><span class="srp-cal-month"></span><span class="srp-cal-count"></span><span class="srp-cal-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
             <div class="srp-cal-body">
@@ -760,6 +773,7 @@ async function srpOpenDiary() {
         renderMonth();
     }));
     renderMonth();
+    if (typeof naiDiaryBind === 'function') naiDiaryBind(ov, pages);
     const ta = ov.querySelector('.srp-diary-input');
     ov.querySelector('[data-save]').addEventListener('click', async e => {
         const text = ta.value.trim().slice(0, 8000);
@@ -1110,12 +1124,15 @@ function ygOpenTalk(box) {
     panel.innerHTML = `
         <div class="yg-talk-head"><span class="yg-avatar">${ygAvatar()}</span><b>${srEsc(t('yg_name_guide'))}</b><button type="button" class="yg-x" aria-label="${srEsc(t('close_btn'))}">${SR_CLOSE_SVG}</button></div>
         <div class="yg-screen"><div class="yg-lines" aria-live="polite"></div></div>
+        ${typeof naiFloraSend === 'function' ? `<form class="yg-say"><input type="text" class="yg-say-input" maxlength="300" autocomplete="off" placeholder="${srEsc(t('nair_flora_ph').replace('{name}', t('yg_name_guide')))}" aria-label="${srEsc(t('nair_flora_ph').replace('{name}', t('yg_name_guide')))}"><button type="submit" class="yg-say-send">${srEsc(t('nair_send'))}</button></form>` : ''}
         <div class="yg-nav"><button type="button" class="yg-navbtn" data-yg="back">${srEsc(t('pcx_back'))}</button><button type="button" class="yg-navbtn" data-yg="new">✦ ${srEsc(t('pcx_new'))}</button></div>`;
     box.appendChild(panel);
     box.classList.add('is-talking');
     ygState = { box, path: [{ id: 'start', pick: null }], timers: [] };
     const close = () => { ygStopTimers(); ygState = null; panel.remove(); box.classList.remove('is-talking'); ygTeacherRest(box); };
     panel.querySelector('.yg-x').addEventListener('click', close);
+    const say = panel.querySelector('.yg-say');
+    if (say) say.addEventListener('submit', e => { e.preventDefault(); naiFloraSend(say.querySelector('.yg-say-input')); });
     panel.querySelector('[data-yg="new"]').addEventListener('click', () => { if (!ygState) return; ygState.path = [{ id: 'start', pick: null }]; ygRender(true); });
     panel.querySelector('[data-yg="back"]').addEventListener('click', () => { if (!ygState || ygState.path.length < 2) return; ygState.path.pop(); ygState.path[ygState.path.length - 1].pick = null; ygRender(false); });
     srpCleanups.push(close);
@@ -1153,8 +1170,26 @@ function ygRender(animateLast) {
     if (nav) nav.disabled = ygState.path.length < 2;
     const reduce = srpReduce();
     ygState.path.forEach((entry, i) => {
-        const node = YG_TREE[entry.id];
         const last = i === ygState.path.length - 1;
+        // 🌿 what was written to Flora and her AI answer (nm-ai.js naiFloraSend); a fitting pose → "breathe together"
+        if (entry.id === 'ai') {
+            ygBubble(lines, 'me', entry.q, last ? '' : 'is-old');
+            if (entry.a) ygBubble(lines, 'g', entry.a, last ? '' : 'is-old');
+            else if (last) ygTyping(lines, 'g');
+            if (last && entry.a && entry.next) {
+                const c = document.createElement('div');
+                c.className = 'yg-ctrl';
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = t('nair_flora_breathe');
+                b.addEventListener('click', () => ygGo(entry.next, t('nair_flora_breathe')));
+                c.appendChild(b);
+                lines.appendChild(c);
+            }
+            if (last) ygScroll();
+            return;
+        }
+        const node = YG_TREE[entry.id];
         const slow = last && animateLast && !reduce;
         // לאט, שיהיה זמן לקרוא: לפני כל משפט "מקלידים…", וכל משפט נשאר לבד לפי האורך שלו
         let at = 0;
@@ -1203,7 +1238,7 @@ function ygControls(entry, node) {
     } else if (node.task) {
         const card = document.createElement('div');
         card.className = 'yg-task';
-        card.innerHTML = `<b>🎯</b><span>${srEsc(t(node.task))}</span>`;
+        card.innerHTML = `<b>🌱</b><span>${srEsc(t(node.task))}</span>`;
         lines.appendChild(card);
         // משימת כתיבה: כותבים כאן, והמשפט נשמר ביומן הקסום כשממשיכים
         let area = null;
@@ -1607,6 +1642,7 @@ function srRenderJar(box) {
         <div class="sr-jar-actions">
             <button type="button" class="sr-jar-add">${srEsc(t('room_jar_add'))}</button>
             ${wishes.length ? `<button type="button" class="sr-jar-pull">${srEsc(t('room_jar_pull'))}</button>` : ''}
+            ${typeof naiOpenWorry === 'function' ? `<button type="button" class="sr-jar-worry">${srEsc(t('nair_worry_btn'))}</button>` : ''}
         </div>
         ${wishes.length ? `<div class="sr-jar-notes">${wishes.slice().reverse().map(w => `<button type="button" class="sr-jar-note" data-wish="${w.id}" style="--paper:${srWishPaper(w)}"><span>${srEsc(srClip(w.text, 40))}</span>${w.goal_id ? '<i aria-hidden="true">🎯</i>' : ''}</button>`).join('')}</div>` : ''}`;
     if (typeof srFitTexts === 'function') srFitTexts(box);
@@ -1618,6 +1654,7 @@ function srRenderJar(box) {
     box.querySelector('.sr-jar-add').addEventListener('click', () => srNewWish(box));
     const pull = () => srPullWish(box);
     box.querySelector('.sr-jar-pull')?.addEventListener('click', pull);
+    box.querySelector('.sr-jar-worry')?.addEventListener('click', () => naiOpenWorry());
     const svg = box.querySelector('.sr-jar-svg');
     svg.addEventListener('click', () => { if ((roomWishes || []).length) pull(); else srNewWish(box); });
     svg.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); svg.dispatchEvent(new MouseEvent('click')); } });
@@ -1838,6 +1875,7 @@ function srRenderQuotes(wrap, ov) {
     wrap.innerHTML = `
         <div class="sr-quotes-head">${inShelf ? '<span></span>' : `<h4>${srEsc(t('room_quotes_title'))}</h4>`}${looks.length && list.length ? `<button type="button" class="sr-quote-look-btn" aria-expanded="false" aria-label="${srEsc(t('quotes_look_title'))}" title="${srEsc(t('quotes_look_title'))}">${SR_QUOTE_LOOK_SVG}</button>` : ''}</div>
         ${looks.length && list.length ? `<div class="sr-quote-looks hidden" role="group" aria-label="${srEsc(t('quotes_look_title'))}">${looks.map(k => `<button type="button" class="sr-quote-look${k === look ? ' selected' : ''}" data-qlook="${k}" aria-pressed="${k === look}">${srEsc(t('quotes_look_' + k))}</button>`).join('')}</div>` : ''}
+        ${typeof naiQuoteTodayHtml === 'function' ? naiQuoteTodayHtml(list) : ''}
         <div class="sr-quotes">${list.length ? list.map(q => `
             <figure class="sr-quote">
                 <blockquote dir="auto">${srEsc(q.quote)}</blockquote>
@@ -1887,6 +1925,7 @@ function srRenderQuotes(wrap, ov) {
         srQuotePracticeSync(b, q);
     }));
     wrap.querySelector('[data-qadd]').addEventListener('click', () => srQuoteForm(wrap, ov, null));
+    wrap.querySelector('[data-nair="quote"]')?.addEventListener('click', () => naiOpenQuoteToday(list));
     wrap.querySelectorAll('[data-qedit]').forEach(b => b.addEventListener('click', () => srQuoteForm(wrap, ov, list.find(q => q.id === b.dataset.qedit))));
     // 🖼️ כרטיס ציטוט כתמונה (share-cards.js, לפי בקשה מפורשת 2026-11-25)
     wrap.querySelectorAll('[data-qshare]').forEach(b => b.addEventListener('click', () => scShareQuote(list.find(q => q.id === b.dataset.qshare))));
