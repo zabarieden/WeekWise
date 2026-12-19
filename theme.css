@@ -17945,6 +17945,19 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .nai-slot-list { display: flex; flex-direction: column; gap: 8px; }
 .nai-slot { display: flex; flex-direction: column; gap: 2px; }
 .nai-slot span { font-weight: 400; font-size: .85rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+/* סבב 2: משקל, תובנות החודש, רעב, שעות משתנות, רשימת קניות */
+.nai-row-btn { display: flex; align-items: center; gap: 8px; white-space: normal; text-align: start; overflow-wrap: anywhere; }
+.nai-ins .nai-tools .nm-chip svg { width: 1em; height: 1em; }
+.nai-ins .nm-sheet-label svg, .nai-shop-list .nm-sheet-label svg, .nai-shop .nm-btn-primary svg, .nai-hunger-go svg { width: 1em; height: 1em; flex: none; }
+.nai-qs .nm-chip.on { background: var(--nm-grad); color: #fff; border-color: transparent; }
+.nai-hunger-go { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: normal; overflow-wrap: anywhere; }
+.nai-choice { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; overflow-wrap: anywhere; }
+.nai-choice-icon { font-size: 1.6rem; line-height: 1; }
+.nai-days { display: flex; flex-direction: column; gap: 8px; }
+.nai-day { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent-pink) 8%, transparent); overflow-wrap: anywhere; line-height: 1.45; }
+.nai-day span { font-size: .9rem; }
+.nai-shop { display: flex; flex-direction: column; gap: 10px; }
+.nai-shop .nm-btn-primary { display: flex; align-items: center; justify-content: center; gap: 8px; white-space: normal; overflow-wrap: anywhere; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

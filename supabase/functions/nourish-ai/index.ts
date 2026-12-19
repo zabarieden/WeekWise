@@ -14,6 +14,10 @@
 //   convert (93)   "how much is 30 g of cheese in spoons?" → a short answer
 //   cheaper (94) · diet (95) → another version of the meal, same calories (cheaper / vegan / gluten-free / lactose-free)
 //   explain (92)   one plain line about a word ("complex carbs") - shared by everyone, so it never costs again
+//   weight (63) · protein (65) · helped (62) · moodfood (37) → gentle lines from the numbers the app sends (no weights)
+//   times (60)     shifts / changing days → meal times for each kind of day
+//   hunger (32)    three tapped answers → one gentle suggestion: drink, wait 10 minutes or eat calmly
+//   shop (8)       the person's own meals for the coming days → products with amounts, by supermarket group
 //
 // Cost (her decision 2026-12-19): 1 AI action of the shared allowance (_shared/ai-allowance.ts) for each answer. An answer
 // that was already given (same question, same day - or the same word for "explain") comes back from public.nm_ai_cache
@@ -144,6 +148,55 @@ const ANSWER = {
     name: "answer", description: "The short answer.",
     input_schema: { type: "object", properties: { text: { type: "string", description: "1–2 short sentences" } }, required: ["text"] },
 };
+// hunger (32): one gentle suggestion
+const CHOICE = {
+    name: "choice", description: "The one gentle suggestion.",
+    input_schema: {
+        type: "object",
+        properties: {
+            choice: { type: "string", enum: ["drink", "wait", "eat"], description: "drink = a glass of water or tea first; wait = wait about 10 minutes and see; eat = real hunger, eat calmly" },
+            text: { type: "string", description: "1–2 short warm sentences, at most 35 words" },
+        },
+        required: ["choice", "text"],
+    },
+};
+// meal times for changing days (60): one line per day
+const WEEK = {
+    name: "week", description: "One line per day.",
+    input_schema: {
+        type: "object",
+        properties: {
+            days: {
+                type: "array",
+                items: { type: "object", properties: { day: { type: "string", description: "the day or the kind of day, as the person wrote it" }, line: { type: "string", description: "the meals with their times, for example 07:00 Breakfast · 11:00 Snack" } }, required: ["day", "line"] },
+            },
+            note: { type: "string", description: "optional one short line (or empty)" },
+        },
+        required: ["days"],
+    },
+};
+// shopping list for the person's own meals (8)
+const SHOP = {
+    name: "shop", description: "The shopping list.",
+    input_schema: {
+        type: "object",
+        properties: {
+            items: {
+                type: "array",
+                items: {
+                    type: "object",
+                    properties: {
+                        name: { type: "string", description: "the product, short, at most 30 characters" },
+                        amount: { type: "string", description: "the amount to buy for all the meals together, short, for example 300 g or 6 or 1 pack" },
+                        group: { type: "string", enum: ["protein", "dairy", "produce", "grains", "pantry", "other"] },
+                    },
+                    required: ["name", "amount", "group"],
+                },
+            },
+        },
+        required: ["items"],
+    },
+};
 
 // ---------- the modes ----------
 type Mode = { tool: any; rules: string; image?: "required" | "optional"; cache?: "user" | "global"; maxTokens?: number };
@@ -175,6 +228,35 @@ const MODES: Record<string, Mode> = {
     cheaper: { tool: MEALS, maxTokens: 900, cache: "user", rules: "Give 1–2 cheaper versions of the current meal with about the same kcal (within 10%) and similar protein: cheaper, simple ingredients (for example eggs, legumes, frozen vegetables, oats, seasonal produce, store brands). Use the meals tool, with the amounts." },
     diet: { tool: MEALS, maxTokens: 900, cache: "user", rules: "Give 1 version of the current meal that is fully suitable for the diet given (vegan / gluten-free / lactose-free), with about the same kcal (within 10%) and similar protein. Use the meals tool, with the amounts. Say nothing medical." },
     explain: { tool: ANSWER, maxTokens: 300, cache: "global", rules: "Explain the word or phrase in one plain, friendly line (at most 25 words) in the context of food and nutrition, the way you would to a friend. Use the answer tool." },
+    // ---- round 2 (12-19): insights, weight, protein, hunger, meal times, shopping ----
+    weight: {
+        tool: LINES, maxTokens: 650, cache: "user",
+        rules: "The person's weight has not moved lately (the facts say for how long, and how the menu went - no weights are given). Use the lines tool: 3–4 very gentle, calm lines. First that this is common and normal (water, salt, the cycle, muscle, the time of day of weighing, a body that pauses before it moves on), then what CAN be done that is kind: keep going with the menu, protein and vegetables, sleep, water, a little more walking, and noticing other signs (clothes, energy, measurements). Never blame, never \"you should have\", never suggest eating less than the menu, skipping meals or weighing more often. If it goes on for many weeks, one soft line that a doctor or dietitian can help. Delicate wording above all.",
+    },
+    protein: {
+        tool: LINES, maxTokens: 650, cache: "user",
+        rules: "The facts give the protein eaten on each of the last days and the daily protein goal, and some options from the person's menu with their protein. Use the lines tool: 2–3 short lines. First a kind summary (enough on most days, or a bit low on some), then name 1–2 options from the list given that add protein, by their names. No numbers lectures, no supplements, nothing medical.",
+    },
+    helped: {
+        tool: LINES, maxTokens: 650, cache: "user",
+        rules: "The facts are the person's days this month in the menu program (meals marked, kcal, mood, energy, hunger, free days, weekday). Use the lines tool: 2–3 short lines. Find the ONE thing that seems to help them most (for example: days with all meals marked feel better, weekends are easier when..., good energy after...), say it simply and warmly, and one line on how to keep it. Only what the facts really show; if there is too little to see, say so kindly and what to note so next month shows more.",
+    },
+    moodfood: {
+        tool: LINES, maxTokens: 650, cache: "user",
+        rules: "The facts are the person's days this month (mood, energy and hunger from 1 to 5, meals marked, kcal). Use the lines tool: 2–3 gentle lines about the link between harder days and the meals, without blame (for example: on low-mood days fewer meals were marked, or hunger was higher after...). Then exactly one small kind suggestion for a hard day. Only what the facts show; never diagnose, nothing medical. If there is too little to see, say so kindly.",
+    },
+    times: {
+        tool: WEEK, maxTokens: 900, cache: "user",
+        rules: "The person works shifts or has changing days (they wrote how). The facts give their meals in order. Use the week tool: one line per kind of day they described (at most 7), each with all their meals and a time for each (24-hour HH:MM), spread so there are about 3–4 hours between meals, breakfast within about 1–2 hours of waking, and the last meal not right before sleep. Use the meal names given.",
+    },
+    hunger: {
+        tool: CHOICE, maxTokens: 400, cache: "user",
+        rules: "The person feels hungry between meals and answered three short questions (in the facts). Decide gently which is more likely: thirst or habit (drink first), emotional or a passing craving (wait about 10 minutes and do something kind), or real physical hunger (eat calmly - the next meal or a small part of it). Use the choice tool with one warm suggestion. Never shame, never say not to eat when the body is really hungry.",
+    },
+    shop: {
+        tool: SHOP, maxTokens: 1300, cache: "user",
+        rules: "The facts list the person's own meals for the coming days (each with how many times it is planned). Use the shop tool: the products to buy for all of them together, with simple amounts, each in one supermarket group. Combine the same product into one line. Skip water, salt and basic spices. At most 30 items.",
+    },
 };
 const VARIANTS: Record<string, string> = { vegan: "vegan", gluten_free: "gluten-free", lactose_free: "lactose-free" };
 
@@ -215,7 +297,7 @@ Deno.serve(async (req) => {
         if (image && (image.length > 6_000_000 || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mediaType))) return jsonResponse({ error: "bad_image" }, 400);
         if (mode.image === "required" && !image) return jsonResponse({ error: "missing_image" }, 400);
         if (!mode.image && image) return jsonResponse({ error: "bad_image" }, 400);
-        const needsText = ["event", "holiday", "travel", "convert", "explain"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
+        const needsText = ["event", "holiday", "travel", "convert", "explain", "times"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
         if (needsText && text.length < 2) return jsonResponse({ error: "missing_text" }, 400);
 
         const plan = num(ctx.plan, 0, 5000);
@@ -235,6 +317,12 @@ Deno.serve(async (req) => {
         if (ctx.current && typeof ctx.current === "object") {
             facts.push(`Current meal: ${txt(ctx.current.name, 80)} – ${txt(ctx.current.text, 300)} (~${num(ctx.current.kcal, 0, 3000)} kcal, ~${num(ctx.current.protein, 0, 300)} g protein)`);
         }
+        // the newer helpers send their facts as short lines that the app builds (numbers, meal names, the answers the person tapped)
+        if (Array.isArray(ctx.facts) && ctx.facts.length) {
+            const lines = ctx.facts.slice(0, 45).map((l: unknown) => clean(l, 180)).filter((l: string) => l.length > 1);
+            if (lines.length) facts.push(lines.join("\n"));
+        }
+        if (["weight", "protein", "helped", "moodfood", "hunger", "shop"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
         let candidateKeys = new Set<string>();
         if (modeName === "sweet" && Array.isArray(ctx.candidates)) {
             const list = ctx.candidates.slice(0, 14).filter((c: any) => /^[A-Za-z0-9_-]{1,40}$/.test(String(c?.key || "")));
@@ -323,6 +411,17 @@ Deno.serve(async (req) => {
                 return txt(w?.name, 60) || why ? { kind, name: txt(w?.name, 60), why } : null;
             }).filter(Boolean).slice(0, 3);
             if (ways.length) result = { ways };
+        } else if (mode.tool === CHOICE) {
+            const choice = ["drink", "wait", "eat"].includes(input.choice) ? input.choice : "";
+            const t = txt(input.text, 260);
+            if (choice && t.length > 2) result = { choice, text: t };
+        } else if (mode.tool === WEEK) {
+            const days = (Array.isArray(input.days) ? input.days : []).map((d: any) => ({ day: txt(d?.day, 40), line: txt(d?.line, 200) })).filter((d: any) => d.day && d.line).slice(0, 7);
+            if (days.length) result = { days, note: txt(input.note, 200) };
+        } else if (mode.tool === SHOP) {
+            const groups = ["protein", "dairy", "produce", "grains", "pantry", "other"];
+            const items = (Array.isArray(input.items) ? input.items : []).map((x: any) => ({ name: txt(x?.name, 40), amount: txt(x?.amount, 30), group: groups.includes(x?.group) ? x.group : "other" })).filter((x: any) => x.name).slice(0, 30);
+            if (items.length) result = { items };
         }
         if (!result) return jsonResponse({ error: "no_reply" }, 422);
 

@@ -178,7 +178,7 @@ function naiOpenDayHelp(startMode) {
                 naiStopMic();
                 const words = (ta ? ta.value : text).trim();
                 text = words;
-                if (needsText && words.length < 2) { showAppToast(t('quick_add_missing_text'), 'error'); if (ta) ta.focus(); return; }
+                if (needsText && words.length < 2) { showAppToast(t('nai_need_words'), 'error'); if (ta) ta.focus(); return; }
                 busy = true; render();
                 const ctx = naiCtx(mode === 'busy' ? { times: times || [] } : mode === 'sweet' ? { candidates: naiSweetCandidates() } : {});
                 const ckey = mode === 'explain' ? naiNorm(words) : mode === 'convert' ? naiNorm(words)
@@ -451,3 +451,284 @@ async function naiPlate(slot) {
     foods = r ? (r.foods || []).map(f => ({ ...f, size: 'm', g: f.grams || 100, off: false })) : null;
     if (ov.isConnected) render();
 }
+
+// =====================================================================================================================
+// Round 2 (ideas 8, 32, 37, 60, 62, 63, 65): one helper in its own small sheet - naiAsk
+// o: { mode, icon, title (key), ph (placeholder key - '' = no box), needsText, intro (html above the button),
+//      ready () → true when the button can be tapped, facts: async words → [lines] (null = not enough yet → o.empty key),
+//      ckey: words → string, lastKey, render: result → html, notMedical }
+// =====================================================================================================================
+function naiResultHtml(r) {
+    if (r.lines) return naiLinesHtml(r.lines);
+    if (r.text) return `<p class="nai-answer">${nmEsc(r.text)}</p>`;
+    return '';
+}
+function naiAsk(o) {
+    const ov = nmOpenSheet('', 'nai-sheet', naiStopMic);
+    const sheet = ov.querySelector('.nm-sheet');
+    const grip = '<span class="nm-sheet-grip" aria-hidden="true"></span>';
+    const lk = o.lastKey || o.mode;
+    const last = naiLast(lk);
+    let text = last ? last.text : '', result = last ? last.result : null, busy = false, empty = false;
+    const render = () => {
+        naiStopMic();
+        const canGo = !busy && (!o.ready || o.ready());
+        sheet.innerHTML = `${grip}
+            <h4><span aria-hidden="true">${o.icon}</span> ${nmEsc(t(o.title))}</h4>
+            ${result || empty ? '' : o.intro ? o.intro() : ''}
+            ${result || empty || !o.ph ? '' : naiBoxHtml('nai-ask-input', o.ph, text, o.rows || 2)}
+            ${result || empty ? '' : `<button type="button" class="nm-btn-primary" data-go ${canGo ? '' : 'disabled'}>${nmEsc(t(busy ? 'nm_swap_ai_busy' : 'nai_go'))}</button>`}
+            ${empty ? `<p class="nai-answer">${nmEsc(t(o.empty || 'nai_ins_little'))}</p>` : ''}
+            ${result ? (o.render ? o.render(result) : naiResultHtml(result)) : ''}
+            ${result && o.notMedical ? `<p class="nai-medical">${nmEsc(t('nai_not_medical'))}</p>` : ''}
+            ${result && (o.ph || o.intro) ? `<button type="button" class="nm-btn-ghost" data-again>↻ ${nmEsc(t('nai_again'))}</button>` : ''}
+            <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>`;
+        const ta = sheet.querySelector('#nai-ask-input');
+        if (ta) ta.addEventListener('input', () => { text = ta.value; });
+        if (o.bindIntro && !result) o.bindIntro(sheet, render);
+        const go = sheet.querySelector('[data-go]');
+        if (go) go.addEventListener('click', run);
+        const again = sheet.querySelector('[data-again]');
+        if (again) again.addEventListener('click', () => { result = null; render(); });
+        sheet.scrollTop = 0;
+    };
+    const run = async () => {
+        naiStopMic();
+        const ta = sheet.querySelector('#nai-ask-input');
+        const words = (ta ? ta.value : text).trim();
+        text = words;
+        if (o.needsText && words.length < 2) { showAppToast(t('nai_need_words'), 'error'); if (ta) ta.focus(); return; }
+        busy = true; render();
+        let facts = null;
+        try { facts = o.facts ? await o.facts(words) : []; } catch { facts = null; }
+        if (!ov.isConnected) return;
+        if (o.facts && (!facts || !facts.length)) { busy = false; empty = true; render(); return; }
+        const r = await naiCall(o.mode, { text: words, ctx: { ...(o.ctx ? o.ctx() : {}), facts: facts || [] }, ckey: o.ckey ? o.ckey(words, facts) : '' });
+        busy = false;
+        if (!ov.isConnected) return;
+        if (r) { result = r; naiSaveLast(lk, words, r); }
+        render();
+    };
+    render();
+    if (o.auto && !result) run();
+    return ov;
+}
+// a short "fingerprint" of the facts - a new day of data asks again, the same data comes back free
+function naiSig(lines) {
+    let h = 0;
+    const s = (lines || []).join('|');
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+}
+
+// ---------- ⚖️ when the weight is not moving (idea 63 - her note: delicate) ----------
+// Only how long it has stayed about the same and how the menu went are sent - never the weights themselves
+function naiWeightBtnHtml() {
+    if (!Array.isArray(nmWeights) || nmWeights.length < 2) return '';
+    return `<button type="button" class="nm-row-btn nai-row-btn" onclick="naiOpenWeight()"><span aria-hidden="true">⚖️</span> ${nmEsc(t('nai_weight_btn'))}</button>`;
+}
+function naiWeightFacts() {
+    const list = (nmWeights || []).filter(w => Number(w.weight_value) > 0);
+    if (list.length < 2) return null;
+    const lastW = list[list.length - 1];
+    const latest = Number(lastW.weight_value);
+    // going back while the weight stays within ±0.5 of the latest one
+    let since = lastW.weight_date;
+    for (let i = list.length - 2; i >= 0; i--) {
+        if (Math.abs(Number(list[i].weight_value) - latest) > 0.5) break;
+        since = list[i].weight_date;
+    }
+    const days = Math.max(0, nmDaysBetween(since, lastW.weight_date));
+    const out = [
+        `About the same weight for about ${Math.max(1, Math.round(days / 7))} week(s) (${list.length} weigh-ins in all)`,
+        `Daily menu: about ${nmGoal()} kcal, day ${nmJourneyDay()} of the program`,
+    ];
+    try { const st = nmStreaks(); out.push(`Good days so far: ${st.good}, current streak: ${st.current} day(s)`); } catch {}
+    return out;
+}
+function naiOpenWeight() {
+    naiAsk({
+        mode: 'weight', icon: '⚖️', title: 'nai_weight_title', auto: true, lastKey: 'weight',
+        facts: async () => naiWeightFacts(), empty: 'nai_ins_little',
+        ckey: (w, f) => `${getLocalDateString().slice(0, 8)}${Math.floor(Number(getLocalDateString().slice(8)) / 7)}|${naiSig(f)}`,
+    });
+}
+
+// ---------- 📊 insights of the month (ideas 37, 62, 65) - under the check-in table on the month screen ----------
+function naiInsightsHtml() {
+    return `
+        <div class="nm-card nai-ins">
+            <div class="nm-sheet-label">${SPARK_ICON} ${nmEsc(t('nai_ins_title'))}</div>
+            <div class="nai-tools">
+                <button type="button" class="nm-chip" onclick="naiOpenInsight('helped')"><span aria-hidden="true">🌟</span> ${nmEsc(t('nai_ins_helped'))}</button>
+                <button type="button" class="nm-chip" onclick="naiOpenInsight('moodfood')"><span aria-hidden="true">💭</span> ${nmEsc(t('nai_ins_mood'))}</button>
+                <button type="button" class="nm-chip" onclick="naiOpenInsight('protein')"><span aria-hidden="true">💪</span> ${nmEsc(t('nai_ins_protein'))}</button>
+            </div>
+        </div>`;
+}
+async function naiMonthFacts(mode) {
+    const key = (typeof nmMonthKey === 'string' && nmMonthKey) || getLocalDateString().slice(0, 7);
+    const [y, m] = key.split('-').map(Number);
+    const today = getLocalDateString();
+    const first = `${key}-01`;
+    const lastDay = `${key}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+    if (first > today) return null;
+    const { data } = await supabaseClient.rpc('new_me_day_stats', { p_from: first, p_to: lastDay < today ? lastDay : today });
+    const rows = (data || []).filter(r => Number(r.checks) > 0 || Number(r.kcal) > 0 || r.mood != null);
+    const withMood = rows.filter(r => r.mood != null);
+    if (rows.length < 5 || (mode === 'moodfood' && withMood.length < 4)) return null;
+    const wd = ds => { try { return new Intl.DateTimeFormat('en', { weekday: 'short' }).format(new Date(`${ds}T12:00:00`)); } catch { return ''; } };
+    const meals = nmActiveOrder().length;
+    return [`Meals in the menu each day: ${meals}; daily menu about ${nmGoal()} kcal`].concat(rows.slice(0, 31).map(r =>
+        `${r.day} ${wd(r.day)}: meals marked ${Number(r.checks) || 0}/${meals}, ~${Math.round(Number(r.kcal) || 0)} kcal` +
+        (r.mood != null ? `, mood ${r.mood}/5, energy ${r.energy}/5, hunger ${r.hunger}/5` : '') + (r.free ? ', planned free day' : '')));
+}
+async function naiProteinFacts() {
+    const today = getLocalDateString();
+    const from = nmAddDays(today, -6);
+    const { data } = await supabaseClient.from('calorie_tracker').select('date, protein_grams').eq('user_id', currentUserId).gte('date', from).lte('date', today);
+    const byDay = {};
+    (data || []).forEach(r => { byDay[r.date] = (byDay[r.date] || 0) + (Number(r.protein_grams) || 0); });
+    const days = Object.keys(byDay).sort();
+    if (days.length < 3) return null;
+    const goal = typeof getProteinDailyGoal === 'function' ? Math.round(Number(getProteinDailyGoal()) || 0) : 0;
+    // the options in the person's menu with the most protein (by name - the AI names them)
+    const plan = nmProfile.plan;
+    const opts = [];
+    nmActiveOrder().filter(s => !nmIsFree(s)).forEach(s => nmSlotOptsAll(plan, s).forEach(opt => {
+        const it = nmItemInfo(nmItemKey(plan, s, opt));
+        if (it && it.protein) opts.push({ name: nmItemShort(it), slot: nmSlotName(s), protein: Number(it.protein) || 0, kcal: it.kcal });
+    }));
+    opts.sort((a, b) => b.protein - a.protein);
+    return [goal ? `Daily protein goal: about ${goal} g` : 'Daily protein goal: not set']
+        .concat(days.map(d => `${d}: about ${Math.round(byDay[d])} g protein`))
+        .concat(opts.slice(0, 8).map(x => `Menu option (${x.slot}): ${x.name} – ~${Math.round(x.protein)} g protein, ~${x.kcal} kcal`));
+}
+function naiOpenInsight(mode) {
+    const def = { helped: ['🌟', 'nai_ins_helped'], moodfood: ['💭', 'nai_ins_mood'], protein: ['💪', 'nai_ins_protein'] }[mode];
+    if (!def) return;
+    const month = (typeof nmMonthKey === 'string' && nmMonthKey) || getLocalDateString().slice(0, 7);
+    naiAsk({
+        mode, icon: def[0], title: def[1], auto: true, lastKey: mode === 'protein' ? 'protein' : `${mode}_${month}`,
+        facts: async () => mode === 'protein' ? naiProteinFacts() : naiMonthFacts(mode), empty: 'nai_ins_little',
+        ckey: (w, f) => `${mode === 'protein' ? getLocalDateString() : month}|${naiSig(f)}`,
+    });
+}
+
+// ---------- 🥒 real or emotional hunger (idea 32) - three taps, then one gentle suggestion ----------
+const NAI_HUNGER_QS = [['q1', ['a', 'b', 'c']], ['q2', ['a', 'b']], ['q3', ['a', 'b', 'c', 'd']]];
+const NAI_HUNGER_EN = {
+    q1: ['Last meal', { a: 'less than 2 hours ago', b: '2–4 hours ago', c: 'more than 4 hours ago' }],
+    q2: ['The hunger came', { a: 'slowly, and any food would do', b: 'suddenly, for something specific' }],
+    q3: ['Right now', { a: 'a regular day', b: 'stress or sadness', c: 'boredom', d: 'tiredness' }],
+};
+const NAI_CHOICE_ICON = { drink: '💧', wait: '⏳', eat: '🍽️' };
+function naiHungerBtnHtml() {
+    return `<button type="button" class="nm-btn-primary nai-hunger-go" onclick="naiOpenHunger()">${SPARK_ICON} ${nmEsc(t('nai_hunger_check'))}</button>`;
+}
+function naiOpenHunger() {
+    const ans = {};
+    naiAsk({
+        mode: 'hunger', icon: '🥒', title: 'nai_hunger_check', lastKey: 'hunger',
+        intro: () => NAI_HUNGER_QS.map(([q, opts]) => `
+            <div class="nm-sheet-label">${nmEsc(t('nai_h' + q))}</div>
+            <div class="nai-tools nai-qs" role="group" aria-label="${nmEsc(t('nai_h' + q))}">${opts.map(a => `<button type="button" class="nm-chip${ans[q] === a ? ' on' : ''}" data-q="${q}" data-a="${a}" aria-pressed="${ans[q] === a}">${nmEsc(t(`nai_h${q}_${a}`))}</button>`).join('')}</div>`).join(''),
+        bindIntro: (sheet, render) => sheet.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { ans[b.dataset.q] = b.dataset.a; render(); })),
+        ready: () => NAI_HUNGER_QS.every(([q]) => ans[q]),
+        facts: async () => {
+            const now = new Date();
+            const next = nmActiveOrder().find(s => !nmTodayCheckins[s] && !nmIsFree(s));
+            return NAI_HUNGER_QS.map(([q]) => `${NAI_HUNGER_EN[q][0]}: ${NAI_HUNGER_EN[q][1][ans[q]]}`)
+                .concat([`Time now: ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+                    `Room left today beyond the menu: about ${nmMenuRoom()} kcal`,
+                    next ? `Next meal in the menu: ${nmSlotName(next)} – ${nmItemShort(nmItemInfo(nmTodayKey(next)))}` : 'All of today\'s meals are already eaten']);
+        },
+        ckey: () => `${getLocalDateString()}|${NAI_HUNGER_QS.map(([q]) => ans[q]).join('')}|${Math.round(nmMenuRoom() / 50)}`,
+        render: r => `
+            <div class="nai-choice">
+                <span class="nai-choice-icon" aria-hidden="true">${NAI_CHOICE_ICON[r.choice] || '💧'}</span>
+                <b>${nmEsc(t('nai_hc_' + r.choice))}</b>
+            </div>
+            <p class="nai-answer">${nmEsc(r.text)}</p>`,
+    });
+}
+
+// ---------- 🕐 meal times for shifts / changing days (idea 60) - inside the meal-times window ----------
+function naiTimesBtnHtml() {
+    return `<button type="button" class="nm-row-btn nai-row-btn" onclick="naiOpenTimes()"><span aria-hidden="true">🕐</span> ${nmEsc(t('nai_times_btn'))}</button>`;
+}
+function naiOpenTimes() {
+    naiAsk({
+        mode: 'times', icon: '🕐', title: 'nai_times_btn', ph: 'nai_ph_times', needsText: true, rows: 3, lastKey: 'times',
+        facts: async () => ['Meals in order: ' + nmActiveOrder().map(s => {
+            const tm = typeof nmSlotReminderTime === 'function' ? nmSlotReminderTime(s) : '';
+            return `${nmSlotName(s)}${tm ? ` (now ${tm})` : ''}`;
+        }).join(', ')],
+        ckey: w => naiNorm(w) + '|' + nmActiveOrder().join(','),
+        render: r => `
+            <div class="nai-days">${r.days.map(d => `<div class="nai-day"><b>${nmEsc(d.day)}</b><span>${nmEsc(d.line)}</span></div>`).join('')}</div>
+            ${r.note ? `<p class="nai-why">${nmEsc(r.note)}</p>` : ''}`,
+    });
+}
+
+// ---------- 🛒 the shopping list: the person's own meals have no ingredient list → the AI completes it (idea 8) ----------
+let naiShopExtra = null;            // { sig, items: [{ name, amount, group, off }] }
+function naiShopCustom(days) {
+    const counts = {};
+    const today = getLocalDateString();
+    for (let i = 0; i < days; i++) {
+        const ds = nmAddDays(today, i);
+        const dayRow = nmWeekDays.find(r => r.day === ds);
+        nmActiveOrder().forEach(slot => {
+            if (dayRow && dayRow.free_slot === slot) return;
+            if (i === 0 && nmTodayCheckins[slot]) return;
+            const ov = dayRow && dayRow.overrides && dayRow.overrides[slot];
+            const key = nmValidKey(ov) ? ov : nmPermanentKey(slot);
+            if (NEW_ME_INGREDIENTS[key] || !nmCustomMeal(key)) return;
+            counts[key] = (counts[key] || 0) + 1;
+        });
+    }
+    return Object.entries(counts).map(([key, n]) => { const it = nmItemInfo(key); return { key, n, name: it ? it.name : '', text: it ? it.text : '' }; }).filter(x => x.name);
+}
+function naiShopSig(list) { return naiSig(list.map(x => `${x.key}:${x.n}`).sort()); }
+function naiShopItemsOn() {
+    if (!naiShopExtra || naiShopExtra.sig !== naiShopSig(naiShopCustom(nmShopDays))) return [];
+    return naiShopExtra.items.filter(x => !x.off);
+}
+function naiShopCardHtml(days) {
+    const list = naiShopCustom(days);
+    if (!list.length) return '';
+    const sig = naiShopSig(list);
+    const have = naiShopExtra && naiShopExtra.sig === sig ? naiShopExtra.items : null;
+    if (!have) {
+        return `
+            <div class="nm-card nai-shop">
+                <p class="nai-answer">${nmEsc(t('nai_shop_custom').replace('{n}', nmFmt(list.length)))}</p>
+                <button type="button" class="nm-btn-primary" onclick="naiShopFill(this)">${SPARK_ICON} ${nmEsc(t('nai_shop_fill'))}</button>
+            </div>`;
+    }
+    const groups = Object.keys(NEW_ME_SHOP_GROUPS);
+    return `
+        <div class="nm-shop-group nai-shop-list">
+            <div class="nm-sheet-label">${SPARK_ICON} ${nmEsc(t('nai_shop_ai_title'))}</div>
+            ${groups.map(g => have.map((x, i) => x.group === g ? `<label class="nm-shop-item${x.off ? ' off' : ''}"><input type="checkbox" ${x.off ? '' : 'checked'} onchange="naiShopToggle(${i}, this.checked)"><span class="nm-shop-name">${nmEsc(x.name)}</span><span class="nm-shop-qty">${nmEsc(x.amount)}</span></label>` : '').join('')).join('')}
+        </div>`;
+}
+function naiShopToggle(i, on) {
+    if (!naiShopExtra || !naiShopExtra.items[i]) return;
+    naiShopExtra.items[i].off = !on;
+    nmRenderShop(document.getElementById('nm-view-body'));
+}
+async function naiShopFill(btn) {
+    const list = naiShopCustom(nmShopDays);
+    if (!list.length) return;
+    btn.disabled = true;
+    btn.textContent = t('nm_swap_ai_busy');
+    const facts = list.map(x => `${x.name}${x.text ? ` (${x.text.slice(0, 140)})` : ''} – planned ${x.n} time(s)`);
+    const sig = naiShopSig(list);
+    const r = await naiCall('shop', { ctx: { facts }, ckey: `${sig}|${nmShopDays}` });
+    if (r && r.items) naiShopExtra = { sig, items: r.items.map(x => ({ ...x, off: false })) };
+    const body = document.getElementById('nm-view-body');
+    if (body && nmView === 'shop') nmRenderShop(body);
+}
+function naiShopLines() { return naiShopItemsOn().map(x => x.amount ? `${x.name} — ${x.amount}` : x.name); }

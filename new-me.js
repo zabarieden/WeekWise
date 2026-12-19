@@ -1342,6 +1342,7 @@ function nmOpenMealTimes(opts = {}) {
     const ov = nmOpenSheet(`
         <h4>🕐 ${nmEsc(t('nm_times_title'))}</h4>
         <div id="nm-times-box">${nmTimesBodyHtml()}</div>
+        ${typeof naiTimesBtnHtml === 'function' && !firstTime ? naiTimesBtnHtml() : ''}
         <button type="button" class="nm-btn-primary" data-save disabled>${nmEsc(t('save_generic'))}</button>
         <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t(firstTime ? 'nm_times_later' : 'close_btn'))}</button>`, 'nm-times-sheet', () => { nmTimes = null; if (firstTime) nmTimesMarkAsked(); });
     ov.querySelector('[data-save]').addEventListener('click', async e => {
@@ -5035,6 +5036,7 @@ function nmWeightCardHtml() {
             ${lost > 0 ? `<div class="nm-weight-lost">🎉 ${nmEsc(t('nm_kg_lost').replace('{n}', nmFmtNum(lost, 1)))}</div>` : ''}
             ${pct != null ? `<div class="nm-goal-progress"><span class="nm-progress"><span style="width:${Math.max(3, pct)}%"></span></span><span class="nm-fine">${nmEsc(t('nm_goal_pct').replace('{p}', pct))}</span></div>` : ''}
             ${nmWeightChart(series)}
+            ${typeof naiWeightBtnHtml === 'function' ? naiWeightBtnHtml() : ''}
             <div class="nm-weight-add">
                 <input type="number" id="nm-weight-input" inputmode="decimal" step="0.1" min="20" max="400" placeholder="${nmEsc(t('nm_weight_placeholder'))}">
                 <button type="button" class="nm-btn-primary nm-btn-small" onclick="nmAddWeight(this)">${nmEsc(t('nm_add_weight'))}</button>
@@ -5160,7 +5162,8 @@ function nmRenderShop(body) {
     const items = nmShopItems(nmShopDays);
     const groups = Object.keys(NEW_ME_SHOP_GROUPS);
     const endDay = nmAddDays(getLocalDateString(), nmShopDays - 1);
-    const onCount = items.filter(x => !nmShopOff.has(`${x.ing}|${x.unit}`)).length;
+    // + what the AI completed for the person's own meals (nm-ai.js, idea 8)
+    const onCount = items.filter(x => !nmShopOff.has(`${x.ing}|${x.unit}`)).length + (typeof naiShopItemsOn === 'function' ? naiShopItemsOn().length : 0);
     body.innerHTML = `
         <div class="nm-card">
             <div class="nm-sheet-label">${nmEsc(t('nm_shop_days_q'))}</div>
@@ -5183,7 +5186,8 @@ function nmRenderShop(body) {
                     return `<label class="nm-shop-item${on ? '' : ' off'}"><input type="checkbox" ${on ? 'checked' : ''} onchange="nmToggleShopItem('${k}', this.checked)"><span class="nm-shop-name">${nmEsc(t('nm_ing_' + x.ing))}</span><span class="nm-shop-qty">${nmEsc(nmFmtQty(x.qty, x.unit))}</span></label>`;
                 }).join('')}
             </div>`;
-        }).join('') : `<p class="nm-empty">${nmEsc(t('nm_shop_empty'))}</p>`}
+        }).join('') : typeof naiShopCustom === 'function' && naiShopCustom(nmShopDays).length ? '' : `<p class="nm-empty">${nmEsc(t('nm_shop_empty'))}</p>`}
+        ${typeof naiShopCardHtml === 'function' ? naiShopCardHtml(nmShopDays) : ''}
         <p class="nm-fine">${nmEsc(t('nm_shop_hint'))}</p>
         <button type="button" class="nm-btn-primary" onclick="nmAddShopToList(this)" ${onCount ? '' : 'disabled'}>${nmEsc(t('nm_shop_add_btn').replace('{n}', onCount))}</button>`;
 }
@@ -5204,10 +5208,11 @@ function nmToggleShopItem(k, on) {
 }
 async function nmAddShopToList(btn) {
     const items = nmShopItems(nmShopDays).filter(x => !nmShopOff.has(`${x.ing}|${x.unit}`));
-    if (!items.length) return;
+    const aiLines = typeof naiShopLines === 'function' ? naiShopLines() : [];
+    if (!items.length && !aiLines.length) return;
     btn.disabled = true;
     // מה שכבר ברשימה (או בדרך) - לא מוסיפים פעמיים; מה שמחכה ב"קונים שוב" חוזר לרשימה (shopAddMany ב-shop.js)
-    const res = await shopAddMany(items.map(nmShopLine));
+    const res = await shopAddMany(items.map(nmShopLine).concat(aiLines));
     if (res.error) { btn.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
     if (typeof loadCenterItems === 'function') loadCenterItems('general');
     nmShopOff = new Set();
@@ -5520,6 +5525,7 @@ async function nmRenderMonth(body) {
         ${avgHtml}
         <div class="nm-month-day" aria-live="polite"></div>
         ${nmCheckinInsightHtml(Object.values(byDay))}
+        ${typeof naiInsightsHtml === 'function' && first <= today ? naiInsightsHtml() : ''}
         <button type="button" class="nm-row-btn" onclick="nmGo('journey')">⚖️ ${nmEsc(t('nm_month_weight_link'))}</button>`;
     // נגיעה ביום: כמה ארוחות סומנו וכמה קלוריות נאכלו (ומשקל, אם נשקלו)
     const detail = body.querySelector('.nm-month-day');
@@ -6010,6 +6016,7 @@ function nmOpenHunger() {
     nmOpenSheet(`
         <h4>🥒 ${nmEsc(t('nm_hunger_title'))}</h4>
         <ul class="nm-hunger-list">${NM_HUNGER_TIPS.map(([icon, key]) => `<li><span class="nm-hunger-ic" aria-hidden="true">${icon}</span><span>${nmEsc(t(key))}</span></li>`).join('')}</ul>
+        ${typeof naiHungerBtnHtml === 'function' ? naiHungerBtnHtml() : ''}
         <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>`, 'nm-hunger-sheet');
 }
 const NEW_ME_STORY_ART = {
