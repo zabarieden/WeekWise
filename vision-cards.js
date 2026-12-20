@@ -377,18 +377,58 @@ async function vcLoadDay() {
 }
 // קלף שנמצא ב"היום שלי" ונערך / נמחק - "היום שלי" מצטייר מחדש
 function vcDayRefresh(it) { if (vcOnToday(vcW(it)) && typeof loadTodayTasks === 'function') loadTodayTasks(); }
+// 🃏 כמה קלפים = חפיסה שמעבירים בה (בקשתה 2026-12-20: "אם אפשר לשים ביום שלי כמה קלפים? שיהיה אפשר לעבור ביניהם - לערוך אותם
+// רק בעריכה ממש בצד אבל שיהיה יותר נראות להסתכל יותר"): קלף אחד גדול בכל פעם, עם התמונה הגדולה והמילים. מחליקים הצידה או
+// נוגעים בקלף - עוברים לקלף הבא (ובסוף חוזרים לראשון); הנקודות למטה מראות איפה נמצאים. העריכה רק בעיפרון הקטן בצד הקלף.
+// הקלף שהיה פתוח נשמר (vcDayCur) - כשהרשימה מצטיירת מחדש לא קופצים להתחלה
+let vcDayCur = '';
+const VC_PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 function vcMyDayEl() {
     const d = getLocalDateString();
     const list = vcDayFor === currentUserId + '|' + d ? vcDayItems.filter(it => vcOnToday(vcW(it))) : [];
     if (!list.length) return null;
+    const n = list.length;
     const box = document.createElement('div');
-    box.className = 'vc-day-list';
-    box.innerHTML = list.map(it => {
+    box.className = 'vc-day-list' + (n > 1 ? ' is-many' : '');
+    const cards = list.map((it, i) => {
         const w = vcW(it), txt = vcText(it);
-        return `<button type="button" class="vc-day" data-c="${vcEsc(w.c)}" data-id="${vcEsc(it.id)}">${w.th ? vcImg(w.th, t('vc_title')) : ''}<span class="vc-day-t"><small dir="auto">${vcEsc(w.q)}</small>${txt ? `<b dir="auto">${vcEsc(vcCut(txt, 160))}</b>` : ''}</span></button>`;
+        const pic = w.p || w.th;
+        return `<div class="vc-day${pic ? ' has-pic' : ''}" data-c="${vcEsc(w.c)}" data-id="${vcEsc(it.id)}" role="group" aria-label="${vcEsc(t('vc_title'))} ${i + 1} / ${n}"${n > 1 ? ' tabindex="0"' : ''}>`
+            + (pic ? `<div class="vc-day-pic" style="--kr:${Math.min(1.5, Math.max(.4, Number(w.r) || 1))}">${vcImg(pic, t('vc_title'))}</div>` : '')
+            + `<span class="vc-day-t"><small dir="auto">${vcEsc(w.q)}</small>${txt ? `<b dir="auto">${vcEsc(vcCut(txt, 220))}</b>` : ''}</span>`
+            + `<button type="button" class="vc-day-edit" data-vc-edit aria-label="${vcEsc(t('edit_btn'))}" title="${vcEsc(t('edit_btn'))}">${VC_PEN}</button></div>`;
     }).join('');
-    box.addEventListener('click', e => { const b = e.target.closest('.vc-day'); if (b) openVisionCards('deck', b.dataset.id); });
+    box.innerHTML = `<div class="vc-day-track">${cards}</div>`
+        + (n > 1 ? `<div class="vc-day-dots" aria-hidden="true">${list.map((it, i) => `<i data-i="${i}"></i>`).join('')}</div>` : '');
+    const track = box.firstElementChild;
+    const els = [...track.children];
+    const idx = () => Math.min(n - 1, Math.max(0, Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth))));
+    const paint = () => { const k = idx(); vcDayCur = list[k].id; box.querySelectorAll('.vc-day-dots i').forEach((x, i) => x.classList.toggle('is-on', i === k)); };
+    // לפי המיקום על המסך - עובד גם מימין לשמאל (שם scrollLeft שלילי)
+    const go = (k, smooth) => {
+        const el = els[(k + n) % n];
+        if (!el) return;
+        const a = el.getBoundingClientRect(), b = track.getBoundingClientRect();
+        track.scrollTo({ left: track.scrollLeft + (a.left - b.left) - (b.width - a.width) / 2, behavior: smooth ? 'smooth' : 'auto' });
+    };
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paint); }, { passive: true });
+    box.addEventListener('click', e => {
+        const ed = e.target.closest('[data-vc-edit]');
+        if (ed) { e.stopPropagation(); openVisionCards('deck', ed.closest('.vc-day').dataset.id); return; }
+        if (n > 1 && e.target.closest('.vc-day')) { go(idx() + 1, true); return; }
+        const dot = e.target.closest('.vc-day-dots i');
+        if (dot) go(Number(dot.dataset.i), true);
+    });
+    box.addEventListener('keydown', e => {
+        if (n < 2 || !e.target.classList.contains('vc-day')) return;
+        const rtl = getComputedStyle(track).direction === 'rtl';
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(idx() + ((e.key === 'ArrowLeft') !== rtl ? 1 : -1), true); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(idx() + 1, true); }
+    });
     vcFill(box);
+    // אחרי שהחפיסה בפנים - חוזרים לקלף שהיה פתוח
+    requestAnimationFrame(() => { if (!box.isConnected) return; const k = Math.max(0, list.findIndex(it => it.id === vcDayCur)); go(k, false); paint(); });
     return box;
 }
 document.getElementById('gv-pane-me')?.addEventListener('click', e => { if (e.target.closest('[data-vc-open]')) openVisionCards(); });

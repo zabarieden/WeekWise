@@ -16649,15 +16649,29 @@ button.vc-cat { margin: -8px -10px; min-height: 44px; padding: 4px 10px; border-
 .vc-mini small { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: .78rem; font-weight: 600; line-height: 1.35; color: var(--vc-soft); overflow-wrap: anywhere; }
 .vc-mini small span + span { white-space: nowrap; opacity: .85; }
 /* 🃏 ב"היום שלי" (2026-12-15): קלף קטן בצבעי מים, מתחת לכיוון של היום - קלף שני מציץ מאחוריו (צל), השאלה והתשובה */
-.vc-day-list { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 4px 0 16px; padding: 8px 0 6px; }
-.vc-day { display: flex; align-items: center; gap: 12px; width: min(100% - 34px, 340px); min-height: 80px; box-sizing: border-box; padding: 12px 15px; border: 0; border-radius: 18px; background: var(--vc-wc); box-shadow: 0 5px 10px rgba(20, 8, 24, .16), 6px -5px 0 -1px #e3d6f3, inset 0 0 0 1px rgba(255, 255, 255, .55); color: var(--vc-ink); font: inherit; text-align: start; cursor: pointer; transform: rotate(-1.2deg); }
-[dir="rtl"] .vc-day { transform: rotate(1.2deg); box-shadow: 0 5px 10px rgba(20, 8, 24, .16), -6px -5px 0 -1px #e3d6f3, inset 0 0 0 1px rgba(255, 255, 255, .55); }
-.vc-day img { flex: none; width: 56px; height: 72px; object-fit: cover; border-radius: 10px; }
+.vc-day-list { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 4px 0 16px; padding: 6px 0 4px; }
+/* 🃏 חפיסה (2026-12-20, בקשתה): קלף אחד גדול בכל פעם, מחליקים הצידה או נוגעים - הקלף הבא. עוד קלפים מציצים מאחור */
+.vc-day-track { position: relative; z-index: 1; display: flex; align-items: stretch; width: min(100% - 28px, 400px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 4px 0 12px; }
+.vc-day-track::-webkit-scrollbar { display: none; }
+.vc-day { position: relative; flex: 0 0 100%; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 150px; box-sizing: border-box; padding: 18px 20px 18px; border: 0; border-radius: 22px; background: var(--vc-wc); box-shadow: 0 6px 14px rgba(20, 8, 24, .18), inset 0 0 0 1px rgba(255, 255, 255, .6); color: var(--vc-ink); font: inherit; text-align: start; scroll-snap-align: center; scroll-snap-stop: always; overflow: hidden; }
+.vc-day-list.is-many .vc-day { cursor: pointer; }
+.vc-day-list.is-many::before, .vc-day-list.is-many::after { content: ''; position: absolute; top: 14px; bottom: 34px; left: 50%; width: min(100% - 28px, 400px); border-radius: 22px; background: var(--vc-wc); box-shadow: 0 4px 10px rgba(20, 8, 24, .14), inset 0 0 0 1px rgba(255, 255, 255, .55); opacity: .75; transform: translateX(-50%) rotate(2.2deg) translateY(6px); }
+.vc-day-list.is-many::after { opacity: .5; transform: translateX(-50%) rotate(-2.6deg) translateY(10px); }
+.vc-day-pic { margin: -18px -20px 2px; aspect-ratio: 1 / min(var(--kr, 1), .8); max-height: 230px; overflow: hidden; }
+.vc-day-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .vc-day img.is-off { display: none; }
-.vc-day-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.vc-day-t small { font-size: .78rem; font-weight: 700; line-height: 1.35; color: var(--vc-soft); overflow-wrap: anywhere; }
-.vc-day-t b { font-size: .98rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
-.vc-day:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 3px; }
+.vc-day-t { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-inline-end: 30px; }
+.vc-day:not(.has-pic) .vc-day-t { padding-inline-start: 4px; }
+.vc-day-t small { font-size: .82rem; font-weight: 700; line-height: 1.4; color: var(--vc-soft); overflow-wrap: anywhere; }
+.vc-day-t b { font-size: 1.12rem; font-weight: 800; line-height: 1.45; overflow-wrap: anywhere; }
+.vc-day-edit { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 2; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .72); color: var(--vc-soft); box-shadow: 0 2px 6px rgba(20, 8, 24, .16); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vc-day-edit svg { width: 16px; height: 16px; }
+.vc-day-edit:active { transform: scale(.92); }
+.vc-day:focus-visible, .vc-day-edit:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 3px; }
+.vc-day-dots { position: relative; z-index: 1; display: flex; justify-content: center; gap: 6px; padding: 2px 8px; }
+.vc-day-dots i { width: 7px; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--text-primary) 28%, transparent); cursor: pointer; transition: width .25s ease, background-color .25s ease; }
+.vc-day-dots i.is-on { width: 18px; background: var(--accent-purple-light-text, var(--accent-purple)); }
+@media (prefers-reduced-motion: reduce) { .vc-day-dots i { transition: none; } }
 .vc-empty { margin: 24px 0; text-align: center; color: var(--text-secondary); }
 @media (min-width: 900px) { .vc-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .vc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .vc-card.is-out { animation: none; display: none; } }
@@ -18360,6 +18374,12 @@ html[dir="rtl"] .home-dream-line { padding: 8px 10px 8px 14px; }
 .nmc-q-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-color); line-height: 1.45; }
 .nmc-q-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .nmc-q-row .nm-chip { flex: none; max-width: 46%; white-space: normal; text-align: center; }
+
+/* 🫙 צנצנת היעדים במסך הבית (goals-peek.js, חזרה 2026-12-20 בבקשתה) - אותה צנצנת זוהרת כמו בפוקוס, הנוזל לפי ההתקדמות */
+#btn-home-goals { --hglow: color-mix(in srgb, var(--accent-pink-text) 70%, #fff); color: color-mix(in srgb, var(--accent-pink-text) 35%, #fff); }
+html.light-mode #btn-home-goals { --hglow: color-mix(in srgb, var(--accent-purple) 55%, #fff); color: var(--accent-purple); }
+#btn-home-goals svg { width: 30px; height: 30px; overflow: visible; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 0 10px color-mix(in srgb, var(--hglow) 40%, transparent)); }
+.home-top-tools:has(> .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden)) #btn-home-goals svg { width: 25px; height: 25px; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

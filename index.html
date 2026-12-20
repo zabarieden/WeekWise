@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=931" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=933" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -318,6 +318,9 @@
                     <button type="button" class="home-tool-btn home-newme-btn hidden" id="btn-newme-shortcut" onclick="openNewMeFromHome()" aria-label="NOT10 Nourish+" title="NOT10 Nourish+"><svg class="nm-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M8.5 4 12 9l3.5-5M12 9v11"/></svg><i class="nmh-spark s1" aria-hidden="true"></i><i class="nmh-spark s2" aria-hidden="true"></i><i class="nmh-spark s3" aria-hidden="true"></i></button>
                     <!-- ◎ הפוקוס וה-🏳️ דגל של היעדים ירדו ממסך הבית 2026-12-12 (הבחירות שלה 6 + 13): ◎ ב"היום שלי" - מאז 2026-12-18
                          בקצה שורת הלשוניות (#myday-focus-btn), והמבט המהיר על היעדים = "כל היעדים" בתוך הפוקוס -->
+                    <!-- 🫙 צנצנת היעדים - חזרה למסך הבית 2026-12-20 (בקשתה: "ותחזיר את האפשרות עם המתג... ולא רק בפוקוס"), רק למי
+                         שמדליק את המתג; הציור והנוזל מ-gpRenderBtn (goals-peek.js) -->
+                    <button type="button" class="home-tool-btn hidden" id="btn-home-goals" onclick="openGoalsPeek()" data-i18n-aria-label="vision_board_menu_label" data-i18n-title="vision_board_menu_label" aria-label="My Goals" title="My Goals"></button>
 
                     <!-- 🫧 הכפתור לרגע הקשה ("מה מפריע לי", כיוון 3 - הבחירה שלה 2026-12-06) - רק כשיש תוכנית שהכפתור שלה דלוק
                          (chgRenderHomeBtn ב-change.js): דקה של נשימה, ואז מה שבחרו שיעזור -->
@@ -1990,7 +1993,11 @@
                         </button>
                         <div id="vision-goals-achieved-list" class="gv-achieved-list hidden"></div>
                     </section>
-                    <!-- 🎯 המתג "היעדים שלי במבט מהיר במסך הבית" ירד 2026-12-12: הדגל עבר לתוך הפוקוס ("כל היעדים", הבחירה שלה 13) -->
+                    <!-- 🫙 המתג של צנצנת היעדים במסך הבית - אותו מתג כמו בהגדרות (חזר 2026-12-20, בקשתה) - catMirrorToggle -->
+                    <div class="cat-switch-row">
+                        <span class="cat-switch-label" data-i18n="gp_toggle_label"></span>
+                        <label class="switch"><input type="checkbox" data-mirror="goals-jar-home-toggle" onchange="catMirrorToggle(this)"><span class="switch-slider"></span></label>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -3585,6 +3592,14 @@
                         <label class="settings-label" data-i18n="myday_water_toggle_label" for="myday-water-toggle">Show water in My Day</label>
                         <label class="switch">
                             <input type="checkbox" id="myday-water-toggle" checked onchange="toggleMyDayWater()">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+                    <!-- 🫙 צנצנת היעדים במסך הבית (goals-peek.js: toggleGoalsJarHome) - כבוי כברירת מחדל, חזר 2026-12-20 (בקשתה) -->
+                    <div class="settings-toggle-row">
+                        <label class="settings-label" data-i18n="gp_toggle_label" for="goals-jar-home-toggle">My Goals at a glance on the home screen</label>
+                        <label class="switch">
+                            <input type="checkbox" id="goals-jar-home-toggle" onchange="toggleGoalsJarHome()">
                             <span class="switch-slider"></span>
                         </label>
                     </div>
@@ -5641,10 +5656,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=882"></script>
+    <script src="i18n/core.js?v=885"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=78"></script>
-    <script src="app.js?v=891"></script>
+    <script src="app.js?v=892"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5680,7 +5695,7 @@
     <script src="books.js?v=20"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=12"></script>
-    <script src="home.js?v=119"></script>
+    <script src="home.js?v=120"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=10"></script>
     <script src="meals-table.js?v=5"></script>
@@ -5690,7 +5705,7 @@
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=9"></script>
     <script src="discover.js?v=42"></script>
-    <script src="goals-peek.js?v=6"></script>
+    <script src="goals-peek.js?v=7"></script>
     <script src="shop-depts.js?v=3"></script>
     <script src="shop-holidays.js?v=2"></script>
     <script src="shop.js?v=12"></script>
@@ -5699,7 +5714,7 @@
     <script src="work.js?v=12"></script>
     <script src="lists.js?v=4"></script>
     <script src="keep.js?v=5"></script>
-    <script src="vision-cards.js?v=4"></script>
+    <script src="vision-cards.js?v=5"></script>
     <!-- 🎨 תצוגה מקדימה של ערכת צבעים בכל קבוצה (בהיר / כהה, 2026-12-15) - אחרי app.js -->
     <script src="theme-preview.js?v=2"></script>
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->

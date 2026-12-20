@@ -5567,6 +5567,7 @@ const CAT_MIRROR_STATE = {
     'home-work-toggle': () => typeof isHomeWorkShortcutOn === 'function' && isHomeWorkShortcutOn(),
     'ai-budget-toggle': () => aiBudgetOn(),
     'links-on-toggle': () => typeof lnkIsOn === 'function' && lnkIsOn(),
+    'goals-jar-home-toggle': () => typeof gpHomeOn === 'function' && gpHomeOn(),
 };
 // 💰 "התקציב שלי" בעוזר ה-AI - רק למי שרוצה (בקשתה 2026-12-05: "ומי שרוצה להשתמש בו שיהיה להוסיף מתג... אבל בדיפלוט שלא
 // יהיה שם"): כבוי עד שמדליקים - בהגדרות או במתג שבתחתית דף התקציב. נשמר בחשבון (calPrefs.aiBudget), זהה בכל המכשירים.
@@ -5646,6 +5647,7 @@ const CAT_MIRROR_ACTION = {
     'home-work-toggle': 'toggleHomeWorkShortcut',
     'ai-budget-toggle': 'toggleAiBudget',
     'links-on-toggle': 'toggleLinksOn',
+    'goals-jar-home-toggle': 'toggleGoalsJarHome',
 };
 
 function closeSubView(sectionId) {

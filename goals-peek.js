@@ -1,6 +1,7 @@
 // 🎯 goals-peek.js - "היעדים שלי במבט מהיר" (לפי בקשה מפורשת, 2026-12-02: "שעל המסך יהיה גם היעדים שלי כפתור קטן שפותח אותם כמו
 // מבט מהיר כזה למי שרוצה כמובן ואפשר לבחור יעדים אם יש כמה למרות שמומלץ יעד אחד בכל פעם"):
-// מאז 2026-12-12 (הבחירה שלה 13: הדגל והפוקוס = כפתור אחד) נפתח מ"כל היעדים" בתוך הפוקוס - בלי כפתור במסך הבית ובלי מתג.
+// מאז 2026-12-12 (הבחירה שלה 13: הדגל והפוקוס = כפתור אחד) נפתח מ"כל היעדים" בתוך הפוקוס. מאז 2026-12-20 (בקשתה) גם צנצנת
+// במסך הבית - למי שמדליק את המתג בהגדרות (או בתחתית "היעדים שלי").
 // כל יעד הוא צנצנת שמתמלאת (2026-12-06), כמה תחנות / ימים, והצעד הבא. "בחירת יעדים" - אילו יעדים מופיעים (ברירת מחדל: כולם). נשמר בחשבון (calendar_prefs.goalsPeek)
 'use strict';
 
@@ -16,18 +17,26 @@ function gpChosen() {
     // נפתח מ"כל היעדים" בפוקוס (הבחירה שלה 13, 2026-12-12) - בלי בחירה מראים את כל היעדים הפעילים
     return all;
 }
+// 🫙 הצנצנת חוזרת למסך הבית - למי שמדליק (בקשתה 2026-12-20: "ותחזיר את האפשרות עם המתג לצנצנת עם היעדים שלי במסך הבית...
+// זה היה היפה - ולא רק בפוקוס"). מתג חדש (calPrefs.goalsJarHome, כבוי כברירת מחדל) - לא goalsPeek.on הישן, שהיה דלוק בחשבונות
+// חדשים ולא היה מוצג מאז 2026-12-12. הצנצנת הקטנה מתמלאת לפי ההתקדמות הממוצעת (homeFocusJarSvg), ונגיעה פותחת את המבט המהיר
+function gpHomeOn() { return !!(typeof calPrefs !== 'undefined' && calPrefs && calPrefs.goalsJarHome); }
 function gpRenderBtn() {
+    const on = gpHomeOn();
     const btn = document.getElementById('btn-home-goals');
-    if (btn) btn.classList.toggle('hidden', !gpPrefs().on);
-    const tg = document.getElementById('goals-peek-toggle');
-    if (tg) tg.checked = !!gpPrefs().on;
+    if (btn) {
+        btn.classList.toggle('hidden', !on);
+        if (on && typeof homeFocusJarSvg === 'function') btn.innerHTML = homeFocusJarSvg('hj-jar-clip');
+    }
+    document.querySelectorAll('#goals-jar-home-toggle, input[data-mirror="goals-jar-home-toggle"]').forEach(cb => { cb.checked = on; });
 }
-async function toggleGoalsPeekSetting() {
+async function toggleGoalsJarHome() {
     // קודם קוראים את המתג - טעינת ההגדרות מהחשבון מציירת אותו מחדש (gpRenderBtn) ואחרת הנגיעה הייתה הולכת לאיבוד
-    const tg = document.getElementById('goals-peek-toggle');
+    const tg = document.getElementById('goals-jar-home-toggle');
     const on = !!(tg && tg.checked);
-    if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();
-    gpSave({ on });
+    if (typeof calLoadServerPrefs === 'function') { try { await calLoadServerPrefs(); } catch {} }
+    if (typeof calSavePrefs === 'function') calSavePrefs({ goalsJarHome: on });
+    if (on && typeof loadVisionGoals === 'function' && (typeof visionGoalsCache === 'undefined' || !visionGoalsCache.length)) { try { await loadVisionGoals(); } catch {} }
     gpRenderBtn();
 }
 
@@ -134,4 +143,9 @@ document.addEventListener('DOMContentLoaded', () => { try { gpRenderBtn(); } cat
 if (typeof calLoadServerPrefs === 'function') {
     const gpOrigLoad = calLoadServerPrefs;
     calLoadServerPrefs = async function () { const r = await gpOrigLoad.apply(this, arguments); try { gpRenderBtn(); } catch {} return r; };
+}
+// אחרי כל טעינה של היעדים (התקדמות, תחנה שסומנה) - הנוזל בצנצנת שבמסך הבית מתעדכן
+if (typeof loadVisionGoals === 'function') {
+    const gpOrigGoals = loadVisionGoals;
+    loadVisionGoals = async function () { const r = await gpOrigGoals.apply(this, arguments); try { if (gpHomeOn()) gpRenderBtn(); } catch {} return r; };
 }

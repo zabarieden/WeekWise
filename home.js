@@ -1327,13 +1327,14 @@ function homeFocusDaysTo(dateStr) {
     now.setHours(0, 0, 0, 0);
     return Math.max(0, Math.round((end - now) / 86400000));
 }
-function homeFocusJarSvg() {
+// clipId: לצנצנת שבמסך הבית (goals-peek.js) מזהה משלה, כדי ששתי צנצנות לא יחלקו אותו id
+function homeFocusJarSvg(clipId = 'hf-jar-clip') {
     const list = homeFocusActiveGoals();
     const avg = list.length && typeof visionGoalProgress === 'function'
         ? list.reduce((n, g) => n + Math.max(0, Math.min(100, Number(visionGoalProgress(g).pct) || 0)), 0) / list.length : 0;
     const top = 20.6 - 11.6 * Math.max(.12, Math.min(1, avg / 100)); // תמיד יש קצת בתחתית, שתיראה כמו צנצנת ולא כמו קופסה
     const body = 'M8.1 6v.9c0 .8-.4 1.4-1.1 2C5.7 10 5 11.1 5 12.7v5.2a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-5.2c0-1.6-.7-2.7-2-3.8-.7-.6-1.1-1.2-1.1-2V6';
-    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false"><defs><clipPath id="hf-jar-clip"><path d="${body}z"/></clipPath></defs><g clip-path="url(#hf-jar-clip)"><g transform="translate(0 ${top.toFixed(2)})"><path class="hf-jar-liq" d="M-12 .5q3-1.5 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0V24H-12z"/></g><circle class="hf-jar-bub" cx="9.6" cy="18.6" r=".75"/><circle class="hf-jar-bub is-2" cx="13.8" cy="19.2" r=".55"/></g><path d="${body}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="6.9" y="2.9" width="10.2" height="3.1" rx="1.2" stroke="currentColor" stroke-width="1.8"/></svg>`;
+    return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true" focusable="false"><defs><clipPath id="${clipId}"><path d="${body}z"/></clipPath></defs><g clip-path="url(#${clipId})"><g transform="translate(0 ${top.toFixed(2)})"><path class="hf-jar-liq" d="M-12 .5q3-1.5 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0V24H-12z"/></g><circle class="hf-jar-bub" cx="9.6" cy="18.6" r=".75"/><circle class="hf-jar-bub is-2" cx="13.8" cy="19.2" r=".55"/></g><path d="${body}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="6.9" y="2.9" width="10.2" height="3.1" rx="1.2" stroke="currentColor" stroke-width="1.8"/></svg>`;
 }
 function homeFocusGoalsHtml() {
     const goals = homeFocusGoals();
