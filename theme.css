@@ -18088,6 +18088,18 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 /* Nourish+: the short doctor note under the plan cards (questionnaire + settings) */
 .nm-plan-care { margin: 2px 0 2px; }
 
+/* Invoices from mail: "the mail stays in Gmail" line + the "Got an error? What to do" box under the Gmail steps */
+.rcp-mail-keep { margin: 0 0 10px; font-size: .84rem; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
+.rcp-mail-help { margin: 0 0 12px; border-radius: 12px; border: 1px solid var(--border-color); background: color-mix(in srgb, var(--accent-purple) 4%, transparent); }
+.rcp-mail-help[open] { background: color-mix(in srgb, var(--accent-purple) 9%, transparent); }
+.rcp-mail-help > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 6px 12px; list-style: none; cursor: pointer; font-weight: 700; font-size: .9rem; color: var(--text-primary); }
+.rcp-mail-help > summary::-webkit-details-marker { display: none; }
+.rcp-mail-help > summary > span { min-width: 0; overflow-wrap: anywhere; }
+.rcp-mail-help .rcp-chev { flex-shrink: 0; transition: transform .2s; color: var(--text-secondary); }
+.rcp-mail-help[open] > summary .rcp-chev { transform: rotate(180deg); }
+.rcp-mail-help > .rcp-step-list { padding: 0 12px 12px; padding-inline-start: 30px; }
+@media (prefers-reduced-motion: reduce) { .rcp-mail-help .rcp-chev { transition: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

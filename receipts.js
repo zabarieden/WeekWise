@@ -1411,10 +1411,20 @@ function rcpMailSheet(state) {
         <div class="rcp-mail-addr"><span class="rcp-mail-email" dir="ltr">${rcpEsc(rcpMailAddr()).replace('@', '@<wbr>')}</span>${copy('addr', true)}</div>
         <details class="rcp-mail-auto"${rcpMail.autoOpen ? ' open' : ''} ontoggle="rcpMailAutoToggle(this)">
             <summary>${RCP_MAIL_SVG}<span>${rcpEsc(t('rcp_mail_auto'))}</span></summary>
+            <p class="rcp-mail-keep">${rcpEsc(t('rcp_mail_keep'))}</p>
             <div class="rcp-steps">${stepsHtml}</div>
+            ${rcpMailHelpHtml(line)}
             <p class="rcp-mail-outlook"><span>${rcpEsc(t('rcp_mail_outlook'))}</span> ${open(RCP_MAIL_OUTLOOK_URL)}</p>
         </details>
         <button type="button" class="rcp-mail-new" onclick="rcpMailNew()">${rcpEsc(t('rcp_mail_new'))}</button>`;
+}
+// 🛟 "יש שגיאה? מה עושים" (בקשתה 2026-12-20: "ולרשום אם יש שגיאה מה אפשר לעשות"): נלחץ "Save Changes" לפני שהכתובת
+// נוספה (= "Invalid forwarding address"), חלון "Proceed" שנחסם, קוד שלא מגיע - ודרך בלי שום הגדרה: פשוט להעביר חשבונית
+function rcpMailHelpHtml(line) {
+    return `<details class="rcp-mail-help">
+            <summary><span>${rcpEsc(t('rcp_mail_help'))}</span><svg class="rcp-ic rcp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ul class="rcp-step-list">${line('rcp_mail_h1') + line('rcp_mail_h2') + line('rcp_mail_h3') + line('rcp_mail_h4')}</ul>
+        </details>`;
 }
 // טלפון = מסך מגע קטן (טאבלט מקבל את Gmail המלא בדפדפן, ולכן נשאר עם ההוראות הרגילות)
 function rcpIsPhone() {
