@@ -4194,7 +4194,7 @@ async function devToursFreshStart(user) {
         const { error } = await supabaseClient.from('user_premium').update({ app_tour_version: 0 }).eq('user_id', user.id);
         if (error) return '';
         // 🧭 גם מה שכבר נראה בסיורים והתשובות לשאלות של הסיור הראשון - מתחילים מחדש
-        calSavePrefs({ disc: { v: typeof DISC_V !== 'undefined' ? DISC_V : 2, fresh: true }, toursReset: DEV_TOURS_RESET_TOKEN, tourSeen: [], tourAns: null });
+        calSavePrefs({ disc: { v: typeof DISC_V !== 'undefined' ? DISC_V : 2, fresh: true, rid: Date.now() }, toursReset: DEV_TOURS_RESET_TOKEN, tourSeen: [], tourAns: null });
         // היום = יום הסיור (כמו אצל משתמש חדש): מסע הגילויים מתחיל מחר, גם אם "ברוכים הבאים" נסגר לפני שהסיור עלה
         try { localStorage.setItem(`weekwise_tour_day_${user.id}`, getLocalDateString()); } catch {}
         where = 'account';

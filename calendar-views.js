@@ -66,8 +66,57 @@ function calSavePrefs(patch) {
     calPrefs = calCleanPrefs({ ...calPrefs, ...patch });
     try { localStorage.setItem(CAL_PREFS_KEY, JSON.stringify(calPrefs)); } catch {}
     if (calServerPrefsOk && supabaseClient && currentUserId) {
-        supabaseClient.from('user_premium').update({ calendar_prefs: calPrefs }).eq('user_id', currentUserId).then(() => {}, () => {});
+        const sent = {};
+        Object.keys(patch || {}).forEach(k => { sent[k] = calPrefs[k]; });
+        calPushPatch = { ...(calPushPatch || {}), ...sent };
+        calPushPrefs();
     }
+}
+// 🔄 שמירה בלי לדרוס מכשיר אחר (בקשתה 2026-12-20: "סנכרון שלם" - מתנה שנפתחה בטלפון קפצה שוב במחשב): עד עכשיו נשלח
+// לחשבון כל האובייקט של המכשיר, ומכשיר שנשאר פתוח מאתמול דרס את מה שמכשיר אחר שמר בינתיים. עכשיו: קוראים מה שבחשבון
+// ברגע השמירה, שמים עליו רק את מה ששונה כאן וכותבים (אחד אחרי השני). ה-ls - לפי זמן השינוי של כל ערך; מסע הגילויים -
+// מה שכבר הוצג במכשיר אחד נשאר מוצג (discMergeState ב-discover.js)
+let calPushPatch = null, calPushBusy = false;
+function calMergePrefs(server, patch) {
+    const out = { ...server, ...patch };
+    if (patch.ls && server.ls && typeof server.ls === 'object' && !Array.isArray(server.ls)) {
+        const ls = { ...server.ls };
+        Object.entries(patch.ls).forEach(([id, e]) => {
+            const s = ls[id];
+            if (!Array.isArray(s) || !Array.isArray(e) || (Number(e[1]) || 0) >= (Number(s[1]) || 0)) ls[id] = e;
+        });
+        out.ls = ls;
+    }
+    if (patch.disc && server.disc && typeof discMergeState === 'function') out.disc = discMergeState(server.disc, patch.disc);
+    return out;
+}
+async function calPushPrefs() {
+    if (calPushBusy) return;
+    calPushBusy = true;
+    try {
+        while (calPushPatch) {
+            const patch = calPushPatch;
+            calPushPatch = null;
+            const uid = currentUserId;
+            if (!uid || !supabaseClient) return;
+            let server = null, readFailed = false;
+            try {
+                const { data, error } = await supabaseClient.from('user_premium').select('calendar_prefs').eq('user_id', uid).maybeSingle();
+                if (error) readFailed = true;
+                else if (data && data.calendar_prefs && typeof data.calendar_prefs === 'object') server = data.calendar_prefs;
+            } catch { readFailed = true; }
+            if (uid !== currentUserId) return;
+            // בלי חיבור - לא דורסים כלום; מה ששונה יישלח בשמירה הבאה
+            if (readFailed) { calPushPatch = { ...patch, ...(calPushPatch || {}) }; return; }
+            const next = server ? calMergePrefs(server, patch) : calPrefs;
+            try { await supabaseClient.from('user_premium').update({ calendar_prefs: next }).eq('user_id', uid); } catch { /* ננסה בשמירה הבאה */ }
+            // מה שמכשיר אחר שמר במסע הגילויים - גם כאן מיד (שלא יוצג שוב)
+            if (server && next.disc && uid === currentUserId) {
+                calPrefs = calCleanPrefs({ ...calPrefs, disc: next.disc });
+                try { localStorage.setItem(CAL_PREFS_KEY, JSON.stringify(calPrefs)); } catch {}
+            }
+        }
+    } finally { calPushBusy = false; }
 }
 // ההגדרות נשמרות גם בשרת (user_premium.calendar_prefs) כשהעמודה קיימת - כך הן זהות בכל המכשירים
 async function calLoadServerPrefs() {

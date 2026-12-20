@@ -478,6 +478,25 @@ function bkClear() {
 function discState() { const d = typeof calPrefs !== 'undefined' && calPrefs && calPrefs.disc; return d && typeof d === 'object' && d.v === DISC_V ? d : {}; }
 function discSave(patch) { if (typeof calSavePrefs === 'function') calSavePrefs({ disc: { ...discState(), ...patch, v: DISC_V } }); }
 function discMark(id, val) { discSave({ shown: { ...(discState().shown || {}), [id]: val } }); }
+// 🔄 שני מכשירים (calPushPrefs ב-calendar-views.js, בקשתה 2026-12-20): מה שכבר הוצג באחד - לא מוצג שוב בשני.
+// לכל תחנה נשאר המצב ה"חזק" יותר (נוסה/נראה > דולג > חוזר מחר), "היום האחרון" - המאוחר מבין השניים.
+// אחרי איפוס של המפתחת (fresh) - מה שנשמר לפני האיפוס במכשיר אחר לא חוזר
+function discRank(v) { return !v ? 0 : String(v).startsWith('later:') ? 1 : v === 'had' ? 2 : v === 'tried' ? 4 : 3; }
+function discMergeState(a, b) {
+    const ok = x => x && typeof x === 'object' && x.v === DISC_V;
+    if (!ok(a)) return b;
+    if (!ok(b)) return a;
+    // rid = מתי אופס (מספר); מה ששייך לאיפוס ישן יותר לא חוזר
+    if ((Number(a.rid) || 0) !== (Number(b.rid) || 0)) return (Number(a.rid) || 0) > (Number(b.rid) || 0) ? a : b;
+    if (!!a.fresh !== !!b.fresh) return a.fresh ? a : b;
+    const shown = { ...(a.shown || {}) };
+    Object.entries(b.shown || {}).forEach(([id, v]) => {
+        const s = shown[id], ra = discRank(s), rb = discRank(v);
+        if (rb > ra || (rb === 1 && ra === 1 && String(v) > String(s))) shown[id] = v;
+    });
+    const newer = String(b.last || '') >= String(a.last || '') ? b : a;
+    return { ...a, ...b, shown, last: newer.last || '', lastId: newer.lastId || '', start: Number(a.start) || Number(b.start) || 0 };
+}
 // כמה תחנות כבר אפשר לראות ביום n של המסע: שבוע ראשון - כל יום, אחר כך כל יומיים
 function discAllowed(n) { return n <= 7 ? n : 7 + Math.floor((n - 7) / 2); }
 // "נראה" = הוצג (נוסה / לא עכשיו שכבר עבר / נסגר). 'had' = כבר היה בשימוש (או כבר נראה כולו בסיור) ודולג,
