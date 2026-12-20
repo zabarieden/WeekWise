@@ -1068,17 +1068,75 @@ const naiChunks = (s, n = 170, max = 2) => {
 function naiRoomChip(key, icon, label) { return `<button type="button" class="nm-chip" data-nair="${key}"><span aria-hidden="true">${icon}</span> ${nmEsc(t(label))}</button>`; }
 
 // ---------- 33 + 36: the diary ----------
-function naiDiaryToolsHtml() { return `<div class="nai-tools nai-room-tools" data-nair-diary>${naiRoomChip('week', '📓', 'nair_week_btn')}</div>`; }
+function naiDiaryToolsHtml() { return `<div class="nai-tools nai-room-tools" data-nair-diary>${naiRoomChip('q', '💭', 'nair_q_btn')}${naiRoomChip('week', '📓', 'nair_week_btn')}</div>`; }
 function naiDiaryBind(ov, pages) {
     const row = ov.querySelector('[data-nair-diary]');
     if (!row) return;
     row.querySelector('[data-nair="week"]').addEventListener('click', () => naiOpenDiaryWeek(pages));
+    row.querySelector('[data-nair="q"]').addEventListener('click', e => naiDiaryAskQ(ov, pages, e.currentTarget));
+    const open = naiDiaryQState().open;
+    if (open) naiDiaryShowQ(ov, open);
     naiGoodMonthRows().then(rows => {
         if (!rows.length || !row.isConnected || row.querySelector('[data-nair="good"]')) return;
         row.insertAdjacentHTML('beforeend', naiRoomChip('good', '💌', 'nair_good_btn'));
         row.querySelector('[data-nair="good"]').addEventListener('click', () => naiOpenGoodMonth(rows));
     });
 }
+// 78 (her pick 12-20, instead of the letter to myself that was removed): "A question to write" - one gentle question from the
+//   last pages (or an easy one about today). It stands above the page until it is saved (then it goes at the top of the page)
+//   or removed with ✕. Today's questions stay on this device so the next tap gives a different one (1 AI each new question)
+function naiDiaryQKey() { return `weekwise_nai_diaryq_${currentUserId || ''}`; }
+function naiDiaryQState() {
+    try {
+        const v = JSON.parse(localStorage.getItem(naiDiaryQKey()) || 'null');
+        if (v && v.date === getLocalDateString()) return { date: v.date, list: Array.isArray(v.list) ? v.list.slice(-8) : [], open: v.open || '' };
+    } catch { /* fresh */ }
+    return { date: getLocalDateString(), list: [], open: '' };
+}
+function naiDiaryQSave(v) { try { localStorage.setItem(naiDiaryQKey(), JSON.stringify(v)); } catch { /* not important */ } }
+function naiDiaryShowQ(ov, q) {
+    const ta = ov.querySelector('.srp-diary-input');
+    if (!ta) return;
+    let box = ov.querySelector('.nai-diary-q');
+    if (!box) {
+        ta.insertAdjacentHTML('beforebegin', `<div class="nai-diary-q"><p class="nai-diary-q-text" dir="auto"></p><button type="button" class="nai-diary-q-x" aria-label="${nmEsc(t('nair_q_remove'))}" title="${nmEsc(t('nair_q_remove'))}">✕</button></div>`);
+        box = ov.querySelector('.nai-diary-q');
+        box.querySelector('.nai-diary-q-x').addEventListener('click', () => {
+            box.remove();
+            const v = naiDiaryQState(); v.open = ''; naiDiaryQSave(v);
+        });
+    }
+    box.querySelector('.nai-diary-q-text').textContent = q;
+}
+async function naiDiaryAskQ(ov, pages, btn) {
+    if (btn.disabled) return;
+    const v = naiDiaryQState();
+    const facts = [];
+    (pages || []).slice(0, 6).reverse().forEach(p => {
+        const d = new Date(p.created_at);
+        naiChunks(p.body, 170, 2).forEach((c, i) => facts.push(`${isNaN(d) ? '' : getLocalDateString(d)}${i ? ' (more)' : ''}: ${c}`));
+    });
+    if (!facts.length) facts.push('(no pages yet)');
+    v.list.forEach(q => facts.push(`Already given today: ${q.slice(0, 150)}`));
+    facts.push(`Today: ${new Date().toLocaleDateString('en', { weekday: 'long' })}`);
+    btn.disabled = true;
+    btn.classList.add('is-busy');
+    const r = await naiCall('diaryq', { ctx: { facts: facts.slice(-24) }, ckey: `${v.date}|${v.list.length}|${naiSig(facts)}` });
+    btn.disabled = false;
+    btn.classList.remove('is-busy');
+    const q = r && r.text ? String(r.text).trim().slice(0, 200) : '';
+    if (!q || !ov.isConnected) return;
+    v.list.push(q); v.open = q; naiDiaryQSave(v);
+    naiDiaryShowQ(ov, q);
+    const ta = ov.querySelector('.srp-diary-input');
+    if (ta) ta.focus();
+}
+// the save in the diary asks this: the open question (if any) goes at the top of the page, and then it is done
+function naiDiaryQText(ov) {
+    const el = ov && ov.querySelector('.nai-diary-q-text');
+    return el ? el.textContent.trim() : '';
+}
+function naiDiaryQUsed() { const v = naiDiaryQState(); v.open = ''; naiDiaryQSave(v); }
 function naiWeekStart() { return nmAddDays(getLocalDateString(), -6); }
 function naiOpenDiaryWeek(pages) {
     return naiAsk({

@@ -18073,6 +18073,12 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .nai-trivia-why b { color: #ffd27a; }
 .sr-game.is-trivia .sr-game-hud, .sr-game.is-trivia .sr-game-best { visibility: hidden; }
 .sr-game-start.is-ghost { background: transparent; border: 1px solid rgba(255, 214, 140, 0.5); color: #ffe2a6; white-space: normal; line-height: 1.2; }
+/* 💭 "שאלה לכתיבה" ביומן (רעיון 78, nm-ai.js naiDiaryShowQ): השאלה מעל הדף, עם ✕ קטן להסרה */
+.nai-diary-q { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--primary-color, #7c3aed) 11%, transparent); border-inline-start: 4px solid var(--primary-color, #7c3aed); }
+.nai-diary-q-text { flex: 1; min-width: 0; margin: 0; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+.nai-diary-q-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 0; background: color-mix(in srgb, var(--primary-color, #7c3aed) 14%, transparent); color: inherit; font: inherit; font-size: .85rem; line-height: 1; cursor: pointer; }
+.nai-diary-q-x:focus-visible { outline: 2px solid var(--primary-color, #7c3aed); outline-offset: 2px; }
+.nai-room-tools .nm-chip.is-busy { opacity: .6; cursor: progress; }
 
 /* 🎬 סרטון Nourish+ בעמוד המכירה (new-me.js nmSalesVideoHtml): לאורך, באמצע, בלי לחתוך; כתוביות קטנות על רקע כהה שקוף */
 .nm-sales-video { display: flex; justify-content: center; margin: 18px 0 4px; }

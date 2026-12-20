@@ -460,6 +460,10 @@ const MODES: Record<string, Mode> = {
         tool: LINES, maxTokens: 650, cache: "user", about: ROOM_ABOUT,
         rules: "The facts are the pages the person wrote in their private diary in the last 7 days (date and text; long pages come in parts). Use the lines tool: exactly 3 short lines, speaking to the person – 1) what came back again this week (a feeling, a theme or a situation), said gently; 2) what helped them, as they described it (if nothing is clear, one small thing that seemed to do them good); 3) one kind thought or tiny idea for the coming week. Never diagnose, never judge, never quote long parts. If the pages mention wanting to hurt themselves or being in danger, the 3rd line says warmly that talking to someone they trust or a professional can really help.",
     },
+    diaryq: {
+        tool: ANSWER, maxTokens: 300, cache: "user", about: ROOM_ABOUT,
+        rules: "The facts are the last pages the person wrote in their private diary (date and text; long pages come in parts), or '(no pages yet)', and the questions they already got today. Use the answer tool: ONE short, open, gentle question to start writing today – at most 16 words, ending with a question mark, nothing before or after it. Connect it softly to something that came up lately (a feeling, a person, a small step, something that helped) without quoting long parts; with no pages, an easy warm question about today. It must be different from the questions already given today. Never a blaming 'why', never about weight, food amounts or anything medical. If the pages mention wanting to hurt themselves or being in danger, ask gently who they can talk to today.",
+    },
     goodmonth: {
         tool: LETTER, maxTokens: 700, cache: "user", about: ROOM_ABOUT,
         rules: "The facts are the good things the person wrote this month (each evening up to 3 short things). Use the letter tool: a small warm letter to the person, 60–110 words, that gathers the good things of the month – mention a few of them shortly in their words, notice what kind of things made them glad (people, small moments, things they did themselves), and end with one gentle line. Start directly, without a name, without a heading and without a signature. No lists.",
@@ -575,7 +579,7 @@ Deno.serve(async (req) => {
             const lines = ctx.facts.slice(0, 45).map((l: unknown) => clean(l, 180)).filter((l: string) => l.length > 1);
             if (lines.length) facts.push(lines.join("\n"));
         }
-        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum", "nextch", "chyday", "skyeve", "skymem", "diaryweek", "goodmonth", "genie", "flora", "quote", "trivia"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
+        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum", "nextch", "chyday", "skyeve", "skymem", "diaryweek", "diaryq", "goodmonth", "genie", "flora", "quote", "trivia"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
         let candidateKeys = new Set<string>();
         if (modeName === "sweet" && Array.isArray(ctx.candidates)) {
             const list = ctx.candidates.slice(0, 14).filter((c: any) => /^[A-Za-z0-9_-]{1,40}$/.test(String(c?.key || "")));

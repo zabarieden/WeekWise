@@ -780,8 +780,11 @@ async function srpOpenDiary() {
         if (!text) { ta.focus(); return; }
         const btn = e.currentTarget;
         btn.disabled = true;
-        const { error } = await supabaseClient.from('new_me_diary').insert({ user_id: currentUserId, body: text });
+        // "שאלה לכתיבה" (nm-ai.js): השאלה הפתוחה נשמרת בראש הדף
+        const q = typeof naiDiaryQText === 'function' ? naiDiaryQText(ov) : '';
+        const { error } = await supabaseClient.from('new_me_diary').insert({ user_id: currentUserId, body: q ? `${q}\n${text}`.slice(0, 8000) : text });
         if (error) { btn.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
+        if (q && typeof naiDiaryQUsed === 'function') naiDiaryQUsed();
         showAppToast(t('room_diary_saved'));
         ov.remove();
         // אחרי שמירה: הלוח פתוח על היום, והדף החדש בפנים
