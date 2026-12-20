@@ -18311,6 +18311,56 @@ html[dir="rtl"] .home-dream-line { padding: 8px 10px 8px 14px; }
     .dj-cel, .dj-cel-book, .dj-cel-stamp, .dj-unlock-ov { transition: none; }
 }
 
+/* 🌿 NOT10 Nourish+ "Health & food" (nm-care.js, 2026-12-20): menu adjustments, what can affect how you eat, questions for the doctor */
+.nmc-lock { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%; box-sizing: border-box; font-size: .8rem; font-weight: 600; color: var(--text-secondary); background: var(--bg-row); border: 1px solid var(--border-color); border-radius: 999px; padding: 5px 12px; margin: 0 0 12px; overflow-wrap: anywhere; }
+.nmc-sec { margin-bottom: 12px; }
+.nmc-diets { display: flex; flex-direction: column; gap: 8px; }
+.nmc-diets.is-quiz { margin: 2px 0 14px; }
+.nmc-diets .nm-pick { white-space: normal; text-align: start; }
+.nm-row-btn.nmc-week-btn { margin: 0 0 10px; overflow-wrap: anywhere; }
+.nmc-sec .nm-row-btn.nmc-week-btn { margin: 0; }
+.nmc-conds { display: flex; flex-direction: column; gap: 6px; }
+.nm-row-btn.nmc-cond { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.nmc-cond-ic { flex: none; width: 26px; display: grid; place-items: center; font-size: 1.2rem; }
+.nmc-cond-name { flex: 1; min-width: 0; overflow-wrap: anywhere; hyphens: auto; line-height: 1.35; }
+.nmc-mine-tag { flex: none; max-width: 40%; font-size: .74rem; font-weight: 700; color: var(--accent-pink-text); text-align: end; overflow-wrap: anywhere; }
+.nm-row-btn.nmc-cond.is-mine { border-color: color-mix(in srgb, var(--accent-pink) 45%, var(--border-color)); }
+.nmc-qs { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 8px; }
+.nmc-qs li { position: relative; padding-inline-end: 38px; line-height: 1.45; min-height: 32px; overflow-wrap: anywhere; }
+.nmc-q-x { position: absolute; inset-inline-end: 0; top: -2px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-secondary); font: inherit; font-size: .8rem; cursor: pointer; }
+.nmc-q-empty { padding: 6px 0; }
+.nmc-own { display: flex; gap: 8px; align-items: center; }
+.nmc-own input { flex: 1; min-width: 0; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); border-radius: 14px; padding: 11px 13px; font: inherit; font-size: .95rem; box-sizing: border-box; }
+.nmc-own .nm-chip { flex: none; width: 42px; height: 42px; padding: 0; display: grid; place-items: center; }
+.nmc-qbox .nm-btn-primary[disabled] { opacity: .5; }
+.nmc-doctor { margin-top: 4px; }
+.nmc-note { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: .8rem; line-height: 1.4; color: var(--text-secondary); text-align: start; }
+.nmc-note-line { display: flex; gap: 6px; align-items: flex-start; }
+.nmc-note-line > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.nmc-note-ic { flex: none; }
+.nmc-note-ic .nmi, .nmc-cond-ic .nmi { width: 1.15em; height: 1.15em; }
+.nmc-note-line.is-preg { color: var(--accent-pink-text); }
+.nmc-preg-row { justify-content: center; margin: 12px 0 4px; }
+.nmc-preg-chip { white-space: normal; }
+.nmc-preg-card .nm-plan-desc b { display: block; color: var(--accent-pink-text); }
+.nm-plan-cards.is-preg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* one long word as a tile name (Utmaningsdagbok, Kuukausikalenteri) breaks inside its tile instead of running off the screen */
+.nm-tile-label { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+.nm-plan-cards.is-preg .nm-plan-card:not(.nm-plan-custom) { min-width: 0; padding: 18px 8px; }
+.nm-plan-cards.is-preg .nm-plan-num { font-size: 1.5rem; }
+.nm-plan-cards.is-preg .nm-plan-desc { overflow-wrap: anywhere; hyphens: auto; line-height: 1.3; }
+.nmc-preg-switch { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; margin: 0 0 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent-pink) 10%, var(--bg-row)); border: 1px solid color-mix(in srgb, var(--accent-pink) 28%, transparent); text-align: start; }
+.nmc-preg-switch p { margin: 0; font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+.nmc-cond-body { display: flex; flex-direction: column; gap: 10px; }
+.nmc-cond-body h4 { display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; line-height: 1.35; }
+.nmc-info { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; color: var(--text-primary); overflow-wrap: anywhere; }
+.nmc-mine-row { margin: 2px 0; }
+.nmc-diet-btn { align-self: flex-start; max-width: 100%; white-space: normal; text-align: start; }
+.nmc-cond-body .nmc-preg-switch { margin: 0; }
+.nmc-q-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-color); line-height: 1.45; }
+.nmc-q-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nmc-q-row .nm-chip { flex: none; max-width: 46%; white-space: normal; text-align: center; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

@@ -37,15 +37,15 @@ function nmGoal(p) { p = p === undefined ? (typeof nmProfile !== 'undefined' ? n
 const NEW_ME_TRACKER_SLOT = { meal1: 'meal_1', snack1: 'meal_4', meal2: 'meal_2', snack2: 'snack' };
 // קטגוריית "ארוחה שמורה" לפי שעת היום של המיקום (בוקר / נשנוש / צהריים / נשנוש ערב)
 const NEW_ME_PRESET_CATEGORY_BY_POS = ['morning', 'snack', 'noon', 'snack'];
-const NEW_ME_TILE_ICONS = { day: '📋', challenges: '🏆', gift: '🎁', stats: '📊', journey: '📈', shop: '🛒', badges: '🏅', chjournal: '📓', measure: '📏', photos: '📸', month: '📅', table: '📋', reminders: '⏰', pdf: '📄', settings: '⚙️', bonus: '📰' };
+const NEW_ME_TILE_ICONS = { day: '📋', challenges: '🏆', gift: '🎁', stats: '📊', journey: '📈', shop: '🛒', badges: '🏅', chjournal: '📓', measure: '📏', photos: '📸', month: '📅', table: '📋', reminders: '⏰', pdf: '📄', settings: '⚙️', bonus: '📰', care: '🌿' };
 // אתגרים, מכתב מהעבר והמתנה בסוף (תעודה, מצב מתקדם וסטטיסטיקות) - new-me-challenges.js
-const NEW_ME_TILES = ['challenges', 'journey', 'shop', 'badges', 'chjournal', 'measure', 'photos', 'month', 'table', 'reminders', 'pdf'];
-const NEW_ME_VIEW_TITLES = { day: 'nm_hall_day', challenges: 'nm_tile_challenges', gift: 'nm_gift_title', journey: 'nm_tile_journey', shop: 'nm_tile_shop', badges: 'nm_tile_badges', chjournal: 'nm_chj_title', measure: 'nm_tile_measure', photos: 'nm_tile_photos', month: 'nm_tile_calendar', table: 'nm_tile_table', reminders: 'nm_tile_reminders', pdf: 'nm_tile_pdf', settings: 'nm_hud_settings' };
+const NEW_ME_TILES = ['challenges', 'journey', 'shop', 'care', 'badges', 'chjournal', 'measure', 'photos', 'month', 'table', 'reminders', 'pdf'];
+const NEW_ME_VIEW_TITLES = { day: 'nm_hall_day', challenges: 'nm_tile_challenges', gift: 'nm_gift_title', journey: 'nm_tile_journey', shop: 'nm_tile_shop', badges: 'nm_tile_badges', chjournal: 'nm_chj_title', measure: 'nm_tile_measure', photos: 'nm_tile_photos', month: 'nm_tile_calendar', table: 'nm_tile_table', reminders: 'nm_tile_reminders', pdf: 'nm_tile_pdf', settings: 'nm_hud_settings', care: 'nmc_tile' };
 // אחרי כל האתגרים: אריח למתנה (המצב המתקדם והסטטיסטיקות שלו ירדו ב-2026-12-18, בחירה 8)
 function nmTiles() {
     const extra = [];
     if (typeof nmChAllDone === 'function' && nmChAllDone()) extra.push('gift');
-    return NEW_ME_TILES.slice(0, 1).concat(extra, NEW_ME_TILES.slice(1)).filter(k => k !== 'pdf' || nmPdfEnabled());
+    return NEW_ME_TILES.slice(0, 1).concat(extra, NEW_ME_TILES.slice(1)).filter(k => (k !== 'pdf' || nmPdfEnabled()) && (k !== 'care' || typeof nmRenderCare === 'function'));
 }
 // הישגים: אייקון + סוג (תנאי). הטקסטים ב-i18n (nm_badge_*); streak/day/kg משתמשים בטקסט אחד עם {n}
 const NEW_ME_BADGES = [
@@ -2068,19 +2068,23 @@ function nmRenderQuiz(root) {
             <label class="nm-field"><span>${nmEsc(t('nm_q_goal_weight'))}</span>
                 <input type="number" inputmode="decimal" step="0.1" min="20" max="400" value="${nmEsc(q.goal)}" oninput="nmQuiz.goal = this.value"></label>`;
     } else if (id === 'plan') {
+        // 💗 pregnancy / breastfeeding marked on this device (nm-care.js): a balanced menu instead of 1,300 / 1,500
+        const preg = typeof nmcPreg === 'function' && nmcPreg();
+        if (preg && !q.custom) Object.assign(q, { custom: true, kcal: NMC_PREG_KCAL, plan: nmBasePlan(NMC_PREG_KCAL), fitAt: null });
         body = `
             <h3 class="nm-step-title">${nmEsc(t('nm_q_plan_title'))}</h3>
-            <div class="nm-plan-cards is-3">
-                ${[1300, 1500].map(p => `
+            <div class="nm-plan-cards${preg ? ' is-preg' : ' is-3'}">
+                ${preg ? nmcPregCardHtml(nmcIsPregGoal(q.kcal) && q.custom, 'nmQuizSetPreg()') : [1300, 1500].map(p => `
                     <button type="button" class="nm-plan-card${!q.custom && q.plan === p ? ' selected' : ''}" onclick="nmQuizSetPlan(${p})">
                         <span class="nm-plan-num">${nmFmt(p)}</span>
                         <span class="nm-plan-unit">${nmEsc(t('calories_unit'))}</span>
                         <span class="nm-plan-desc">${nmEsc(t('nm_plan_' + p + '_desc'))}</span>
                     </button>`).join('')}
                 ${nmGainCardHtml(q.custom && nmIsGain(q.kcal), 'nmQuizSetGain()', true)}
-                ${nmCustomPlanCardHtml(q.custom && !nmIsGain(q.kcal), q.kcal, "nmOpenCustomGoal('quiz')")}
+                ${nmCustomPlanCardHtml(q.custom && !nmIsGain(q.kcal) && !(preg && nmcIsPregGoal(q.kcal)), q.kcal, "nmOpenCustomGoal('quiz')")}
             </div>
-            ${nmPlanCareHtml()}`;
+            ${typeof nmcPregChipHtml === 'function' ? `<div class="nm-chip-row nmc-preg-row">${nmcPregChipHtml('quiz')}</div>` : ''}
+            ${preg ? nmcPregNoteHtml() : nmPlanCareHtml()}`;
         canContinue = !q.custom || nmGoalOk(q.kcal);
     } else if (id === 'free') {
         body = `
@@ -2194,6 +2198,7 @@ function nmQuizOptionHtml(q, slot, key, info) {
     const btn = `<button type="button" class="nm-option${picked ? ' selected' : ''}" aria-pressed="${picked}" data-opt="${nmEsc(key)}" onclick="nmQuizPick('${slot}', '${nmEsc(key)}')">
         <span class="nm-option-name">${nmEsc(info.name)}</span>
         ${info.text ? `<span class="nm-option-text">${nmEsc(info.text)}</span>` : ''}
+        ${!nmIsCustomKey(key) && typeof nmcNoteHtml === 'function' ? nmcNoteHtml(nmItemKey(q.plan, slot, key)) : ''}
         <span class="nm-option-meta">${nmMeta({ kcal: info.kcal, protein: Math.round(Number(info.protein) || 0) })}</span>
     </button>`;
     const groups = picked && !nmIsCustomKey(key) ? nmOptPicks(q.plan, slot, key) : [];
@@ -2218,6 +2223,7 @@ function nmQuizMenuHtml(q) {
         canContinue: true,
         body: `<h3 class="nm-step-title">🍽️ ${nmEsc(t('nm_q_menu_title'))}</h3>
             <p class="nm-fine">${nmEsc(t('nm_q_menu_hint'))}</p>
+            ${typeof nmcDietChipsHtml === 'function' ? nmcDietChipsHtml('quiz') : ''}
             ${active.map(slot => `
                 <div class="nm-quiz-slot" data-slot="${slot}">
                     <div class="nm-quiz-slot-head"><div class="nm-slot-name">${nmEsc(nmSlotName(slot))} <bdi dir="ltr" class="nm-slot-time">${nmEsc(nmNoTimes() ? '' : (nmQuizTime(slot) || ''))}</bdi></div>${qBal[slot] ? `<span class="nm-adj-chip ${qBal[slot] > 0 ? 'up' : 'down'}" data-adj="${qBal[slot]}">${nmSignedHtml(qBal[slot])}</span>` : ''}</div>
@@ -2379,7 +2385,7 @@ function nmOpenCustomGoal(from) {
 // "שינוי" - המספר = הסך של התפריט; "להוסיף / להוריד" - המספר נשאר, וליד כל ארוחה כתוב כמה (nmBalance). שינוי בבחירות
 // אחר כך (הפרש אחר) - שואלים שוב
 function nmGoalGapHtml(q, menu) {
-    if (!q.custom || !nmGoalOk(q.kcal) || !menu || nmIsGain(q.kcal)) return '';
+    if (!q.custom || !nmGoalOk(q.kcal) || !menu || nmIsGain(q.kcal) || (typeof nmcIsPregGoal === 'function' && nmcIsPregGoal(q.kcal))) return '';
     const goal = Number(q.kcal);
     const total = menu.chosen + NEW_ME_DRINKS_KCAL + nmLateKcal(q.late || null);
     const gap = goal - total;
@@ -3077,7 +3083,7 @@ function nmRenderView(root) {
         </div>
         <div id="nm-view-body" class="nm-view-body"></div>`;
     const body = document.getElementById('nm-view-body');
-    const renderers = { day: nmRenderDay, challenges: nmRenderChallenges, gift: nmRenderGift, journey: nmRenderJourney, shop: nmRenderShop, badges: nmRenderBadges, chjournal: nmRenderChJournal, measure: nmRenderMeasure, photos: nmRenderPhotos, month: nmRenderMonth, table: nmRenderTable, reminders: nmRenderReminders, settings: nmRenderSettings };
+    const renderers = { day: nmRenderDay, challenges: nmRenderChallenges, gift: nmRenderGift, journey: nmRenderJourney, shop: nmRenderShop, badges: nmRenderBadges, chjournal: nmRenderChJournal, measure: nmRenderMeasure, photos: nmRenderPhotos, month: nmRenderMonth, table: nmRenderTable, reminders: nmRenderReminders, settings: nmRenderSettings, care: typeof nmRenderCare === 'function' ? nmRenderCare : nmRenderSettings };
     renderers[nmView](body);
     if (nmView === 'day') nmRestoreDrinkDrafts();
     if (nmView === 'day') setTimeout(nmMaybeMealReview, 700);
@@ -3453,6 +3459,7 @@ function nmMealCardHtml(slot) {
             ${head}
             <div class="nm-option-name">${it.custom ? `<span class="nm-custom-tag" title="${nmEsc(t(it.source === 'ai' || it.source === 'ai_menu' ? 'nm_custom_from_ai' : 'nm_custom_from_saved'))}">${it.source === 'ai' || it.source === 'ai_menu' ? SPARK_ICON : '⭐'}</span> ` : ''}${nmEsc(nmItemShort(it))}</div>
             <div class="nm-option-text">${nmEsc(nmItemFull(it))}</div>
+            ${!it.custom && typeof nmcNoteHtml === 'function' ? nmcNoteHtml(it.key) : ''}
             ${!done && !it.custom && nmOptPicks(it.plan, it.slot, it.opt).length ? nmPicksPanelHtml(nmOptPicks(it.plan, it.slot, it.opt), 'day', slot) : ''}
             ${nmAltRowHtml(slot)}
             ${nmExtraLineHtml(slot)}
@@ -3675,6 +3682,7 @@ function nmOpenSwap(slot, startTab, opts) {
         <button type="button" class="nm-option" data-key="${c.key}">
             <span class="nm-option-top"><span class="nm-option-name">${nmEsc(nmItemShort(c))}</span>${nmDiffChip(c.kcal - cur.kcal)}</span>
             <span class="nm-option-text">${nmEsc(nmItemFull(c))}</span>
+            ${!c.custom && typeof nmcNoteHtml === 'function' ? nmcNoteHtml(c.key) : ''}
             <span class="nm-option-meta">${nmMeta(c)}</span>
         </button>`;
     const TABS = [['menu', '🍽️', 'nm_swap_tab_menu'], ['saved', '⭐', 'nm_swap_tab_saved'], ['ai', SPARK_ICON, 'nm_swap_tab_ai']];
@@ -5168,7 +5176,7 @@ function nmShopItems(days) {
             const ov = dayRow && dayRow.overrides && dayRow.overrides[slot];
             // ארוחה אישית (מהמאגר / AI) - אין פירוט מרכיבים, לא נכנסת לרשימה
             const key = nmValidKey(ov) ? ov : nmPermanentKey(slot);
-            (NEW_ME_INGREDIENTS[key] || []).forEach(([ing, qty, unit]) => {
+            (typeof nmcIngs === 'function' ? nmcIngs(NEW_ME_INGREDIENTS[key] || []) : (NEW_ME_INGREDIENTS[key] || [])).forEach(([ing, qty, unit]) => {
                 const k = `${ing}|${unit}`;
                 if (!totals[k]) totals[k] = { ing, unit, qty: 0 };
                 totals[k].qty += qty;
@@ -5228,6 +5236,7 @@ function nmRenderShop(body) {
         }).join('') : typeof naiShopCustom === 'function' && naiShopCustom(nmShopDays).length ? '' : `<p class="nm-empty">${nmEsc(t('nm_shop_empty'))}</p>`}
         ${typeof naiShopCardHtml === 'function' ? naiShopCardHtml(nmShopDays) : ''}
         <p class="nm-fine">${nmEsc(t('nm_shop_hint'))}</p>
+        ${typeof nmcWeekPdf === 'function' ? `<button type="button" class="nm-row-btn nmc-week-btn" onclick="nmcWeekPdf()">📄 ${nmEsc(t('nmc_week_btn'))}</button>` : ''}
         <button type="button" class="nm-btn-primary" onclick="nmAddShopToList(this)" ${onCount ? '' : 'disabled'}>${nmEsc(t('nm_shop_add_btn').replace('{n}', onCount))}</button>`;
 }
 function nmSetShopDays(n) {
@@ -5831,21 +5840,24 @@ function nmBillingHtml() {
 }
 
 function nmRenderSettings(body) {
+    const prg = typeof nmcPreg === 'function' && nmcPreg();
     const customOrder = nmOrder().join(',') !== NEW_ME_DEFAULT_ORDER.join(',');
     body.innerHTML = `
         ${nmBillingHtml()}
         <div class="nm-settings-block">
             <div class="nm-slot-name">${nmEsc(t('nm_settings_plan'))}</div>
-            <div class="nm-plan-cards is-3">
-                ${[1300, 1500].map(p => `
+            ${typeof nmcPregSwitchHtml === 'function' ? nmcPregSwitchHtml() : ''}
+            <div class="nm-plan-cards${prg ? ' is-preg' : ' is-3'}">
+                ${prg ? nmcPregCardHtml(nmIsCustomGoal() && nmcIsPregGoal(nmProfile.kcal_goal), 'nmSettingsSetPreg()') : [1300, 1500].map(p => `
                     <button type="button" class="nm-plan-card${!nmIsCustomGoal() && nmProfile.plan === p ? ' selected' : ''}" onclick="nmChangePlan(${p})">
                         <span class="nm-plan-num">${nmFmt(p)}</span>
                         <span class="nm-plan-unit">${nmEsc(t('calories_unit'))}</span>
                     </button>`).join('')}
                 ${nmGainCardHtml(nmIsCustomGoal() && nmIsGain(nmProfile.kcal_goal), 'nmSettingsSetGain()')}
-                ${nmCustomPlanCardHtml(nmIsCustomGoal() && !nmIsGain(nmProfile.kcal_goal), nmProfile.kcal_goal, "nmOpenCustomGoal('settings')")}
+                ${nmCustomPlanCardHtml(nmIsCustomGoal() && !nmIsGain(nmProfile.kcal_goal) && !(prg && nmcIsPregGoal(nmProfile.kcal_goal)), nmProfile.kcal_goal, "nmOpenCustomGoal('settings')")}
             </div>
-            ${nmPlanCareHtml()}
+            ${typeof nmcPregChipHtml === 'function' ? `<div class="nm-chip-row nmc-preg-row">${nmcPregChipHtml('settings')}</div>` : ''}
+            ${prg ? nmcPregNoteHtml() : nmPlanCareHtml()}
         </div>
         <div class="nm-settings-block">
             <div class="nm-slot-name">${nmEsc(t('nm_free_day_settings'))}</div>
