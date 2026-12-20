@@ -18100,6 +18100,11 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .rcp-mail-help > .rcp-step-list { padding: 0 12px 12px; padding-inline-start: 30px; }
 @media (prefers-reduced-motion: reduce) { .rcp-mail-help .rcp-chev { transition: none; } }
 
+/* Secret room diary: the microphone inside the writing box (long recording, up to 10 minutes) */
+.srp-diary-box { margin: 6px 0 12px; }
+.srp-diary-box .srp-diary-input { margin: 0; display: block; }
+.srp-diary-box:has(.nai-mic) .srp-diary-input { padding-inline-end: 54px; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

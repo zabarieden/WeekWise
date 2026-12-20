@@ -696,7 +696,7 @@ async function srpOpenDiary() {
     if (!srpDiaryCal.month) srpDiaryCal.month = today.slice(0, 7);
     const ov = nmOpenSheet(`
         <h4>${srEsc(t('room_diary_title'))}</h4>
-        <textarea class="srp-diary-input" rows="6" maxlength="8000" placeholder="${srEsc(t('room_diary_ph'))}" aria-label="${srEsc(t('room_diary_title'))}"></textarea>
+        <div class="nai-box srp-diary-box"><textarea id="srp-diary-ta" class="srp-diary-input" rows="6" maxlength="8000" placeholder="${srEsc(t('room_diary_ph'))}" aria-label="${srEsc(t('room_diary_title'))}"></textarea>${typeof naiMicHtml === 'function' ? naiMicHtml('srp-diary-ta') : ''}</div>
         <button type="button" class="nm-btn-primary" data-save>${srEsc(t('room_diary_save'))}</button>
         ${typeof naiDiaryToolsHtml === 'function' ? naiDiaryToolsHtml() : ''}
         <div class="srp-cal${srpDiaryCal.open ? ' open' : ''}">
@@ -776,6 +776,7 @@ async function srpOpenDiary() {
     if (typeof naiDiaryBind === 'function') naiDiaryBind(ov, pages);
     const ta = ov.querySelector('.srp-diary-input');
     ov.querySelector('[data-save]').addEventListener('click', async e => {
+        if (typeof stopDictation === 'function') stopDictation();
         const text = ta.value.trim().slice(0, 8000);
         if (!text) { ta.focus(); return; }
         const btn = e.currentTarget;

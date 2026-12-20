@@ -1796,74 +1796,118 @@ function initDictationButtons() {
 function stopDictation() {
     const s = dictationSession;
     if (!s) return;
+    s.user = true;
     try { s.rec.abort(); } catch {}
     s.finish();
 }
 function toggleDictation(targetId, btn) {
-    if (dictationSession && dictationSession.input.id === targetId) { try { dictationSession.rec.stop(); } catch {} return; }
+    if (dictationSession && dictationSession.input.id === targetId) {
+        dictationSession.user = true;
+        try { dictationSession.rec.stop(); } catch { dictationSession.finish(); }
+        return;
+    }
     startDictation(document.getElementById(targetId), btn);
 }
+// 🎙️ הקלטה ארוכה (בקשתה 2026-12-20: "דיברתי ואני ברכב ובאמצע הקלטה זה פשוט עצר... שזה יעשה עד 10 דקות שזה לא יכול
+// להיסגר"): הדפדפן עוצר את ההקשבה אחרי שקט קצר (ובאייפון גם אחרי כדקה) - אז מתחילים מיד עוד קטע, עם אותו כפתור דולק,
+// עד שלוחצים לעצור, עד 10 דקות, או אחרי 90 שניות בלי מילה. בזמן ההקלטה המסך לא נכבה (Wake Lock, כשהדפדפן מאפשר)
+const DICTATION_MAX_MS = 10 * 60 * 1000;
+const DICTATION_IDLE_MS = 90 * 1000;
 function startDictation(input, btn) {
     const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Rec || !input) { showAppToast(t('quick_note_voice_failed'), 'error'); return; }
     stopDictation();
-    const rec = new Rec();
-    rec.lang = HOME_SPEECH_LANGS[currentLang] || currentLang;
-    rec.interimResults = true;
-    rec.continuous = !/Android/i.test(navigator.userAgent);
-    rec.maxAlternatives = 1;
-    const max = input.maxLength > 0 ? input.maxLength : Infinity;
-    const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
-    const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
-    const before = input.value.slice(0, start), after = input.value.slice(end);
-    const sep = before && !/\s$/.test(before) ? ' ' : '';
-    let finalText = '';
-    let lastInterim = '';   // מה שכבר מופיע בשדה ועוד לא "סופי" - נשאר גם כשעוצרים באמצע (למשל לוחצים "שלח")
+    const max = () => (input.maxLength > 0 ? input.maxLength : Infinity);
     let heard = false;
-    const render = interim => {
-        const spoken = [finalText, interim].map(s => s.trim()).filter(Boolean).join(' ');
-        if (!spoken) return;
-        heard = true;
-        const head = (before + sep + spoken).slice(0, max);
-        input.value = (head + (after && !/^\s/.test(after) ? ' ' : '') + after).slice(0, max);
-        try { input.setSelectionRange(head.length, head.length); } catch {}
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-    };
+    let flush = () => {};   // מה שכבר מופיע בשדה ועוד לא "סופי" - נשאר גם כשעוצרים באמצע (למשל לוחצים "שלח")
     const placeholder = input.placeholder;
     input.placeholder = t('quick_note_listening');
     input.classList.add('is-listening');
     if (btn) { btn.classList.add('listening'); btn.setAttribute('aria-pressed', 'true'); }
-    const session = { rec, input, btn, finish: () => {} };
+    const began = Date.now();
+    const session = { rec: null, input, btn, user: false, hard: false, parts: 0, lastHeard: began, wake: null, finish: () => {} };
     session.finish = () => {
         if (dictationSession !== session) return;
         dictationSession = null;
+        clearTimeout(session.next);
+        try { if (session.wake) session.wake.release(); } catch {}
+        session.wake = null;
         input.placeholder = placeholder;
         input.classList.remove('is-listening');
         if (btn) { btn.classList.remove('listening'); btn.setAttribute('aria-pressed', 'false'); }
-        if (heard) { render(lastInterim); input.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (heard && input.isConnected) { flush(); input.dispatchEvent(new Event('change', { bubbles: true })); }
     };
     dictationSession = session;
-    rec.onresult = e => {
-        let interim = '';
-        for (let i = e.resultIndex || 0; i < e.results.length; i++) {
-            const r = e.results[i];
-            if (r.isFinal) finalText = [finalText, r[0].transcript].map(s => s.trim()).filter(Boolean).join(' ');
-            else interim += r[0].transcript;
+    try { if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(l => { if (dictationSession === session) session.wake = l; else l.release(); }).catch(() => {}); } catch {}
+    // קטע אחד של הקשבה: המילים נכנסות במקום הסמן (מחושב מחדש בכל קטע - אם בינתיים נערך משהו בשדה)
+    const listen = () => {
+        if (dictationSession !== session) return;
+        if (!input.isConnected) { session.finish(); return; }
+        const rec = new Rec();
+        session.rec = rec;
+        session.parts++;
+        rec.lang = HOME_SPEECH_LANGS[currentLang] || currentLang;
+        rec.interimResults = true;
+        // באנדרואיד ההקשבה הרציפה משכפלת מילים - שם כל קטע הוא משפט אחד, והקטע הבא מתחיל לבד
+        rec.continuous = !/Android/i.test(navigator.userAgent);
+        rec.maxAlternatives = 1;
+        const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+        const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+        const before = input.value.slice(0, start), after = input.value.slice(end);
+        const sep = before && !/\s$/.test(before) ? ' ' : '';
+        let finalText = '', lastInterim = '';
+        const render = interim => {
+            const spoken = [finalText, interim].map(s => s.trim()).filter(Boolean).join(' ');
+            if (!spoken || !input.isConnected) return;
+            heard = true;
+            const head = (before + sep + spoken).slice(0, max());
+            input.value = (head + (after && !/^\s/.test(after) ? ' ' : '') + after).slice(0, max());
+            try { input.setSelectionRange(head.length, head.length); } catch {}
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        flush = () => render(lastInterim);
+        rec.onresult = e => {
+            let interim = '';
+            for (let i = e.resultIndex || 0; i < e.results.length; i++) {
+                const r = e.results[i];
+                if (r.isFinal) finalText = [finalText, r[0].transcript].map(s => s.trim()).filter(Boolean).join(' ');
+                else interim += r[0].transcript;
+            }
+            lastInterim = interim;
+            session.lastHeard = Date.now();
+            render(interim);
+        };
+        rec.onerror = ev => {
+            const code = ev && ev.error;
+            // שקט / הפסקה קצרה - לא תקלה: הקטע הבא מתחיל לבד ב-onend
+            if (code === 'no-speech' || code === 'aborted') return;
+            session.hard = true;
+            session.finish();
+            // אחרי קטע ראשון שעבד - חסימה בהתחלה מחדש היא של הדפדפן ולא "המיקרופון חסום"; לא מבהילים
+            if (session.parts > 1 && (code === 'not-allowed' || code === 'service-not-allowed')) return;
+            // לכל תקלה אחרת - הודעה שאומרת בדיוק מה קרה ומה לעשות (לפי דיווח מפורש, 2026-10-13: "ההקלטה... לא עובד מהמחשב -
+            // כי הוא כן עובד מהנייד"): במחשב זה בדרך כלל מיקרופון שאין / שחסום, או דפדפן שההכתבה בו לא עובדת
+            showAppToast(t(DICTATION_ERROR_KEYS[code] || 'quick_note_voice_failed'), 'error');
+        };
+        rec.onend = () => {
+            if (dictationSession !== session) return;
+            if (lastInterim) { finalText = [finalText, lastInterim].map(s => s.trim()).filter(Boolean).join(' '); lastInterim = ''; render(''); }
+            if (session.user || session.hard || !input.isConnected) { session.finish(); return; }
+            const now = Date.now();
+            if (now - began >= DICTATION_MAX_MS) { session.finish(); showAppToast(t('dictation_max')); return; }
+            if (now - session.lastHeard >= DICTATION_IDLE_MS) {
+                session.finish();
+                if (!heard) showAppToast(t('dictation_no_speech'), 'error');
+                return;
+            }
+            session.next = setTimeout(listen, 120);
+        };
+        try { rec.start(); } catch {
+            session.finish();
+            if (session.parts === 1) showAppToast(t('quick_note_voice_failed'), 'error');
         }
-        lastInterim = interim;
-        render(interim);
     };
-    rec.onerror = ev => {
-        const code = ev && ev.error;
-        session.finish();
-        // aborted = עצירה שלנו (סגירת חלון / מעבר דף). לכל תקלה אחרת - הודעה שאומרת בדיוק מה קרה ומה לעשות (לפי דיווח מפורש,
-        // 2026-10-13: "ההקלטה... לא עובד מהמחשב - כי הוא כן עובד מהנייד"): במחשב זה בדרך כלל מיקרופון שאין / שחסום, או דפדפן
-        // שההכתבה בו לא עובדת
-        if (code === 'aborted') return;
-        showAppToast(t(DICTATION_ERROR_KEYS[code] || 'quick_note_voice_failed'), 'error');
-    };
-    rec.onend = () => session.finish();
-    try { rec.start(); } catch { session.finish(); showAppToast(t('quick_note_voice_failed'), 'error'); }
+    listen();
 }
 
 // --- ⭐ כוכב הפרימיום בבית – רק ביום אחד בשבוע (היום הראשון שבו נפתחת האפליקציה בכל שבוע) ---

@@ -970,7 +970,7 @@ translations.en = {
     dictation_lang: "Dictation in this language isn't available in this browser – try Chrome",
     dictation_network: "This browser can't reach its dictation service – try Chrome or Edge",
     dictation_no_mic: "No microphone was found – a computer needs a connected microphone or a headset with one",
-    dictation_no_speech: "No speech was heard – try again, a little closer to the microphone",
+    dictation_no_speech: "No speech was heard – try again, a little closer to the microphone", dictation_max: "Recording stopped after 10 minutes – tap the microphone again to continue",
     dictation_service_off: "Dictation is turned off in this browser or computer – turn it on in the computer settings, or try Chrome",
     faq_a_new_me_magic_themes: "Five sparkly themes that come with NOT10 Nourish+: Enchanted Forest, Stardust, Rose Fairy, Magic Aurora and Golden Dusk. Choose one inside NOT10 Nourish+ (⚙️ Settings > Colors) or in Settings > Appearance & Display, and a sparkly brush paints the screen in it. A magical theme adds sparkles across the whole app and at every tap. You can switch back to any other theme anytime.",
     faq_q_new_me_magic_themes: "What are the NOT10 Nourish+ magical themes?",
@@ -1860,7 +1860,7 @@ translations.en = {
     recipes_search_placeholder: "Search a recipe or ingredient…",
     dictation_btn_aria: "Speak and it's written",
     dictation_mic_denied: "The microphone is blocked – allow it from the 🔒 next to the address bar, or in the phone settings",
-    faq_a_dictation: "Yes – tap the 🎤 microphone in the corner of the quick note or a notebook writing page, and speak: the words are written as you talk, in the app's language. Tap it again to stop. The first time, the browser asks for permission to use the microphone. Works in Chrome / Android and in Safari on iPhone. On a computer you need a microphone and a browser like Chrome, Edge or Safari – if something is missing, the message says exactly what.",
+    faq_a_dictation: "Yes – tap the 🎤 microphone in the corner of the quick note or a notebook writing page, and speak: the words are written as you talk, in the app's language. Tap it again to stop. The first time, the browser asks for permission to use the microphone. Works in Chrome / Android and in Safari on iPhone. On a computer you need a microphone and a browser like Chrome, Edge or Safari – if something is missing, the message says exactly what. Pauses don't stop it: it keeps listening until you tap again, for up to 10 minutes, and the screen stays on meanwhile. It works this way everywhere there's a microphone.",
     faq_q_press_twice: "What happens if I tap “Add” several times?", faq_a_press_twice: "It’s added only once. From the moment a button is tapped, it waits for the save to finish, and more taps in the meantime don’t add it again – everywhere in the app (Enter in a typing line too). If saving takes a moment, for example on a slow connection, the button dims a little until it’s saved. In quick lines, like in “Work tasks”, the line clears right away, and if saving didn’t work, the text comes back.",
     faq_q_dictation: "Can I speak instead of typing?",
     faq_a_secret_room: "A room that's only yours, inside NOT10 Nourish+ – a house inside a giant tree. You see one wall at a time and turn with the arrows (or a swipe). The first key comes after a ✓ on a meal on 3 different days and opens the door – and the whole room with it: the computer, the game, the record player, the shelf with the library inside and the cat. Then every challenge that ends (the challenge of the week too) gives a key that opens the next place: the star roof, the porch by the sea, the guitar and the diary, the breathing room, the forest path with yoga, the waterfall and a surprise on the roof – and the 8th challenge brings a bottle from the sea, with a note from Sky inside (or the letter from the past, if one was written). When something opens, an arrow shows the way to it. The little door at the bottom of the game machine opens too – for now the cabinet behind it is empty. On the star roof, a tapped star falls like a shooting star, and the cat sits on the cushion. The first time the shelf opens, a short tour shows what's on it – and the ? at the top shows it again.",
@@ -4348,4 +4348,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '876';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '877';

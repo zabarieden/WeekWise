@@ -1099,7 +1099,7 @@ function naiDiaryShowQ(ov, q) {
     if (!ta) return;
     let box = ov.querySelector('.nai-diary-q');
     if (!box) {
-        ta.insertAdjacentHTML('beforebegin', `<div class="nai-diary-q"><p class="nai-diary-q-text" dir="auto"></p><button type="button" class="nai-diary-q-x" aria-label="${nmEsc(t('nair_q_remove'))}" title="${nmEsc(t('nair_q_remove'))}">✕</button></div>`);
+        (ta.closest('.srp-diary-box') || ta).insertAdjacentHTML('beforebegin', `<div class="nai-diary-q"><p class="nai-diary-q-text" dir="auto"></p><button type="button" class="nai-diary-q-x" aria-label="${nmEsc(t('nair_q_remove'))}" title="${nmEsc(t('nair_q_remove'))}">✕</button></div>`);
         box = ov.querySelector('.nai-diary-q');
         box.querySelector('.nai-diary-q-x').addEventListener('click', () => {
             box.remove();
