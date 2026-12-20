@@ -109,8 +109,15 @@ const DISC_TOUR = {
         { id: 'x_water_quiz', section: 'nutrition-section', sub: 'water', icon: '💧', target: () => discEl('#water-quiz'), titleKey: 'water_quiz_title', text: 'dt_water_quiz_text' }],
     sport: ['m_sport',
         { id: 'x_sport_plan', section: 'sport-section', icon: '📋', target: () => discEl('#workout-plan-card'), titleKey: 'workout_plan_title', text: 'dt_sport_plan_text' },
+        // 🏋️ סיור האימונים המלא (בקשתה 2026-12-20: "לעשות סיור של האימונים כולל אימוני כח ומה שיש לי עכשיו זה ממש יפה"):
+        // האימון של היום (התחלה / הכוכב / ✓), עזרת ה-AI, שלוש הנקודות, ומסך אימון הכוח עצמו על אימון לדוגמה (wlTourDemo)
+        { id: 'x_sport_today', deep: true, soft: true, section: 'sport-section', icon: '⏱️', target: () => discEl('#workout-plan-card .wk-today:not(.is-none):not(.is-rest)'), titleKey: 'dt_sport_today_title', text: 'dt_sport_today_text' },
+        { id: 'x_sport_ai', deep: true, soft: true, section: 'sport-section', icon: '🌟', target: () => discEl('#workout-plan-card .mvai-row'), titleKey: 'dt_sport_ai_title', text: 'dt_sport_ai_text' },
+        { id: 'x_sport_more', deep: true, soft: true, section: 'sport-section', icon: '⚙️', target: () => discEl('#btn-workout-more'), titleKey: 'dt_sport_more_title', text: 'dt_sport_more_text' },
         // the card is closed by default (her ask 2026-12-13) - the tour opens it so its buttons are seen
         { id: 'x_sport_log', section: 'sport-section', icon: '🏋️', target: () => { const c = document.getElementById('workout-log-card'); if (c) c.classList.add('expanded'); return discEl(c); }, titleKey: 'wl_card_title', text: 'dt_sport_log_text' },
+        { id: 'x_sport_wl_sets', section: 'sport-section', wlDemo: true, icon: '🏋️', target: () => (typeof wlTourDemo === 'function' ? wlTourDemo('sets') : null), titleKey: 'dt_sport_wl_title', text: 'dt_sport_wl_sets_text' },
+        { id: 'x_sport_wl_head', deep: true, section: 'sport-section', wlDemo: true, icon: '⏱️', target: () => (typeof wlTourDemo === 'function' ? wlTourDemo('head') : null), titleKey: 'dt_sport_wl_title', text: 'dt_sport_wl_head_text' },
         { id: 'x_sport_add', deep: true, section: 'sport-section', icon: '🏃', target: () => discEl(document.getElementById('sport-type-picker')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'sport_add_title', text: 'dt_sport_add_text' }],
     recipes: ['m_recipes',
         { id: 'x_rec_add', section: 'nutrition-section', sub: 'recipes', icon: '➕', target: () => discEl(document.querySelector('#nutrition-section .recipes-top-btn.is-add')?.parentElement), titleKey: 'dt_rec_add_title', text: 'dt_rec_add_text' },
@@ -414,6 +421,8 @@ function ndStep(step) {
     ndStopTimers();
     const k = step && step.noteDemo;
     if (!(step && step.bookDemo)) bkClear();
+    // 🏋️ מסך אימון הכוח לדוגמה - רק בשלבים שלו
+    if (!(step && step.wlDemo) && typeof wlTourDemoClear === 'function') wlTourDemoClear();
     if (k !== 'notes') ndClearNotes();
     if (k !== 'today') ndClearToday();
     if (k !== 'cal') ndClearCal();

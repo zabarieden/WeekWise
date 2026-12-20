@@ -644,6 +644,51 @@ function wlClose() {
     if (!wl) wlStopRest(); else if (wlRestT) wlRestDraw();
     wlRenderCard();
 }
+// 🧭 הדגמה בסיור האימונים (2026-12-20, בקשתה: "לעשות סיור של האימונים כולל אימוני כח"): מסך האימון האמיתי עם אימון
+// כוח לדוגמה - רק לתצוגה: לא נשמר, אי אפשר לגעת בו, ואימון אמיתי שבאמצע (wl והטיוטה) לא משתנה. part = 'sets' | 'head'.
+// נסגר מ-ndStep (discover.js) בכל שלב בלי wlDemo ובסגירת הסיור
+function wlTourDemo(part) {
+    let ov = document.querySelector('.wl-ov.wl-demo');
+    if (!ov) {
+        if (document.querySelector('.wl-ov')) return null;   // אימון אמיתי פתוח - לא מסתירים אותו
+        const keep = wl;
+        const st = (w, r, done, pr) => ({ t: 'n', w, r, s: null, done: !!done, pr: !!pr });
+        wl = {
+            name: t('dt_sport_wl_demo_name'), kind: 'strength', startedAt: Date.now() - 754000,
+            exercises: [
+                { key: 'squat', name: '', sets: [st(40, 10, true), st(45, 10, true, true), st(45, 8)] },
+                { key: 'romanian_deadlift', name: '', sets: [st(30, 12), st(30, 12), st(30, 12)] },
+                { key: 'lat_pulldown', name: '', machine: '7', sets: [st(35, 10), st(35, 10), st(35, 10)] },
+            ],
+        };
+        ov = document.createElement('div');
+        ov.className = 'wl-ov wl-demo';
+        ov.inert = true;
+        ov.setAttribute('aria-hidden', 'true');
+        ov.innerHTML = `<div class="wl-sheet">
+            <div class="wl-head">
+                <button type="button" class="wl-x" tabindex="-1">✕</button>
+                <input type="text" class="wl-name" value="${wlEsc(wl.name)}" tabindex="-1" readonly>
+                <span class="wl-clock">12:34</span>
+                <button type="button" class="wl-menu-btn" tabindex="-1">⋯</button>
+                <button type="button" class="btn-primary wl-finish" tabindex="-1">${wlEsc(t('wl_finish'))}</button>
+            </div>
+            <span class="wl-demo-tag">${wlEsc(t('hf_block_demo'))}</span>
+            <div class="wl-body" id="wl-body"></div>
+            <div class="wl-rest wl-demo-rest"><button type="button" class="wl-rest-main" tabindex="-1"><span class="wl-rest-label">${wlEsc(t('wl_rest'))}</span><b><bdi class="wl-rest-time">1:12</bdi></b></button><span class="wl-rest-acts"><button type="button" class="wl-rest-btn" tabindex="-1"><bdi>+15″</bdi></button><span class="wl-rest-sep" aria-hidden="true">·</span><button type="button" class="wl-rest-btn" tabindex="-1">${wlEsc(t('wl_rest_skip'))}</button></span><i class="wl-rest-bar" style="width:80%"></i></div>
+        </div>`;
+        (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+        try { wlRender(); } finally { wl = keep; }
+        const body = ov.querySelector('#wl-body');
+        if (body) body.removeAttribute('id');
+        ov.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+        ov.querySelectorAll('input, button').forEach(i => { i.readOnly = true; i.tabIndex = -1; });
+    }
+    const el = part === 'head' ? ov.querySelector('.wl-head') : ov.querySelector('.wl-ex');
+    return el && typeof appTourVisible === 'function' ? appTourVisible(el) : el;
+}
+function wlTourDemoClear() { document.querySelectorAll('.wl-ov.wl-demo').forEach(x => x.remove()); }
+
 // ⏱️ כמה זמן עבר מתחילת האימון
 let wlClockTimer = null;
 function wlTick() {
@@ -941,7 +986,7 @@ function wlRestBox() {
         box.setAttribute('role', 'status');
         box.addEventListener('click', wlRestClick);
     }
-    const sheet = document.querySelector('.wl-ov .wl-sheet');
+    const sheet = document.querySelector('.wl-ov:not(.wl-demo) .wl-sheet');
     const host = sheet || document.querySelector('.phone-wrapper') || document.body;
     if (box.parentNode !== host) host.appendChild(box);
     box.classList.toggle('is-float', !sheet);

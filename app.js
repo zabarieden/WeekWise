@@ -2814,7 +2814,7 @@ const APP_TOUR_WORLDS = {
     meals: { icon: '🍽️', key: 'nutrition_daily_tracker_title', ids: ['m_meals', 'x_meals_row', 'x_meals_goal', 'x_meals_copy', 'x_meals_repeat'] },
     calories: { icon: '🔥', key: 'calorie_metrics_title', ids: ['m_calories', 'x_kcal_stats', 'x_kcal_goal', 'x_kcal_month', 'x_kcal_weight'] },
     water: { icon: '💧', key: 'water_title', ids: ['m_water', 'x_water_lake', 'x_water_cups', 'x_water_quiz'] },
-    sport: { icon: '🏋️', key: 'hamburger_sport_tracking_label', ids: ['m_sport', 'x_sport_plan', 'x_sport_log', 'x_sport_add'] },
+    sport: { icon: '🏋️', key: 'hamburger_sport_tracking_label', ids: ['m_sport', 'x_sport_plan', 'x_sport_today', 'x_sport_ai', 'x_sport_more', 'x_sport_log', 'x_sport_wl_sets', 'x_sport_wl_head', 'x_sport_add'] },
     budget: { icon: '💰', key: 'bottom_tab_finance', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_cycle', 'x_fin_cats', 'x_fin_inst', 'x_fin_standing', 'x_fin_cards', 'x_fin_history', 'x_fin_ai'] },
     receipts: { icon: '🧾', key: 'receipts_entry_title', ids: ['m_receipts', 'x_receipts', 'x_receipts_mail'] },
     work: { icon: '💻', key: 'work_title', ids: ['m_work', 'x_work_quick', 'x_work_new', 'x_work_week', 'x_work_top', 'x_work_link'] },

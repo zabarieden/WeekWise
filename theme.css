@@ -18116,6 +18116,12 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .srp-diary-box .srp-diary-input { margin: 0; display: block; }
 .srp-diary-box:has(.nai-mic) .srp-diary-input { padding-inline-end: 54px; }
 
+/* App tour, Workouts topic: the strength workout screen with a sample workout - only to look at */
+.wl-ov.wl-demo { pointer-events: none; }
+.wl-demo .wl-sheet { overflow: hidden; }
+.wl-demo-tag { flex: none; align-self: center; margin: 8px auto 0; padding: 3px 14px; border-radius: 999px; background: color-mix(in srgb, var(--accent-purple, #a78bfa) 20%, var(--bg-sheet)); border: 1px solid color-mix(in srgb, var(--accent-purple, #a78bfa) 45%, transparent); color: var(--text-primary); font-size: .78rem; font-weight: 700; }
+.wl-demo .wl-rest-main { cursor: default; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
