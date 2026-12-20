@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=935" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=936" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -2908,7 +2908,7 @@
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
                 <button type="button" class="settings-back-btn" onclick="closeVideoGuide(); openModal('modal-settings-drawer'); openSettingsSubscreen('support');"><svg class="settings-back-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg><span data-i18n="settings_back_btn">Back</span></button>
                 <h3 class="sup-title"><span class="sup-ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3.4"/><path class="f" d="M10.3 9.2v5.6l4.7-2.8z"/></svg></span><span data-i18n="settings_video_guide_btn" data-i18n-noemoji>Video guide</span></h3>
-                <div class="video-guide-frame"><video id="video-guide-player" playsinline controls preload="none"></video></div>
+                <div class="video-guide-frame"><video id="video-guide-player" playsinline controls preload="none"></video><div class="vid-caps is-empty" id="video-guide-caps" aria-hidden="true"></div></div>
                 <button type="button" class="btn-clear-specific" onclick="closeVideoGuide()" data-i18n="close_btn">Close</button>
             </div>
         </div>
@@ -5658,7 +5658,7 @@
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
     <script src="i18n/core.js?v=887"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=80"></script>
+    <script src="nourish-loader.js?v=81"></script>
     <script src="app.js?v=893"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
@@ -5673,7 +5673,7 @@
     <script src="ai-chat.js?v=37"></script>
     <!-- ❓ עזרה בתוך העוזר: שאלות על האפליקציה, מתוך השאלות והתשובות (2026-12-16) -->
     <script src="ai-help.js?v=5"></script>
-    <script src="video-guide.js?v=6"></script>
+    <script src="video-guide.js?v=7"></script>
     <script src="goals-library.js?v=14"></script>
     <script src="goals-month.js?v=1"></script>
     <script src="dream-diary.js?v=7"></script>

@@ -12,7 +12,47 @@ function videoGuideLang() {
 
 // הכתוביות של השפה הנוכחית בלבד, דלוקות מההתחלה
 function videoGuideShowSubs(v, lang) {
+    if (videoCaptionsBind(v, document.getElementById('video-guide-caps'), lang)) return;
     for (const tr of v.textTracks) tr.mode = tr.language === lang ? 'showing' : 'disabled';
+}
+
+// 💬 הכתוביות מתחת לסרטון ולא עליו (בקשתה 2026-12-20: "מתחת לסרטון, בקופסה מעוגלת יפה, רקע יפה במקום השחור") - לכל
+// הסרטונים באפליקציה (ההדרכה ו-Nourish+). ה-track נשאר 'hidden' (הכתוביות נטענות ו-cuechange עובד) והטקסט נכתב לקופסה;
+// במסך מלא אין קופסה - אז הנגן מציג את הכתוביות שלו
+function videoCaptionsBind(v, box, lang) {
+    if (!v || !box) return false;
+    box.setAttribute('dir', ['he', 'ar', 'ur'].includes(lang) ? 'rtl' : 'ltr');
+    box.setAttribute('lang', lang);
+    const full = () => document.fullscreenElement === v || document.webkitFullscreenElement === v || !!v.webkitDisplayingFullscreen;
+    const render = () => {
+        let txt = '';
+        for (const tr of v.textTracks) { if (tr.language !== lang || !tr.activeCues) continue; const c = tr.activeCues[0]; if (c) txt = String(c.text || ''); }
+        txt = txt.replace(/\s*\n\s*/g, ' ').trim();
+        let span = box.querySelector('.vid-caps-t');
+        if (!span) { span = document.createElement('span'); span.className = 'vid-caps-t'; box.appendChild(span); }
+        if (txt) span.textContent = txt;   // the last line stays while it fades out
+        box.classList.toggle('is-empty', !txt);
+    };
+    const mode = () => {
+        const f = full();
+        for (const tr of v.textTracks) {
+            tr.mode = tr.language === lang ? (f ? 'showing' : 'hidden') : 'disabled';
+            if (tr.language === lang) tr.oncuechange = render;
+        }
+        render();
+    };
+    v.__capsMode = mode;
+    if (!v.__capsBound) {
+        v.__capsBound = true;
+        const again = () => { if (v.__capsMode) v.__capsMode(); };
+        ['loadedmetadata', 'play', 'seeked', 'webkitbeginfullscreen', 'webkitendfullscreen'].forEach(ev => v.addEventListener(ev, again));
+        document.addEventListener('fullscreenchange', () => { if (v.isConnected) again(); });
+        document.addEventListener('webkitfullscreenchange', () => { if (v.isConnected) again(); });
+        if (v.textTracks && v.textTracks.addEventListener) v.textTracks.addEventListener('addtrack', again);
+        v.addEventListener('ended', () => box.classList.add('is-empty'));
+    }
+    mode();
+    return true;
 }
 
 function openVideoGuide() {

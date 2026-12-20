@@ -1623,7 +1623,8 @@ function nmRenderSales(root) {
 // אבל תכין ותעלה"; "עם הפרטים הטובים וההתקדמות", ואתגר עם חבר בכמה מילים). כדקה, אותו קול כמו סרטון ההדרכה, בלי Sky
 // בתמונה (שיישאר מסתורי) ובלי מה שמאחורי הדלתות. הכתוביות בשפת האפליקציה (video/nourish-subs/<lang>.vtt, 33 שפות).
 // הקובץ נטען רק כשמנגנים (preload="none"), ונעצר כשהעמוד כבר לא נראה (מעבר למסך אחר)
-const NM_SALES_VIDEO_V = 2;
+// v3 (her notes 12-20): shorter, what you like to eat, the map + a room, the dream journal, ending on food + dreams; subtitles UNDER the video
+const NM_SALES_VIDEO_V = 3;
 function nmSalesVideoLang() { return typeof videoGuideLang === 'function' ? videoGuideLang() : 'en'; }
 function nmSalesVideoHtml() {
     const v = NM_SALES_VIDEO_V, lang = nmSalesVideoLang();
@@ -1632,15 +1633,19 @@ function nmSalesVideoHtml() {
             <video class="nm-sales-video-player" playsinline controls preload="none" poster="video/nourish-poster.jpg?v=${v}" src="video/nourish.mp4?v=${v}" aria-label="NOT10 Nourish+">
                 <track kind="subtitles" srclang="${lang}" label="${lang.toUpperCase()}" src="video/nourish-subs/${lang}.vtt?v=${v}" default>
             </video>
+            <div class="vid-caps is-empty" aria-hidden="true"></div>
         </div>`;
 }
 function nmSalesVideoBind(root) {
     const v = root.querySelector('.nm-sales-video-player');
     if (!v) return;
     const lang = nmSalesVideoLang();
-    const subs = () => { for (const tr of v.textTracks) tr.mode = tr.language === lang ? 'showing' : 'disabled'; };
-    v.addEventListener('loadedmetadata', subs);
-    v.addEventListener('play', subs);
+    // the subtitles in a box UNDER the video (video-guide.js); without it - the player's own
+    if (!(typeof videoCaptionsBind === 'function' && videoCaptionsBind(v, root.querySelector('.nm-sales-video .vid-caps'), lang))) {
+        const subs = () => { for (const tr of v.textTracks) tr.mode = tr.language === lang ? 'showing' : 'disabled'; };
+        v.addEventListener('loadedmetadata', subs);
+        v.addEventListener('play', subs);
+    }
     if (typeof IntersectionObserver === 'function') {
         new IntersectionObserver(list => { if (list.some(e => !e.isIntersecting) && !v.paused) v.pause(); }).observe(v);
     }

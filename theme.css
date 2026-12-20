@@ -18414,6 +18414,15 @@ html.light-mode #btn-home-goals { --hglow: color-mix(in srgb, var(--accent-purpl
 .wm-new-btns .wm-btn { min-width: 0; overflow-wrap: anywhere; }
 .sr-reveal-what { position: relative; margin: 0; max-width: 100%; font-size: .86rem; line-height: 1.5; color: #e9e0f7; overflow-wrap: anywhere; animation: srRowIn .5s 1s both; }
 @media (prefers-reduced-motion: reduce) { .wm-new-card, .sr-reveal-what { animation: none; } }
+/* 💬 subtitles UNDER the videos (guide + Nourish+), in a soft rounded box as wide as the video – never over the picture */
+.video-guide-frame, .nm-sales-video { flex-direction: column; align-items: center; }
+.video-guide-frame video { height: min(58vh, 580px); }
+.nm-sales-video-player { height: min(54vh, 520px); }
+.vid-caps { box-sizing: border-box; width: calc(min(58vh, 580px) * 9 / 16); max-width: 100%; min-height: calc(4.2em + 20px); margin-top: 10px; padding: 10px 14px; border-radius: 18px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: .84rem; line-height: 1.4; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; background: linear-gradient(135deg, color-mix(in srgb, var(--accent-purple) 28%, transparent), color-mix(in srgb, var(--accent-pink) 22%, transparent)); border: 1px solid color-mix(in srgb, var(--accent-pink) 34%, transparent); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent-purple) 14%, transparent), inset 0 1px 0 rgba(255, 255, 255, .25); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.nm-sales-video .vid-caps { width: calc(min(54vh, 520px) * 9 / 16); }
+.vid-caps-t { transition: opacity .25s ease; }
+.vid-caps.is-empty .vid-caps-t { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .vid-caps-t { transition: none; } }
 /* the key celebration never runs off a short screen: the card scrolls inside; a few keys at once = smaller key + tighter rows */
 .sr-reveal { grid-template-rows: minmax(0, 1fr); }
 .sr-reveal-card > * { flex-shrink: 0; }
