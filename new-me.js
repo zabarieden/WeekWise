@@ -1510,6 +1510,8 @@ async function renderNewMe() {
     if (entryBusy) return;
     // החדר הסודי: מפתח חדש שעוד לא נחשף (למשל היום השלישי עם New Me) + כפתור המפתח של מנהלת המוצר
     if (typeof roomCheckNewKeys === 'function') roomCheckNewKeys();
+    // 📖 המעבר הראשון למקום הבא במפה פותח את יומן החלומות מזכוכית (dream-journal.js) - פעם אחת, עם זיקוקים, הסבר וסיור קצר
+    if (typeof djGlassCheck === 'function') setTimeout(djGlassCheck, 2500);
     // ✅ סיכום הקלוריות אחרי ששעות הארוחות חוברו לשגרה (סעיף 19)
     if (nmMaybeKcalConfirm()) return;
     // ✨ העולם הקסום - הזמנה חד-פעמית לבחור ערכה קסומה (במקום החלפה אוטומטית אחרי הקנייה)

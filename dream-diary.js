@@ -137,6 +137,7 @@ function dreamRowHtml(d) {
                 ${dreamCatPickerHtml(dreamEditCat, 'data-ecat')}
                 <div class="dream-edit-actions">
                     <button type="button" class="dream-del" data-del="${d.id}" aria-label="${dreamEsc(t('dream_delete'))}" title="${dreamEsc(t('dream_delete'))}">${DREAM_X}</button>
+                    ${d.done_at || typeof openDreamJournalFromItem !== 'function' ? '' : `<button type="button" class="dream-to-dj" data-todj="${d.id}">${typeof DJ_BOOK_SVG !== 'undefined' ? DJ_BOOK_SVG : ''}<span>${dreamEsc(t('dj_from_item'))}</span></button>`}
                     <button type="button" class="dream-save" data-save="${d.id}">${dreamEsc(t('save_generic'))}</button>
                 </div>
             </div>
@@ -264,7 +265,10 @@ function dreamRender() {
         const sv = e.target.closest('[data-save]');
         if (sv) { dreamSaveEdit(sv.dataset.save); return; }
         const del = e.target.closest('[data-del]');
-        if (del) dreamDelete(del.dataset.del);
+        if (del) { dreamDelete(del.dataset.del); return; }
+        // 📖 "לפתוח לזה יומן" - יומן החלומות שלי מתחיל מהחלום הזה (dream-journal.js)
+        const dj = e.target.closest('[data-todj]');
+        if (dj && typeof openDreamJournalFromItem === 'function') openDreamJournalFromItem(dj.dataset.todj);
     };
 }
 

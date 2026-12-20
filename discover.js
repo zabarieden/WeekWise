@@ -240,6 +240,11 @@ const DISC_TOUR = {
         { id: 'x_theme_worlds', ctx: 'settings_sub', sub: 'appearance', icon: DISC_PALETTE_SVG, target: () => discFold('special', '.theme-swatch[data-theme="space_rocket"]'), titleKey: 'theme_special_section_label', text: 'dt_theme_worlds_text' },
         { id: 'x_theme_magic', ctx: 'settings_sub', sub: 'appearance', icon: DISC_PALETTE_SVG, target: () => discFold('magic'), titleKey: 'theme_magic_section_label', text: 'dt_theme_magic_text' },
         { id: 'x_theme_text', ctx: 'settings_sub', sub: 'appearance', icon: DISC_PALETTE_SVG, target: () => discTextColors(), titleKey: 'settings_text_color_label', text: 'dt_theme_text_text' }],
+    // 📖 יומן החלומות שלי (2026-12-20): איפה הוא בתפריט, ואז על יומן לדוגמה (djTourDemo) - היומן עצמו, ו"החלום התגשם" עם המדף.
+    // גם הסיור הקצר אחרי שהזכוכית נפתחת ב-NOT10 Nourish+ (djShowGlassUnlock)
+    dreamj: ['m_dreamj',
+        { id: 'x_dreamj_book', ctx: 'home', djDemo: true, icon: '📖', target: () => (typeof djTourDemo === 'function' ? djTourDemo('book') : null), titleKey: 'dj_menu', text: 'dt_dreamj_book_text' },
+        { id: 'x_dreamj_true', ctx: 'home', djDemo: true, icon: '🌟', target: () => (typeof djTourDemo === 'function' ? djTourDemo('true') : null), titleKey: 'dj_came_true', text: 'dt_dreamj_true_text' }],
 };
 function discTourSteps(step) {
     if (typeof APP_TOUR_STEPS === 'undefined') return null;
@@ -427,6 +432,8 @@ function ndStep(step) {
     if (!(step && step.bookDemo)) bkClear();
     // 🏋️ מסך אימון הכוח לדוגמה - רק בשלבים שלו
     if (!(step && step.wlDemo) && typeof wlTourDemoClear === 'function') wlTourDemoClear();
+    // 📖 יומן החלומות לדוגמה - רק בשלבים שלו
+    if (!(step && step.djDemo) && typeof djTourDemoClear === 'function') djTourDemoClear();
     if (k !== 'notes') ndClearNotes();
     if (k !== 'today') ndClearToday();
     if (k !== 'cal') ndClearCal();
@@ -577,7 +584,8 @@ async function discMaybeShow() {
         for (const s of discOrder()) {
             const v = shown[s.id];
             if (discWasShown(v) || v === 'had') continue;
-            if (String(v || '').startsWith('later:') && v.slice(6) >= today) continue;
+            // 🔒 מה שנסגר ב-✕ לפני 2026-12-20 ("חוזר מחר" הישן), והגילוי האחרון שהוצג ולא נרשם - כבר נראו, לא חוזרים
+            if (String(v || '').startsWith('later:') || (st.lastId === s.id && st.last && !v)) { shown[s.id] = 'seen'; continue; }
             if (discKnownByTour(s)) { shown[s.id] = 'had'; continue; }
             // fresh = כמו בחשבון ריק (איפוס הסיורים של המפתחת, ר' devToursFreshStart ב-app.js): לא מדלגים על מה שכבר בשימוש
             if (s.id !== 'all' && !st.fresh && await s.used()) { shown[s.id] = 'had'; continue; }

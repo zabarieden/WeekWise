@@ -2707,6 +2707,8 @@ const APP_TOUR_STEPS = [
     { id: 'm_keep', ch: 'menu', ctx: 'menu', icon: '📷', titleKey: 'keep_title', target: '[data-tour="m-keep"]', text: 'apptour_m_keep_text' },
     { id: 'm_notes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-notes"]', text: 'apptour_m_notes_text' },
     { id: 'm_shopping', ch: 'menu', ctx: 'menu', target: '[data-tour="m-shopping"]', text: 'apptour_m_shopping_text', link: 'apptour_m_shopping_link' },
+    // 📖 יומן החלומות שלי (dream-journal.js, 2026-12-20) - אחרי רשימת הקניות
+    { id: 'm_dreamj', ch: 'menu', ctx: 'menu', icon: '📖', titleKey: 'dj_menu', target: '[data-tour="m-dreamj"]', text: 'apptour_m_dreamj_text' },
     { id: 'm_recipes', ch: 'menu', ctx: 'menu', target: '[data-tour="m-recipes"]', text: 'apptour_m_recipes_text', link: 'apptour_m_recipes_link' },
     { id: 'm_meals', ch: 'menu', ctx: 'menu', target: '[data-tour="m-meals"]', text: 'apptour_m_meals_text', link: 'apptour_m_meals_link' },
     { id: 'm_presets', ch: 'menu', ctx: 'menu', target: '[data-tour="m-presets"]', text: 'apptour_m_presets_text' },
@@ -2822,12 +2824,14 @@ const APP_TOUR_WORLDS = {
     keep: { icon: '📷', key: 'keep_title', ids: ['m_keep', 'x_keep_add'] },
     notes: { icon: '📝', key: 'notes_title', ids: ['noteline', 'm_notes', 'x_notes_add', 'x_notes_triage', 'x_notes_to_today', 'x_notes_to_cal', 'x_notes_look'] },
     shopping: { icon: '🛒', key: 'general_title', ids: ['notedest', 'm_shopping', 'x_shop_add', 'x_shop_list', 'x_shop_basics', 'x_shop_order', 'x_shop_share', 'x_shop_holiday', 'x_shop_again'] },
+    // 📖 יומן החלומות שלי - היומן על יומן לדוגמה (djTourDemo ב-dream-journal.js), ואז "החלום התגשם" והמדף
+    dreamj: { icon: '📖', key: 'dj_menu', ids: ['m_dreamj', 'x_dreamj_book', 'x_dreamj_true'] },
     mylists: { icon: '📋', key: 'mylists_title', ids: ['x_myl_settings'] },
     bag: { icon: '🎒', key: 'study_menu_label', ids: ['m_study', 'nb_inside', 'nb_add', 'nb_examples', 'nb_search', 'nb_pocket'] },
 };
 // 🎨 בבחירת העולמות של הסיור - אותו אייקון מצויר כמו בפריט של התפריט ☰ (הבחירה שלה 2026-12-19 בלילה), כדי שיזהו אותו.
 // פריט שהאייקון שלו עדיין אימוג'י (למשל התיק שלי 🎒) - נשאר עם האייקון שבעולם
-const APP_TOUR_WORLD_MENU = { calendar: 'm-myweek', routine: 'm-routine', goals: 'm-vision', books: 'm-books', recipes: 'm-recipes', presets: 'm-presets', meals: 'm-meals', calories: 'm-calories', water: 'm-water', sport: 'm-sport', budget: 'm-budget', receipts: 'm-receipts', work: 'm-work', links: 'm-links', keep: 'm-keep', notes: 'm-notes', shopping: 'm-shopping', bag: 'm-study' };
+const APP_TOUR_WORLD_MENU = { calendar: 'm-myweek', routine: 'm-routine', goals: 'm-vision', books: 'm-books', recipes: 'm-recipes', presets: 'm-presets', meals: 'm-meals', calories: 'm-calories', water: 'm-water', sport: 'm-sport', budget: 'm-budget', receipts: 'm-receipts', work: 'm-work', links: 'm-links', keep: 'm-keep', notes: 'm-notes', shopping: 'm-shopping', dreamj: 'm-dreamj', bag: 'm-study' };
 function appTourWorldIcon(wid) {
     const w = APP_TOUR_WORLDS[wid];
     const mid = APP_TOUR_WORLD_MENU[wid];
@@ -2843,7 +2847,7 @@ const APP_TOUR_TOPICS = [
     { id: 'food', icon: '🥗', key: 'apptour_int_food', worlds: ['recipes', 'meals', 'presets', 'calories', 'water'], more: ['m_newme'] },
     { id: 'sport', icon: '🏋️', key: 'apptour_int_sport', worlds: ['sport'] },
     { id: 'money', icon: '💰', key: 'apptour_int_money', worlds: ['budget', 'receipts'] },
-    { id: 'lists', icon: '📝', key: 'apptour_int_lists', worlds: ['work', 'links', 'keep', 'notes', 'shopping', 'mylists', 'bag'] },
+    { id: 'lists', icon: '📝', key: 'apptour_int_lists', worlds: ['work', 'links', 'keep', 'notes', 'shopping', 'dreamj', 'mylists', 'bag'] },
     { id: 'settings', icon: '⚙️', key: 'settings_title', pick: s => s.ch === 'settings' },
 ];
 // כל השלבים של נושא (בלי כפילויות - פתקים וקניות חולקים את כפתור הפתק המהיר)
@@ -13638,7 +13642,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'friend_challenge_link', 'myday_all_done', 'myday_food', 'fd_mood', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_note_glow','home_lists_btn', 'home_focus', 'place_nav', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
     { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
-    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'keep', 'my_lists'] },
+    { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'keep', 'my_lists', 'dream_journal', 'dream_journal_done'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'bag_nb_order', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes', 'quote_practice', 'quote_photo'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'add_reminder', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
@@ -13652,7 +13656,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'premium', head: 'faq_cat_ai', ids: ['which_ai_button', 'ai_chat', 'ai_dest', 'ai_money', 'ai_chat_food_fix', 'ai_food_qty', 'ai_edit_or_delete', 'ai_understands', 'ai_skip_once', 'ai_phrasing_tips', 'ai_mixed_request', 'ai_bounded_duration', 'ai_ask_what', 'ai_reminder_in_text', 'ai_local_fallback', 'daily_focus_prompt', 'smart_split', 'sport_workout_ai', 'table_ai_builder', 'photo_scan_recipe', 'recipe_scan_multi', ...(recipeLinkLive() ? ['recipe_link'] : []), 'food_not_fried_default'] },
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
     { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'new_me_custom_kcal', 'new_me_tracking', 'new_me_ai_log', 'nm_ai_help', 'nm_ai_plate', 'new_me_swap', 'nm_ai_swap_tools', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_free_day', 'new_me_month', 'nm_ai_insights', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'nm_ai_more', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link', 'nm_hunger', 'nm_week_tip'] },
-    { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'nm_ai_sky', 'new_me_week_challenge', 'new_me_challenges', 'nm_friend_challenge', 'nm_ai_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar', 'nm_ai_room'] },
+    { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'nm_ai_sky', 'new_me_week_challenge', 'new_me_challenges', 'nm_friend_challenge', 'nm_ai_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar', 'nm_ai_room', 'dream_journal_glass'] },
     { tab: 'settings', head: 'settings_cat_appearance', ids: ['change_language', 'night_mode', 'theme_mode', 'text_size', 'settings_folds', 'ai_icon'] },
     { tab: 'settings', head: 'settings_cat_personalization', ids: ['myday_water_toggle', 'ai_budget_switch'] },
     { tab: 'settings', head: 'settings_cat_notifications', ids: ['notifications_not_arriving', 'reminder_chime', 'notification_action_buttons', 'reminders_one_place'] },
@@ -13661,6 +13665,8 @@ const HELP_FAQ_GROUPS = [
 ];
 // שאלות שמופיעות רק כשהן רלוונטיות
 const HELP_FAQ_WHEN = {
+    // 📖 יומן החלומות מזכוכית - מתנה של NOT10 Nourish+ (הפתעה): השאלה מופיעה רק אחרי שהזכוכית נפתחה (djGlassOn ב-dream-journal.js)
+    dream_journal_glass: () => typeof djGlassOn === 'function' && djGlassOn(),
     // חבילת 5,000 הפעולות - רק כשהיא באמת זמינה (AIQ_5000_ON ב-ai-topup.js)
     ai_big_pack: () => typeof AIQ_5000_ON !== 'undefined' && AIQ_5000_ON,
     // 📷 דף אימון מוכן - רק כשהסריקה דלוקה (WL_SCAN_ON ב-workout-log.js)

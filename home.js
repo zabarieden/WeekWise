@@ -2158,6 +2158,8 @@ function renderHomeChips() {
     if (box.querySelector('.home-chip-good')) setTimeout(maybeIntroGoodThings, 1200);
     // 🧾 הפינוק שהוזמן השבוע - פתק מרחף מתחת לצ'יפים (treats.js)
     if (typeof treatHomeRender === 'function') treatHomeRender();
+    // 📖 "החלום שלי: ..." - כשבחרו להציג אותו במסך הבית (dream-journal.js)
+    if (typeof djHomeRender === 'function') djHomeRender();
 }
 
 // --- 🌦️ מזג אוויר בשמיים: כבוי כברירת מחדל (צריך אישור מיקום). המיקום המשוער (מעוגל לכקילומטר)

@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=929" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=930" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -356,6 +356,8 @@
                     <div class="home-chips hidden" id="home-chips"></div>
                     <!-- 🧾 פינוק שהוזמן השבוע - פתק קטן שמרחף עד "עשיתי ✓" (treats.js treatHomeRender) -->
                     <div class="home-treat-ticket hidden" id="home-treat-ticket" role="group" data-i18n-aria-label="treat_ordered" aria-label="This week's order"></div>
+                    <!-- 📖 "החלום שלי: ..." - החלום הפתוח ביומן החלומות, כשבחרו להציג אותו במסך הבית (dream-journal.js djHomeRender) -->
+                    <button type="button" class="home-dream-line hidden" id="home-dream-line" onclick="openDreamJournal()"></button>
                     <!-- ✏️ שורת כתיבה במקום כפתור "פתק מהיר" (מסך הבית - עיצוב 2, לפי בחירה מפורשת): כותבים, ➤ או Enter שומר.
                          📝 בתחילת השורה מחליף ל-🛒 רשימת הקניות; 🎤 - מדברים וזה נכתב (home.js) -->
                     <div class="home-note-line" id="home-note-line">
@@ -1813,6 +1815,11 @@
                     <button type="button" data-tour="m-shopping" class="hamburger-drawer-item" onclick="navigateFromMenu('my-center-section', 'shopping')">
                         <span class="hamburger-drawer-item-icon"><svg class="mi mi-basket" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M11.5 8.5a2 1.6 0 1 1-4 0 2 1.6 0 0 1 4 0z" fill="url(#mi-m)"/><path class="mi-o" d="M15.8 8.2a1.8 1.8 0 1 1-3.6 0 1.8 1.8 0 0 1 3.6 0z" fill="url(#mi-y)"/><path class="mi-l" d="M7 10l3-6M17 10l-3-6"/><path class="mi-o" d="M3 10h18l-2 9.5a2 2 0 0 1-2 1.5H7a2 2 0 0 1-2-1.5z" fill="url(#mi-p)"/><path class="mi-w" d="M8.5 13v5M12 13v5M15.5 13v5"/></svg></span>
                         <span class="hamburger-drawer-item-title" data-i18n="general_title">Shopping List</span>
+                    </button>
+                    <!-- 📖 יומן החלומות שלי (dream-journal.js, 2026-12-20) - לכולם, אחרי רשימת הקניות -->
+                    <button type="button" data-tour="m-dreamj" class="hamburger-drawer-item" onclick="closeHamburgerMenu(); openDreamJournal();">
+                        <span class="hamburger-drawer-item-icon"><svg class="mi mi-dreamj" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M6.5 2.5h11A1.5 1.5 0 0 1 19 4v13.5H7a2 2 0 0 0-2 2V4a1.5 1.5 0 0 1 1.5-1.5z" fill="url(#mi-v)"/><path class="mi-o" d="M5 19.5a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z" fill="url(#mi-g)"/><path class="mi-o" d="M12 5.6l1.15 2.45 2.65.3-1.97 1.8.55 2.62L12 11.43l-2.38 1.34.55-2.62L8.2 8.35l2.65-.3z" fill="url(#mi-y)"/><path class="mi-s" d="M17.5 12.4Q17.75 13.55 18.9 13.8Q17.75 14.05 17.5 15.2Q17.25 14.05 16.1 13.8Q17.25 13.55 17.5 12.4z" fill="url(#mi-s)"/></svg></span>
+                        <span class="hamburger-drawer-item-title" data-i18n="dj_menu">My dream journal</span>
                     </button>
                     <!-- 🪶 היומן מ-New Me - רק למי שבחר/ה להוסיף אותו לתפריט (אפשר רק אחרי שהיומן נפתח בחדר), ר' updateDiaryMenuItem -->
                     <button type="button" class="hamburger-drawer-item hidden" id="hamburger-diary-item" onclick="closeHamburgerMenu(); openDiaryFromMenu();">
@@ -5634,10 +5641,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=880"></script>
+    <script src="i18n/core.js?v=881"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=76"></script>
-    <script src="app.js?v=889"></script>
+    <script src="nourish-loader.js?v=77"></script>
+    <script src="app.js?v=890"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5654,7 +5661,9 @@
     <script src="video-guide.js?v=6"></script>
     <script src="goals-library.js?v=14"></script>
     <script src="goals-month.js?v=1"></script>
-    <script src="dream-diary.js?v=6"></script>
+    <script src="dream-diary.js?v=7"></script>
+    <!-- 📖 יומן החלומות שלי (2026-12-20): חלום אחד בכל פעם, והוא הופך לזכוכית כשהוא מתגשם -->
+    <script src="dream-journal.js?v=1"></script>
     <script src="treats.js?v=5"></script>
     <script src="change.js?v=21"></script>
     <script src="bag.js?v=13"></script>
@@ -5671,7 +5680,7 @@
     <script src="books.js?v=20"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=12"></script>
-    <script src="home.js?v=118"></script>
+    <script src="home.js?v=119"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=10"></script>
     <script src="meals-table.js?v=5"></script>
@@ -5680,7 +5689,7 @@
     <script src="progress.js?v=7"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=9"></script>
-    <script src="discover.js?v=41"></script>
+    <script src="discover.js?v=42"></script>
     <script src="goals-peek.js?v=6"></script>
     <script src="shop-depts.js?v=3"></script>
     <script src="shop-holidays.js?v=2"></script>
