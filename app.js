@@ -5305,6 +5305,9 @@ function renderHomeGreeting() {
 // עריכה מהירה של משימה קבועה מהלו"ז - נפתחת גם מ"הצצה ליום" (בעתיד, אם
 // ייווסף קישור עריכה שם) וגם מפירוט היום בלוח החודשי (renderSelectedCalendarDay)
 let editingGlanceTaskId = null;
+// היום והתאריך שממנו נפתח החלון (למחיקה של "רק את זה"); בלי תאריך - הפעם הקרובה של אותו יום
+let editingGlanceTaskDate = '';
+let editingGlanceTaskDay = '';
 
 // בורר היום (glance-edit-task-day-select) לא היה קיים עד היום - נוסף לפי
 // בקשה מפורשת, כך שגם "עדכון" יכול להעביר משימה קבועה ליום אחר (לא רק
@@ -5318,8 +5321,10 @@ function populateGlanceTaskDaySelect(selectedDay) {
 
 // שדות תזכורת - לא היו זמינים כאן עד היום (רק בטופס ההוספה הישן של הטבלה
 // השבועית שהוסרה) - נוספו כדי לא לאבד את היכולת, לפי בקשה מפורשת
-function openGlanceTaskEditor(id, title, time, day, reminderMinutes, reminderText) {
+function openGlanceTaskEditor(id, title, time, day, reminderMinutes, reminderText, dateStr) {
     editingGlanceTaskId = id;
+    editingGlanceTaskDay = day || '';
+    editingGlanceTaskDate = dateStr || '';
     document.getElementById('glance-edit-task-title-input').value = title || '';
     document.getElementById('glance-edit-task-time-input').value = time || '';
     const endEl = document.getElementById('glance-edit-task-end-input');
@@ -5415,9 +5420,27 @@ async function duplicateGlanceTask() {
 
 async function deleteGlanceTaskEdit() {
     if (!editingGlanceTaskId || !supabaseClient) return;
-    await supabaseClient.from('weekly_schedule').delete().eq('id', editingGlanceTaskId);
-    closeModal('modal-edit-glance-task');
-    await Promise.all([loadWeeklySchedule(), loadTodayTasks(), loadMonthlyCalendarGrid()]);
+    const done = await askDeleteWeeklyItem(editingGlanceTaskId, editingGlanceTaskDate, editingGlanceTaskDay);
+    if (done) closeModal('modal-edit-glance-task');
+}
+// 🗑️ מחיקה של משימה קבועה (לפי בקשתה 2026-12-20 - "חשוב"): שואלים כמו בסדרה ביומן -
+// "רק את זה · התאריך" = הפעם הזו נכנסת ל-skip_dates (המשימה נשארת בשאר השבועות, כמו "לא היום" בשגרה, ✕ בחלון העריכה מחזיר);
+// "את זה ואת כל הבאים" = המשימה נמחקת. בשניהם ↩️ ביטול לכמה שניות
+async function askDeleteWeeklyItem(id, dateStr, day) {
+    if (!supabaseClient || !id) return false;
+    const today = getLocalDateString();
+    const date = aiValidDate(dateStr) && dateStr >= today && (!day || aiDayOfDate(dateStr) === day) ? dateStr : (day ? aiNextOccurrence(day) : '');
+    const scope = typeof calxAskScope === 'function' && date ? await calxAskScope('delete', date) : 'following';
+    if (!scope) return false;
+    if (scope === 'this') {
+        const res = await aiSkipOccurrence({ target_table: 'weekly_schedule', target_id: id, skip_date: date, day_of_week: day }, { day_of_week: day });
+        if (!res) return false;
+        if (typeof calShowUndo === 'function') calShowUndo(`${t('ai_skip_done')} ${aiDateLabel(res.date)}`, () => aiUndoSkips([res]));
+        await Promise.all([loadMonthlyCalendarGrid(), loadWeeklySchedule(), loadTodayTasks()]);
+        return true;
+    }
+    await deleteRecurringScheduleItem(id);
+    return true;
 }
 
 // showTabSection: הלוגיקה המשותפת של מעבר בין מסכים ראשיים - חולצה מתוך
@@ -9516,7 +9539,7 @@ async function renderWeeklyTable() {
         if (!it) return;
         if (it.kind === 'event') openEditCalendarEvent(it.row);
         else if (it.kind === 'workout') { if (typeof openWorkoutEditor === 'function') openWorkoutEditor(it.row.id, it.wd); }
-        else openGlanceTaskEditor(it.row.id, it.row.task_title, it.row.time_of_day, it.row.day_of_week, it.row.reminder_minutes, it.row.reminder_text);
+        else openGlanceTaskEditor(it.row.id, it.row.task_title, it.row.time_of_day, it.row.day_of_week, it.row.reminder_minutes, it.row.reminder_text, b.dataset.wt.split(':').pop());
     }));
 }
 // --- 🎯📖 יעדים וקריאה במבט החודשי (לפי בחירה מפורשת - "א"): בפירוט של כל יום מופיעות משימות
@@ -9725,7 +9748,15 @@ async function renderSelectedCalendarDay() {
         deleteBtn.type = 'button';
         deleteBtn.className = 'btn-delete-item';
         deleteBtn.textContent = '✕';
-        deleteBtn.onclick = () => deleteCalendarEvent(item.id);
+        // 🗑️ פעם אחת מסדרה חוזרת: שואלים "רק את זה / את זה ואת כל הבאים" (כמו בחלון העריכה; בקשתה 2026-12-20)
+        deleteBtn.onclick = async () => {
+            if (item.recurrence_group_id && typeof calxAskScope === 'function') {
+                const scope = await calxAskScope('delete', item.event_date);
+                if (!scope) return;
+                if (scope === 'following') { await calxDeleteFollowing(item.id); calRefreshAll(); if (selectedCalendarDay) renderSelectedCalendarDay(); return; }
+            }
+            deleteCalendarEvent(item.id);
+        };
         row.appendChild(dragHandle);
         row.appendChild(checkbox);
         // ⏰ פגישה - השעה; וגם אירוע עם שעת סיום (16:00–18:00, בחירתה 2026-12-05)
@@ -9771,12 +9802,12 @@ async function renderSelectedCalendarDay() {
         editBtn.type = 'button';
         editBtn.className = 'btn-edit-item';
         editBtn.innerHTML = EDIT_ICON_SVG;
-        editBtn.onclick = () => openGlanceTaskEditor(item.id, item.task_title, item.time_of_day, item.day_of_week, item.reminder_minutes, item.reminder_text);
+        editBtn.onclick = () => openGlanceTaskEditor(item.id, item.task_title, item.time_of_day, item.day_of_week, item.reminder_minutes, item.reminder_text, selectedCalendarDay);
         const deleteBtn = document.createElement('button');
         deleteBtn.type = 'button';
         deleteBtn.className = 'btn-delete-item';
         deleteBtn.textContent = '✕';
-        deleteBtn.onclick = () => deleteRecurringScheduleItem(item.id);
+        deleteBtn.onclick = () => askDeleteWeeklyItem(item.id, selectedCalendarDay, item.day_of_week);
         row.appendChild(editBtn);
         row.appendChild(deleteBtn);
         detail.appendChild(row);

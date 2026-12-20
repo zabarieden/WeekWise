@@ -234,7 +234,7 @@ function calItemEnd(it) { return it.end !== null && it.end !== undefined ? it.en
 function calOpenItem(it) {
     if (!it) return;
     if (it.type === 'event') openEditCalendarEvent(it.row);
-    else openGlanceTaskEditor(it.row.id, it.row.task_title, it.row.time_of_day, it.row.day_of_week, it.row.reminder_minutes, it.row.reminder_text);
+    else openGlanceTaskEditor(it.row.id, it.row.task_title, it.row.time_of_day, it.row.day_of_week, it.row.reminder_minutes, it.row.reminder_text, it.date);
 }
 function calRefreshAll() {
     if (typeof loadCalendarEvents === 'function') loadCalendarEvents();

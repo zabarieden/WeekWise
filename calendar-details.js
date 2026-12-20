@@ -585,11 +585,14 @@ function calxRecurrenceDates(startStr, unit, interval, durationMonths) {
 
 // ---------- "הזה והבאים" (25) ----------
 let calxScopeResolve = null;
-function calxAskScope(kind) {
+// dateStr (רשות): "רק את זה · יום שלישי, 22 בדצמבר" - כשמוחקים משימה קבועה (weekly_schedule), שיהיה ברור איזו פעם יורדת
+function calxAskScope(kind, dateStr) {
     return new Promise(resolve => {
         calxScopeResolve = resolve;
         const m = document.getElementById('modal-calx-scope');
         m.querySelector('h3').textContent = t(kind === 'delete' ? 'calx_scope_delete_title' : 'calx_scope_title');
+        const one = m.querySelector('[data-i18n="calx_scope_this"]');
+        if (one) one.textContent = dateStr && typeof aiDateLabel === 'function' ? `${t('calx_scope_this')} · ${aiDateLabel(dateStr)}` : t('calx_scope_this');
         m.classList.add('open');
     });
 }

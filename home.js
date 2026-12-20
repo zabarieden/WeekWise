@@ -333,7 +333,7 @@ function buildMyDayItems({ todayStr, schedule, completedScheduleIds, events, goa
     schedule.forEach(row => {
         const done = completedScheduleIds.has(row.id);
         const meal = myDayMealTitle(row.task_title, mealRe);
-        const open = typeof openGlanceTaskEditor === 'function' ? () => openGlanceTaskEditor(row.id, row.task_title, String(row.time_of_day || '').slice(0, 5), row.day_of_week, row.reminder_minutes, row.reminder_text) : null;
+        const open = typeof openGlanceTaskEditor === 'function' ? () => openGlanceTaskEditor(row.id, row.task_title, String(row.time_of_day || '').slice(0, 5), row.day_of_week, row.reminder_minutes, row.reminder_text, todayStr) : null;
         items.push({
             // הלו"ז הקבוע של השבוע חוזר כל שבוע - ב"שגרה" (בחירתה 2026-12-09); ארוחה קבועה - ב"תזונה"
             kind: 'task', group: meal ? 'food' : 'routine', foodRole: meal ? 'meal' : null, open, minutes: scheduleTimeToMinutes(row.time_of_day), done, checkable: true,
