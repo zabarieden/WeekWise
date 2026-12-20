@@ -72,6 +72,10 @@ const DISC_STEPS = [
 function discEl(sel, up) {
     const el = typeof sel === 'string' ? document.querySelector(sel) : sel;
     const x = el && up ? el.closest(up) : el;
+    // 🃏 a target inside a card that was folded by a tap on its title opens the card first - otherwise the spotlight lands on
+    // an empty strip across the screen (her screenshot 2026-12-20: "עזרה מ-AI באימונים" with "האימונים שלי" folded on a computer)
+    const card = x && x.closest('.card:not(.expanded)');
+    if (card && card !== x && card.querySelector(':scope > .collapsible-header') && !x.closest('.collapsible-header')) card.classList.add('expanded');
     return x && typeof appTourVisible === 'function' ? appTourVisible(x) : null;
 }
 // קבוצת ערכות בהגדרות: נפתחת בשלב שלה (והאחרות נסגרות, כדי שהמסך לא יתארך), ומודגשת כולה - או אריח אחד בתוכה
