@@ -1322,7 +1322,7 @@ translations.tr = {
     dev_sim_buy: "Satın alınmış gibi – her şeyin nasıl açıldığını gör",
     dev_sim_lock: "Kilitle – satın almadan önceki hâlini gör",
     dev_sim_locked_toast: "🔒 Kilitli – satın almadan önce böyle görünüyor",
-    faq_a_new_me_preview: "Evet. NOT10 Nourish+ sayfasında dahil olan her şey, 3 adımda nasıl işlediği ve kısa cevaplar yer alır.",
+    faq_a_new_me_preview: "Evet. NOT10 Nourish+ sayfasında yaklaşık bir dakikalık kısa bir video (uygulamanın dilinde altyazılı), dahil olan her şey, 3 adımda nasıl işlediği ve kısa cevaplar yer alır.",
     faq_q_new_me_preview: "NOT10 Nourish+'ı satın almadan önce görebilir miyim?",
     nm_trailer_c1: "Kısa bir anket – ve menün hazır",
     nm_trailer_c2: "Her öğün koridorundaki bir lamba",
@@ -4355,4 +4355,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '871';

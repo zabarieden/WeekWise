@@ -1322,7 +1322,7 @@ translations.ro = {
     dev_sim_buy: "Ca și cum ar fi cumpărat – vezi cum se deschide totul",
     dev_sim_lock: "Blochează – vezi cum arată înainte de cumpărare",
     dev_sim_locked_toast: "🔒 Blocat – așa arată înainte de cumpărare",
-    faq_a_new_me_preview: "Da. Pagina NOT10 Nourish+ arată tot ce este inclus, cum funcționează în 3 pași și răspunsuri scurte.",
+    faq_a_new_me_preview: "Da. Pagina NOT10 Nourish+ arată un videoclip scurt de aproximativ un minut (cu subtitrări în limba aplicației), tot ce este inclus, cum funcționează în 3 pași și răspunsuri scurte.",
     faq_q_new_me_preview: "Se poate vedea NOT10 Nourish+ înainte de cumpărare?",
     nm_trailer_c1: "Un chestionar scurt – și meniul tău e gata",
     nm_trailer_c2: "Fiecare masă e o lampă pe holul tău",
@@ -4359,4 +4359,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '871';

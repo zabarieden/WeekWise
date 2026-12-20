@@ -1322,7 +1322,7 @@ translations.sw = {
     dev_sim_buy: "Kana kwamba imenunuliwa – ona jinsi kila kitu kinavyofunguka",
     dev_sim_lock: "Funga – ona kama kabla ya kununua",
     dev_sim_locked_toast: "🔒 Imefungwa – hivi ndivyo inavyoonekana kabla ya kununua",
-    faq_a_new_me_preview: "Ndiyo. Ukurasa wa NOT10 Nourish+ unaonyesha kila kilichojumuishwa, jinsi unavyofanya kazi kwa hatua 3 na majibu mafupi.",
+    faq_a_new_me_preview: "Ndiyo. Ukurasa wa NOT10 Nourish+ unaonyesha video fupi ya takriban dakika moja (yenye manukuu kwa lugha ya programu), kila kilichojumuishwa, jinsi unavyofanya kazi kwa hatua 3 na majibu mafupi.",
     faq_q_new_me_preview: "Je, naweza kuona NOT10 Nourish+ kabla ya kununua?",
     nm_trailer_c1: "Dodoso fupi – na menyu yako iko tayari",
     nm_trailer_c2: "Kila mlo ni taa katika ukumbi wako",
@@ -4356,4 +4356,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '871';

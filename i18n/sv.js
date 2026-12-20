@@ -1322,7 +1322,7 @@ translations.sv = {
     dev_sim_buy: "Som om det vore köpt – se hur allt öppnas",
     dev_sim_lock: "Lås – se det som före köpet",
     dev_sim_locked_toast: "🔒 Låst – så här ser det ut före köpet",
-    faq_a_new_me_preview: "Ja. Sidan för NOT10 Nourish+ visar allt som ingår, hur det fungerar i 3 steg och korta svar.",
+    faq_a_new_me_preview: "Ja. Sidan för NOT10 Nourish+ visar en kort video på ungefär en minut (med undertexter på appens språk), allt som ingår, hur det fungerar i 3 steg och korta svar.",
     faq_q_new_me_preview: "Kan jag se NOT10 Nourish+ innan jag köper?",
     nm_trailer_c1: "Ett kort frågeformulär – och din meny är klar",
     nm_trailer_c2: "Varje måltid är en lampa i din korridor",
@@ -4356,4 +4356,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '871';

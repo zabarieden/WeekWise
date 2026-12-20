@@ -1322,7 +1322,7 @@ translations.id = {
     dev_sim_buy: "Seolah sudah dibeli – lihat bagaimana semuanya terbuka",
     dev_sim_lock: "Kunci – lihat seperti sebelum membeli",
     dev_sim_locked_toast: "🔒 Terkunci – begini tampilannya sebelum membeli",
-    faq_a_new_me_preview: "Ya. Halaman NOT10 Nourish+ menampilkan semua yang termasuk, cara kerjanya dalam 3 langkah, dan jawaban singkat.",
+    faq_a_new_me_preview: "Ya. Halaman NOT10 Nourish+ menampilkan video singkat sekitar satu menit (dengan subtitel dalam bahasa aplikasi), semua yang termasuk, cara kerjanya dalam 3 langkah, dan jawaban singkat.",
     faq_q_new_me_preview: "Bisakah melihat NOT10 Nourish+ sebelum membeli?",
     nm_trailer_c1: "Kuesioner singkat – dan menumu siap",
     nm_trailer_c2: "Setiap makan adalah lampu di lorongmu",
@@ -4354,4 +4354,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '871';

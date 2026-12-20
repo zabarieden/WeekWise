@@ -1322,7 +1322,7 @@ translations.fr = {
     dev_sim_buy: "Comme si c'était acheté – voir comment tout s'ouvre",
     dev_sim_lock: "Verrouiller – voir comme avant l'achat",
     dev_sim_locked_toast: "🔒 Verrouillé – voici l'aspect avant l'achat",
-    faq_a_new_me_preview: "Oui. La page NOT10 Nourish+ présente tout ce qui est inclus, le fonctionnement en 3 étapes et des réponses courtes.",
+    faq_a_new_me_preview: "Oui. La page NOT10 Nourish+ présente une courte vidéo d'environ une minute (sous-titrée dans la langue de l'app), tout ce qui est inclus, le fonctionnement en 3 étapes et des réponses courtes.",
     faq_q_new_me_preview: "Peut-on voir NOT10 Nourish+ avant de l'acheter ?",
     nm_trailer_c1: "Un court questionnaire – et votre menu est prêt",
     nm_trailer_c2: "Chaque repas est une lampe dans votre couloir",
@@ -4354,4 +4354,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '871';

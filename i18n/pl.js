@@ -1322,7 +1322,7 @@ translations.pl = {
     dev_sim_buy: "Jakby kupione – zobaczyć, jak wszystko się otwiera",
     dev_sim_lock: "Zablokuj – zobaczyć jak przed zakupem",
     dev_sim_locked_toast: "🔒 Zablokowane – tak to wygląda przed zakupem",
-    faq_a_new_me_preview: "Tak. Strona NOT10 Nourish+ pokazuje wszystko, co zawiera, jak to działa w 3 krokach, i krótkie odpowiedzi.",
+    faq_a_new_me_preview: "Tak. Strona NOT10 Nourish+ pokazuje krótki film, około minuty (z napisami w języku aplikacji), wszystko, co zawiera, jak to działa w 3 krokach, i krótkie odpowiedzi.",
     faq_q_new_me_preview: "Czy można zobaczyć NOT10 Nourish+ przed zakupem?",
     nm_trailer_c1: "Krótka ankieta – i twoje menu jest gotowe",
     nm_trailer_c2: "Każdy posiłek to lampa w twoim korytarzu",
@@ -4361,4 +4361,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '871';

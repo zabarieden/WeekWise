@@ -1322,7 +1322,7 @@ translations.nl = {
     dev_sim_buy: "Alsof het gekocht is – zien hoe alles opengaat",
     dev_sim_lock: "Vergrendelen – zien zoals vóór de aankoop",
     dev_sim_locked_toast: "🔒 Vergrendeld – zo ziet het eruit vóór de aankoop",
-    faq_a_new_me_preview: "Ja. De pagina van NOT10 Nourish+ laat alles zien wat erbij zit, hoe het werkt in 3 stappen en korte antwoorden.",
+    faq_a_new_me_preview: "Ja. De pagina van NOT10 Nourish+ laat een korte video van ongeveer een minuut zien (met ondertitels in de taal van de app), alles wat erbij zit, hoe het werkt in 3 stappen en korte antwoorden.",
     faq_q_new_me_preview: "Kan ik NOT10 Nourish+ zien voordat ik het koop?",
     nm_trailer_c1: "Een korte vragenlijst – en je menu staat klaar",
     nm_trailer_c2: "Elke maaltijd is een lamp in je gang",
@@ -4356,4 +4356,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '871';

@@ -1572,7 +1572,8 @@ const NEW_ME_SALES_GROUPS = [
 const NEW_ME_SALES_GLOW = ['nm_sales_f8'];
 // 🎬 הסרטון הקצר ו"ככה מחליפים ארוחה" ירדו מהעמוד (בקשתה 2026-12-17: "את הסרטון קצר תמחק בנוריש וגם את התמונה ששמתי כי יש
 // את זה אצלנו בפרימיום (את הסרטון אולי נחזיר אבל אני קודם רוצה לעצב את הנוריש מחדש"). קוד הסרטון נשאר למטה (nmTrailerHtml /
-// nmTrailerInit) למקרה שיחזור. Sky - שורה אחת בלי תמונה, שיישאר מסתורי ("ואל תוסיף עוד תמונה שלו שיהיה מסתורי")
+// nmTrailerInit) למקרה שיחזור. Sky - שורה אחת בלי תמונה, שיישאר מסתורי ("ואל תוסיף עוד תמונה שלו שיהיה מסתורי").
+// 2026-12-20: סרטון חדש (קובץ וידאו עם קריינות וכתוביות) מתחת לכותרת - nmSalesVideoHtml למטה
 function nmRenderSales(root) {
     const buy = `<button type="button" class="nm-btn-primary nm-buy-btn" onclick="submitNewMePurchase(this)">${nmEsc(nmBuyLabel(nmSalesPlan))}</button>`;
     root.innerHTML = `
@@ -1584,6 +1585,7 @@ function nmRenderSales(root) {
                 <p class="nm-hero-sky">${nmEsc(t('nm_sales_sky'))}</p>
                 <span class="nm-sales-premium">${nmEsc(t('nm_sales_premium'))}</span>
             </div>
+            ${nmSalesVideoHtml()}
             ${nmPlanOptionsHtml()}
             ${buy}
             <p class="nm-sales-trust">${nmEsc(t('nm_sales_trust'))}</p>
@@ -1607,6 +1609,34 @@ function nmRenderSales(root) {
             <!-- "לא ייעוץ רפואי" לפני הקנייה - שורה קטנה בתחתית (אושר 2026-10-29), הטקסט של "זה מתאים לי?" שנמחקה -->
             <p class="nm-sales-medical">${nmEsc(t('nm_sales_a3'))}</p>
         </div>`;
+    nmSalesVideoBind(root);
+}
+
+// 🎬 הסרטון של Nourish+ בעמוד המכירה (בקשתה 2026-12-19: "הכוונה שהנוריש יהיה בדף מכירה הסרטון כן - מקסימום נשנה אותו
+// אבל תכין ותעלה"; "עם הפרטים הטובים וההתקדמות", ואתגר עם חבר בכמה מילים). כדקה, אותו קול כמו סרטון ההדרכה, בלי Sky
+// בתמונה (שיישאר מסתורי) ובלי מה שמאחורי הדלתות. הכתוביות בשפת האפליקציה (video/nourish-subs/<lang>.vtt, 33 שפות).
+// הקובץ נטען רק כשמנגנים (preload="none"), ונעצר כשהעמוד כבר לא נראה (מעבר למסך אחר)
+const NM_SALES_VIDEO_V = 1;
+function nmSalesVideoLang() { return typeof videoGuideLang === 'function' ? videoGuideLang() : 'en'; }
+function nmSalesVideoHtml() {
+    const v = NM_SALES_VIDEO_V, lang = nmSalesVideoLang();
+    return `
+        <div class="nm-sales-video">
+            <video class="nm-sales-video-player" playsinline controls preload="none" poster="video/nourish-poster.jpg?v=${v}" src="video/nourish.mp4?v=${v}" aria-label="NOT10 Nourish+">
+                <track kind="subtitles" srclang="${lang}" label="${lang.toUpperCase()}" src="video/nourish-subs/${lang}.vtt?v=${v}" default>
+            </video>
+        </div>`;
+}
+function nmSalesVideoBind(root) {
+    const v = root.querySelector('.nm-sales-video-player');
+    if (!v) return;
+    const lang = nmSalesVideoLang();
+    const subs = () => { for (const tr of v.textTracks) tr.mode = tr.language === lang ? 'showing' : 'disabled'; };
+    v.addEventListener('loadedmetadata', subs);
+    v.addEventListener('play', subs);
+    if (typeof IntersectionObserver === 'function') {
+        new IntersectionObserver(list => { if (list.some(e => !e.isIntersecting) && !v.paused) v.pause(); }).observe(v);
+    }
 }
 
 // ---------- 🎬 סרטון קצר בעמוד הקנייה ----------

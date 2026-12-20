@@ -1322,7 +1322,7 @@ translations.da = {
     dev_sim_buy: "Som om det var købt – se, hvordan det hele åbner sig",
     dev_sim_lock: "Lås – se det som før købet",
     dev_sim_locked_toast: "🔒 Låst – sådan ser det ud før købet",
-    faq_a_new_me_preview: "Ja. Siden for NOT10 Nourish+ viser alt, hvad der er inkluderet, hvordan det fungerer i 3 trin, og korte svar.",
+    faq_a_new_me_preview: "Ja. Siden for NOT10 Nourish+ viser en kort video på omkring et minut (med undertekster på appens sprog), alt, hvad der er inkluderet, hvordan det fungerer i 3 trin, og korte svar.",
     faq_q_new_me_preview: "Kan jeg se NOT10 Nourish+, før jeg køber?",
     nm_trailer_c1: "Et kort spørgeskema – og din menu er klar",
     nm_trailer_c2: "Hvert måltid er en lampe i din gang",
@@ -4356,4 +4356,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '871';

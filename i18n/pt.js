@@ -1322,7 +1322,7 @@ translations.pt = {
     dev_sim_buy: "Como se tivesse comprado – ver como tudo abre",
     dev_sim_lock: "Bloquear – ver como antes de comprar",
     dev_sim_locked_toast: "🔒 Bloqueado – é assim antes de comprar",
-    faq_a_new_me_preview: "Sim. A página do NOT10 Nourish+ mostra tudo o que está incluído, como funciona em 3 passos e respostas curtas.",
+    faq_a_new_me_preview: "Sim. A página do NOT10 Nourish+ mostra um vídeo curto de cerca de um minuto (com legendas no idioma do app), tudo o que está incluído, como funciona em 3 passos e respostas curtas.",
     faq_q_new_me_preview: "Dá para ver o NOT10 Nourish+ antes de comprar?",
     nm_trailer_c1: "Um questionário curto – e seu cardápio está pronto",
     nm_trailer_c2: "Cada refeição é uma luminária no seu corredor",
@@ -4354,4 +4354,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '871';

@@ -1322,7 +1322,7 @@ translations.yo = {
     dev_sim_buy: "Bí ẹni pé a ti rà á – wo bí gbogbo rẹ̀ ṣe ń ṣí",
     dev_sim_lock: "Tì í – wò ó bíi ṣáájú rírà",
     dev_sim_locked_toast: "🔒 A ti tì í – báyìí ló ṣe rí ṣáájú rírà",
-    faq_a_new_me_preview: "Bẹ́ẹ̀ni. Ojú-ìwé NOT10 Nourish+ ń fi gbogbo ohun tó wà nínú rẹ̀ hàn, bí ó ṣe ń ṣiṣẹ́ ní ìgbésẹ̀ 3, àti àwọn ìdáhùn kúkúrú.",
+    faq_a_new_me_preview: "Bẹ́ẹ̀ni. Ojú-ìwé NOT10 Nourish+ ń fi fídíò kúkúrú kan tó tó ìṣẹ́jú kan hàn (pẹ̀lú àkọlé ní èdè áàpù náà), gbogbo ohun tó wà nínú rẹ̀, bí ó ṣe ń ṣiṣẹ́ ní ìgbésẹ̀ 3, àti àwọn ìdáhùn kúkúrú.",
     faq_q_new_me_preview: "Ṣé mo lè rí NOT10 Nourish+ kí n tó rà á?",
     nm_trailer_c1: "Ìbéèrè kúkúrú kan – àkójọ oúnjẹ rẹ sì ti ṣe tán",
     nm_trailer_c2: "Oúnjẹ kọ̀ọ̀kan jẹ́ fìtílà nínú ọ̀dẹ̀dẹ̀ rẹ",
@@ -4356,4 +4356,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '871';

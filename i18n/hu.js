@@ -1322,7 +1322,7 @@ translations.hu = {
     dev_sim_buy: "Mintha megvetted volna – nézd meg, hogyan nyílik meg minden",
     dev_sim_lock: "Zárolás – úgy látni, mint vásárlás előtt",
     dev_sim_locked_toast: "🔒 Zárolva – vásárlás előtt így néz ki",
-    faq_a_new_me_preview: "Igen. A NOT10 Nourish+ oldalán látható minden, ami benne van, hogyan működik 3 lépésben, és rövid válaszok.",
+    faq_a_new_me_preview: "Igen. A NOT10 Nourish+ oldalán látható egy körülbelül egyperces rövid videó (az alkalmazás nyelvén feliratozva), minden, ami benne van, hogyan működik 3 lépésben, és rövid válaszok.",
     faq_q_new_me_preview: "Megnézhetem a NOT10 Nourish+-t vásárlás előtt?",
     nm_trailer_c1: "Egy rövid kérdőív – és kész a menüd",
     nm_trailer_c2: "Minden étkezés egy lámpa a folyosódon",
@@ -4356,4 +4356,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '871';

@@ -1322,7 +1322,7 @@ translations.fi = {
     dev_sim_buy: "Kuin ostettu – katso, miten kaikki aukeaa",
     dev_sim_lock: "Lukitse – näe se kuin ennen ostoa",
     dev_sim_locked_toast: "🔒 Lukittu – tältä se näyttää ennen ostoa",
-    faq_a_new_me_preview: "Kyllä. NOT10 Nourish+ -sivulla näkyy kaikki, mitä siihen kuuluu, miten se toimii 3 vaiheessa, ja lyhyitä vastauksia.",
+    faq_a_new_me_preview: "Kyllä. NOT10 Nourish+ -sivulla näkyy noin minuutin lyhyt video (tekstitettynä sovelluksen kielellä), kaikki, mitä siihen kuuluu, miten se toimii 3 vaiheessa, ja lyhyitä vastauksia.",
     faq_q_new_me_preview: "Voiko NOT10 Nourish+ -ohjelmaan tutustua ennen ostamista?",
     nm_trailer_c1: "Lyhyt kysely – ja ruokalistasi on valmis",
     nm_trailer_c2: "Jokainen ateria on lamppu käytävälläsi",
@@ -4356,4 +4356,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '871';

@@ -1323,7 +1323,7 @@ translations.he = {
     dev_sim_buy: "כאילו קונים – לראות איך הכול נפתח",
     dev_sim_lock: "לנעול – לראות כמו לפני קנייה",
     dev_sim_locked_toast: "🔒 נעול – כך זה נראה לפני קנייה",
-    faq_a_new_me_preview: "כן. בעמוד של NOT10 Nourish+‎ יש את כל מה שכלול, איך זה עובד ב-3 צעדים ותשובות קצרות.",
+    faq_a_new_me_preview: "כן. בעמוד של NOT10 Nourish+‎ יש סרטון קצר של כדקה (עם כתוביות בשפת האפליקציה), את כל מה שכלול, איך זה עובד ב-3 צעדים ותשובות קצרות.",
     faq_q_new_me_preview: "אפשר לראות את NOT10 Nourish+\u200E לפני שקונים?",
     nm_trailer_c1: "שאלון קצר – והתפריט שלך מוכן",
     nm_trailer_c2: "כל ארוחה היא מנורה במסדרון שלך",
@@ -4348,4 +4348,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '871';

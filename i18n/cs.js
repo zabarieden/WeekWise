@@ -1322,7 +1322,7 @@ translations.cs = {
     dev_sim_buy: "Jako by bylo koupeno – podívat se, jak se vše otevře",
     dev_sim_lock: "Zamknout – vidět jako před koupí",
     dev_sim_locked_toast: "🔒 Zamčeno – takhle to vypadá před koupí",
-    faq_a_new_me_preview: "Ano. Stránka NOT10 Nourish+ ukazuje vše, co je zahrnuto, jak to funguje ve 3 krocích, a krátké odpovědi.",
+    faq_a_new_me_preview: "Ano. Stránka NOT10 Nourish+ ukazuje krátké video zhruba na minutu (s titulky v jazyce aplikace), vše, co je zahrnuto, jak to funguje ve 3 krocích, a krátké odpovědi.",
     faq_q_new_me_preview: "Dá se NOT10 Nourish+ prohlédnout před koupí?",
     nm_trailer_c1: "Krátký dotazník – a vaše menu je hotové",
     nm_trailer_c2: "Každé jídlo je lampa ve vaší chodbě",
@@ -4360,4 +4360,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '871';

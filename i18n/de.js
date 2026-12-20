@@ -1322,7 +1322,7 @@ translations.de = {
     dev_sim_buy: "Wie gekauft – sehen, wie sich alles öffnet",
     dev_sim_lock: "Sperren – so sehen wie vor dem Kauf",
     dev_sim_locked_toast: "🔒 Gesperrt – so sieht es vor dem Kauf aus",
-    faq_a_new_me_preview: "Ja. Die Seite von NOT10 Nourish+ zeigt alles, was enthalten ist, wie es in 3 Schritten funktioniert, und kurze Antworten.",
+    faq_a_new_me_preview: "Ja. Die Seite von NOT10 Nourish+ zeigt ein kurzes Video von etwa einer Minute (mit Untertiteln in der Sprache der App), alles, was enthalten ist, wie es in 3 Schritten funktioniert, und kurze Antworten.",
     faq_q_new_me_preview: "Kann ich NOT10 Nourish+ vor dem Kauf sehen?",
     nm_trailer_c1: "Ein kurzer Fragebogen – und dein Menü ist fertig",
     nm_trailer_c2: "Jede Mahlzeit ist eine Lampe in deinem Flur",
@@ -4354,4 +4354,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '871';

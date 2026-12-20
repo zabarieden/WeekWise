@@ -1322,7 +1322,7 @@ translations.ca = {
     dev_sim_buy: "Com si estigués comprat – veure com s'obre tot",
     dev_sim_lock: "Bloquejar – veure-ho com abans de comprar",
     dev_sim_locked_toast: "🔒 Bloquejat – així es veu abans de comprar",
-    faq_a_new_me_preview: "Sí. La pàgina de NOT10 Nourish+ mostra tot el que inclou, com funciona en 3 passos i respostes curtes.",
+    faq_a_new_me_preview: "Sí. La pàgina de NOT10 Nourish+ mostra un vídeo curt d'un minut més o menys (amb subtítols en la llengua de l'app), tot el que inclou, com funciona en 3 passos i respostes curtes.",
     faq_q_new_me_preview: "Puc veure NOT10 Nourish+ abans de comprar-lo?",
     nm_trailer_c1: "Un qüestionari curt – i el teu menú ja és a punt",
     nm_trailer_c2: "Cada àpat és un llum al teu passadís",
@@ -4356,4 +4356,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '870';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '871';
