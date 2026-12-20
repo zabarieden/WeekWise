@@ -18402,6 +18402,30 @@ html.light-mode #btn-home-goals { --hglow: color-mix(in srgb, var(--accent-purpl
 @media (prefers-reduced-motion: reduce) { .nml-new { animation: none; } }
 .nmc-note-line.is-like { color: var(--accent-purple-light-text); }
 
+/* 🎆 something new opened (her rule 12-20): the new-place card on the world map + the "what is there" line in the key celebration */
+.wm-new { position: absolute; inset: 0; z-index: 55; display: grid; place-items: center; padding: 16px; background: rgba(15, 9, 25, .5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.wm-new.closing { opacity: 0; transition: opacity .2s ease; }
+.wm-new-card { position: relative; width: min(100%, 360px); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 14px; border-radius: 26px; overflow: hidden; text-align: center; color: #fff6fb; background: rgba(33, 18, 58, .9); border: 1px solid rgba(245, 199, 107, .6); box-shadow: 0 0 44px rgba(245, 199, 107, .3), 0 20px 50px rgba(0, 0, 0, .6); animation: wmZoomIn .45s cubic-bezier(.2, .8, .2, 1); }
+.wm-new-art { aspect-ratio: 16 / 10; max-width: 100%; border-radius: 18px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 243, 212, .25); }
+.wm-new-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.wm-new-card h3 { margin: 4px 6px 0; font-size: 1.2rem; font-weight: 800; color: #fff3d4; text-wrap: balance; overflow-wrap: anywhere; }
+.wm-new-text { margin: 0 6px; font-size: .92rem; line-height: 1.5; color: var(--wm-soft, #e6dcff); overflow-wrap: anywhere; }
+.wm-new-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.wm-new-btns .wm-btn { min-width: 0; overflow-wrap: anywhere; }
+.sr-reveal-what { position: relative; margin: 0; max-width: 100%; font-size: .86rem; line-height: 1.5; color: #e9e0f7; overflow-wrap: anywhere; animation: srRowIn .5s 1s both; }
+@media (prefers-reduced-motion: reduce) { .wm-new-card, .sr-reveal-what { animation: none; } }
+/* the key celebration never runs off a short screen: the card scrolls inside; a few keys at once = smaller key + tighter rows */
+.sr-reveal { grid-template-rows: minmax(0, 1fr); }
+.sr-reveal-card > * { flex-shrink: 0; }
+.sr-reveal-card { max-height: 100%; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.sr-reveal-card::-webkit-scrollbar { display: none; }
+.sr-reveal-card.busy { gap: 6px; padding-top: 18px; }
+.sr-reveal-card.busy .sr-reveal-key { width: 60px; height: 60px; flex: none; }
+.sr-reveal-card.busy .sr-reveal-rays { top: -110px; }
+.sr-reveal-card.busy .sr-reveal-opened { gap: 4px; }
+.sr-reveal-card.busy .sr-reveal-opened li { padding: 6px 10px; font-size: .84rem; }
+.sr-reveal-card.busy .sr-reveal-what { font-size: .8rem; line-height: 1.4; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

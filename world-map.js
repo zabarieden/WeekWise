@@ -467,6 +467,13 @@ async function wmCatchUp() {
         wm.busy = false;
     }
     try { localStorage.setItem(wmSeenKey(), String(wm.total)); } catch {}
+    // the places that just opened: one card each (fireworks, the painting, what is there, "Go in")
+    const fresh = wm.fresh || [];
+    wm.fresh = [];
+    for (const i of fresh) {
+        if (wm !== mine) return;
+        if (await wmNewPlaceCard(i) === 'go') { wmEnter(i); return; }
+    }
     // the whole map done: a new journey (and maybe a new menu with it) - asked once per journey
     let asked = 0;
     try { asked = Number(localStorage.getItem(wmDoneKey())) || 0; } catch {}
@@ -476,6 +483,43 @@ async function wmCatchUp() {
     try { goalSeen = !!localStorage.getItem(wmGoalKey()); } catch {}
     if (wmGoalDone() && !goalSeen) { await wmWait(reduce ? 0 : 700); if (wm === mine) await wmCelebrateGoal(askJourney); }
     else if (askJourney) { await wmWait(reduce ? 0 : 900); if (wm === mine) wmAskNewJourney(); }
+}
+// a new place on the map: fireworks over it, then a card with its painting, one line of what is there (wmPlaceWhat) and
+// "Go in" - going in is the short tour. Resolves 'go' or 'later'
+function wmPlaceWhat(key) { return t('wm_new_' + key); }
+function wmNewPlaceCard(i) {
+    return new Promise(resolve => {
+        if (!wm) { resolve('later'); return; }
+        const p = WM_PLACES[i], reduce = wmReduce();
+        const c = document.createElement('div');
+        c.className = 'wm-new';
+        c.setAttribute('role', 'dialog');
+        c.setAttribute('aria-modal', 'true');
+        c.setAttribute('aria-label', wmPlaceName(p));
+        c.innerHTML = `<div class="wm-new-card">
+                <div class="wm-new-art"><img src="world/${p.img || p.porthole}" alt=""></div>
+                <h3>${wmEsc(t('wm_new_place').replace('{place}', wmPlaceName(p)))}</h3>
+                <p class="wm-new-text">${wmEsc(wmPlaceWhat(p.key))}</p>
+                <div class="wm-new-btns"><button type="button" class="wm-btn primary wm-new-go">${wmEsc(t('wm_enter'))}</button><button type="button" class="wm-btn wm-new-later">${wmEsc(t('room_reveal_later'))}</button></div>
+            </div>`;
+        wm.box.appendChild(c);
+        const card = c.querySelector('.wm-new-card');
+        const done = how => { document.removeEventListener('keydown', onKey); c.classList.add('closing'); setTimeout(() => c.remove(), reduce ? 0 : 200); resolve(how); };
+        const onKey = e => { if (e.key === 'Escape') done('later'); };
+        document.addEventListener('keydown', onKey);
+        c.querySelector('.wm-new-go').addEventListener('click', () => done('go'));
+        c.querySelector('.wm-new-later').addEventListener('click', () => done('later'));
+        if (!reduce) {
+            const pt = wm.pts[i];
+            [0, 380, 760].forEach((ms, k) => setTimeout(() => { if (wm && pt) wmBurst({ x: pt.x + (k - 1) * 64, y: pt.y - 24 - (k % 2) * 36 }, 24, 56); }, ms));
+            if (typeof spawnGentleConfettiBurst === 'function') {
+                const gold = ['#ffd27a', '#ffe2a6', '#ff9ecf', '#c9b2ff', '#ffffff'];
+                setTimeout(() => spawnGentleConfettiBurst(card, 34, undefined, undefined, gold), 260);
+                setTimeout(() => spawnGentleConfettiBurst(card, 22, undefined, undefined, gold), 700);
+            }
+        }
+        try { c.querySelector('.wm-new-go').focus({ preventScroll: true }); } catch {}
+    });
 }
 // fireworks over the treetop, Sky does a loop, then the card (with the new-journey question when the map was just finished)
 async function wmCelebrateGoal(askJourney) {
@@ -524,10 +568,12 @@ async function wmStepOn(quick) {
         wmPaint(true);
         wmPlaceSky(wmLightPoint());
         if (!quick) { wmBurst(wm.pts[si + 1]); wmSkyLand(); }
-        // a gate: the place is here, going in waits for a challenge (the stones go on anyway)
+        // a gate: the place is here, going in waits for a challenge (the stones go on anyway).
+        // An open place = a gift (her rule 12-20: "every new thing - fireworks + what it is + a tour"): a card at the end of the walk
         const ni = si + 1, gateShut = wmGateNeed(ni) > 0 && !wmGatePassed(ni);
-        wmToast(`${t('wm_new_place').replace('{place}', wmPlaceName(WM_PLACES[ni]))}${gateShut ? ` · ${t('wm_gate')}: ${wmGateLeftText(ni)}` : ''}`, gateShut ? 4500 : 3000);
-        if (!quick) await wmWait(1400);
+        if (gateShut) wmToast(`${t('wm_new_place').replace('{place}', wmPlaceName(WM_PLACES[ni]))} · ${t('wm_gate')}: ${wmGateLeftText(ni)}`, 4500);
+        else (wm.fresh = wm.fresh || []).push(ni);
+        if (!quick) await wmWait(gateShut ? 1400 : 700);
     }
 }
 function wmBurst(pt, count = 22, spread = 50) {

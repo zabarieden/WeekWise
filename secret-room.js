@@ -355,6 +355,18 @@ async function roomRetryGifts() {
 }
 
 // ---------- חגיגת מפתח ("כאילו הסתיים אתגר" - אותו דבר בדיוק אצל כולם) ----------
+// one short line of what there is in what opened (the same lines as the new-place card on the world map). computer / game /
+// record player / shelf come with the door, the sign with the forest path, the chest with the telescope
+const ROOM_WHAT = { door: 'wm_new_treehouse', roof: 'wm_new_treetop', porch: 'wm_new_dock', music: 'wm_new_music', breath: 'room_new_breath', outside: 'wm_new_forest', yoga: 'wm_new_yoga', waterfall: 'wm_new_waterfall', telescope: 'room_new_scope', bottle: 'room_new_bottle' };
+// the world-map gates the challenges between key `from` and key `to` opened: only places the stones already reached, and not
+// what the key ladder had opened before (keys = the first key + finished challenges, the gates count finished challenges)
+function roomRevealGates(from, to) {
+    if (typeof WM_PLACES === 'undefined' || typeof wmGateNeed !== 'function' || typeof wmTotalGood !== 'function') return [];
+    const s = roomStarterDays() >= ROOM_STARTER_DAYS ? 1 : 0;
+    const good = wmTotalGood();
+    return WM_PLACES.map((p, i) => ({ p, i, need: wmGateNeed(i) })).filter(g => g.need && g.need > from - s && g.need <= to - s
+        && good >= wmStonesTo(g.i) && roomLadderAt(g.p.app === 'room' ? 'door' : g.p.app) > from);
+}
 function roomShowKeyReveal(from, to, reason) {
     const opened = ROOM_UNLOCKS.filter(u => u.n > from && u.n <= to && !roomMapOpened(u.id));
     const next = roomNextUnlock(to);
@@ -363,24 +375,33 @@ function roomShowKeyReveal(from, to, reason) {
     const first = from === 0 || (reason === 'meal' && !many && roomRealKeys() === 1);
     const eyebrow = first ? t('room_reveal_first_eyebrow') : (many ? t('room_reveal_many_eyebrow').replace('{n}', srFmt(to - from)) : t('room_reveal_eyebrow'));
     const title = opened.some(u => u.id === 'door') ? t('room_reveal_door_title') : t('room_reveal_key_title').replace('{n}', srFmt(to));
-    const openedHtml = opened.filter(u => u.id !== 'door').map(u => `<li>${SR_KEY_SVG}<span>${srEsc(t('room_reveal_opened').replace('{item}', roomItemName(u.id)))}</span></li>`).join('');
+    // 🚪 a gate on the world map that this challenge opened (the stones already reached it) - also something new
+    const gates = roomRevealGates(from, to);
+    const openedHtml = opened.filter(u => u.id !== 'door').map(u => `<li>${SR_KEY_SVG}<span>${srEsc(t('room_reveal_opened').replace('{item}', roomItemName(u.id)))}</span></li>`).join('')
+        + gates.map(g => `<li>${SR_KEY_SVG}<span>${srEsc(t('room_reveal_opened').replace('{item}', wmPlaceName(g.p)))}</span></li>`).join('');
+    // what there is in what just opened - one short line each (her rule 12-20: every new thing comes with fireworks + what it is)
+    const whatKeys = [...new Set(opened.map(u => ROOM_WHAT[u.id]).concat(gates.map(g => 'wm_new_' + g.p.key)).filter(Boolean))].slice(0, 3);
+    const whatHtml = whatKeys.map(k => `<p class="sr-reveal-what">${srEsc(t(k))}</p>`).join('');
     // אחרי השלב האחרון (הבקבוק) כל אתגר עדיין מביא מפתח - והוא מדליק כוכב חדש בטלסקופ שעל הגג (כל מפתח עושה משהו שרואים)
-    const beyond = !opened.length && !next && roomIsUnlocked('telescope');
+    const beyond = !opened.length && !gates.length && !next && roomIsUnlocked('telescope');
     const nextHtml = beyond ? `<p class="sr-reveal-next">${srEsc(t('room_reveal_star'))}</p>`
-        : (!opened.length && next ? `<p class="sr-reveal-next">${srEsc(t('room_next_line').replace('{item}', roomItemName(next.id)).replace('{left}', roomKeysLeftText(next.n - to)))}</p>` : '');
+        : (!opened.length && !gates.length && next ? `<p class="sr-reveal-next">${srEsc(t('room_next_line').replace('{item}', roomItemName(next.id)).replace('{left}', roomKeysLeftText(next.n - to)))}</p>` : '');
+    // a few keys at once = a long list: a smaller key and tighter rows, and the card scrolls on a short screen
+    const busy = opened.filter(u => u.id !== 'door').length + gates.length > 3;
     const ov = document.createElement('div');
     ov.className = 'sr-reveal';
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = `
-        <div class="sr-reveal-card">
+        <div class="sr-reveal-card${busy ? ' busy' : ''}">
             <div class="sr-reveal-rays" aria-hidden="true"></div>
             <div class="sr-reveal-key" aria-hidden="true">${SR_KEY_SVG}</div>
             <p class="sr-reveal-eyebrow">${srEsc(eyebrow)}</p>
             <h3>${srEsc(title)}</h3>
             ${openedHtml ? `<ul class="sr-reveal-opened">${openedHtml}</ul>` : ''}
+            ${whatHtml}
             ${nextHtml}
-            <button type="button" class="sr-reveal-go">${srEsc(t(opened.length || beyond ? (opened.some(u => u.id === 'door') ? 'room_enter_btn' : 'room_reveal_go') : 'room_reveal_enter'))}</button>
+            <button type="button" class="sr-reveal-go">${srEsc(t(opened.length || gates.length || beyond ? (opened.some(u => u.id === 'door') ? 'room_enter_btn' : 'room_reveal_go') : 'room_reveal_enter'))}</button>
             <button type="button" class="sr-reveal-later">${srEsc(t('room_reveal_later'))}</button>
         </div>`;
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
@@ -422,6 +443,8 @@ function roomShowKeyReveal(from, to, reason) {
         // החץ: לדבר הראשון בשלב החדש ביותר שנפתח (בשלב 1 - הדלת)
         const topN = opened.length ? Math.max(...opened.map(u => u.n)) : 0;
         const target = opened.find(u => u.n === topN);
+        // only a gate opened: straight into that place (going in is the short tour)
+        if (!target && gates.length && typeof nmgMapGo === 'function') { nmgMapGo(gates[gates.length - 1].p.app); return; }
         roomGuide = target ? { id: target.id } : (beyond ? { id: 'telescope' } : null);
         if (srIsOpen()) closeSecretRoom();
         if (typeof openNewMe === 'function') {
