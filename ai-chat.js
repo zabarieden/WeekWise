@@ -2097,7 +2097,17 @@ const AI_DEST_ICONS = {
     note: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8.5 12h7M8.5 16h5"/></svg>',
     shopping: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11h10.6L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>',
     recipe: AI_CHAT_SVG.photo,
+    food: '<svg class="ai-chat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8c-1.7-1.3-4.7-1.4-6.1.9-1.6 2.6-.5 7.1 1.7 9.6 1.2 1.4 2.7 1.6 4.4.8 1.7.8 3.2.6 4.4-.8 2.2-2.5 3.3-7 1.7-9.6C16.7 6.6 13.7 6.7 12 8z"/><path d="M12 8c0-2.1.9-3.7 2.7-4.6"/></svg>',
 };
+// 🍎 "לאוכל שלי" (בקשתה 2026-12-20: "אם בטעות לא לחצתי על האוכל"): משפט עם כמויות ("200 גרם", "כוס", "פרוסה") או מילים
+// של אוכל בלי "אכלתי" - נראה כמו אוכל, ו"לאוכל שלי" ראשון ומודגש. הרישום עצמו - כמו בכלי "מה אכלתי" (קלוריות לבדיקה)
+const AI_FOOD_AMOUNT = /\d+(?:[.,]\d+)?\s*(?:גרם|גר['׳]?|ג['׳]|מ["״]ל|g\b|gr\b|grams?\b|ml\b|kg\b|ק["״]ג)|(?:^|[\s\d])(?:כוס|כוסות|כף|כפות|כפית|כפיות|פרוסה|פרוסות|יחידה|קערה|צלחת|חופן|cups?|tbsp|tsp|slices?|bowl|handful|spoons?)(?:\s|$)/i;
+const AI_FOOD_WORDS = /לחם|פיתה|חלב|יוגורט|גבינה|ביצה|ביצים|קורנפלקס|גרנולה|שיבולת|אורז|פסטה|עוף|בשר|דג|טונה|סלט|ירקות|פירות|תפוח|בננה|שוקולד|עוגה|עוגיות|קינדר|במבה|ביסלי|פיצה|המבורגר|שניצל|חומוס|טחינה|פלאפל|שקשוקה|קפה|תה|מיץ|גלידה|\bbread\b|\bmilk\b|yogh?urt|cheese|\beggs?\b|cereal|cornflakes|granola|oats|\brice\b|pasta|chicken|\bbeef\b|\bfish\b|tuna|salad|banana|apple|chocolate|\bcake\b|cookies?|pizza|burger|sandwich|coffee|juice|ice cream/i;
+function aiChatFoodLike(text) {
+    const s = String(text || '');
+    if (aiChatWorkoutLike(s) || aiChatGuessTime(s)) return false;
+    return AI_FOOD_AMOUNT.test(s) || AI_FOOD_WORDS.test(s);
+}
 // "ב-7 בבוקר" / "at 7pm" / "13:30" / "ב-8 בערב" → "07:00" / "19:00" / "13:30" / "20:00"; בלי שעה → null
 function aiChatGuessTime(text) {
     const s = String(text || '');
@@ -2121,18 +2131,23 @@ function aiChatAskDest(text) {
     const link = aiRecipeLinkOn() ? recipeLinkIn(text) : null;
     const isLink = !!(link && link.onlyLink);
     const kind = !isLink && aiChatWorkoutLike(text);
-    const order = isLink ? ['recipe', 'note', 'schedule', 'routine', 'workout', 'goal', 'shopping']
-        : kind ? ['workout', 'schedule', 'routine', 'goal', 'note', 'shopping'] : ['schedule', 'routine', 'workout', 'goal', 'note', 'shopping'];
+    const food = !isLink && !kind && aiChatFoodLike(text);
+    const order = isLink ? ['recipe', 'note', 'schedule', 'routine', 'workout', 'goal', 'shopping', 'food']
+        : kind ? ['workout', 'schedule', 'routine', 'goal', 'note', 'shopping', 'food']
+        : food ? ['food', 'schedule', 'routine', 'workout', 'goal', 'note', 'shopping']
+        : ['schedule', 'food', 'routine', 'workout', 'goal', 'note', 'shopping'];
     const row = [];
     const chips = order.map((k, i) => ({
-        label: t('ai_dest_' + k), icon: AI_DEST_ICONS[k], cls: 'ai-chat-dest', on: i === 0 && (!!kind || isLink),
+        label: t('ai_dest_' + k), icon: AI_DEST_ICONS[k], cls: 'ai-chat-dest', on: i === 0 && (!!kind || isLink || food),
         onClick: () => { row.forEach(el => el && el.remove()); aiChatBubble(t('ai_dest_' + k), 'me'); aiChatAddTo(k, text); },
     }));
-    row.push(aiChatBubble(t(kind ? 'ai_dest_q_workout' : 'ai_dest_q'), 'bot'));
+    row.push(aiChatBubble(t(kind ? 'ai_dest_q_workout' : food ? 'ai_dest_q_food' : 'ai_dest_q'), 'bot'));
     row.push(aiChatChips(chips));
 }
 async function aiChatAddTo(dest, text) {
     if (dest === 'recipe') { const link = recipeLinkIn(text); if (link) await aiRecipeFromLink(link.url); return; }
+    // 🍎 לאוכל שלי: ארוחה קבועה בשם הזה - מהקבועות; אחרת כמו "אכלתי ..." (הקלוריות מחושבות ונבדקות לפני הרישום)
+    if (dest === 'food') { if (!(await aiFoodSavedTry(text, true))) await aiChatRun('food', text); return; }
     // ליומן: כמו תמיד. אחר כך ההודעה הבאה שוב נשאלת (לא "נתקעים" על היומן)
     if (dest === 'schedule') { await aiChatRun('schedule', text); aiChatTool = null; aiChatSyncNote(); return; }
     if (dest === 'note' || dest === 'shopping') {
