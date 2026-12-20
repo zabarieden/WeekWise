@@ -21,7 +21,8 @@ const AIQ_5000_ON = true;
 const AIQ_5000_FOR_PAID = true;
 // promo_100 = 100 פעולות במתנה מקוד הטבה (2026-12-18) - נגמרות יחד עם הפרימיום של המתנה
 // gift_200 = 200 פעולות במתנה בסוף כל 22 האתגרים של NOT10 Nourish+ (2026-12-18, claim_nourish_gift_ai) - פעם אחת, בלי תפוגה
-const AIQ_PACK_SIZE = { topup_100: 100, topup_1000: 1000, topup_5000: 5000, promo_100: 100, gift_200: 200 };
+// room_100 = 100 פעולות במתנה לכל חדר חדש שנפתח ב-NOT10 Nourish+ (2026-12-20, claim_room_gift_ai) - בתוקף 30 יום
+const AIQ_PACK_SIZE = { topup_100: 100, topup_1000: 1000, topup_5000: 5000, promo_100: 100, gift_200: 200, room_100: 100 };
 
 // התוכנית של החשבון - בדיוק כמו aiPlanFor בשרת
 function aiqPlan() {

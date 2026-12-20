@@ -120,6 +120,8 @@ async function roomLoad() {
         const local = roomDevLocalDelta();
         if (local) roomSave({ dev_keys: local });
     }
+    // מתנת חדר שלא הגיעה לשרת בפעם הקודמת (בלי חיבור)
+    setTimeout(() => { roomRetryGifts().catch(() => {}); }, 1500);
 }
 
 async function roomSave(fields) {
@@ -289,6 +291,69 @@ function roomLockedHint() {
     if (typeof showAppToast === 'function') showAppToast(t('room_starter_hint'), 'success', 4000);
 }
 
+// ---------- מתנת חדר: 100 פעולות AI לכל חדר חדש (2026-12-20, באישורה) ----------
+// כל חדר / מקום חדש שהמפתחות פותחים = 100 פעולות AI במתנה ל-30 יום, פעם אחת לכל חדר. השרת (claim_room_gift_ai)
+// בודק שהחדר באמת פתוח במפתחות ושעוד לא ניתן. בחגיגה: שורה זוהרת עם השווי ("במקום לשלם") והתוקף, ועוד זיקוקים.
+// בלי חיבור - נשמר במכשיר כ"מחכה" ונשלח בפעם הבאה שהחדר נטען (רק מה שנפתח מעכשיו, לא חדרים מלפני)
+const ROOM_GIFT_ROOMS = ['door', 'roof', 'porch', 'music', 'breath', 'outside', 'waterfall'];
+const ROOM_GIFT_AI = 100;
+const SR_GIFT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="4.2" rx="1.2" fill="currentColor"/><rect x="5" y="13.2" width="14" height="7.3" rx="1.4" fill="currentColor" opacity=".82"/><rect x="11" y="9" width="2" height="11.5" fill="#fff" opacity=".7"/><path d="M12 9c-1.2-2.6-3.6-4.2-5-3.1-1.3 1 .2 3.1 5 3.1zm0 0c1.2-2.6 3.6-4.2 5-3.1 1.3 1-.2 3.1-5 3.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+function roomGiftPendingKey() { return `weekwise_room_gift_pending_${currentUserId}`; }
+function roomGiftPending() { try { const a = JSON.parse(localStorage.getItem(roomGiftPendingKey()) || '[]'); return Array.isArray(a) ? a.filter(r => ROOM_GIFT_ROOMS.includes(r)) : []; } catch { return []; } }
+function roomGiftSetPending(list) { try { if (list.length) localStorage.setItem(roomGiftPendingKey(), JSON.stringify([...new Set(list)])); else localStorage.removeItem(roomGiftPendingKey()); } catch {} }
+// מבקשים מהשרת את המתנה של כל חדר. מחזיר { credits, expires } של מה שניתן עכשיו (בלי מה שכבר ניתן קודם)
+async function roomClaimGifts(rooms, keepLocked = true) {
+    const out = { credits: 0, expires: null, preview: false };
+    if (!rooms.length || typeof supabaseClient === 'undefined' || !supabaseClient || !currentUserId) return out;
+    const keep = [];
+    for (const room of rooms) {
+        let res = null;
+        for (let i = 0; i < 2; i++) {
+            try {
+                const { data, error } = await supabaseClient.rpc('claim_room_gift_ai', { p_room: room });
+                res = error ? { error: 'net' } : data;
+            } catch { res = { error: 'net' }; }
+            // האתגר / הסימון אולי עוד נשמר ברגע זה - עוד ניסיון אחד קצת אחר כך
+            if (res && res.error === 'locked' && i === 0) { await new Promise(r => setTimeout(r, 2200)); continue; }
+            break;
+        }
+        if (res && res.ok && res.already && roomIsDev()) {
+            out.credits += ROOM_GIFT_AI;
+            out.preview = true;
+        } else if (res && res.ok) {
+            if (!res.already) {
+                out.credits += Number(res.credits) || ROOM_GIFT_AI;
+                const exp = res.expires_at ? new Date(res.expires_at) : null;
+                if (exp && !isNaN(exp) && (!out.expires || exp > out.expires)) out.expires = exp;
+            }
+        } else if (res && res.error === 'locked' && roomIsDev()) {
+            // כפתור המפתח של חשבון הפיתוח: החדר פתוח רק בתצוגה - השורה מופיעה כמו אצל כולם, בלי פעולות אמיתיות
+            out.credits += ROOM_GIFT_AI;
+            out.preview = true;
+        } else if (!res || res.error === 'net' || (res.error === 'locked' && keepLocked)) {
+            keep.push(room);
+        }
+    }
+    const rest = roomGiftPending().filter(r => !rooms.includes(r));
+    roomGiftSetPending(rest.concat(keep));
+    if (out.credits && !out.preview && typeof aiqLoad === 'function') aiqLoad().catch(() => {});
+    if (out.credits && !out.expires) out.expires = new Date(Date.now() + 30 * 86400000);
+    return out;
+}
+function roomGiftWorthText(gift) {
+    const price = '⁦$' + (gift.credits / 100 * 4.99).toFixed(2) + '⁩';
+    const date = typeof aiqFullDate === 'function' ? aiqFullDate(gift.expires) : gift.expires.toISOString().slice(0, 10);
+    return t('room_gift_ai_worth').replace('{price}', price).replace('{date}', date);
+}
+function roomGiftTitleText(gift) { return t('room_gift_ai').replace('{n}', srFmt(gift.credits)); }
+// מה שלא הגיע לשרת בפעם הקודמת (בלי חיבור) - נשלח עכשיו, עם הודעה קטנה
+async function roomRetryGifts() {
+    const pending = roomGiftPending();
+    if (!pending.length || document.querySelector('.sr-reveal')) return;
+    const gift = await roomClaimGifts(pending, false);
+    if (gift.credits && !gift.preview && typeof showAppToast === 'function') showAppToast(`${roomGiftTitleText(gift)} · ${roomGiftWorthText(gift)}`, 'success', 6000);
+}
+
 // ---------- חגיגת מפתח ("כאילו הסתיים אתגר" - אותו דבר בדיוק אצל כולם) ----------
 function roomShowKeyReveal(from, to, reason) {
     const opened = ROOM_UNLOCKS.filter(u => u.n > from && u.n <= to && !roomMapOpened(u.id));
@@ -324,6 +389,27 @@ function roomShowKeyReveal(from, to, reason) {
         const gold = ['#ffd27a', '#ffe2a6', '#ff9ecf', '#f6b73c'];
         setTimeout(() => spawnGentleConfettiBurst(card, 34, undefined, undefined, gold), 650);
         setTimeout(() => spawnGentleConfettiBurst(card, 22, undefined, undefined, gold), 1050);
+    }
+    // מתנת החדר: השורה נכנסת כשהשרת מאשר (מעל כפתור ההמשך) עם עוד זיקוקים; אם החגיגה כבר נסגרה - הודעה קטנה
+    const giftRooms = ROOM_UNLOCKS.filter(u => u.n > from && u.n <= to && ROOM_GIFT_ROOMS.includes(u.id)).map(u => u.id);
+    if (giftRooms.length) {
+        const shownAt = Date.now();
+        roomGiftSetPending(roomGiftPending().concat(giftRooms));
+        roomClaimGifts(giftRooms).then(async gift => {
+            if (!gift.credits) return;
+            const wait = 900 - (Date.now() - shownAt);
+            if (wait > 0) await new Promise(r => setTimeout(r, wait));
+            if (!ov.isConnected || ov.classList.contains('closing')) {
+                if (!gift.preview && typeof showAppToast === 'function') showAppToast(`${roomGiftTitleText(gift)} · ${roomGiftWorthText(gift)}`, 'success', 6000);
+                return;
+            }
+            const box = document.createElement('div');
+            box.className = 'sr-reveal-gift';
+            box.setAttribute('role', 'status');
+            box.innerHTML = `<span class="sr-reveal-gift-ic">${SR_GIFT_SVG}</span><div><b>${srEsc(roomGiftTitleText(gift))}</b>${roomGiftWorthText(gift).split(' · ').map(p => `<span>${srEsc(p)}</span>`).join('')}</div>`;
+            card.insertBefore(box, card.querySelector('.sr-reveal-go'));
+            if (typeof spawnGentleConfettiBurst === 'function') setTimeout(() => spawnGentleConfettiBurst(box, 26, undefined, undefined, ['#ffd27a', '#ffe2a6', '#c8a2ff', '#f6b73c']), 120);
+        }).catch(() => {});
     }
     const seen = roomSave({ keys_seen: to });
     const close = () => { ov.classList.add('closing'); setTimeout(() => ov.remove(), 220); };
