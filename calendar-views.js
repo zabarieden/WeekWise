@@ -118,6 +118,20 @@ async function calPushPrefs() {
         }
     } finally { calPushBusy = false; }
 }
+// 🔒 מה שבחשבון נכנס למכשיר - חוץ ממסע הגילויים, שם מה שהמכשיר כבר סימן ועוד לא הגיע לחשבון (בלי חיבור, או שהאפליקציה
+// נסגרה באמצע השליחה) נשאר ונשלח עכשיו (בקשתה 2026-12-20: גילוי שקפץ שוב ושוב - הסימון שלו נמחק ברענון מהחשבון)
+function calTakeServerPrefs(server) {
+    const local = calPrefs.disc;
+    calPrefs = calCleanPrefs({ ...calPrefs, ...server, view: calPrefs.view });
+    if (local && server.disc && typeof discMergeState === 'function') {
+        const disc = discMergeState(server.disc, local);
+        if (JSON.stringify(disc) !== JSON.stringify(server.disc)) {
+            calPrefs = calCleanPrefs({ ...calPrefs, disc });
+            if (calServerPrefsOk) { calPushPatch = { ...(calPushPatch || {}), disc }; calPushPrefs(); }
+        }
+    }
+    try { localStorage.setItem(CAL_PREFS_KEY, JSON.stringify(calPrefs)); } catch {}
+}
 // ההגדרות נשמרות גם בשרת (user_premium.calendar_prefs) כשהעמודה קיימת - כך הן זהות בכל המכשירים
 async function calLoadServerPrefs() {
     calEnsureOwner();
@@ -128,10 +142,7 @@ async function calLoadServerPrefs() {
         if (error) return;
         calServerPrefsOk = true;
         calServerPrefsAt = Date.now();
-        if (data && data.calendar_prefs && typeof data.calendar_prefs === 'object') {
-            calPrefs = calCleanPrefs({ ...calPrefs, ...data.calendar_prefs, view: calPrefs.view });
-            try { localStorage.setItem(CAL_PREFS_KEY, JSON.stringify(calPrefs)); } catch {}
-        }
+        if (data && data.calendar_prefs && typeof data.calendar_prefs === 'object') calTakeServerPrefs(data.calendar_prefs);
     } catch {}
 }
 // 🔄 רענון מהחשבון (בקשתה 2026-12-02: "שיהיה מסונכרן עם המחשב"): האפליקציה בטלפון נשארת פתוחה ימים, אז ההגדרות נטענות
@@ -147,8 +158,7 @@ async function calRefreshServerPrefs(force) {
     try {
         const { data, error } = await supabaseClient.from('user_premium').select('calendar_prefs').eq('user_id', currentUserId).maybeSingle();
         if (error || !data || !data.calendar_prefs || typeof data.calendar_prefs !== 'object') return;
-        calPrefs = calCleanPrefs({ ...calPrefs, ...data.calendar_prefs, view: calPrefs.view });
-        try { localStorage.setItem(CAL_PREFS_KEY, JSON.stringify(calPrefs)); } catch {}
+        calTakeServerPrefs(data.calendar_prefs);
     } catch {}
 }
 document.addEventListener('visibilitychange', () => {

@@ -301,26 +301,54 @@ function aihWriteUs(question) {
 function aihAllLabel() { return t('ai_help_all'); }
 
 // ---------- השיחה ----------
+// 🔄 סבב שאלות (בקשתה 2026-12-20: "כל פעמיים שלוחצים 3 שאלות מתחלפות רנדומלית... שיעשה סיבוב לכל השאלות חוץ מהנוריש"):
+// כל פתיחה שנייה של העזרה - 3 שאלות אחרות, בסדר אקראי שעובר על כל השאלות של המקום (במסך הבית - כל השאלות), ורק אחרי שכולן
+// הופיעו מתחיל סבב חדש. השאלות של Nourish+ לא נכנסות (יש מי שלא יקנה אותו). המצב נשמר במכשיר, לכל משתמש בנפרד
+function aihShuffle(a) { const o = a.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; }
+function aihRotate(key, pool) {
+    pool = [...new Set(pool)];
+    if (pool.length <= 3) return pool;
+    const lsKey = `weekwise_aih_rot_${(typeof currentUserId !== 'undefined' && currentUserId) || 'x'}`;
+    let all = {};
+    try { all = JSON.parse(localStorage.getItem(lsKey) || '{}') || {}; } catch {}
+    let r = all[key];
+    // השאלות של המקום השתנו (שאלה חדשה, שפה) - סבב חדש
+    if (!r || !Array.isArray(r.o) || r.o.length !== pool.length || !pool.every(id => r.o.includes(id))) r = { o: aihShuffle(pool), n: 0 };
+    r.n = (Number(r.n) || 0) + 1;
+    let set = Math.floor((r.n - 1) / 2);
+    if (set * 3 >= r.o.length) {
+        // הסבב נגמר - סדר חדש, בלי שהשאלות של הפעם הקודמת יפתחו אותו שוב
+        const last = new Set(r.o.slice(Math.max(0, (set - 1) * 3), set * 3));
+        let o = aihShuffle(pool);
+        if (pool.length > 6) o = o.filter(id => !last.has(id)).concat(o.filter(id => last.has(id)));
+        r = { o, n: 1 };
+        set = 0;
+    }
+    all[key] = r;
+    try { localStorage.setItem(lsKey, JSON.stringify(all)); } catch {}
+    return [0, 1, 2].map(i => r.o[(set * 3 + i) % r.o.length]);
+}
 // שאלות מוכנות לפי המסך שמאחורי העוזר
 function aihContextIds() {
-    const groups = aihVisibleGroups();
+    const groups = aihVisibleGroups().filter(g => g.tab !== 'new_me');
     const ids = head => ((groups.find(g => g.head === head) || {}).ids || []);
     const open = sel => { const el = document.querySelector(sel); return !!(el && el.classList.contains('open')); };
     let head = null;
     if (open('#vision-drawer-overlay')) head = 'faq_cat_goals';
     else if (open('#modal-daily-board')) head = 'faq_cat_routine';
-    else if (open('#modal-settings-drawer')) return groups.filter(g => g.tab === 'settings').flatMap(g => g.ids).slice(0, 3);
+    else if (open('#modal-settings-drawer')) return aihRotate('settings', groups.filter(g => g.tab === 'settings').flatMap(g => g.ids));
     else {
         const sec = document.querySelector('.tab-content.active-tab');
         head = { 'nutrition-section': 'faq_cat_nutrition', 'schedule-section': 'faq_cat_myweek', 'finance-section': 'faq_cat_finance', 'receipts-section': 'faq_cat_finance',
             'sport-section': 'faq_cat_sport_water', 'my-center-section': 'faq_cat_notes', 'notebooks-section': 'faq_cat_bag', 'books-section': 'faq_cat_books' }[sec && sec.id] || null;
     }
-    // ממסך הרשימות / התזונה - קודם השאלות של הלשונית שפתוחה (קניות, מתכונים...)
-    let list = head ? ids(head) : ['my_day', 'add_myweek_task', 'notifications_not_arriving'];
+    if (!head) return aihRotate('all', groups.flatMap(g => g.ids));
+    // ממסך הרשימות / התזונה - השאלות של הלשונית שפתוחה (קניות, מתכונים...), כשיש מהן לפחות 3
+    let list = ids(head), key = head;
     const sub = document.querySelector('.tab-content.active-tab .subview-panel.open[data-subview]');
     const pre = sub && { recipes: 'recipe', water: 'water', calories: 'calorie', shopping: 'shop', work: 'work', links: 'links', keep: 'keep', notes: 'note', meals: 'meal' }[sub.dataset.subview];
-    if (pre) { const first = list.filter(id => id.startsWith(pre)); list = first.concat(list.filter(id => !first.includes(id))); }
-    return list.slice(0, 3);
+    if (pre) { const first = list.filter(id => id.startsWith(pre)); if (first.length >= 3) { list = first; key = head + ':' + pre; } }
+    return aihRotate(key, list);
 }
 function aihQChip(id) {
     return { label: t('faq_q_' + id), cls: 'ai-help-q-chip', onClick: () => { aiChatBubble(t('faq_q_' + id), 'me'); aihShow(id); } };

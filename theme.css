@@ -249,13 +249,19 @@ html[data-ui-scale="large"] { font-size: 22px; }
     --accent-purple: #0ea5e9;
     --accent-purple-light: #38bdf8;
 }
+/* ☕ קפה ושוקולד (בקשתה 2026-12-20: "2 הכתומים נראים אותו הדבר תשנה את אחד הצבעים לצבע שאין בכלל") - במקום זהב ואדום.
+   אותו מזהה (gold_red), כך שמי שבחרה אותו פשוט מקבלת את החום. כהה כברירת מחדל (DARK_FIRST_THEMES) */
 [data-color-theme="gold_red"] {
-    --bg-main: linear-gradient(135deg, #1a0f05, #2a0808);
-    --bg-row: rgba(58, 30, 12, 0.55);
-    --border-color: rgba(245, 158, 11, 0.25);
-    --accent-pink: #f59e0b;
-    --accent-purple: #dc2626;
-    --accent-purple-light: #f87171;
+    --bg-main: linear-gradient(135deg, #1b120d 0%, #2a1a12 55%, #34210f 100%);
+    --bg-row: rgba(84, 56, 38, 0.5);
+    --bg-glass: rgba(43, 28, 20, 0.74);
+    --bg-sheet: #24180f;
+    --border-color: rgba(214, 170, 125, 0.26);
+    --text-primary: #f6ece2;
+    --text-secondary: #c8b29f;
+    --accent-pink: #c48a5c;
+    --accent-purple: #7d4f33;
+    --accent-purple-light: #e2bf96;
 }
 [data-color-theme="forest_emerald"] {
     --bg-main: linear-gradient(135deg, #001a10, #002a1a);
@@ -1003,13 +1009,16 @@ html.light-mode[data-color-theme="blue_teal"] {
     --text-secondary: #4a6b73;
 }
 html.light-mode[data-color-theme="gold_red"] {
-    --bg-main: linear-gradient(135deg, #fde8d2, #fbd5cf);
-    --bg-row: rgba(220, 38, 38, 0.1);
-    --bg-glass: rgba(253, 241, 231, 0.75);
-    --bg-sheet: #fffaf3;
-    --border-color: rgba(220, 38, 38, 0.2);
-    --text-primary: #2e1a0d;
-    --text-secondary: #7a5c47;
+    --bg-main: linear-gradient(135deg, #ead7c3, #d9bb9c);
+    --bg-row: rgba(125, 79, 51, 0.12);
+    --bg-glass: rgba(244, 232, 219, 0.78);
+    --bg-sheet: #f8efe6;
+    --border-color: rgba(125, 79, 51, 0.26);
+    --text-primary: #2b1b12;
+    --text-secondary: #6b4f3d;
+    --accent-pink: #a8703f;
+    --accent-purple: #6b4026;
+    --accent-purple-light: #c48a5c;
 }
 html.light-mode[data-color-theme="forest_emerald"] {
     --bg-main: linear-gradient(135deg, #d3f7e6, #b8edd4);
@@ -5768,7 +5777,7 @@ html[dir="rtl"] .language-select { background-position: right 12px center; paddi
 .theme-swatch-rainbowmist { background: linear-gradient(135deg, #ffb3c9, #d9b3ff, #b3d9ff, #b3f0d9); }
 .theme-swatch-neonglass { background: linear-gradient(135deg, #ff2fb8, #a020f0); }
 .theme-swatch-blue { background: linear-gradient(135deg, #00d4ff, #0ea5e9); }
-.theme-swatch-gold { background: linear-gradient(135deg, #f59e0b, #dc2626); }
+.theme-swatch-gold { background: linear-gradient(135deg, #d9a877, #7d4f33 55%, #3a2416); }
 .theme-swatch-forest { background: linear-gradient(135deg, #10b981, #059669); }
 .theme-swatch-rose { background: linear-gradient(135deg, #f43f5e, #d4af37); }
 .theme-swatch-indigo { background: linear-gradient(135deg, #6366f1, #4338ca); }

@@ -13965,7 +13965,9 @@ const MAGIC_THEME_PAINT = {
 function isMagicColorTheme(name) { return MAGIC_COLOR_THEMES.includes(name); }
 function currentColorThemeName() { return document.documentElement.getAttribute('data-color-theme') || 'default'; }
 // ✨🖤🎭 2026-12-13: אפור וזהב (עורקי הזהב שבחרה נראו בכהה) ושלוש הערכות החדשות - גם כהות כשבוחרים
-const DARK_FIRST_THEMES = ['watercolor_wash', 'aurora_borealis', 'barbie_dream', 'gold_sparkle', 'pink_sparkle', 'purple_sparkle', 'turquoise_sparkle', 'bg_black', 'bg_dark_grey', 'mono_bw', 'gray_gold', 'gold_dust', 'black_marble', 'stage_lights', ...MAGIC_COLOR_THEMES];
+// ☕ gold_red = "קפה ושוקולד" מאז 2026-12-20 (בקשתה: "2 הכתומים נראים אותו הדבר תשנה את אחד הצבעים לצבע שאין בכלל") - כהה כברירת מחדל,
+// כי בבהיר הוא קרוב מדי לבז'
+const DARK_FIRST_THEMES = ['watercolor_wash', 'aurora_borealis', 'barbie_dream', 'gold_sparkle', 'pink_sparkle', 'purple_sparkle', 'turquoise_sparkle', 'bg_black', 'bg_dark_grey', 'mono_bw', 'gray_gold', 'gold_dust', 'black_marble', 'stage_lights', 'gold_red', ...MAGIC_COLOR_THEMES];
 async function selectColorTheme(themeName, origin) {
     // ערכה קסומה בלי New Me - פותחים את New Me (שם רואים מה כלול וקונים), לא את חלון הפרימיום
     if (isMagicColorTheme(themeName) && !hasNewMe) {

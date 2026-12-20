@@ -657,14 +657,22 @@ async function discShow(step, opts = {}) {
     }
     // בחזרה מהאלבום ובתצוגה - שום דבר לא נשמר במסע
     const mark = (id, val) => { if (!quiet) discMark(id, val); };
-    if (!quiet) discSave({ last: today, lastId: step.id });
+    // 🔒 נרשם כ"נראה" ברגע שהוא מופיע (בקשתה 2026-12-20: "מעקב ארוחות יומי" קפץ פעם אחת בטלפון ופעמיים בדפדפן): עד עכשיו
+    // הסימון נשמר רק ב-✕ או ב"להראות לי", אז בועה שנשארה פתוחה כשהאפליקציה נסגרה (או נטענה מחדש) חזרה למחרת - ו-✕ עצמו
+    // החזיר אותה עוד פעם אחת. עכשיו כל גילוי מופיע פעם אחת בלבד, בכל המכשירים, ונשאר באלבום של "מסע הגילויים"
+    const seenNow = () => {
+        if (quiet) return;
+        const sh = discState().shown || {};
+        discSave({ last: today, lastId: step.id, shown: { ...sh, [step.id]: sh[step.id] === 'tried' ? 'tried' : 'seen' } });
+    };
     // 💧 המים - ההזמנה הקיימת של היום השלישי (כמה לשתות ואיפה מוסיפים)
     if (step.kind === 'water' && !replay) {
         const tile = step.at();
-        if (tile && typeof waterInviteOpen === 'function') { mark(step.id, 'seen'); await discGiftCenter(tile); waterInviteOpen(tile); return; }
+        if (tile && typeof waterInviteOpen === 'function') { seenNow(); await discGiftCenter(tile); waterInviteOpen(tile); return; }
     }
     const target = (step.at && step.at()) || discMenuBtn();
-    if (!target) { if (!quiet) discSave({ last: '' }); return; }
+    if (!target) return;
+    seenNow();
     if (!replay) await discGiftCenter(target);
     const pop = document.createElement('div');
     pop.className = 'disc-pop' + (replay ? '' : ' is-from-gift');
@@ -697,12 +705,8 @@ async function discShow(step, opts = {}) {
         pop.classList.toggle('is-below', !above);
         pop.style.setProperty('--arrow-x', Math.min(Math.max(14, cx - left - 8), w - 30) + 'px');
     };
-    // ✕ (או נגיעה מחוץ לבועה) - חוזר מחר, פעם אחת. כשסוגרים שוב - נשאר באלבום של "מסע הגילויים" ולא חוזר
-    const closeLater = () => {
-        const prev = String((discState().shown || {})[step.id] || '');
-        mark(step.id, prev.startsWith('later:') ? 'seen' : `later:${today}`);
-        cleanup();
-    };
+    // ✕ (או נגיעה מחוץ לבועה) - נסגר ונשאר באלבום של "מסע הגילויים", ולא חוזר (כבר נרשם כ"נראה" כשהופיע)
+    const closeLater = () => cleanup();
     const outside = e => { if (!pop.contains(e.target)) closeLater(); };
     const cleanup = (keepWx) => {
         pop.remove();
