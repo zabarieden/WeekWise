@@ -42,6 +42,8 @@ const SYNC_LS_KEYS = [
     'weekwise_snooze_min',
     // ↔️ סדר הלשוניות של "היום שלי" וסדר הצ'יפים של היעדים
     'weekwise_myday_tab_order2_{u}', 'weekwise_gv_goal_order_{u}',
+    // 💜 NOT10 Nourish+: מה אוהבים לאכול (התפריט נבנה מזה - nm-likes.js)
+    'weekwise_nm_likes_{u}',
 ];
 // מה צריך להתעדכן על המסך כשערך הגיע ממכשיר אחר (כל השאר נקרא מחדש בציור הבא)
 const SYNC_LS_REFRESH = {

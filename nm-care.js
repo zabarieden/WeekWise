@@ -30,14 +30,20 @@ const NMC_SWAPS = {
         rice_quinoa: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']], rice_couscous_sweet_potato: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']],
         pasta: [['zucchini_noodles', 4], ['olive_oil', 0.075, 'tsp']], potato: [['cauli_rice', 150, 'g'], ['olive_oil', 2.5, 'tsp']],
         granola: [['nuts_seeds', 0.75]],
+        // what can come from "what do you like" (nm-likes.js)
+        rice: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']], quinoa: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']],
+        couscous: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']], mash: [['cauli_rice', 0.9], ['olive_oil', 0.019, 'tsp']],
+        sweet_potato: [['cauli_rice', 150, 'g'], ['olive_oil', 1.6, 'tsp']],
     },
     lowgi: {
         bread: [['whole_bread', 1]], rice_quinoa: [['brown_rice_quinoa', 1]], rice_couscous_sweet_potato: [['brown_rice_quinoa', 1]],
         cereal: [['nosugar_cereal', 1]], jam: [['nosugar_jam', 1]], rice_cakes: [['whole_crispbread', 1]], potato: [['sweet_potato', 1]],
+        rice: [['brown_rice_quinoa', 1]], couscous: [['brown_rice_quinoa', 1]], mash: [['sweet_potato', 0.01, 'pcs']],
     },
     veg: {
         chicken: [['tofu', 1]], tuna_or_chicken: [['tofu', 1]], salmon: [['tofu', 1]], fish: [['tofu', 1]],
         tuna_can: [['chickpeas', 100, 'g']], tuna_cheese_muffin: [['cheese_muffin', 1]],
+        lean_beef: [['tofu', 1]], white_fish: [['tofu', 1]],
     },
     gf: {
         bread: [['gf_bread', 1]], whole_bread: [['gf_bread', 1]], lc_bread: [['gf_bread', 1]], spelt_bread: [['gf_bread', 1]],
@@ -45,14 +51,15 @@ const NMC_SWAPS = {
         granola: [['gf_granola', 1]], oats: [['gf_oats', 1]], cereal: [['gf_cereal', 1]], nosugar_cereal: [['gf_cereal', 1]],
         pasta: [['gf_pasta', 1]], cookie: [['gf_cookie', 1]], protein_bar: [['gf_protein_bar', 1]],
         rice_couscous_sweet_potato: [['rice_quinoa', 1]], tuna_cheese_muffin: [['gf_muffin', 1]], cheese_muffin: [['gf_muffin', 1]],
+        couscous: [['rice', 1]],
     },
     lf: { milk: [['lf_milk', 1]], protein_yogurt: [['lf_yogurt', 1]], protein_pudding: [['lf_pudding', 1]], soft_cheese: [['lf_soft_cheese', 1]] },
 };
 // the new ingredients in the shopping list groups
-[['grains', ['gf_bread', 'gf_pita', 'gf_tortilla', 'gf_granola', 'gf_oats', 'gf_cereal', 'gf_pasta', 'whole_bread', 'brown_rice_quinoa', 'nosugar_cereal', 'whole_crispbread', 'lc_bread', 'lc_pita', 'lc_tortilla']],
+[['grains', ['gf_bread', 'gf_pita', 'gf_tortilla', 'gf_granola', 'gf_oats', 'gf_cereal', 'gf_pasta', 'whole_bread', 'brown_rice_quinoa', 'nosugar_cereal', 'whole_crispbread', 'lc_bread', 'lc_pita', 'lc_tortilla', 'rice', 'quinoa', 'couscous']],
     ['dairy', ['lf_milk', 'lf_yogurt', 'lf_pudding', 'lf_soft_cheese']],
-    ['produce', ['sweet_potato', 'cauli_rice', 'zucchini_noodles']],
-    ['protein', ['chickpeas', 'cheese_muffin', 'gf_muffin']],
+    ['produce', ['sweet_potato', 'cauli_rice', 'zucchini_noodles', 'mash']],
+    ['protein', ['chickpeas', 'cheese_muffin', 'gf_muffin', 'lean_beef', 'white_fish']],
     ['pantry', ['nosugar_jam', 'nuts_seeds']],
     ['other', ['gf_cookie', 'gf_protein_bar']]].forEach(([g, list]) => {
     if (typeof NEW_ME_SHOP_GROUPS !== 'undefined' && NEW_ME_SHOP_GROUPS[g]) list.forEach(x => { if (!NEW_ME_SHOP_GROUPS[g].includes(x)) NEW_ME_SHOP_GROUPS[g].push(x); });
@@ -60,9 +67,13 @@ const NMC_SWAPS = {
 function nmcDietOn(id) { return nmcState().d.includes(id); }
 function nmcDietName(id) { return t('nmc_diet_' + id); }
 function nmcDietIcon(id) { const d = NMC_DIETS.find(x => x[0] === id); return d ? d[1] : ''; }
-// one ingredient through all the swaps that are on; by = the last adjustment that changed it (its icon goes next to the note)
-function nmcSwapOne(ing, qty, unit, diets) {
-    let items = [[ing, qty, unit]], by = null;
+// one ingredient through all the swaps that are on; by = the last adjustment that changed it (its icon goes next to the note).
+// First what is liked (nm-likes.js, same calories - seed = the option key, so two likes spread between meals), then the
+// diets, so a gluten-free / lactose-free / vegetarian version always wins
+function nmcSwapOne(ing, qty, unit, diets, seed) {
+    let items = [[ing, qty, unit]], by = null, liked = false;
+    const like = typeof nmlSwap === 'function' ? nmlSwap(ing, qty, unit, seed) : null;
+    if (like) { items = [like]; by = 'like'; liked = true; }
     NMC_ORDER.forEach(f => {
         if (!diets.includes(f)) return;
         const map = NMC_SWAPS[f];
@@ -73,13 +84,14 @@ function nmcSwapOne(ing, qty, unit, diets) {
             return s.map(([ni, fac, nu]) => [ni, q * fac, nu || u]);
         });
     });
-    return { items, by };
+    return { items, by, liked };
 }
-// the ingredients of one menu option after the swaps (shopping list + weekly PDF)
-function nmcIngs(list) {
+// the ingredients of one menu option after the swaps (shopping list + weekly PDF); key = the option key
+function nmcIngs(list, key) {
     const diets = nmcState().d;
-    if (!diets.length || !Array.isArray(list)) return list || [];
-    return list.flatMap(([ing, qty, unit]) => nmcSwapOne(ing, qty, unit, diets).items);
+    const likes = typeof nmlActive === 'function' && nmlActive();
+    if ((!diets.length && !likes) || !Array.isArray(list)) return list || [];
+    return list.flatMap(([ing, qty, unit]) => nmcSwapOne(ing, qty, unit, diets, key).items);
 }
 
 // ---------- pregnancy and breastfeeding ----------
@@ -90,7 +102,7 @@ function nmcIsPregGoal(n) { return nmcPreg() && Number(n) === NMC_PREG_KCAL; }
 const NMC_PREG_NOTES = {
     eggs: 'eggs', tuna_or_chicken: 'tuna', tuna_can: 'tuna', tuna_cheese_muffin: 'tuna', salmon: 'fish', fish: 'fish',
     soft_cheese: 'cheese', lf_soft_cheese: 'cheese', yellow_cheese: 'cheese', cheese28: 'cheese', cheese_muffin: 'cheese',
-    chicken: 'meat', lean_beef_tofu: 'meat', coffee: 'coffee',
+    chicken: 'meat', lean_beef_tofu: 'meat', coffee: 'coffee', lean_beef: 'meat', white_fish: 'fish',
 };
 // the plan cards: instead of 1,300 / 1,500 - a balanced menu (her pick 2026-12-20: no weight loss in pregnancy)
 function nmcPregCardHtml(on, action) {
@@ -146,22 +158,36 @@ function nmcLc(s) {
     const lang = typeof currentLang !== 'undefined' ? currentLang : 'en';
     return lang !== 'de' && /^\p{Lu}(?!\p{Lu})/u.test(s) ? s.charAt(0).toLocaleLowerCase(lang) + s.slice(1) : s;
 }
+// the swaps of one option: [{ txt: "{new} instead of {old}", icon }] + its ingredients after them. qty = with amounts for what
+// comes from the likes ("mash (160 g)"); without them - for the ✍️ text, so the AI fits the amounts itself
+function nmcSwapList(key, qty) {
+    const st = nmcState();
+    const ings = typeof NEW_ME_INGREDIENTS !== 'undefined' && NEW_ME_INGREDIENTS[key];
+    const lines = [], seen = new Set(), after = [];
+    if (!ings || !ings.length) return { lines, after };
+    ings.forEach(([ing, q0, unit]) => {
+        const r = nmcSwapOne(ing, q0, unit, st.d, key);
+        after.push(...r.items);
+        if (!r.by) return;
+        const names = qty && r.liked && typeof nmFmtQty === 'function'
+            ? r.items.map(x => `${nmcIngName(x[0])} (${nmFmtQty(x[1], x[2])})`)
+            : [...new Set(r.items.map(x => nmcIngName(x[0])))];
+        const txt = t('nmc_instead').replace('{new}', names.join(' + ')).replace('{old}', nmcLc(nmcIngName(ing)));
+        if (seen.has(txt)) return;
+        seen.add(txt);
+        lines.push({ txt, icon: r.by === 'like' ? '💜' : nmcDietIcon(r.by) });
+    });
+    return { lines, after };
+}
 function nmcNoteHtml(key) {
     const st = nmcState();
     const preg = st.c.includes('preg') || st.c.includes('bf');
-    if (!st.d.length && !preg) return '';
-    const ings = typeof NEW_ME_INGREDIENTS !== 'undefined' && NEW_ME_INGREDIENTS[key];
-    if (!ings || !ings.length) return '';
-    const lines = [], seen = new Set(), after = [];
-    ings.forEach(([ing, qty, unit]) => {
-        const r = nmcSwapOne(ing, qty, unit, st.d);
-        after.push(...r.items);
-        if (!r.by) return;
-        const txt = t('nmc_instead').replace('{new}', [...new Set(r.items.map(x => nmcIngName(x[0])))].join(' + ')).replace('{old}', nmcLc(nmcIngName(ing)));
-        if (seen.has(txt)) return;
-        seen.add(txt);
-        lines.push(`<span class="nmc-note-line"><span class="nmc-note-ic" aria-hidden="true">${nmcDietIcon(r.by)}</span><span>${nmEsc(txt)}</span></span>`);
-    });
+    const likes = typeof nmlActive === 'function' && nmlActive();
+    if (!st.d.length && !preg && !likes) return '';
+    const list = nmcSwapList(key, true);
+    if (!list.after.length) return '';
+    const after = list.after;
+    const lines = list.lines.map(x => `<span class="nmc-note-line${x.icon === '💜' ? ' is-like' : ''}"><span class="nmc-note-ic" aria-hidden="true">${x.icon}</span><span>${nmEsc(x.txt)}</span></span>`);
     if (preg) {
         const notes = [...new Set(after.map(([i]) => NMC_PREG_NOTES[i]).filter(Boolean))];
         if (notes.length) lines.push(`<span class="nmc-note-line is-preg"><span class="nmc-note-ic" aria-hidden="true">💗</span><span>${nmEsc(notes.map(k => t('nmc_pn_' + k)).join(' · '))}</span></span>`);

@@ -18381,6 +18381,27 @@ html.light-mode #btn-home-goals { --hglow: color-mix(in srgb, var(--accent-purpl
 #btn-home-goals svg { width: 30px; height: 30px; overflow: visible; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--hglow) 80%, transparent)) drop-shadow(0 0 10px color-mix(in srgb, var(--hglow) 40%, transparent)); }
 .home-top-tools:has(> .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden) ~ .home-tool-btn:not(.hidden)) #btn-home-goals svg { width: 25px; height: 25px; }
 
+/* 💜 Nourish+: "what do you like" in the quiz + the menu built from it - two cards per meal (nm-likes.js) */
+.nml-group { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 14px; }
+.nml-chips .nm-pick { white-space: normal; text-align: start; }
+.nml-chips .nm-pick.on { background: color-mix(in srgb, var(--accent-pink) 26%, transparent); font-weight: 700; }
+.nml-fit { margin: 2px 0 4px; }
+.nmc-preg-row.nml-chips { margin: 10px 0 4px; }
+.nml-cards { display: flex; flex-direction: column; }
+.nml-card { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 13px 15px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--accent-pink) 42%, var(--border-color)); background: color-mix(in srgb, var(--accent-pink) 6%, var(--bg-row)); color: var(--text-primary); text-align: start; }
+.nml-card .nm-option-name, .nml-card .nm-option-text { overflow-wrap: anywhere; }
+.nml-card > .nm-picks { margin: 4px 0 0; }
+.nml-or { display: flex; align-items: center; gap: 10px; margin: 6px 4px; font-size: .8rem; font-weight: 700; color: var(--text-secondary); }
+.nml-or::before, .nml-or::after { content: ''; flex: 1; height: 1px; background: var(--border-color); }
+.nml-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.nml-act { flex: 1 1 auto; min-height: 40px; padding: 8px 12px; border-radius: 999px; border: 1.5px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: .84rem; font-weight: 700; cursor: pointer; overflow-wrap: anywhere; }
+.nml-act:hover { border-color: var(--accent-pink); }
+.nml-act:focus-visible { outline: 2px solid var(--accent-pink); outline-offset: 2px; }
+.nml-new { animation: nmlIn .35s ease; }
+@keyframes nmlIn { from { opacity: .35; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nml-new { animation: none; } }
+.nmc-note-line.is-like { color: var(--accent-purple-light-text); }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

@@ -1480,7 +1480,12 @@ async function renderNewMe() {
     let resumed = false;
     if (!nmQuiz) {
         const draft = nmQuizLoadDraft();
-        if (draft && (!nmProfile || draft.q.fresh)) { nmStartQuiz(false, !!draft.q.fresh); Object.assign(nmQuiz, draft.q); nmTimes = draft.times || null; resumed = true; }
+        if (draft && (!nmProfile || draft.q.fresh)) {
+            nmStartQuiz(false, !!draft.q.fresh); Object.assign(nmQuiz, draft.q); nmTimes = draft.times || null; resumed = true;
+            // the steps changed (12-20: 'fit' + 'likes') - back to the same step by its name
+            const at = nmQuizSteps().indexOf(draft.stepId || ['agree', 'about', 'plan', 'free', 'times', 'names', 'menu'][draft.q.step]);
+            if (at >= 0) nmQuiz.step = at; else if (nmQuiz.step >= nmQuizTotal()) nmQuiz.step = 0;
+        }
     }
     if (!nmProfile || nmQuiz) {
         // השאלון לא במסדרון - בלי הכפתורים של המשחק מעליו (גם ב"קנייה" של מנהלת המוצר, כשכבר יש תוכנית)
@@ -1972,6 +1977,8 @@ function nmStartQuiz(fromSettings, fresh) {
         freeAns: p && p.free_day != null ? 'yes' : null,
         freeDay: p && p.free_day != null ? Number(p.free_day) : null,
     };
+    // 💜 התפריט שכבר שמור נשאר כמו שהוא, אלא אם משנים בשאלון את מה שאוהבים / התזונה (ואז הוא נבנה מחדש - nmlBuildMenu)
+    nmQuiz.likesBuilt = p && typeof nmlSig === 'function' ? nmlSig(nmQuiz) : null;
     // 🍽️ בלוק האוכל בשגרה - נבדק כבר עכשיו, כדי שבשלב של שעות האוכל השאלה עליו תהיה שם מיד
     nmFoodBlockP = nmRoutineFoodBlock().catch(() => null);
     // שם מלא: אם עוד לא נשמר - ממלאים מראש מחשבון Google (אפשר לשנות)
@@ -1985,10 +1992,13 @@ function nmStartQuiz(fromSettings, fresh) {
 // השלבים לפי הסדר (לפי בקשה מפורשת, 2026-10-14: "תמחוק את הAI בNEW ME... ופשוט תשאל כמה ארוחות לפני התפריט ולפי זה
 // תביא את כל האפשרויות"): קודם הארוחות והשעות (וגם משהו קטן בערב ובאיזו שעה), ואז כל האפשרויות של הארוחות האלה.
 // menuOnly = "בניית התפריט" מההגדרות של התוכנית, למי שכבר מילא את השאלון: רק שני השלבים האלה
+// 💜 2026-12-20 (בקשתה: "לפני זה אמור להיות השאלון של הצמחוני / צליאקי" + "שישאל מה אוהבים ומזה יכין"): 'fit' = תזונה
+// מיוחדת (לפני התוכנית - הריון משנה אותה), 'likes' = מה אוהבים לאכול, ממש לפני התפריט שנבנה מזה (nm-likes.js)
 function nmQuizSteps() {
-    if (nmQuiz && nmQuiz.menuOnly) return ['times', 'names', 'menu'];
+    const has = typeof nmlLikesHtml === 'function';
+    if (nmQuiz && nmQuiz.menuOnly) return has ? ['fit', 'times', 'names', 'likes', 'menu'] : ['times', 'names', 'menu'];
     // המכתב מהעבר כבר לא נכתב בשאלון (2026-12-18, בחירה 8 של המתנה בסוף) - מכתב שנכתב בעבר עדיין נפתח בבקבוק ובמתנה
-    return ['agree', 'about', 'plan', 'free', 'times', 'names', 'menu'];
+    return has ? ['agree', 'about', 'fit', 'plan', 'free', 'times', 'names', 'likes', 'menu'] : ['agree', 'about', 'plan', 'free', 'times', 'names', 'menu'];
 }
 function nmQuizTotal() { return nmQuizSteps().length; }
 function nmQuizStepId() { return nmQuiz ? nmQuizSteps()[nmQuiz.step] : null; }
@@ -2018,8 +2028,8 @@ function nmQuizDraftKey() { return `weekwise_nm_quiz_draft_${currentUserId || 'x
 function nmQuizSaveDraft() {
     const q = nmQuiz;
     if (!q || q.menuOnly || q.fromSettings) return;
-    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline', 'freeAns', 'freeDay'];
-    const data = { at: Date.now(), q: Object.fromEntries(keep.map(k => [k, q[k]])), times: nmTimes && nmTimes.inQuiz ? nmTimes : null };
+    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline', 'freeAns', 'freeDay', 'likesBuilt'];
+    const data = { at: Date.now(), q: Object.fromEntries(keep.map(k => [k, q[k]])), stepId: nmQuizStepId(), times: nmTimes && nmTimes.inQuiz ? nmTimes : null };
     try { localStorage.setItem(nmQuizDraftKey(), JSON.stringify(data)); } catch { /* פרטי */ }
 }
 function nmQuizLoadDraft() {
@@ -2083,9 +2093,12 @@ function nmRenderQuiz(root) {
                 ${nmGainCardHtml(q.custom && nmIsGain(q.kcal), 'nmQuizSetGain()', true)}
                 ${nmCustomPlanCardHtml(q.custom && !nmIsGain(q.kcal) && !(preg && nmcIsPregGoal(q.kcal)), q.kcal, "nmOpenCustomGoal('quiz')")}
             </div>
-            ${typeof nmcPregChipHtml === 'function' ? `<div class="nm-chip-row nmc-preg-row">${nmcPregChipHtml('quiz')}</div>` : ''}
             ${preg ? nmcPregNoteHtml() : nmPlanCareHtml()}`;
         canContinue = !q.custom || nmGoalOk(q.kcal);
+    } else if (id === 'fit') {
+        body = nmlFitHtml(q);
+    } else if (id === 'likes') {
+        body = nmlLikesHtml(q);
     } else if (id === 'free') {
         body = `
             <h3 class="nm-step-title">${nmEsc(t('nm_free_day_title'))}</h3>
@@ -2205,9 +2218,13 @@ function nmQuizOptionHtml(q, slot, key, info) {
     return groups.length ? `<div class="nm-option-wrap">${btn}${nmPicksPanelHtml(groups, 'quiz', slot + '_' + key)}</div>` : btn;
 }
 function nmQuizPicksToggle(id, open) { if (nmQuiz) nmQuiz.picksClosed[id] = !open; }
+// 💜 2026-12-20 (בחירתה: "בלי הרשימה הארוכה"): התפריט נבנה ממה שאוהבים (nm-likes.js) - בכל ארוחה שתי אפשרויות, "זה או זה",
+// ובכל אחת 🔄 "אחרת" ו-✍️ "לשנות במילים" (ה-AI מתאים את הכמויות לקלוריות של הארוחה). בלי רשימת כל האפשרויות
 function nmQuizMenuHtml(q) {
     const active = nmQuizActive();
     const P = NEW_ME_PLANS[q.plan];
+    const built = typeof nmlBuildMenu === 'function';
+    if (built) nmlBuildMenu(q, active);
     nmQuizFixChoices(q);
     const qSlots = active.map(slot => { const it = nmQuizItem(q, slot); return { slot, kcal: it.kcal, small: !!it.small, fixed: !!it.fixed }; });
     const sideQuiz = active.includes('meal1') && nmQuizItem(q, 'meal1').small;
@@ -2222,14 +2239,14 @@ function nmQuizMenuHtml(q) {
     return {
         canContinue: true,
         body: `<h3 class="nm-step-title">🍽️ ${nmEsc(t('nm_q_menu_title'))}</h3>
-            <p class="nm-fine">${nmEsc(t('nm_q_menu_hint'))}</p>
-            ${typeof nmcDietChipsHtml === 'function' ? nmcDietChipsHtml('quiz') : ''}
+            ${built ? '' : `<p class="nm-fine">${nmEsc(t('nm_q_menu_hint'))}</p>`}
             ${active.map(slot => `
                 <div class="nm-quiz-slot" data-slot="${slot}">
                     <div class="nm-quiz-slot-head"><div class="nm-slot-name">${nmEsc(nmSlotName(slot))} <bdi dir="ltr" class="nm-slot-time">${nmEsc(nmNoTimes() ? '' : (nmQuizTime(slot) || ''))}</bdi></div>${qBal[slot] ? `<span class="nm-adj-chip ${qBal[slot] > 0 ? 'up' : 'down'}" data-adj="${qBal[slot]}">${nmSignedHtml(qBal[slot])}</span>` : ''}</div>
+                    ${built ? nmlSlotCardsHtml(q, slot) : `
                     ${custom(slot).map(k => { const it = nmItemInfo(k); return nmQuizOptionHtml(q, slot, k, { name: it.name, text: it.text, kcal: it.kcal, protein: it.protein }); }).join('')}
                     ${nmSlotOpts(q.plan, slot).map(opt => { const n = nmOptNutrition(q.plan, slot, opt); return nmQuizOptionHtml(q, slot, opt, { name: nmOptText(q.plan, slot, opt, true), text: nmOptText(q.plan, slot, opt), kcal: n.kcal, protein: n.protein }); }).join('')}
-                    <button type="button" class="nm-own-meal-btn" onclick="nmOwnMealOpen('${slot}')">${nmEsc(t('nm_own_meal_btn'))}</button>
+                    <button type="button" class="nm-own-meal-btn" onclick="nmOwnMealOpen('${slot}')">${nmEsc(t('nm_own_meal_btn'))}</button>`}
                     ${slot === 'meal1' && sideShown ? nmQuizSideHtml() : ''}
                 </div>`).join('')}
             <div class="nm-quiz-slot">${nmBudgetBoxHtml(nmQuizGoal(q), q.late, qMenu)}${nmGoalGapHtml(q, qMenu)}</div>
@@ -2420,11 +2437,14 @@ function nmGoalGapFit(gap) {
 // ✍️ ארוחה משלי בבניית התפריט (בקשתה 2026-11-24: "לעשות ארוחות שאני רוצה עם AI ממש ברגע אחרי שקונים, ולוודא קלוריות"):
 // כותבים מה רוצים, ה-AI משאיר את המאכלים ומתאים את הכמויות לתקציב של הארוחה (new-me-meal-kcal עם fit), והיא נכנסת
 // לתפריט כאפשרות הראשונה של "זה או זה" (מה שהיה ראשון עובר להיות השני). לא תפריט AI שלם - את זה היא ביקשה להוריד ב-14/10
-function nmOwnMealOpen(slot) {
+// 💜 idx (0 / 1) = ✍️ "לשנות במילים" על אחד משני הכרטיסים (nm-likes.js): הארוחה כבר כתובה (בלי כמויות), והתוצאה נכנסת
+// במקום הכרטיס הזה
+function nmOwnMealOpen(slot, idx, prefill) {
     const q = nmQuiz;
     if (!q) return;
+    const replace = idx === 0 || idx === 1;
     const target = Math.max(80, Math.round(((q.slotTarget || {})[slot]) || nmQuizItem(q, slot).kcal || 0));
-    let text = '', busy = false, result = null;
+    let text = prefill ? String(prefill).slice(0, 300) : '', busy = false, result = null;
     const ov = nmOpenSheet('<div class="nm-own-body"></div>', 'nm-own-sheet');
     const box = ov.querySelector('.nm-own-body');
     // הכמויות שנכתבו נשמרות כמו שהן (2026-11-25) - ואם יצא רחוק מהארוחה, אומרים שההפרש עובר לשאר הארוחות
@@ -2434,7 +2454,7 @@ function nmOwnMealOpen(slot) {
     const render = () => {
         // ✏️ לפני ההוספה אפשר לתקן את הקלוריות והחלבון (בקשתה 2026-12-18)
         box.innerHTML = `
-            <h4>${nmEsc(t('nm_own_meal_title').replace('{slot}', nmSlotName(slot)))}</h4>
+            <h4>${nmEsc(replace ? `✍️ ${t('nml_words')} · ${nmSlotName(slot)}` : t('nm_own_meal_title').replace('{slot}', nmSlotName(slot)))}</h4>
             <textarea class="nm-ai-input" rows="3" maxlength="300" placeholder="${nmEsc(t('nm_own_meal_ph'))}" aria-label="${nmEsc(t('nm_own_meal_btn'))}">${nmEsc(text)}</textarea>
             <button type="button" class="nm-btn-primary" data-go ${busy ? 'disabled' : ''}>${nmEsc(t(busy ? 'nm_swap_ai_busy' : 'nm_own_meal_go'))}</button>
             ${result ? `<div class="nm-swap-pick nm-ai-result">
@@ -2477,11 +2497,19 @@ function nmOwnMealOpen(slot) {
             ov.remove();
             if (!nmQuiz) return;
             nmQuiz.choices2 = nmQuiz.choices2 || {};
-            if (nmQuiz.choices[slot] !== key) { nmQuiz.choices2[slot] = nmQuiz.choices[slot]; nmQuiz.choices[slot] = key; }
+            if (replace) {
+                // the card that was changed gets the new meal; if it's already the other card - the two swap places
+                const other = idx ? nmQuiz.choices[slot] : nmQuiz.choices2[slot];
+                const cur = idx ? nmQuiz.choices2[slot] : nmQuiz.choices[slot];
+                if (other === key) { if (idx) nmQuiz.choices[slot] = cur; else nmQuiz.choices2[slot] = cur; }
+                if (idx) nmQuiz.choices2[slot] = key; else nmQuiz.choices[slot] = key;
+            } else if (nmQuiz.choices[slot] !== key) { nmQuiz.choices2[slot] = nmQuiz.choices[slot]; nmQuiz.choices[slot] = key; }
+            const sc = nmScroller(), top = sc ? sc.scrollTop : 0;
             nmRenderQuiz(nmRoot());
+            if (sc) sc.scrollTop = top;
             showAppToast(t('nm_own_meal_added'));
         });
-        if (!busy && !result) setTimeout(() => ta.focus(), 60);
+        if (!busy && !result) setTimeout(() => { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch { /* old browser */ } }, 60);
     };
     render();
 }
@@ -5176,7 +5204,7 @@ function nmShopItems(days) {
             const ov = dayRow && dayRow.overrides && dayRow.overrides[slot];
             // ארוחה אישית (מהמאגר / AI) - אין פירוט מרכיבים, לא נכנסת לרשימה
             const key = nmValidKey(ov) ? ov : nmPermanentKey(slot);
-            (typeof nmcIngs === 'function' ? nmcIngs(NEW_ME_INGREDIENTS[key] || []) : (NEW_ME_INGREDIENTS[key] || [])).forEach(([ing, qty, unit]) => {
+            (typeof nmcIngs === 'function' ? nmcIngs(NEW_ME_INGREDIENTS[key] || [], key) : (NEW_ME_INGREDIENTS[key] || [])).forEach(([ing, qty, unit]) => {
                 const k = `${ing}|${unit}`;
                 if (!totals[k]) totals[k] = { ing, unit, qty: 0 };
                 totals[k].qty += qty;
