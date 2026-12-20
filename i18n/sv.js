@@ -337,7 +337,7 @@ translations.sv = {
     nm_m1_joy_text: "Din meny väntar, och den magiska världen håller redan på att vakna.",
     nm_m1_joy_title: "Hurra! Allt är klart",
     nm_m1_magic_text: "Och varje riktigt steg framåt du tar öppnar fler platser i den magiska världen",
-    nm_m1_menu_text: "Tillsammans skapar vi en meny helt efter dig: mat du älskar, på tider som passar dig.",
+    nm_m1_menu_text: "Vi bygger en meny som passar dig precis: mat du älskar, äta när du är hungrig och nå dina mål tillsammans.",
     nm_m1_portal: "En ny värld öppnas",
     nm_m1_q_about: "Trevligt att träffas!",
     nm_m1_q_agree: "Innan vi börjar – några viktiga ord",
@@ -3796,7 +3796,7 @@ translations.sv = {
     nm_q_menu_title: "Bygg din meny",
     nm_plan_1500_desc: "En mer måttlig dagsplan", nm_plan_2400_desc: "För att gå upp i vikt",
     nm_plan_1300_desc: "En lättare dagsplan",
-    nm_q_plan_note: "Valet mellan planerna görs efter eget omdöme och på eget ansvar.",
+    nm_q_plan_note: "Varje kropp behöver olika mycket – det är bra att stämma av med en läkare eller dietist. Valet görs efter eget omdöme och på eget ansvar.",
     nm_custom_card: "Annat kaloriantal", nm_custom_title: "Hur många kalorier per dag?", nm_custom_note_title: "En liten stund först", nm_custom_note: "Varje kropp behöver olika mycket, så det är bra att först kolla hur många kalorier som passar dig – till exempel utifrån BMI, eller med en läkare eller dietist. Att välja ett eget antal görs efter eget omdöme och på eget ansvar.", nm_custom_label: "Kalorier per dag", nm_custom_range: "Skriv ett tal mellan {min} och {max}", nm_custom_build: "Skapa menyn", nm_gap_missing: "Den valda menyn saknar {n} kalorier till {goal}", nm_gap_over: "Den valda menyn har {n} kalorier mer än {goal}", nm_gap_ask: "Ändra ditt antal till {total} kalorier?", nm_gap_change: "Ändra till {total}", nm_gap_fit: "Lägg till / ta bort", nm_gap_kept: "{goal} ligger kvar – vid varje måltid står hur mycket som ska läggas till eller tas bort", nm_gap_changed: "Ditt antal är nu {n}",
     nm_q_plan_title: "Välj en plan",
     nm_q_weight_missing: "Ange en giltig vikt",
@@ -4356,4 +4356,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '875';

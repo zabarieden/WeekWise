@@ -2078,7 +2078,7 @@ function nmRenderQuiz(root) {
                 ${nmGainCardHtml(q.custom && nmIsGain(q.kcal), 'nmQuizSetGain()', true)}
                 ${nmCustomPlanCardHtml(q.custom && !nmIsGain(q.kcal), q.kcal, "nmOpenCustomGoal('quiz')")}
             </div>
-            <p class="nm-fine">${nmEsc(t('nm_q_plan_note'))}</p>`;
+            ${nmPlanCareHtml()}`;
         canContinue = !q.custom || nmGoalOk(q.kcal);
     } else if (id === 'free') {
         body = `
@@ -2320,6 +2320,13 @@ function nmCustomPlanCardHtml(on, n, action) {
         <span class="nm-plan-custom-label">✏️ ${nmEsc(t('nm_custom_card'))}</span>
         ${has ? `<span class="nm-plan-custom-num"><bdi dir="ltr">${nmFmt(n)}</bdi> ${nmEsc(t('calories_unit'))}</span>` : ''}
     </button>`;
+}
+// מתחת לבחירת התוכנית (בקשתה 2026-12-20: "כזה רק בקצרה ומתחת"): אותה תיבה עדינה כמו ב"קלוריות אחרות", בקצרה - לבדוק עם רופא או דיאטן
+function nmPlanCareHtml() {
+    return `<div class="nm-custom-note nm-plan-care">
+            <span class="nm-custom-note-ic" aria-hidden="true">🌿</span>
+            <div><b>${nmEsc(t('nm_custom_note_title'))}</b><p>${nmEsc(t('nm_q_plan_note'))}</p></div>
+        </div>`;
 }
 // נגיעה ב"קלוריות אחרות" (בקשתה 2026-12-02: "אזהרה חמודה ולא מבהילה... לפי bmi... ואולי תזונאי... כסת"ח"): הערה עדינה
 // ומספר בין 1,200 ל-4,000. בשאלון - חוזרים לשלב התוכנית; בהגדרות - נשמר ומשם ישר לשלב התפריט, ובסופו כמה חסר או עודף
@@ -5836,7 +5843,7 @@ function nmRenderSettings(body) {
                 ${nmGainCardHtml(nmIsCustomGoal() && nmIsGain(nmProfile.kcal_goal), 'nmSettingsSetGain()')}
                 ${nmCustomPlanCardHtml(nmIsCustomGoal() && !nmIsGain(nmProfile.kcal_goal), nmProfile.kcal_goal, "nmOpenCustomGoal('settings')")}
             </div>
-            <p class="nm-fine">${nmEsc(t('nm_q_plan_note'))}</p>
+            ${nmPlanCareHtml()}
         </div>
         <div class="nm-settings-block">
             <div class="nm-slot-name">${nmEsc(t('nm_free_day_settings'))}</div>

@@ -337,7 +337,7 @@ translations.vi = {
     nm_m1_joy_text: "Thực đơn của bạn đang chờ, và thế giới kỳ diệu đã bắt đầu thức giấc.",
     nm_m1_joy_title: "Hoan hô! Mọi thứ đã sẵn sàng",
     nm_m1_magic_text: "Và mỗi bước tiến thật sự của bạn sẽ mở ra thêm nhiều nơi trong thế giới kỳ diệu",
-    nm_m1_menu_text: "Cùng nhau, chúng mình sẽ xây dựng thực đơn vừa vặn với bạn: món bạn thích, vào giờ bạn thấy tiện.",
+    nm_m1_menu_text: "Chúng ta sẽ cùng xây dựng thực đơn hợp với bạn nhất: món bạn thích, ăn khi đói và cùng nhau chạm tới mục tiêu.",
     nm_m1_portal: "Một thế giới mới đang mở ra",
     nm_m1_q_about: "Rất vui được làm quen!",
     nm_m1_q_agree: "Trước khi bắt đầu – vài lời quan trọng",
@@ -3796,7 +3796,7 @@ translations.vi = {
     nm_q_menu_title: "Tạo thực đơn của bạn",
     nm_plan_1500_desc: "Kế hoạch hằng ngày vừa phải hơn", nm_plan_2400_desc: "Để tăng cân",
     nm_plan_1300_desc: "Kế hoạch hằng ngày nhẹ hơn",
-    nm_q_plan_note: "Việc lựa chọn giữa các kế hoạch là do bạn tự quyết định và tự chịu trách nhiệm.",
+    nm_q_plan_note: "Mỗi cơ thể cần một lượng khác nhau, nên hỏi ý kiến bác sĩ hoặc chuyên gia dinh dưỡng. Lựa chọn là theo cân nhắc và trách nhiệm của bạn.",
     nm_custom_card: "Mức calo khác", nm_custom_title: "Mỗi ngày bao nhiêu calo?", nm_custom_note_title: "Một chút trước khi bắt đầu", nm_custom_note: "Mỗi cơ thể cần một lượng khác nhau, nên tốt nhất là kiểm tra trước xem bao nhiêu calo phù hợp với bạn – ví dụ theo chỉ số BMI, hoặc hỏi ý kiến bác sĩ hay chuyên gia dinh dưỡng. Việc chọn con số của riêng bạn là do bạn tự quyết định và tự chịu trách nhiệm.", nm_custom_label: "Calo mỗi ngày", nm_custom_range: "Hãy nhập một số từ {min} đến {max}", nm_custom_build: "Tạo thực đơn", nm_gap_missing: "Thực đơn đã chọn còn thiếu {n} calo so với {goal}", nm_gap_over: "Thực đơn đã chọn nhiều hơn {goal} {n} calo", nm_gap_ask: "Đổi con số của bạn thành {total} calo?", nm_gap_change: "Đổi thành {total}", nm_gap_fit: "Thêm / bớt", nm_gap_kept: "Giữ {goal} – bên cạnh mỗi bữa có ghi cần thêm hay bớt bao nhiêu", nm_gap_changed: "Con số của bạn giờ là {n}",
     nm_q_plan_title: "Chọn kế hoạch",
     nm_q_weight_missing: "Vui lòng nhập cân nặng hợp lệ",
@@ -4354,4 +4354,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '875';

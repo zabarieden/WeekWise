@@ -337,7 +337,7 @@ translations.fi = {
     nm_m1_joy_text: "Ruokalistasi odottaa, ja taianomainen maailma herää jo.",
     nm_m1_joy_title: "Jee! Kaikki on valmista",
     nm_m1_magic_text: "Ja jokainen todellinen askeleesi eteenpäin avaa uusia paikkoja taianomaisessa maailmassa",
-    nm_m1_menu_text: "Yhdessä kokoamme ruokalistan, joka on tehty juuri sinulle: ruokaa, jota rakastat, aikoina, jotka sopivat sinulle.",
+    nm_m1_menu_text: "Rakennamme juuri sinulle sopivan ruokalistan: ruokaa, josta pidät, syömistä nälän tullen ja tavoitteisiin pääsemistä yhdessä.",
     nm_m1_portal: "Uusi maailma avautuu",
     nm_m1_q_about: "Mukava tutustua!",
     nm_m1_q_agree: "Ennen kuin aloitetaan – muutama tärkeä sana",
@@ -3796,7 +3796,7 @@ translations.fi = {
     nm_q_menu_title: "Kokoa ruokalistasi",
     nm_plan_1500_desc: "Maltillisempi päiväohjelma", nm_plan_2400_desc: "Painon nostamiseen",
     nm_plan_1300_desc: "Kevyempi päiväohjelma",
-    nm_q_plan_note: "Ohjelmien välinen valinta tehdään oman harkintasi mukaan ja omalla vastuullasi.",
+    nm_q_plan_note: "Jokainen keho tarvitsee eri määrän, joten kannattaa kysyä lääkäriltä tai ravitsemusterapeutilta. Valinta on oman harkintasi ja vastuusi varassa.",
     nm_custom_card: "Muu kalorimäärä", nm_custom_title: "Montako kaloria päivässä?", nm_custom_note_title: "Pieni hetki ensin", nm_custom_note: "Jokainen keho tarvitsee eri määrän, joten kannattaa ensin tarkistaa, montako kaloria sinulle sopii – esimerkiksi painoindeksin (BMI) perusteella tai lääkärin tai ravitsemusterapeutin kanssa. Oman luvun valinta tehdään oman harkintasi mukaan ja omalla vastuullasi.", nm_custom_label: "Kaloreita päivässä", nm_custom_range: "Kirjoita luku väliltä {min}–{max}", nm_custom_build: "Kokoa ruokalista", nm_gap_missing: "Valitusta ruokalistasta puuttuu {n} kaloria – tavoite on {goal}", nm_gap_over: "Valitussa ruokalistassa on {n} kaloria liikaa – tavoite on {goal}", nm_gap_ask: "Muutetaanko lukusi {total} kaloriin?", nm_gap_change: "Muuta: {total}", nm_gap_fit: "Lisää / vähennä", nm_gap_kept: "{goal} pysyy – jokaisen aterian kohdalla lukee, paljonko lisätä tai vähentää", nm_gap_changed: "Lukusi on nyt {n}",
     nm_q_plan_title: "Valitse ohjelma",
     nm_q_weight_missing: "Anna kelvollinen paino",
@@ -4356,4 +4356,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '875';

@@ -337,7 +337,7 @@ translations.nl = {
     nm_m1_joy_text: "Je menu wacht op je, en de magische wereld wordt al wakker.",
     nm_m1_joy_title: "Joepie! Alles is klaar",
     nm_m1_magic_text: "En elke echte stap vooruit die je zet, opent meer plekken in de magische wereld",
-    nm_m1_menu_text: "Samen maken we een menu dat precies bij je past: eten waar je van houdt, op tijden die jou uitkomen.",
+    nm_m1_menu_text: "We maken een menu dat precies bij je past: eten waar je van houdt, eten als je honger hebt, en samen je doelen bereiken.",
     nm_m1_portal: "Er gaat een nieuwe wereld open",
     nm_m1_q_about: "Leuk je te ontmoeten!",
     nm_m1_q_agree: "Voordat we beginnen – een paar belangrijke woorden",
@@ -3796,7 +3796,7 @@ translations.nl = {
     nm_q_menu_title: "Stel je menu samen",
     nm_plan_1500_desc: "Een gematigder dagplan", nm_plan_2400_desc: "Om aan te komen",
     nm_plan_1300_desc: "Een lichter dagplan",
-    nm_q_plan_note: "De keuze tussen de plannen maak je naar eigen inzicht en op eigen verantwoordelijkheid.",
+    nm_q_plan_note: "Elk lichaam heeft een andere hoeveelheid nodig – overleg het liefst met een arts of diëtist. De keuze is naar eigen inzicht en op eigen verantwoordelijkheid.",
     nm_custom_card: "Andere calorieën", nm_custom_title: "Hoeveel calorieën per dag?", nm_custom_note_title: "Even een momentje", nm_custom_note: "Elk lichaam heeft een andere hoeveelheid nodig, dus het is goed om eerst na te gaan hoeveel calorieën bij je passen – bijvoorbeeld op basis van je BMI, of met een arts of diëtist. Een eigen getal kiezen doe je naar eigen inzicht en op eigen verantwoordelijkheid.", nm_custom_label: "Calorieën per dag", nm_custom_range: "Vul een getal in tussen {min} en {max}", nm_custom_build: "Menu maken", nm_gap_missing: "Het gekozen menu komt {n} calorieën tekort voor {goal}", nm_gap_over: "Het gekozen menu zit {n} calorieën boven {goal}", nm_gap_ask: "Je getal veranderen in {total} calorieën?", nm_gap_change: "Naar {total}", nm_gap_fit: "Toevoegen / weglaten", nm_gap_kept: "{goal} blijft – bij elke maaltijd staat hoeveel erbij of eraf", nm_gap_changed: "Je getal is nu {n}",
     nm_q_plan_title: "Kies een plan",
     nm_q_weight_missing: "Voer een geldig gewicht in",
@@ -4356,4 +4356,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '875';

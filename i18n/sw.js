@@ -337,7 +337,7 @@ translations.sw = {
     nm_m1_joy_text: "Menyu yako inakusubiri, na ulimwengu wa maajabu tayari unaamka.",
     nm_m1_joy_title: "Hongera! Kila kitu kiko tayari",
     nm_m1_magic_text: "Na kila hatua ya kweli unayopiga mbele hufungua maeneo zaidi katika ulimwengu wa maajabu",
-    nm_m1_menu_text: "Pamoja tutaandaa menyu inayokufaa kabisa: chakula unachopenda, kwa nyakati zinazokuwia rahisi.",
+    nm_m1_menu_text: "Tutaunda menyu inayokufaa kabisa: chakula unachopenda, kula unapohisi njaa, na kufikia malengo yako pamoja.",
     nm_m1_portal: "Ulimwengu mpya unafunguka",
     nm_m1_q_about: "Nimefurahi kukufahamu!",
     nm_m1_q_agree: "Kabla hatujaanza – maneno machache muhimu",
@@ -3796,7 +3796,7 @@ translations.sw = {
     nm_q_menu_title: "Tengeneza menyu yako",
     nm_plan_1500_desc: "Mpango wa kila siku wa wastani zaidi", nm_plan_2400_desc: "Kwa kuongeza uzito",
     nm_plan_1300_desc: "Mpango wa kila siku mwepesi zaidi",
-    nm_q_plan_note: "Uchaguzi kati ya mipango ni kwa hiari na jukumu lako mwenyewe.",
+    nm_q_plan_note: "Kila mwili unahitaji kiasi tofauti, kwa hiyo ni vizuri kushauriana na daktari au mtaalamu wa lishe. Uchaguzi ni kwa busara na jukumu lako.",
     nm_custom_card: "Kalori nyingine", nm_custom_title: "Kalori ngapi kwa siku?", nm_custom_note_title: "Kabla ya kuanza, jambo dogo", nm_custom_note: "Kila mwili unahitaji kiasi tofauti, kwa hiyo ni vizuri kwanza kuangalia kalori ngapi zinakufaa – kwa mfano kwa BMI, au kwa kushauriana na daktari au mtaalamu wa lishe. Kuchagua namba yako mwenyewe ni kwa hiari na jukumu lako.", nm_custom_label: "Kalori kwa siku", nm_custom_range: "Andika namba kati ya {min} na {max}", nm_custom_build: "Tengeneza menyu", nm_gap_missing: "Menyu iliyochaguliwa inakosa kalori {n} kufikia {goal}", nm_gap_over: "Menyu iliyochaguliwa ina kalori {n} zaidi ya {goal}", nm_gap_ask: "Ubadilishe namba yako kuwa kalori {total}?", nm_gap_change: "Badilisha kuwa {total}", nm_gap_fit: "Ongeza / punguza", nm_gap_kept: "{goal} inabaki – kando ya kila mlo imeandikwa kiasi cha kuongeza au kupunguza", nm_gap_changed: "Namba yako sasa ni {n}",
     nm_q_plan_title: "Chagua mpango",
     nm_q_weight_missing: "Tafadhali weka uzito sahihi",
@@ -4356,4 +4356,4 @@ translations.sw = {
     faq_q_contact_support: "Ninawasilianaje na usaidizi, na itachukua muda gani kupata jibu?", faq_a_contact_support: "Kitufe kile kile cha 📬 Wasiliana Nasi katika Mipangilio pia ndiyo njia ya kufikia usaidizi - programu hii inajengwa na kudumishwa na msanidi mmoja, si timu ya usaidizi, hivyo kila ujumbe husomwa binafsi. Hakuna muda wa majibu wa uhakika uliowekwa, lakini masuala halisi huchukuliwa kwa uzito na kukaguliwa haraka iwezekanavyo.",
     faq_q_delete_account: "Ninafutaje akaunti yangu kabisa?", faq_a_delete_account: "Chini kabisa ya Mipangilio > Akaunti na Usalama kuna chaguo la Futa Akaunti - hili ni la mwisho na haliwezi kutenduliwa, kwa hivyo unahitaji kuandika 'FUTA' kulithibitisha. Kila kitu hufutwa, ikiwa ni pamoja na picha ulizopakia. Ikiwa Google Calendar imeunganishwa, programu huitenganisha kwanza – hakuna kinachofutwa kwenye Google Calendar yenyewe.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sw = '875';

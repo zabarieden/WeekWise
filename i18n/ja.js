@@ -337,7 +337,7 @@ translations.ja = {
     nm_m1_joy_text: "あなたのメニューが待っています。魔法の世界も、もう目を覚まし始めています。",
     nm_m1_joy_title: "やった！準備完了",
     nm_m1_magic_text: "そして、あなたの本当の一歩一歩が、魔法の世界にさらに新しい場所をひらいていきます",
-    nm_m1_menu_text: "あなたにぴったりのメニューをいっしょに作りましょう：好きな食べ物を、ちょうどいい時間に。",
+    nm_m1_menu_text: "あなたにぴったりのメニューを一緒に作りましょう。好きなものを、お腹がすいたときに食べて、一緒に目標へ進みます。",
     nm_m1_portal: "新しい世界がひらきます",
     nm_m1_q_about: "はじめまして！",
     nm_m1_q_agree: "はじめる前に – 大切なことを少しだけ",
@@ -3796,7 +3796,7 @@ translations.ja = {
     nm_q_menu_title: "献立を作成",
     nm_plan_1500_desc: "ほどよい1日プラン", nm_plan_2400_desc: "体重を増やしたい方に",
     nm_plan_1300_desc: "軽めの1日プラン",
-    nm_q_plan_note: "どちらのプランを選ぶかは、ご自身の判断と責任で決めてください。",
+    nm_q_plan_note: "必要な量は体によって違います。医師や管理栄養士に相談するのがおすすめです。選択はご自身の判断と責任で行います。",
     nm_custom_card: "ほかのカロリー", nm_custom_title: "1日に何kcal？", nm_custom_note_title: "その前にひとこと", nm_custom_note: "必要な量は体によって違います。まずは自分に合うカロリーを確かめておくと安心です – たとえばBMIを目安にしたり、医師や管理栄養士に相談したり。自分で数値を決める場合は、ご自身の判断と責任でお願いします。", nm_custom_label: "1日のカロリー", nm_custom_range: "{min}〜{max}の数値を入力してください", nm_custom_build: "献立をつくる", nm_gap_missing: "選んだ献立は{goal}まであと{n}kcal足りません", nm_gap_over: "選んだ献立は{goal}より{n}kcal多いです", nm_gap_ask: "数値を{total}kcalに変更しますか？", nm_gap_change: "{total}に変更", nm_gap_fit: "足す／減らす", nm_gap_kept: "{goal}のまま – 各食事に足す量・減らす量が表示されます", nm_gap_changed: "数値を{n}に変更しました",
     nm_q_plan_title: "プランを選択",
     nm_q_weight_missing: "有効な体重を入力してください",
@@ -4354,4 +4354,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '875';

@@ -337,7 +337,7 @@ translations.cs = {
     nm_m1_joy_text: "Vaše menu čeká a kouzelný svět se už probouzí.",
     nm_m1_joy_title: "Hurá! Všechno je připravené",
     nm_m1_magic_text: "A každý váš skutečný krok vpřed otevírá další místa v kouzelném světě",
-    nm_m1_menu_text: "Společně sestavíme menu přesně pro vás: jídlo, které vám chutná, v časech, které vám vyhovují.",
+    nm_m1_menu_text: "Sestavíme jídelníček přesně pro vás: jídlo, které vám chutná, jídlo ve chvíli, kdy máte hlad, a společně k vašim cílům.",
     nm_m1_portal: "Otevírá se nový svět",
     nm_m1_q_about: "Těší mě!",
     nm_m1_q_agree: "Než začneme – pár důležitých slov",
@@ -3800,7 +3800,7 @@ translations.cs = {
     nm_q_menu_title: "Sestavte si menu",
     nm_plan_1500_desc: "Umírněnější denní plán", nm_plan_2400_desc: "Pro přibrání",
     nm_plan_1300_desc: "Lehčí denní plán",
-    nm_q_plan_note: "Volba mezi plány je na vašem uvážení a odpovědnosti.",
+    nm_q_plan_note: "Každé tělo potřebuje jiné množství – vyplatí se poradit s lékařem nebo nutričním terapeutem. Volba je na vašem uvážení a odpovědnosti.",
     nm_custom_card: "Jiný počet kalorií", nm_custom_title: "Kolik kalorií denně?", nm_custom_note_title: "Malá chvilka předem", nm_custom_note: "Každé tělo potřebuje jiné množství, proto je dobré si nejdřív ověřit, kolik kalorií vám vyhovuje – například podle BMI nebo s lékařem či nutričním terapeutem. Volba vlastního čísla je na vašem uvážení a odpovědnosti.", nm_custom_label: "Kalorie denně", nm_custom_range: "Zadejte číslo od {min} do {max}", nm_custom_build: "Sestavit menu", nm_gap_missing: "Vybranému menu chybí {n} kcal do {goal}", nm_gap_over: "Vybrané menu má o {n} kcal víc než {goal}", nm_gap_ask: "Změnit vaše číslo na {total} kcal?", nm_gap_change: "Změnit na {total}", nm_gap_fit: "Přidat / ubrat", nm_gap_kept: "{goal} zůstává – u každého jídla je napsáno, kolik přidat nebo ubrat", nm_gap_changed: "Vaše číslo je teď {n}",
     nm_q_plan_title: "Vyberte plán",
     nm_q_weight_missing: "Zadejte platnou hmotnost",
@@ -4360,4 +4360,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '875';

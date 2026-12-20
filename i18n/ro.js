@@ -337,7 +337,7 @@ translations.ro = {
     nm_m1_joy_text: "Meniul tău te așteaptă, iar lumea fermecată deja se trezește.",
     nm_m1_joy_title: "Ura! Totul e gata",
     nm_m1_magic_text: "Și fiecare pas adevărat înainte pe care îl faci deschide tot mai multe locuri în lumea fermecată",
-    nm_m1_menu_text: "Împreună vom face un meniu pe măsura ta: mâncare pe care o iubești, la orele care ți se potrivesc.",
+    nm_m1_menu_text: "Vom crea un meniu pe măsura ta: mâncare care îți place, mese atunci când ți-e foame și, împreună, drumul spre obiectivele tale.",
     nm_m1_portal: "Se deschide o lume nouă",
     nm_m1_q_about: "Mă bucur să te cunosc!",
     nm_m1_q_agree: "Înainte să începem – câteva cuvinte importante",
@@ -3799,7 +3799,7 @@ translations.ro = {
     nm_q_menu_title: "Construiește-ți meniul",
     nm_plan_1500_desc: "Un plan zilnic mai moderat", nm_plan_2400_desc: "Pentru a lua în greutate",
     nm_plan_1300_desc: "Un plan zilnic mai ușor",
-    nm_q_plan_note: "Alegerea între planuri se face la propria ta apreciere și pe propria răspundere.",
+    nm_q_plan_note: "Fiecare corp are nevoie de o cantitate diferită – merită să te consulți cu un medic sau un nutriționist. Alegerea îți aparține și este pe propria răspundere.",
     nm_custom_card: "Alt număr de calorii", nm_custom_title: "Câte calorii pe zi?", nm_custom_note_title: "O clipă înainte", nm_custom_note: "Fiecare corp are nevoie de o cantitate diferită, așa că e bine să verifici mai întâi câte calorii ți se potrivesc – de exemplu după IMC sau împreună cu un medic ori un nutriționist. Alegerea propriului număr se face la propria ta apreciere și pe propria răspundere.", nm_custom_label: "Calorii pe zi", nm_custom_range: "Scrie un număr între {min} și {max}", nm_custom_build: "Creează meniul", nm_gap_missing: "Meniului ales îi lipsesc {n} calorii până la {goal}", nm_gap_over: "Meniul ales are cu {n} calorii mai mult decât {goal}", nm_gap_ask: "Schimbi numărul în {total} calorii?", nm_gap_change: "Schimbă în {total}", nm_gap_fit: "Adaugă / scoate", nm_gap_kept: "Rămâne {goal} – lângă fiecare masă scrie cât să adaugi sau să scoți", nm_gap_changed: "Numărul tău este acum {n}",
     nm_q_plan_title: "Alege un plan",
     nm_q_weight_missing: "Introdu o greutate validă",
@@ -4359,4 +4359,4 @@ translations.ro = {
     faq_q_contact_support: "Cum contactez suportul, și cât timp durează să primesc un răspuns?", faq_a_contact_support: "Același buton 📬 Contactează-ne din Setări este și modalitatea de a contacta suportul - această aplicație este construită și întreținută de o singură dezvoltatoare, nu o echipă de suport, deci fiecare mesaj este citit personal. Nu există un timp de răspuns garantat fix, dar problemele reale sunt luate în serios și analizate cât mai curând posibil.",
     faq_q_delete_account: "Cum îmi șterg definitiv contul?", faq_a_delete_account: "În partea de jos a Setări > Cont și securitate există opțiunea Șterge Contul - acțiunea este definitivă și ireversibilă, așa că trebuie să scrii 'ȘTERGE' pentru confirmare. Se șterge totul, inclusiv fotografiile încărcate. Dacă Google Calendar este conectat, aplicația îl deconectează mai întâi – nu se șterge nimic din Google Calendar-ul tău.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ro = '875';

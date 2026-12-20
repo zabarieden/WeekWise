@@ -337,7 +337,7 @@ translations.pt = {
     nm_m1_joy_text: "Seu cardápio está esperando, e o mundo mágico já está despertando.",
     nm_m1_joy_title: "Eba! Está tudo pronto",
     nm_m1_magic_text: "E cada passo de verdade que você dá abre mais lugares no mundo mágico",
-    nm_m1_menu_text: "Você e eu vamos montar um cardápio do seu jeitinho: comida que você ama, nos horários que combinam com você.",
+    nm_m1_menu_text: "Vamos montar um cardápio sob medida para você: comida que você ama, comer quando sentir fome e alcançar suas metas em equipe.",
     nm_m1_portal: "Um novo mundo está se abrindo",
     nm_m1_q_about: "Que bom conhecer você!",
     nm_m1_q_agree: "Antes de começar – algumas palavras importantes",
@@ -3796,7 +3796,7 @@ translations.pt = {
     nm_q_menu_title: "Monte seu cardápio",
     nm_plan_1500_desc: "Um plano diário mais moderado", nm_plan_2400_desc: "Para ganhar peso",
     nm_plan_1300_desc: "Um plano diário mais leve",
-    nm_q_plan_note: "A escolha entre os planos é feita a seu critério e sob sua responsabilidade.",
+    nm_q_plan_note: "Cada corpo precisa de uma quantidade diferente: vale conversar com um médico ou nutricionista. A escolha fica a seu critério e sob sua responsabilidade.",
     nm_custom_card: "Outras calorias", nm_custom_title: "Quantas calorias por dia?", nm_custom_note_title: "Um momentinho antes", nm_custom_note: "Cada corpo precisa de uma quantidade diferente, então vale verificar primeiro quantas calorias são adequadas para você – por exemplo pelo IMC, ou com um médico ou nutricionista. Escolher seu próprio número fica a seu critério e sob sua responsabilidade.", nm_custom_label: "Calorias por dia", nm_custom_range: "Digite um número entre {min} e {max}", nm_custom_build: "Montar o cardápio", nm_gap_missing: "Faltam {n} calorias no cardápio escolhido para chegar a {goal}", nm_gap_over: "O cardápio escolhido tem {n} calorias a mais que {goal}", nm_gap_ask: "Mudar seu número para {total} calorias?", nm_gap_change: "Mudar para {total}", nm_gap_fit: "Adicionar / tirar", nm_gap_kept: "{goal} continua – cada refeição mostra quanto adicionar ou tirar", nm_gap_changed: "Seu número agora é {n}",
     nm_q_plan_title: "Escolha um plano",
     nm_q_weight_missing: "Insira um peso válido",
@@ -4354,4 +4354,4 @@ translations.pt = {
     faq_q_contact_support: "Como entro em contato com o suporte, e quanto tempo até receber uma resposta?", faq_a_contact_support: "O mesmo botão 📬 Fale conosco em Configurações também é a forma de contatar o suporte - este app é criado e mantido por uma única desenvolvedora, não uma equipe de suporte, então cada mensagem é lida pessoalmente. Não há um tempo de resposta garantido fixo, mas problemas reais são levados a sério e analisados o quanto antes.",
     faq_q_delete_account: "Como excluo minha conta permanentemente?", faq_a_delete_account: "No fim de Configurações > Conta e segurança há a opção Excluir Conta - isso é definitivo e irreversível, então é preciso digitar 'EXCLUIR' para confirmar. Tudo é excluído, inclusive as fotos que você enviou. Se o Google Calendar estiver conectado, o app o desconecta primeiro – nada é excluído do seu próprio Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pt = '875';

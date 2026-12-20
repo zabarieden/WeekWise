@@ -337,7 +337,7 @@ translations.hu = {
     nm_m1_joy_text: "Vár a menüd, és a varázslatos világ már ébredezik.",
     nm_m1_joy_title: "Hurrá! Minden kész",
     nm_m1_magic_text: "És minden valódi előrelépésed újabb helyeket nyit meg a varázslatos világban",
-    nm_m1_menu_text: "Együtt összerakunk egy menüt, ami pont rád szabott: ételek, amiket szeretsz, neked kényelmes időpontokban.",
+    nm_m1_menu_text: "Olyan étrendet állítunk össze, ami pont hozzád illik: étel, amit szeretsz, evés, amikor éhes vagy, és együtt jutunk el a céljaidig.",
     nm_m1_portal: "Egy új világ nyílik meg",
     nm_m1_q_about: "Örülök, hogy megismerhetlek!",
     nm_m1_q_agree: "Mielőtt belekezdünk – néhány fontos szó",
@@ -3796,7 +3796,7 @@ translations.hu = {
     nm_q_menu_title: "Állítsd össze a menüdet",
     nm_plan_1500_desc: "Egy mérsékeltebb napi terv", nm_plan_2400_desc: "Hízáshoz",
     nm_plan_1300_desc: "Egy könnyebb napi terv",
-    nm_q_plan_note: "A tervek közötti választás a saját belátásod szerint és saját felelősségedre történik.",
+    nm_q_plan_note: "Minden szervezetnek más mennyiség kell – érdemes orvossal vagy dietetikussal egyeztetni. A választás a saját belátásod szerint és a saját felelősségedre történik.",
     nm_custom_card: "Más kalóriaszám", nm_custom_title: "Hány kalória naponta?", nm_custom_note_title: "Egy pillanat előtte", nm_custom_note: "Minden testnek más mennyiség kell, ezért jó előbb utánanézni, hány kalória illik hozzád – például a BMI alapján, vagy orvossal, dietetikussal egyeztetve. A saját szám választása a saját belátásod szerint és saját felelősségedre történik.", nm_custom_label: "Kalória naponta", nm_custom_range: "Írj be egy számot {min} és {max} között", nm_custom_build: "Menü összeállítása", nm_gap_missing: "A választott menüből {n} kalória hiányzik – a cél: {goal}", nm_gap_over: "A választott menü {n} kalóriával több – a cél: {goal}", nm_gap_ask: "Módosítod a számot erre: {total} kalória?", nm_gap_change: "Legyen {total}", nm_gap_fit: "Hozzáadás / elvétel", nm_gap_kept: "Marad: {goal} – minden étkezésnél ott áll, mennyit adj hozzá vagy vegyél el", nm_gap_changed: "Az új számod: {n}",
     nm_q_plan_title: "Válassz tervet",
     nm_q_weight_missing: "Adj meg érvényes testsúlyt",
@@ -4356,4 +4356,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '875';

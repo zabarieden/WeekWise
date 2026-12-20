@@ -337,7 +337,7 @@ translations.id = {
     nm_m1_joy_text: "Menumu sudah menunggu, dan dunia ajaib mulai terbangun.",
     nm_m1_joy_title: "Hore! Semuanya siap",
     nm_m1_magic_text: "Dan setiap langkah nyata yang kamu ambil membuka lebih banyak tempat di dunia ajaib",
-    nm_m1_menu_text: "Bersama, kita akan menyusun menu yang benar-benar pas untukmu: makanan yang kamu suka, di jam yang nyaman buatmu.",
+    nm_m1_menu_text: "Kita akan menyusun menu yang benar-benar pas untuk Anda: makanan yang Anda sukai, makan saat lapar, dan mencapai target bersama.",
     nm_m1_portal: "Dunia baru sedang terbuka",
     nm_m1_q_about: "Senang berkenalan denganmu!",
     nm_m1_q_agree: "Sebelum mulai – beberapa kata penting",
@@ -3796,7 +3796,7 @@ translations.id = {
     nm_q_menu_title: "Susun menumu",
     nm_plan_1500_desc: "Rencana harian yang lebih moderat", nm_plan_2400_desc: "Untuk menambah berat badan",
     nm_plan_1300_desc: "Rencana harian yang lebih ringan",
-    nm_q_plan_note: "Pilihan di antara rencana-rencana ini sepenuhnya atas kebijakan dan tanggung jawabmu.",
+    nm_q_plan_note: "Setiap tubuh membutuhkan jumlah yang berbeda, jadi sebaiknya konsultasikan dengan dokter atau ahli gizi. Pilihan ada pada pertimbangan dan tanggung jawab Anda.",
     nm_custom_card: "Kalori lain", nm_custom_title: "Berapa kalori sehari?", nm_custom_note_title: "Sebentar dulu", nm_custom_note: "Setiap tubuh butuh jumlah yang berbeda, jadi sebaiknya cek dulu berapa kalori yang cocok untukmu – misalnya berdasarkan BMI, atau dengan dokter atau ahli gizi. Memilih angka sendiri sepenuhnya atas kebijakan dan tanggung jawabmu.", nm_custom_label: "Kalori per hari", nm_custom_range: "Tulis angka antara {min} dan {max}", nm_custom_build: "Susun menu", nm_gap_missing: "Menu yang dipilih kurang {n} kalori untuk mencapai {goal}", nm_gap_over: "Menu yang dipilih lebih {n} kalori dari {goal}", nm_gap_ask: "Ubah angkamu menjadi {total} kalori?", nm_gap_change: "Ubah ke {total}", nm_gap_fit: "Tambah / kurangi", nm_gap_kept: "{goal} tetap – di setiap makan tertulis berapa yang perlu ditambah atau dikurangi", nm_gap_changed: "Angkamu sekarang {n}",
     nm_q_plan_title: "Pilih rencana",
     nm_q_weight_missing: "Masukkan berat badan yang valid",
@@ -4354,4 +4354,4 @@ translations.id = {
     faq_q_contact_support: "Bagaimana cara menghubungi dukungan, dan berapa lama sampai saya mendapat balasan?", faq_a_contact_support: "Tombol 📬 Hubungi Kami yang sama di Pengaturan juga cara untuk menjangkau dukungan - aplikasi ini dibuat dan dipelihara oleh satu pengembang, bukan tim dukungan, jadi setiap pesan dibaca secara pribadi. Tidak ada waktu respons terjamin yang tetap, tapi masalah nyata diambil serius dan ditinjau secepat mungkin.",
     faq_q_delete_account: "Bagaimana cara menghapus akun saya secara permanen?", faq_a_delete_account: "Di bagian bawah Pengaturan > Akun & Keamanan ada opsi Hapus Akun - tindakan ini final dan tidak dapat dibatalkan, jadi Anda perlu mengetik 'HAPUS' untuk mengonfirmasinya. Semuanya dihapus, termasuk foto yang Anda unggah. Jika Google Calendar terhubung, aplikasi memutuskannya terlebih dahulu – tidak ada yang dihapus dari Google Calendar Anda sendiri.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.id = '875';

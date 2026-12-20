@@ -337,7 +337,7 @@ translations.zh = {
     nm_m1_joy_text: "你的菜单在等你，魔法世界也已经开始苏醒。",
     nm_m1_joy_title: "耶！一切就绪",
     nm_m1_magic_text: "而你每一次真正的进步，都会在魔法世界里开启更多地方",
-    nm_m1_menu_text: "我们一起打造一份完全适合你的菜单：你爱吃的食物，在你方便的时间。",
+    nm_m1_menu_text: "我们一起打造最适合你的菜单：吃喜欢的食物，饿了就吃，一起达成目标。",
     nm_m1_portal: "新世界正在打开",
     nm_m1_q_about: "很高兴认识你！",
     nm_m1_q_agree: "开始之前——几句重要的话",
@@ -3796,7 +3796,7 @@ translations.zh = {
     nm_q_menu_title: "制定你的菜单",
     nm_plan_1500_desc: "较适中的每日计划", nm_plan_2400_desc: "适合想增重的人",
     nm_plan_1300_desc: "较轻的每日计划",
-    nm_q_plan_note: "选择哪套计划由你自行决定并自行负责。",
+    nm_q_plan_note: "每个人身体需要的量都不同，最好先咨询医生或营养师。选择由你自行判断并承担责任。",
     nm_custom_card: "其他热量", nm_custom_title: "每天多少卡路里？", nm_custom_note_title: "开始前的小提醒", nm_custom_note: "每个人的身体需要的量都不一样，所以最好先确认多少卡路里适合你——比如参考BMI，或咨询医生或营养师。选择自己的数字，由你自行判断并自行负责。", nm_custom_label: "每天的卡路里", nm_custom_range: "请输入 {min} 到 {max} 之间的数字", nm_custom_build: "生成菜单", nm_gap_missing: "所选菜单距 {goal} 还差 {n} 卡路里", nm_gap_over: "所选菜单比 {goal} 多 {n} 卡路里", nm_gap_ask: "把你的数字改成 {total} 卡路里吗？", nm_gap_change: "改为 {total}", nm_gap_fit: "增加 / 减少", nm_gap_kept: "保持 {goal}——每餐旁边会写着要增加或减少多少", nm_gap_changed: "你的数字已改为 {n}",
     nm_q_plan_title: "选择计划",
     nm_q_weight_missing: "请输入有效的体重",
@@ -4354,4 +4354,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '875';

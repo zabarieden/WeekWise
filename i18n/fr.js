@@ -337,7 +337,7 @@ translations.fr = {
     nm_m1_joy_text: "Votre menu vous attend, et le monde magique se réveille déjà.",
     nm_m1_joy_title: "Youpi ! Tout est prêt",
     nm_m1_magic_text: "Et chacun de vos vrais pas en avant ouvre de nouveaux lieux dans le monde magique",
-    nm_m1_menu_text: "Ensemble, nous allons composer un menu fait pour vous : des plats que vous aimez, aux heures qui vous conviennent.",
+    nm_m1_menu_text: "Nous allons créer un menu fait pour vous : des plats que vous aimez, manger quand vous avez faim, et atteindre vos objectifs ensemble.",
     nm_m1_portal: "Un nouveau monde s'ouvre",
     nm_m1_q_about: "Quel plaisir de vous rencontrer !",
     nm_m1_q_agree: "Avant de commencer – quelques mots importants",
@@ -3796,7 +3796,7 @@ translations.fr = {
     nm_q_menu_title: "Composez votre menu",
     nm_plan_1500_desc: "Un programme quotidien plus modéré", nm_plan_2400_desc: "Pour prendre du poids",
     nm_plan_1300_desc: "Un programme quotidien plus léger",
-    nm_q_plan_note: "Le choix entre les programmes relève de votre appréciation et de votre responsabilité.",
+    nm_q_plan_note: "Chaque corps a besoin d'une quantité différente : mieux vaut en parler à un médecin ou à un diététicien. Le choix relève de votre appréciation et de votre responsabilité.",
     nm_custom_card: "Autres calories", nm_custom_title: "Combien de calories par jour ?", nm_custom_note_title: "Un petit instant avant", nm_custom_note: "Chaque corps a besoin d'une quantité différente : il vaut donc mieux vérifier d'abord combien de calories vous conviennent – par exemple selon l'IMC, ou avec un médecin ou un diététicien. Le choix de votre propre nombre relève de votre appréciation et de votre responsabilité.", nm_custom_label: "Calories par jour", nm_custom_range: "Saisissez un nombre entre {min} et {max}", nm_custom_build: "Créer le menu", nm_gap_missing: "Il manque {n} calories au menu choisi pour atteindre {goal}", nm_gap_over: "Le menu choisi dépasse {goal} de {n} calories", nm_gap_ask: "Remplacer votre nombre par {total} calories ?", nm_gap_change: "Passer à {total}", nm_gap_fit: "Ajouter / retirer", nm_gap_kept: "{goal} reste – chaque repas indique combien ajouter ou retirer", nm_gap_changed: "Votre nombre est maintenant {n}",
     nm_q_plan_title: "Choisissez un programme",
     nm_q_weight_missing: "Veuillez saisir un poids valide",
@@ -4354,4 +4354,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '875';

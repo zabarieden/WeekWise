@@ -337,7 +337,7 @@ translations.pl = {
     nm_m1_joy_text: "Twoje menu czeka, a magiczny świat już się budzi.",
     nm_m1_joy_title: "Hura! Wszystko gotowe",
     nm_m1_magic_text: "A każdy twój prawdziwy krok naprzód otwiera kolejne miejsca w magicznym świecie",
-    nm_m1_menu_text: "Razem ułożymy menu dopasowane właśnie do ciebie: jedzenie, które kochasz, o porach, które ci pasują.",
+    nm_m1_menu_text: "Zbudujemy menu dopasowane dokładnie do ciebie: jedzenie, które lubisz, posiłki wtedy, gdy czujesz głód, i wspólna droga do twoich celów.",
     nm_m1_portal: "Otwiera się nowy świat",
     nm_m1_q_about: "Miło cię poznać!",
     nm_m1_q_agree: "Zanim zaczniemy – kilka ważnych słów",
@@ -3802,7 +3802,7 @@ translations.pl = {
     nm_q_menu_title: "Ułóż swoje menu",
     nm_plan_1500_desc: "Bardziej umiarkowany plan dzienny", nm_plan_2400_desc: "Aby przytyć",
     nm_plan_1300_desc: "Lżejszy plan dzienny",
-    nm_q_plan_note: "Wybór między planami należy wyłącznie do Ciebie i odbywa się na Twoją odpowiedzialność.",
+    nm_q_plan_note: "Każdy organizm potrzebuje innej ilości – warto skonsultować to z lekarzem lub dietetykiem. Wybór należy do ciebie i jest na twoją odpowiedzialność.",
     nm_custom_card: "Inna liczba kalorii", nm_custom_title: "Ile kalorii dziennie?", nm_custom_note_title: "Chwila, zanim zaczniesz", nm_custom_note: "Każde ciało potrzebuje innej ilości, dlatego warto najpierw sprawdzić, ile kalorii jest odpowiednie dla Ciebie – na przykład według BMI albo z lekarzem lub dietetykiem. Wybór własnej liczby należy do Ciebie i odbywa się na Twoją odpowiedzialność.", nm_custom_label: "Kalorie dziennie", nm_custom_range: "Wpisz liczbę od {min} do {max}", nm_custom_build: "Ułóż menu", nm_gap_missing: "W wybranym menu brakuje {n} kcal do {goal}", nm_gap_over: "Wybrane menu ma {n} kcal więcej niż {goal}", nm_gap_ask: "Zmienić Twoją liczbę na {total} kcal?", nm_gap_change: "Zmień na {total}", nm_gap_fit: "Dodaj / odejmij", nm_gap_kept: "Zostaje {goal} – przy każdym posiłku jest napisane, ile dodać lub odjąć", nm_gap_changed: "Twoja liczba to teraz {n}",
     nm_q_plan_title: "Wybierz plan",
     nm_q_weight_missing: "Wpisz prawidłową wagę",
@@ -4361,4 +4361,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '875';

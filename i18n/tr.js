@@ -337,7 +337,7 @@ translations.tr = {
     nm_m1_joy_text: "Menün seni bekliyor, büyülü dünya da şimdiden uyanıyor.",
     nm_m1_joy_title: "Yaşasın! Her şey hazır",
     nm_m1_magic_text: "Ve attığın her gerçek adım, büyülü dünyada yeni yerlerin kapısını açar",
-    nm_m1_menu_text: "Birlikte tam sana göre bir menü hazırlayacağız: sevdiğin yiyecekler, işine gelen saatlerde.",
+    nm_m1_menu_text: "Tam sana uygun bir menü hazırlayacağız: sevdiğin yemekler, acıktığında yemek ve hedeflerine birlikte ulaşmak.",
     nm_m1_portal: "Yeni bir dünya açılıyor",
     nm_m1_q_about: "Tanıştığımıza memnun oldum!",
     nm_m1_q_agree: "Başlamadan önce – birkaç önemli söz",
@@ -3796,7 +3796,7 @@ translations.tr = {
     nm_q_menu_title: "Menünü oluştur",
     nm_plan_1500_desc: "Daha ılımlı bir günlük plan", nm_plan_2400_desc: "Kilo almak için",
     nm_plan_1300_desc: "Daha hafif bir günlük plan",
-    nm_q_plan_note: "Planlar arasındaki seçim tamamen senin takdirinde ve sorumluluğundadır.",
+    nm_q_plan_note: "Her beden farklı bir miktara ihtiyaç duyar; bir doktora ya da diyetisyene danışmak iyi olur. Seçim senin takdirine ve sorumluluğuna aittir.",
     nm_custom_card: "Diğer kalori", nm_custom_title: "Günde kaç kalori?", nm_custom_note_title: "Başlamadan küçük bir not", nm_custom_note: "Her bedenin ihtiyacı farklıdır; bu yüzden önce sana kaç kalorinin uygun olduğunu kontrol etmen iyi olur – örneğin VKİ'ye (BMI) göre ya da bir doktor veya diyetisyenle konuşarak. Kendi sayını seçmek tamamen senin takdirinde ve sorumluluğundadır.", nm_custom_label: "Günlük kalori", nm_custom_range: "{min} ile {max} arasında bir sayı yaz", nm_custom_build: "Menüyü oluştur", nm_gap_missing: "Seçilen menüde {goal} için {n} kalori eksik", nm_gap_over: "Seçilen menü hedefin ({goal}) {n} kalori üstünde", nm_gap_ask: "Sayın {total} kalori olarak değişsin mi?", nm_gap_change: "{total} yap", nm_gap_fit: "Ekle / çıkar", nm_gap_kept: "{goal} kalıyor – her öğünün yanında ne kadar ekleneceği ya da çıkarılacağı yazıyor", nm_gap_changed: "Sayın artık {n}",
     nm_q_plan_title: "Bir plan seç",
     nm_q_weight_missing: "Lütfen geçerli bir kilo gir",
@@ -4355,4 +4355,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '875';

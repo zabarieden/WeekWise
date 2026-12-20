@@ -337,7 +337,7 @@ translations.yo = {
     nm_m1_joy_text: "Àkójọ oúnjẹ rẹ ń dúró dè ọ́, ayé idán sì ti ń jí.",
     nm_m1_joy_title: "Yéè! Gbogbo rẹ̀ ti ṣetán",
     nm_m1_magic_text: "Àti pé gbogbo ìgbésẹ̀ gidi tí o bá gbé síwájú ń ṣí àwọn ibi púpọ̀ sí i sílẹ̀ nínú ayé idán",
-    nm_m1_menu_text: "Papọ̀ a ó ṣe àkójọ oúnjẹ tó bá ọ mu gẹ́lẹ́: oúnjẹ tí o fẹ́ràn, ní àkókò tó rọ̀ ọ́ lọ́rùn.",
+    nm_m1_menu_text: "A ó jọ ṣe àtòjọ oúnjẹ tó bá ọ mu gan-an: oúnjẹ tí o fẹ́ràn, jíjẹun nígbà tí ebi bá ń pa ọ́, àti dídé àwọn àfojúsùn rẹ papọ̀.",
     nm_m1_portal: "Ayé tuntun ń ṣí sílẹ̀",
     nm_m1_q_about: "Inú mi dùn láti mọ̀ ọ́!",
     nm_m1_q_agree: "Kí a tó bẹ̀rẹ̀ – ọ̀rọ̀ pàtàkì díẹ̀",
@@ -3796,7 +3796,7 @@ translations.yo = {
     nm_q_menu_title: "Ṣe àkójọ oúnjẹ rẹ",
     nm_plan_1500_desc: "Ètò ojoojúmọ́ tí ó wà ní ìwọ̀ntúnwọ̀nsì", nm_plan_2400_desc: "Láti sanra sí i",
     nm_plan_1300_desc: "Ètò ojoojúmọ́ tí ó fúyẹ́ jù",
-    nm_q_plan_note: "Yíyan láàrín àwọn ètò wà ní ìpinnu àti ojúṣe rẹ.",
+    nm_q_plan_note: "Ara kọ̀ọ̀kan nílò iye tó yàtọ̀, nítorí náà ó dára láti bá dókítà tàbí onímọ̀ oúnjẹ sọ̀rọ̀. Ìpinnu wà ní ìfẹ́ àti ojúṣe rẹ.",
     nm_custom_card: "Kálórì mìíràn", nm_custom_title: "Kálórì mélòó lójúmọ́?", nm_custom_note_title: "Ìṣẹ́jú kékeré kan ṣáájú", nm_custom_note: "Ara kọ̀ọ̀kan nílò iye tó yàtọ̀, nítorí náà ó dára kí o kọ́kọ́ ṣàyẹ̀wò iye kálórì tó bá ọ mu – fún àpẹẹrẹ nípa BMI, tàbí pẹ̀lú dókítà tàbí onímọ̀ oúnjẹ. Yíyan nọ́ńbà tìrẹ wà ní ìpinnu àti ojúṣe rẹ.", nm_custom_label: "Kálórì lójúmọ́", nm_custom_range: "Kọ nọ́ńbà kan láàrín {min} àti {max}", nm_custom_build: "Ṣe àkójọ oúnjẹ", nm_gap_missing: "Àkójọ oúnjẹ tí a yàn kù kálórì {n} kí ó tó dé {goal}", nm_gap_over: "Àkójọ oúnjẹ tí a yàn ní kálórì {n} ju {goal} lọ", nm_gap_ask: "Ṣé kí a yí nọ́ńbà rẹ padà sí kálórì {total}?", nm_gap_change: "Yí i padà sí {total}", nm_gap_fit: "Fi kún / yọ kúrò", nm_gap_kept: "{goal} dúró – lẹ́gbẹ̀ẹ́ oúnjẹ kọ̀ọ̀kan ni a kọ iye tí a ó fi kún tàbí yọ kúrò", nm_gap_changed: "Nọ́ńbà rẹ ti di {n} báyìí",
     nm_q_plan_title: "Yan ètò kan",
     nm_q_weight_missing: "Jọ̀wọ́ tẹ ìwúwo tí ó tọ́",
@@ -4356,4 +4356,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '875';

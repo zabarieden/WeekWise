@@ -337,7 +337,7 @@ translations.it = {
     nm_m1_joy_text: "Il tuo menu ti aspetta, e il mondo magico si sta già svegliando.",
     nm_m1_joy_title: "Evviva! È tutto pronto",
     nm_m1_magic_text: "E ogni vero passo avanti che fai apre nuovi luoghi nel mondo magico",
-    nm_m1_menu_text: "Insieme creeremo un menu fatto apposta per te: cibi che ami, negli orari che ti vanno bene.",
+    nm_m1_menu_text: "Creeremo un menù fatto apposta per te: cibo che ami, mangiare quando hai fame e raggiungere i tuoi obiettivi insieme.",
     nm_m1_portal: "Si sta aprendo un mondo nuovo",
     nm_m1_q_about: "Piacere di conoscerti!",
     nm_m1_q_agree: "Prima di iniziare – qualche parola importante",
@@ -3796,7 +3796,7 @@ translations.it = {
     nm_q_menu_title: "Crea il tuo menu",
     nm_plan_1500_desc: "Un piano giornaliero più moderato", nm_plan_2400_desc: "Per aumentare di peso",
     nm_plan_1300_desc: "Un piano giornaliero più leggero",
-    nm_q_plan_note: "La scelta tra i piani è a tua discrezione e sotto la tua responsabilità.",
+    nm_q_plan_note: "Ogni corpo ha bisogno di una quantità diversa: conviene parlarne con un medico o un dietista. La scelta è a tua discrezione e sotto la tua responsabilità.",
     nm_custom_card: "Altre calorie", nm_custom_title: "Quante calorie al giorno?", nm_custom_note_title: "Un attimo prima", nm_custom_note: "Ogni corpo ha bisogno di una quantità diversa, quindi conviene verificare prima quante calorie sono adatte a te – per esempio in base al BMI, o con un medico o un dietista. Scegliere un numero tuo è a tua discrezione e sotto la tua responsabilità.", nm_custom_label: "Calorie al giorno", nm_custom_range: "Scrivi un numero tra {min} e {max}", nm_custom_build: "Crea il menu", nm_gap_missing: "Al menu scelto mancano {n} calorie per arrivare a {goal}", nm_gap_over: "Il menu scelto supera {goal} di {n} calorie", nm_gap_ask: "Cambiare il tuo numero in {total} calorie?", nm_gap_change: "Passa a {total}", nm_gap_fit: "Aggiungi / togli", nm_gap_kept: "Resta {goal} – accanto a ogni pasto c'è scritto quanto aggiungere o togliere", nm_gap_changed: "Il tuo numero ora è {n}",
     nm_q_plan_title: "Scegli un piano",
     nm_q_weight_missing: "Inserisci un peso valido",
@@ -4354,4 +4354,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '875';

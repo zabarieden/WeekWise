@@ -339,7 +339,7 @@ translations.en = {
     nm_m1_joy_text: "Your menu is waiting, and the magical world is already waking up.",
     nm_m1_joy_title: "Yay! It's all ready",
     nm_m1_magic_text: "And every real step forward you take opens more places in the magical world",
-    nm_m1_menu_text: "Together we'll build a menu that fits you exactly: food you love, at times that suit you.",
+    nm_m1_menu_text: "We'll build a menu that fits you exactly: food you love, eating when you're hungry, and reaching your goals together.",
     nm_m1_portal: "A new world is opening",
     nm_m1_q_about: "Nice to meet you!",
     nm_m1_q_agree: "Before we begin – a few important words",
@@ -3798,7 +3798,7 @@ translations.en = {
     nm_q_menu_title: "Build your menu",
     nm_plan_1500_desc: "A more moderate daily plan", nm_plan_2400_desc: "For gaining weight",
     nm_plan_1300_desc: "A lighter daily plan",
-    nm_q_plan_note: "The choice between the plans is made at your own discretion and responsibility.",
+    nm_q_plan_note: "Every body needs a different amount, so it's worth checking with a doctor or dietitian. The choice is at your own discretion and responsibility.",
     nm_custom_card: "Other calories", nm_custom_title: "How many calories a day?", nm_custom_note_title: "A small moment first", nm_custom_note: "Every body needs a different amount, so it's worth checking first how many calories are right for you – for example by BMI, or with a doctor or dietitian. Choosing your own number is at your own discretion and responsibility.", nm_custom_label: "Calories per day", nm_custom_range: "Enter a number between {min} and {max}", nm_custom_build: "Build the menu", nm_gap_missing: "The chosen menu is {n} calories short of {goal}", nm_gap_over: "The chosen menu is {n} calories over {goal}", nm_gap_ask: "Change your number to {total} calories?", nm_gap_change: "Change to {total}", nm_gap_fit: "Add / remove", nm_gap_kept: "{goal} stays – each meal shows how much to add or remove", nm_gap_changed: "Your number is now {n}",
     nm_q_plan_title: "Choose a plan",
     nm_q_weight_missing: "Please enter a valid weight",
@@ -4348,4 +4348,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '875';

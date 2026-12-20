@@ -337,7 +337,7 @@ translations.ko = {
     nm_m1_joy_text: "메뉴가 기다리고 있고, 마법의 세계도 벌써 깨어나고 있어요.",
     nm_m1_joy_title: "야호! 모두 준비됐어요",
     nm_m1_magic_text: "그리고 진짜 한 걸음을 내디딜 때마다 마법의 세계에서 더 많은 곳이 열려요",
-    nm_m1_menu_text: "함께 딱 맞는 메뉴를 만들어요: 좋아하는 음식을, 편한 시간에.",
+    nm_m1_menu_text: "딱 맞는 식단을 함께 만들어요: 좋아하는 음식, 배고플 때 먹기, 그리고 함께 목표까지.",
     nm_m1_portal: "새로운 세계가 열리고 있어요",
     nm_m1_q_about: "만나서 반가워요!",
     nm_m1_q_agree: "시작하기 전에 – 중요한 이야기 몇 가지",
@@ -3796,7 +3796,7 @@ translations.ko = {
     nm_q_menu_title: "식단 구성하기",
     nm_plan_1500_desc: "좀 더 적당한 하루 플랜", nm_plan_2400_desc: "체중을 늘리고 싶을 때",
     nm_plan_1300_desc: "더 가벼운 하루 플랜",
-    nm_q_plan_note: "플랜은 본인의 판단과 책임하에 골라 주세요.",
+    nm_q_plan_note: "몸마다 필요한 양이 달라요. 의사나 영양사와 상담해 보는 게 좋아요. 선택은 본인의 판단과 책임이에요.",
     nm_custom_card: "다른 칼로리", nm_custom_title: "하루 몇 kcal인가요?", nm_custom_note_title: "시작 전에 잠깐", nm_custom_note: "몸마다 필요한 양이 달라요. 그래서 먼저 나에게 맞는 칼로리를 확인해 보는 게 좋아요 – 예를 들어 BMI를 참고하거나 의사나 영양사와 상담해 보세요. 직접 정한 숫자는 본인의 판단과 책임하에 선택하는 거예요.", nm_custom_label: "하루 칼로리", nm_custom_range: "{min}~{max} 사이의 숫자를 입력해 주세요", nm_custom_build: "식단 만들기", nm_gap_missing: "고른 식단이 {goal}보다 {n}kcal 부족해요", nm_gap_over: "고른 식단이 {goal}보다 {n}kcal 많아요", nm_gap_ask: "숫자를 {total}kcal로 바꿀까요?", nm_gap_change: "{total}(으)로 바꾸기", nm_gap_fit: "더하기 / 빼기", nm_gap_kept: "{goal} 그대로예요 – 식사마다 얼마나 더하거나 뺄지 적혀 있어요", nm_gap_changed: "숫자가 {n}(으)로 바뀌었어요",
     nm_q_plan_title: "플랜 선택",
     nm_q_weight_missing: "올바른 체중을 입력해 주세요",
@@ -4354,4 +4354,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '875';

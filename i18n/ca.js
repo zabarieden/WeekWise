@@ -337,7 +337,7 @@ translations.ca = {
     nm_m1_joy_text: "El teu menú t'espera, i el món màgic ja s'està despertant.",
     nm_m1_joy_title: "Visca! Tot a punt",
     nm_m1_magic_text: "I cada pas de debò que fas endavant obre més llocs al món màgic",
-    nm_m1_menu_text: "Tu i jo crearem un menú fet a la teva mida: menjar que t'encanta, a les hores que et van bé.",
+    nm_m1_menu_text: "Crearem un menú a la teva mida: menjar que t'encanta, menjar quan tens gana i arribar als teus objectius en equip.",
     nm_m1_portal: "S'obre un món nou",
     nm_m1_q_about: "Quina alegria conèixer-te!",
     nm_m1_q_agree: "Abans de començar – unes quantes paraules importants",
@@ -3796,7 +3796,7 @@ translations.ca = {
     nm_q_menu_title: "Crea el teu menú",
     nm_plan_1500_desc: "Un pla diari més moderat", nm_plan_2400_desc: "Per guanyar pes",
     nm_plan_1300_desc: "Un pla diari més lleuger",
-    nm_q_plan_note: "L'elecció entre els plans es fa a criteri teu i sota la teva responsabilitat.",
+    nm_q_plan_note: "Cada cos necessita una quantitat diferent: val la pena consultar-ho amb un metge o dietista. L'elecció queda al teu criteri i sota la teva responsabilitat.",
     nm_custom_card: "Altres calories", nm_custom_title: "Quantes calories al dia?", nm_custom_note_title: "Un moment abans", nm_custom_note: "Cada cos necessita una quantitat diferent, així que convé comprovar primer quantes calories et van bé – per exemple segons l'IMC, o amb un metge o dietista. Triar el teu propi número queda a criteri teu i sota la teva responsabilitat.", nm_custom_label: "Calories al dia", nm_custom_range: "Escriu un número entre {min} i {max}", nm_custom_build: "Crear el menú", nm_gap_missing: "Al menú triat li falten {n} calories per arribar a {goal}", nm_gap_over: "El menú triat té {n} calories més que {goal}", nm_gap_ask: "Canviar el teu número a {total} calories?", nm_gap_change: "Canvia a {total}", nm_gap_fit: "Afegir / treure", nm_gap_kept: "Es manté {goal} – a cada àpat hi diu quant cal afegir o treure", nm_gap_changed: "El teu número ara és {n}",
     nm_q_plan_title: "Tria un pla",
     nm_q_weight_missing: "Introdueix un pes vàlid",
@@ -4356,4 +4356,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '875';

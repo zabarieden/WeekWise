@@ -337,7 +337,7 @@ translations.de = {
     nm_m1_joy_text: "Dein Menü wartet, und die magische Welt erwacht schon.",
     nm_m1_joy_title: "Juhu! Alles ist bereit",
     nm_m1_magic_text: "Und jeder echte Schritt nach vorn öffnet dir weitere Orte in der magischen Welt",
-    nm_m1_menu_text: "Gemeinsam stellen wir ein Menü zusammen, das genau zu dir passt: Essen, das du liebst, zu Zeiten, die dir passen.",
+    nm_m1_menu_text: "Wir bauen einen Menüplan, der genau zu dir passt: Essen, das du liebst, essen, wenn du Hunger hast, und gemeinsam deine Ziele erreichen.",
     nm_m1_portal: "Eine neue Welt öffnet sich",
     nm_m1_q_about: "Schön, dich kennenzulernen!",
     nm_m1_q_agree: "Bevor wir anfangen – ein paar wichtige Worte",
@@ -3796,7 +3796,7 @@ translations.de = {
     nm_q_menu_title: "Stell dein Menü zusammen",
     nm_plan_1500_desc: "Ein moderaterer Tagesplan", nm_plan_2400_desc: "Zum Zunehmen",
     nm_plan_1300_desc: "Ein leichterer Tagesplan",
-    nm_q_plan_note: "Die Wahl zwischen den Plänen liegt in deinem eigenen Ermessen und deiner Verantwortung.",
+    nm_q_plan_note: "Jeder Körper braucht eine andere Menge – am besten ärztlich oder mit einer Ernährungsberatung abklären. Die Wahl liegt in deinem Ermessen und deiner Verantwortung.",
     nm_custom_card: "Andere Kalorien", nm_custom_title: "Wie viele Kalorien am Tag?", nm_custom_note_title: "Ein kleiner Moment vorher", nm_custom_note: "Jeder Körper braucht eine andere Menge – prüfe deshalb zuerst, wie viele Kalorien für dich passen, zum Beispiel nach BMI oder mit ärztlichem Rat oder einer Ernährungsberatung. Eine eigene Zahl wählst du nach eigenem Ermessen und auf eigene Verantwortung.", nm_custom_label: "Kalorien pro Tag", nm_custom_range: "Gib eine Zahl zwischen {min} und {max} ein", nm_custom_build: "Menü erstellen", nm_gap_missing: "Dem gewählten Menü fehlen {n} Kalorien bis {goal}", nm_gap_over: "Das gewählte Menü liegt {n} Kalorien über {goal}", nm_gap_ask: "Deine Zahl auf {total} Kalorien ändern?", nm_gap_change: "Auf {total} ändern", nm_gap_fit: "Hinzufügen / weglassen", nm_gap_kept: "{goal} bleibt – bei jeder Mahlzeit steht, wie viel dazu oder weg", nm_gap_changed: "Deine Zahl ist jetzt {n}",
     nm_q_plan_title: "Plan wählen",
     nm_q_weight_missing: "Bitte ein gültiges Gewicht eingeben",
@@ -4354,4 +4354,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '875';

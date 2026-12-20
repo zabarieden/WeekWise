@@ -18085,6 +18085,9 @@ html[dir="rtl"] .rcp-inbox-chev { transform: scaleX(-1); }
 .nm-sales-video-player { display: block; width: auto; max-width: 100%; height: min(58vh, 540px); aspect-ratio: 9 / 16; object-fit: contain; border-radius: 22px; background: #1a0f2e; box-shadow: 0 12px 30px color-mix(in srgb, var(--accent-purple) 28%, transparent); }
 .nm-sales-video-player::cue { font-size: .8rem; line-height: 1.35; color: #fff; background: rgba(24, 12, 40, .66); }
 
+/* Nourish+: the short doctor note under the plan cards (questionnaire + settings) */
+.nm-plan-care { margin: 2px 0 2px; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

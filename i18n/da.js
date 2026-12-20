@@ -337,7 +337,7 @@ translations.da = {
     nm_m1_joy_text: "Din menu venter, og den magiske verden er allerede ved at vågne.",
     nm_m1_joy_title: "Hurra! Det hele er klar",
     nm_m1_magic_text: "Og hvert ægte skridt fremad, du tager, åbner flere steder i den magiske verden",
-    nm_m1_menu_text: "Sammen laver vi en menu helt efter dig: mad, du elsker, på tidspunkter, der passer dig.",
+    nm_m1_menu_text: "Vi laver en menu, der passer præcis til dig: mad, du elsker, spise, når du er sulten, og nå dine mål sammen.",
     nm_m1_portal: "En ny verden åbner sig",
     nm_m1_q_about: "Hyggeligt at møde dig!",
     nm_m1_q_agree: "Før vi begynder – et par vigtige ord",
@@ -3796,7 +3796,7 @@ translations.da = {
     nm_q_menu_title: "Sammensæt din menu",
     nm_plan_1500_desc: "En mere moderat dagsplan", nm_plan_2400_desc: "For at tage på",
     nm_plan_1300_desc: "En lettere dagsplan",
-    nm_q_plan_note: "Valget mellem planerne træffes efter eget skøn og på eget ansvar.",
+    nm_q_plan_note: "Hver krop har brug for en forskellig mængde – det er en god idé at tale med en læge eller diætist. Valget sker efter eget skøn og på eget ansvar.",
     nm_custom_card: "Andet kalorieantal", nm_custom_title: "Hvor mange kalorier om dagen?", nm_custom_note_title: "Et lille øjeblik først", nm_custom_note: "Hver krop har brug for en forskellig mængde, så det er en god idé først at tjekke, hvor mange kalorier der passer til dig – for eksempel ud fra BMI eller sammen med en læge eller diætist. At vælge et eget tal sker efter eget skøn og på eget ansvar.", nm_custom_label: "Kalorier om dagen", nm_custom_range: "Skriv et tal mellem {min} og {max}", nm_custom_build: "Lav menuen", nm_gap_missing: "Den valgte menu mangler {n} kalorier til {goal}", nm_gap_over: "Den valgte menu har {n} kalorier mere end {goal}", nm_gap_ask: "Ændre dit tal til {total} kalorier?", nm_gap_change: "Skift til {total}", nm_gap_fit: "Tilføj / fjern", nm_gap_kept: "{goal} bliver – ved hvert måltid står der, hvor meget der skal lægges til eller trækkes fra", nm_gap_changed: "Dit tal er nu {n}",
     nm_q_plan_title: "Vælg en plan",
     nm_q_weight_missing: "Indtast en gyldig vægt",
@@ -4356,4 +4356,4 @@ translations.da = {
     faq_q_contact_support: "Hvordan kontakter jeg support, og hvor lang tid tager det at få et svar?", faq_a_contact_support: "Den samme 📬 Kontakt os-knap i Indstillinger er også måden at nå support på – denne app er bygget og vedligeholdt af en enkelt udvikler, ikke et supportteam, så hver besked læses personligt. Der er ingen fast garanteret svartid, men rigtige problemer tages alvorligt og gennemgås så hurtigt som muligt.",
     faq_q_delete_account: "Hvordan sletter jeg min konto permanent?", faq_a_delete_account: "Nederst under Indstillinger > Konto og sikkerhed er der valgmuligheden Slet Konto – det er endeligt og kan ikke fortrydes, så du skal skrive 'DELETE' for at bekræfte. Alt slettes, også billeder, du har uploadet. Hvis Google Calendar er forbundet, afbryder appen forbindelsen først – intet slettes fra selve Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '874';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.da = '875';
