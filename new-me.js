@@ -1616,7 +1616,7 @@ function nmRenderSales(root) {
 // אבל תכין ותעלה"; "עם הפרטים הטובים וההתקדמות", ואתגר עם חבר בכמה מילים). כדקה, אותו קול כמו סרטון ההדרכה, בלי Sky
 // בתמונה (שיישאר מסתורי) ובלי מה שמאחורי הדלתות. הכתוביות בשפת האפליקציה (video/nourish-subs/<lang>.vtt, 33 שפות).
 // הקובץ נטען רק כשמנגנים (preload="none"), ונעצר כשהעמוד כבר לא נראה (מעבר למסך אחר)
-const NM_SALES_VIDEO_V = 1;
+const NM_SALES_VIDEO_V = 2;
 function nmSalesVideoLang() { return typeof videoGuideLang === 'function' ? videoGuideLang() : 'en'; }
 function nmSalesVideoHtml() {
     const v = NM_SALES_VIDEO_V, lang = nmSalesVideoLang();
