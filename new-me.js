@@ -182,7 +182,7 @@ function nmSlotOpts(plan, slot) {
 function nmHasOpt(plan, slot, opt) { return nmSlotOpts(plan, slot).includes(opt); }
 function nmFirstOpt(plan, slot) { return nmSlotOpts(plan, slot)[0] || 'A'; }
 function nmParseItem(key) {
-    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-J])$/.exec(key || '');
+    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-N])$/.exec(key || '');
     return m && nmSlotOptsAll(Number(m[1]), m[2]).includes(m[3]) ? { key, plan: Number(m[1]), slot: m[2], opt: m[3] } : null;
 }
 // ארוחה אישית (מהארוחות הקבועות או מכתיבה ל-AI) - מפתח c_<uuid> מטבלת new_me_custom_meals
@@ -232,7 +232,12 @@ function nmPickInText(group, id) {
 }
 function nmOptPicks(plan, slot, opt) { const s = NEW_ME_PLANS[plan] && NEW_ME_PLANS[plan][slot]; const o = s && s.options[opt]; return (o && o.picks) || []; }
 // הקלוריות והחלבון של אפשרות: מה שכתוב בנתונים (עם ברירת המחדל של הבחירות) + ההפרש בין הממוצע של מה שנבחר לממוצע של ברירת המחדל
-function nmOptNutrition(plan, slot, opt) { return nmPicksNutrition(NEW_ME_PLANS[plan][slot].options[opt]); }
+function nmOptNutrition(plan, slot, opt) {
+    const n = nmPicksNutrition(NEW_ME_PLANS[plan][slot].options[opt]);
+    // a meal that changed by the likes / diets (nm-care.js) - the protein of what is really on the plate
+    if (typeof nmcProteinDelta === 'function') n.protein = Math.max(0, Math.round(n.protein + nmcProteinDelta(nmItemKey(plan, slot, opt))));
+    return n;
+}
 // o = { kcal, protein, picks } - אפשרות בתפריט או הארוחה הקטנה הנוספת
 function nmPicksNutrition(o) {
     let kcal = o.kcal, protein = o.protein;
@@ -353,14 +358,17 @@ async function nmTogglePick(group, item, where) {
     // מה שנבחר לערב נכנס גם לטקסט של התזכורת
     if (group === 'late' || group === 'latedrink') nmSyncReminders({});
 }
-function nmItemShort(it) { return it.custom ? it.name : nmOptText(it.plan, it.slot, it.opt, true); }
-function nmItemFull(it) { return it.custom ? (it.text || t(it.source === 'ai' || it.source === 'ai_menu' ? 'nm_custom_from_ai' : 'nm_custom_from_saved')) : nmOptText(it.plan, it.slot, it.opt); }
+// 💜 a meal that changed with the likes / a vegetarian or vegan menu (2026-12-21, her note "I did not pick salmon") is named by what
+// is on the plate, and its text is the grams list (nm-care.js) - everywhere it shows (My Day, the hall, the PDF, a share)
+function nmItemBuilt(it) { return !it.custom && typeof nmcTitle === 'function' ? nmcTitle(it.key) : null; }
+function nmItemShort(it) { return it.custom ? it.name : (nmItemBuilt(it) || nmOptText(it.plan, it.slot, it.opt, true)); }
+function nmItemFull(it) { return it.custom ? (it.text || t(it.source === 'ai' || it.source === 'ai_menu' ? 'nm_custom_from_ai' : 'nm_custom_from_saved')) : nmItemBuilt(it) ? nmcPlain(it.key) : nmOptText(it.plan, it.slot, it.opt); }
 // הבחירה הקבועה של משבצת (choice_meal1...): אות בודדת = אפשרות של אותה ארוחה בתוכנית
 // הנוכחית (כך שמעבר 1,300↔1,500 מתאים את המנה); מפתח מלא = פריט מכל התפריט או ארוחה אישית
 function nmPermanentKey(slot) {
     const v = (nmProfile && nmProfile['choice_' + slot]) || 'A';
-    if (/^[A-J]$/.test(v) && nmHasOpt(nmProfile.plan, slot, v)) return nmItemKey(nmProfile.plan, slot, v);
-    return nmValidKey(v) && !/^[A-J]$/.test(v) ? v : nmItemKey(nmProfile.plan, slot, nmFirstOpt(nmProfile.plan, slot));
+    if (/^[A-N]$/.test(v) && nmHasOpt(nmProfile.plan, slot, v)) return nmItemKey(nmProfile.plan, slot, v);
+    return nmValidKey(v) && !/^[A-N]$/.test(v) ? v : nmItemKey(nmProfile.plan, slot, nmFirstOpt(nmProfile.plan, slot));
 }
 function nmIsOverride(slot) { return !!(nmToday && nmToday.overrides && nmValidKey(nmToday.overrides[slot])); }
 function nmTodayKey(slot) { return nmIsOverride(slot) ? nmToday.overrides[slot] : nmPermanentKey(slot); }
@@ -373,7 +381,7 @@ function nmSlotKcalHtml(slot) {
     return `<bdi dir="ltr">${nmFmt(nmSlotShownKcal(slot))}</bdi> ${nmEsc(t('calories_unit'))}`;
 }
 // לשאלון: האות שנבחרה לכל משבצת (פריט מכל התפריט → A)
-function nmChoice(slot) { const v = nmProfile && nmProfile['choice_' + slot]; return /^[A-J]$/.test(v || '') && nmHasOpt(nmProfile.plan, slot, v) ? v : (nmProfile ? nmFirstOpt(nmProfile.plan, slot) : 'A'); }
+function nmChoice(slot) { const v = nmProfile && nmProfile['choice_' + slot]; return /^[A-N]$/.test(v || '') && nmHasOpt(nmProfile.plan, slot, v) ? v : (nmProfile ? nmFirstOpt(nmProfile.plan, slot) : 'A'); }
 // שתי אהובות לכל ארוחה (לפי בקשה מפורשת: "מתוך 6 אפשרויות או 4 הם יבחרו ב2 שהן הכי אוהבים וזה יהיה רשום בתפריט או זה
 // או זה"): choice_<slot> = הראשונה (מה שמוצג), choice2_<slot> = השנייה - בכל יום נגיעה בה מחליפה אליה להיום
 // ארוחה אישית (c_...) כ'או' - גם היא נשארת בבניית התפריט (נכנסת מ'ארוחה משלי' או מהעוזר)
@@ -2244,7 +2252,7 @@ function nmQuizMenuHtml(q) {
     return {
         canContinue: true,
         body: `<h3 class="nm-step-title">🍽️ ${nmEsc(t('nm_q_menu_title'))}</h3>
-            ${built ? '' : `<p class="nm-fine">${nmEsc(t('nm_q_menu_hint'))}</p>`}
+            ${built ? (typeof nmlMenuNotesHtml === 'function' ? nmlMenuNotesHtml() : '') : `<p class="nm-fine">${nmEsc(t('nm_q_menu_hint'))}</p>`}
             ${active.map(slot => `
                 <div class="nm-quiz-slot" data-slot="${slot}">
                     <div class="nm-quiz-slot-head"><div class="nm-slot-name">${nmEsc(nmSlotName(slot))} <bdi dir="ltr" class="nm-slot-time">${nmEsc(nmNoTimes() ? '' : (nmQuizTime(slot) || ''))}</bdi></div>${qBal[slot] ? `<span class="nm-adj-chip ${qBal[slot] > 0 ? 'up' : 'down'}" data-adj="${qBal[slot]}">${nmSignedHtml(qBal[slot])}</span>` : ''}</div>
@@ -2460,6 +2468,7 @@ function nmOwnMealOpen(slot, idx, prefill) {
         // ✏️ לפני ההוספה אפשר לתקן את הקלוריות והחלבון (בקשתה 2026-12-18)
         box.innerHTML = `
             <h4>${nmEsc(replace ? `✍️ ${t('nml_words')} · ${nmSlotName(slot)}` : t('nm_own_meal_title').replace('{slot}', nmSlotName(slot)))}</h4>
+            <p class="nm-fine nm-own-hint">${nmEsc(t('nml_words_hint'))}</p>
             <textarea class="nm-ai-input" rows="3" maxlength="300" placeholder="${nmEsc(t('nm_own_meal_ph'))}" aria-label="${nmEsc(t('nm_own_meal_btn'))}">${nmEsc(text)}</textarea>
             <button type="button" class="nm-btn-primary" data-go ${busy ? 'disabled' : ''}>${nmEsc(t(busy ? 'nm_swap_ai_busy' : 'nm_own_meal_go'))}</button>
             ${result ? `<div class="nm-swap-pick nm-ai-result">
@@ -3491,7 +3500,7 @@ function nmMealCardHtml(slot) {
         <div class="nm-meal${done ? ' done' : ''}" data-slot="${slot}">
             ${head}
             <div class="nm-option-name">${it.custom ? `<span class="nm-custom-tag" title="${nmEsc(t(it.source === 'ai' || it.source === 'ai_menu' ? 'nm_custom_from_ai' : 'nm_custom_from_saved'))}">${it.source === 'ai' || it.source === 'ai_menu' ? SPARK_ICON : '⭐'}</span> ` : ''}${nmEsc(nmItemShort(it))}</div>
-            <div class="nm-option-text">${nmEsc(nmItemFull(it))}</div>
+            ${nmItemBuilt(it) ? '' : `<div class="nm-option-text">${nmEsc(nmItemFull(it))}</div>`}
             ${!it.custom && typeof nmcNoteHtml === 'function' ? nmcNoteHtml(it.key) : ''}
             ${!done && !it.custom && nmOptPicks(it.plan, it.slot, it.opt).length ? nmPicksPanelHtml(nmOptPicks(it.plan, it.slot, it.opt), 'day', slot) : ''}
             ${nmAltRowHtml(slot)}
@@ -3714,7 +3723,7 @@ function nmOpenSwap(slot, startTab, opts) {
     const optHtml = c => `
         <button type="button" class="nm-option" data-key="${c.key}">
             <span class="nm-option-top"><span class="nm-option-name">${nmEsc(nmItemShort(c))}</span>${nmDiffChip(c.kcal - cur.kcal)}</span>
-            <span class="nm-option-text">${nmEsc(nmItemFull(c))}</span>
+            ${nmItemBuilt(c) ? '' : `<span class="nm-option-text">${nmEsc(nmItemFull(c))}</span>`}
             ${!c.custom && typeof nmcNoteHtml === 'function' ? nmcNoteHtml(c.key) : ''}
             <span class="nm-option-meta">${nmMeta(c)}</span>
         </button>`;
@@ -3724,6 +3733,7 @@ function nmOpenSwap(slot, startTab, opts) {
         <h4>${nmEsc(t('nm_swap_title').replace('{slot}', nmSlotName(slot)))}</h4>
         ${opts && opts.timeRow ? nmMealTimeRowHtml(slot) : ''}
         <div class="nm-swap-current"><span>${nmEsc(t('nm_swap_now'))}</span> <b>${nmEsc(nmItemShort(cur))}</b> · <bdi dir="ltr">~${cur.kcal}</bdi> ${nmEsc(t('calories_unit'))}</div>
+        <p class="nm-swap-stay"><span aria-hidden="true">💜</span> ${nmEsc(t('nml_note_stay'))}</p>
         <div class="nm-swap-tabs" role="tablist">${TABS.map(([k, icon, label]) => `<button type="button" role="tab" class="nm-swap-tab${tab === k ? ' on' : ''}" aria-selected="${tab === k}" data-tab="${k}">${icon} ${nmEsc(t(label))}</button>`).join('')}</div>
         ${room >= 40 ? `<div class="nm-swap-budget">${nmTpl('nm_swap_budget', { n: nmFmt(budget) })}</div>` : ''}`;
     const bindTabs = () => sheet.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));
@@ -5234,7 +5244,8 @@ function nmFmtQty(qty, unit) {
     }
     return nmFrac(qty);
 }
-function nmShopLine(x) { return `${t('nm_ing_' + x.ing)} — ${nmFmtQty(x.qty, x.unit)}`; }
+function nmShopName(ing) { return typeof nmIngLabel === 'function' ? nmIngLabel(ing) : t('nm_ing_' + ing); }
+function nmShopLine(x) { return `${nmShopName(x.ing)} — ${nmFmtQty(x.qty, x.unit)}`; }
 
 function nmRenderShop(body) {
     const presets = [3, 5, 7];
@@ -5263,7 +5274,7 @@ function nmRenderShop(body) {
                 ${list.map(x => {
                     const k = `${x.ing}|${x.unit}`;
                     const on = !nmShopOff.has(k);
-                    return `<label class="nm-shop-item${on ? '' : ' off'}"><input type="checkbox" ${on ? 'checked' : ''} onchange="nmToggleShopItem('${k}', this.checked)"><span class="nm-shop-name">${nmEsc(t('nm_ing_' + x.ing))}</span><span class="nm-shop-qty">${nmEsc(nmFmtQty(x.qty, x.unit))}</span></label>`;
+                    return `<label class="nm-shop-item${on ? '' : ' off'}"><input type="checkbox" ${on ? 'checked' : ''} onchange="nmToggleShopItem('${k}', this.checked)"><span class="nm-shop-name">${nmEsc(nmShopName(x.ing))}</span><span class="nm-shop-qty">${nmEsc(nmFmtQty(x.qty, x.unit))}</span></label>`;
                 }).join('')}
             </div>`;
         }).join('') : typeof naiShopCustom === 'function' && naiShopCustom(nmShopDays).length ? '' : `<p class="nm-empty">${nmEsc(t('nm_shop_empty'))}</p>`}
@@ -6006,10 +6017,11 @@ async function nmChangePlan(p, goal) {
 
 // ---------- "דגשי תזונה": כרטיסי סטורי (אחד לכל נושא, איור + נקודה מרכזית) ----------
 // הקשה בצד הקריאה / החלקה / חיצים עוברים כרטיס. 3 הטיפים של התוכנית (מה-PDF) נכנסו לכאן
-// 📜 טיפ של השבוע (בחירתה 2026-12-19): הכרטיסים נפתחים אחד בכל שבוע מתחילת התוכנית (20 טיפים = 20 שבועות). Sky מביא את
+// 📜 טיפ של השבוע (בחירתה 2026-12-19): הכרטיסים נפתחים אחד בכל שבוע מתחילת התוכנית (26 טיפים = 26 שבועות). Sky מביא את
 // החדש במסדרון, ואחרי הקריאה המפה נפתחת ומראה אותו נדלק על השביל. מה שעוד סגור - בתיק › התפריט עם מנעול וכמה ימים נשארו.
 // כשכולם נפתחו - כל הכתבה פתוחה בתיק, כמו קודם. כמה כבר הובאו נשמר בחשבון (sync-prefs), כדי שלא יחזור במכשיר אחר
-const NM_TIPS = ['tip_water', 'tip_hunger', 'tip_veggies', 'slow', 'tip_personal', 'tip_spread', 'tip_pita', 'tip_salad', 'bowl', 'raw', 'pot', 'after', 'prep', 'shop', 'weekly', 'sleep', 'out', 'estimate', 'control', 'event'];
+// 12-21: + measure, love (early – weighing matters most in the first weeks), plate, ifthen, screen, feel (at the end)
+const NM_TIPS = ['tip_water', 'measure', 'love', 'tip_hunger', 'tip_veggies', 'slow', 'tip_personal', 'tip_spread', 'tip_pita', 'tip_salad', 'bowl', 'raw', 'pot', 'after', 'prep', 'shop', 'weekly', 'sleep', 'out', 'estimate', 'control', 'event', 'plate', 'ifthen', 'screen', 'feel'];
 const NEW_ME_STORIES = ['cover', ...NM_TIPS, 'outro'];
 // nmTipsWeek = the real week; nmTipsOpen = what is open to read (all of them with the dev account's "everything open")
 function nmTipsWeek() { return Math.max(1, Math.min(NM_TIPS.length, Math.floor(nmDaysBetween(nmStartDay(), getLocalDateString()) / 7) + 1)); }
@@ -6079,7 +6091,7 @@ function nmOpenWeekTip() {
         if (typeof wmOpen === 'function') wmOpen({ tip: j });
     } });
 }
-// בתיק › התפריט: כל 20 הטיפים - הפתוחים נפתחים בנגיעה, הסגורים עם מנעול וכמה ימים נשארו
+// בתיק › התפריט: כל הטיפים - הפתוחים נפתחים בנגיעה, הסגורים עם מנעול וכמה ימים נשארו
 function nmOpenTipsList() {
     const open = nmTipsOpen();
     const rows = NM_TIPS.map((k, j) => j < open
@@ -6117,6 +6129,13 @@ const NEW_ME_STORY_ART = {
     shop: '<circle cx="80" cy="82" r="56" class="sa-soft"/><rect x="46" y="38" width="62" height="86" rx="8" class="sa-fill"/><rect x="46" y="38" width="62" height="86" rx="8" class="sa-line"/><path d="M56 58l4 4 7-8M56 78l4 4 7-8M56 98l4 4 7-8" class="sa-line"/><line x1="74" y1="58" x2="98" y2="58" class="sa-line sa-thin"/><line x1="74" y1="78" x2="96" y2="78" class="sa-line sa-thin"/><line x1="74" y1="98" x2="92" y2="98" class="sa-line sa-thin"/><circle cx="116" cy="112" r="12" class="sa-accent"/>',
     sleep: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M92 40a38 38 0 1 0 28 62 42 42 0 0 1-28-62z" class="sa-fill"/><path d="M92 40a38 38 0 1 0 28 62 42 42 0 0 1-28-62z" class="sa-line"/><path d="M110 46l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="sa-accent"/><path d="M128 76l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" class="sa-accent"/><circle cx="66" cy="88" r="3" class="sa-dot"/>',
     event: '<circle cx="80" cy="82" r="56" class="sa-soft"/><rect x="40" y="82" width="80" height="36" rx="8" class="sa-fill"/><rect x="40" y="82" width="80" height="36" rx="8" class="sa-line"/><path d="M40 94c10 6 20 6 27 0s20-6 27 0 19 6 26 0" class="sa-line sa-thin"/><path d="M42 82c0-8 8-12 38-12s38 4 38 12z" class="sa-accent-soft"/><line x1="80" y1="70" x2="80" y2="52" class="sa-line"/><path d="M80 36c-5 6-5 11 0 13 5-2 5-7 0-13z" class="sa-accent"/><circle cx="46" cy="50" r="3" class="sa-dot"/><circle cx="116" cy="46" r="3" class="sa-dot"/><circle cx="124" cy="64" r="2.4" class="sa-dot"/>',
+    // 6 הטיפים של 12-21: לשקול, לאכול מה שאוהבים, הצלחת החכמה, "אם… אז…", בלי מסך, רעב או משהו אחר
+    measure: '<circle cx="80" cy="82" r="56" class="sa-soft"/><circle cx="70" cy="55" r="8" class="sa-accent"/><circle cx="88" cy="54" r="7" class="sa-accent-soft"/><circle cx="88" cy="54" r="7" class="sa-line sa-thin"/><ellipse cx="80" cy="64" rx="40" ry="8" class="sa-fill"/><ellipse cx="80" cy="64" rx="40" ry="8" class="sa-line"/><rect x="74" y="71" width="12" height="8" class="sa-line sa-thin"/><rect x="40" y="79" width="80" height="44" rx="10" class="sa-fill"/><rect x="40" y="79" width="80" height="44" rx="10" class="sa-line"/><circle cx="80" cy="101" r="14" class="sa-accent-soft"/><circle cx="80" cy="101" r="14" class="sa-line"/><path d="M80 101l7-8" class="sa-line"/>',
+    love: '<circle cx="80" cy="82" r="56" class="sa-soft"/><circle cx="80" cy="88" r="36" class="sa-fill"/><circle cx="80" cy="88" r="36" class="sa-line"/><path d="M80 110s-18-10-22-22c-3-8 2-16 10-16 5 0 9 3 12 7 3-4 7-7 12-7 8 0 13 8 10 16-4 12-22 22-22 22z" class="sa-accent-soft"/><path d="M80 110s-18-10-22-22c-3-8 2-16 10-16 5 0 9 3 12 7 3-4 7-7 12-7 8 0 13 8 10 16-4 12-22 22-22 22z" class="sa-line sa-thin"/><path d="M124 38l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="sa-accent"/><path d="M36 46l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" class="sa-accent"/>',
+    plate: '<circle cx="80" cy="82" r="56" class="sa-soft"/><circle cx="80" cy="84" r="40" class="sa-fill"/><path d="M80 84V44a40 40 0 0 0 0 80z" class="sa-accent-soft"/><path d="M80 84h40a40 40 0 0 0-40-40z" class="sa-accent"/><circle cx="80" cy="84" r="40" class="sa-line"/><path d="M80 44v80M80 84h40" class="sa-line sa-thin"/><circle cx="60" cy="72" r="3" class="sa-dot"/><circle cx="58" cy="96" r="3" class="sa-dot"/><circle cx="68" cy="108" r="2.4" class="sa-dot"/>',
+    ifthen: '<circle cx="80" cy="82" r="56" class="sa-soft"/><line x1="80" y1="42" x2="80" y2="128" class="sa-line sa-thick"/><path d="M84 50h32l10 10-10 10H84z" class="sa-accent-soft"/><path d="M84 50h32l10 10-10 10H84z" class="sa-line"/><path d="M76 80H44l-10 10 10 10h32z" class="sa-fill"/><path d="M76 80H44l-10 10 10 10h32z" class="sa-line"/><circle cx="56" cy="90" r="5" class="sa-accent"/><path d="M96 60h18" class="sa-line sa-thin"/>',
+    screen: '<circle cx="80" cy="82" r="56" class="sa-soft"/><ellipse cx="68" cy="100" rx="36" ry="20" class="sa-fill"/><ellipse cx="68" cy="100" rx="36" ry="20" class="sa-line"/><ellipse cx="68" cy="100" rx="20" ry="10" class="sa-accent-soft"/><path d="M58 72c-4-6 4-10 0-16M78 72c-4-6 4-10 0-16" class="sa-line sa-thin"/><g transform="rotate(16 120 68)"><rect x="108" y="46" width="24" height="42" rx="6" class="sa-fill"/><rect x="108" y="46" width="24" height="42" rx="6" class="sa-line"/><circle cx="114" cy="53" r="2.6" class="sa-accent"/></g>',
+    feel: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M52 92a14 14 0 0 1 4-28 18 18 0 0 1 32-10 16 16 0 0 1 26 14 12 12 0 0 1-4 24z" class="sa-fill"/><path d="M52 92a14 14 0 0 1 4-28 18 18 0 0 1 32-10 16 16 0 0 1 26 14 12 12 0 0 1-4 24z" class="sa-line"/><circle cx="68" cy="78" r="3" class="sa-dot"/><circle cx="82" cy="78" r="3" class="sa-dot"/><circle cx="96" cy="78" r="3" class="sa-dot"/><circle cx="58" cy="108" r="6" class="sa-accent-soft"/><circle cx="58" cy="108" r="6" class="sa-line sa-thin"/><circle cx="46" cy="122" r="3.5" class="sa-accent"/>',
     cover: '<circle cx="80" cy="80" r="56" class="sa-soft"/><rect x="46" y="44" width="68" height="78" rx="8" class="sa-fill"/><rect x="46" y="44" width="68" height="78" rx="8" class="sa-line"/><line x1="58" y1="62" x2="102" y2="62" class="sa-line"/><line x1="58" y1="76" x2="96" y2="76" class="sa-line sa-thin"/><line x1="58" y1="88" x2="100" y2="88" class="sa-line sa-thin"/><line x1="58" y1="100" x2="86" y2="100" class="sa-line sa-thin"/><path d="M118 34l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" class="sa-accent"/><path d="M36 108l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" class="sa-accent"/>',
     tip_water: '<circle cx="80" cy="82" r="56" class="sa-soft"/><path d="M54 40h52l-6 84a8 8 0 0 1-8 7H68a8 8 0 0 1-8-7z" class="sa-fill"/><path d="M57 74c8 5 16 5 23 0s15-5 23 0l-3 50a8 8 0 0 1-8 7H68a8 8 0 0 1-8-7z" class="sa-accent-soft"/><path d="M54 40h52l-6 84a8 8 0 0 1-8 7H68a8 8 0 0 1-8-7z" class="sa-line"/><path d="M118 52c0 0-8 10-8 15a8 8 0 0 0 16 0c0-5-8-15-8-15z" class="sa-accent"/><circle cx="72" cy="98" r="3" class="sa-dot"/><circle cx="86" cy="110" r="2.2" class="sa-dot"/>',
     tip_veggies: '<circle cx="80" cy="84" r="56" class="sa-soft"/><path d="M34 88h92a46 30 0 0 1-92 0z" class="sa-fill"/><path d="M34 88h92a46 30 0 0 1-92 0z" class="sa-line"/><path d="M58 88c-6-16 2-30 14-34 2 14-4 26-14 34z" class="sa-accent"/><path d="M80 88c0-18 10-30 22-32-1 14-9 26-22 32z" class="sa-accent-soft"/><circle cx="98" cy="80" r="8" class="sa-accent"/><circle cx="66" cy="80" r="6" class="sa-accent-soft"/><path d="M118 46c-6 0-10 4-10 10" class="sa-line sa-thin"/><circle cx="120" cy="44" r="4" class="sa-dot"/>',
@@ -6168,7 +6187,10 @@ function nmOpenStories(opts = {}) {
         ov.innerHTML = `
             <div class="nm-story${week ? ' is-week' : ''}" data-k="${k}">
                 ${week ? NM_TIP_STARS : ''}
-                <div class="nm-story-bars" aria-hidden="true">${deck.map((_, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>
+                ${deck.length > 8
+                    // many cards: one smooth bar (many short pieces look like a dashed line - never dashed lines, her rule 12-14)
+                    ? `<div class="nm-story-bars is-one" aria-hidden="true"><span class="nm-story-track"><span class="now" style="width:${((i + 1) / deck.length * 100).toFixed(1)}%"></span></span></div>`
+                    : `<div class="nm-story-bars" aria-hidden="true">${deck.map((_, j) => `<span class="${j < i ? 'done' : j === i ? 'now' : ''}"></span>`).join('')}</div>`}
                 <button type="button" class="nm-story-close" aria-label="${nmEsc(t('close_btn'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
                 <div class="nm-story-body">
                     <svg class="nm-story-art" viewBox="0 0 160 160" aria-hidden="true">${NEW_ME_STORY_ART[k] || NEW_ME_STORY_ART.cover}</svg>

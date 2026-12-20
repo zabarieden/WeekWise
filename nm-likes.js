@@ -16,24 +16,31 @@ function nmlState() {
     try { st = JSON.parse(localStorage.getItem(nmlKey()) || 'null'); } catch { st = null; }
     st = st && typeof st === 'object' ? st : {};
     const arr = (v, g) => (Array.isArray(v) ? v.filter(x => NML_LIKES[g].includes(x)) : []);
-    return { p: arr(st.p, 'p'), c: arr(st.c, 'c'), f: arr(st.f, 'f') };
+    return { p: arr(st.p, 'p'), c: arr(st.c, 'c'), f: arr(st.f, 'f'), v: arr(st.v, 'v') };
 }
 function nmlSave(st) { try { localStorage.setItem(nmlKey(), JSON.stringify(st)); } catch { /* private mode */ } }
 
 // ---------- the chips ----------
-// p = protein, c = carbs, f = healthy fat. Meat and fish are hidden when "vegetarian" is on (and not counted)
+// p = protein, c = carbs, f = healthy fat, v = vegetables (her ask 2026-12-21: "maybe give more food options to choose").
+// Meat and fish are hidden when "vegetarian" is on, and eggs / dairy too when "vegan" is on (and not counted)
+const NML_GROUPS = ['p', 'c', 'f', 'v'];
 const NML_LIKES = {
-    p: ['chicken', 'turkey', 'beef', 'fish', 'salmon', 'tuna', 'eggs', 'cheese', 'yogurt', 'tofu', 'legumes'],
-    c: ['rice', 'quinoa', 'potato', 'mash', 'sweet_potato', 'pasta', 'couscous', 'bread', 'pita', 'oats', 'fruit'],
-    f: ['olive_oil', 'tahini', 'avocado', 'nuts', 'peanut_butter', 'seeds'],
+    p: ['chicken', 'turkey', 'beef', 'fish', 'salmon', 'tuna', 'eggs', 'cheese', 'yogurt', 'tofu', 'legumes', 'beans', 'edamame'],
+    c: ['rice', 'quinoa', 'potato', 'mash', 'sweet_potato', 'pasta', 'couscous', 'buckwheat', 'corn', 'bread', 'pita', 'rice_cakes', 'oats', 'fruit'],
+    f: ['olive_oil', 'tahini', 'avocado', 'nuts', 'peanut_butter', 'almond_butter', 'olives', 'seeds'],
+    v: ['tomato', 'cucumber', 'pepper', 'carrot', 'leaves', 'broccoli', 'cauliflower', 'zucchini', 'eggplant', 'mushrooms'],
 };
-const NML_GROUP_ICON = { p: '🥩', c: '🍞', f: '🌿' };
+const NML_GROUP_ICON = { p: '🥩', c: '🍞', f: '🌿', v: '🥗' };
 const NML_MEAT = ['chicken', 'turkey', 'beef', 'fish', 'salmon', 'tuna'];
-function nmlVeg() { return typeof nmcDietOn === 'function' && nmcDietOn('veg'); }
-function nmlShown(g) { return NML_LIKES[g].filter(id => !(nmlVeg() && NML_MEAT.includes(id))); }
+const NML_ANIMAL = NML_MEAT.concat(['eggs', 'cheese', 'yogurt']);
+function nmlHidden(id) {
+    if (typeof nmcDietOn !== 'function') return false;
+    return (nmcDietOn('vegan') && NML_ANIMAL.includes(id)) || (nmcDietOn('veg') && NML_MEAT.includes(id));
+}
+function nmlShown(g) { return NML_LIKES[g].filter(id => !nmlHidden(id)); }
 // what is liked in a group (what is hidden right now does not count)
 function nmlLiked(g, st) { const s = st || nmlState(); const shown = nmlShown(g); return s[g].filter(id => shown.includes(id)); }
-function nmlAny() { const st = nmlState(); return ['p', 'c', 'f'].some(g => nmlLiked(g, st).length); }
+function nmlAny() { const st = nmlState(); return NML_GROUPS.some(g => nmlLiked(g, st).length); }
 function nmlToggle(g, id) {
     if (!NML_LIKES[g] || !NML_LIKES[g].includes(id)) return;
     const st = nmlState();
@@ -58,7 +65,7 @@ function nmlFitHtml(q) {
 function nmlLikesHtml() {
     const st = nmlState();
     return `<h3 class="nm-step-title">${nmEsc(t('nm_q_likes_title'))}</h3>
-        ${['p', 'c', 'f'].map(g => `<div class="nml-group" data-group="${g}">
+        ${NML_GROUPS.map(g => `<div class="nml-group" data-group="${g}">
             <div class="nm-sheet-label">${NML_GROUP_ICON[g]} ${nmEsc(t('nml_g_' + g))}</div>
             <div class="nm-chip-row nml-chips" role="group" aria-label="${nmEsc(t('nml_g_' + g))}">${nmlShown(g).map(id => {
                 const on = st[g].includes(id);
@@ -68,41 +75,91 @@ function nmlLikesHtml() {
 }
 
 // ---------- same calories, what you like (the swap) ----------
-// an ingredient that can be swapped → [group, calories per unit (as in NEW_ME_INGREDIENTS), the likes it already is]
+// an ingredient that can be swapped → [group, calories per unit (as in NEW_ME_INGREDIENTS), the likes it already is,
+// the likes it may become (default: the main dish proteins / the carbs of a plate)]. Healthy fat: with something sweet
+// (oats, bread with honey) only nuts / nut butters / seeds / tahini, on a savory plate also avocado / olives
+const NML_PROT = ['chicken', 'turkey', 'beef', 'fish', 'salmon', 'tuna', 'eggs', 'cheese', 'tofu', 'legumes', 'beans', 'edamame'];
+const NML_PLATE = ['rice', 'quinoa', 'potato', 'mash', 'sweet_potato', 'pasta', 'couscous', 'buckwheat', 'corn'];
+const NML_SAVORY_FAT = ['avocado', 'tahini', 'olives', 'nuts', 'seeds'];
+const NML_SWEET_FAT = ['peanut_butter', 'almond_butter', 'tahini', 'nuts', 'seeds'];
 const NML_SRC = {
     chicken: ['p', 1.65, ['chicken', 'turkey']],
     tuna_or_chicken: ['p', 1.4, ['chicken', 'turkey', 'tuna']],
     salmon: ['p', 2.0, ['salmon', 'fish']],
     fish: ['p', 1.6, ['fish', 'salmon']],
-    tofu: ['p', 1.45, ['tofu', 'chicken', 'turkey']],
+    tofu: ['p', 1.45, ['tofu']],
     lean_beef_tofu: ['p', 1.7, ['beef', 'tofu']],
     rice_quinoa: ['c', 3.6, ['rice', 'quinoa']],
     rice_couscous_sweet_potato: ['c', 3.6, ['rice', 'couscous', 'sweet_potato']],
+    quinoa_lentils: ['c', 3.6, ['quinoa', 'legumes', 'rice']],
     pasta: ['c', 3.6, ['pasta']],
     potato: ['c', 130, ['potato']],
+    avocado: ['f', 224, ['avocado'], NML_SAVORY_FAT],
+    tahini: ['f', 30, ['tahini'], NML_SAVORY_FAT],
+    peanut_butter: ['f', 30, ['peanut_butter', 'almond_butter'], NML_SWEET_FAT],
+    chia_flax: ['f', 20, ['seeds'], ['seeds', 'nuts']],
+    almonds: ['f', 7, ['nuts'], ['nuts', 'peanut_butter', 'almond_butter']],
+    walnuts_almonds: ['f', 10, ['nuts'], ['nuts', 'peanut_butter', 'almond_butter']],
 };
-// a like → [ingredient, calories per unit, unit]. Cooked weights for protein; dry for rice / quinoa / couscous / pasta
+// items that are a choice of several things in one ("X / Y / Z"): a liked part replaces the whole
+const NML_COMBO = ['rice_quinoa', 'rice_couscous_sweet_potato', 'quinoa_lentils', 'tuna_or_chicken', 'lean_beef_tofu'];
+// a like → [ingredient, calories per unit, unit]. Cooked weights for protein; dry for rice / quinoa / couscous / pasta / buckwheat
+// (shown cooked in the grams line). lk_<id> = an ingredient named by its chip
 const NML_TGT = {
     chicken: ['chicken', 1.65, 'g'], turkey: ['chicken', 1.65, 'g'], beef: ['lean_beef', 1.8, 'g'], fish: ['white_fish', 1.15, 'g'],
-    salmon: ['salmon', 2.0, 'g'], tofu: ['tofu', 1.45, 'g'], legumes: ['chickpeas', 1.65, 'g'],
+    salmon: ['salmon', 2.0, 'g'], tuna: ['lk_tuna', 1.16, 'g'], eggs: ['eggs', 72, 'pcs'], cheese: ['soft_cheese', 0.95, 'g'],
+    tofu: ['tofu', 1.45, 'g'], legumes: ['chickpeas', 1.65, 'g'], beans: ['lk_beans', 1.3, 'g'], edamame: ['lk_edamame', 1.2, 'g'],
     rice: ['rice', 3.6, 'g'], quinoa: ['quinoa', 3.7, 'g'], potato: ['potato', 130, 'pcs'], mash: ['mash', 1.0, 'g'],
     sweet_potato: ['sweet_potato', 100, 'pcs'], pasta: ['pasta', 3.6, 'g'], couscous: ['couscous', 3.6, 'g'],
+    buckwheat: ['lk_buckwheat', 3.4, 'g'], corn: ['lk_corn', 0.96, 'g'],
+    avocado: ['avocado', 1.6, 'g'], tahini: ['tahini', 6.0, 'g'], nuts: ['lk_nuts', 6.2, 'g'], peanut_butter: ['peanut_butter', 5.9, 'g'],
+    almond_butter: ['lk_almond_butter', 6.1, 'g'], olives: ['lk_olives', 1.45, 'g'], seeds: ['lk_seeds', 5.0, 'g'],
 };
+// vegetables: a general portion ("salad vegetables", "green vegetables") becomes the liked ones, up to 3, same grams
+const NML_RAW = ['tomato', 'cucumber', 'pepper', 'carrot', 'leaves'];
+const NML_COOK = ['broccoli', 'cauliflower', 'zucchini', 'eggplant', 'mushrooms', 'carrot', 'pepper'];
+const NML_VEG_SRC = { salad_veg: [150, NML_RAW], veg_sticks: [1, ['cucumber', 'pepper', 'carrot']], green_veg: [150, NML_COOK], root_veg: [150, NML_COOK] };
 function nmlHash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
-// one ingredient: null = stays; else [new ingredient, amount, unit]. seed (the option key) spreads two likes between meals
+function nmlVegSplit(ing, qty, seed) {
+    const src = NML_VEG_SRC[ing];
+    if (!src) return null;
+    const liked = nmlLiked('v').filter(id => src[1].includes(id));
+    if (!liked.length) return null;
+    const at = nmlHash(String(seed || '') + ing) % liked.length;
+    const pick = liked.slice(at).concat(liked.slice(0, at)).slice(0, 3);
+    const each = Math.max(5, Math.round(qty * src[0] / pick.length / 5) * 5);
+    return { items: pick.map(id => ['lk_' + id, each, 'g']), major: false };
+}
+// one ingredient: null = stays; else { items: [[new ingredient, amount, unit]], major }. seed (the option key) spreads two likes
+// between meals
 function nmlSwap(ing, qty, unit, seed) {
+    const veg = nmlVegSplit(ing, qty, seed);
+    if (veg) return veg;
     const src = NML_SRC[ing];
     if (!src) return null;
     const liked = nmlLiked(src[0]);
-    if (!liked.length || src[2].some(id => liked.includes(id))) return null;
-    const tg = [...new Set(liked.filter(id => NML_TGT[id]).map(id => NML_TGT[id][0]))].map(i => Object.values(NML_TGT).find(x => x[0] === i));
+    if (!liked.length) return null;
+    // a mixed item ("rice / ptitim / sweet potato", "tuna or chicken") with a liked part → just that part, named and weighed
+    // (12-21: she picked potatoes / mash / sweet potato and still saw "rice / ptitim")
+    const hit = src[2].filter(id => liked.includes(id));
+    let pool;
+    if (hit.length) {
+        if (!NML_COMBO.includes(ing)) return null;
+        pool = hit.filter(id => id !== 'legumes');
+        if (!pool.length) return null;
+    } else pool = liked.filter(id => (src[3] || (src[0] === 'p' ? NML_PROT : NML_PLATE)).includes(id));
+    const tg = [...new Map(pool.filter(id => NML_TGT[id] && NML_TGT[id][0] !== ing).map(id => [NML_TGT[id][0], NML_TGT[id]])).values()];
     if (!tg.length) return null;
-    const [ni, kc, nu] = tg[nmlHash(String(seed || '') + ing) % tg.length];
+    // neighbouring options of one meal (…_A, …_B) take turns, so the two cards are not the same food
+    const letter = /_([A-Z])$/.exec(String(seed || ''));
+    const pick = letter ? letter[1].charCodeAt(0) + nmlHash(String(seed).replace(/_[A-Z]$/, '') + ing) : nmlHash(String(seed || '') + ing);
+    const [ni, kc, nu] = tg[pick % tg.length];
     let q = qty * src[1] / kc;
-    q = nu === 'pcs' ? Math.max(0.5, Math.round(q * 2) / 2) : Math.max(5, Math.round(q / 5) * 5);
-    return [ni, q, nu];
+    q = ni === 'eggs' ? Math.max(1, Math.round(q)) : nu === 'pcs' ? Math.max(0.5, Math.round(q * 2) / 2) : Math.max(5, Math.round(q / 5) * 5);
+    // only a part of a mixed item that was already there → the meal keeps its name (the grams line says which part)
+    return { items: [[ni, q, nu]], major: !hit.length, named: true };
 }
-function nmlActive() { const st = nmlState(); return ['p', 'c'].some(g => nmlLiked(g, st).length); }
+function nmlActive() { const st = nmlState(); return NML_GROUPS.some(g => nmlLiked(g, st).length); }
 
 // ---------- building the menu from the likes ----------
 // which likes each ingredient of the menu is (for choosing the options that fit best)
@@ -112,12 +169,12 @@ const NML_ING = {
     lentils: ['legumes'], quinoa_lentils: ['quinoa', 'legumes'], hummus: ['legumes'],
     soft_cheese: ['cheese'], yellow_cheese: ['cheese'], cheese28: ['cheese'], protein_yogurt: ['yogurt'], protein_pudding: ['yogurt'],
     rice_quinoa: ['rice', 'quinoa'], rice_couscous_sweet_potato: ['rice', 'couscous', 'sweet_potato'], pasta: ['pasta'], potato: ['potato'],
-    root_veg: ['sweet_potato', 'potato'], bread: ['bread'], spelt_bread: ['bread'], spelt_pita: ['pita'], tortilla: ['pita'], rice_cakes: ['bread'],
+    root_veg: ['sweet_potato', 'potato'], bread: ['bread'], spelt_bread: ['bread'], spelt_pita: ['pita'], tortilla: ['pita'], rice_cakes: ['bread', 'rice_cakes'],
     oats: ['oats'], granola: ['oats'], cereal: ['oats'], fruit: ['fruit'], apple_pear: ['fruit'], berries: ['fruit'], medjool_date: ['fruit'],
     olive_oil: ['olive_oil'], tahini: ['tahini'], guacamole_tahini: ['avocado', 'tahini'], light_mayo_tahini: ['tahini'], avocado: ['avocado'],
     almonds: ['nuts'], walnuts_almonds: ['nuts'], peanut_butter: ['peanut_butter'], chia_flax: ['seeds'],
 };
-const NML_WEIGHT = { p: 3, c: 2, f: 1 };
+const NML_WEIGHT = { p: 3, c: 2, f: 1, v: 0 };
 // the main thing of a meal (so lunch and dinner are not the same dish)
 const NML_MAIN = ['chicken', 'tuna_or_chicken', 'salmon', 'fish', 'tofu', 'lean_beef_tofu', 'tuna_can', 'eggs'];
 function nmlScore(plan, slot, opt, st, diets, used) {
@@ -126,6 +183,9 @@ function nmlScore(plan, slot, opt, st, diets, used) {
     let s = 0;
     ings.forEach(([ing]) => {
         (NML_ING[ing] || []).forEach(id => ['p', 'c', 'f'].forEach(g => { if (st[g].includes(id)) hit.add(g + ':' + id); }));
+        // the main protein is not one that was picked (her note 2026-12-21: "I did not pick salmon") - it is swapped, but a
+        // meal with a picked protein comes first
+        if (st.p.length && NML_MAIN.includes(ing) && !(NML_ING[ing] || []).some(id => st.p.includes(id))) s -= 2;
         // needs a diet swap - a meal that already fits comes first
         if (diets.some(d => typeof NMC_SWAPS !== 'undefined' && NMC_SWAPS[d] && NMC_SWAPS[d][ing])) s -= 1;
         if (used && used.has(ing) && NML_MAIN.includes(ing)) s -= 1.5;
@@ -141,7 +201,7 @@ function nmlRank(plan, slot, auto, used) {
     let opts = all;
     if (auto) { const big = all.filter(o => !P.options[o].small); if (big.length >= 2) opts = big; }
     const st = nmlState();
-    const L = { p: nmlLiked('p', st), c: nmlLiked('c', st), f: nmlLiked('f', st) };
+    const L = { p: nmlLiked('p', st), c: nmlLiked('c', st), f: nmlLiked('f', st), v: nmlLiked('v', st) };
     const diets = typeof nmcState === 'function' ? nmcState().d : [];
     return opts.map(o => ({ o, s: nmlScore(plan, slot, o, L, diets, used) }))
         .sort((a, b) => b.s - a.s || all.indexOf(a.o) - all.indexOf(b.o)).map(x => x.o);
@@ -150,7 +210,7 @@ function nmlRank(plan, slot, auto, used) {
 function nmlSig(q) {
     const st = nmlState();
     const d = typeof nmcState === 'function' ? nmcState().d.slice().sort() : [];
-    return JSON.stringify([st.p.slice().sort(), st.c.slice().sort(), st.f.slice().sort(), d, q ? q.plan : null]);
+    return JSON.stringify([...NML_GROUPS.map(g => st[g].slice().sort()), d, q ? q.plan : null]);
 }
 function nmlBuildMenu(q, active) {
     q.choices2 = q.choices2 || {};
@@ -183,10 +243,13 @@ function nmlCardHtml(q, slot, key, idx) {
         ({ name, text, kcal, protein } = it);
     } else if (nmHasOpt(q.plan, slot, key)) {
         const n = nmOptNutrition(q.plan, slot, key);
-        name = nmOptText(q.plan, slot, key, true);
-        text = nmOptText(q.plan, slot, key);
+        const ik = nmItemKey(q.plan, slot, key);
+        // a meal that changed (another protein, vegan...) is named by what is on the plate, and its grams line is its text
+        const built = typeof nmcTitle === 'function' ? nmcTitle(ik) : null;
+        name = built || nmOptText(q.plan, slot, key, true);
+        text = built ? '' : nmOptText(q.plan, slot, key);
         kcal = n.kcal; protein = n.protein;
-        note = typeof nmcNoteHtml === 'function' ? nmcNoteHtml(nmItemKey(q.plan, slot, key)) : '';
+        note = typeof nmcNoteHtml === 'function' ? nmcNoteHtml(ik) : '';
         const groups = nmOptPicks(q.plan, slot, key);
         if (groups.length) picks = nmPicksPanelHtml(groups, 'quiz', slot + '_' + key);
     } else return '';
@@ -233,13 +296,20 @@ function nmlPlainText(q, slot, key) {
     const cm = nmIsCustomKey(key) ? nmCustomMeal(key) : null;
     if (cm) return cm.name;
     if (!nmHasOpt(q.plan, slot, key)) return '';
-    const name = nmOptText(q.plan, slot, key, true);
-    const swaps = typeof nmcSwapList === 'function' ? nmcSwapList(nmItemKey(q.plan, slot, key), false).lines.map(x => x.txt) : [];
-    return [name].concat(swaps).join(', ');
+    const built = typeof nmcTitle === 'function' ? nmcTitle(nmItemKey(q.plan, slot, key)) : null;
+    return built || nmOptText(q.plan, slot, key, true);
 }
 function nmlWords(slot, idx) {
     const q = typeof nmQuiz !== 'undefined' ? nmQuiz : null;
     if (!q) return;
     const key = idx ? q.choices2 && q.choices2[slot] : q.choices[slot];
     nmOwnMealOpen(slot, idx, nmlPlainText(q, slot, key));
+}
+// ---------- the lines above the menu ----------
+// her asks 2026-12-21: "write somewhere that the order of the meals can be changed", "for someone who does not like one of the
+// meals - write another meal you'd like and we'll count the calories together", "every time you swap, explain that you need to
+// stick with the menu - and how? by eating things we love and enjoy"
+function nmlMenuNotesHtml() {
+    const line = (icon, txt) => `<p><span class="nml-note-ic" aria-hidden="true">${icon}</span><span>${nmEsc(txt)}</span></p>`;
+    return `<div class="nml-notes">${line('💜', t('nml_note_stay'))}${line('✍️', t('nml_note_other').replace('{words}', t('nml_words')))}${line('🕐', t('nml_note_order'))}</div>`;
 }
