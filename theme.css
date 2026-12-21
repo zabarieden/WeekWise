@@ -18563,6 +18563,38 @@ html.light-mode #btn-home-goals { --hglow: color-mix(in srgb, var(--accent-purpl
 .dmr-shelf { display: block; height: 7px; margin: 6px 7% 0; border-radius: 4px; background: linear-gradient(#efe3cf, #c9b89c); box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
 @media (prefers-reduced-motion: reduce) { .dcity-car { display: none; } .dcity-sign, .dmr-glass::before { animation: none; } }
 
+/* 🌌 "יומן החלומות שלי" (יומן של חלום אחד) באותו מראה עתידני של יומן החלומות (בקשתה 2026-12-21: "למה זה נראה ככה? דרך הבשבילי זה נראה אחרת"):
+   קודם היומן לקח את צבעי הערכה ונראה אחרת מספר החלומות. עכשיו – לילה כחול עם ניאון תכלת-סגול-ורוד, אבק נצנצים וכוכבים, בכל ערכה.
+   הצבעים מוגדרים פעם אחת כמשתנים בתוך היומן, וכל החלקים (תיבות, כפתורים, מתג) לוקחים אותם משם */
+.dj-ov .dj-sheet { --bg-sheet: #111842; --bg-row: rgba(140, 232, 255, .07); --border-color: rgba(140, 232, 255, .28); --text-primary: #eef4ff; --text-secondary: #a9c3e6; --accent-pink: #ff8fd0; --accent-purple: #8b5cf6;
+  color: var(--text-primary); background: radial-gradient(60% 35% at 88% 4%, rgba(34, 211, 238, .22), transparent 70%), radial-gradient(55% 40% at 6% 96%, rgba(139, 92, 246, .34), transparent 70%), radial-gradient(40% 25% at 72% 60%, rgba(236, 72, 153, .12), transparent 70%), linear-gradient(165deg, #0c1134 0%, #17205a 38%, #2a1b66 70%, #110f38 100%);
+  box-shadow: 0 0 0 1px rgba(140, 232, 255, .25), 0 0 30px rgba(34, 211, 238, .18); }
+.dj-ov .dj-sheet::before, .dj-ov .dj-sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.dj-ov .dj-sheet::before { background: radial-gradient(1.6px 1.6px at 12% 18%, #fff3c4, transparent), radial-gradient(1.4px 1.4px at 34% 8%, #ffd1f0, transparent), radial-gradient(1.8px 1.8px at 58% 22%, #cbf7ff, transparent), radial-gradient(1.4px 1.4px at 82% 34%, #fff3c4, transparent), radial-gradient(1.6px 1.6px at 22% 46%, #ffd1f0, transparent), radial-gradient(1.4px 1.4px at 66% 52%, #cbf7ff, transparent), radial-gradient(1.8px 1.8px at 90% 70%, #e9d8ff, transparent), radial-gradient(1.4px 1.4px at 40% 74%, #fff3c4, transparent), radial-gradient(1.6px 1.6px at 8% 64%, #cbf7ff, transparent), radial-gradient(1.4px 1.4px at 74% 88%, #ffd1f0, transparent), radial-gradient(1.6px 1.6px at 50% 94%, #fff3c4, transparent);
+  animation: dreamDust 9s ease-in-out infinite alternate; }
+.dj-ov .dj-sheet::after { background-repeat: no-repeat; animation: dreamStars 3.2s ease-in-out infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z' fill='%23ffe08a'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z' fill='%23ffc2ec'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z' fill='%23a5f3fc'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z' fill='%23ffe08a'/%3E%3C/svg%3E");
+  background-size: 13px 13px, 9px 9px, 11px 11px, 8px 8px; background-position: 99% 22%, 1% 46%, 99% 70%, 1% 90%; filter: drop-shadow(0 0 3px rgba(140, 232, 255, .7)); }
+.dj-ov .dj-top, .dj-ov .dj-body { position: relative; z-index: 1; }
+.dj-ov .dj-top h2 { color: #ffe3a1; text-shadow: 0 0 12px rgba(255, 200, 90, .5), 0 0 22px rgba(34, 211, 238, .35); }
+.dj-ov .dj-top-ic, .dj-ov .dj-x { box-shadow: 0 0 10px rgba(34, 211, 238, .22); }
+.dj-ov .dj-cover { border-color: rgba(140, 232, 255, .45); background: linear-gradient(145deg, rgba(139, 92, 246, .32), rgba(34, 211, 238, .12) 55%, rgba(236, 72, 153, .16)); box-shadow: 0 0 18px rgba(34, 211, 238, .2), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.dj-ov .dj-part { background: linear-gradient(180deg, rgba(110, 220, 255, .08), rgba(170, 120, 255, .07)); border-color: rgba(140, 232, 255, .3); box-shadow: inset 0 0 14px rgba(110, 220, 255, .07); }
+.dj-ov .dj-part h4 { color: #ffd88a; }
+.dj-ov .dj-in, .dj-ov .dj-ta { background: rgba(8, 14, 44, .45); }
+.dj-ov .dj-in::placeholder, .dj-ov .dj-ta::placeholder { color: rgba(205, 239, 253, .5); }
+.dj-ov .dj-in:focus, .dj-ov .dj-ta:focus { border-color: #67e8f9; box-shadow: 0 0 0 3px rgba(103, 232, 249, .2), 0 0 14px rgba(103, 232, 249, .3); }
+.dj-ov .dj-mic { background: rgba(8, 14, 44, .7); color: #8ce8ff; }
+.dj-ov .dj-mic[aria-pressed="true"] { background: #22d3ee; color: #0c1134; }
+.dj-ov .dj-primary, .dj-ov .dj-plus, .dj-ov .dj-switch:checked { background: linear-gradient(135deg, #06b6d4, #8b5cf6 55%, #ec4899); }
+.dj-ov .dj-primary, .dj-ov .dj-plus { box-shadow: 0 6px 18px rgba(139, 92, 246, .4), 0 0 14px rgba(34, 211, 238, .28); }
+.dj-ov .dj-step-check { border-color: rgba(140, 232, 255, .7); box-shadow: 0 0 8px rgba(34, 211, 238, .3); }
+.dj-ov .dj-step.is-done .dj-step-check { border-color: #e9a92c; box-shadow: 0 0 10px rgba(255, 200, 90, .6); }
+.dj-ov .dj-page { background: rgba(140, 232, 255, .06); box-shadow: none; }
+.dj-ov .dj-page-d { color: #8ce8ff; }
+.dj-ov .dj-ask { background: rgba(244, 201, 93, .1); }
+@media (prefers-reduced-motion: reduce) { .dj-ov .dj-sheet::before, .dj-ov .dj-sheet::after { animation: none; } .dj-ov .dj-sheet::after { opacity: .8; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
