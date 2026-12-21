@@ -109,7 +109,8 @@ async function openDreamDiary() {
     dreamEditId = null;
     dreamTab = 'all';
     dreamPickCat = null;
-    await dreamLoad();
+    // גם היומנים (dream-journal.js) - השלט של חלום עם יומן פתוח בעיר נדלק לפי הצעדים שלו
+    await Promise.all([dreamLoad(), typeof djLoad === 'function' ? djLoad().catch(() => {}) : null]);
     dreamRender();
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(open, reduce ? 0 : 750);
@@ -118,6 +119,7 @@ async function openDreamDiary() {
 function closeDreamDiary() {
     const f = document.activeElement;
     if (f && f.classList && f.classList.contains('dream-dq-in')) dreamDaySave(f);
+    clearInterval(dreamClockT); dreamClockT = null;
     document.querySelectorAll('.dream-ov').forEach(x => x.remove());
     if (typeof gvRenderDream === 'function') gvRenderDream();
 }
@@ -161,15 +163,68 @@ function dreamTabsHtml(list) {
     return `<div class="dream-tabs" role="tablist" aria-label="${dreamEsc(t('dream_cat_pick'))}">${tab('all', t('dream_cat_all'), '', 0)}${tab('day', t('dream_day_tab'), dreamIcon('day'), 0)}${DREAM_CATS.map(c => tab(c, t('dream_cat_' + c), dreamIcon(c), counts[c] || 0)).join('')}</div>`;
 }
 
-// ☀️ "יום החלומות שלי" - 7 שאלות, שורה לכל אחת
+// 🌃 "העיר של 2030" (הבחירה שלה 2026-12-21, מראה 50): בראש "הכול" - עיר עתידנית בלילה, ועל הבניינים שלטי ניאון עם החלומות.
+// חלום שיש לו "יומן החלומות שלי" פתוח - ראשון, והשלט שלו נדלק חזק יותר עם כל צעד קטן שמסומן שם (dream-journal.js). עד 4 שלטים;
+// בלי חלומות פתוחים - אלה שהתגשמו, בזהב; בלי חלומות בכלל - שתי הדוגמאות, חלשות. רק קישוט (החלומות עצמם ברשימה שמתחת)
+const DREAM_NEON = ['#ffd88a', '#ff9fd2', '#8ee8ff', '#c9b5ff'];
+const DREAM_TOWERS = [[0, 18, 58, 1], [16, 14, 84], [29, 20, 66, 1], [47, 16, 100], [62, 18, 74, 1], [80, 20, 90]];
+function dreamGlow(d) {
+    if (d.done_at) return 1;
+    const dj = typeof djOpenRow === 'function' ? djOpenRow() : null;
+    if (!dj || !d.id || dj.dream_item_id !== d.id) return 0.3;
+    const st = Array.isArray(dj.steps) ? dj.steps : [];
+    return st.length ? 0.5 + 0.5 * st.filter(s => s.done).length / st.length : 0.5;
+}
+function dreamCityHtml(list) {
+    const open = list.filter(d => !d.done_at);
+    const signs = open.length ? open.slice().sort((a, b) => dreamGlow(b) - dreamGlow(a)).slice(0, 4)
+        : list.length ? list.filter(d => d.done_at).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at))).slice(0, 3)
+            : [{ text: t('dream_ex1'), category: 'travel' }, { text: t('dream_ex2'), category: 'self' }];
+    const towers = DREAM_TOWERS.map(([x, w, h, dim]) => `<b class="dcity-b${dim ? ' is-dim' : ''}" style="--x:${x}%;--w:${w}%;--h:${h}%"></b>`).join('');
+    const cars = [[34, 7, 0], [62, 9, -4], [20, 11, -7]].map(([y, s, d]) => `<i class="dcity-car" style="top:${y}px;--t:${s}s;--d:${d}s"></i>`).join('');
+    const html = signs.map((d, i) => {
+        const g = dreamGlow(d);
+        const c = d.done_at ? DREAM_NEON[0] : DREAM_NEON[i % DREAM_NEON.length];
+        return `<span class="dcity-sign${d.done_at ? ' is-done' : ''}" style="--c:${c};--g:${g.toFixed(2)};--d:${(-i * 1.7).toFixed(1)}s">${DREAM_CATS.includes(d.category) ? dreamIcon(d.category) : ''}<span>${dreamEsc(d.text)}</span></span>`;
+    }).join('');
+    return `<div class="dcity" aria-hidden="true"><span class="dcity-moon"></span>${cars}<span class="dcity-town">${towers}</span><span class="dcity-signs">${html}</span></div>`;
+}
+
+// ☀️ "יום החלומות שלי" - 7 שאלות, שורה לכל אחת. 🪞 נראה כמו מראה חכמה של בוקר (הבחירה שלה 2026-12-21, מראה 55 - "בלי העציצים
+// למטה", ובמקום אחר מהעיר): שעה חיה, תאריך וברכה לפי השעה, ומתחת - היום שחולמים עליו כמו לוח של היום. כותבים ישר על המראה
+let dreamClockT = null;
+function dreamClockText() {
+    const now = new Date();
+    let time = '';
+    try { time = now.toLocaleTimeString(currentLang || undefined, { hour: '2-digit', minute: '2-digit' }); } catch { time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`; }
+    let date = '';
+    try { date = now.toLocaleDateString(currentLang || undefined, { weekday: 'long', day: 'numeric', month: 'long' }); } catch { date = ''; }
+    const h = now.getHours();
+    const hi = t(h >= 5 && h < 12 ? 'daily_greeting_morning' : h >= 12 && h < 17 ? 'daily_greeting_afternoon' : h >= 17 && h < 21 ? 'daily_greeting_evening' : 'daily_greeting_night');
+    return { time, date, hi };
+}
+function dreamClockTick() {
+    const el = document.querySelector('.dmr-clock');
+    if (!el) { clearInterval(dreamClockT); dreamClockT = null; return; }
+    const c = dreamClockText();
+    const set = (sel, v) => { const x = el.querySelector(sel); if (x && x.textContent !== v) x.textContent = v; };
+    set('.dmr-time', c.time); set('.dmr-date', c.date); set('.dmr-hi', c.hi);
+}
 function dreamDayHtml() {
-    return `<div class="dream-day" role="tabpanel">${DREAM_DAY_QS.map(q => {
+    const c = dreamClockText();
+    return `<div class="dream-day dmr" role="tabpanel">
+        <div class="dmr-glass">
+            <div class="dmr-clock" aria-hidden="true"><bdi class="dmr-time">${dreamEsc(c.time)}</bdi><span class="dmr-date">${dreamEsc(c.date)}</span><span class="dmr-hi">${dreamEsc(c.hi)}</span></div>
+            <div class="dmr-ag">${DREAM_DAY_QS.map(q => {
         const row = dreamItems.find(d => d.category === 'day:' + q);
         return `<label class="dream-dq">
             <span class="dream-dq-h">${dreamIcon(DREAM_DAY_ICON[q])}<span>${dreamEsc(t('dream_day_q_' + q))}</span></span>
             <textarea class="dream-in dream-dq-in" data-day="${q}" rows="1" maxlength="200" placeholder="${dreamEsc(t('dream_day_ph_' + q))}">${dreamEsc(row ? row.text : '')}</textarea>
         </label>`;
-    }).join('')}</div>`;
+    }).join('')}</div>
+        </div>
+        <span class="dmr-shelf" aria-hidden="true"></span>
+    </div>`;
 }
 function dreamGrow(el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; }
 
@@ -212,6 +267,7 @@ function dreamRender() {
     const done = inTab.filter(d => d.done_at);
     const examples = dreamTab === 'all' && !list.length ? [['dream_ex1', 'dream_ex1_note', 'travel'], ['dream_ex2', null, 'self']].map(([k, n, ic]) => `<li class="dream-row is-example"><span class="dream-check" aria-hidden="true"></span><span class="dream-text"><span class="dream-line">${dreamIcon(ic)}${dreamEsc(t(k))}</span>${n ? `<span class="dream-note">${dreamEsc(t(n))}</span>` : ''}</span><span class="dream-ex-tag">${dreamEsc(t('dream_example'))}</span></li>`).join('') : '';
     const body = dreamTab === 'day' ? dreamDayHtml() : `
+        ${dreamTab === 'all' ? dreamCityHtml(list) : ''}
         <ul class="dream-list">${examples}${open.map(dreamRowHtml).join('')}</ul>
         <form class="dream-add" autocomplete="off">
             <input type="text" class="dream-in" id="dream-new" maxlength="200" placeholder="${dreamEsc(t('dream_add_ph'))}" aria-label="${dreamEsc(t('dream_add_ph'))}">
@@ -243,6 +299,9 @@ function dreamRender() {
         if (r.left < br.left || r.right > br.right) bar.scrollLeft += (r.left + r.width / 2) - (br.left + br.width / 2);
     }
     if (bar) dreamTabsDrag(bar);
+    // 🪞 השעה במראה מתעדכנת כל עוד הלשונית פתוחה
+    clearInterval(dreamClockT); dreamClockT = null;
+    if (dreamTab === 'day') dreamClockT = setInterval(dreamClockTick, 15000);
     page.onclick = e => {
         const tb = e.target.closest('[data-tab]');
         if (tb) { dreamTab = tb.dataset.tab; dreamEditId = null; dreamRender(); return; }
