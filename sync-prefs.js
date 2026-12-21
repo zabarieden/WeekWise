@@ -44,6 +44,8 @@ const SYNC_LS_KEYS = [
     'weekwise_myday_tab_order2_{u}', 'weekwise_gv_goal_order_{u}',
     // 💜 NOT10 Nourish+: מה אוהבים לאכול (התפריט נבנה מזה - nm-likes.js)
     'weekwise_nm_likes_{u}',
+    // 🍽️ Nourish+: hunger before each meal (1–5) + when Sky last told what it shows (new-me.js nmHb*)
+    'weekwise_nm_hunger_{u}',
 ];
 // מה צריך להתעדכן על המסך כשערך הגיע ממכשיר אחר (כל השאר נקרא מחדש בציור הבא)
 const SYNC_LS_REFRESH = {

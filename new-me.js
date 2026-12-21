@@ -1632,7 +1632,7 @@ function nmRenderSales(root) {
 // בתמונה (שיישאר מסתורי) ובלי מה שמאחורי הדלתות. הכתוביות בשפת האפליקציה (video/nourish-subs/<lang>.vtt, 33 שפות).
 // הקובץ נטען רק כשמנגנים (preload="none"), ונעצר כשהעמוד כבר לא נראה (מעבר למסך אחר)
 // v3 (her notes 12-20): shorter, what you like to eat, the map + a room, the dream journal, ending on food + dreams; subtitles UNDER the video
-const NM_SALES_VIDEO_V = 3;
+const NM_SALES_VIDEO_V = 4;
 function nmSalesVideoLang() { return typeof videoGuideLang === 'function' ? videoGuideLang() : 'en'; }
 function nmSalesVideoHtml() {
     const v = NM_SALES_VIDEO_V, lang = nmSalesVideoLang();
@@ -3518,6 +3518,7 @@ function nmMealCardHtml(slot) {
                     ${canRemove ? `<button type="button" class="nm-chip nm-chip-icon" onclick="nmAskRemoveMeal('${slot}')" title="${nmEsc(t('nm_remove_meal'))}" aria-label="${nmEsc(t('nm_remove_meal'))}">➖</button>` : ''}
                 </span>
             </div>
+            ${done ? nmHbRowHtml(slot) : ''}
         </div>`;
 }
 
@@ -3984,7 +3985,7 @@ async function nmToggleCheck(slot, btn) {
     const wasChecked = !!nmTodayCheckins[slot];
     const wasFree = nmIsFree(slot);
     try {
-        if (wasChecked) await nmUncheck(slot);
+        if (wasChecked) { await nmUncheck(slot); nmHbSet(slot, null); if (nmHbEditing === slot) nmHbEditing = null; }
         else await nmCheck(slot);
     } finally {
         await Promise.all([nmLoadToday(), nmLoadJourney()]);
@@ -5617,6 +5618,7 @@ async function nmRenderMonth(body) {
         ${avgHtml}
         <div class="nm-month-day" aria-live="polite"></div>
         ${nmCheckinInsightHtml(Object.values(byDay))}
+        ${nmMonthKey === today.slice(0, 7) ? nmHbMonthHtml() : ''}
         ${typeof naiInsightsHtml === 'function' && first <= today ? naiInsightsHtml() : ''}
         <button type="button" class="nm-row-btn" onclick="nmGo('journey')">⚖️ ${nmEsc(t('nm_month_weight_link'))}</button>`;
     // נגיעה ביום: כמה ארוחות סומנו וכמה קלוריות נאכלו (ומשקל, אם נשקלו)
@@ -6115,6 +6117,136 @@ function nmOpenHunger() {
         <ul class="nm-hunger-list">${NM_HUNGER_TIPS.map(([icon, key]) => `<li><span class="nm-hunger-ic" aria-hidden="true">${icon}</span><span>${nmEsc(t(key))}</span></li>`).join('')}</ul>
         ${typeof naiHungerBtnHtml === 'function' ? naiHungerBtnHtml() : ''}
         <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>`, 'nm-hunger-sheet');
+}
+
+// ---------- 🍽️ hunger before a meal (idea 1 of the guidance ideas page, her pick 2026-12-21) ----------
+// After ✓ on a meal the card asks once "how hungry was it before?" (the 5 faces of the evening check-in; ✕ = not this
+// time). Saved in the account (sync-prefs, last 35 days). After a week with enough answers Sky brings it once a week
+// (a bubble in the hall): before which meal hunger is highest or lowest, with one small idea. All computed here, no AI.
+// The same card is on the month screen (this month), with the switch that stops the question
+const NM_HB_DAYS = 14, NM_HB_KEEP = 35;
+const NM_HB_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22a11 11 0 0 1 22 0" fill="none" stroke="#efe6ff" stroke-width="5" stroke-linecap="round"/><path d="M5 22a11 11 0 0 1 4.1-8.5" fill="none" stroke="#8fd9b8" stroke-width="5" stroke-linecap="round"/><path d="M12.2 11.7a11 11 0 0 1 7.6 0" fill="none" stroke="#f6d27a" stroke-width="5"/><path d="M23.1 13.6A11 11 0 0 1 27 22" fill="none" stroke="#c39af0" stroke-width="5" stroke-linecap="round"/><path d="M16 22l4.6-6.6" stroke="#6b4a9e" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="22" r="2.6" fill="#6b4a9e"/></svg>';
+let nmHbEditing = null;
+function nmHbKey() { return `weekwise_nm_hunger_${currentUserId}`; }
+function nmHbData() {
+    try {
+        const v = JSON.parse(localStorage.getItem(nmHbKey()) || 'null');
+        if (v && typeof v === 'object') { if (!v.d || typeof v.d !== 'object') v.d = {}; return v; }
+    } catch { /* a fresh one */ }
+    return { d: {} };
+}
+function nmHbStore(v) {
+    const cut = nmAddDays(getLocalDateString(), -NM_HB_KEEP);
+    Object.keys(v.d).forEach(ds => { if (ds < cut) delete v.d[ds]; });
+    try { localStorage.setItem(nmHbKey(), JSON.stringify(v)); } catch { /* not important */ }
+}
+function nmHbOn() { return !nmHbData().off; }
+function nmHbSetOn(on) { const v = nmHbData(); if (on) delete v.off; else v.off = 1; nmHbStore(v); }
+function nmHbGet(slot) { const day = nmHbData().d[getLocalDateString()]; return day ? day[slot] : undefined; }
+// val 1–5, 0 = skipped, null = forget (the ✓ was taken off)
+function nmHbSet(slot, val) {
+    const v = nmHbData(), ds = getLocalDateString();
+    if (!v.d[ds]) v.d[ds] = {};
+    if (val == null) delete v.d[ds][slot]; else v.d[ds][slot] = val;
+    if (!Object.keys(v.d[ds]).length) delete v.d[ds];
+    nmHbStore(v);
+}
+function nmHbRowHtml(slot) {
+    if (!nmTodayCheckins[slot] || !nmHbOn()) return '';
+    const v = nmHbGet(slot);
+    const editing = nmHbEditing === slot;
+    if (v === 0 && !editing) return '';
+    const faces = NEW_ME_CHECKIN_SCALES.hunger;
+    if (v && !editing) return `<div class="nm-hb is-set"><button type="button" class="nm-hb-pill" onclick="nmHbEdit('${slot}')"><span aria-hidden="true">${faces[v - 1]}</span> ${nmEsc(t('nm_hb_before'))}</button></div>`;
+    return `
+        <div class="nm-hb">
+            <div class="nm-hb-head"><span class="nm-hb-q">${nmEsc(t('nm_hb_q'))}</span><button type="button" class="nm-hb-x" onclick="nmHbPick('${slot}', 0)" aria-label="${nmEsc(t('nm_hb_skip'))}" title="${nmEsc(t('nm_hb_skip'))}">✕</button></div>
+            <div class="nm-scale nm-hb-scale" role="radiogroup" aria-label="${nmEsc(t('nm_hb_q'))}">${faces.map((e, i) => `<button type="button" role="radio" aria-checked="${v === i + 1}" aria-label="${i + 1}" class="nm-scale-btn${v === i + 1 ? ' on' : ''}" onclick="nmHbPick('${slot}', ${i + 1})">${e}</button>`).join('')}</div>
+            <div class="nm-scale-ends"><span>${nmEsc(t('nm_checkin_hunger_low'))}</span><span>${nmEsc(t('nm_checkin_hunger_high'))}</span></div>
+        </div>`;
+}
+function nmHbRefreshRow(slot) {
+    const el = document.querySelector(`#nm-menu-list .nm-meal[data-slot="${slot}"] .nm-hb`);
+    if (el) el.outerHTML = nmHbRowHtml(slot) || '<div class="nm-hb" hidden></div>';
+}
+function nmHbPick(slot, val) { nmHbSet(slot, val); nmHbEditing = null; nmHbRefreshRow(slot); }
+function nmHbEdit(slot) { nmHbEditing = slot; nmHbRefreshRow(slot); }
+// the last 14 days: the average for each meal (3+ answers). Ready = answers on 5+ days, 8+ in all, 2+ meals
+function nmHbStats() {
+    const d = nmHbData().d, today = getLocalDateString(), from = nmAddDays(today, -(NM_HB_DAYS - 1));
+    const per = {};
+    let days = 0, n = 0;
+    Object.entries(d).forEach(([ds, row]) => {
+        if (ds < from || ds > today || !row || typeof row !== 'object') return;
+        let any = false;
+        Object.entries(row).forEach(([slot, x]) => {
+            x = Number(x);
+            if (!(x >= 1 && x <= 5)) return;
+            (per[slot] = per[slot] || []).push(x);
+            any = true; n++;
+        });
+        if (any) days++;
+    });
+    const rows = nmOrder().filter(s => per[s] && per[s].length >= 3).map(s => ({ slot: s, avg: per[s].reduce((a, b) => a + b, 0) / per[s].length }));
+    return { ready: days >= 5 && n >= 8 && rows.length >= 2, rows };
+}
+// what the numbers say: the highest / the lowest meal when they really differ, else one line for the whole day
+function nmHbSay(st) {
+    const sorted = st.rows.slice().sort((a, b) => b.avg - a.avg);
+    const hi = sorted[0], lo = sorted[sorted.length - 1];
+    const spread = hi.avg - lo.avg >= 0.8;
+    // hungry before every meal → one line for the whole day (water, vegetables), not one meal's time
+    if (lo.avg >= 3.8) return { lines: [t('nm_hb_all_high')], high: true, time: false };
+    const lines = [];
+    let high = false;
+    if (spread && hi.avg >= 3.5) { lines.push(t('nm_hb_high').replace('{meal}', nmSlotName(hi.slot))); high = true; }
+    if (spread && lo.avg <= 2.2) lines.push(t('nm_hb_low').replace('{meal}', nmSlotName(lo.slot)));
+    if (!lines.length) lines.push(t('nm_hb_even'));
+    return { lines, high, time: lines[0] !== t('nm_hb_even') };
+}
+function nmHbBarsHtml(st) {
+    const faces = NEW_ME_CHECKIN_SCALES.hunger;
+    return `<div class="nm-hb-bars">${st.rows.map(r => `
+        <div class="nm-hb-bar">
+            <span class="nm-hb-name">${nmEsc(nmSlotName(r.slot))}</span>
+            <span class="nm-hb-track"><span class="nm-hb-fill" style="width:${Math.round(r.avg / 5 * 100)}%"></span></span>
+            <span class="nm-hb-face" aria-hidden="true">${faces[Math.min(4, Math.max(0, Math.round(r.avg) - 1))]}</span>
+        </div>`).join('')}</div>`;
+}
+// Sky's bubble in the hall: once a week, when there is enough to say (nm-ai.js naiSkyBubbleKind)
+function nmHbBubbleDue() { const v = nmHbData(); return !v.off && v.seen !== nmWeekStart() && nmHbStats().ready; }
+function nmHbOpenSky() {
+    const st = nmHbStats();
+    const v = nmHbData();
+    v.seen = nmWeekStart();
+    nmHbStore(v);
+    if (!st.ready) return;
+    const say = nmHbSay(st);
+    const av = typeof naiSkyAvatar === 'function' ? naiSkyAvatar() : '';
+    const times = say.time && !(typeof nmNoTimesSaved === 'function' && nmNoTimesSaved());
+    const ov = nmOpenSheet(`
+        <h4 class="nm-hb-h">${av || `<span class="nm-hb-ic">${NM_HB_SVG}</span>`}<span>${nmEsc(t('nm_hb_title'))}</span></h4>
+        <div class="nai-sky-say">${say.lines.map(x => `<p class="nai-answer">${nmEsc(x)}</p>`).join('')}</div>
+        ${nmHbBarsHtml(st)}
+        <div class="nm-celebrate-actions">
+            ${say.high ? `<button type="button" class="nm-btn-ghost" data-hunger>🥒 ${nmEsc(t('nm_hunger_title'))}</button>` : ''}
+            ${times ? `<button type="button" class="nm-btn-ghost" data-times>⏰ ${nmEsc(t('nm_tile_reminders'))}</button>` : ''}
+            <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>
+        </div>`, 'nm-hb-sheet');
+    const h = ov.querySelector('[data-hunger]');
+    if (h) h.addEventListener('click', () => { ov.remove(); nmOpenHunger(); });
+    const tm = ov.querySelector('[data-times]');
+    if (tm) tm.addEventListener('click', () => { ov.remove(); nmGo('reminders'); });
+}
+// on the month screen (this month only): the same bars, or how much is still missing, and the switch
+function nmHbMonthHtml() {
+    const st = nmHbStats();
+    return `
+        <div class="nm-card nm-hb-card">
+            <div class="nm-sheet-label"><span class="nm-hb-ic">${NM_HB_SVG}</span> ${nmEsc(t('nm_hb_title'))}</div>
+            ${st.ready ? nmHbSay(st).lines.map(x => `<p class="nm-fine nm-hb-line">${nmEsc(x)}</p>`).join('') + nmHbBarsHtml(st) : `<p class="nm-fine">${nmEsc(t('nm_hb_more'))}</p>`}
+            <label class="nm-switch-row nm-hb-switch"><span>${nmEsc(t('nm_hb_ask'))}</span><input type="checkbox" class="nm-switch" ${nmHbOn() ? 'checked' : ''} onchange="nmHbSetOn(this.checked)"></label>
+        </div>`;
 }
 const NEW_ME_STORY_ART = {
     // 🥒 קרש חיתוך עם פרוסות מלפפון וכוס מים
