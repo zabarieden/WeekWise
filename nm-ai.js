@@ -544,7 +544,8 @@ function naiWeightFacts() {
         `About the same weight for about ${Math.max(1, Math.round(days / 7))} week(s) (${list.length} weigh-ins in all)`,
         `Daily menu: about ${nmGoal()} kcal, day ${nmJourneyDay()} of the program`,
     ];
-    try { const st = nmStreaks(); out.push(`Good days so far: ${st.good}, current streak: ${st.current} day(s)`); } catch {}
+    // 🌱 the soft streak (2026-12-21): a weekly count that never "breaks" - so the AI does not talk about a broken run
+    try { const st = nmStreaks(), sw = nmSoftWeek(); out.push(`Good days so far: ${st.good}; good days this week: ${sw.n} of 7 (a soft weekly count - a missed day erases nothing, every Sunday starts a clean week)`); } catch {}
     return out;
 }
 function naiOpenWeight() {
@@ -952,7 +953,7 @@ function naiOpenSky(kind) {
 function naiSkyEveFacts() {
     const c = naiCtx();
     const out = [`Meals marked today: ${c.meals.filter(m => m.done).length} of ${c.meals.length}`];
-    try { const st = nmStreaks(); out.push(`Streak of good days: ${st.current} day(s)`); } catch { /* no streak */ }
+    try { const sw = nmSoftWeek(); out.push(`Good days this week: ${sw.n} of 7 (a soft weekly count - never call it a broken streak)`); } catch { /* no count */ }
     if (typeof nmToday !== 'undefined' && nmToday && nmToday.checkin_at) out.push(`Evening check-in (1 to 5): mood ${nmToday.mood}, energy ${nmToday.energy}, hunger ${nmToday.hunger}`);
     try { const ch = getPeekChallengeItems(); if (ch.length) out.push(`Challenges marked today: ${ch.filter(i => i.done).length} of ${ch.length}`); } catch { /* no challenges */ }
     if (typeof nmIsFreeDay === 'function' && nmIsFreeDay(getLocalDateString())) out.push('Today is the planned free day of the week');

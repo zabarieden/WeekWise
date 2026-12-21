@@ -25,19 +25,28 @@ const NMC_DIETS = [['gf', '🍞'], ['lf', '🥛'], ['lowgi', '🍎'], ['lowcarb'
 const NMC_ORDER = ['lowcarb', 'lowgi', 'veg', 'vegan', 'gf', 'lf'];
 // a swap by these changes what the meal is (its name is then built from what is on the plate - nmcTitle)
 const NMC_MAJOR = ['lowcarb', 'veg', 'vegan'];
-// ingredient → [[new ingredient, quantity × factor, unit (default: the same)]]. Calories stay close (the cauliflower rice /
-// zucchini noodles get olive oil so the day still adds up). The line under a meal shows what is on the plate in grams
+// ingredient → [[new ingredient, quantity × factor, unit (default: the same)]], or a function (quantity, unit) → the final
+// items (null = stays). Calories stay close. The line under a meal shows what is on the plate in grams
 // (nmcGramsHtml); when the meal itself changed, its name and text are built from that (nmcTitle / nmcPlain)
+// "Lower carb" = only real, filling food (her asks 2026-12-21: "what is cauliflower rice? delete it" + "low-carb bread never
+// fills you up - delete it, and change what is needed"): half the rice / pasta / potato, with green vegetables and a little
+// olive oil next to it; bread, pita or a tortilla - half (one whole-grain slice instead of two) and an egg next to it
+const nmcHalfCarb = (veg, oil) => (q, u) => [[null, q / 2, u], ['green_veg', q * veg, 'pcs'], ['olive_oil', q * oil, 'tsp']];
+// min = from how many it is halved (slices: two; a pita / tortilla: one); less → one whole-grain slice, or stays
+const nmcHalfBread = (to, min) => (q, u) => (q >= min
+    ? [[to, q / 2, u], ['eggs', Math.max(1, Math.round(q / 2)), 'pcs']]
+    : to === 'whole_bread' ? [[to, q, u]] : null);
 const NMC_SWAPS = {
     lowcarb: {
-        bread: [['lc_bread', 1]], spelt_bread: [['lc_bread', 1]], spelt_pita: [['lc_pita', 1]], tortilla: [['lc_tortilla', 1]],
-        rice_quinoa: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']], rice_couscous_sweet_potato: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']],
-        pasta: [['zucchini_noodles', 4], ['olive_oil', 0.075, 'tsp']], potato: [['cauli_rice', 150, 'g'], ['olive_oil', 2.5, 'tsp']],
+        // per gram of dry rice / quinoa / couscous / pasta (~3.6 kcal): half of it ≈ green vegetables + olive oil
+        rice_quinoa: nmcHalfCarb(1 / 60, 1 / 36), rice_couscous_sweet_potato: nmcHalfCarb(1 / 60, 1 / 36), pasta: nmcHalfCarb(1 / 60, 1 / 36),
+        // per potato (~130 kcal) / sweet potato (~100 kcal) / gram of mash (~1 kcal)
+        potato: nmcHalfCarb(0.5, 1.1), sweet_potato: nmcHalfCarb(0.5, 0.8), mash: nmcHalfCarb(1 / 320, 1 / 105),
+        bread: nmcHalfBread('whole_bread', 2), spelt_bread: nmcHalfBread('spelt_bread', 2),
+        spelt_pita: nmcHalfBread('spelt_pita', 1), tortilla: nmcHalfBread('tortilla', 1),
         granola: [['nuts_seeds', 0.75]],
         // what can come from "what do you like" (nm-likes.js)
-        rice: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']], quinoa: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']],
-        couscous: [['cauli_rice', 3.3], ['olive_oil', 0.067, 'tsp']], mash: [['cauli_rice', 0.9], ['olive_oil', 0.019, 'tsp']],
-        sweet_potato: [['cauli_rice', 150, 'g'], ['olive_oil', 1.6, 'tsp']],
+        rice: nmcHalfCarb(1 / 60, 1 / 36), quinoa: nmcHalfCarb(1 / 60, 1 / 36), couscous: nmcHalfCarb(1 / 60, 1 / 36),
     },
     lowgi: {
         bread: [['whole_bread', 1]], rice_quinoa: [['brown_rice_quinoa', 1]], rice_couscous_sweet_potato: [['brown_rice_quinoa', 1]],
@@ -61,8 +70,8 @@ const NMC_SWAPS = {
         protein_bar: [['vegan_bar', 1]],
     },
     gf: {
-        bread: [['gf_bread', 1]], whole_bread: [['gf_bread', 1]], lc_bread: [['gf_bread', 1]], spelt_bread: [['gf_bread', 1]],
-        spelt_pita: [['gf_pita', 1]], lc_pita: [['gf_pita', 1]], tortilla: [['gf_tortilla', 1]], lc_tortilla: [['gf_tortilla', 1]],
+        bread: [['gf_bread', 1]], whole_bread: [['gf_bread', 1]], spelt_bread: [['gf_bread', 1]],
+        spelt_pita: [['gf_pita', 1]], tortilla: [['gf_tortilla', 1]],
         granola: [['gf_granola', 1]], oats: [['gf_oats', 1]], cereal: [['gf_cereal', 1]], nosugar_cereal: [['gf_cereal', 1]],
         pasta: [['gf_pasta', 1]], cookie: [['gf_cookie', 1]], protein_bar: [['gf_protein_bar', 1]],
         rice_couscous_sweet_potato: [['rice_quinoa', 1]], tuna_cheese_muffin: [['gf_muffin', 1]], cheese_muffin: [['gf_muffin', 1]],
@@ -71,9 +80,9 @@ const NMC_SWAPS = {
     lf: { milk: [['lf_milk', 1]], protein_yogurt: [['lf_yogurt', 1]], protein_pudding: [['lf_pudding', 1]], soft_cheese: [['lf_soft_cheese', 1]] },
 };
 // the new ingredients in the shopping list groups
-[['grains', ['gf_bread', 'gf_pita', 'gf_tortilla', 'gf_granola', 'gf_oats', 'gf_cereal', 'gf_pasta', 'whole_bread', 'brown_rice_quinoa', 'nosugar_cereal', 'whole_crispbread', 'lc_bread', 'lc_pita', 'lc_tortilla', 'rice', 'quinoa', 'couscous']],
+[['grains', ['gf_bread', 'gf_pita', 'gf_tortilla', 'gf_granola', 'gf_oats', 'gf_cereal', 'gf_pasta', 'whole_bread', 'brown_rice_quinoa', 'nosugar_cereal', 'whole_crispbread', 'rice', 'quinoa', 'couscous']],
     ['dairy', ['lf_milk', 'lf_yogurt', 'lf_pudding', 'lf_soft_cheese', 'soy_yogurt', 'soy_pudding', 'plant_milk', 'vegan_cheese']],
-    ['produce', ['sweet_potato', 'cauli_rice', 'zucchini_noodles', 'mash', 'lk_corn', 'lk_tomato', 'lk_cucumber', 'lk_pepper', 'lk_carrot', 'lk_leaves',
+    ['produce', ['sweet_potato', 'mash', 'lk_corn', 'lk_tomato', 'lk_cucumber', 'lk_pepper', 'lk_carrot', 'lk_leaves',
         'lk_broccoli', 'lk_cauliflower', 'lk_zucchini', 'lk_eggplant', 'lk_mushrooms']],
     ['protein', ['chickpeas', 'cheese_muffin', 'gf_muffin', 'lean_beef', 'white_fish', 'lk_tuna', 'lk_beans', 'lk_edamame']],
     ['grains', ['lk_buckwheat']],
@@ -98,12 +107,14 @@ function nmcSwapOne(ing, qty, unit, diets, seed) {
         if (!diets.includes(f)) return;
         const map = NMC_SWAPS[f];
         items = items.flatMap(([i, q, u]) => {
-            const s = map[i];
+            const fn = typeof map[i] === 'function';
+            const s = fn ? map[i](q, u) : map[i];
             if (!s) return [[i, q, u]];
             by = f;
             named = true;
             if (NMC_MAJOR.includes(f)) major = true;
-            return s.map(([ni, fac, nu]) => [ni, q * fac, nu || u]);
+            // a function gives the final amounts (null = the same ingredient)
+            return fn ? s.map(([ni, nq, nu]) => [ni || i, nq, nu || u]) : s.map(([ni, fac, nu]) => [ni, q * fac, nu || u]);
         });
     });
     return { items, by, liked, major, named };
@@ -186,8 +197,8 @@ function nmcLc(s) {
 // grams of one unit: pcs = one piece / slice / portion, tsp = one teaspoon. Grains are kept dry in the data (that is what is
 // bought) and shown cooked (that is what is weighed on the plate). Eggs and packaged things (a yogurt cup, a bar) keep the count
 const NMC_PCS_G = {
-    bread: 30, spelt_bread: 30, whole_bread: 30, lc_bread: 30, gf_bread: 30, tortilla: 60, lc_tortilla: 45, gf_tortilla: 45,
-    spelt_pita: 40, lc_pita: 40, gf_pita: 40, rice_cakes: 9, whole_crispbread: 10, tomatoes: 120, cucumber: 120, bell_pepper: 150,
+    bread: 30, spelt_bread: 30, whole_bread: 30, gf_bread: 30, tortilla: 60, gf_tortilla: 45,
+    spelt_pita: 40, gf_pita: 40, rice_cakes: 9, whole_crispbread: 10, tomatoes: 120, cucumber: 120, bell_pepper: 150,
     salad_veg: 150, green_veg: 150, root_veg: 150, baby_greens: 30, tomato_sauce: 100, potato: 150, sweet_potato: 130,
     avocado: 140, tuna_can: 110, apple_pear: 150, fruit: 130, medjool_date: 24, almonds: 1.2, walnuts_almonds: 1.8,
 };
@@ -208,7 +219,8 @@ const NMC_PROT = {
     protein_yogurt: 20, lf_yogurt: 20, soy_yogurt: 6, protein_pudding: 20, lf_pudding: 20, soy_pudding: 4, protein_bar: 15, vegan_bar: 12,
     milk: 0.033, lf_milk: 0.033, plant_milk: 0.03, chickpeas: 0.09, hummus: 0.08, lk_beans: 0.08, lk_edamame: 0.11,
     rice_quinoa: 0.09, rice_couscous_sweet_potato: 0.08, quinoa_lentils: 0.18, pasta: 0.12, potato: 3, rice: 0.07, quinoa: 0.14,
-    mash: 0.02, sweet_potato: 2, couscous: 0.13, lk_buckwheat: 0.13, lk_corn: 0.033,
+    mash: 0.02, sweet_potato: 2, couscous: 0.13, lk_buckwheat: 0.13, lk_corn: 0.033, green_veg: 3, olive_oil: 0,
+    bread: 2.7, whole_bread: 3.5, spelt_bread: 3, spelt_pita: 4, tortilla: 5,
     avocado: 0.02, tahini: 0.17, peanut_butter: 0.25, lk_almond_butter: 0.21, lk_nuts: 0.2, lk_olives: 0.01, lk_seeds: 0.2,
     almonds: 0.25, walnuts_almonds: 0.3, chia_flax: 0.7,
 };

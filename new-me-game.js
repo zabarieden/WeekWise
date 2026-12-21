@@ -43,6 +43,7 @@ const NMG_SVG = {
     defs: '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="nmg-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#c9b6ff"/><stop offset=".5" stop-color="#a7f3d0"/><stop offset=".7" stop-color="#ff9ecf"/><stop offset="1" stop-color="#ffffff"/></linearGradient><linearGradient id="nmg-fill" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#f1e9ff" stop-opacity=".6"/><stop offset=".45" stop-color="#b9a0f2" stop-opacity=".34"/><stop offset=".56" stop-color="#8a68dc" stop-opacity=".46"/><stop offset="1" stop-color="#ddd0ff" stop-opacity=".58"/></linearGradient><g id="nmg-hexdef"><polygon points="50,1.5 98.5,25.5 98.5,74.5 50,98.5 1.5,74.5 1.5,25.5" fill="url(#nmg-fill)" stroke="url(#nmg-rim)" stroke-width="3" vector-effect="non-scaling-stroke"/><polygon points="50,15 81,31 81,69 50,85 19,69 19,31" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.42)" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M50 1.5V15M98.5 25.5L81 31M98.5 74.5L81 69M50 98.5V85M1.5 74.5L19 69M1.5 25.5L19 31" stroke="rgba(255,255,255,.4)" stroke-width="1" vector-effect="non-scaling-stroke"/></g></defs></svg>',
     key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
     fire: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 3.4 5 5.6 5 10.5a5 5 0 0 1-10 0c0-2.6 1.4-4.2 2.6-5.3.2 1.7 1 2.7 2.3 3.2-.5-3 .7-5.7.1-8.4z"/></svg>',
+    sprout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-3.6 2.4-6 7-6 0 4.2-2.6 6-7 6z"/><path d="M12 14.5c0-3.1-2.1-5.2-6-5.2 0 3.5 2.2 5.2 6 5.2z"/><path d="M8 21h8"/></svg>',
     bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>',
     meal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 3 3 3v9"/></svg>',
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -99,7 +100,8 @@ function nmgRenderHud() {
     const eaten = nmEatenToday();
     const goal = nmGoal();   // היעד קבוע - שריפה באימונים לא מוסיפה (2026-12-17)
     const pct = Math.max(0, Math.min(100, Math.round(eaten.kcal / goal * 100)));
-    const st = nmStreaks();
+    // 🌱 the soft streak (2026-12-21): good days this week out of 7, never a run that breaks
+    const sw = typeof nmSoftWeek === 'function' ? nmSoftWeek() : { n: 0 };
     const next = nmgNextSlot();
     const nextName = next ? (nmIsFree(next) ? t('nm_free_meal') : nmItemShort(nmItemInfo(nmTodayKey(next)))) : '';
     const nextKcal = next && !nmIsFree(next) ? nmItemInfo(nmTodayKey(next)).kcal + nmSlotExtra(next) : 0;
@@ -113,7 +115,7 @@ function nmgRenderHud() {
         <div class="nmg-top">
             <button type="button" class="nmg-b nmg-day" onclick="nmgGo('journey')" aria-label="${nmEsc(t('nm_day_n').replace('{n}', nmFmt(nmJourneyDay())))}">${NMG_SVG.hex}<span class="nmg-dayt"><small>${nmEsc(t('nm_hud_day'))}</small><b>${nmFmt(nmJourneyDay())}</b></span></button>
             <button type="button" class="nmg-b nmg-pill nmg-key" onclick="nmgKeysTip()" aria-label="🔑 ${nmFmt(nmgKeys())}">${NMG_SVG.key}<span>${nmFmt(nmgKeys())}</span></button>
-            <span class="nmg-pill nmg-fire" aria-label="🔥 ${nmFmt(st.current)}">${NMG_SVG.fire}<span>${nmFmt(st.current)}</span></span>
+            <span class="nmg-pill nmg-ss" aria-label="${nmEsc(t('nm_ss_of').replace('{n}', nmFmt(sw.n)))}">${NMG_SVG.sprout}<span><bdi dir="ltr">${nmFmt(sw.n)}/7</bdi></span></span>
             <button type="button" class="nmg-b nmg-pill nmg-en" onclick="nmgGo('day')" aria-label="${nmEsc(t('nm_eaten'))} ${nmFmt(eaten.kcal)} / ${nmFmt(goal)}">${NMG_SVG.bolt}<span class="nmg-track"><span class="nmg-fill" style="width:${pct}%"></span></span><span class="nmg-num"><bdi dir="ltr">${nmFmt(eaten.kcal)} / ${nmFmt(goal)}</bdi></span></button>
         </div>
         <button type="button" class="nmg-b nmg-hall" onclick="nmgBackToHall()" aria-label="${nmEsc(t('room_back_to_hall'))}"><span class="nmg-btn">${NMG_SVG.hex}${nmgIcon('gate')}</span><span class="nmg-lb">${nmEsc(t('room_back_to_hall'))}</span></button>

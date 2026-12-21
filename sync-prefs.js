@@ -46,6 +46,8 @@ const SYNC_LS_KEYS = [
     'weekwise_nm_likes_{u}',
     // 🍽️ Nourish+: hunger before each meal (1–5) + when Sky last told what it shows (new-me.js nmHb*)
     'weekwise_nm_hunger_{u}',
+    // 🔄 Nourish+: the swap of the week was answered this week / swaps declined lately; 🌱 the new food of the week (new-me.js nmSw* / nmNf*)
+    'weekwise_nm_swapweek_{u}', 'weekwise_nm_newfood_{u}',
 ];
 // מה צריך להתעדכן על המסך כשערך הגיע ממכשיר אחר (כל השאר נקרא מחדש בציור הבא)
 const SYNC_LS_REFRESH = {

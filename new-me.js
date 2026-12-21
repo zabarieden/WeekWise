@@ -3371,7 +3371,7 @@ function nmRenderDay(root) {
     const active = nmActiveOrder();
     const done = active.filter(s => nmTodayCheckins[s]).length;
     const day = nmJourneyDay();
-    const st = nmStreaks();
+    const sw = nmSoftWeek();
     const next = nmNextMilestone(day), prev = nmPrevMilestone(day);
     const pct = Math.max(4, Math.round(((day - prev) / (next - prev)) * 100));
     const menuTotal = nmMenuTotal();
@@ -3385,7 +3385,7 @@ function nmRenderDay(root) {
                     ${nmRingHtml(eaten.kcal, plan)}
                     <div class="nm-dash-stats">
                         <div class="nm-eyebrow">${NM_ICON_SVG} ${NM_NAME} · ${nmFmt(plan)} ${nmEsc(t('calories_unit'))}</div>
-                        <button type="button" class="nm-day-chip" onclick="nmGo('journey')">${nmDayHtml(day)}${st.current > 0 ? `<span class="nm-day-streak">🔥 ${nmFmt(st.current)}</span>` : ''}</button>
+                        <button type="button" class="nm-day-chip" onclick="nmGo('journey')">${nmDayHtml(day)}${sw.n > 0 ? `<span class="nm-day-streak nm-ss-chip" title="${nmEsc(t('nm_ss_of').replace('{n}', nmFmt(sw.n)))}">${nmPlantSvg(sw.n)}<bdi dir="ltr">${nmFmt(sw.n)}/7</bdi></span>` : ''}</button>
                         <div class="nm-stat"><span class="nm-num">${nmFmt(eaten.kcal)}</span> ${nmEsc(t('nm_eaten'))} · <span class="nm-num">${nmFmt(Math.round(eaten.protein))}</span> ${nmEsc(t('nm_protein_unit'))}</div>
                         <div class="nm-split">${nmEsc(t('nm_split_line').replace('{plan}', nmFmt(eaten.plan)).replace('{drinks}', nmFmt(eaten.drinks)).replace('{extra}', nmFmt(eaten.extra)))}</div>
                         ${nmBurnedToday > 0 ? `<div class="nm-burn-line">🏃 ${nmEsc(t('kcal_burn_info').replace('{n}', nmFmt(nmBurnedToday)))}</div>` : ''}
@@ -3405,6 +3405,7 @@ function nmRenderDay(root) {
                     ${hasFreeToday && !nmFreeOwnKcal() ? '' : `<span class="nm-total-chip${warn ? ' warn' : ''}" title="${nmEsc(t('nm_menu_total_title'))}"><bdi dir="ltr">~${nmFmt(menuTotal)} / ${nmFmt(plan)}</bdi></span>`}
                 </div>
                 ${nmFreeDayBannerHtml()}
+                <div id="nm-sw-slot"></div>
                 ${warn ? `<p class="nm-soft-warn">${nmEsc(t('nm_menu_over_warn').replace('{n}', nmFmt(over)))}</p>` : ''}
                 <div class="nm-menu-list" id="nm-menu-list">${active.map(s => nmMealCardHtml(s) + (s === 'meal1' && nmSideOn() ? nmSideCardHtml() : '')).join('')}</div>
                 ${nmDaySummaryHtml()}
@@ -3414,6 +3415,7 @@ function nmRenderDay(root) {
                 ${nmFreeMealRowHtml()}
                 ${nmDrinksHtml()}
                 ${nmExtrasHtml()}
+                ${nmNfRowHtml()}
                 <button type="button" class="nm-hunger-btn" onclick="nmOpenHunger()"><span aria-hidden="true">🥒</span> ${nmEsc(t('nm_hunger_btn'))}</button>
                 ${typeof naiHelpBtnHtml === 'function' ? naiBusyRowHtml() + naiHelpBtnHtml() : ''}
                 ${nmGoalReminderHtml()}
@@ -3433,6 +3435,8 @@ function nmRenderDay(root) {
             <button type="button" class="nm-gear" onclick="nmGo('settings')" title="${nmEsc(t('nm_hud_settings'))}" aria-label="${nmEsc(t('nm_hud_settings'))}">⚙️</button>
         </div>`;
     nmInitDrag(document.getElementById('nm-menu-list'));
+    // 🔄 the swap of the week (fills #nm-sw-slot when there is one)
+    nmSwFill();
     // 📅 a full calendar today → a small "which meals to take from home" row (nm-ai.js)
     if (typeof naiBusyFill === 'function') naiBusyFill();
 }
@@ -5075,6 +5079,7 @@ function nmOpenMealFromOutside(slot, onDone) {
 function nmRenderJourney(body) {
     const day = nmJourneyDay();
     const st = nmStreaks();
+    const sw = nmSoftWeek();
     const ms = nmMilestoneWindow(day);
     const nodes = ms.map((n, i) => {
         const reached = day >= n;
@@ -5094,11 +5099,12 @@ function nmRenderJourney(body) {
         </div>
         <div class="nm-milestones">${nodes}</div>
         <div class="nm-stat-grid">
-            <div class="nm-stat-box"><span aria-hidden="true">🔥</span><b class="nm-num">${nmFmt(st.current)}</b><span>${nmEsc(t('nm_stat_streak'))}</span></div>
+            <div class="nm-stat-box nm-ss-box">${nmPlantSvg(sw.n)}<b class="nm-num"><bdi dir="ltr">${nmFmt(sw.n)}/7</bdi></b><span>${nmEsc(t('nm_ss_label'))}</span></div>
             <div class="nm-stat-box"><span aria-hidden="true">⭐</span><b class="nm-num">${nmFmt(st.best)}</b><span>${nmEsc(t('nm_stat_best'))}</span></div>
             <div class="nm-stat-box"><span aria-hidden="true">${CHECK_ICON_SVG}</span><b class="nm-num">${nmFmt(st.good)}</b><span>${nmEsc(t('nm_stat_good'))}</span></div>
         </div>
-        <p class="nm-fine nm-rule">${nmEsc(t('nm_good_day_rule'))}</p>
+        ${nmSoftWeekRowHtml(sw)}
+        <p class="nm-fine nm-rule">${nmEsc(t('nm_good_day_rule2'))}</p>
         ${nmWeightCardHtml()}`;
 }
 
@@ -6247,6 +6253,209 @@ function nmHbMonthHtml() {
             ${st.ready ? nmHbSay(st).lines.map(x => `<p class="nm-fine nm-hb-line">${nmEsc(x)}</p>`).join('') + nmHbBarsHtml(st) : `<p class="nm-fine">${nmEsc(t('nm_hb_more'))}</p>`}
             <label class="nm-switch-row nm-hb-switch"><span>${nmEsc(t('nm_hb_ask'))}</span><input type="checkbox" class="nm-switch" ${nmHbOn() ? 'checked' : ''} onchange="nmHbSetOn(this.checked)"></label>
         </div>`;
+}
+
+// ---------- 🔄 swap of the week (idea 3 of the guidance ideas page, her pick 2026-12-21) ----------
+// The same "today only" swap 3+ times in the last two weeks → once a week a small card above the menu offers to make it
+// the usual choice (one tap = nmApplySwap 'permanent'). "Not now" hides the card for the week and that swap for 4 weeks.
+// Saved in the account (sync-prefs): { w: the week it was answered, no: { 'slot|key': day } }
+const NM_SW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3.5-3.5"/><path d="M20 16H6l3.5 3.5"/></svg>';
+let nmSwCache = null;
+function nmSwKey() { return `weekwise_nm_swapweek_${currentUserId}`; }
+function nmSwData() { try { const v = JSON.parse(localStorage.getItem(nmSwKey()) || 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } }
+function nmSwStore(v) { try { localStorage.setItem(nmSwKey(), JSON.stringify(v)); } catch { /* not important */ } }
+// an option of the same meal from the other plan (1,300 ↔ 1,500) counts as the same choice
+function nmSwNorm(slot, key) {
+    const p = nmParseItem(key);
+    return p && p.slot === slot && p.plan !== nmProfile.plan && nmHasOpt(nmProfile.plan, slot, p.opt) ? nmItemKey(nmProfile.plan, slot, p.opt) : key;
+}
+async function nmSwFind() {
+    const today = getLocalDateString();
+    if (nmSwCache && nmSwCache.day === today) return nmSwCache.cand;
+    const v = nmSwData();
+    let cand = null;
+    if (v.w !== nmWeekStart()) {
+        const { data } = await supabaseClient.from('new_me_days').select('day, overrides').eq('user_id', currentUserId).gte('day', nmAddDays(today, -13)).lte('day', today);
+        const counts = {};
+        (data || []).forEach(r => Object.entries(r.overrides || {}).forEach(([slot, key]) => {
+            if (!NEW_ME_SLOTS.includes(slot) || !nmValidKey(key)) return;
+            const id = `${slot}|${nmSwNorm(slot, key)}`;
+            counts[id] = (counts[id] || 0) + 1;
+        }));
+        const no = v.no || {}, active = nmActiveOrder();
+        Object.entries(counts).forEach(([id, n]) => {
+            const cut = id.indexOf('|'), slot = id.slice(0, cut), key = id.slice(cut + 1);
+            if (n < 3 || !active.includes(slot) || key === nmPermanentKey(slot) || !nmItemInfo(key)) return;
+            if (no[id] && nmDaysBetween(no[id], today) < 28) return;
+            if (!cand || n > cand.n) cand = { slot, key, n };
+        });
+    }
+    nmSwCache = { day: today, cand };
+    return cand;
+}
+async function nmSwFill() {
+    let c = null;
+    try { c = await nmSwFind(); } catch { c = null; }
+    const el = document.getElementById('nm-sw-slot');
+    if (!el) return;
+    if (!c || nmSwData().w === nmWeekStart()) { el.innerHTML = ''; return; }
+    el.innerHTML = `
+        <div class="nm-sw-card" role="group" aria-label="${nmEsc(t('nm_sw_title'))}">
+            <div class="nm-sw-eyebrow"><span class="nm-sw-ic">${NM_SW_SVG}</span><span>${nmEsc(t('nm_sw_title'))} · ${nmEsc(nmSlotName(c.slot))}</span></div>
+            <p class="nm-sw-line">${nmEsc(t('nm_sw_line').replace('{item}', nmItemShort(nmItemInfo(c.key))).replace('{n}', nmFmt(c.n)))}</p>
+            <p class="nm-sw-q">${nmEsc(t('nm_sw_q'))}</p>
+            <div class="nm-sw-actions">
+                <button type="button" class="nm-btn-primary" onclick="nmSwYes(this)">${nmEsc(t('nm_sw_yes'))}</button>
+                <button type="button" class="nm-btn-ghost" onclick="nmSwNo()">${nmEsc(t('nm_sw_no'))}</button>
+            </div>
+        </div>`;
+}
+async function nmSwYes(btn) {
+    const c = nmSwCache && nmSwCache.cand;
+    if (!c) return;
+    if (btn) btn.disabled = true;
+    nmSwStore({ ...nmSwData(), w: nmWeekStart() });
+    nmSwCache = { day: getLocalDateString(), cand: null };
+    await nmApplySwap(c.slot, c.key, 'permanent');
+}
+function nmSwNo() {
+    const c = nmSwCache && nmSwCache.cand, today = getLocalDateString();
+    const v = nmSwData();
+    v.w = nmWeekStart();
+    v.no = { ...(v.no || {}) };
+    if (c) v.no[`${c.slot}|${c.key}`] = today;
+    Object.keys(v.no).forEach(k => { if (nmDaysBetween(v.no[k], today) >= 28) delete v.no[k]; });
+    nmSwStore(v);
+    nmSwCache = { day: today, cand: null };
+    const el = document.getElementById('nm-sw-slot');
+    if (el) el.innerHTML = '';
+}
+
+// ---------- 🌱 the soft streak (idea 5, her pick 2026-12-21) ----------
+// Instead of a run that breaks on one missed day: the good days of this week (Sunday to Saturday) out of 7, with a plant
+// that grows a leaf every good day and flowers at 7. A missed day erases nothing, and every Sunday starts a clean week.
+// The weekly free day counts (it is part of the plan); today counts once it is already good. Shown in the day chip, the
+// game HUD and "My journey" (with the days of the week). nmStreaks stays for the badges and the best run
+function nmSoftWeek() {
+    const today = getLocalDateString(), ws = nmWeekStart(), start = nmStartDay();
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+        const ds = nmAddDays(ws, i);
+        const r = nmStats.find(x => x.day === ds);
+        let st = 'past';
+        if (ds > today) st = 'future';
+        else if (ds < start) st = 'before';
+        else if (r && nmIsGoodDay(r)) st = 'good';
+        else if (nmIsFreeDay(ds)) st = 'free';
+        else if (ds === today) st = 'today';
+        days.push({ ds, st });
+    }
+    return { n: days.filter(d => d.st === 'good' || d.st === 'free').length, days };
+}
+// the plant: a lavender pot, a leaf for every good day (up to 6), a bud at 6 and a pink flower at 7
+function nmPlantSvg(n) {
+    n = Math.max(0, Math.min(7, Number(n) || 0));
+    const top = 32 - (n ? 5 + n * 3 : 0), leaves = Math.min(n, 6);
+    let g = '';
+    if (n) {
+        g += `<path d="M20 33V${top}" stroke="#5fbf86" stroke-width="1.8" stroke-linecap="round"/>`;
+        for (let i = 1; i <= leaves; i++) {
+            const y = (32 - (32 - top) * (i / (leaves + 1))).toFixed(1);
+            g += i % 2 ? `<path d="M20 ${y}q-7-1.5-9-6.5q6.5-.5 9 6.5z" fill="${i % 4 === 1 ? '#7fd6a0' : '#5fbf86'}"/>` : `<path d="M20 ${y}q7-1.5 9-6.5q-6.5-.5-9 6.5z" fill="${i % 4 === 2 ? '#5fbf86' : '#7fd6a0'}"/>`;
+        }
+        if (n === 6) g += `<ellipse cx="20" cy="${top}" rx="2.3" ry="3.1" fill="#ff9fd2"/>`;
+        if (n === 7) {
+            for (let a = 0; a < 5; a++) g += `<circle cx="${(20 + 3.3 * Math.sin(a * 1.2566)).toFixed(2)}" cy="${(top - 3.3 * Math.cos(a * 1.2566)).toFixed(2)}" r="2.6" fill="#ffb3dc"/>`;
+            g += `<circle cx="20" cy="${top}" r="2" fill="#ffd88a"/>`;
+        }
+    } else g += '<ellipse cx="20" cy="30.4" rx="2.4" ry="1.5" fill="#b98a5c"/>';
+    return `<svg class="nm-plant" viewBox="0 0 40 48" aria-hidden="true">${g}<rect x="10" y="31" width="20" height="4.2" rx="1.6" fill="#b9a2f0"/><path d="M11.6 35.2h16.8l-2.2 9.4a2 2 0 0 1-2 1.5h-8.4a2 2 0 0 1-2-1.5z" fill="#cdb8ff"/></svg>`;
+}
+const NM_SS_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14z" fill="currentColor"/><path d="M5 19l8-8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>';
+function nmSoftWeekRowHtml(sw) {
+    const fmt = new Intl.DateTimeFormat(currentLang, { weekday: 'narrow' });
+    return `<div class="nm-ss-week" role="img" aria-label="${nmEsc(t('nm_ss_of').replace('{n}', nmFmt(sw.n)))}">${sw.days.map(d => `
+        <span class="nm-ss-d ${d.st}" title="${nmEsc(nmWeekdayName(d.ds))}"><i>${d.st === 'good' ? CHECK_ICON_SVG : d.st === 'free' ? NM_SS_LEAF : ''}</i><small>${nmEsc(fmt.format(nmDate(d.ds)))}</small></span>`).join('')}</div>`;
+}
+
+// ---------- 🌱 new food of the week (idea 10, her pick 2026-12-21) ----------
+// Once a week one food to taste, from the groups that are liked (nm-likes.js) but not liked yet - against boredom.
+// A row under the menu opens 3 easy ways to make it, "add to the shopping list" and "tasted and liked" (→ the likes, so the
+// menu can use it). ✕ = not this week. The week's food is kept, so it does not change in the middle of the week.
+// Diets: vegetarian / vegan hide what they hide (nmlHidden), gluten-free leaves out oats, lower-carb the grains
+const NM_NF_FOODS = { p: ['edamame', 'tofu', 'legumes', 'beans', 'salmon', 'turkey'], c: ['quinoa', 'buckwheat', 'sweet_potato', 'oats'], f: ['tahini', 'avocado', 'seeds'], v: ['cauliflower', 'eggplant', 'mushrooms'] };
+const NM_NF_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#efe6ff"/><path d="M16 25v-9" stroke="#5fbf86" stroke-width="2" stroke-linecap="round"/><path d="M16 17c0-4.4 2.8-7.2 7.8-7.2 0 4.6-2.9 7.2-7.8 7.2z" fill="#7fd6a0"/><path d="M16 19.5c0-3.8-2.5-6.3-6.8-6.3 0 4 2.5 6.3 6.8 6.3z" fill="#5fbf86"/><circle cx="23.4" cy="22.6" r="2.2" fill="#ffb3dc"/><circle cx="8.8" cy="22.8" r="1.5" fill="#ffd88a"/></svg>';
+function nmNfKey() { return `weekwise_nm_newfood_${currentUserId}`; }
+function nmNfData() { try { const v = JSON.parse(localStorage.getItem(nmNfKey()) || 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } }
+function nmNfStore(v) { try { localStorage.setItem(nmNfKey(), JSON.stringify(v)); } catch { /* not important */ } }
+function nmNfDietOut(id) { return typeof nmcDietOn === 'function' && ((nmcDietOn('gf') && id === 'oats') || (nmcDietOn('lowcarb') && NM_NF_FOODS.c.includes(id))); }
+function nmNfPool() {
+    if (typeof nmlState !== 'function') return [];
+    const st = nmlState();
+    const anyLike = NML_GROUPS.some(g => nmlLiked(g, st).length);
+    const pool = [];
+    NML_GROUPS.forEach(g => {
+        if (anyLike && !nmlLiked(g, st).length) return;
+        NM_NF_FOODS[g].forEach(id => { if (!st[g].includes(id) && !nmlHidden(id) && !nmNfDietOut(id)) pool.push(id); });
+    });
+    return pool;
+}
+function nmNfCurrent() {
+    const w = nmWeekStart(), v = nmNfData();
+    if (v.w === w) return v.x || !v.id || (typeof nmlHidden === 'function' && nmlHidden(v.id)) || nmNfDietOut(v.id) ? null : v.id;
+    const pool = nmNfPool();
+    if (!pool.length) return null;
+    const wk = Math.floor(nmDaysBetween('2026-01-04', w) / 7);
+    const seed = typeof nmlHash === 'function' ? nmlHash(String(currentUserId || '')) : 0;
+    const id = pool[(((wk + seed) % pool.length) + pool.length) % pool.length];
+    nmNfStore({ w, id });
+    return id;
+}
+function nmNfRowHtml() {
+    const id = nmNfCurrent();
+    if (!id) return '';
+    return `<div class="nm-nf-row">
+        <button type="button" class="nm-nf-open" onclick="nmNfOpen()"><span class="nm-nf-ic">${NM_NF_SVG}</span><span class="nm-nf-tx"><small>${nmEsc(t('nm_nf_title'))}</small><b>${nmEsc(t('nml_' + id))}</b></span></button>
+        <button type="button" class="nm-nf-x" onclick="nmNfSkip()" aria-label="${nmEsc(t('nm_nf_skip'))}" title="${nmEsc(t('nm_nf_skip'))}">✕</button>
+    </div>`;
+}
+function nmNfSkip() {
+    nmNfStore({ ...nmNfData(), w: nmWeekStart(), x: 'skip' });
+    document.querySelectorAll('.nm-nf-row').forEach(el => el.remove());
+}
+function nmNfOpen() {
+    const id = nmNfCurrent();
+    if (!id) return;
+    const ways = String(t('nm_nf_w_' + id)).split('|').map(s => s.trim()).filter(Boolean).slice(0, 3);
+    const added = !!nmNfData().shop;
+    const ov = nmOpenSheet(`
+        <h4 class="nm-hb-h"><span class="nm-hb-ic">${NM_NF_SVG}</span><span>${nmEsc(t('nm_nf_title'))}</span></h4>
+        <p class="nm-nf-name">${nmEsc(t('nml_' + id))}</p>
+        <div class="nm-sheet-label">${nmEsc(t('nm_nf_ways'))}</div>
+        <ol class="nm-nf-ways">${ways.map(w => `<li>${nmEsc(w)}</li>`).join('')}</ol>
+        <div class="nm-celebrate-actions">
+            <button type="button" class="nm-btn-primary" data-shop ${added ? 'disabled' : ''}>${added ? '✓' : '🛒'} ${nmEsc(t(added ? 'nm_nf_added' : 'nm_nf_shop'))}</button>
+            <button type="button" class="nm-btn-ghost" data-liked>💜 ${nmEsc(t('nm_nf_liked'))}</button>
+            <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('close_btn'))}</button>
+        </div>`, 'nm-hb-sheet nm-nf-sheet');
+    const shop = ov.querySelector('[data-shop]');
+    shop.addEventListener('click', async () => {
+        if (shop.disabled || typeof shopAddSmart !== 'function') return;
+        shop.disabled = true;
+        const r = await shopAddSmart(t('nml_' + id), { bump: false });
+        if (!r || r.status === 'error') { shop.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
+        nmNfStore({ ...nmNfData(), shop: 1 });
+        shop.innerHTML = `✓ ${nmEsc(t('nm_nf_added'))}`;
+        showAppToast(t('nm_nf_added'));
+    });
+    ov.querySelector('[data-liked]').addEventListener('click', () => {
+        const st = nmlState(), g = NML_GROUPS.find(x => NML_LIKES[x].includes(id));
+        if (g && !st[g].includes(id)) { st[g] = st[g].concat(id); nmlSave(st); }
+        nmNfStore({ ...nmNfData(), x: 'liked' });
+        ov.remove();
+        showAppToast(t('nm_nf_liked_done'));
+        nmRenderView(nmRoot());
+    });
 }
 const NEW_ME_STORY_ART = {
     // 🥒 קרש חיתוך עם פרוסות מלפפון וכוס מים

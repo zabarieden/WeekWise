@@ -18478,6 +18478,45 @@ html.light-mode #btn-home-goals { --hglow: color-mix(in srgb, var(--accent-purpl
 /* one button per row: long single words (da "Måltidspåmindelser") never spill out of a half-width button */
 .nm-hb-sheet .nm-celebrate-actions { grid-template-columns: minmax(0, 1fr); }
 .nm-hb-sheet .nm-celebrate-actions .nm-btn-ghost { overflow-wrap: anywhere; }
+/* 🔄 Nourish+: the swap of the week card above the menu (new-me.js nmSw*) */
+.nm-sw-card { margin: 4px 0 10px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent-purple) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); display: flex; flex-direction: column; gap: 6px; }
+.nm-sw-card:empty { display: none; }
+.nm-sw-eyebrow { display: flex; align-items: center; gap: 6px; font-size: .76rem; font-weight: 800; color: var(--text-secondary); }
+.nm-sw-eyebrow > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.nm-sw-ic { display: inline-flex; flex: none; width: 1.25em; height: 1.25em; color: var(--accent-purple); }
+.nm-sw-ic svg { width: 100%; height: 100%; }
+.nm-sw-line { margin: 0; font-size: .92rem; font-weight: 700; line-height: 1.4; color: var(--text-primary); overflow-wrap: anywhere; }
+.nm-sw-q { margin: 0; font-size: .84rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.nm-sw-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9em, 100%), 1fr)); gap: 8px; margin-top: 4px; }
+.nm-sw-actions > button { min-width: 0; padding: 10px 12px; overflow-wrap: anywhere; }
+/* 🌱 the soft weekly count: a plant that grows with the good days of the week (day chip, My journey, game HUD) */
+.nm-plant { display: block; flex: none; width: 1.4em; height: 1.68em; }
+.nm-ss-chip { display: inline-flex; align-items: center; gap: 3px; }
+.nm-ss-chip .nm-plant { width: 1.1em; height: 1.32em; }
+.nm-ss-box .nm-plant { width: 26px; height: 31px; }
+.nm-ss-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.nm-ss-d { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.nm-ss-d i { display: grid; place-items: center; width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; background: color-mix(in srgb, var(--text-secondary) 12%, transparent); color: #fff; }
+.nm-ss-d i svg { width: 16px; height: 16px; }
+.nm-ss-d small { font-size: .7rem; line-height: 1.1; color: var(--text-secondary); }
+.nm-ss-d.good i { background: linear-gradient(135deg, #7fd6a0, #4fb98a); box-shadow: 0 2px 8px rgba(79, 185, 138, .35); }
+.nm-ss-d.free i { background: color-mix(in srgb, var(--accent-purple) 22%, transparent); color: var(--accent-purple); }
+.nm-ss-d.today i { background: none; border: 2px solid color-mix(in srgb, var(--accent-purple) 55%, transparent); }
+.nm-ss-d.future i, .nm-ss-d.before i { opacity: .45; }
+.nmg-ss svg { color: #a8e6c1; }
+/* 🌱 new food of the week: the row under the menu and its sheet (new-me.js nmNf*) */
+.nm-nf-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, #5fbf86 35%, transparent); background: color-mix(in srgb, #7fd6a0 10%, transparent); }
+.nm-nf-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.nm-nf-ic { display: inline-flex; flex: none; width: 34px; height: 34px; }
+.nm-nf-ic svg { display: block; width: 100%; height: 100%; }
+.nm-nf-tx { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.nm-nf-tx small { font-size: .72rem; font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; }
+.nm-nf-tx b { font-size: .95rem; color: var(--text-primary); overflow-wrap: anywhere; }
+.nm-nf-x { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--bg-glass); color: var(--text-secondary); font-size: .8rem; line-height: 1; padding: 0; cursor: pointer; }
+.nm-nf-name { margin: 6px 0 10px; font-size: 1.35rem; font-weight: 800; line-height: 1.25; color: var(--text-primary); overflow-wrap: anywhere; }
+.nm-nf-ways { margin: 4px 0 6px; padding-inline-start: 1.4em; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; line-height: 1.45; color: var(--text-primary); }
+.nm-nf-ways li { overflow-wrap: anywhere; }
+.nm-nf-sheet .nm-btn-primary { overflow-wrap: anywhere; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

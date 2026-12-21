@@ -6,16 +6,16 @@
 // ⚠️ When one of these files changes, bump its ?v= HERE (they are no longer in index.html).
 const NOURISH_SCRIPTS = [
     'new-me-data.js?v=29',
-    'new-me.js?v=138',
+    'new-me.js?v=139',
     'new-me-challenges.js?v=27',
     'secret-room.js?v=50',
     'secret-places.js?v=48',
-    'new-me-game.js?v=33',
+    'new-me-game.js?v=34',
     'world3d.js?v=23',
     'world-map.js?v=9',
     'nm-icons.js?v=2',
-    'nm-ai.js?v=8',
-    'nm-care.js?v=3',
+    'nm-ai.js?v=9',
+    'nm-care.js?v=4',
     'nm-likes.js?v=2',
 ];
 let nourishPromise = null;
