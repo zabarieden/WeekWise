@@ -18595,6 +18595,22 @@ html.light-mode #btn-home-goals { --hglow: color-mix(in srgb, var(--accent-purpl
 .dj-ov .dj-ask { background: rgba(244, 201, 93, .1); }
 @media (prefers-reduced-motion: reduce) { .dj-ov .dj-sheet::before, .dj-ov .dj-sheet::after { animation: none; } .dj-ov .dj-sheet::after { opacity: .8; } }
 
+/* 🍽️ ציורי המנות של NOT10 Nourish+ (nm-plates.js, אישרה את כל 45 ב-2026-12-22): ליד שם המנה, אף פעם לא במקומו.
+   נגיעה בציור בכרטיס פותחת אותו גדול; בחלון ההחלפה הוא קטן ובלי נגיעה (הוא בתוך כפתור) */
+.nmp-row { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.nmp-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.nmp-pic { flex: 0 0 auto; width: 84px; height: 84px; margin: -4px 0 -2px; padding: 0; border: 0; border-radius: 50%; background: none; line-height: 0; cursor: zoom-in; -webkit-tap-highlight-color: transparent; transition: transform .18s ease; }
+span.nmp-pic { cursor: inherit; }
+.nmp-pic.nmp-sm { width: 60px; height: 60px; margin: 0; }
+.nmp-pic .nmp-svg, .nmp-big .nmp-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+button.nmp-pic:active { transform: scale(.95); }
+button.nmp-pic:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 3px; }
+.nm-meal.done .nmp-pic { opacity: .8; }
+.nmp-sheet .nmp-big { width: min(76vw, 290px); aspect-ratio: 1; margin: 2px auto 8px; }
+.nmp-sheet .nmp-big-name { margin: 2px 0 4px; text-align: center; overflow-wrap: anywhere; }
+.nmp-sheet .nmp-big-text { margin: 0 0 12px; text-align: center; overflow-wrap: anywhere; }
+@media (max-width: 380px) { .nmp-pic { width: 74px; height: 74px; } .nmp-pic.nmp-sm { width: 54px; height: 54px; } .nmp-row { gap: 10px; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

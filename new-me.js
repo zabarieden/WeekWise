@@ -594,16 +594,19 @@ function nmSideCardHtml() {
     const row = nmSideRow();
     const done = !!row;
     const picks = NEW_ME_SIDE_OPTIONS[it.id].picks || [];
+    // 🍽️ its drawn picture (nm-plates.js)
+    const pic = typeof nmpForSide === 'function' ? nmpForSide(it.id) : null;
+    const nameText = `<div class="nm-option-name">${nmEsc(done ? String(row.food_description || '').replace(/^✨\s*/, '') : it.name)}</div>${done ? '' : `<div class="nm-option-text">${nmEsc(it.text)}</div>`}`;
     return `
-        <div class="nm-meal nm-side${done ? ' done' : ''}" data-side="${it.id}">
+        <div class="nm-meal nm-side${done ? ' done' : ''}${pic ? ' has-pic' : ''}" data-side="${it.id}">
             <div class="nm-meal-head">
                 <span class="nm-slot-name">🕐 ${nmEsc(t('nm_side_title'))}</span>
                 ${nmTimeBtnHtml('side-time', nmSideTime(), t('nm_side_title'), v => nmSetSide({ side_time: v }), done)}
                 <span class="nm-head-space"></span>
                 <button type="button" class="nm-check${done ? ' on' : ''}" onclick="nmToggleSide(this)" aria-pressed="${done}" aria-label="${nmEsc(t('nm_mark_eaten'))}">${NM_CHECK_SVG}</button>
             </div>
-            <div class="nm-option-name">${nmEsc(done ? String(row.food_description || '').replace(/^✨\s*/, '') : it.name)}</div>
-            ${done ? '' : `<div class="nm-option-text">${nmEsc(it.text)}</div>
+            ${pic ? nmpRowHtml(pic, nameText) : nameText}
+            ${done ? '' : `
             ${picks.length ? nmPicksPanelHtml(picks, 'day', 'side') : ''}
             <div class="nm-chip-row nm-side-opts" role="radiogroup" aria-label="${nmEsc(t('nm_side_title'))}">${Object.keys(NEW_ME_SIDE_OPTIONS).map(id => `<button type="button" role="radio" class="nm-chip${id === it.id ? ' selected' : ''}" aria-checked="${id === it.id}" data-side-opt="${id}" onclick="nmSetSide({ side_choice: '${id}' })">${nmEsc(nmSideOptName(id))}</button>`).join('')}</div>`}
             <div class="nm-meal-foot"><span class="nm-option-meta">${nmMeta(done ? { kcal: Number(row.calories) || 0, protein: Math.round(Number(row.protein_grams) || 0) } : it)}</span></div>
@@ -3500,11 +3503,14 @@ function nmMealCardHtml(slot) {
     const crossed = nmIsOverride(slot) || it.custom || it.slot !== slot || it.plan !== nmProfile.plan;
     const diff = it.kcal - NEW_ME_PLANS[nmProfile.plan][slot].target;
     const canRemove = nmActiveOrder().length > NEW_ME_MIN_MEALS;
+    // 🍽️ the drawn picture of the meal (nm-plates.js) - only while it is as in the menu
+    const pic = typeof nmpForItem === 'function' ? nmpForItem(it) : null;
+    const nameText = `<div class="nm-option-name">${it.custom ? `<span class="nm-custom-tag" title="${nmEsc(t(it.source === 'ai' || it.source === 'ai_menu' ? 'nm_custom_from_ai' : 'nm_custom_from_saved'))}">${it.source === 'ai' || it.source === 'ai_menu' ? SPARK_ICON : '⭐'}</span> ` : ''}${nmEsc(nmItemShort(it))}</div>
+            ${nmItemBuilt(it) ? '' : `<div class="nm-option-text">${nmEsc(nmItemFull(it))}</div>`}`;
     return `
-        <div class="nm-meal${done ? ' done' : ''}" data-slot="${slot}">
+        <div class="nm-meal${done ? ' done' : ''}${pic ? ' has-pic' : ''}" data-slot="${slot}">
             ${head}
-            <div class="nm-option-name">${it.custom ? `<span class="nm-custom-tag" title="${nmEsc(t(it.source === 'ai' || it.source === 'ai_menu' ? 'nm_custom_from_ai' : 'nm_custom_from_saved'))}">${it.source === 'ai' || it.source === 'ai_menu' ? SPARK_ICON : '⭐'}</span> ` : ''}${nmEsc(nmItemShort(it))}</div>
-            ${nmItemBuilt(it) ? '' : `<div class="nm-option-text">${nmEsc(nmItemFull(it))}</div>`}
+            ${pic ? nmpRowHtml(pic, nameText) : nameText}
             ${!it.custom && typeof nmcNoteHtml === 'function' ? nmcNoteHtml(it.key) : ''}
             ${!done && !it.custom && nmOptPicks(it.plan, it.slot, it.opt).length ? nmPicksPanelHtml(nmOptPicks(it.plan, it.slot, it.opt), 'day', slot) : ''}
             ${nmAltRowHtml(slot)}
@@ -3725,10 +3731,10 @@ function nmOpenSwap(slot, startTab, opts) {
     const ov = nmOpenSheet('', 'nm-swap-sheet', () => { if (typeof naiStopMic === 'function') naiStopMic(); });
     const sheet = ov.querySelector('.nm-sheet');
     if (opts && opts.timeRow) nmBindMealTimeRow(sheet, slot);
+    // 🍽️ a small drawn picture beside the name (nm-plates.js) - only for a meal that is as in the menu
     const optHtml = c => `
         <button type="button" class="nm-option" data-key="${c.key}">
-            <span class="nm-option-top"><span class="nm-option-name">${nmEsc(nmItemShort(c))}</span>${nmDiffChip(c.kcal - cur.kcal)}</span>
-            ${nmItemBuilt(c) ? '' : `<span class="nm-option-text">${nmEsc(nmItemFull(c))}</span>`}
+            ${(p => { const nt = `<span class="nm-option-top"><span class="nm-option-name">${nmEsc(nmItemShort(c))}</span>${nmDiffChip(c.kcal - cur.kcal)}</span>${nmItemBuilt(c) ? '' : `<span class="nm-option-text">${nmEsc(nmItemFull(c))}</span>`}`; return p ? nmpRowHtml(p, nt, { still: true, size: 'sm' }) : nt; })(typeof nmpForItem === 'function' ? nmpForItem(c) : null)}
             ${!c.custom && typeof nmcNoteHtml === 'function' ? nmcNoteHtml(c.key) : ''}
             <span class="nm-option-meta">${nmMeta(c)}</span>
         </button>`;
@@ -3856,8 +3862,8 @@ function nmOpenSwap(slot, startTab, opts) {
             <span class="nm-sheet-grip" aria-hidden="true"></span>
             <h4>${nmEsc(t('nm_swap_title').replace('{slot}', nmSlotName(slot)))}</h4>
             <div class="nm-swap-pick">
-                <span class="nm-option-name">${it.custom ? (it.source === 'ai' || it.source === 'ai_menu' ? SPARK_ICON + ' ' : '⭐ ') : ''}${nmEsc(nmItemShort(it))}</span>
-                <span class="nm-option-text">${nmEsc(nmItemFull(it))}</span>
+                ${(p => { const nt = `<span class="nm-option-name">${it.custom ? (it.source === 'ai' || it.source === 'ai_menu' ? SPARK_ICON + ' ' : '⭐ ') : ''}${nmEsc(nmItemShort(it))}</span>
+                <span class="nm-option-text">${nmEsc(nmItemFull(it))}</span>`; return p ? nmpRowHtml(p, nt, { still: true }) : nt; })(typeof nmpForItem === 'function' ? nmpForItem(it) : null)}
                 <span class="nm-option-meta">${nmMeta(it)}</span>
             </div>
             <div class="nm-swap-balance">

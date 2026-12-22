@@ -253,9 +253,12 @@ function nmlCardHtml(q, slot, key, idx) {
         const groups = nmOptPicks(q.plan, slot, key);
         if (groups.length) picks = nmPicksPanelHtml(groups, 'quiz', slot + '_' + key);
     } else return '';
-    return `<div class="nml-card" data-opt="${nmEsc(key)}" data-idx="${idx}">
-        <span class="nm-option-name">${cm ? SPARK_ICON + ' ' : ''}${nmEsc(name)}</span>
-        ${text && text !== name ? `<span class="nm-option-text">${nmEsc(text)}</span>` : ''}
+    // 🍽️ the drawn picture (nm-plates.js) - only while the meal is as in the menu
+    const pic = !cm && typeof nmpForKey === 'function' ? nmpForKey(nmItemKey(q.plan, slot, key)) : null;
+    const nameText = `<span class="nm-option-name">${cm ? SPARK_ICON + ' ' : ''}${nmEsc(name)}</span>
+        ${text && text !== name ? `<span class="nm-option-text">${nmEsc(text)}</span>` : ''}`;
+    return `<div class="nml-card${pic ? ' has-pic' : ''}" data-opt="${nmEsc(key)}" data-idx="${idx}">
+        ${pic ? nmpRowHtml(pic, nameText) : nameText}
         ${note}
         <span class="nm-option-meta">${nmMeta({ kcal, protein: Math.round(Number(protein) || 0) })}</span>
         ${picks}
