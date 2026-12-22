@@ -42,6 +42,28 @@ const NEW_ME_CHALLENGES = [
     { key: 'no_soda', kind: 'mini', days: 7, icon: '🥤' },
     { key: 'kitchen_closed', kind: 'mini', days: 7, icon: '🌙' }
 ];
+// 🏔️ after "a week of 10,000 steps" - 12,000 (her ask 2026-12-22: "להוסיף אתגר אחרי ה10 אלף צעדים אחר זמן מה 12 אלף", and
+// "שבועיים אחרי"): an extra that opens 14 days after the 10,000 challenge was completed and stands right after it. It is not
+// one of the 22 of the gift (the count, the shelf and the gift stay as they are); once started it stays in the list
+const NEW_ME_CH_EXTRA = [
+    { key: 'steps_12k_7', kind: 'big', days: 7, icon: '🏔️', after: 'steps_10k_7', wait: 14 },
+];
+function nmChExtraOpen(def) {
+    if (nmChallenges.some(c => c.challenge_key === def.key)) return true;
+    const prev = nmChLastDone(def.after);
+    if (!prev || !prev.completed_at) return false;
+    const d = new Date(prev.completed_at);
+    return !Number.isNaN(d.getTime()) && nmDaysBetween(getLocalDateString(d), getLocalDateString()) >= def.wait;
+}
+// the tiles of a kind: the 22, and an extra that is open - right after the one it comes after
+function nmChKindDefs(kind) {
+    const out = [];
+    NEW_ME_CHALLENGES.filter(c => c.kind === kind).forEach(c => {
+        out.push(c);
+        NEW_ME_CH_EXTRA.filter(x => x.after === c.key && nmChExtraOpen(x)).forEach(x => out.push(x));
+    });
+    return out;
+}
 // 🌱 התפתחות אישית - אתגר השבוע: אתגרים קטנים של שבוע, מחולקים לתחומים (עם עצמי, רוגע, בית ושגרה, ללמוד ולגדול,
 // עם אחרים, אומץ - בסדר הזה מ-2026-12-18). כל אחד 7 ימים בלי יום חופשי; אחד בכל פעם (kind 'week'); כל אתגר שבוע
 // שהסתיים = מפתח. נוסחו כאן במקור, מתוך רעיונות מוכרים של צמיחה אישית (לא מועתקים מאף מקום)
@@ -104,7 +126,7 @@ let nmChallenges = [];          // new_me_challenges - כל ההיסטוריה
 let nmChallengeDays = [];       // new_me_challenge_days של האתגרים הפעילים
 let nmChallengesLoaded = false;
 
-function nmChDef(key) { return NEW_ME_CHALLENGES.find(c => c.key === key) || NEW_ME_GROWTH.find(c => c.key === key) || nmChCustomDef(key); }
+function nmChDef(key) { return NEW_ME_CHALLENGES.find(c => c.key === key) || NEW_ME_CH_EXTRA.find(c => c.key === key) || NEW_ME_GROWTH.find(c => c.key === key) || nmChCustomDef(key); }
 // ✏️ "a challenge in my words" (AI idea 22, 2026-12-20): a week challenge that the AI built from what the person wrote and
 // they fixed and confirmed. key 'ai_…'; its words live in the row itself (column custom: title, task, desc, tips, area,
 // icon), so it works on every device and can be started again. Before the start - only here (nmChCustomPending)
@@ -491,9 +513,32 @@ function nmChallengeCalendarItems(dateStr) {
 }
 
 // ---------- המסך הראשי: האתגרים הפעילים בראש התפריט של היום ----------
+// 🏔️ an extra that just opened (12,000 steps): a small card "a new challenge opened" until it is started or closed with ✕
+function nmChSeenExtra() { try { return JSON.parse(localStorage.getItem('weekwise_nm_ch_seen_extra') || '[]'); } catch { return []; } }
+function nmChExtraNotices() {
+    const seen = nmChSeenExtra();
+    return NEW_ME_CH_EXTRA.filter(x => !seen.includes(x.key) && !nmChallenges.some(c => c.challenge_key === x.key) && nmChExtraOpen(x));
+}
+function nmDismissExtraChallenge(key) {
+    const seen = nmChSeenExtra().concat(key).slice(-20);
+    try { localStorage.setItem('weekwise_nm_ch_seen_extra', JSON.stringify(seen)); } catch {}
+    nmAfterChallengeChange();
+}
+function nmChallengeExtraHtml(def) {
+    return `
+        <div class="nm-ch-card kind-${def.kind} is-new">
+            <div class="nm-ch-head">
+                <span class="nm-ch-icon" data-chc="${nmChPal(def)}" aria-hidden="true">${def.icon}</span>
+                <div class="nm-ch-head-text"><span class="nm-ch-kind">${nmEsc(t('nm_ch_new_open'))}</span><b class="nm-ch-title">${nmEsc(nmChTitle(def.key))}</b></div>
+                <button type="button" class="nm-ch-x" onclick="nmDismissExtraChallenge('${def.key}')" aria-label="${nmEsc(t('close_btn'))}">✕</button>
+            </div>
+            <p class="nm-fine">${nmEsc(nmChDesc(def.key))}</p>
+            <div class="nm-ch-actions"><button type="button" class="nm-chip" onclick="nmOpenChallenge('${def.key}')">${nmEsc(t('nm_ch_details'))}</button></div>
+        </div>`;
+}
 function nmChallengeStripHtml() {
     if (!nmChallengesLoaded) return '';
-    const cards = nmChActive().map(c => nmChallengeCardHtml(c, 'home')).concat(nmChEndedNotices().map(nmChallengeEndedHtml));
+    const cards = nmChActive().map(c => nmChallengeCardHtml(c, 'home')).concat(nmChEndedNotices().map(nmChallengeEndedHtml), nmChExtraNotices().map(nmChallengeExtraHtml));
     if (!cards.length) return nmChallengeInviteHtml();
     return `
         <div class="nm-ch-strip">
@@ -658,11 +703,12 @@ function nmRenderChallenges(body) {
                 ? `<button type="button" class="nm-btn-primary nm-gift-btn" onclick="nmGo('gift')">🎁 ${nmEsc(t('nm_gift_open'))}</button>`
                 : `<div class="nm-ch-gift-line"><span aria-hidden="true">🎁</span><span>${nmEsc(t('nm_ch_gift_locked'))} · <b>${nmEsc(t('nm_ch_gift_left').replace('{n}', nmFmt(total - n)))}</b></span></div>`}
         </div>
-        ${active.length || nmChEndedNotices().length ? `
+        ${active.length || nmChEndedNotices().length || nmChExtraNotices().length ? `
         <section class="nm-ch-section">
             <div class="nm-section-head"><h3>${nmEsc(t('nm_ch_active_title'))}</h3></div>
             ${active.map(c => nmChallengeCardHtml(c, 'home')).join('')}
             ${nmChEndedNotices().map(nmChallengeEndedHtml).join('')}
+            ${nmChExtraNotices().map(nmChallengeExtraHtml).join('')}
         </section>` : ''}
         ${typeof naiChCardHtml === 'function' ? naiChCardHtml() : ''}
         <p class="nm-ch-list-hint">👆 ${nmEsc(t('nm_ch_list_hint'))}</p>
@@ -670,7 +716,7 @@ function nmRenderChallenges(body) {
         <section class="nm-ch-section">
             <div class="nm-section-head"><h3>${nmEsc(t(kind === 'big' ? 'nm_ch_kind_big' : 'nm_ch_kind_mini'))}</h3></div>
             <p class="nm-fine nm-ch-section-sub">${nmEsc(t(kind === 'big' ? 'nm_ch_kind_big_sub' : 'nm_ch_kind_mini_sub'))}</p>
-            <div class="nm-ch-tiles">${NEW_ME_CHALLENGES.filter(c => c.kind === kind).map(nmChTileHtml).join('')}</div>
+            <div class="nm-ch-tiles">${nmChKindDefs(kind).map(nmChTileHtml).join('')}</div>
         </section>`).join('')}
         ${nmGrowthSectionHtml()}
         <p class="nm-fine nm-rule">${nmEsc(t('nm_ch_rule'))}</p>
