@@ -18769,6 +18769,19 @@ textarea.rtp-item-title { display: block; resize: none; overflow: hidden; line-h
 .nm-wk-do[hidden] { display: none; }
 .nm-wk-do .nm-wk-act { width: 100%; }
 
+/* ✦ "3 meals + 2 snacks": a soft glowing line - more meals, each one a little smaller, the same day (her ask 2026-12-22) */
+.nm-three-note { margin: 10px 2px 2px; padding: 10px 14px; border-radius: 14px; font-size: .84rem; font-weight: 700; line-height: 1.5; text-align: center; color: var(--text-primary); overflow-wrap: anywhere;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-pink) 16%, transparent), color-mix(in srgb, var(--accent-purple) 16%, transparent));
+    border: 1px solid color-mix(in srgb, var(--accent-pink) 45%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent-pink) 32%, transparent), inset 0 0 12px color-mix(in srgb, var(--accent-purple) 14%, transparent);
+    animation: nmThreeGlow 3.2s ease-in-out infinite; }
+.nm-three-note::before { content: ''; display: inline-block; width: .85em; height: .85em; margin-inline-end: 6px; vertical-align: -1px; background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+@keyframes nmThreeGlow {
+    0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--accent-pink) 26%, transparent), inset 0 0 10px color-mix(in srgb, var(--accent-purple) 12%, transparent); }
+    50% { box-shadow: 0 0 20px color-mix(in srgb, var(--accent-pink) 48%, transparent), inset 0 0 14px color-mix(in srgb, var(--accent-purple) 20%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .nm-three-note { animation: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

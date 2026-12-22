@@ -8,7 +8,13 @@
 // daily table / saved meals; the plain key = the full option text.
 // Missing languages/keys fall back to English (see newMeText()).
 
-const NEW_ME_SLOTS = ['meal1', 'snack1', 'meal2', 'snack2'];
+// 🍽️ 3 meals + 2 snacks (her ask 2026-12-22): 'meal3' = a full dinner. It has no options of its own - it takes the lunch
+// options (its items ARE the lunch keys, p1300_meal2_B...), so texts, pictures, grams and the shopping list are the same.
+// It is in the day only with the 'three' structure (nmThreeMode) - for everyone else nothing changes
+const NEW_ME_SLOTS = ['meal1', 'snack1', 'meal2', 'snack2', 'meal3'];
+const NEW_ME_SLOT_SRC = { meal3: 'meal2' };
+const NEW_ME_CONTENT_SLOTS = NEW_ME_SLOTS.filter(s => !NEW_ME_SLOT_SRC[s]);
+function nmSrcSlot(slot) { return NEW_ME_SLOT_SRC[slot] || slot; }
 // האפשרויות של כל ארוחה הן המפתחות של options: A–C מה-PDF, ומאז 2026-10-11 גם D/E (לפי בקשה מפורשת: פיתה וממרח, ארוחת
 // בוקר קטנה, סלט גדול עם תוספות שוות). small = ארוחה קטנה בכוונה: מה שהיא משאירה מהיעד מתחלק בין שאר הארוחות (nmSlotExtra).
 // פיתת כוסמין = עד 100 קלוריות בכל מקום (לפי בקשה מפורשת, 2026-10-12: "פיתת כוסמין עד 100 קלוריות ותשנה לפי הצורך") - ולכן
@@ -37,6 +43,8 @@ const NEW_ME_PLANS = {
 // + K–N (her ask 2026-12-21: "more options for desserts"): a small protein bar, an ice pop, a baked apple, a plant-based pudding
 const NEW_ME_DESSERTS = { G: { kcal: 120, protein: 15 }, H: { kcal: 140, protein: 15 }, I: { kcal: 120, protein: 2 }, J: { kcal: 140, protein: 3 }, K: { kcal: 150, protein: 10 }, L: { kcal: 90, protein: 2 }, M: { kcal: 95, protein: 0.5 }, N: { kcal: 120, protein: 4 } };
 [1300, 1500].forEach(p => ['snack1', 'snack2'].forEach(s => Object.entries(NEW_ME_DESSERTS).forEach(([k, o]) => { NEW_ME_PLANS[p][s].options[k] = { ...o, dessert: true }; })));
+// dinner (3 meals + 2 snacks) = the lunch options and target; with 5 meals every meal gets a bit smaller (nmBalance)
+[1300, 1500].forEach(p => { NEW_ME_PLANS[p].meal3 = NEW_ME_PLANS[p].meal2; });
 // ארוחת צהריים 11:30 + מעדן 12:00, ארוחת ערב 19:00 + מעדן 19:30
 const NEW_ME_DESSERT_TIMES = { meal1: '11:30', snack1: '12:00', meal2: '19:00', snack2: '19:30' };
 
@@ -125,6 +133,8 @@ const NEW_ME_SIDE_DEFAULT = 'pita';
 const NEW_ME_SIDE_MEAL_TYPE = 'nm_side';
 // "2 ארוחות + נשנוש" (לפי בקשה מפורשת, 2026-10-14): ארוחת צהריים ב-11:30, נשנוש ב-16:00 וארוחת ערב ב-19:00
 const NEW_ME_TWO_MEAL_TIMES = { meal1: '11:30', snack1: '16:00', meal2: '19:00' };
+// 3 meals + 2 snacks: breakfast, a snack, lunch, a snack, dinner
+const NEW_ME_THREE_TIMES = { meal1: '08:00', snack1: '10:30', meal2: '13:00', snack2: '16:30', meal3: '19:30' };
 // החלפה: מוצגות קודם האפשרויות מכל התפריט (שתי התוכניות) שבטווח ±15% מיעד הארוחה
 const NEW_ME_SWAP_RANGE = 0.15;
 // אבני הדרך במסע (ימים מאז ההתחלה) - אחרי 90 ממשיכים בלי סוף

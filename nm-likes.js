@@ -240,15 +240,23 @@ function nmlBuildMenu(q, active) {
     active.forEach(slot => {
         const cur = q.choices[slot];
         const valid = k => (nmIsCustomKey(k) && nmCustomMeal(k)) || nmHasOpt(q.plan, slot, k);
-        if (rebuild || !valid(cur)) {
-            const r = nmlRank(q.plan, slot, true, used);
+        // dinner of "3 meals + 2 snacks" is made of the lunch options - other dishes than lunch first (unless picked by hand)
+        const src = typeof NEW_ME_SLOT_SRC !== 'undefined' && NEW_ME_SLOT_SRC[slot];
+        const lunch = src ? [q.choices[src], q.choices2[src]].filter(Boolean) : [];
+        const clash = src && !(q.touched && q.touched[slot]) && lunch.includes(cur);
+        if (rebuild || !valid(cur) || clash) {
+            let r = nmlRank(q.plan, slot, true, used);
+            if (src) {
+                const rest = r.filter(o => !lunch.includes(o));
+                if (rest.length >= 2) r = rest.concat(r.filter(o => lunch.includes(o)));
+            }
             // 🍽️ picked by their picture: these two are the cards ("this or this"); one picture → the best other one beside it
             const pk = nmlPicked(q, slot);
             if (pk.length) { q.choices[slot] = pk[0]; q.choices2[slot] = pk[1] || r.find(o => o !== pk[0]) || null; }
             else { if (r[0]) q.choices[slot] = r[0]; q.choices2[slot] = r[1] || null; }
         } else if (q.choices2[slot] && !valid(q.choices2[slot])) q.choices2[slot] = null;
         // a saved menu with one option in a meal: the second card is the best one that fits (two options in every meal)
-        if (!q.choices2[slot]) q.choices2[slot] = nmlRank(q.plan, slot, true, used).find(o => o !== q.choices[slot]) || null;
+        if (!q.choices2[slot]) { const r2 = nmlRank(q.plan, slot, true, used).filter(o => o !== q.choices[slot]); q.choices2[slot] = r2.find(o => !lunch.includes(o)) || r2[0] || null; }
         const k = q.choices[slot];
         if (nmHasOpt(q.plan, slot, k)) (NEW_ME_INGREDIENTS[nmItemKey(q.plan, slot, k)] || []).forEach(([ing]) => used.add(ing));
     });
@@ -306,6 +314,7 @@ function nmlOther(slot, idx) {
     let next = null;
     for (let n = 1; n <= r.length; n++) { const k = r[(i + n + r.length) % r.length]; if (k !== other && k !== cur) { next = k; break; } }
     if (!next) return;
+    (q.touched = q.touched || {})[slot] = 1;
     if (idx) q.choices2[slot] = next; else q.choices[slot] = next;
     const sc = typeof nmScroller === 'function' ? nmScroller() : null;
     const top = sc ? sc.scrollTop : 0;
@@ -347,7 +356,8 @@ function nmlMenuNotesHtml() {
 // Since 2026-12-22 (her ask: "if I choose 2 or 3 meals why only 2?" + her pick "everything, snacks too"): every meal of the
 // day by its time, snacks included. A picked card opens and shows exactly what is eaten and how much (her ask: "every time
 // something is tapped it shows exactly the grams and what is really eaten")
-const NML_PIC_SLOTS = ['meal1', 'meal2', 'snack1', 'snack2'];
+// + dinner of "3 meals + 2 snacks" (meal3, 2026-12-22) - the lunch pictures
+const NML_PIC_SLOTS = ['meal1', 'meal2', 'snack1', 'snack2', 'meal3'];
 const NML_PIC_MAX = 2;
 const NML_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // the options of a meal that have their picture, the liked ones first

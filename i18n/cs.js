@@ -1038,7 +1038,7 @@ translations.cs = {
     nm_struct_dinner: "2 jídla + lehká večeře",
     nm_struct_q: "Která jídla jíte každý den?",
     nm_struct_snack: "2 jídla + svačina",
-    nm_struct_two: "Jen 2 jídla",
+    nm_struct_two: "Jen 2 jídla", nm_struct_three: "3 jídla + 2 svačiny", nm_struct_late5: "2 jídla + svačina + lehká večeře + něco malého večer", nm_struct_three_note: "Více jídel za den – každé o něco menší a součet dne zůstává stejný.",
     nm_struct_dessert: "2 jídla + dezert po každém", nm_pos_dessert: "Dezert", nm_ing_cookie: "Sušenky",
     apptour_later: "Teď ne",
     apptour_resume: "Pokračovat od místa přerušení",
@@ -2968,7 +2968,7 @@ translations.cs = {
     nm_tile_challenges: "Výzvy",
     faq_a_workout_calories: "Ano. Každý trénink dostane odhad spálených kalorií – podle typu, délky a vaší poslední hmotnosti (u běhu a kola i podle rychlosti, když je zadaná vzdálenost). Zobrazí se v seznamu tréninků a v měsíčním přehledu (Spáleno) a vedle kalorií dne jen pro informaci – denní cíl kalorií zůstává stejný. Je to odhad, proto má znak ~. Počítá se jen to, co trénink přidá nad klid – klid už je v denním cíli kalorií. U tréninku se sériemi se čas počítá do posledního ✓ a pár minut navíc.",
     faq_q_workout_calories: "Počítají se tréninky do denních kalorií?",
-    faq_a_new_me_flexible_menu: "Ano. V dotazníku a v nastavení se volí, kolik jídel denně – 2 jídla + svačina / 2 jídla + lehká večeře / 2 jídla + svačina + lehká večeře – a ➖ na kartě jídla ho odebere (zůstanou nejméně 3); „➕ Vrátit“ ho vrátí. V každém případě kalorie dne zůstanou stejné: co se vynechá, rozdělí se mezi ostatní jídla, a pod každým jídlem je napsáno, kolik mu přibylo a co se k němu hodí. ✏️ Upravit u jídla otevře jeho text – změňte, co chcete (např. bez chleba nebo s vejcem navíc), a AI znovu spočítá kalorie a bílkoviny. 🔄 Vyměnit nabízí možnosti z menu, ⭐ Uložená a Napsat; každá změna může platit jen pro dnešek nebo odteď. A na konci „Celý den“ je ➕ Přidat jídlo – napište, co se snědlo mimo menu, a AI to spočítá a přidá k dnešku (✕ smaže). Je tu i „2 jídla + dezert po každém“: oběd a večeře a půl hodiny po každém dezert do 150 kcal – proteinový jogurt s čokoládou, proteinový dezert, sušenka s čajem nebo hořká čokoláda s lesním ovocem.",
+    faq_a_new_me_flexible_menu: "Ano. V dotazníku a v nastavení se volí, kolik jídel denně – 2 jídla + svačina / 2 jídla + lehká večeře / 2 jídla + svačina + lehká večeře – a ➖ na kartě jídla ho odebere (zůstanou nejméně 3); „➕ Vrátit“ ho vrátí. V každém případě kalorie dne zůstanou stejné: co se vynechá, rozdělí se mezi ostatní jídla, a pod každým jídlem je napsáno, kolik mu přibylo a co se k němu hodí. ✏️ Upravit u jídla otevře jeho text – změňte, co chcete (např. bez chleba nebo s vejcem navíc), a AI znovu spočítá kalorie a bílkoviny. 🔄 Vyměnit nabízí možnosti z menu, ⭐ Uložená a Napsat; každá změna může platit jen pro dnešek nebo odteď. A na konci „Celý den“ je ➕ Přidat jídlo – napište, co se snědlo mimo menu, a AI to spočítá a přidá k dnešku (✕ smaže). Je tu i „2 jídla + dezert po každém“: oběd a večeře a půl hodiny po každém dezert do 150 kcal – proteinový jogurt s čokoládou, proteinový dezert, sušenka s čajem nebo hořká čokoláda s lesním ovocem. U 5 je také „3 jídla + 2 svačiny“: snídaně, svačina, oběd, svačina a večeře; s více jídly je každé o něco menší a součet dne zůstává stejný.",
     faq_q_new_me_flexible_menu: "Můžu v NOT10 Nourish+ změnit počet jídel nebo sníst vlastní jídlo?",
     daily_calorie_mini_burn: "+🔥 {amount} z tréninku",
     calorie_burn_line: "🏃 {amount} kcal z tréninku – přidáno k rozpočtu dne ({budget})",
@@ -4366,4 +4366,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '905';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '906';

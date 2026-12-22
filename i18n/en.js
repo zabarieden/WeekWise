@@ -1038,7 +1038,7 @@ translations.en = {
     nm_struct_dinner: "2 meals + a light dinner",
     nm_struct_q: "Which meals do you eat each day?",
     nm_struct_snack: "2 meals + a snack",
-    nm_struct_two: "Just 2 meals",
+    nm_struct_two: "Just 2 meals", nm_struct_three: "3 meals + 2 snacks", nm_struct_late5: "2 meals + a snack + a light dinner + something small in the evening", nm_struct_three_note: "More meals in the day – each one a little smaller, and the day's total stays the same.",
     nm_struct_dessert: "2 meals + a dessert after each", nm_pos_dessert: "Dessert", nm_ing_cookie: "Cookies",
     apptour_later: "Not now",
     apptour_resume: "Continue where I stopped",
@@ -2965,7 +2965,7 @@ translations.en = {
     nm_tile_challenges: "Challenges",
     faq_a_workout_calories: "Yes. Every workout gets an estimate of the calories burned – by type, duration and your latest weight (for running and cycling also by speed, when a distance is entered). It shows in the workout list and in the monthly summary (Burned), and next to the day's calories as information only – the day's calorie goal stays the same. It's an estimate, so it's shown with ~. Only what the workout adds beyond rest is counted – rest is already part of the day's calorie goal. In a workout with sets, the time counts until the last ✓, plus a few minutes.",
     faq_q_workout_calories: "Do workouts count in my daily calories?",
-    faq_a_new_me_flexible_menu: "Yes. In the questionnaire and in settings, choose how many meals a day – 2 meals + a snack / 2 meals + a light dinner / 2 meals + a snack + a light dinner – and ➖ on a meal card removes it (at least 3 stay); '➕ Add back' returns it. Either way the day's calories stay the same: what's left out is shared by the other meals, and each meal shows how much was added and what could go with it. ✏️ Edit on a meal opens its text – change what you like (e.g. no bread, or one more egg) and AI works out the calories and protein again. 🔄 Swap offers options from the menu, ⭐ Saved meals and Write it; every change can be for today only or from now on. At the end of 'The whole day' there's ➕ Add food – write what was eaten outside the menu, and AI works it out and adds it to today (✕ removes it). There's also '2 meals + a dessert after each': lunch and dinner, each followed half an hour later by a dessert of up to 150 kcal – chocolate protein yogurt, a protein dessert, a cookie with tea, or dark chocolate with berries.",
+    faq_a_new_me_flexible_menu: "Yes. In the questionnaire and in settings, choose how many meals a day – 2 meals + a snack / 2 meals + a light dinner / 2 meals + a snack + a light dinner – and ➖ on a meal card removes it (at least 3 stay); '➕ Add back' returns it. Either way the day's calories stay the same: what's left out is shared by the other meals, and each meal shows how much was added and what could go with it. ✏️ Edit on a meal opens its text – change what you like (e.g. no bread, or one more egg) and AI works out the calories and protein again. 🔄 Swap offers options from the menu, ⭐ Saved meals and Write it; every change can be for today only or from now on. At the end of 'The whole day' there's ➕ Add food – write what was eaten outside the menu, and AI works it out and adds it to today (✕ removes it). There's also '2 meals + a dessert after each': lunch and dinner, each followed half an hour later by a dessert of up to 150 kcal – chocolate protein yogurt, a protein dessert, a cookie with tea, or dark chocolate with berries. Under 5 there's also '3 meals + 2 snacks' – breakfast, a snack, lunch, a snack and dinner; with more meals each one is a little smaller, and the day's total stays the same.",
     faq_q_new_me_flexible_menu: "Can I change the number of meals in NOT10 Nourish+, or eat my own meal?",
     daily_calorie_mini_burn: "+🔥 {amount} from workouts",
     calorie_burn_line: "🏃 {amount} kcal from workouts – added to the day's budget ({budget})",
@@ -4354,4 +4354,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '905';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '906';

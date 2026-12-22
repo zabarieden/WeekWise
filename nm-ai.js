@@ -596,9 +596,13 @@ async function naiProteinFacts() {
     const goal = typeof getProteinDailyGoal === 'function' ? Math.round(Number(getProteinDailyGoal()) || 0) : 0;
     // the options in the person's menu with the most protein (by name - the AI names them)
     const plan = nmProfile.plan;
-    const opts = [];
+    const opts = [], seen = new Set();
     nmActiveOrder().filter(s => !nmIsFree(s)).forEach(s => nmSlotOptsAll(plan, s).forEach(opt => {
-        const it = nmItemInfo(nmItemKey(plan, s, opt));
+        // dinner in "3 meals + 2 snacks" uses the lunch dishes - each dish once
+        const key = nmItemKey(plan, s, opt);
+        if (seen.has(key)) return;
+        seen.add(key);
+        const it = nmItemInfo(key);
         if (it && it.protein) opts.push({ name: nmItemShort(it), slot: nmSlotName(s), protein: Number(it.protein) || 0, kcal: it.kcal });
     }));
     opts.sort((a, b) => b.protein - a.protein);
