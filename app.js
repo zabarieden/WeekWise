@@ -23152,6 +23152,32 @@ async function routineReleaseDays(days, exceptId) {
 // --- ✨ שגרה חדשה עם AI (לפי בקשה מפורשת, 2026-10-09: "בהגדרות לו"ז של AI, והוא מוסיף ערכה חדשה לפי
 // בקשתך - שהמשתמש לא יצטרך להוסיף באופן ידני"). מתארים במילים, וה-AI (parse-routine-request) מחזיר טאב -
 // או כמה, כשיש שגרות שונות לימים שונים - עם ימים ופריטים בשעות עגולות. 5 ניסיונות חינם משלה ---
+// ❤️ an emoji written in a line stays with the thing made from that line (her note 2026-12-22: "איפה הלב? שרשמתי"). The AI
+// keeps the words but drops emoji, so each line's emoji goes back to the item whose words match it (at the start when the
+// line started with it, otherwise at the end)
+const ROUTINE_EMOJI_RE = /(?:\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic}|\p{Emoji_Modifier})*)+/gu;
+function routineAiKeepEmoji(text, tabs) {
+    try {
+        const words = s => String(s).replace(ROUTINE_EMOJI_RE, ' ').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1);
+        const hasEmoji = s => { ROUTINE_EMOJI_RE.lastIndex = 0; return ROUTINE_EMOJI_RE.test(String(s)); };
+        const lines = String(text || '').split(/\n+/).map(l => {
+            const em = (l.match(ROUTINE_EMOJI_RE) || []).join('');
+            return em ? { em, first: /^\p{Extended_Pictographic}/u.test(l.trim()), w: new Set(words(l)) } : null;
+        }).filter(Boolean);
+        if (!lines.length || !Array.isArray(tabs)) return tabs;
+        tabs.forEach(tab => (Array.isArray(tab && tab.items) ? tab.items : []).forEach(it => {
+            if (!it || !it.title || hasEmoji(it.title)) return;
+            const iw = words(it.title);
+            if (!iw.length) return;
+            let best = null, score = 0;
+            lines.forEach(x => { if (x.used) return; const s = iw.filter(w => x.w.has(w)).length / iw.length; if (s > score) { score = s; best = x; } });
+            if (!best || score < 0.6) return;
+            best.used = true;
+            it.title = best.first ? `${best.em} ${it.title}` : `${it.title} ${best.em}`;
+        }));
+    } catch { /* no emoji then - the routine itself is fine */ }
+    return tabs;
+}
 async function requestRoutineFromAI(text, days, btn, opts = {}) {
     if (!isPremiumUser && cachedRoutineAiLifetimeUsed >= ROUTINE_AI_FREE_LIFETIME_LIMIT) {
         showAiFreeLimitReached('feature_name_routine_ai', ROUTINE_AI_FREE_LIFETIME_LIMIT);
@@ -23193,7 +23219,7 @@ async function requestRoutineFromAI(text, days, btn, opts = {}) {
             return null;
         }
         if (!isPremiumUser) cachedRoutineAiLifetimeUsed++;
-        return result.tabs;
+        return routineAiKeepEmoji(text, result.tabs);
     } catch {
         showAppToast(t('routine_ai_failed'), 'error');
         return null;
@@ -29346,7 +29372,9 @@ async function renderDailyBoard() {
         const rest = today.filter(it => !isDone(it) && !isSkip(it));
         const key = `${activeDailyBoardTabId}|${name}`;
         const closed = routineBoardClosedBlocks.has(key);
-        const range = `${String(its[0].time || '').slice(0, 5)}–${String(its[its.length - 1].time || '').slice(0, 5)}`;
+        // the hours of the block, from its first time to its last (a block with no times shows none, her note 2026-12-22)
+        const tms = its.map(it => String(it.time || '').slice(0, 5)).filter(Boolean);
+        const range = !tms.length ? '' : tms[0] === tms[tms.length - 1] ? tms[0] : `${tms[0]}–${tms[tms.length - 1]}`;
         const card = document.createElement('div');
         card.className = 'daily-board-block' + (closed ? ' is-closed' : '');
         const head = document.createElement('div');
@@ -29372,8 +29400,9 @@ async function renderDailyBoard() {
         nameBtn.type = 'button';
         nameBtn.className = 'daily-board-block-name';
         nameBtn.setAttribute('aria-label', `${t('routine_block_edit_title')}: ${name}`);
-        const meta = [range, checksOn && today.length ? t('hf_block_count').replace('{done}', done).replace('{total}', today.length) : t('hf_block_things').replace('{n}', its.length), skip ? t('hf_block_skipped').replace('{n}', skip) : ''].filter(Boolean);
-        nameBtn.innerHTML = `<b>${escapeHtmlForReport(name)}</b><span>${meta.map((m, i) => (i === 0 ? `<bdi dir="ltr" class="hf-nw">${escapeHtmlForReport(m)}</bdi>` : `<span class="hf-nw">${escapeHtmlForReport(m)}</span>`)).join(' · ')}</span>`;
+        const meta = [range ? `<bdi dir="ltr" class="hf-nw">${escapeHtmlForReport(range)}</bdi>` : '', checksOn && today.length ? t('hf_block_count').replace('{done}', done).replace('{total}', today.length) : t('hf_block_things').replace('{n}', its.length), skip ? t('hf_block_skipped').replace('{n}', skip) : '']
+            .map((m, i) => (i === 0 || !m ? m : `<span class="hf-nw">${escapeHtmlForReport(m)}</span>`)).filter(Boolean);
+        nameBtn.innerHTML = `<b>${escapeHtmlForReport(name)}</b><span>${meta.join(' · ')}</span>`;
         // השם החדש / הפירוק - גם לארוחות שחוברו ל-Nourish+ (מוסתרות, אבל עדיין בבלוק)
         const ids = (items || []).filter(it => String(it.block_name || '').trim() === name).map(it => it.id);
         nameBtn.onclick = () => openRoutineBlockSheet({ current: name, onSave: n => setRoutineItemsBlock(ids, n), onSplit: () => setRoutineItemsBlock(ids, null) });
@@ -29416,7 +29445,11 @@ async function renderDailyBoard() {
     }
     body.innerHTML = '';
     if (!(items || []).length && activeTab && !activeTab.day_off) body.appendChild(routineStarterCard());
+    // ⏱️ a routine with things but no times at all → only the "no time" part, without empty hour rows under it (her note
+    // 2026-12-22: "אם אין שעות אז אין שעות פשוט תשאיר בלוק אחד... עם הוספה וזהו"). A time can still be picked in "+ add"
+    const noTimesAtAll = boardItems.length > 0 && !boardItems.some(it => String(it.time || '').slice(0, 5));
     bucketOrder.forEach(key => {
+        if (noTimesAtAll && key !== 'anytime') return;
         // השורות: השעות שנבחרו לטאב + כל שעה שיש בה פריט (גם מדויקת, כמו 16:10) - כך פריט לא נעלם לעולם
         const slots = new Set((customHours[key] || []).map(routineSlotTime));
         boardItems.forEach(it => { const tm = String(it.time || '').slice(0, 5); if (tm && routineBucketOfHour(tm) === key) slots.add(tm); });
