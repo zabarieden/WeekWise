@@ -11,16 +11,16 @@
 // ☀️ "יום החלומות שלי" (בקשתה 2026-12-19: "איך היום שלי נראה אני קמה בבוקר מה אני עושה - מה עושה לי טוב, האם אני מתאמנת האם אני
 // לומדת משהו שאני ממש רוצה... האם אני עצמאית ואם כן מה אני עושה - אפשר לעזור לפרק את זה"): 7 שאלות קצרות, שורה לכל אחת, נשמרת ביציאה
 // מהשדה. כל תשובה היא שורה ב-dream_items עם category 'day:<key>' - והיא לא נספרת ולא מופיעה ברשימות החלומות
+// 📚 one book for all the dreams, a journal for each (her picks 2026-12-22): the menu opens this book too, and tapping a dream opens
+// its own journal (dream-journal.js) on top - the name, small line, category and delete are there. ✓ here and "came true" there are one
 const DREAM_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const DREAM_SPARKLES = '<span class="dream-sparkles" aria-hidden="true"><i></i><i></i><i></i></span>';
 const DREAM_CATS = ['travel', 'home', 'health', 'love', 'career', 'learn', 'fun', 'spirit', 'self', 'other'];
 const DREAM_DAY_QS = ['morning', 'work', 'body', 'learn', 'people', 'good', 'evening'];
 let dreamItems = [];
 let dreamLoadedFor = null;
-let dreamEditId = null;
 let dreamTab = 'all';
 let dreamPickCat = null;
-let dreamEditCat = null;
 const dreamDayBusy = {};
 
 function dreamEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
@@ -106,11 +106,11 @@ async function openDreamDiary() {
     const open = () => { if (ov.isConnected) ov.classList.add('is-open'); };
     ov.querySelector('.dream-cover').addEventListener('click', open);
     ov.addEventListener('click', e => { if (e.target === ov) closeDreamDiary(); });
-    dreamEditId = null;
     dreamTab = 'all';
     dreamPickCat = null;
-    // גם היומנים (dream-journal.js) - השלט של חלום עם יומן פתוח בעיר נדלק לפי הצעדים שלו
+    // גם היומנים (dream-journal.js) - השלט של חלום בעיר נדלק לפי הצעדים ביומן שלו; יומנים מלפני האיחוד מקבלים את החלום שלהם בספר
     await Promise.all([dreamLoad(), typeof djLoad === 'function' ? djLoad().catch(() => {}) : null]);
+    if (typeof djLink === 'function') await djLink().catch(() => {});
     dreamRender();
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(open, reduce ? 0 : 750);
@@ -129,30 +129,19 @@ function dreamCatPickerHtml(sel, attr) {
     return `<div class="dream-cats" role="group" aria-label="${dreamEsc(t('dream_cat_pick'))}">${DREAM_CATS.map(c => `<button type="button" class="dream-cat" ${attr}="${c}" aria-pressed="${sel === c}" aria-label="${dreamEsc(t('dream_cat_' + c))}" title="${dreamEsc(t('dream_cat_' + c))}">${dreamIcon(c)}</button>`).join('')}</div>`;
 }
 
+// a dream: ✓ (came true) and its name - a tap on the name opens the dream's journal
 function dreamRowHtml(d) {
     const done = !!d.done_at;
-    if (dreamEditId === d.id) {
-        return `<li class="dream-row is-edit" data-id="${d.id}">
-            <div class="dream-edit">
-                <input type="text" class="dream-in" maxlength="200" value="${dreamEsc(d.text)}" aria-label="${dreamEsc(t('dream_add_ph'))}">
-                <input type="text" class="dream-in dream-in-note" maxlength="80" value="${dreamEsc(d.note || '')}" placeholder="${dreamEsc(t('dream_note_ph'))}" aria-label="${dreamEsc(t('dream_note_ph'))}">
-                ${dreamCatPickerHtml(dreamEditCat, 'data-ecat')}
-                <div class="dream-edit-actions">
-                    <button type="button" class="dream-del" data-del="${d.id}" aria-label="${dreamEsc(t('dream_delete'))}" title="${dreamEsc(t('dream_delete'))}">${DREAM_X}</button>
-                    ${d.done_at || typeof openDreamJournalFromItem !== 'function' ? '' : `<button type="button" class="dream-to-dj" data-todj="${d.id}">${typeof DJ_BOOK_SVG !== 'undefined' ? DJ_BOOK_SVG : ''}<span>${dreamEsc(t('dj_from_item'))}</span></button>`}
-                    <button type="button" class="dream-save" data-save="${d.id}">${dreamEsc(t('save_generic'))}</button>
-                </div>
-            </div>
-        </li>`;
-    }
     // ב"הכול" - האייקון של הקטגוריה לפני החלום
     const ic = dreamTab === 'all' && DREAM_CATS.includes(d.category) ? dreamIcon(d.category) : '';
+    const book = typeof DJ_BOOK_SVG !== 'undefined' ? `<span class="dream-dj" data-open="${d.id}" aria-hidden="true">${DJ_BOOK_SVG}</span>` : '';
     return `<li class="dream-row${done ? ' is-done' : ''}" data-id="${d.id}">
         <button type="button" class="dream-check" data-check="${d.id}" aria-pressed="${done}" aria-label="${dreamEsc(t('dream_mark'))}"><span aria-hidden="true">✓</span></button>
-        <button type="button" class="dream-text" data-edit="${d.id}" aria-label="${dreamEsc(t('dream_edit'))}">
+        <button type="button" class="dream-text" data-open="${d.id}" aria-label="${dreamEsc(t('dj_glass_open'))}: ${dreamEsc(d.text)}">
             <span class="dream-line">${ic}${dreamEsc(d.text)}</span>
             ${d.note ? `<span class="dream-note">${dreamEsc(d.note)}</span>` : ''}
         </button>
+        ${book}
     </li>`;
 }
 
@@ -164,17 +153,16 @@ function dreamTabsHtml(list) {
 }
 
 // 🌃 "העיר של 2030" (הבחירה שלה 2026-12-21, מראה 50): בראש "הכול" - עיר עתידנית בלילה, ועל הבניינים שלטי ניאון עם החלומות.
-// חלום שיש לו "יומן החלומות שלי" פתוח - ראשון, והשלט שלו נדלק חזק יותר עם כל צעד קטן שמסומן שם (dream-journal.js). עד 4 שלטים;
+// חלום שיש ביומן שלו צעדים קטנים - ראשון, והשלט שלו נדלק חזק יותר עם כל צעד שמסומן שם (dream-journal.js). עד 10 שלטים;
 // בלי חלומות פתוחים - אלה שהתגשמו, בזהב; בלי חלומות בכלל - שתי הדוגמאות, חלשות. רק קישוט (החלומות עצמם ברשימה שמתחת)
 const DREAM_NEON = ['#ffd88a', '#ff9fd2', '#8ee8ff', '#c9b5ff'];
 // a few towers in the back only (her ask 2026-12-22: "מגדלים מאחורה אבל לא הרבה") - the dream signs stand out in front
 const DREAM_TOWERS = [[3, 15, 64, 1], [27, 13, 92], [57, 16, 72, 1], [82, 14, 100]];
 function dreamGlow(d) {
     if (d.done_at) return 1;
-    const dj = typeof djOpenRow === 'function' ? djOpenRow() : null;
-    if (!dj || !d.id || dj.dream_item_id !== d.id) return 0.3;
-    const st = Array.isArray(dj.steps) ? dj.steps : [];
-    return st.length ? 0.5 + 0.5 * st.filter(s => s.done).length / st.length : 0.5;
+    const dj = typeof djForItem === 'function' && d.id ? djForItem(d.id) : null;
+    const st = dj && Array.isArray(dj.steps) ? dj.steps : [];
+    return st.length ? 0.5 + 0.5 * st.filter(s => s.done).length / st.length : 0.3;
 }
 function dreamCityHtml(list) {
     const open = list.filter(d => !d.done_at);
@@ -306,30 +294,14 @@ function dreamRender() {
     if (dreamTab === 'day') dreamClockT = setInterval(dreamClockTick, 15000);
     page.onclick = e => {
         const tb = e.target.closest('[data-tab]');
-        if (tb) { dreamTab = tb.dataset.tab; dreamEditId = null; dreamRender(); return; }
+        if (tb) { dreamTab = tb.dataset.tab; dreamRender(); return; }
         const pc = e.target.closest('[data-pcat]');
         if (pc) { dreamPickCat = dreamPickCat === pc.dataset.pcat ? null : pc.dataset.pcat; page.querySelectorAll('[data-pcat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pcat === dreamPickCat))); return; }
-        const ec = e.target.closest('[data-ecat]');
-        if (ec) { dreamEditCat = dreamEditCat === ec.dataset.ecat ? null : ec.dataset.ecat; page.querySelectorAll('[data-ecat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ecat === dreamEditCat))); return; }
         const c = e.target.closest('[data-check]');
         if (c) { dreamToggle(c.dataset.check, c); return; }
-        const ed = e.target.closest('[data-edit]');
-        if (ed) {
-            dreamEditId = ed.dataset.edit;
-            const d = dreamItems.find(x => x.id === dreamEditId);
-            dreamEditCat = d && DREAM_CATS.includes(d.category) ? d.category : null;
-            dreamRender();
-            const inp = page.querySelector('.is-edit .dream-in');
-            if (inp) inp.focus();
-            return;
-        }
-        const sv = e.target.closest('[data-save]');
-        if (sv) { dreamSaveEdit(sv.dataset.save); return; }
-        const del = e.target.closest('[data-del]');
-        if (del) { dreamDelete(del.dataset.del); return; }
-        // 📖 "לפתוח לזה יומן" - יומן החלומות שלי מתחיל מהחלום הזה (dream-journal.js)
-        const dj = e.target.closest('[data-todj]');
-        if (dj && typeof openDreamJournalFromItem === 'function') openDreamJournalFromItem(dj.dataset.todj);
+        // 📖 the dream's journal opens on top of the book (dream-journal.js); ✕ there comes back here
+        const op = e.target.closest('[data-open]');
+        if (op && typeof openDreamJournal === 'function' && !document.querySelector('.dj-ov:not(.dj-demo)')) openDreamJournal({ item: op.dataset.open });
     };
 }
 
@@ -393,34 +365,13 @@ async function dreamToggle(id, btn) {
     const { error } = await supabaseClient.from('dream_items').update({ done_at: doneAt }).eq('id', id).eq('user_id', currentUserId);
     if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
     d.done_at = doneAt;
+    // its journal too: a dream that came true goes to the "Came true" shelf there, and leaves the home screen
+    const dj = typeof djForItem === 'function' ? djForItem(id) : null;
+    if (dj && typeof djUpdate === 'function') djUpdate(dj, doneAt ? { done_at: doneAt, on_home: false } : { done_at: null }, true).then(() => { if (typeof djHomeRender === 'function') djHomeRender(); });
     if (doneAt) {
         const page = document.getElementById('dream-page');
         if (page && typeof spawnGentleConfettiBurst === 'function') spawnGentleConfettiBurst(page, 34, undefined, undefined, ['#f4c95d', '#ffe9a8', '#c9a2ff', '#ffffff']);
         showAppToast(t('dream_came_true'));
     }
-    dreamRender();
-}
-
-async function dreamSaveEdit(id) {
-    const row = document.querySelector(`.dream-row.is-edit[data-id="${id}"]`);
-    const d = dreamItems.find(x => x.id === id);
-    if (!row || !d) return;
-    const [ti, ni] = row.querySelectorAll('.dream-in');
-    const text = String(ti.value || '').trim().slice(0, 200);
-    const note = String(ni.value || '').trim().slice(0, 80) || null;
-    if (!text) { ti.focus(); return; }
-    const category = dreamEditCat;
-    const { error } = await supabaseClient.from('dream_items').update({ text, note, category }).eq('id', id).eq('user_id', currentUserId);
-    if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
-    Object.assign(d, { text, note, category });
-    dreamEditId = null;
-    dreamRender();
-}
-
-async function dreamDelete(id) {
-    const { error } = await supabaseClient.from('dream_items').delete().eq('id', id).eq('user_id', currentUserId);
-    if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
-    dreamItems = dreamItems.filter(x => x.id !== id);
-    dreamEditId = null;
     dreamRender();
 }
