@@ -210,7 +210,9 @@ function nmlRank(plan, slot, auto, used) {
 function nmlSig(q) {
     const st = nmlState();
     const d = typeof nmcState === 'function' ? nmcState().d.slice().sort() : [];
-    return JSON.stringify([...NML_GROUPS.map(g => st[g].slice().sort()), d, q ? q.plan : null]);
+    // + the pictures picked for breakfast / lunch (nmlPicsHtml) - only once something was tapped there
+    const pics = q && q.pics ? NML_PIC_SLOTS.map(s => (q.pics[s] || []).slice()) : null;
+    return JSON.stringify([...NML_GROUPS.map(g => st[g].slice().sort()), d, q ? q.plan : null, pics]);
 }
 function nmlBuildMenu(q, active) {
     q.choices2 = q.choices2 || {};
@@ -223,8 +225,10 @@ function nmlBuildMenu(q, active) {
         const valid = k => (nmIsCustomKey(k) && nmCustomMeal(k)) || nmHasOpt(q.plan, slot, k);
         if (rebuild || !valid(cur)) {
             const r = nmlRank(q.plan, slot, true, used);
-            if (r[0]) q.choices[slot] = r[0];
-            q.choices2[slot] = r[1] || null;
+            // 🍽️ picked by their picture: these two are the cards ("this or this"); one picture → the best other one beside it
+            const pk = nmlPicked(q, slot);
+            if (pk.length) { q.choices[slot] = pk[0]; q.choices2[slot] = pk[1] || r.find(o => o !== pk[0]) || null; }
+            else { if (r[0]) q.choices[slot] = r[0]; q.choices2[slot] = r[1] || null; }
         } else if (q.choices2[slot] && !valid(q.choices2[slot])) q.choices2[slot] = null;
         // a saved menu with one option in a meal: the second card is the best one that fits (two options in every meal)
         if (!q.choices2[slot]) q.choices2[slot] = nmlRank(q.plan, slot, true, used).find(o => o !== q.choices[slot]) || null;
@@ -315,4 +319,64 @@ function nmlWords(slot, idx) {
 function nmlMenuNotesHtml() {
     const line = (icon, txt) => `<p><span class="nml-note-ic" aria-hidden="true">${icon}</span><span>${nmEsc(txt)}</span></p>`;
     return `<div class="nml-notes">${line('💜', t('nml_note_stay'))}${line('✍️', t('nml_note_other').replace('{words}', t('nml_words')))}${line('🕐', t('nml_note_order'))}</div>`;
+}
+
+// ---------- 🍽️ the pictures step ----------
+// her ask 2026-12-22: "pictures of which meals are preferred for breakfast and lunch - an omelet on a plate or in a pita, if
+// someone likes sandwiches more or setting a table - so the eyes and the stomach connect, not just a questionnaire".
+// Breakfast (meal1) and lunch (meal2) only, and only the meals whose picture is what will really be on the plate
+// (nmpForKey - a diet or a liked protein that changes the dish hides it). Up to 2 per meal: they become the two cards of the
+// menu ("this or this"); the other meals follow the likes. The step shows only when a meal has 2 pictures or more
+const NML_PIC_SLOTS = ['meal1', 'meal2'];
+const NML_PIC_MAX = 2;
+const NML_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// the options of a meal that have their picture, the liked ones first
+function nmlPicOpts(q, slot) {
+    if (typeof nmpForKey !== 'function' || !q || !NEW_ME_PLANS[q.plan] || !NEW_ME_PLANS[q.plan][slot]) return [];
+    return nmlRank(q.plan, slot, false).map(o => ({ o, id: nmpForKey(nmItemKey(q.plan, slot, o)) })).filter(x => x.id);
+}
+function nmlPicSlots(q) {
+    const active = typeof nmQuizActive === 'function' ? nmQuizActive() : NML_PIC_SLOTS;
+    return NML_PIC_SLOTS.filter(s => active.includes(s) && nmlPicOpts(q, s).length >= 2);
+}
+function nmlPicsOn(q) { return !!q && nmlPicSlots(q).length > 0; }
+// what was picked and is still offered
+function nmlPicked(q, slot) {
+    const arr = q && q.pics && Array.isArray(q.pics[slot]) ? q.pics[slot] : [];
+    if (!arr.length) return [];
+    const offered = nmlPicOpts(q, slot).map(x => x.o);
+    return arr.filter(o => offered.includes(o)).slice(0, NML_PIC_MAX);
+}
+function nmlPicsHtml(q) {
+    return `<h3 class="nm-step-title">${nmEsc(t('nm_q_pics_title'))}</h3>
+        ${nmlPicSlots(q).map(slot => {
+            const on = nmlPicked(q, slot);
+            return `<div class="nml-pics-slot" data-slot="${slot}">
+                <div class="nml-pics-head"><span class="nm-slot-name">${nmEsc(nmSlotName(slot))}</span><span class="nml-pics-max">${nmEsc(t('nm_pics_up_to').replace('{n}', nmFmt(NML_PIC_MAX)))}</span></div>
+                <div class="nml-pics" role="group" aria-label="${nmEsc(nmSlotName(slot))}">${nmlPicOpts(q, slot).map(({ o, id }) => {
+                    const sel = on.includes(o);
+                    const ik = nmItemKey(q.plan, slot, o);
+                    const name = (typeof nmcTitle === 'function' && nmcTitle(ik)) || nmOptText(q.plan, slot, o, true);
+                    return `<button type="button" class="nml-pic${sel ? ' on' : ''}" aria-pressed="${sel}" data-opt="${o}" onclick="nmlPicToggle('${slot}', '${o}')">
+                        ${nmpPicHtml(id, { still: true })}
+                        <span class="nml-pic-name">${nmEsc(name)}</span>
+                        <span class="nml-pic-check" aria-hidden="true">${NML_CHECK}</span>
+                    </button>`;
+                }).join('')}</div>
+            </div>`;
+        }).join('')}`;
+}
+// a tap picks / lets go; a third picture takes the place of the first one picked
+function nmlPicToggle(slot, opt) {
+    const q = typeof nmQuiz !== 'undefined' ? nmQuiz : null;
+    if (!q) return;
+    q.pics = q.pics || {};
+    let arr = nmlPicked(q, slot);
+    if (arr.includes(opt)) arr = arr.filter(x => x !== opt);
+    else { arr.push(opt); if (arr.length > NML_PIC_MAX) arr.shift(); }
+    q.pics[slot] = arr;
+    const sc = typeof nmScroller === 'function' ? nmScroller() : null;
+    const top = sc ? sc.scrollTop : 0;
+    nmRenderQuiz(nmRoot());
+    if (sc) sc.scrollTop = top;
 }

@@ -44,6 +44,8 @@ const SYNC_LS_KEYS = [
     'weekwise_myday_tab_order2_{u}', 'weekwise_gv_goal_order_{u}',
     // 💜 NOT10 Nourish+: מה אוהבים לאכול (התפריט נבנה מזה - nm-likes.js)
     'weekwise_nm_likes_{u}',
+    // 💜 Nourish+: people around make good eating harder? "yes" = a gentle tip about once a week (nm-people.js)
+    'weekwise_nm_people_{u}',
     // 🍽️ Nourish+: hunger before each meal (1–5) + when Sky last told what it shows (new-me.js nmHb*)
     'weekwise_nm_hunger_{u}',
     // 🔄 Nourish+: the swap of the week was answered this week / swaps declined lately; 🌱 the new food of the week (new-me.js nmSw* / nmNf*)

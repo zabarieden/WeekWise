@@ -921,6 +921,8 @@ function naiSkyBubbleKind() {
     if (!nmProfile) return null;
     // once a week: what the hunger-before-meals answers show (new-me.js nmHb*, no AI)
     if (typeof nmHbBubbleDue === 'function' && nmHbBubbleDue()) return 'hunger';
+    // about once a week, for whoever said people around make good eating harder: a small gentle tip (nm-people.js, no AI)
+    if (typeof nmpeDue === 'function' && nmpeDue()) return 'people';
     const st = naiSkyState();
     if (typeof nmCheckinOpen === 'function' && nmCheckinOpen()) return st.eve ? null : 'eve';
     if (st.mem) return null;
@@ -932,7 +934,7 @@ function naiSkyBubbleHtml() {
     const kind = naiSkyBubbleKind();
     if (!kind) return '';
     const a = nmTipAnchor(naiSkyPos());
-    return `<button type="button" class="nmh-weektip nai-sky-bub" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="naiOpenSky('${kind}')"><span class="nmh-weektip-ic">${kind === 'hunger' ? NM_HB_SVG : kind === 'eve' ? NAI_MOON_SVG : NAI_NOTE_SVG}</span><span class="nmh-weektip-t">${nmEsc(t(kind === 'hunger' ? 'nm_hb_bub' : kind === 'eve' ? 'naisky_eve_bub' : 'naisky_mem_bub'))}</span></button>`;
+    return `<button type="button" class="nmh-weektip nai-sky-bub" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="naiOpenSky('${kind}')"><span class="nmh-weektip-ic">${kind === 'hunger' ? NM_HB_SVG : kind === 'people' ? NMPE_SVG : kind === 'eve' ? NAI_MOON_SVG : NAI_NOTE_SVG}</span><span class="nmh-weektip-t">${nmEsc(t(kind === 'hunger' ? 'nm_hb_bub' : kind === 'people' ? 'nm_people_bub' : kind === 'eve' ? 'naisky_eve_bub' : 'naisky_mem_bub'))}</span></button>`;
 }
 function naiSkyInsertBubble() {
     const hall = document.querySelector('#new-me-root .nmh');
@@ -946,6 +948,7 @@ function naiSkyInsertBubble() {
 function naiOpenSky(kind) {
     document.querySelectorAll('.nai-sky-bub').forEach(b => b.remove());
     if (kind === 'hunger') nmHbOpenSky();
+    else if (kind === 'people') nmpeOpen();
     else if (kind === 'eve') naiOpenSkyEve(); else naiOpenSkyMem();
 }
 

@@ -2010,11 +2010,15 @@ function nmStartQuiz(fromSettings, fresh) {
 // menuOnly = "בניית התפריט" מההגדרות של התוכנית, למי שכבר מילא את השאלון: רק שני השלבים האלה
 // 💜 2026-12-20 (בקשתה: "לפני זה אמור להיות השאלון של הצמחוני / צליאקי" + "שישאל מה אוהבים ומזה יכין"): 'fit' = תזונה
 // מיוחדת (לפני התוכנית - הריון משנה אותה), 'likes' = מה אוהבים לאכול, ממש לפני התפריט שנבנה מזה (nm-likes.js)
+// 🍽️ 2026-12-22: 'pics' = לבחור בתמונות מה מתחשק לבוקר ולצהריים (nm-likes.js), אחרי מה שאוהבים - רק כשיש לפחות 2 תמונות
+// בארוחה. 'people' = שאלה עדינה אם אנשים סביב מקשים על אכילה טובה (nm-people.js) - "כן" = טיפ עדין מדי פעם
 function nmQuizSteps() {
     const has = typeof nmlLikesHtml === 'function';
-    if (nmQuiz && nmQuiz.menuOnly) return has ? ['fit', 'times', 'names', 'likes', 'menu'] : ['times', 'names', 'menu'];
+    const pics = has && typeof nmlPicsOn === 'function' && nmlPicsOn(nmQuiz) ? ['pics'] : [];
+    if (nmQuiz && nmQuiz.menuOnly) return has ? ['fit', 'times', 'names', 'likes', ...pics, 'menu'] : ['times', 'names', 'menu'];
+    const people = typeof nmpeStepHtml === 'function' ? ['people'] : [];
     // המכתב מהעבר כבר לא נכתב בשאלון (2026-12-18, בחירה 8 של המתנה בסוף) - מכתב שנכתב בעבר עדיין נפתח בבקבוק ובמתנה
-    return has ? ['agree', 'about', 'fit', 'plan', 'free', 'times', 'names', 'likes', 'menu'] : ['agree', 'about', 'plan', 'free', 'times', 'names', 'menu'];
+    return has ? ['agree', 'about', 'fit', 'plan', 'free', ...people, 'times', 'names', 'likes', ...pics, 'menu'] : ['agree', 'about', 'plan', 'free', ...people, 'times', 'names', 'menu'];
 }
 function nmQuizTotal() { return nmQuizSteps().length; }
 function nmQuizStepId() { return nmQuiz ? nmQuizSteps()[nmQuiz.step] : null; }
@@ -2044,7 +2048,7 @@ function nmQuizDraftKey() { return `weekwise_nm_quiz_draft_${currentUserId || 'x
 function nmQuizSaveDraft() {
     const q = nmQuiz;
     if (!q || q.menuOnly || q.fromSettings) return;
-    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline', 'freeAns', 'freeDay', 'likesBuilt'];
+    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline', 'freeAns', 'freeDay', 'likesBuilt', 'pics'];
     const data = { at: Date.now(), q: Object.fromEntries(keep.map(k => [k, q[k]])), stepId: nmQuizStepId(), times: nmTimes && nmTimes.inQuiz ? nmTimes : null };
     try { localStorage.setItem(nmQuizDraftKey(), JSON.stringify(data)); } catch { /* פרטי */ }
 }
@@ -2115,6 +2119,10 @@ function nmRenderQuiz(root) {
         body = nmlFitHtml(q);
     } else if (id === 'likes') {
         body = nmlLikesHtml(q);
+    } else if (id === 'pics') {
+        body = nmlPicsHtml(q);
+    } else if (id === 'people') {
+        body = nmpeStepHtml(q);
     } else if (id === 'free') {
         body = `
             <h3 class="nm-step-title">${nmEsc(t('nm_free_day_title'))}</h3>
