@@ -885,8 +885,9 @@ async function wkRoutineTabFor(w) {
 }
 async function syncWorkoutToRoutine(w, on) {
     if (!supabaseClient || !currentUserId || !w) return;
-    if (on && w.time && !wkIsRest(w)) {
-        const payload = { title: wkRoutineTitle(w), time: w.time, days_of_week: wkDays(w).join(',') };
+    // a workout with no time is in the routine too - in its "no time" part (her 12-22: "I don't have to have a time if I don't want")
+    if (on && !wkIsRest(w)) {
+        const payload = { title: wkRoutineTitle(w), time: w.time || null, days_of_week: wkDays(w).join(',') };
         // 🔗 הבלוק שנבחר בחלון האימון (undefined = לא לגעת בבלוק הקיים)
         if (w.block_name !== undefined) payload.block_name = String(w.block_name || '').trim().slice(0, 40) || null;
         if (w.routine_item_id) {
@@ -921,7 +922,8 @@ async function syncRoutineEditToWorkout(itemId, payload) {
     const tabDays = routineTabWeekdays(tab);
     let days = routineItemDays({ days_of_week: payload.days_of_week });
     if (tabDays.length) days = days.filter(d => tabDays.includes(d));
-    const updates = { time: String(payload.time || '').slice(0, 5) || w.time, days: days.length ? days : wkDays(w), updated_at: new Date().toISOString() };
+    // the routine item's time taken off → the workout has no time either
+    const updates = { time: String(payload.time || '').slice(0, 5) || null, days: days.length ? days : wkDays(w), updated_at: new Date().toISOString() };
     await supabaseClient.from('workout_plan').update(updates).eq('id', w.id).eq('user_id', currentUserId);
     Object.assign(w, updates);
     renderWorkoutPlan();
@@ -1976,7 +1978,6 @@ async function saveWorkoutDraft() {
     }
     const reminderMinutes = rest ? 0 : (Number(d.reminder) > 0 ? Math.min(1440, Math.round(Number(d.reminder))) : 0);
     if (reminderMinutes && !d.time) { showAppToast(t('workout_reminder_need_time'), 'error'); const tb = document.getElementById('wk-time-btn'); if (tb) tb.focus(); return; }
-    if (!rest && d.inRoutine && !d.time) { showAppToast(t('workout_routine_need_time'), 'error'); const tb = document.getElementById('wk-time-btn'); if (tb) tb.focus(); return; }
     const exercises = !rest && wkHasExercises({ kind: d.kind })
         ? d.exercises.filter(e => e.name).map(wkExSave)
         : [];
