@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=946" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=947" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -4721,6 +4721,28 @@
             </div>
         </div>
 
+        <!-- 📋 the details of a ready routine before it is added (her ask 2026-12-22) - every item, editable; openRoutineTplPreview -->
+        <div id="modal-routine-tpl-preview" class="apple-modal">
+            <div class="modal-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <h3 id="rtp-title"></h3>
+                <div class="rtp-medical hidden" id="rtp-medical">
+                    <b>⚕️ <span data-i18n="routine_tpl_medical_title">Important before you start</span></b>
+                    <p data-i18n="routine_tpl_medical_text">This is a general routine, not medical advice.</p>
+                </div>
+                <label class="rtp-name-field"><span data-i18n="routine_tpl_name_label">Tab name</span>
+                    <input type="text" id="rtp-name" maxlength="60" autocomplete="off"></label>
+                <div class="rtp-list" id="rtp-list"></div>
+                <div class="rtp-add" id="rtp-add">
+                    <div class="rtp-row rtp-add-row" id="rtp-add-row"><textarea id="rtp-add-title" class="rtp-item-title" rows="1" maxlength="120" autocomplete="off" data-i18n-placeholder="daily_board_add_item_btn" data-i18n-aria-label="daily_board_add_item_btn" placeholder="Add item" aria-label="Add item"></textarea><button type="button" class="rtp-plus" onclick="routineTplAddRow()" data-i18n-aria-label="daily_board_add_item_btn" aria-label="Add item">＋</button></div>
+                </div>
+                <div class="action-buttons-wrap">
+                    <button type="button" class="btn-primary" id="rtp-ok" data-i18n="routine_tpl_add_btn">Add to My Routine</button>
+                    <button type="button" class="btn-clear-specific" onclick="closeRoutineTplPreview()" data-i18n="cancel_btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+
         <!-- 🌴 ימי חופש: אילו ימים, ומה השגרה בהם (בלי לו״ז / שגרה משלי / לספר ל-AI) - ר' openRoutineDaysOff ב-app.js -->
         <div id="modal-routine-daysoff" class="apple-modal">
             <div class="modal-sheet">
@@ -5657,10 +5679,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=896"></script>
+    <script src="i18n/core.js?v=898"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=88"></script>
-    <script src="app.js?v=899"></script>
+    <script src="app.js?v=900"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->

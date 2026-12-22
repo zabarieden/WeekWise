@@ -13642,7 +13642,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_start', ids: ['welcome', 'app_tour', 'video_guide', 'ai_help', 'discover', 'menu_groups', 'cat_switches', 'switch_daily_weekly_monthly', 'other_manual_option', 'press_twice', 'dictation', 'share_whatsapp', 'share_images', 'app_icon'] },
     // מסך הבית: "היום שלי", חיפוש, פתק מהיר, פוקוס ונגיעות אישיות (ר' home.js)
     { tab: 'general', head: 'faq_cat_home', ids: ['my_day', 'friend_challenge_link', 'myday_all_done', 'myday_food', 'fd_mood', 'fd_menu', 'myday_tabs_order', 'fixed_edit', 'home_search', 'home_note_line', 'home_note_glow','home_lists_btn', 'home_focus', 'place_nav', 'focus_food', 'focus_goals_pos', 'home_recipes_shortcut', 'home_countdown', 'good_things', 'home_weather', 'weather_rain', 'weather_unit', 'weather_place', 'weather_chip', 'weather_calendar', 'home_calorie_badge', 'quick_date_peek'] },
-    { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
+    { tab: 'general', head: 'faq_cat_routine', ids: ['daily_board', 'routine_add_templates', 'routine_tpl_preview', 'routine_starter', 'routine_ai', 'routine_plan', 'routine_week_talk', 'routine_day_tabs', 'routine_daysoff', 'routine_exact_time', 'routine_notime_pos', 'routine_all_done', 'routine_item_days', 'routine_clash', 'routine_blocks', 'routine_food_block', 'routine_day_note', 'habits_streaks', 'routine_nudge'] },
     // 🛒 רשימת קניות חכמה (2026-10-20): ↺/✕, משלוח בדרך, מחלקות, כמות ושיתוף
     { tab: 'general', head: 'faq_cat_notes', ids: ['drag_note_to_schedule', 'quick_note_shopping_list', 'quick_note_apple', 'quick_note_view_full_lists', 'restore_deleted_note', 'note_long', 'note_written_at', 'note_important', 'notes_sticky_look', 'shop_two_buttons', 'shop_cart', 'shop_delivery', 'shop_departments', 'shop_share_qty', 'shop_holidays', 'shop_basics', 'shop_star', 'work_tasks', 'work_quick', 'work_project', 'work_voice', 'work_link', 'work_focus', 'work_home', 'links', 'links_share', 'keep', 'my_lists', 'dream_journal', 'dream_journal_home', 'dream_journal_done'] },
     { tab: 'general', head: 'faq_cat_bag', ids: ['my_bag', 'bag_examples_list', 'bag_task_today', 'bag_pockets', 'my_notebooks', 'bag_nb_order', 'nb_shopping_link', 'what_are_tables', 'table_views', 'table_shopping_link', 'table_column_types', 'table_select_colors'] },
@@ -22795,7 +22795,7 @@ function renderRoutineTemplates() {
         const list = routineTemplateCat === 'all' ? ROUTINE_READY_TEMPLATES : ROUTINE_READY_TEMPLATES.filter(tpl => tpl.cat === routineTemplateCat);
         readyGrid.innerHTML = list.map(tpl => tile(tpl.icon, t(`routine_tpl_${tpl.id}`),
             tpl.medical ? t('routine_tpl_medical_short') : t('routine_tpl_items_count').replace('{n}', parseRoutineTemplateItems(t(`routine_tpl_${tpl.id}_items`)).length),
-            `applyRoutineReadyTemplate('${tpl.id}')`, tpl.free)).join('');
+            `openRoutineTplPreview('${tpl.id}')`, tpl.free)).join('');
     }
 }
 
@@ -22884,7 +22884,153 @@ async function applyRoutineDaysTemplate(templateId) {
     showAppToast(msg);
 }
 
-async function applyRoutineReadyTemplate(templateId, medicalOk) {
+// 📋 a ready routine opens its details first (her ask 2026-12-22: "before I choose it I want its details - and a way to edit it
+// before it goes into the routine, for all the ready templates"): every item with its time (and the ones with no time), the
+// tab name; change a name or a time, delete, add - and only "Add to My Routine" creates the tab. A recovery routine shows the
+// "consult a doctor" note at the top of the same window, and its button is "Got it, add it"
+let routineTplDraft = null;   // { id, name, items: [{ time: 'HH:MM' | null, title }] }
+function routineTplItemsOf(tpl) {
+    // items with no time stay (they go to "No set time"); with a time - only in the board's hours (05:00-23:59)
+    return parseRoutineTemplateItems(t(`routine_tpl_${tpl.id}_items`)).filter(it => it.hour === null || routineBucketOfHour(it.hour))
+        .map(it => ({ time: routineItemTime(it), title: it.title }));
+}
+function openRoutineTplPreview(templateId) {
+    const tpl = ROUTINE_READY_TEMPLATES.find(x => x.id === templateId);
+    const sheet = document.getElementById('modal-routine-tpl-preview');
+    if (!tpl) return;
+    if (!sheet) { applyRoutineReadyTemplate(templateId, true); return; }
+    routineTplDraft = { id: tpl.id, name: `${tpl.icon} ${t('routine_tpl_' + tpl.id)}`, items: routineTplItemsOf(tpl), add: { time: null } };
+    document.getElementById('rtp-title').textContent = `${tpl.icon} ${t('routine_tpl_' + tpl.id)}`;
+    document.getElementById('rtp-medical').classList.toggle('hidden', !tpl.medical);
+    const nameIn = document.getElementById('rtp-name');
+    nameIn.value = routineTplDraft.name;
+    nameIn.oninput = () => { if (routineTplDraft) routineTplDraft.name = nameIn.value; };
+    const ok = document.getElementById('rtp-ok');
+    ok.textContent = t(tpl.medical ? 'routine_tpl_medical_ok' : 'routine_tpl_add_btn');
+    ok.onclick = () => routineTplPreviewSave(ok);
+    const addIn = document.getElementById('rtp-add-title');
+    addIn.value = '';
+    addIn.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); routineTplAddRow(); } };
+    addIn.oninput = () => routineTplFit(addIn);
+    routineTplRenderAddTime();
+    routineTplRenderList();
+    sheet.classList.add('open');
+    const body = sheet.querySelector('.modal-sheet');
+    if (body) body.scrollTop = 0;
+    // the heights are known only once the window is shown
+    requestAnimationFrame(() => sheet.querySelectorAll('textarea.rtp-item-title').forEach(routineTplFit));
+}
+function closeRoutineTplPreview() {
+    if (typeof nmCloseTimePickers === 'function') nmCloseTimePickers();
+    document.getElementById('modal-routine-tpl-preview').classList.remove('open');
+    routineTplDraft = null;
+}
+// the list: the items with a time by their time, then "No set time". Each row: the time (the app's time picker), the name (written
+// right in the row), ✕
+function routineTplRenderList() {
+    const d = routineTplDraft;
+    const box = document.getElementById('rtp-list');
+    if (!d || !box) return;
+    if (typeof nmCloseTimePickers === 'function') nmCloseTimePickers();
+    const esc = escapeHtmlForReport;
+    const order = d.items.map((it, i) => i);
+    const timed = order.filter(i => d.items[i].time).sort((a, b) => d.items[a].time.localeCompare(d.items[b].time) || a - b);
+    const untimed = order.filter(i => !d.items[i].time);
+    const row = i => {
+        const it = d.items[i];
+        const time = it.time && typeof nmTimeBtnHtml === 'function'
+            ? nmTimeBtnHtml('rtp-' + i, it.time, t('nm_swap_time'), v => routineTplSetTime(i, v))
+            : '';
+        return `<div class="rtp-row${it.time ? '' : ' is-notime'}" data-i="${i}">${time}<textarea class="rtp-item-title" rows="1" maxlength="120" aria-label="${esc(t('daily_board_add_item_btn'))}" oninput="routineTplSetTitle(${i}, this.value); routineTplFit(this)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }">${esc(it.title)}</textarea><button type="button" class="rtp-del" aria-label="${esc(t('daily_board_delete_item_btn'))}" title="${esc(t('daily_board_delete_item_btn'))}" onclick="routineTplDelete(${i})">✕</button></div>`;
+    };
+    box.innerHTML = timed.map(row).join('')
+        + (untimed.length ? `<div class="rtp-group">${esc(t('routine_notime_label'))}</div>${untimed.map(row).join('')}` : '');
+    box.querySelectorAll('textarea').forEach(routineTplFit);
+    const ok = document.getElementById('rtp-ok');
+    if (ok) ok.disabled = !d.items.some(it => String(it.title || '').trim());
+}
+// a name is never cut: the field grows to show all of it
+function routineTplFit(el) {
+    if (!el || !el.offsetParent) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight + 2}px`;
+}
+function routineTplSetTitle(i, v) {
+    if (!routineTplDraft || !routineTplDraft.items[i]) return;
+    routineTplDraft.items[i].title = v;
+    const ok = document.getElementById('rtp-ok');
+    if (ok) ok.disabled = !routineTplDraft.items.some(it => String(it.title || '').trim());
+}
+// a time outside the board's hours (00:00-04:59) has no place in My Routine - the time stays as it was
+function routineTplTimeOk(v) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(v || '') && !!routineBucketOfHour(Number(v.slice(0, 2))); }
+function routineTplSetTime(i, v) {
+    const d = routineTplDraft;
+    if (!d || !d.items[i]) return;
+    // the picker calls this on the hour and again on the minutes; the list is drawn again only when it closes
+    clearTimeout(routineTplSetTime.timer);
+    routineTplSetTime.timer = setTimeout(() => {
+        if (!routineTplDraft || !routineTplDraft.items[i]) return;
+        if (!routineTplTimeOk(v)) { showAppToast(t('routine_tpl_hour_range')); routineTplRenderList(); return; }
+        routineTplDraft.items[i].time = v;
+        if (!document.querySelector('#rtp-list .nm-time-picker')) routineTplRenderList();
+    }, 60);
+}
+function routineTplDelete(i) {
+    const d = routineTplDraft;
+    if (!d || !d.items[i]) return;
+    d.items.splice(i, 1);
+    routineTplRenderList();
+}
+// the add row: a name, and a time (or "No set time" until one is picked)
+function routineTplRenderAddTime() {
+    const row = document.getElementById('rtp-add-row');
+    if (!row || !routineTplDraft || typeof nmTimeBtnHtml !== 'function') return;
+    // the time button is the row's first child, so the picker opens under the whole row
+    row.querySelectorAll('.nm-time-btn').forEach(b => b.remove());
+    const cur = routineTplDraft.add.time;
+    row.insertAdjacentHTML('afterbegin', nmTimeBtnHtml('rtp-add', cur || t('routine_item_no_time'), t('nm_swap_time'), v => {
+        if (!routineTplDraft) return;
+        clearTimeout(routineTplRenderAddTime.timer);
+        routineTplRenderAddTime.timer = setTimeout(() => {
+            if (!routineTplDraft) return;
+            if (!routineTplTimeOk(v)) { showAppToast(t('routine_tpl_hour_range')); routineTplDraft.add.time = null; if (!document.querySelector('#rtp-add .nm-time-picker')) routineTplRenderAddTime(); return; }
+            routineTplDraft.add.time = v;
+            const b = row.querySelector('.nm-time-btn');
+            if (b) b.classList.remove('is-empty');
+        }, 60);
+    }));
+    const btn = row.querySelector('.nm-time-btn');
+    if (btn) btn.classList.toggle('is-empty', !cur);
+}
+function routineTplAddRow() {
+    const d = routineTplDraft;
+    const input = document.getElementById('rtp-add-title');
+    const title = String((input && input.value) || '').trim();
+    if (!d || !title) { if (input) input.focus(); return; }
+    d.items.push({ time: d.add.time, title: title.slice(0, 120) });
+    d.add.time = null;
+    input.value = '';
+    routineTplFit(input);
+    routineTplRenderAddTime();
+    routineTplRenderList();
+    input.focus();
+}
+async function routineTplPreviewSave(btn) {
+    const d = routineTplDraft;
+    if (!d) return;
+    // what is written in the add row (and not added yet) comes in too
+    const pending = String((document.getElementById('rtp-add-title') || {}).value || '').trim();
+    if (pending) d.items.push({ time: d.add.time, title: pending.slice(0, 120) });
+    const items = d.items.map(it => ({ time: it.time, title: String(it.title || '').trim() })).filter(it => it.title);
+    if (!items.length) return;
+    if (btn) btn.disabled = true;
+    const id = d.id;
+    const name = String(d.name || '').trim();
+    closeRoutineTplPreview();
+    await applyRoutineReadyTemplate(id, true, { name, items });
+}
+
+async function applyRoutineReadyTemplate(templateId, medicalOk, edited) {
     const tpl = ROUTINE_READY_TEMPLATES.find(x => x.id === templateId);
     if (!tpl || !supabaseClient || !currentUserId) return;
     if (!isPremiumUser && !tpl.free) { closeModal('modal-routine-add-choice'); openPremiumUpgradeModal(); return; }
@@ -22897,11 +23043,12 @@ async function applyRoutineReadyTemplate(templateId, medicalOk) {
             return;
         }
     }
-    // פריטים בלי שעה נשארים (נכנסים ל"בלי שעה"); פריט עם שעה - רק בשעות של הלוח (05:00-23:59)
-    const items = parseRoutineTemplateItems(t(`routine_tpl_${tpl.id}_items`)).filter(it => it.hour === null || routineBucketOfHour(it.hour));
+    // 📋 edited = what was changed in the details window (openRoutineTplPreview); otherwise the template as it is
+    const items = edited && Array.isArray(edited.items) ? edited.items.map(it => ({ hour: it.time ? Number(it.time.slice(0, 2)) : null, time: it.time, title: it.title }))
+        : parseRoutineTemplateItems(t(`routine_tpl_${tpl.id}_items`)).filter(it => it.hour === null || routineBucketOfHour(it.hour));
     if (!items.length) return;
     const hours = routineHoursForItems(items);
-    const name = uniqueRoutineTabName(`${tpl.icon} ${t('routine_tpl_' + tpl.id)}`);
+    const name = uniqueRoutineTabName((edited && edited.name) || `${tpl.icon} ${t('routine_tpl_' + tpl.id)}`);
     const { data, error } = await supabaseClient.from('routine_tabs').insert({
         user_id: currentUserId, username: currentUsername, name, sort_order: nextRoutineTabSortOrder(), custom_hours: hours,
     }).select('*').single();

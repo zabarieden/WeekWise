@@ -18654,6 +18654,35 @@ button.nmp-pic:focus-visible { outline: 2px solid var(--accent-purple); outline-
 .nmpe-sheet .nm-celebrate-actions { grid-template-columns: 1fr; }
 .nmpe-off { font-size: .86rem; }
 
+/* 📋 the details of a ready routine before it is added (openRoutineTplPreview) - every item, editable */
+#modal-routine-tpl-preview, #modal-routine-medical { z-index: 2600; }
+#modal-routine-tpl-preview .modal-sheet { text-align: start; max-height: 88vh; overflow-y: auto; }
+#rtp-title { margin: 0 0 12px; text-wrap: balance; }
+.rtp-medical { margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--accent-purple) 30%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 8%, var(--bg-row)); color: var(--text-primary); }
+.rtp-medical p { margin: 4px 0 0; font-size: .9rem; line-height: 1.5; }
+.rtp-name-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; font-size: .86rem; font-weight: 700; color: var(--text-secondary); }
+#rtp-name, .rtp-item-title { width: 100%; min-width: 0; box-sizing: border-box; background-color: var(--bg-glass); border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 14px; padding: 9px 10px; font-size: .9rem; font-family: inherit; font-weight: 600; outline: none; overflow-wrap: break-word; }
+#rtp-name:focus, .rtp-item-title:focus { border-color: var(--accent-purple); }
+.rtp-list { display: flex; flex-direction: column; gap: 8px; }
+.rtp-row { display: flex; align-items: center; gap: 6px; }
+.rtp-row .nm-time-btn { min-width: 62px; min-height: 38px; padding: 6px 8px; font-size: .9rem; }
+.rtp-row .nm-time-btn.is-empty { min-width: 0; font-size: .82rem; font-weight: 700; color: var(--text-secondary); }
+.rtp-row .rtp-item-title { flex: 1 1 auto; }
+textarea.rtp-item-title { display: block; resize: none; overflow: hidden; line-height: 1.35; min-height: 42px; field-sizing: content; }
+.rtp-row.is-notime .rtp-item-title { font-weight: 600; }
+.rtp-del, .rtp-plus { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-secondary); font: inherit; font-size: .95rem; cursor: pointer; }
+.rtp-plus { border-color: color-mix(in srgb, var(--accent-purple) 45%, var(--border-color)); color: var(--accent-purple); font-size: 1.15rem; font-weight: 800; }
+.rtp-del:hover, .rtp-del:focus-visible { color: var(--accent-purple); border-color: var(--accent-purple); }
+.rtp-group { margin: 8px 0 0; font-size: .82rem; font-weight: 800; letter-spacing: .02em; color: var(--text-secondary); }
+.rtp-add { margin: 14px 0 4px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+/* the add row: the text on its own line, the time and ＋ under it */
+.rtp-add-row { flex-wrap: wrap; }
+.rtp-add-row textarea.rtp-item-title { order: -1; flex: 1 1 100%; }
+.rtp-add-row .rtp-plus { margin-inline-start: auto; }
+#modal-routine-tpl-preview .nm-time-picker { padding-bottom: 6px; }
+#modal-routine-tpl-preview .action-buttons-wrap { margin-top: 14px; }
+#rtp-ok:disabled { opacity: .5; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }
