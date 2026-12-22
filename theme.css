@@ -18308,14 +18308,20 @@ html[dir="ltr"] .dj-back svg { transform: scaleX(-1); }
 .dj-demo .dj-body { overflow: hidden; }
 .dj-demo-tag { flex: none; padding: 3px 12px; border-radius: 999px; font-size: .8rem; font-weight: 800; background: color-mix(in srgb, var(--accent-purple) 20%, var(--bg-sheet)); border: 1px solid var(--border-color); }
 .dj-tour-box { position: absolute; left: 10px; right: 10px; border-radius: 20px; pointer-events: none; }
-/* home: "My dream: …" */
-.home-dream-line { display: flex; align-items: center; gap: 8px; max-width: min(100%, 340px); margin: 6px auto 2px; padding: 8px 14px 8px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 40%, var(--border-color)); background: color-mix(in srgb, var(--bg-glass, var(--bg-row)) 85%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--text-primary); font: inherit; font-size: .92rem; text-align: start; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .14); }
-html[dir="rtl"] .home-dream-line { padding: 8px 10px 8px 14px; }
+/* home: one line with the next step to the dream (her pick 11) */
+.home-dream-line { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: min(100%, 360px); margin: 6px auto 2px; padding: 6px 14px 6px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, #e0a93a 38%, var(--border-color)); background: color-mix(in srgb, var(--bg-row) 70%, transparent); color: var(--text-primary); font-size: .92rem; box-sizing: border-box; }
+html[dir="rtl"] .home-dream-line { padding: 6px 8px 6px 14px; }
 .home-dream-line.hidden { display: none; }
+/* בחירתה 11 (2026-12-22): עיגול זהב שמסמן את הצעד הבא ישר מהבית, ונגיעה בטקסט פותחת את היומן */
+.hdl-check { flex: none; width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 2px solid #e0a93a; background: transparent; color: transparent; cursor: pointer; transition: background .25s ease, color .25s ease, transform .2s ease; }
+.hdl-check svg { width: 15px; height: 15px; }
+.hdl-check:hover, .hdl-check:focus-visible { color: color-mix(in srgb, #e0a93a 65%, transparent); }
+.hdl-check.is-done { background: linear-gradient(135deg, #f4c95d, #e0a93a); color: #fff; transform: scale(1.08); }
+.hdl-open { flex: 1 1 auto; min-width: 0; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; line-height: 1.4; overflow-wrap: anywhere; cursor: pointer; }
+.hdl-open b { color: var(--accent-purple); font-weight: 800; }
 .hdl-ic { flex: none; width: 26px; height: 26px; display: grid; place-items: center; }
 .hdl-ic .dri, .hdl-ic .dj-book-svg { width: 22px; height: 22px; }
-.hdl-t { min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
-.hdl-t b { color: var(--accent-pink); font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .hdl-check { transition: none; } }
 /* the dream list in "For me": open a journal for this dream */
 .dream-to-dj { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(139, 92, 246, .35); background: rgba(139, 92, 246, .1); color: inherit; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .dream-to-dj .dj-book-svg { width: 18px; height: 18px; }
@@ -18610,6 +18616,19 @@ button.nmp-pic:focus-visible { outline: 2px solid var(--accent-purple); outline-
 .nmp-sheet .nmp-big-name { margin: 2px 0 4px; text-align: center; overflow-wrap: anywhere; }
 .nmp-sheet .nmp-big-text { margin: 0 0 12px; text-align: center; overflow-wrap: anywhere; }
 @media (max-width: 380px) { .nmp-pic { width: 74px; height: 74px; } .nmp-pic.nmp-sm { width: 54px; height: 54px; } .nmp-row { gap: 10px; } }
+
+/* 💾 "שמירה" ביומן החלומות + זוהר זהב (בחירתה 6, 2026-12-22): פס בתחתית בזמן הכתיבה, ואחרי השמירה התיבה זוהרת רגע
+   ומופיעה השורה "נשמר ביומן" */
+.dj-savebar { flex: none; position: relative; z-index: 2; display: flex; justify-content: center; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border-color); background: color-mix(in srgb, var(--bg-sheet) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: djBarIn .22s ease both; }
+.dj-savebar[hidden] { display: none; }
+.dj-savebar .dj-save-btn { width: 100%; max-width: 420px; }
+@keyframes djBarIn { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.dj-in-wrap { border-radius: 16px; transition: box-shadow .35s ease; }
+.dj-in-wrap.is-saved { box-shadow: 0 0 0 2px rgba(242, 196, 109, .8), 0 0 22px rgba(242, 196, 109, .45); }
+.dj-saved-line { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px 0 0; color: #f2c46d; font-weight: 800; font-size: .88rem; transition: opacity .4s ease; }
+.dj-saved-line svg { width: 15px; height: 15px; flex: none; }
+.dj-saved-line.is-out { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .dj-savebar { animation: none; } .dj-in-wrap, .dj-saved-line { transition: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

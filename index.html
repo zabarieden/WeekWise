@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=943" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=945" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -359,8 +359,9 @@
                     <div class="home-chips hidden" id="home-chips"></div>
                     <!-- 🧾 פינוק שהוזמן השבוע - פתק קטן שמרחף עד "עשיתי ✓" (treats.js treatHomeRender) -->
                     <div class="home-treat-ticket hidden" id="home-treat-ticket" role="group" data-i18n-aria-label="treat_ordered" aria-label="This week's order"></div>
-                    <!-- 📖 "החלום שלי: ..." - החלום הפתוח ביומן החלומות, כשבחרו להציג אותו במסך הבית (dream-journal.js djHomeRender) -->
-                    <button type="button" class="home-dream-line hidden" id="home-dream-line" onclick="openDreamJournal()"></button>
+                    <!-- 📖 שורה אחת: "הצעד הבא לחלום: ..." עם עיגול לסימון (בחירתה 11, 2026-12-22) - החלום הפתוח ביומן החלומות,
+                         כשבחרו להציג אותו במסך הבית (dream-journal.js djHomeRender). שני כפתורים בפנים, לכן div -->
+                    <div class="home-dream-line hidden" id="home-dream-line" role="group"></div>
                     <!-- ✏️ שורת כתיבה במקום כפתור "פתק מהיר" (מסך הבית - עיצוב 2, לפי בחירה מפורשת): כותבים, ➤ או Enter שומר.
                          📝 בתחילת השורה מחליף ל-🛒 רשימת הקניות; 🎤 - מדברים וזה נכתב (home.js) -->
                     <div class="home-note-line" id="home-note-line">
@@ -5656,10 +5657,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=893"></script>
+    <script src="i18n/core.js?v=894"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=86"></script>
-    <script src="app.js?v=897"></script>
+    <script src="app.js?v=898"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5678,7 +5679,7 @@
     <script src="goals-month.js?v=1"></script>
     <script src="dream-diary.js?v=8"></script>
     <!-- 📖 יומן החלומות שלי (2026-12-20): חלום אחד בכל פעם, והוא הופך לזכוכית כשהוא מתגשם -->
-    <script src="dream-journal.js?v=1"></script>
+    <script src="dream-journal.js?v=2"></script>
     <script src="treats.js?v=5"></script>
     <script src="change.js?v=21"></script>
     <script src="bag.js?v=13"></script>

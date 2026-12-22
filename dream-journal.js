@@ -25,6 +25,7 @@ let djNewItem = null;       // החלום מהרשימה שממנו מתחילי
 let djAsk = '';             // 'true' | 'delete' - שאלת האישור שפתוחה במסך
 let djReadId = null;        // יומן שהתגשם שפתוח לקריאה
 let djSaveT = {};           // שמירה מושהית של שדות הכתיבה
+let djUnsaved = new Set();  // 💾 fields written in since the last tap on "שמירה" (the bar stays until then)
 
 function djEsc(s) { return escapeHtmlForReport(s == null ? '' : String(s)); }
 function djUid() { return Math.random().toString(36).slice(2, 10); }
@@ -75,12 +76,17 @@ async function openDreamJournal(opts = {}) {
     ov.innerHTML = `<div class="dj-sheet">
         <header class="dj-top"><span class="dj-top-ic">${DJ_BOOK_SVG}</span><h2>${djEsc(t('dj_menu'))}</h2><button type="button" class="dj-x" aria-label="${djEsc(t('close_btn'))}">${DJ_X}</button></header>
         <div class="dj-body" id="dj-body"><div class="dj-loading" aria-hidden="true"></div></div>
+        <div class="dj-savebar" hidden><button type="button" class="dj-primary dj-save-btn">${djEsc(t('save_generic'))}</button></div>
     </div>`;
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
     ov.querySelector('.dj-x').addEventListener('click', closeDreamJournal);
+    // 💾 "שמירה" (her pick 6, 2026-12-22): pressing it keeps the keyboard's text box focused until the save is done
+    const saveBtn = ov.querySelector('.dj-save-btn');
+    saveBtn.addEventListener('pointerdown', e => e.preventDefault());
+    saveBtn.addEventListener('click', djSaveNow);
     ov.addEventListener('click', e => { if (e.target === ov) closeDreamJournal(); });
     ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeDreamJournal(); } });
-    djEditing = false; djAsk = ''; djReadId = null; djNewCat = null; djNewItem = opts.fromItem || null;
+    djEditing = false; djAsk = ''; djReadId = null; djNewCat = null; djNewItem = opts.fromItem || null; djUnsaved = new Set();
     const [ok] = await Promise.all([djLoad(true), typeof dreamLoad === 'function' ? dreamLoad().catch(() => {}) : null]);
     if (!ov.isConnected) return;
     if (!ok && !djRows) { ov.querySelector('#dj-body').innerHTML = `<p class="dj-empty-line">${djEsc(t('nm_save_error'))}</p>`; return; }
@@ -97,6 +103,7 @@ function djFlush() {
 function closeDreamJournal() {
     if (typeof stopDictation === 'function') stopDictation();
     djFlush();
+    djUnsaved = new Set();
     document.querySelectorAll('.dj-ov:not(.dj-demo)').forEach(x => x.remove());
     djHomeRender();
     if (typeof gvRenderDream === 'function') gvRenderDream();
@@ -111,6 +118,49 @@ function djRender() {
     body.innerHTML = read ? djReadHtml(read) : `${djOpenRow() ? djJournalHtml(djOpenRow()) : djNewHtml()}${djShelfHtml()}`;
     djWire(body);
     body.querySelectorAll('textarea.dj-ta').forEach(djGrow);
+    djSaveBarSync();
+}
+// ---------- 💾 "שמירה" + a gold glow (her pick 6 on the options page, 2026-12-22) ----------
+// While writing in "how it will look" / "why", a "Save" bar stays at the bottom of the journal. A tap saves, the box glows
+// gold for a moment and "Saved in the journal" shows under it, and the bar goes. The text is still kept by itself too
+// (a pause in typing, leaving the box, closing the journal), so nothing written is ever lost
+function djDirtyFields() {
+    const r = djOpenRow();
+    return r ? [...document.querySelectorAll('.dj-ov:not(.dj-demo) [data-djf]')].filter(el => String(el.value || '') !== String(r[el.dataset.djf] || '') || djUnsaved.has(el.dataset.djf)) : [];
+}
+function djSaveBarSync(show) {
+    const bar = document.querySelector('.dj-ov:not(.dj-demo) .dj-savebar');
+    if (!bar) return;
+    bar.hidden = !(show || djDirtyFields().length);
+}
+async function djSaveNow() {
+    const fields = djDirtyFields();
+    const btn = document.querySelector('.dj-ov:not(.dj-demo) .dj-save-btn');
+    if (btn) btn.disabled = true;
+    const results = await Promise.all(fields.map(el => djSaveField(el, true)));
+    if (btn && btn.isConnected) btn.disabled = false;
+    if (results.some(ok => ok === false)) return; // the error toast was shown
+    fields.forEach(el => { djUnsaved.delete(el.dataset.djf); djSavedGlow(el); });
+    const active = document.activeElement;
+    if (active && active.matches && active.matches('[data-djf]')) active.blur();
+    djSaveBarSync();
+}
+function djSavedGlow(el) {
+    const wrap = el && el.closest('.dj-in-wrap');
+    if (!wrap) return;
+    wrap.classList.remove('is-saved'); void wrap.offsetWidth; wrap.classList.add('is-saved');
+    setTimeout(() => wrap.classList.remove('is-saved'), 1700);
+    let line = wrap.nextElementSibling;
+    if (!line || !line.classList.contains('dj-saved-line')) {
+        line = document.createElement('p');
+        line.className = 'dj-saved-line';
+        line.setAttribute('role', 'status');
+        wrap.after(line);
+    }
+    line.innerHTML = `${DJ_CHECK}<span>${djEsc(t('dj_saved'))}</span>`;
+    clearTimeout(line._t);
+    line.classList.remove('is-out');
+    line._t = setTimeout(() => { line.classList.add('is-out'); setTimeout(() => { if (line.classList.contains('is-out')) line.remove(); }, 450); }, 2600);
 }
 function djGrow(el) { el.style.height = 'auto'; el.style.height = `${Math.max(el.scrollHeight, 64)}px`; }
 
@@ -264,7 +314,7 @@ function djWire(body) {
         if (d.djshare) { const row = (djRows || []).find(x => x.id === d.djshare); if (row) djShare(row); }
     };
     body.querySelectorAll('[data-djf]').forEach(el => {
-        el.addEventListener('input', () => { djGrow(el); clearTimeout(djSaveT[el.dataset.djf]); djSaveT[el.dataset.djf] = setTimeout(() => djSaveField(el), 900); });
+        el.addEventListener('input', () => { djGrow(el); djUnsaved.add(el.dataset.djf); djSaveBarSync(true); clearTimeout(djSaveT[el.dataset.djf]); djSaveT[el.dataset.djf] = setTimeout(() => djSaveField(el), 900); });
         el.addEventListener('blur', () => djSaveField(el));
     });
     body.querySelectorAll('.dj-page-in').forEach(el => el.addEventListener('input', () => djGrow(el)));
@@ -281,12 +331,13 @@ function djScrollEnd() { const b = djBody(); const a = b && b.querySelector('.dj
 function djSaveField(el, now) {
     const r = djOpenRow();
     const f = el && el.dataset.djf;
-    if (!r || !f || !el.isConnected && !now) return;
+    if (!r || !f || !el.isConnected && !now) return Promise.resolve(true);
     const v = String(el.value || '').slice(0, f === 'vision' ? 3000 : 2000);
-    if (v === (r[f] || '')) return;
+    if (v === (r[f] || '')) return Promise.resolve(true);
     clearTimeout(djSaveT[f]);
+    const before = r[f];
     r[f] = v;
-    djUpdate(r, { [f]: v }, true).then(ok => { if (!ok) showAppToast(t('nm_save_error'), 'error'); });
+    return djUpdate(r, { [f]: v }, true).then(ok => { if (!ok) { r[f] = before; showAppToast(t('nm_save_error'), 'error'); } return ok; });
 }
 
 async function djStart() {
@@ -491,9 +542,30 @@ async function djHomeRender() {
     if (djLoadedFor !== currentUserId) await djLoad();
     const r = djOpenRow();
     if (!r || !r.on_home) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-    el.innerHTML = `<span class="hdl-ic" aria-hidden="true">${djCatIcon(r.category) || DJ_BOOK_SVG}</span><span class="hdl-t"><b>${djEsc(t('dj_home_label'))}</b> <span>${djEsc(r.title)}</span></span>`;
-    el.setAttribute('aria-label', `${t('dj_home_label')} ${r.title}`);
+    // her pick 11 (2026-12-22, "מה יותר מינימליסטי"): one line with the next small step and a circle that marks it done right
+    // here; the text opens the journal. No step left (or none yet) → the dream's name, with the small book
+    const next = r.steps.find(s => !s.done);
+    el.innerHTML = next
+        ? `<button type="button" class="hdl-check" data-hdlstep="${djEsc(next.id)}" aria-label="${djEsc(t('dj_step_done'))}: ${djEsc(next.t)}" title="${djEsc(t('dj_step_done'))}">${DJ_CHECK}</button><button type="button" class="hdl-open" onclick="openDreamJournal()"><b>${djEsc(t('dj_next_label'))}</b> <span>${djEsc(next.t)}</span></button>`
+        : `<span class="hdl-ic" aria-hidden="true">${djCatIcon(r.category) || DJ_BOOK_SVG}</span><button type="button" class="hdl-open" onclick="openDreamJournal()"><b>${djEsc(t('dj_home_label'))}</b> <span>${djEsc(r.title)}</span></button>`;
+    el.setAttribute('aria-label', t('dj_menu'));
+    el.classList.toggle('is-step', !!next);
     el.classList.remove('hidden');
+    const chk = el.querySelector('[data-hdlstep]');
+    if (chk) chk.addEventListener('click', () => djHomeStepDone(chk.dataset.hdlstep, chk));
+}
+// ✓ from the home screen: the circle fills gold, a little sparkle, and after a moment the next step comes up
+async function djHomeStepDone(id, btn) {
+    const r = djOpenRow();
+    const s = r && r.steps.find(x => x.id === id);
+    if (!s || s.done || btn.disabled) return;
+    btn.disabled = true;
+    btn.classList.add('is-done');
+    if (typeof spawnGentleConfettiBurst === 'function') spawnGentleConfettiBurst(btn, 12, undefined, undefined, ['#f4c95d', '#ffe9a8', '#c9a2ff', '#ffffff']);
+    s.done = true;
+    const ok = await djUpdate(r, { steps: r.steps });
+    if (!ok) { s.done = false; btn.disabled = false; btn.classList.remove('is-done'); return; }
+    setTimeout(() => { djHomeRender(); if (typeof gvRenderDream === 'function') gvRenderDream(); }, 750);
 }
 
 // ---------- 🎁 NOT10 Nourish+: הזכוכית נפתחת במעבר הראשון למקום הבא במפה ----------
