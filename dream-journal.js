@@ -39,7 +39,11 @@ function djCur() { return djCurId ? (djRows || []).find(r => r.id === djCurId) |
 function djOpenCur() { const r = djCur(); return r && !r.done_at ? r : null; }
 function djForItem(itemId) { return itemId ? (djRows || []).find(r => r.dream_item_id === itemId) || null : null; }
 function djItemOf(r) { return r && r.dream_item_id && typeof dreamItems !== 'undefined' ? dreamItems.find(d => d.id === r.dream_item_id) || null : null; }
-function djHomeRow() { return (djRows || []).find(r => r.on_home && !r.done_at) || null; }
+// the dreams on the home screen (up to 3), the oldest dream first
+const DJ_HOME_MAX = 3;
+function djHomeRows() {
+    return (djRows || []).filter(r => r.on_home && !r.done_at).sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || ''))).slice(0, DJ_HOME_MAX);
+}
 function djDoneRows() { return (djRows || []).filter(r => r.done_at).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at))); }
 function djDate(v) {
     if (!v) return '';
@@ -359,16 +363,16 @@ function djWire(body) {
     const editIn = body.querySelector('#dj-edit-in');
     if (editIn) editIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); djSaveEdit(); } });
     const home = body.querySelector('[data-djhome]');
-    // one dream on the home screen at a time: turning it on for this dream turns it off for the others
+    // up to DJ_HOME_MAX dreams on the home screen, each on its own line (her 12-22: "I put 2 dreams there and it shows only one")
     if (home) home.addEventListener('change', async () => {
         const r = djOpenCur();
         if (!r) return;
-        if (!await djUpdate(r, { on_home: home.checked })) { home.checked = !home.checked; return; }
-        const others = home.checked ? (djRows || []).filter(x => x.id !== r.id && x.on_home) : [];
-        if (others.length) {
-            const { error } = await supabaseClient.from('dream_journals').update({ on_home: false }).eq('user_id', currentUserId).eq('on_home', true).neq('id', r.id);
-            if (!error) others.forEach(x => { x.on_home = false; });
+        if (home.checked && djHomeRows().filter(x => x.id !== r.id).length >= DJ_HOME_MAX) {
+            home.checked = false;
+            showAppToast(t('dj_home_max'));
+            return;
         }
+        if (!await djUpdate(r, { on_home: home.checked })) { home.checked = !home.checked; return; }
         djHomeRender();
     });
 }
@@ -575,24 +579,28 @@ async function djHomeRender() {
     if (!el) return;
     if (!currentUserId) { el.classList.add('hidden'); return; }
     if (djLoadedFor !== currentUserId) await djLoad();
-    const r = djHomeRow();
-    if (!r) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-    // her pick 11 (2026-12-22, "מה יותר מינימליסטי"): one line with the next small step and a circle that marks it done right
-    // here; the text opens the journal. No step left (or none yet) → the dream's name, with the small book
-    const next = r.steps.find(s => !s.done);
-    el.innerHTML = next
-        ? `<button type="button" class="hdl-check" data-hdlstep="${djEsc(next.id)}" aria-label="${djEsc(t('dj_step_done'))}: ${djEsc(next.t)}" title="${djEsc(t('dj_step_done'))}">${DJ_CHECK}</button><button type="button" class="hdl-open" data-hdlopen><b>${djEsc(t('dj_next_label'))}</b> <span>${djEsc(next.t)}</span></button>`
-        : `<span class="hdl-ic hdl-star" aria-hidden="true">${DJ_HOME_STAR}</span><button type="button" class="hdl-open" data-hdlopen><b>${djEsc(t('dj_home_label'))}</b> <span>${djEsc(r.title)}</span></button>`;
+    const rows = djHomeRows();
+    if (!rows.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    // her pick 11 (2026-12-22, "מה יותר מינימליסטי"): a line with the next small step and a circle that marks it done right
+    // here; the text opens the journal. No step left (or none yet) → the dream's name, with the small star. A line per dream
+    el.innerHTML = rows.map(r => {
+        const next = r.steps.find(s => !s.done);
+        return `<div class="hdl-row" data-dj="${djEsc(r.id)}">${next
+            ? `<button type="button" class="hdl-check" data-hdlstep="${djEsc(next.id)}" aria-label="${djEsc(t('dj_step_done'))}: ${djEsc(next.t)}" title="${djEsc(t('dj_step_done'))}">${DJ_CHECK}</button><button type="button" class="hdl-open" data-hdlopen><b>${djEsc(t('dj_next_label'))}</b> <span>${djEsc(next.t)}</span></button>`
+            : `<span class="hdl-ic hdl-star" aria-hidden="true">${DJ_HOME_STAR}</span><button type="button" class="hdl-open" data-hdlopen><b>${djEsc(t('dj_home_label'))}</b> <span>${djEsc(r.title)}</span></button>`}</div>`;
+    }).join('');
     el.setAttribute('aria-label', t('dj_menu'));
-    el.classList.toggle('is-step', !!next);
     el.classList.remove('hidden');
-    el.querySelectorAll('[data-hdlopen]').forEach(b => b.addEventListener('click', () => openDreamJournal({ id: r.id })));
-    const chk = el.querySelector('[data-hdlstep]');
-    if (chk) chk.addEventListener('click', () => djHomeStepDone(chk.dataset.hdlstep, chk));
+    el.querySelectorAll('.hdl-row').forEach(row => {
+        const id = row.dataset.dj;
+        row.querySelectorAll('[data-hdlopen]').forEach(b => b.addEventListener('click', () => openDreamJournal({ id })));
+        const chk = row.querySelector('[data-hdlstep]');
+        if (chk) chk.addEventListener('click', () => djHomeStepDone(id, chk.dataset.hdlstep, chk));
+    });
 }
 // ✓ from the home screen: the circle fills gold, a little sparkle, and after a moment the next step comes up
-async function djHomeStepDone(id, btn) {
-    const r = djHomeRow();
+async function djHomeStepDone(rowId, id, btn) {
+    const r = djHomeRows().find(x => x.id === rowId);
     const s = r && r.steps.find(x => x.id === id);
     if (!s || s.done || btn.disabled) return;
     btn.disabled = true;

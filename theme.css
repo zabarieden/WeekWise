@@ -18344,6 +18344,9 @@ html[dir="rtl"] .home-dream-line { padding: 6px 8px 6px 14px; }
 /* her pick 3 (2026-12-22): neon text with no frame - a glowing pink-to-cyan line under it, a pink star / pink circle */
 .home-dream-line { position: relative; gap: 8px; padding: 4px 2px 8px; border: 0; border-radius: 0; background: none; color: var(--text-primary); text-shadow: 0 0 10px color-mix(in srgb, var(--text-primary) 35%, transparent); }
 html[dir="rtl"] .home-dream-line { padding: 4px 2px 8px; }
+/* up to 3 dreams, a line each (her 12-22) - the stars / circles one under the other */
+.home-dream-line { flex-direction: column; align-items: stretch; gap: 4px; }
+.hdl-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .home-dream-line::after { content: ""; position: absolute; inset-inline: 8%; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #ff8fd8 28%, #7ef9ff 72%, transparent); box-shadow: 0 0 10px rgba(255, 143, 216, .55); pointer-events: none; }
 .home-dream-line .hdl-open b { color: #ff8fd8; text-shadow: 0 0 10px rgba(255, 143, 216, .7); }
 .home-dream-line .hdl-check { width: 24px; height: 24px; border: 1.5px solid #ff8fd8; box-shadow: 0 0 8px rgba(255, 143, 216, .55), inset 0 0 6px rgba(255, 143, 216, .25); }
