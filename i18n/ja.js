@@ -3196,6 +3196,7 @@ translations.ja = {
     dt_ach_days_text: "目標、ルーティン、運動のどれかで ✓ がひとつでもある日は、ここで数えられます。", dt_ach_road_title: "上へ続く道", dt_ach_road_text: "前進した日が増えると、道の新しい段が開きます。", dt_ach_run_title: "連続記録", dt_ach_run_text: "続けた日数。週に一日の休みでは途切れません。", dt_ach_badges_text: "今週の小さな目標。達成した週ごとに、バッジがまた増えます。",
     ach_goals: "達成した目標",
     nm_review_title: "今週の食事はどうでしたか？", nm_review_too_much: "多すぎた", nm_review_ok: "ちょうどいい", nm_review_too_little: "少なすぎた", nm_review_save: "メニューを調整する", nm_review_later: "今はしない", nm_review_saved: "メニューを調整しました。1日の合計は変わりません", faq_q_new_me_meal_review: "食事についての週1回の質問とは？", faq_a_new_me_meal_review: "週に1回、食事の画面で短い質問が表示されます。それぞれの食事が多すぎたか、ちょうどいいか、少なすぎたか。最初の1週間が過ぎてから、直近7日のうち5日以上食事に ✓ を付けた場合だけ表示されます。「多すぎた」はその食事から50kcalを減らし、「少なすぎた」は50kcal増やし（最大150）、ほかの食事で調整するので、1日の合計はプランどおりのままです。",
+    nm_wk_title: "1週間たって、調子はどうですか？", nm_wk_fit_q: "食事は合っていますか？", nm_wk_fit_yes: "とても合っています", nm_wk_fit_some: "一部は合っています", nm_wk_fit_no: "あまり合っていません", nm_wk_issue_q: "うまくいかないことは？", nm_wk_issue_amounts: "量", nm_wk_issue_hungry: "食事の間にお腹がすく", nm_wk_issue_taste: "好きではない食事がある", nm_wk_issue_time: "準備が大変", nm_wk_issue_hours: "時間が合わない", nm_wk_do_meals: "食事を選び直す", nm_wk_do_amounts: "量を調整する", nm_wk_do_hours: "時間を変える", nm_wk_done: "完了", nm_wk_thanks: "いいですね、この調子で続けましょう", faq_q_new_me_week_check: "最初の1週間のあとの確認とは？", faq_a_new_me_week_check: "最初の1週間が過ぎると、食事の画面で一度だけ調子をたずねます。食事が合っているか、うまくいかないことは何か（量、食事の間の空腹、好きではない食事、準備が大変な食事、合わない時間。いくつでも選べます）。答えに合わせてボタンが出ます：「量を調整する」、「食事を選び直す」（選び直すのは食事だけで、好きなものや特別な食事のルールはそのままです）、または「時間を変える」。「今はしない」を選ぶと次の日にもう一度たずねます。",
     badge_week_title: "続けた1週間", badge_week_desc: "直近7日のうち6日に ✓", badge_week_share: "NOT10.aiで続けた1週間：7日のうち6日に ✓", faq_q_badge_week: "継続バッジとは？", faq_a_badge_week: "プレミアムでは、直近7日のうち6日に ✓（マイルーティン、目標の小さな一歩、または習慣）を付けると、きらめきが降るガラスのカード「続けた1週間」が開きます。1回だけ届き、「シェア」で画像として送れます。",
     nm_ing_bell_pepper: "パプリカ",
     nm_ing_tomato_sauce: "トマトソース（人前）",
@@ -4359,4 +4360,4 @@ translations.ja = {
     faq_q_contact_support: "サポートに連絡する方法は？返信までどのくらいかかりますか？", faq_a_contact_support: "設定の同じ📬お問い合わせボタンがサポートへの連絡方法でもあります - このアプリはサポートチームではなく1人の開発者によって作られ維持されているため、すべてのメッセージは個人的に読まれます。決まった保証応答時間はありませんが、本当の問題は真剣に受け止められ、できるだけ早く確認されます。",
     faq_q_delete_account: "アカウントを完全に削除するには？", faq_a_delete_account: "設定 > アカウントとセキュリティの一番下に「アカウントを削除」があります。これは最終的な操作で元に戻せないため、確認のために「削除」と入力する必要があります。アップロードした写真も含めて、すべてが削除されます。Googleカレンダーが連携されている場合は、先に連携が解除されます。Googleカレンダー自体からは何も削除されません。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '903';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ja = '904';

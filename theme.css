@@ -18760,6 +18760,14 @@ textarea.rtp-item-title { display: block; resize: none; overflow: hidden; line-h
 .dev-nm-reset-ask { margin: 6px 0 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); background: color-mix(in srgb, var(--accent-purple) 10%, transparent); }
 .dev-nm-reset-ask p { margin: 0 0 8px; font-size: .88rem; line-height: 1.4; color: var(--text-primary); }
 .dev-nm-reset-btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+/* 🗓️ "how is it going after a week?" - two short questions, and the buttons that fit the answers */
+.nm-wk-sheet .nm-wk-q { margin: 14px 0 8px; font-size: .92rem; font-weight: 800; color: var(--text-primary); }
+.nm-wk-sheet .nm-review-title + .nm-wk-q { margin-top: 2px; }
+.nm-wk-issues { display: flex; flex-wrap: wrap; gap: 6px; }
+.nm-wk-issues .nm-review-pick { flex: 1 1 auto; min-width: calc(50% - 3px); }
+.nm-wk-do { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color); }
+.nm-wk-do[hidden] { display: none; }
+.nm-wk-do .nm-wk-act { width: 100%; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

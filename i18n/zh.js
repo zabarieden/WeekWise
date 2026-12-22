@@ -3196,6 +3196,7 @@ translations.zh = {
     dt_ach_days_text: "每天只要有一个 ✓——目标、日常或运动都算——就在这里计数。", dt_ach_road_title: "向上的路", dt_ach_road_text: "进步天数越多，路上就会开启新等级。", dt_ach_run_title: "连续记录", dt_ach_run_text: "连续的天数——每周一天休息不会打断。", dt_ach_badges_text: "本周的小目标——每达成一周，徽章就再加一次。",
     ach_goals: "已达成的目标",
     nm_review_title: "这周的餐怎么样？", nm_review_too_much: "太多", nm_review_ok: "刚好", nm_review_too_little: "太少", nm_review_save: "调整菜单", nm_review_later: "以后再说", nm_review_saved: "菜单已调整——全天总量不变", faq_q_new_me_meal_review: "关于餐食的每周问题是什么？", faq_a_new_me_meal_review: "每周一次，在餐食页面会弹出一个小问题：每一餐是太多、刚好还是太少。它只在第一周之后出现，而且只有在最近 7 天里至少 5 天给餐食打了 ✓ 时才会出现。“太多”会从这一餐拿走 50 千卡，“太少”会加 50（最多 150），其他餐会自动平衡，所以全天总量仍然正好等于计划。",
+    nm_wk_title: "一周过去了，进展如何？", nm_wk_fit_q: "这些餐适合你吗？", nm_wk_fit_yes: "很合适", nm_wk_fit_some: "部分合适", nm_wk_fit_no: "不太合适", nm_wk_issue_q: "哪里不太顺利？", nm_wk_issue_amounts: "分量", nm_wk_issue_hungry: "两餐之间会饿", nm_wk_issue_taste: "有些餐不喜欢", nm_wk_issue_time: "准备起来太麻烦", nm_wk_issue_hours: "时间不合适", nm_wk_do_meals: "重新选择餐食", nm_wk_do_amounts: "调整分量", nm_wk_do_hours: "修改时间", nm_wk_done: "完成", nm_wk_thanks: "太好了，继续保持", faq_q_new_me_week_check: "第一周之后的回顾是什么？", faq_a_new_me_week_check: "第一周过后，餐食页面会问一次进展如何：这些餐是否适合你，哪里不太顺利——分量、两餐之间会饿、不喜欢的餐、准备起来太麻烦的餐，或时间不合适（可以选多项）。根据回答会出现按钮：“调整分量”、“重新选择餐食”——只重新选择餐食，你喜欢的东西和特殊饮食保持不变——或“修改时间”。选“以后再说”会在第二天再问一次。",
     badge_week_title: "坚持的一周", badge_week_desc: "最近 7 天中有 6 天打了 ✓", badge_week_share: "在 NOT10.ai 坚持了一周：7 天中有 6 天打 ✓", faq_q_badge_week: "什么是坚持徽章？", faq_a_badge_week: "使用高级版时，最近 7 天中有 6 天打了 ✓（在“我的日常”、目标的小小一步或习惯上），就会打开一张飘落亮片的玻璃卡片：“坚持的一周”。它只出现一次，点“分享”可以作为图片发送。",
     nm_ing_bell_pepper: "彩椒",
     nm_ing_tomato_sauce: "番茄酱汁（份）",
@@ -4359,4 +4360,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '903';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '904';

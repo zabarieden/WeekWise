@@ -31,7 +31,7 @@ const SYNC_LS_KEYS = [
     'weekwise_premium_seen_{u}', 'weekwise_prog_init_{u}',
     // NOT10 Nourish+
     'weekwise_nm_tour_seen', 'weekwise_nm_tour_at', 'weekwise_nm_me1_intro_seen', 'weekwise_nm_photo_nudge_week', 'weekwise_nm_ch_suggest_hidden',
-    'weekwise_nm_ch_seen_ended', 'weekwise_nm_ch_seen_extra', 'weekwise_magic_offered_{u}', 'weekwise_nm_kcal_confirm_{u}', 'weekwise_nm_tips_seen_{u}',
+    'weekwise_nm_ch_seen_ended', 'weekwise_nm_ch_seen_extra', 'weekwise_nm_week_check_{u}', 'weekwise_magic_offered_{u}', 'weekwise_nm_kcal_confirm_{u}', 'weekwise_nm_tips_seen_{u}',
     // 🗺️ מפת העולם: חגיגת היעד הגדול והשאלה על מסע חדש - פעם אחת, לא שוב במכשיר אחר
     'weekwise_wm_goal_{u}', 'weekwise_wm_done_{u}',
     // 🔓 חשבון הפיתוח: 'הכול פתוח' - אותו מצב בכל מכשיר

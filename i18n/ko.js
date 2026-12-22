@@ -3196,6 +3196,7 @@ translations.ko = {
     dt_ach_days_text: "목표, 루틴, 운동 중 ✓가 하나라도 있는 날은 여기서 세요.", dt_ach_road_title: "위로 가는 길", dt_ach_road_text: "진행한 날이 늘수록 길에 새 단계가 열려요.", dt_ach_run_title: "연속 기록", dt_ach_run_text: "이어진 날들 – 일주일에 하루 쉬어도 끊기지 않아요.", dt_ach_badges_text: "이번 주의 작은 목표 – 해낸 주마다 배지가 또 더해져요.",
     ach_goals: "이룬 목표",
     nm_review_title: "이번 주 식사는 어땠어요?", nm_review_too_much: "너무 많았어요", nm_review_ok: "딱 좋았어요", nm_review_too_little: "너무 적었어요", nm_review_save: "메뉴 조정하기", nm_review_later: "나중에", nm_review_saved: "메뉴를 조정했어요 – 하루 총량은 그대로예요", faq_q_new_me_meal_review: "식사에 대한 주간 질문은 뭐예요?", faq_a_new_me_meal_review: "일주일에 한 번, 식사 화면에서 짧은 질문이 떠요: 각 식사가 너무 많았는지, 딱 좋았는지, 너무 적었는지. 첫 주가 지난 뒤에만, 그리고 최근 7일 중 5일 이상 식사에 ✓를 했을 때만 나와요. '너무 많았어요'는 그 식사에서 50kcal를 빼고 '너무 적었어요'는 50kcal를 더하며(최대 150), 다른 식사가 균형을 맞춰서 하루 총량은 여전히 계획과 정확히 같아요.",
+    nm_wk_title: "일주일이 지났어요, 어떠세요?", nm_wk_fit_q: "식사가 잘 맞나요?", nm_wk_fit_yes: "네, 아주 잘 맞아요", nm_wk_fit_some: "일부만요", nm_wk_fit_no: "별로요", nm_wk_issue_q: "어떤 점이 잘 안 되나요?", nm_wk_issue_amounts: "양", nm_wk_issue_hungry: "식사 사이에 배고파요", nm_wk_issue_taste: "마음에 안 드는 식사가 있어요", nm_wk_issue_time: "준비하기 어려워요", nm_wk_issue_hours: "시간이 안 맞아요", nm_wk_do_meals: "식사 다시 고르기", nm_wk_do_amounts: "양 조절하기", nm_wk_do_hours: "시간 바꾸기", nm_wk_done: "완료", nm_wk_thanks: "좋아요, 이대로 계속해요", faq_q_new_me_week_check: "첫 주가 지난 뒤의 확인은 뭐예요?", faq_a_new_me_week_check: "첫 일주일이 지나면 식사 화면에서 한 번 물어봐요. 식사가 잘 맞는지, 어떤 점이 잘 안 되는지(양, 식사 사이의 배고픔, 마음에 안 드는 식사, 준비하기 어려운 식사, 안 맞는 시간 — 여러 개 고를 수 있어요). 답에 맞춰 버튼이 나와요: “양 조절하기”, “식사 다시 고르기”(식사만 다시 고르고, 좋아하는 것과 특별 식단은 그대로예요), 또는 “시간 바꾸기”. “나중에”을 누르면 다음 날 다시 물어봐요.",
     badge_week_title: "꾸준했던 한 주", badge_week_desc: "최근 7일 중 6일에 ✓", badge_week_share: "NOT10.ai에서 꾸준했던 한 주: 7일 중 6일에 ✓", faq_q_badge_week: "꾸준함 배지가 뭐예요?", faq_a_badge_week: "프리미엄에서 최근 7일 중 6일에 ✓(내 루틴, 목표의 작은 한 걸음, 습관)를 하면 반짝이가 떨어지는 유리 카드 '꾸준했던 한 주'가 열려요. 한 번만 나오고, '공유'를 누르면 이미지로 보낼 수 있어요.",
     nm_ing_bell_pepper: "파프리카",
     nm_ing_tomato_sauce: "토마토 소스 (인분)",
@@ -4359,4 +4360,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '903';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '904';

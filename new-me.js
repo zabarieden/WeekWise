@@ -2047,8 +2047,13 @@ function nmStartMenuQuiz(from, atMenu) {
     nmStartQuiz(true);
     nmQuiz.menuOnly = true;
     nmQuiz.returnTo = from || 'settings';
-    // אחרי "קלוריות אחרות" בהגדרות - ישר לשלב התפריט
-    if (atMenu) nmQuiz.step = nmQuizSteps().indexOf('menu');
+    // אחרי "קלוריות אחרות" בהגדרות - ישר לשלב התפריט; or straight to another step by its id ('pics', 'times' - the week
+    // check-in), the menu when that step isn't there
+    if (atMenu) {
+        const steps = nmQuizSteps();
+        const i = typeof atMenu === 'string' ? steps.indexOf(atMenu) : -1;
+        nmQuiz.step = i >= 0 ? i : steps.indexOf('menu');
+    }
     nmTimes = null;
     renderNewMe();
     nmScrollTop();
@@ -2883,8 +2888,8 @@ function nmMealReviewDue() {
     const days = nmStats.filter(r => r.day >= fromStr && r.day < today && (Number(r.checks) || 0) > 0).length;
     return days >= 5;
 }
-function nmMaybeMealReview() {
-    if (!nmMealReviewDue()) return;
+function nmMaybeMealReview(force) {
+    if (force ? document.querySelector('.nm-review-sheet') : !nmMealReviewDue()) return;
     const slots = nmActiveOrder().filter(s => !nmIsFree(s));
     if (!slots.length) return;
     const choice = {};
@@ -2927,6 +2932,87 @@ async function nmSaveMealReview(choice) {
     const { error } = await supabaseClient.from('new_me_profile').update({ ...fields, updated_at: new Date().toISOString() }).eq('user_id', currentUserId);
     if (error) { Object.assign(nmProfile, prev); showAppToast(t('nm_save_error'), 'error'); return; }
     if (changed) { showAppToast(t('nm_review_saved')); nmRenderView(nmRoot()); nmAfterTrackerChange(); }
+}
+
+// ---------- 🗓️ "how is it going after a week?" (her ask 2026-12-22: "איך הולך לך אחרי שבוע? האם ארוחות מתאימות לך? מה לא
+// עובד? ואפשרויות ואפשר גם... להתחיל מההתחלה ולנסות מחדש ארוחות יותר מתאימות") ----------
+// Once, on the day's meals screen, between day 8 and day 28 of the journey (someone who is far along is not asked "after a
+// week"). Do the meals fit, what isn't working (a few can be picked), and buttons by the answers: adjust the amounts (the weekly
+// question above, right away), choose the meals again - only the meals: what is loved and the special diet stay (her pick) -
+// or change the times. "Not now" asks again the next day. The answer stays on the device, synced (SYNC_LS_KEYS)
+function nmWeekCheckKey() { return `weekwise_nm_week_check_${currentUserId || 'x'}`; }
+function nmWeekCheckState() { try { return JSON.parse(localStorage.getItem(nmWeekCheckKey()) || 'null'); } catch { return null; } }
+function nmWeekCheckSave(st) { try { localStorage.setItem(nmWeekCheckKey(), JSON.stringify(st)); } catch { /* פרטי */ } }
+function nmWeekCheckDue() {
+    if (!nmProfile || !nmJourneyLoaded || nmView !== 'day' || document.querySelector('.nm-sheet-overlay')) return false;
+    const day = nmJourneyDay();
+    if (day < 8 || day > 28) return false;
+    const st = nmWeekCheckState();
+    return !(st && (st.done || st.later === getLocalDateString()));
+}
+const NM_WK_FIT = ['yes', 'some', 'no'];
+const NM_WK_ISSUES = ['amounts', 'hungry', 'taste', 'time', 'hours'];
+function nmMaybeWeekCheck() {
+    if (!nmWeekCheckDue()) return false;
+    const ans = { fit: null, issues: new Set() };
+    const ov = nmOpenSheet(`
+        <h3 class="nm-review-title">${nmEsc(t('nm_wk_title'))}</h3>
+        <p class="nm-wk-q">${nmEsc(t('nm_wk_fit_q'))}</p>
+        <div class="nm-review-picks nm-wk-fit" role="radiogroup" aria-label="${nmEsc(t('nm_wk_fit_q'))}">${NM_WK_FIT.map(v => `<button type="button" role="radio" aria-checked="false" class="nm-review-pick" data-fit="${v}">${nmEsc(t('nm_wk_fit_' + v))}</button>`).join('')}</div>
+        <p class="nm-wk-q">${nmEsc(t('nm_wk_issue_q'))}</p>
+        <div class="nm-wk-issues" role="group" aria-label="${nmEsc(t('nm_wk_issue_q'))}">${NM_WK_ISSUES.map(v => `<button type="button" aria-pressed="false" class="nm-review-pick" data-issue="${v}">${nmEsc(t('nm_wk_issue_' + v))}</button>`).join('')}</div>
+        <div class="nm-wk-do" hidden></div>
+        <div class="nm-review-actions">
+            <button type="button" class="nm-btn-ghost" data-later>${nmEsc(t('nm_review_later'))}</button>
+            <button type="button" class="nm-btn-primary" data-done>${nmEsc(t('nm_wk_done'))}</button>
+        </div>`, 'nm-review-sheet nm-wk-sheet', () => nmWeekCheckSave({ later: getLocalDateString() }));
+    const doBox = ov.querySelector('.nm-wk-do');
+    // the buttons that fit the answers
+    const drawDo = () => {
+        const is = k => ans.issues.has(k);
+        const acts = [];
+        if (is('taste') || is('time') || ans.fit === 'no') acts.push(['meals', 'nm_wk_do_meals']);
+        if (is('amounts') || is('hungry')) acts.push(['amounts', 'nm_wk_do_amounts']);
+        if (is('hours')) acts.push(['hours', 'nm_wk_do_hours']);
+        doBox.hidden = !acts.length;
+        doBox.innerHTML = acts.map(([a, k], i) => `<button type="button" class="${i ? 'nm-btn-ghost' : 'nm-btn-primary'} nm-wk-act" data-act="${a}">${nmEsc(t(k))}</button>`).join('');
+    };
+    const finish = () => { nmWeekCheckSave({ done: true, at: new Date().toISOString(), fit: ans.fit, issues: [...ans.issues] }); ov.remove(); };
+    ov.addEventListener('click', e => {
+        const f = e.target.closest('[data-fit]');
+        if (f) {
+            ans.fit = f.dataset.fit;
+            ov.querySelectorAll('[data-fit]').forEach(x => { const on = x === f; x.classList.toggle('selected', on); x.setAttribute('aria-checked', String(on)); });
+            drawDo();
+            return;
+        }
+        const is = e.target.closest('[data-issue]');
+        if (is) {
+            const k = is.dataset.issue;
+            if (ans.issues.has(k)) ans.issues.delete(k); else ans.issues.add(k);
+            is.classList.toggle('selected', ans.issues.has(k));
+            is.setAttribute('aria-pressed', String(ans.issues.has(k)));
+            drawDo();
+            return;
+        }
+        const act = e.target.closest('[data-act]');
+        if (act) {
+            finish();
+            const a = act.dataset.act;
+            if (a === 'amounts') nmMaybeMealReview(true);
+            // only the meals again - from the pictures (or the menu), what is loved and the diet stay
+            else if (a === 'meals') nmStartMenuQuiz('day', 'pics');
+            else if (a === 'hours') nmStartMenuQuiz('day', 'times');
+            return;
+        }
+        if (e.target.closest('[data-later]')) { nmWeekCheckSave({ later: getLocalDateString() }); ov.remove(); return; }
+        if (e.target.closest('[data-done]')) {
+            const good = ans.fit === 'yes' && !ans.issues.size;
+            finish();
+            if (good) showAppToast(t('nm_wk_thanks'));
+        }
+    });
+    return true;
 }
 
 // הארוחות של היום לאיזון. overrides: { slot: key } - "מה אם" (למשל לפני החלפה)
@@ -3192,7 +3278,7 @@ function nmRenderView(root) {
     const renderers = { day: nmRenderDay, challenges: nmRenderChallenges, gift: nmRenderGift, journey: nmRenderJourney, shop: nmRenderShop, badges: nmRenderBadges, chjournal: nmRenderChJournal, measure: nmRenderMeasure, photos: nmRenderPhotos, month: nmRenderMonth, table: nmRenderTable, reminders: nmRenderReminders, settings: nmRenderSettings, care: typeof nmRenderCare === 'function' ? nmRenderCare : nmRenderSettings };
     renderers[nmView](body);
     if (nmView === 'day') nmRestoreDrinkDrafts();
-    if (nmView === 'day') setTimeout(nmMaybeMealReview, 700);
+    if (nmView === 'day') setTimeout(() => { if (!nmMaybeWeekCheck()) nmMaybeMealReview(); }, 700);
     devKeys();
     hud();
 }
