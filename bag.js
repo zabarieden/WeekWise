@@ -6,8 +6,10 @@
 // מנוי/ת פרימיום התיק מקבל פעם אחת דוגמאות לבית ולמשפחה - לא בית ספר (bag_examples_seeded) ---
 
 const BAG_POCKET_COLORS = ['#ff4f9a', '#a855f7', '#00b4d8', '#f59e0b', '#10b981', '#ef6c57', '#6366f1', '#84cc16'];
+// the new bag symbol, small and without ids (the same as in the ☰ menu) - for the "All" tab
+const BAG_MENU_NEON_SVG = '<svg class="bag-menu-neon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="bmn-handle" d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke-width="4.5" stroke-linecap="round"></path><rect class="bmn-body" x="9" y="20" width="46" height="33" rx="9" stroke-width="4"></rect><path class="bmn-line" d="M9 34h46" stroke-width="2.4"></path><rect class="bmn-lock" x="27.5" y="28.5" width="9" height="10" rx="2.6"></rect></svg>';
 const BAG_FILTERS = [
-    { id: 'all', icon: '🎒', key: 'bag_filter_all' },
+    { id: 'all', icon: BAG_MENU_NEON_SVG, key: 'bag_filter_all' },
     { id: 'notebooks', icon: '📓', key: 'bag_filter_notebooks' },
     { id: 'tables', icon: '▦', key: 'bag_filter_tables' },
     { id: 'tasks', icon: CHECK_ICON_SVG, key: 'bag_filter_tasks' },
@@ -17,20 +19,9 @@ const BAG_SEARCH_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="no
 const BAG_CLOSE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>';
 const BAG_CHEVRON_SVG = '<svg class="bag-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>';
 const BAG_CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>';
-// התיק עצמו: סאצ'ל מזכוכית בגוון של ערכת הנושא (לפי בחירה מפורשת, 2026-10-22: "התיק - 29"), כתמי צבע מאחוריו (קופצים
-// בכניסה ובנגיעה), רצועות לבנות ואבזמי זהב. הצבעים - מערכת הנושא (theme.css, .bag-art)
-const BAG_ART_SVG = `<svg class="bag-art" viewBox="0 0 300 150" aria-hidden="true">
-<defs><linearGradient id="bagGlassBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="bag-art-stop-light" stop-opacity=".9"></stop><stop offset="1" class="bag-art-stop-main" stop-opacity=".38"></stop></linearGradient><linearGradient id="bagGlassFlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bag-art-stop-light" stop-opacity=".95"></stop><stop offset="1" class="bag-art-stop-main" stop-opacity=".55"></stop></linearGradient></defs>
-<g class="bag-art-pop bag-art-pop-1"><circle class="bag-art-gold" cx="122" cy="116" r="22" opacity=".9"></circle></g>
-<g class="bag-art-pop bag-art-pop-2"><circle class="bag-art-deep" cx="186" cy="92" r="24" opacity=".7"></circle></g>
-<g class="bag-art-pop bag-art-pop-3"><circle cx="150" cy="70" r="14" fill="#ffffff" opacity=".6"></circle></g>
-<path d="M134 52C134 34 166 34 166 52" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".85"></path>
-<rect x="82" y="50" width="136" height="94" rx="10" fill="url(#bagGlassBody)" stroke="#ffffff" stroke-opacity=".9" stroke-width="1.5"></rect>
-<path d="M82 58a8 8 0 0 1 8-8h120a8 8 0 0 1 8 8v50a12 12 0 0 1-12 12H94a12 12 0 0 1-12-12z" fill="url(#bagGlassFlap)" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.2"></path>
-<rect x="110" y="86" width="12" height="52" rx="2" fill="#ffffff" fill-opacity=".55"></rect><rect x="178" y="86" width="12" height="52" rx="2" fill="#ffffff" fill-opacity=".55"></rect>
-<rect class="bag-art-buckle" x="106" y="104" width="20" height="13" rx="2" fill="none" stroke-width="3"></rect><rect class="bag-art-buckle" x="174" y="104" width="20" height="13" rx="2" fill="none" stroke-width="3"></rect>
-<path d="M92 62h30" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".8"></path>
-</svg>`;
+// The bag itself (her pick 1, 2026-12-22, glass with a neon line): a glass bag with a holographic neon outline and a
+// glowing lock. The same symbol, small, is in the menu (index.html). Light themes get deeper colors (theme.css .bag-art-neon)
+const BAG_ART_SVG = `<svg class="bag-art bag-art-neon" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bagNeonHolo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="bn-h1" stop-color="#7ef9ff"></stop><stop offset=".5" class="bn-h2" stop-color="#a98bff"></stop><stop offset="1" class="bn-h3" stop-color="#ff8fd8"></stop></linearGradient><linearGradient id="bagNeonGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="bn-g1" stop-color="#ffffff" stop-opacity=".34"></stop><stop offset="1" class="bn-g2" stop-color="#ffffff" stop-opacity=".08"></stop></linearGradient><filter id="bagNeonGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter></defs><path d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="url(#bagNeonHolo)" stroke-width="3" stroke-linecap="round"></path><rect x="9" y="20" width="46" height="33" rx="9" fill="url(#bagNeonGlass)" stroke="url(#bagNeonHolo)" stroke-width="2.6"></rect><path class="bn-line" d="M9 33h46" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"></path><rect class="bn-lock" x="28.5" y="29" width="7" height="8" rx="2.2" fill="#7ef9ff" filter="url(#bagNeonGlow)"></rect><path class="bn-line" d="M14 24h14" stroke="#ffffff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"></path></svg>`;
 
 let bagFilter = 'all';
 let bagQuery = '';

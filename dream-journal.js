@@ -568,6 +568,8 @@ async function djShare(r) {
 }
 
 // ---------- 🏠 השורה במסך הבית ----------
+// her pick 3 (2026-12-22, neon text without a frame): a small pink neon star before "My dream:"
+const DJ_HOME_STAR = '<svg viewBox="-10 -10 20 20" aria-hidden="true" focusable="false"><path d="M0 -10C1.2 -3.2 3.2 -1.2 10 0C3.2 1.2 1.2 3.2 0 10C-1.2 3.2 -3.2 1.2 -10 0C-3.2 -1.2 -1.2 -3.2 0 -10Z" fill="currentColor"/></svg>';
 async function djHomeRender() {
     const el = document.getElementById('home-dream-line');
     if (!el) return;
@@ -580,7 +582,7 @@ async function djHomeRender() {
     const next = r.steps.find(s => !s.done);
     el.innerHTML = next
         ? `<button type="button" class="hdl-check" data-hdlstep="${djEsc(next.id)}" aria-label="${djEsc(t('dj_step_done'))}: ${djEsc(next.t)}" title="${djEsc(t('dj_step_done'))}">${DJ_CHECK}</button><button type="button" class="hdl-open" data-hdlopen><b>${djEsc(t('dj_next_label'))}</b> <span>${djEsc(next.t)}</span></button>`
-        : `<span class="hdl-ic" aria-hidden="true">${djCatIcon(r.category) || DJ_BOOK_SVG}</span><button type="button" class="hdl-open" data-hdlopen><b>${djEsc(t('dj_home_label'))}</b> <span>${djEsc(r.title)}</span></button>`;
+        : `<span class="hdl-ic hdl-star" aria-hidden="true">${DJ_HOME_STAR}</span><button type="button" class="hdl-open" data-hdlopen><b>${djEsc(t('dj_home_label'))}</b> <span>${djEsc(r.title)}</span></button>`;
     el.setAttribute('aria-label', t('dj_menu'));
     el.classList.toggle('is-step', !!next);
     el.classList.remove('hidden');

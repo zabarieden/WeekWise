@@ -1655,7 +1655,7 @@ function nmRenderSales(root) {
 // בתמונה (שיישאר מסתורי) ובלי מה שמאחורי הדלתות. הכתוביות בשפת האפליקציה (video/nourish-subs/<lang>.vtt, 33 שפות).
 // הקובץ נטען רק כשמנגנים (preload="none"), ונעצר כשהעמוד כבר לא נראה (מעבר למסך אחר)
 // v3 (her notes 12-20): shorter, what you like to eat, the map + a room, the dream journal, ending on food + dreams; subtitles UNDER the video
-const NM_SALES_VIDEO_V = 4;
+const NM_SALES_VIDEO_V = 5;
 function nmSalesVideoLang() { return typeof videoGuideLang === 'function' ? videoGuideLang() : 'en'; }
 function nmSalesVideoHtml() {
     const v = NM_SALES_VIDEO_V, lang = nmSalesVideoLang();

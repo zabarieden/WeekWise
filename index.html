@@ -190,7 +190,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=950" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=951" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -1787,7 +1787,7 @@
                     </button>
                     <!-- התיק שלי לפני השגרה שלי (בקשתה 2026-12-14) -->
                     <button type="button" data-tour="m-study" class="hamburger-drawer-item" onclick="openNotebooksSection()">
-                        <span class="hamburger-drawer-item-icon">🎒</span>
+                        <span class="hamburger-drawer-item-icon hdi-bag-neon"><svg class="bag-menu-neon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="bmn-handle" d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke-width="4.5" stroke-linecap="round"></path><rect class="bmn-body" x="9" y="20" width="46" height="33" rx="9" stroke-width="4"></rect><path class="bmn-line" d="M9 34h46" stroke-width="2.4"></path><rect class="bmn-lock" x="27.5" y="28.5" width="9" height="10" rx="2.6"></rect></svg></span>
                         <span class="hamburger-drawer-item-title" data-i18n="study_menu_label">Study</span>
                     </button>
                     <!-- השגרה שלי - הכפתור שלה עבר מהבית ל"היום שלי"; כאן לעריכה ישירה -->
@@ -5682,7 +5682,7 @@
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
     <script src="i18n/core.js?v=901"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=90"></script>
+    <script src="nourish-loader.js?v=91"></script>
     <script src="app.js?v=902"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
@@ -5702,10 +5702,10 @@
     <script src="goals-month.js?v=1"></script>
     <script src="dream-diary.js?v=10"></script>
     <!-- 📖 יומן החלומות שלי (2026-12-20): חלום אחד בכל פעם, והוא הופך לזכוכית כשהוא מתגשם -->
-    <script src="dream-journal.js?v=3"></script>
+    <script src="dream-journal.js?v=4"></script>
     <script src="treats.js?v=5"></script>
     <script src="change.js?v=21"></script>
-    <script src="bag.js?v=13"></script>
+    <script src="bag.js?v=14"></script>
     <script src="tables.js?v=6"></script>
     <script src="workouts.js?v=38"></script>
     <script src="move-ai.js?v=1"></script>

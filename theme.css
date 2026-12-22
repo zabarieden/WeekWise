@@ -7890,12 +7890,42 @@ html[dir="rtl"] .bag-chevron { transform: scaleX(-1); }
 @keyframes bagWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 60% { transform: rotate(2.5deg); } }
 .bag-totals { margin: 0; font-size: .84rem; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
-/* מסננים: הכל / מחברות / טבלאות / משימות */
-.bag-filters { display: grid; grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 4px; padding: 4px; border-radius: 16px; background: var(--bg-glass); border: 1px solid var(--border-color); }
-.bag-filter { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 50px; padding: 6px 2px; border-radius: 12px; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
-.bag-filter-icon { font-size: 1.05rem; line-height: 1; }
+/* 🎒 her pick 1 (2026-12-22): a glass bag with a neon outline - smaller, glowing, deeper colors on light themes */
+.bag-art-wrap:has(.bag-art-neon) { width: 116px; }
+.bag-art.bag-art-neon { filter: drop-shadow(0 0 10px rgba(169, 139, 255, .45)) drop-shadow(0 6px 14px rgba(0, 0, 0, .25)); }
+html.light-mode .bag-art-neon .bn-h1 { stop-color: #0891b2; }
+html.light-mode .bag-art-neon .bn-h2 { stop-color: #7c3aed; }
+html.light-mode .bag-art-neon .bn-h3 { stop-color: #db2777; }
+html.light-mode .bag-art-neon .bn-g1 { stop-color: #a98bff; stop-opacity: .22; }
+html.light-mode .bag-art-neon .bn-g2 { stop-color: #7ef9ff; stop-opacity: .08; }
+html.light-mode .bag-art-neon .bn-line { stroke: #7c3aed; stroke-opacity: .28; }
+html.light-mode .bag-art-neon .bn-lock { fill: #0891b2; }
+html.light-mode .bag-art.bag-art-neon { filter: drop-shadow(0 0 8px rgba(124, 58, 237, .28)) drop-shadow(0 5px 10px rgba(0, 0, 0, .12)); }
+/* the same bag, small, in the ☰ menu (no ids inside - it is copied into the tour and the menu tiles) */
+.bag-menu-neon { display: block; width: 1.4rem; height: 1.4rem; overflow: visible; filter: drop-shadow(0 0 2.5px rgba(169, 139, 255, .75)); }
+.bag-menu-neon .bmn-handle { stroke: #7ef9ff; }
+.bag-menu-neon .bmn-body { fill: rgba(255, 255, 255, .16); stroke: #b9a2ff; }
+.bag-menu-neon .bmn-line { stroke: rgba(255, 255, 255, .45); }
+.bag-menu-neon .bmn-lock { fill: #ff8fd8; }
+html.light-mode .bag-menu-neon { filter: drop-shadow(0 0 2px rgba(124, 58, 237, .35)); }
+html.light-mode .bag-menu-neon .bmn-handle { stroke: #0891b2; }
+html.light-mode .bag-menu-neon .bmn-body { fill: rgba(124, 58, 237, .1); stroke: #7c3aed; }
+html.light-mode .bag-menu-neon .bmn-line { stroke: rgba(124, 58, 237, .35); }
+html.light-mode .bag-menu-neon .bmn-lock { fill: #db2777; }
+.categories-tile-icon .bag-menu-neon { width: 1.35em; height: 1.35em; margin-inline: auto; }
+.app-tour-svg-icon .bag-menu-neon { width: 64%; height: 64%; }
+.bag-filter-icon .bag-menu-neon { width: 1.3rem; height: 1.3rem; }
+
+/* מסננים: הכל / מחברות / טבלאות / משימות - her pick 3 (2026-12-22): a thin neon line, no box */
+.bag-filters { --bag-neon: #7ef9ff; display: grid; grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 0; padding: 0; border-radius: 0; background: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 14%, transparent); }
+html.light-mode .bag-filters { --bag-neon: #0891b2; }
+.bag-filter { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 56px; padding: 9px 2px 10px; border: 0; border-radius: 0; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; transition: color .2s ease; }
+.bag-filter-icon { font-size: 1.25rem; line-height: 1; }
 .bag-filter-label { max-width: 100%; text-align: center; line-height: 1.15; font-size: .76rem; font-weight: 700; }
-.bag-filter.active { background: var(--text-primary); color: var(--bg-sheet); }
+.bag-filter.active { background: transparent; color: var(--bag-neon); text-shadow: 0 0 10px color-mix(in srgb, var(--bag-neon) 70%, transparent); }
+html.light-mode .bag-filter.active { text-shadow: none; }
+.bag-filter.active::after { content: ""; position: absolute; inset-inline: 10%; bottom: -1px; height: 2px; border-radius: 2px; background: var(--bag-neon); box-shadow: 0 0 8px var(--bag-neon), 0 0 2px var(--bag-neon); }
+.bag-filter.active::before { content: ""; position: absolute; top: 2px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--bag-neon); box-shadow: 0 0 6px var(--bag-neon); }
 
 .bag-content { display: flex; flex-direction: column; gap: 12px; }
 
@@ -18322,6 +18352,23 @@ html[dir="rtl"] .home-dream-line { padding: 6px 8px 6px 14px; }
 .hdl-ic { flex: none; width: 26px; height: 26px; display: grid; place-items: center; }
 .hdl-ic .dri, .hdl-ic .dj-book-svg { width: 22px; height: 22px; }
 @media (prefers-reduced-motion: reduce) { .hdl-check { transition: none; } }
+/* her pick 3 (2026-12-22): neon text with no frame - a glowing pink-to-cyan line under it, a pink star / pink circle */
+.home-dream-line { position: relative; gap: 8px; padding: 4px 2px 8px; border: 0; border-radius: 0; background: none; color: var(--text-primary); text-shadow: 0 0 10px color-mix(in srgb, var(--text-primary) 35%, transparent); }
+html[dir="rtl"] .home-dream-line { padding: 4px 2px 8px; }
+.home-dream-line::after { content: ""; position: absolute; inset-inline: 8%; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #ff8fd8 28%, #7ef9ff 72%, transparent); box-shadow: 0 0 10px rgba(255, 143, 216, .55); pointer-events: none; }
+.home-dream-line .hdl-open b { color: #ff8fd8; text-shadow: 0 0 10px rgba(255, 143, 216, .7); }
+.home-dream-line .hdl-check { width: 24px; height: 24px; border: 1.5px solid #ff8fd8; box-shadow: 0 0 8px rgba(255, 143, 216, .55), inset 0 0 6px rgba(255, 143, 216, .25); }
+.home-dream-line .hdl-check:hover, .home-dream-line .hdl-check:focus-visible { color: rgba(255, 143, 216, .7); }
+.home-dream-line .hdl-check.is-done { background: linear-gradient(135deg, #ff8fd8, #a98bff); color: #fff; }
+.hdl-ic.hdl-star { width: 18px; height: 18px; color: #ff8fd8; filter: drop-shadow(0 0 4px rgba(255, 143, 216, .85)); }
+.hdl-ic.hdl-star svg { width: 15px; height: 15px; }
+html.light-mode .home-dream-line { color: var(--text-primary); text-shadow: none; }
+html.light-mode .home-dream-line::after { background: linear-gradient(90deg, transparent, #db2777 28%, #0891b2 72%, transparent); box-shadow: 0 0 8px rgba(219, 39, 119, .3); }
+html.light-mode .home-dream-line .hdl-open b { color: #db2777; text-shadow: 0 0 8px rgba(219, 39, 119, .25); }
+html.light-mode .home-dream-line .hdl-check { border-color: #db2777; box-shadow: 0 0 6px rgba(219, 39, 119, .3); }
+html.light-mode .home-dream-line .hdl-check:hover, html.light-mode .home-dream-line .hdl-check:focus-visible { color: rgba(219, 39, 119, .6); }
+html.light-mode .home-dream-line .hdl-check.is-done { background: linear-gradient(135deg, #db2777, #7c3aed); }
+html.light-mode .hdl-ic.hdl-star { color: #db2777; filter: drop-shadow(0 0 3px rgba(219, 39, 119, .45)); }
 /* the dream list in "For me": open a journal for this dream */
 .dream-to-dj { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(139, 92, 246, .35); background: rgba(139, 92, 246, .1); color: inherit; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .dream-to-dj .dj-book-svg { width: 18px; height: 18px; }
