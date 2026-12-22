@@ -343,8 +343,11 @@ function nmlMenuNotesHtml() {
 // someone likes sandwiches more or setting a table - so the eyes and the stomach connect, not just a questionnaire".
 // Breakfast (meal1) and lunch (meal2) only. Every option has its picture as it will really be on the plate (nmpForKey -
 // a meal that a diet or a liked food changed is drawn by what is on it). Up to 2 per meal: they become the two cards of the
-// menu ("this or this"); the other meals follow the likes. The step shows only when a meal has 2 pictures or more
-const NML_PIC_SLOTS = ['meal1', 'meal2'];
+// menu ("this or this"); the other meals follow the likes. The step shows only when a meal has 2 pictures or more.
+// Since 2026-12-22 (her ask: "if I choose 2 or 3 meals why only 2?" + her pick "everything, snacks too"): every meal of the
+// day by its time, snacks included. A picked card opens and shows exactly what is eaten and how much (her ask: "every time
+// something is tapped it shows exactly the grams and what is really eaten")
+const NML_PIC_SLOTS = ['meal1', 'meal2', 'snack1', 'snack2'];
 const NML_PIC_MAX = 2;
 const NML_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // the options of a meal that have their picture, the liked ones first
@@ -354,7 +357,21 @@ function nmlPicOpts(q, slot) {
 }
 function nmlPicSlots(q) {
     const active = typeof nmQuizActive === 'function' ? nmQuizActive() : NML_PIC_SLOTS;
-    return NML_PIC_SLOTS.filter(s => active.includes(s) && nmlPicOpts(q, s).length >= 2);
+    return active.filter(s => NML_PIC_SLOTS.includes(s) && nmlPicOpts(q, s).length >= 2);
+}
+// inside a picked card: every food and how much of it, then calories and protein
+function nmlPicGramsHtml(q, slot, o) {
+    const ik = nmItemKey(q.plan, slot, o);
+    const flat = typeof nmcFlat === 'function' ? nmcFlat(ik) : [];
+    const n = nmOptNutrition(q.plan, slot, o);
+    const meta = `<span class="nm-option-meta">${nmMeta({ kcal: n.kcal, protein: Math.round(Number(n.protein) || 0) })}</span>`;
+    if (!flat.length) {
+        const txt = nmOptText(q.plan, slot, o);
+        return `<span class="nml-pic-more">${txt ? `<span class="nml-pic-txt">${nmEsc(txt)}</span>` : ''}${meta}</span>`;
+    }
+    // things counted by the piece (eggs, a yogurt cup) show just the number, without "×"
+    const amt = x => String(nmcAmount(x.ing, x.qty, x.unit)).replace(/^×\s*/, '');
+    return `<span class="nml-pic-more"><span class="nml-pic-list">${flat.map(x => `<span class="nml-pic-it"><span>${nmEsc(nmcIngName(x.ing))}</span><bdi>${nmEsc(amt(x))}</bdi></span>`).join('')}</span>${meta}</span>`;
 }
 function nmlPicsOn(q) { return !!q && nmlPicSlots(q).length > 0; }
 // what was picked and is still offered
@@ -377,6 +394,7 @@ function nmlPicsHtml(q) {
                     return `<button type="button" class="nml-pic${sel ? ' on' : ''}" aria-pressed="${sel}" data-opt="${o}" onclick="nmlPicToggle('${slot}', '${o}')">
                         ${nmpPicHtml(id, { still: true })}
                         <span class="nml-pic-name">${nmEsc(name)}</span>
+                        ${sel ? nmlPicGramsHtml(q, slot, o) : ''}
                         <span class="nml-pic-check" aria-hidden="true">${NML_CHECK}</span>
                     </button>`;
                 }).join('')}</div>

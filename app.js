@@ -5942,6 +5942,10 @@ function openNewMe(view = 'home') {
         return;
     }
     if (typeof nmView !== 'undefined') nmView = view;
+    // 💬 נכנסים מבחוץ (לא ציור מחדש בתוך נוריש) - שאלון שהתחיל וננטש באמצע מקבל את "ממשיכים מכאן?" גם בלי טעינה מחדש
+    // (בקשתה 2026-12-22: "יצאתי מהנוריש ונכנסת וזה לא עושה לי את הממשיכים מכאן")
+    const sec = document.getElementById('new-me-section');
+    window.nmEnterFromOutside = !(sec && sec.classList.contains('active-tab'));
     switchToTab('new-me-section');
     if (typeof renderNewMe === 'function') renderNewMe();
 }
@@ -12388,9 +12392,54 @@ function devSettingsToggle(kind) {
         if (typeof nmView !== 'undefined' && nmView === 'home' && typeof nmRenderView === 'function' && document.getElementById('new-me-root')) nmRenderView(nmRoot());
         return;
     }
+    // 🔄 יציאה מנוריש במתג = הכול מההתחלה (בקשתה 2026-12-22: "אם אני נכנסת ויוצאת מהנוריש במנהל תעשה את הכל מההתחלה" +
+    // בחירתה "הכול מההתחלה": השאלון, הבחירות, התפריט, המפה, החדר והמתנות). קודם שאלה קטנה בתוך הלוח - זה נמחק באמת
+    if (kind === 'new_me' && hasNewMe) { devAskNmReset(); return; }
     // New Me נפתח / ננעל ישר מול העיניים - ההגדרות נסגרות; פרימיום נטען מחדש (עם החגיגה כשנפתח)
     if (kind === 'new_me') closeModal('modal-settings-drawer');
     devSimToggle(kind);
+}
+function devAskNmReset() {
+    const box = document.getElementById('settings-dev-panel');
+    if (!box) return;
+    const sw = box.querySelector('input[data-kind="new_me"]');
+    if (sw) sw.checked = true;
+    box.querySelector('.dev-nm-reset-ask')?.remove();
+    const he = currentLang === 'he';
+    const esc = escapeHtmlForReport;
+    const ask = document.createElement('div');
+    ask.className = 'dev-nm-reset-ask';
+    ask.innerHTML = `<p>${esc(he ? 'לסגור את נוריש ולהתחיל הכול מההתחלה? השאלון, הבחירות, התפריט, המפה, החדר והמתנות יימחקו – כמו משתמשת חדשה, בכל המכשירים.' : 'Close Nourish+ and start everything over? The questionnaire, picks, menu, map, room and gifts are deleted – like a new user, on every device.')}</p>
+        <div class="dev-nm-reset-btns"><button type="button" class="btn-secondary" data-no>${esc(he ? 'ביטול' : 'Cancel')}</button><button type="button" class="btn-primary" data-yes>${esc(he ? 'כן, מההתחלה' : 'Yes, start over')}</button></div>`;
+    const sw2 = sw && sw.closest('.settings-toggle-row');
+    if (sw2) sw2.after(ask); else box.appendChild(ask);
+    ask.querySelector('[data-no]').onclick = () => ask.remove();
+    ask.querySelector('[data-yes]').onclick = async e => {
+        e.currentTarget.disabled = true;
+        const ok = await devNmResetAll();
+        if (!ok) { showAppToast(t('nm_save_error'), 'error'); e.currentTarget.disabled = false; return; }
+        setNmDevLockedPreview(true);
+        if (typeof syncLsFlush === 'function') syncLsFlush();
+        await devSimSaveToDb();
+        // הכול נטען מחדש - בלי שום שארית בזיכרון (השאלון, החדר, המפה)
+        setTimeout(() => devSimReload(window.location.pathname), 1500);
+    };
+}
+// מוחק את כל מה ששייך לנוריש בחשבון ובמכשיר. נשאר: מה שנכתב (יומן, משאלות, ציטוטים, תמונות, מדידות, מה שנאכל, שיחות המחשב)
+async function devNmResetAll() {
+    if (!isDevSuperuserAccount || !currentUserId) return false;
+    const tables = ['new_me_challenge_days', 'new_me_challenges', 'new_me_checkins', 'new_me_days', 'new_me_achievements', 'new_me_reminders', 'new_me_room', 'new_me_profile'];
+    for (const tb of tables) {
+        const { error } = await supabaseClient.from(tb).delete().eq('user_id', currentUserId);
+        if (error) { console.warn('nourish reset', tb, error.message); return false; }
+    }
+    const drop = /^weekwise_(nm_|nai_|room_|wm_|shelf_tour_|magic_offered_|me_seen_|diary_in_menu_)/;
+    const keep = /^weekwise_(nm_dev_locked|room_pc_|room_dev_keys_)/;
+    const keys = [];
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && drop.test(k) && !keep.test(k)) keys.push(k); } } catch { /* פרטי */ }
+    keys.forEach(k => { try { localStorage.removeItem(k); } catch { /* פרטי */ } });
+    if (typeof nmProfile !== 'undefined') { nmProfile = null; nmProfileLoaded = false; nmQuiz = null; nmTimes = null; }
+    return true;
 }
 function setNmDevLockedPreview(on) {
     try { if (on) localStorage.setItem('weekwise_nm_dev_locked', '1'); else localStorage.removeItem('weekwise_nm_dev_locked'); } catch {}

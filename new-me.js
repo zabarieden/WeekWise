@@ -1501,6 +1501,10 @@ async function renderNewMe() {
     // יצאו מהאפליקציה באמצע השאלון (לפי בקשה מפורשת, 2026-10-20: "אם מישהי בטעות יוצאת מהאפליקציה ולא סיימה את אחד השלבים...
     // זה יחזיר אותה לאותו מקום והme1 שואל שנמשיך? בהתלהבות") - חוזרים לאותו שלב, ו-Me1 שואל אם ממשיכים
     let resumed = false;
+    const fromOutside = !!window.nmEnterFromOutside;
+    window.nmEnterFromOutside = false;
+    // the questionnaire is still in memory (left with "back to home" and came in again) - the same "continue from here?"
+    if (nmQuiz && fromOutside && !nmQuiz.menuOnly && !nmQuiz.fromSettings && (nmQuiz.step > 0 || nmQuiz.agreed)) resumed = true;
     if (!nmQuiz) {
         const draft = nmQuizLoadDraft();
         if (draft && (!nmProfile || draft.q.fresh)) {
@@ -1616,9 +1620,6 @@ function nmRenderSales(root) {
                 <span class="nm-sales-premium">${nmEsc(t('nm_sales_premium'))}</span>
             </div>
             ${nmSalesVideoHtml()}
-            ${nmPlanOptionsHtml()}
-            ${buy}
-            <p class="nm-sales-trust">${nmEsc(t('nm_sales_trust'))}</p>
             <section class="nm-sales-card">
                 <h3>${nmEsc(t('nm_sales_inc_title'))}</h3>
                 ${NEW_ME_SALES_GROUPS.map(([g, items]) => `
@@ -1627,6 +1628,13 @@ function nmRenderSales(root) {
                         <ul class="nm-features">${items.map(k => `<li${NEW_ME_SALES_GLOW.includes(k) ? ' class="is-glow"' : ''}>${nmEsc(t(k))}</li>`).join('')}</ul>
                     </div>`).join('')}
             </section>
+            <!-- the two ways to pay come after what is bought, not right under the video (her ask 2026-12-22: "that it won't get
+                 in the way of watching the video") -->
+            <div class="nm-sales-pay">
+                ${nmPlanOptionsHtml()}
+                ${buy}
+                <p class="nm-sales-trust">${nmEsc(t('nm_sales_trust'))}</p>
+            </div>
             <section class="nm-sales-card">
                 <h3>${nmEsc(t('nm_sales_how_title'))}</h3>
                 <ol class="nm-sales-steps">${[1, 2, 3].map(i => `<li><span class="nm-step-num" aria-hidden="true">${nmFmt(i)}</span><span>${nmEsc(t('nm_sales_how' + i))}</span></li>`).join('')}</ol>

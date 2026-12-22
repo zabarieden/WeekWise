@@ -6,7 +6,7 @@
 // ⚠️ When one of these files changes, bump its ?v= HERE (they are no longer in index.html).
 const NOURISH_SCRIPTS = [
     'new-me-data.js?v=30',
-    'new-me.js?v=143',
+    'new-me.js?v=144',
     'new-me-challenges.js?v=27',
     'secret-room.js?v=50',
     'secret-places.js?v=48',
@@ -16,7 +16,7 @@ const NOURISH_SCRIPTS = [
     'nm-icons.js?v=2',
     'nm-ai.js?v=10',
     'nm-care.js?v=5',
-    'nm-likes.js?v=6',
+    'nm-likes.js?v=7',
     'nm-plates.js?v=2',
     'nm-people.js?v=1',
 ];
