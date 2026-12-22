@@ -15,8 +15,8 @@ const NOURISH_SCRIPTS = [
     'world-map.js?v=9',
     'nm-icons.js?v=2',
     'nm-ai.js?v=10',
-    'nm-care.js?v=5',
-    'nm-likes.js?v=7',
+    'nm-care.js?v=6',
+    'nm-likes.js?v=8',
     'nm-plates.js?v=2',
     'nm-people.js?v=1',
 ];

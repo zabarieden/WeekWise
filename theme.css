@@ -18729,8 +18729,17 @@ textarea.rtp-item-title { display: block; resize: none; overflow: hidden; line-h
 
 /* 🍽️ Nourish+ pictures step (her asks 2026-12-22): the pictures stay the same size, the boxes around them smaller - on a wide
    screen more cards in a row instead of two huge ones; a picked card opens with the list of what is eaten and how much */
-.nml-pics { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; align-items: start; }
-.nml-pic { padding: 8px 6px 10px; gap: 5px; border-radius: 16px; }
+.nml-pics { grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); grid-auto-flow: row dense; gap: 8px; align-items: stretch; }
+.nml-pic { padding: 8px 6px 10px; gap: 5px; border-radius: 16px; justify-content: flex-start; }
+.nml-pic-body { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; min-width: 0; }
+/* tidy rows (her ask 2026-12-22): a picked card takes its own whole row - the picture at the side and what is eaten beside it -
+   and all the other cards stay in even rows of the same height */
+.nml-pic.on { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: center; gap: 14px; padding: 10px 12px; animation: nmlPicOpen .28s ease; }
+.nml-pic.on .nmp-pic { flex: none; width: 118px; }
+.nml-pic.on .nml-pic-body { flex: 1 1 auto; max-width: 300px; align-items: stretch; text-align: start; }
+@media (max-width: 420px) { .nml-pic.on .nmp-pic { width: 96px; } .nml-pic.on { gap: 10px; } }
+@keyframes nmlPicOpen { from { opacity: .5; transform: scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .nml-pic.on { animation: none; } }
 .nml-pic-more { display: flex; flex-direction: column; gap: 6px; width: 100%; margin-top: 2px; padding-top: 7px; border-top: 1px solid color-mix(in srgb, var(--accent-pink) 35%, transparent); text-align: start; }
 .nml-pic-list { display: flex; flex-direction: column; gap: 3px; }
 .nml-pic-it { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .8rem; font-weight: 600; line-height: 1.3; }

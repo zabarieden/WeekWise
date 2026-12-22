@@ -260,8 +260,17 @@ function nmcParts(key) {
     const ings = typeof NEW_ME_INGREDIENTS !== 'undefined' && NEW_ME_INGREDIENTS[key];
     if (!ings || !ings.length) return [];
     const d = nmcState().d;
-    return ings.map(([ing, q0, unit]) => { const r = nmcSwapOne(ing, q0, unit, d, key); return { from: ing, items: r.items, major: r.major, named: r.named }; });
+    // one drawing asks for the same meal many times (its name, its picture, its grams) - kept until that drawing ends (12-22)
+    if (!nmcPartsMemo) { nmcPartsMemo = new Map(); Promise.resolve().then(() => { nmcPartsMemo = null; }); }
+    const mk = key + '|' + d.join(',') + '|' + (typeof nmlState === 'function' ? JSON.stringify(nmlState()) : '');
+    let out = nmcPartsMemo.get(mk);
+    if (!out) {
+        out = ings.map(([ing, q0, unit]) => { const r = nmcSwapOne(ing, q0, unit, d, key); return { from: ing, items: r.items, major: r.major, named: r.named }; });
+        nmcPartsMemo.set(mk, out);
+    }
+    return out;
 }
+let nmcPartsMemo = null;
 // the same ingredient twice in one meal (oil in two places) → one line
 function nmcFlat(key) {
     const out = [];

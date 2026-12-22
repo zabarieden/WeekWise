@@ -351,9 +351,15 @@ const NML_PIC_SLOTS = ['meal1', 'meal2', 'snack1', 'snack2'];
 const NML_PIC_MAX = 2;
 const NML_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // the options of a meal that have their picture, the liked ones first
+// one drawing of the quiz asks for the same lists many times (the steps, the meals, every card) - each one costs ~90ms,
+// so they are kept until that drawing ends (her 12-22: "it gets stuck" - a tap took over a second)
+let nmlPicMemo = null;
 function nmlPicOpts(q, slot) {
     if (typeof nmpForKey !== 'function' || !q || !NEW_ME_PLANS[q.plan] || !NEW_ME_PLANS[q.plan][slot]) return [];
-    return nmlRank(q.plan, slot, false).map(o => ({ o, id: nmpForKey(nmItemKey(q.plan, slot, o)) })).filter(x => x.id);
+    if (!nmlPicMemo) { nmlPicMemo = new Map(); Promise.resolve().then(() => { nmlPicMemo = null; }); }
+    const k = JSON.stringify([q.plan, slot, nmlState(), typeof nmcState === 'function' ? nmcState().d : [], typeof nmDessertActive === 'function' ? nmDessertActive() : 0]);
+    if (!nmlPicMemo.has(k)) nmlPicMemo.set(k, nmlRank(q.plan, slot, false).map(o => ({ o, id: nmpForKey(nmItemKey(q.plan, slot, o)) })).filter(x => x.id));
+    return nmlPicMemo.get(k);
 }
 function nmlPicSlots(q) {
     const active = typeof nmQuizActive === 'function' ? nmQuizActive() : NML_PIC_SLOTS;
@@ -393,8 +399,7 @@ function nmlPicsHtml(q) {
                     const name = (typeof nmcTitle === 'function' && nmcTitle(ik)) || nmOptText(q.plan, slot, o, true);
                     return `<button type="button" class="nml-pic${sel ? ' on' : ''}" aria-pressed="${sel}" data-opt="${o}" onclick="nmlPicToggle('${slot}', '${o}')">
                         ${nmpPicHtml(id, { still: true })}
-                        <span class="nml-pic-name">${nmEsc(name)}</span>
-                        ${sel ? nmlPicGramsHtml(q, slot, o) : ''}
+                        <span class="nml-pic-body"><span class="nml-pic-name">${nmEsc(name)}</span>${sel ? nmlPicGramsHtml(q, slot, o) : ''}</span>
                         <span class="nml-pic-check" aria-hidden="true">${NML_CHECK}</span>
                     </button>`;
                 }).join('')}</div>
@@ -406,10 +411,30 @@ function nmlPicToggle(slot, opt) {
     const q = typeof nmQuiz !== 'undefined' ? nmQuiz : null;
     if (!q) return;
     q.pics = q.pics || {};
-    let arr = nmlPicked(q, slot);
+    const root = (typeof nmRoot === 'function' && nmRoot()) || document;
+    const box = root.querySelector(`.nml-pics-slot[data-slot="${slot}"]`);
+    // the cards on the screen are the offered ones (no need to work the list out again)
+    const shown = box ? [...box.querySelectorAll('.nml-pic')].map(b => b.getAttribute('data-opt')) : null;
+    let arr = shown ? (Array.isArray(q.pics[slot]) ? q.pics[slot] : []).filter(o => shown.includes(o)).slice(0, NML_PIC_MAX) : nmlPicked(q, slot);
     if (arr.includes(opt)) arr = arr.filter(x => x !== opt);
     else { arr.push(opt); if (arr.length > NML_PIC_MAX) arr.shift(); }
     q.pics[slot] = arr;
+    // only the cards that changed (her 12-22: drawing every picture again on each tap got stuck)
+    if (box) {
+        box.querySelectorAll('.nml-pic').forEach(b => {
+            const o = b.getAttribute('data-opt');
+            const sel = arr.includes(o);
+            if (b.classList.contains('on') === sel) return;
+            b.classList.toggle('on', sel);
+            b.setAttribute('aria-pressed', String(sel));
+            const body = b.querySelector('.nml-pic-body');
+            const more = body && body.querySelector('.nml-pic-more');
+            if (more) more.remove();
+            if (sel && body) body.insertAdjacentHTML('beforeend', nmlPicGramsHtml(q, slot, o));
+        });
+        if (typeof nmQuizSaveDraft === 'function') nmQuizSaveDraft();
+        return;
+    }
     const sc = typeof nmScroller === 'function' ? nmScroller() : null;
     const top = sc ? sc.scrollTop : 0;
     nmRenderQuiz(nmRoot());
