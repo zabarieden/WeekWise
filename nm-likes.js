@@ -11,14 +11,31 @@
 
 // ---------- what is saved ----------
 function nmlKey() { return `weekwise_nm_likes_${typeof currentUserId !== 'undefined' && currentUserId ? currentUserId : 'x'}`; }
-function nmlState() {
+function nmlSavedState() {
     let st = null;
     try { st = JSON.parse(localStorage.getItem(nmlKey()) || 'null'); } catch { st = null; }
+    return nmlClean(st);
+}
+function nmlClean(st) {
     st = st && typeof st === 'object' ? st : {};
     const arr = (v, g) => (Array.isArray(v) ? v.filter(x => NML_LIKES[g].includes(x)) : []);
     return { p: arr(st.p, 'p'), c: arr(st.c, 'c'), f: arr(st.f, 'f'), v: arr(st.v, 'v') };
 }
-function nmlSave(st) { try { localStorage.setItem(nmlKey(), JSON.stringify(st)); } catch { /* private mode */ } }
+// ✏️ in the questionnaire the likes are a draft (nmQuiz.likesDraft) - saved only when it is finished (nmlCommitDraft), so the
+// menu in My Day / My Routine does not change while it is still being filled (her report 2026-12-22)
+function nmlInQuiz() { return typeof nmQuizOnScreen === 'function' && nmQuizOnScreen(); }
+function nmlState() {
+    if (nmlInQuiz() && nmQuiz.likesDraft) return nmlClean(nmQuiz.likesDraft);
+    return nmlSavedState();
+}
+function nmlSave(st) {
+    if (nmlInQuiz()) { nmQuiz.likesDraft = nmlClean(st); if (typeof nmQuizSaveDraft === 'function') nmQuizSaveDraft(); return; }
+    try { localStorage.setItem(nmlKey(), JSON.stringify(st)); } catch { /* private mode */ }
+}
+function nmlCommitDraft(q) {
+    if (!q || !q.likesDraft) return;
+    try { localStorage.setItem(nmlKey(), JSON.stringify(nmlClean(q.likesDraft))); } catch { /* private mode */ }
+}
 
 // ---------- the chips ----------
 // p = protein, c = carbs, f = healthy fat, v = vegetables (her ask 2026-12-21: "maybe give more food options to choose").

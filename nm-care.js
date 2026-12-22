@@ -8,14 +8,33 @@
 
 // ---------- what is saved (this device only, per user) ----------
 function nmcKey() { return `weekwise_nm_care_${typeof currentUserId !== 'undefined' && currentUserId ? currentUserId : 'x'}`; }
-function nmcState() {
+function nmcSavedState() {
     let st = null;
     try { st = JSON.parse(localStorage.getItem(nmcKey()) || 'null'); } catch { st = null; }
     st = st && typeof st === 'object' ? st : {};
     const arr = v => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : []);
     return { c: arr(st.c), d: arr(st.d), q: arr(st.q), own: arr(st.own).map(x => x.slice(0, 200)) };
 }
-function nmcSave(st) { try { localStorage.setItem(nmcKey(), JSON.stringify(st)); } catch { /* private mode - nothing to keep */ } }
+// ✏️ in the questionnaire the diets and pregnancy are a draft (nmQuiz.careDraft = { c, d }) - saved only when it is finished
+// (nmcCommitDraft), so the menu outside the questionnaire does not change before that (her report 2026-12-22)
+function nmcInQuiz() { return typeof nmQuizOnScreen === 'function' && nmQuizOnScreen(); }
+function nmcState() {
+    const st = nmcSavedState();
+    if (nmcInQuiz() && nmQuiz.careDraft) { st.c = nmQuiz.careDraft.c.slice(); st.d = nmQuiz.careDraft.d.slice(); }
+    return st;
+}
+function nmcSave(st) {
+    if (nmcInQuiz()) { nmQuiz.careDraft = { c: st.c.slice(), d: st.d.slice() }; if (typeof nmQuizSaveDraft === 'function') nmQuizSaveDraft(); return; }
+    try { localStorage.setItem(nmcKey(), JSON.stringify(st)); } catch { /* private mode - nothing to keep */ }
+}
+function nmcCommitDraft(q) {
+    const d = q && q.careDraft;
+    if (!d || !Array.isArray(d.c) || !Array.isArray(d.d)) return;
+    const st = nmcSavedState();
+    st.c = d.c.filter(x => typeof x === 'string');
+    st.d = d.d.filter(x => typeof x === 'string');
+    try { localStorage.setItem(nmcKey(), JSON.stringify(st)); } catch { /* private mode - nothing to keep */ }
+}
 
 // ---------- menu adjustments ----------
 // order = the order the swaps run (lower carb first, then steady sugar, vegetarian, and gluten-free / lactose-free last,

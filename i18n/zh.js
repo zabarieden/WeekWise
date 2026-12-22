@@ -772,7 +772,7 @@ translations.zh = {
     faq_q_nm_routine_link: "怎样把我的日常和 NOT10 Nourish+‎ 连接起来?", faq_a_nm_routine_link: "有两种方式。在“我的日常”里打开一个饮食事项,点“连接到 NOT10 Nourish+‎ 的一餐”,再选这是哪一餐(含热量):之后 NOT10 Nourish+‎ 的这一餐会带着热量显示在“我的日常”和“我的一天”里,时间就是日常里的时间。或者在 NOT10 Nourish+‎ →“用餐时间”里选“有，从日常里导入”:在每一餐下面选它对应日常里的哪个时间(第 1、2、3…餐)。最后能看到每一餐的时间和热量,以及全天合计——点“热量没问题”或“在菜单中修改或添加”。只写了“吃饭”的项目也算一餐。如果日常里只写了时间和食物，就会显示日常里的所有时间供选择(还有“日常里的更多项目”)，选中的项目会换成带热量的那一餐。 每个答案下面都会展开一棵小树：每餐和它的时间一起折叠着，点一下就会打开时间和选项。",
     nm_hunger_btn: "两餐之间饿了?", nm_hunger_title: "两餐之间饿了?这些有帮助", nm_hunger_veg: "切些新鲜蔬菜,坐下来慢慢吃——量多、热量低", nm_hunger_water: "喝一大杯水——有时是渴了,不是饿了", nm_hunger_coffee: "用水冲的咖啡(不加奶和糖)——几乎没有热量", faq_q_nm_hunger: "两餐之间饿了怎么办?", faq_a_nm_hunger: "在 NOT10 Nourish+‎ 今天菜单的下方有“两餐之间饿了?”,里面有三个小建议:切些新鲜蔬菜坐下来慢慢吃,喝一大杯水(有时是渴了,不是饿了),或者不加奶和糖、用水冲的咖啡。同样的建议在“营养小知识”里也有。 在魔法背包 → 菜单 → “营养小知识”。", faq_q_nm_week_tip: "什么是本周小贴士?", faq_a_nm_week_tip: "在 NOT10 Nourish+‎ 里,从计划开始的那天起,每周会开启一张新的“营养小知识”卡片——26 周共 26 条。新的一条开启时,Sky 会把它带来:一卷发光的卷轴飘在他上方,点一下就能打开。之后,世界地图会显示这条贴士在小路上亮起——每条贴士在那里都有一个卷轴,点一下可以再读一次。在魔法背包 → 菜单 → “营养小知识”里有全部 26 条:已开启的点一下就能看,未开启的显示一把锁和还剩几天。26 周后,整篇文章都会一直开放。",
     faq_q_routine_newme_sync: "如何开启或关闭 NOT10 Nourish+ 与「我的日常」和「我的一天」的同步？",
-    routine_newme_sync_label: "与 NOT10 Nourish+ 同步", nm_tl_q: "把菜单放进一天的时间线？", nm_tl_yes: "好，放进去", nm_tl_no: "不用", nm_tl_no_why: "菜单只留在 NOT10 Nourish+ 里，「{myday}」和日常安排保持不变。随时可以加入：「{routine}」里的 ⚙️ →「{sync}」。",
+    routine_newme_sync_label: "与 NOT10 Nourish+ 同步", nm_tl_q: "把菜单放进一天的时间线？", nm_tl_yes: "好，放进去", nm_tl_no: "不用", nm_tl_no_why: "菜单只留在 NOT10 Nourish+ 里，「{myday}」和日常安排保持不变。随时可以加入：「{routine}」里的 ⚙️ →「{sync}」。", nm_rt_tour_routine: "NOT10 Nourish+ 的餐点也在这里，放进了你的一天，每一餐都有卡路里。点一下餐点，就能看到它的选项。", nm_rt_tour_myday: "「{food}」里也有今天的餐点，点 ✓ 就会记录卡路里。不想让菜单进入你的一天：「{routine}」里的 ⚙️ →「{sync}」。",
     routine_newme_sync_off_toast: "同步已关闭——NOT10 Nourish+ 的餐食已移出「我的一天」，你的日常恢复原样",
     routine_newme_sync_on_toast: "已与 NOT10 Nourish+ 同步——它的餐食显示在「我的一天」里",
     settings_ai_icon_brain: "漂浮的大脑",
@@ -4354,4 +4354,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '895';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '896';

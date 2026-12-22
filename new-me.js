@@ -772,11 +772,21 @@ const NM_STRUCTURES = [
     { id: 'dessert', hidden: [], dessert: true },
 ];
 function nmDessertMode() { return String((nmProfile && nmProfile.hidden_slots) || '').split(',').includes('dessert'); }
-function nmDessertActive() { return nmTimes ? !!nmTimes.dessert : nmDessertMode(); }
+// ✏️ what is picked in the questionnaire (meals, times, names, likes, diets) stays INSIDE it until the end (her report 2026-12-22:
+// "I didn't choose this... I haven't finished the Nourish process yet, why is it already here?" + two "Energy 3"). Outside the
+// questionnaire screen - My Routine, My Day, the home screen, or after leaving it in the middle - only what was saved counts.
+// The times / names windows (not in the questionnaire) clear nmTimes when they close, so they are a draft only while open
+function nmQuizOnScreen() {
+    if (!nmQuiz) return false;
+    const sec = document.getElementById('new-me-section');
+    return !!(sec && sec.classList.contains('active-tab')) && !document.querySelector('#modal-daily-board.open, #today-peek-content-panel.open');
+}
+function nmDraft() { return nmTimes && (!nmTimes.inQuiz || nmQuizOnScreen()) ? nmTimes : null; }
+function nmDessertActive() { const d = nmDraft(); return d ? !!d.dessert : nmDessertMode(); }
 // ⏰ "בלי שעות" (בקשתה 2026-11-24: "שיהיה דרך לשים שגרה בלי שעון למי שרוצה"): הארוחות לפי הסדר, עם ✓ כרגיל, בלי שעות
 // ובלי תזכורות. נשמר כסימן 'notimes' ב-hidden_slots, כמו 'dessert' (nmHiddenSlots מסנן אותו); השעות עצמן נשארות שמורות
 function nmNoTimesSaved() { return String((nmProfile && nmProfile.hidden_slots) || '').split(',').includes('notimes'); }
-function nmNoTimes() { return nmTimes ? !!nmTimes.noTimes : nmNoTimesSaved(); }
+function nmNoTimes() { const d = nmDraft(); return d ? !!d.noTimes : nmNoTimesSaved(); }
 // 🏷️ סגנון השמות של הארוחות (בקשתה 2026-11-26: "לתת למשתמש לבחור בעצמו איך הוא רוצה להגדיר ולארגן את הארוחות... בלי לכפות
 // תבניות קבועות" + "תשמור את זה כאחת האפשרויות"): לפי שעת היום (בוקר / צהריים / ערב - ברירת המחדל), ארוחה ראשונה / שנייה,
 // ארוחה א׳ / ב׳, אנרגיה #1 / #2, או מרכזית 1 / 2 + ביניים. המספור לפי הסדר ביום. נשמר כסימן 'names_<סגנון>' ב-hidden_slots,
@@ -787,7 +797,7 @@ function nmNamingSaved() {
     const v = flag ? flag.slice(6) : 'day';
     return NM_NAME_STYLES.includes(v) ? v : 'day';
 }
-function nmNaming() { return nmTimes && nmTimes.naming ? nmTimes.naming : nmNamingSaved(); }
+function nmNaming() { const d = nmDraft(); return d && d.naming ? d.naming : nmNamingSaved(); }
 function nmHiddenSlotsValue(hidden, dessert, noTimes, naming) {
     const style = naming === undefined ? nmNamingSaved() : naming;
     return hidden.concat(dessert ? ['dessert'] : [], noTimes ? ['notimes'] : [], style && style !== 'day' ? ['names_' + style] : []).join(',') || null;
@@ -795,8 +805,9 @@ function nmHiddenSlotsValue(hidden, dessert, noTimes, naming) {
 // הסדר של הארוחות ביום (לשמות הממוספרים): בעריכה - לפי השעות שנבחרו עכשיו, אחרת הסדר השמור. מעדן לא נספר כארוחה
 function nmNameOrder() {
     let order;
-    if (nmTimes) {
-        order = nmTimesActive().slice().sort((a, b) => String(nmTimes.times[a] || '').localeCompare(String(nmTimes.times[b] || '')) || NEW_ME_DEFAULT_ORDER.indexOf(a) - NEW_ME_DEFAULT_ORDER.indexOf(b));
+    const d = nmDraft();
+    if (d) {
+        order = NEW_ME_DEFAULT_ORDER.filter(s => !d.hidden.includes(s)).sort((a, b) => String(d.times[a] || '').localeCompare(String(d.times[b] || '')) || NEW_ME_DEFAULT_ORDER.indexOf(a) - NEW_ME_DEFAULT_ORDER.indexOf(b));
     } else order = nmActiveOrder();
     if (nmDessertActive()) order = order.filter(s => s === 'meal1' || s === 'meal2');
     return order;
@@ -805,7 +816,8 @@ function nmStyledName(slot, style) {
     if (nmDessertActive() && (slot === 'snack1' || slot === 'snack2')) return t('nm_pos_dessert');
     const order = nmNameOrder();
     let i = order.indexOf(slot);
-    if (i < 0) i = Math.max(0, NEW_ME_DEFAULT_ORDER.indexOf(slot));
+    // a meal that is not in the day's order (removed) gets a number after all the others - never the same number twice
+    if (i < 0) i = order.length + Math.max(0, NEW_ME_DEFAULT_ORDER.filter(s => !order.includes(s)).indexOf(slot));
     const n = i + 1;
     if (style === 'ordinal') return t('nm_name_ord_' + Math.min(n, 5));
     if (style === 'letters') { const letters = String(t('nm_name_letters')).split(','); return t('nm_name_letter').replace('{l}', (letters[i] || String(n)).trim()); }
@@ -1445,7 +1457,7 @@ function nmSlotName(slot, style) {
 }
 // המבנה "2 ארוחות + נשנוש" (רק הארוחה של הערב הקל ירדה) - בשאלון / בחלון השעות לפי מה שנבחר שם
 // the two main meals are lunch and dinner: "2 meals + a snack" (only snack2 hidden) and "just 2 meals" (both snacks hidden)
-function nmTwoMeals(hidden) { const h = hidden || (nmTimes ? nmTimes.hidden : nmHiddenSlots()); return h.includes('snack2') && h.every(s => s === 'snack1' || s === 'snack2'); }
+function nmTwoMeals(hidden) { const d = nmDraft(); const h = hidden || (d ? d.hidden : nmHiddenSlots()); return h.includes('snack2') && h.every(s => s === 'snack1' || s === 'snack2'); }
 // ארוחות שהוסרו מהתפריט (למשל 3 ארוחות במקום 4) - לפי בקשה מפורשת. ארוחה שהוסרה שומרת על
 // המיקום שלה ביום (השם לפי שעת היום לא זז), והקלוריות שלה פנויות למילוי עד סך התוכנית
 // לפחות 3 ארוחות ביום (לפי בקשה מפורשת: "תוריד את ה2 ארוחות")
@@ -2048,7 +2060,7 @@ function nmQuizDraftKey() { return `weekwise_nm_quiz_draft_${currentUserId || 'x
 function nmQuizSaveDraft() {
     const q = nmQuiz;
     if (!q || q.menuOnly || q.fromSettings) return;
-    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline', 'freeAns', 'freeDay', 'likesBuilt', 'pics'];
+    const keep = ['step', 'agreed', 'weight', 'goal', 'plan', 'custom', 'kcal', 'fitAt', 'choices', 'choices2', 'fresh', 'name', 'late', 'lateTime', 'picks', 'side', 'sideTime', 'm1Intro', 'm1Tip', 'timeline', 'freeAns', 'freeDay', 'likesBuilt', 'pics', 'likesDraft', 'careDraft'];
     const data = { at: Date.now(), q: Object.fromEntries(keep.map(k => [k, q[k]])), stepId: nmQuizStepId(), times: nmTimes && nmTimes.inQuiz ? nmTimes : null };
     try { localStorage.setItem(nmQuizDraftKey(), JSON.stringify(data)); } catch { /* פרטי */ }
 }
@@ -2541,6 +2553,33 @@ function nmOwnMealOpen(slot, idx, prefill) {
 // אחרי השמירה: התזכורת של משהו קטן בערב - בשעה שנבחרה
 async function nmQuizAfterSave(q) {
     if (q.late === 'eat' || q.late === 'drink') await nmSyncReminders({ pos: 4, time: q.lateTime || NEW_ME_LATE_TIME, enabled: true });
+    // ✏️ the likes and the diets of the questionnaire are saved only now (nmlCommitDraft / nmcCommitDraft)
+    if (typeof nmlCommitDraft === 'function') nmlCommitDraft(q);
+    if (typeof nmcCommitDraft === 'function') nmcCommitDraft(q);
+}
+// 📅 at the end of the questionnaire (her ask 2026-12-22: "and when it finishes, of course, a tour that explains it is also in
+// My Routine"): two steps - the meals inside My Routine (only when the routine has a meal the menu took the place of - soft)
+// and in My Day › Nutrition, with where to turn it off. Only when the menu is in the day (routine_sync). First purchase: after
+// the Nourish+ tour and Me1's heart; filling it again: right after saving
+let nmRtTourPending = false;
+const NM_RT_TOUR_STEPS = [
+    { id: 'nmr_routine', ch: 'newme', ctx: 'routine', icon: '📅', target: () => (typeof appTourVisible === 'function' ? appTourVisible('#daily-board-body .is-newme-meal') : null), titleKey: 'daily_board_title', text: 'nm_rt_tour_routine', soft: true },
+    { id: 'nmr_myday', ch: 'newme', ctx: 'myday', icon: '🍽️', target: '#myday-filters .myday-filter.is-food', titleKey: 'today_tasks_title', text: 'nm_rt_tour_myday',
+        textVars: () => ({ food: t('myday_filter_food'), routine: t('daily_board_title'), sync: t('routine_newme_sync_label') }) },
+];
+function nmQueueRoutineTour() {
+    if (!nmRtTourPending) return;
+    let tries = 0;
+    const attempt = () => {
+        if (!nmRtTourPending) return;
+        const busy = (typeof appTourActive !== 'undefined' && appTourActive) || nmTourPending()
+            || document.querySelector('.nm-sheet-overlay, .nm1-stage, .sr-reveal, .glass-ach-overlay, .gach-overlay, .disc-gift-ov, .magic-paint');
+        if (busy) { if (++tries < 80) setTimeout(attempt, 700); return; }
+        nmRtTourPending = false;
+        if (!hasNewMe || !nmProfile || !nmRoutineSyncOn() || typeof openAppTour !== 'function') return;
+        openAppTour(true, () => { if (typeof openNewMe === 'function') openNewMe('home'); }, { steps: NM_RT_TOUR_STEPS });
+    };
+    setTimeout(attempt, 1200);
 }
 // הבחירות שבתוך אפשרויות - רק הקבוצות שנבחרו בהן (השאר נשארות על ברירת המחדל)
 function nmQuizPicksRow(q) {
@@ -2578,8 +2617,11 @@ async function nmQuizFinishMenuOnly(q) {
     nmTimes = null;
     nmQuiz = null;
     nmView = 'home';
+    // 📅 the menu came into the day just now - the short tour of where it is
+    nmRtTourPending = !!tlOn && !tlWas;
     await renderNewMe();
     showAppToast(t('item_updated_success'));
+    nmQueueRoutineTour();
 }
 
 function nmQuizBack() {
@@ -2664,7 +2706,10 @@ async function nmQuizNext() {
     nmQuizClearDraft();
     nmView = 'home';
     if (firstTime && typeof nm1Joy === 'function') nm1JoyPending = true;
-    renderNewMe();
+    // 📅 the short tour of where the menu is in the day - the first time after the Nourish+ tour (nmStartTour), otherwise now
+    nmRtTourPending = !!tlOn;
+    await renderNewMe();
+    if (!(firstTime && typeof nm1Joy === 'function')) nmQueueRoutineTour();
 }
 
 // יעד הקלוריות היומי של האפליקציה = התוכנית, כדי שהצצה להיום/מדדי קלוריות יתאימו
@@ -5997,6 +6042,8 @@ function nmStartTour(startId) {
     if (typeof openAppTour === 'function') openAppTour(true, () => {
         try { localStorage.removeItem(NM_TOUR_AT_KEY); } catch {}
         if (typeof nm1Heart === 'function') nm1Heart();
+        // 📅 after the first questionnaire: where the menu is in the day (waits for Me1's heart to close)
+        nmQueueRoutineTour();
     }, { steps: NEW_ME_TOUR_STEPS, keepScreen: true, startId: startId && startId !== 'start' ? startId : null });
 }
 function nmMaybeAutoTour() {
