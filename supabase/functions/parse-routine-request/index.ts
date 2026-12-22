@@ -23,7 +23,7 @@ const ANTHROPIC_API_KEY = anthropicKey();
 const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5";
 
 const SCHEDULE_AI_FREE_LIFETIME_LIMIT = 5;
-const MAX_TEXT = 2000;
+const MAX_TEXT = 4000;
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 const CORS_HEADERS = {
@@ -244,7 +244,7 @@ Deno.serve(async (req) => {
             },
             body: JSON.stringify({
                 model: ANTHROPIC_MODEL,
-                max_tokens: 2000,
+                max_tokens: 4000,
                 messages: [{
                     role: "user",
                     content:
