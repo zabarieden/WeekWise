@@ -341,8 +341,8 @@ function nmlMenuNotesHtml() {
 // ---------- 🍽️ the pictures step ----------
 // her ask 2026-12-22: "pictures of which meals are preferred for breakfast and lunch - an omelet on a plate or in a pita, if
 // someone likes sandwiches more or setting a table - so the eyes and the stomach connect, not just a questionnaire".
-// Breakfast (meal1) and lunch (meal2) only, and only the meals whose picture is what will really be on the plate
-// (nmpForKey - a diet or a liked protein that changes the dish hides it). Up to 2 per meal: they become the two cards of the
+// Breakfast (meal1) and lunch (meal2) only. Every option has its picture as it will really be on the plate (nmpForKey -
+// a meal that a diet or a liked food changed is drawn by what is on it). Up to 2 per meal: they become the two cards of the
 // menu ("this or this"); the other meals follow the likes. The step shows only when a meal has 2 pictures or more
 const NML_PIC_SLOTS = ['meal1', 'meal2'];
 const NML_PIC_MAX = 2;

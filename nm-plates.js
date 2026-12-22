@@ -1,8 +1,8 @@
 // 🍽️ NOT10 Nourish+ – a drawn picture for every meal of the menu (her request 2026-12-21: "תמונות של הכל… לכל ארוחה
 // תמונה שאנשים יראו ממש מה שהם הולכים לאכול"; all 45 approved 2026-12-22). One SVG (viewBox 240×240) per menu option,
-// built from food parts and seeded, so a meal always looks the same. Shown ONLY while the meal is as in the menu
-// ("אם הם משנים אז אין תמונה זה נטו לבחירות הראשונות"): no picture for a meal of one's own, "something light", or a meal that a
-// diet / what is liked changed (nmpChanged). Spreads to choose show one example spread.
+// built from food parts and seeded, so a meal always looks the same. Since 2026-12-22 every choice has its picture: a meal
+// that a diet or the liked foods changed is drawn from the same parts by what is really on the plate (nmpComposeSvg,
+// approved card by card). No picture only for a meal of one's own and "something light". Spreads to choose show one example.
 // Everything stays inside this function – only the nmp* helpers are global.
 (function () {
 'use strict';
@@ -66,6 +66,15 @@ const PL_DEFS = `<svg width="0" height="0" style="position:absolute;width:0;heig
 <linearGradient id="pl-wrap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b072"/><stop offset=".35" stop-color="#f4dfb4"/><stop offset=".65" stop-color="#efd5a0"/><stop offset="1" stop-color="#cb9b5c"/></linearGradient>
 <linearGradient id="pl-cup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9e3f3"/><stop offset=".4" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d1e8"/></linearGradient>
 <linearGradient id="pl-bowl3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe3f3"/><stop offset=".45" stop-color="#f3f8fc"/><stop offset="1" stop-color="#b8d2e8"/></linearGradient>
+<radialGradient id="pl-tofu" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fffdf6"/><stop offset=".7" stop-color="#f8f0dc"/><stop offset="1" stop-color="#ecdcb8"/></radialGradient>
+<radialGradient id="pl-rice3" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#f7f3ea"/><stop offset="1" stop-color="#e4dcc9"/></radialGradient>
+<radialGradient id="pl-steak" cx=".5" cy=".5" r=".62"><stop offset="0" stop-color="#eaa99a"/><stop offset=".6" stop-color="#d48573"/><stop offset="1" stop-color="#b0604c"/></radialGradient>
+<linearGradient id="pl-avoS" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#4f7d2c"/><stop offset=".12" stop-color="#93c04a"/><stop offset=".35" stop-color="#d4e486"/><stop offset="1" stop-color="#f6f3c6"/></linearGradient>
+<radialGradient id="pl-sweet" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffc47a"/><stop offset=".7" stop-color="#f69a42"/><stop offset="1" stop-color="#e27c28"/></radialGradient>
+<radialGradient id="pl-pita3" cx=".42" cy=".38" r=".72"><stop offset="0" stop-color="#fbf0d8"/><stop offset=".6" stop-color="#f3dcae"/><stop offset=".9" stop-color="#e5bf82"/><stop offset="1" stop-color="#d4a564"/></radialGradient>
+<radialGradient id="pl-rcake" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset=".8" stop-color="#f5ead0"/><stop offset="1" stop-color="#e6d2a6"/></radialGradient>
+<linearGradient id="pl-can" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f7fa"/><stop offset=".45" stop-color="#b6bac5"/><stop offset=".7" stop-color="#eaebf0"/><stop offset="1" stop-color="#9a9eab"/></linearGradient>
+<radialGradient id="pl-tuna" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#f3dcc4"/><stop offset="1" stop-color="#dcb08c"/></radialGradient>
 </defs></svg>`;
 
 // ---------- dishes & bowls ----------
@@ -132,9 +141,19 @@ function whiteFish() {
     return `<path d="M-36-10Q-30-19-16-18L26-16Q38-13 37 0Q36 13 24 16L-18 18Q-34 18-37 6Z" fill="#f4e7cc"/>${lines}<path d="M-36-10Q-30-19-16-18L26-16Q38-13 37 0Q36 13 24 16" stroke="#d9a04f" stroke-width="3.2" fill="none" opacity=".7"/>`;
 }
 const lemon = () => `<path d="M-17 0A17 17 0 0 1 17 0Z" fill="#fbe27a" stroke="#efc23a" stroke-width="2.6"/><path d="M0-1L-10-9M0-1L0-13M0-1L10-9" stroke="#fff7c8" stroke-width="1.4"/><path d="M-14-1H14" stroke="#f6dc6a" stroke-width="1.4"/>`;
+// tofu cubes (her note 12-22: "הטופו נראה רע"): soft white-cream cubes seen a little from the side, lightly golden on the
+// sides, with sesame and green onion on top
 function tofu(n = 6, seed = 8) {
     const r = rng(seed); let out = '';
-    for (let i = 0; i < n; i++) { const x = (i % 3 - 1) * 19 + (r() - 0.5) * 4, y = (Math.floor(i / 3) - 0.5) * 19 + (r() - 0.5) * 4; out += `<g transform="translate(${N(x)} ${N(y)}) rotate(${N((r() - 0.5) * 30)})"><rect x="-8.5" y="-8.5" width="17" height="17" rx="3" fill="#e9b452"/><rect x="-6" y="-6" width="12" height="12" rx="2" fill="#f6d68c"/></g>`; }
+    const cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols);
+    const cube = (x, y, a) => `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(a)})"><path d="M-8.5 -8.5L8.5 -8.5L11.5 -5.5L11.5 11.5L-5.5 11.5L-8.5 8.5Z" fill="#e8cc92"/><path d="M8.5 -8.5L11.5 -5.5L11.5 11.5L8.5 8.5Z" fill="#dbb470"/><path d="M-8.5 8.5L8.5 8.5L11.5 11.5L-5.5 11.5Z" fill="#d0a55e"/><rect x="-8.5" y="-8.5" width="17" height="17" rx="1.8" fill="url(#pl-tofu)" stroke="#e8d9b6" stroke-width=".7"/><path d="M-6 -5.5h8" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/></g>`;
+    const pos = [];
+    for (let i = 0; i < n; i++) pos.push([(i % cols - (cols - 1) / 2) * 22 + (r() - 0.5) * 3, (Math.floor(i / cols) - (rows - 1) / 2) * 22 + (r() - 0.5) * 3, (r() - 0.5) * 24]);
+    // the back row first, so the cubes in front lie over them
+    pos.sort((p, q) => p[1] - q[1]).forEach(([x, y, a]) => { out += cube(x, y, a); });
+    const w = (cols - 1) * 11 + 9, h = (rows - 1) * 11 + 9;
+    out += scatter(w, h, 10, seed + 3, (x, y, a, rn) => `<ellipse cx="${N(x)}" cy="${N(y)}" rx="1.3" ry=".7" transform="rotate(${N(a)} ${N(x)} ${N(y)})" fill="${rn() < 0.3 ? '#3a3530' : '#fbf3dc'}" stroke="#d9c79c" stroke-width=".3"/>`);
+    out += scatter(w, h, 5, seed + 4, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r="2" fill="none" stroke="#5aa64a" stroke-width="1.3"/>`);
     return out;
 }
 function tunaFlakes(seed = 9) { return `<path d="${blob(26, 20, 0.3, seed)}" fill="#e7cfa3"/>` + scatter(22, 16, 16, seed + 1, (x, y, a) => `<path d="M${N(x)} ${N(y)}q3-3 6 0" stroke="#c9a16a" stroke-width="1.8" fill="none" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`); }
@@ -154,11 +173,19 @@ function rootVeg(seed = 16) {
         return `<rect x="${N(x - 5)}" y="${N(y - 5)}" width="10" height="10" rx="2" fill="#8e2c5a" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`;
     }) + scatter(30, 24, 8, seed + 3, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r="1.3" fill="#3f8a3a"/>`);
 }
-function pasta(seed = 17) {
-    let noodles = '';
-    const r = rng(seed);
-    for (let i = 0; i < 16; i++) { const a = r() * 360, x = (r() - 0.5) * 50, y = (r() - 0.5) * 44; const h = N(6 + r() * 6), d = `M${N(x - 14)} ${N(y)}q7 -${h} 14 0t14 0`, t = `rotate(${N(a)} ${N(x)} ${N(y)})`; noodles += `<path d="${d}" stroke="#d4a447" stroke-width="5.2" fill="none" stroke-linecap="round" transform="${t}"/><path d="${d}" stroke="#f7dc8e" stroke-width="3.2" fill="none" stroke-linecap="round" transform="${t}"/>`; }
-    return noodles;
+// spaghetti (her note 12-22: "כל הפסטות לא נראות טוב"): long strands curled into a nest, each with a darker edge so the
+// strands cross over each other
+function pasta(seed = 17, R = 30) {
+    const r = rng(seed); let out = '';
+    const n = Math.round(14 + R * 0.6);
+    for (let i = 0; i < n; i++) {
+        const rad = R * (0.3 + r() * 0.7), a0 = r() * Math.PI * 2, sw = (0.7 + r() * 0.9) * Math.PI * (r() < 0.5 ? 1 : -1);
+        const cx = (r() - 0.5) * R * 0.3, cy = (r() - 0.5) * R * 0.3;
+        const x1 = cx + rad * Math.cos(a0), y1 = cy + rad * 0.9 * Math.sin(a0), x2 = cx + rad * Math.cos(a0 + sw), y2 = cy + rad * 0.9 * Math.sin(a0 + sw);
+        const d = `M${N(x1)} ${N(y1)}A${N(rad)} ${N(rad * 0.9)} 0 ${Math.abs(sw) > Math.PI ? 1 : 0} ${sw > 0 ? 1 : 0} ${N(x2)} ${N(y2)}`;
+        out += `<path d="${d}" stroke="#c99a3c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#f5d57e" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+    }
+    return out;
 }
 function granola(rx, ry, n, seed) { return scatter(rx, ry, n, seed, (x, y, a) => `<path d="${blob(4, 3, 0.6, Math.round(a) + 3, 6)}" transform="translate(${N(x)} ${N(y)})" fill="${a > 200 ? '#c98a45' : '#dca660'}"/>`); }
 function cornflakes(rx, ry, n, seed) { return scatter(rx, ry, n, seed, (x, y, a) => `<path d="${blob(6, 4.4, 0.7, Math.round(a) + 5, 6)}" transform="translate(${N(x)} ${N(y)}) rotate(${N(a)})" fill="${a > 180 ? '#f0b54a' : '#e9a43a'}" stroke="#d28a2a" stroke-width=".7"/>`); }
@@ -209,7 +236,8 @@ const pbDollop = (r = 9) => `<path d="${blob(r, r * 0.8, 0.3, 51, 8)}" fill="#c5
 const pbSpread = (w = 34, h = 30) => `<path d="${blob(w / 2, h / 2, 0.25, 52, 10)}" fill="#c58a45" opacity=".95"/><path d="M-8 -4q8 -5 16 0M-10 5q9 -4 18 0" stroke="#e0aa68" stroke-width="1.6" fill="none" opacity=".8"/>`;
 const chocSpread = (w = 34, h = 30) => `<path d="${blob(w / 2, h / 2, 0.25, 53, 10)}" fill="#6b3b24"/><path d="M-8 -4q8 -5 16 0M-10 5q9 -4 18 0" stroke="#8a5534" stroke-width="1.6" fill="none"/>`;
 const jamSpread = (w = 22, h = 18) => `<path d="${blob(w / 2, h / 2, 0.3, 54, 8)}" fill="#b8325a"/><ellipse cx="-3" cy="-3" rx="3" ry="2" fill="#e0688a" opacity=".7"/>`;
-const honeyDrizzle = (w = 30) => `<path d="M${-w / 2} -4q${w / 4} 10 ${w / 2} 0t${w / 2} 2" stroke="#f2b33d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/>`;
+// honey as a small glossy pool (her note 12-22: the line on the oatmeal looked like a worm)
+const honeyDrizzle = (w = 30) => { const line = `M${N(-w * 0.5)} ${N(-w * 0.1)}C${N(-w * 0.25)} ${N(-w * 0.3)} ${N(-w * 0.1)} ${N(w * 0.18)} ${N(w * 0.12)} ${N(-w * 0.04)}S${N(w * 0.38)} ${N(-w * 0.2)} ${N(w * 0.5)} ${N(w * 0.06)}`; return `<path d="${blob(w * 0.36, w * 0.22, 0.45, 77, 11)}" fill="#e2981c" opacity=".3"/><path d="${blob(w * 0.24, w * 0.14, 0.4, 78, 9)}" fill="#f2b236" opacity=".42"/><path d="${line}" stroke="#d98f1e" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".55"/><path d="${line}" stroke="#ffd36b" stroke-width="1" fill="none" stroke-linecap="round"/><ellipse cx="${N(-w * 0.08)}" cy="${N(-w * 0.05)}" rx="${N(w * 0.08)}" ry="${N(w * 0.025)}" fill="#fff8e0" opacity=".6"/>`; };
 
 // ---------- fruit, nuts, sweets ----------
 const blueberry = () => `<circle r="4.2" fill="#3d4f9a"/><circle cx="-1.2" cy="-1.3" r="1.2" fill="#8a9ad6" opacity=".7"/><path d="M-1 0.6l2 0M0-0.4l0 2" stroke="#26336a" stroke-width=".8"/>`;
@@ -236,35 +264,40 @@ function bakedApple() { return `<circle r="25" fill="#b84a36"/><path d="${blob(2
 const chiaDots = (rx, ry, seed = 99) => scatter(rx, ry, 24, seed, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r=".9" fill="#2b2b33"/>`);
 
 // ---------- more parts ----------
+// pita (her note 12-22: "הפיתה לא נראית טוב"): a soft round bread, pale in the middle and golden to the edge, a puffed
+// rim, a few toasted spots and a little flour; half a pita is a half moon with the pocket opening along the cut
 function pita2(r = 40, seed = 4, half = false) {
-    const ry = r * 0.9;
-    const fy = y => half ? -Math.abs(y) - 3 : y;
-    const d = half ? `M${-r} 0A${r} ${N(ry)} 0 0 1 ${r} 0Z` : blob(r, ry, 0.05, seed, 16);
-    const blisters = scatter(r * 0.55, ry * (half ? 0.75 : 0.55), half ? 3 : 5, seed + 2, (x, y, a, rn) => {
-        const w = 6 + rn() * 6, h = 3.5 + rn() * 3, yy = fy(y);
-        return `<ellipse cx="${N(x)}" cy="${N(yy)}" rx="${N(w)}" ry="${N(h)}" transform="rotate(${N(a)} ${N(x)} ${N(yy)})" fill="#fbecc9" opacity=".6"/><ellipse cx="${N(x + 1)}" cy="${N(yy + 1)}" rx="${N(w * 0.5)}" ry="${N(h * 0.45)}" transform="rotate(${N(a)} ${N(x)} ${N(yy)})" fill="#c98f4c" opacity=".3"/>`;
-    });
-    const flecks = scatter(r * 0.84, ry * (half ? 0.85 : 0.8), half ? 16 : 30, seed + 1, (x, y, a, rn) => {
-        const yy = fy(y);
-        return `<ellipse cx="${N(x)}" cy="${N(yy)}" rx="${N(0.8 + rn() * 1.8)}" ry="${N(0.6 + rn())}" transform="rotate(${N(a)} ${N(x)} ${N(yy)})" fill="${rn() < 0.4 ? '#a8692f' : '#c98f4c'}" opacity="${N(0.4 + rn() * 0.45)}"/>`;
-    });
-    const pocket = half ? `<path d="M${N(-r + 2)} -1Q0 -7 ${N(r - 2)} -1Q0 1.5 ${N(-r + 2)} -1Z" fill="#f2dcae" stroke="#d6a868" stroke-width="1"/><path d="M${N(-r + 8)} -1.6Q0 -5 ${N(r - 8)} -1.6" stroke="#b98448" stroke-width="1.2" fill="none" opacity=".6"/>` : '';
-    return `<path d="${d}" fill="url(#pl-pita2)" stroke="#c08446" stroke-width="1.3"/>${blisters}${flecks}${pocket}`;
+    const ry = r * 0.92;
+    const d = half ? `M${-r} 0A${r} ${N(ry)} 0 0 1 ${r} 0Q0 3 ${-r} 0Z` : blob(r, ry, 0.05, seed, 16);
+    const rim = half
+        ? `<path d="M${N(-r + 4.5)} -2A${N(r - 4.5)} ${N(ry - 4.5)} 0 0 1 ${N(r - 4.5)} -2" stroke="#fff4dc" stroke-width="3" fill="none" opacity=".55"/>`
+        : `<path d="${blob(r - 4.5, ry - 4.5, 0.05, seed, 16)}" stroke="#fff4dc" stroke-width="3" fill="none" opacity=".5"/><path d="${blob(r - 7.5, ry - 7.5, 0.05, seed, 16)}" stroke="#dcb47a" stroke-width="1.2" fill="none" opacity=".35"/>`;
+    const rn = rng(seed + 2); let spots = '';
+    for (let i = 0; i < (half ? 6 : 11); i++) {
+        const a = rn() * Math.PI * 2, dd = Math.sqrt(rn()) * 0.72, x = Math.cos(a) * r * dd;
+        let y = Math.sin(a) * ry * dd;
+        if (half) y = -Math.abs(y) * 0.85 - 7;
+        const w = 2.5 + rn() * 4.5, h = 1.8 + rn() * 3;
+        spots += `<ellipse cx="${N(x)}" cy="${N(y)}" rx="${N(w)}" ry="${N(h)}" transform="rotate(${N(rn() * 180)} ${N(x)} ${N(y)})" fill="#c48a4a" opacity="${N(0.22 + rn() * 0.25)}"/>`;
+    }
+    const flour = scatter(r * 0.7, ry * (half ? 0.6 : 0.7), half ? 8 : 16, seed + 3, (x, y, a, rn2) => { const yy = half ? -Math.abs(y) - 6 : y; return `<circle cx="${N(x)}" cy="${N(yy)}" r="${N(0.5 + rn2() * 0.6)}" fill="#fffaf0" opacity=".8"/>`; });
+    const pocket = half ? `<path d="M${N(-r + 3)} -.5Q0 -6.5 ${N(r - 3)} -.5Q0 1.8 ${N(-r + 3)} -.5Z" fill="#a8743f" opacity=".5"/><path d="M${N(-r + 5)} -1.4Q0 -7.4 ${N(r - 5)} -1.4" stroke="#f9ead0" stroke-width="1.5" fill="none" stroke-linecap="round"/>` : '';
+    return `<path d="${d}" fill="url(#pl-pita3)" stroke="#c99556" stroke-width="1.1"/>${rim}${spots}${flour}${pocket}`;
 }
-const SMEAR = { choc: ['#5b2f19', '#8a4f2e', '#2f170c'], pb: ['#c07f3e', '#e3b072', '#8f5526'], hummus: ['#d9b97c', '#f0dcb0', '#a8854c'], cheese: ['#f4f0e6', '#ffffff', '#d8d0bf'], labneh: ['#f4f0e6', '#ffffff', '#d8d0bf'], jam: ['#a5263d', '#d65a73', '#6e1426'] };
+const SMEAR = { choc: ['#5b2f19', '#8a4f2e', '#2f170c'], pb: ['#c07f3e', '#e3b072', '#8f5526'], hummus: ['#d9b97c', '#f0dcb0', '#a8854c'], cheese: ['#f4f0e6', '#ffffff', '#d8d0bf'], labneh: ['#f4f0e6', '#ffffff', '#d8d0bf'], jam: ['#de3550', '#f694a6', '#a81d36'] };
 // a spread that is really spread: knife swipes, a little shine, and its own toppings
 function smear(kind, rx, ry, seed = 5) {
     const [base, hi, lo] = SMEAR[kind];
     const r = rng(seed);
     let ridges = '';
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < (kind === 'jam' ? 0 : 4); i++) {
         const y = -ry * 0.55 + i * ry * 0.36 + (r() - 0.5) * 2, w = rx * (0.7 - Math.abs(i - 1.5) * 0.12), bend = 1.5 + r() * 2.5;
         ridges += `<path d="M${N(-w)} ${N(y)}Q0 ${N(y - bend)} ${N(w)} ${N(y)}" stroke="${lo}" stroke-opacity=".16" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${N(-w)} ${N(y - 1.3)}Q0 ${N(y - bend - 1.3)} ${N(w)} ${N(y - 1.3)}" stroke="${hi}" stroke-opacity=".5" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
     }
     let extra = '';
     if (kind === 'hummus') extra = `<path d="${blob(rx * 0.4, ry * 0.32, 0.3, seed + 3, 8)}" fill="#c9a12a" opacity=".6"/>` + scatter(rx * 0.6, ry * 0.5, 7, seed + 4, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r="1.1" fill="#b8532a"/>`) + scatter(rx * 0.6, ry * 0.5, 5, seed + 5, (x, y, a) => `<path d="M${N(x)} ${N(y)}l2.4 -1.2" stroke="#4f8a3a" stroke-width="1.6" stroke-linecap="round" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`);
     if (kind === 'labneh') extra = `<path d="${blob(rx * 0.34, ry * 0.26, 0.35, seed + 3, 8)}" fill="#d9b43c" opacity=".5"/>` + scatter(rx * 0.75, ry * 0.65, 26, seed + 4, (x, y, a, rn) => `<circle cx="${N(x)}" cy="${N(y)}" r="${N(0.6 + rn() * 0.6)}" fill="${rn() < 0.6 ? '#6f7d3c' : '#9a7a44'}"/>`);
-    if (kind === 'jam') extra = scatter(rx * 0.6, ry * 0.5, 6, seed + 6, (x, y) => `<ellipse cx="${N(x)}" cy="${N(y)}" rx="2" ry="1.4" fill="#7e1a2e" opacity=".55"/>`);
+    if (kind === 'jam') extra = scatter(rx * 0.6, ry * 0.55, 6, seed + 6, (x, y, a) => `<path d="${blob(2.8, 2.2, 0.5, Math.round(a) + 7, 6)}" transform="translate(${N(x)} ${N(y)})" fill="#f0637a"/>`) + scatter(rx * 0.7, ry * 0.65, 14, seed + 8, (x, y) => `<ellipse cx="${N(x)}" cy="${N(y)}" rx=".7" ry=".45" fill="#f7d27a" opacity=".85"/>`) + `<ellipse cx="${N(-rx * 0.3)}" cy="${N(-ry * 0.35)}" rx="${N(rx * 0.28)}" ry="${N(ry * 0.12)}" fill="#fff" opacity=".35"/>`;
     return `<path d="${blob(rx, ry, 0.2, seed, 12)}" fill="${base}" stroke="${lo}" stroke-opacity=".3" stroke-width="1"/>${ridges}${extra}<path d="M${N(-rx * 0.45)} ${N(-ry * 0.5)}q${N(rx * 0.25)} -3 ${N(rx * 0.5)} 0" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/>`;
 }
 const knife = (spread = '#8a4f2e') => `<rect x="-34" y="-3.6" width="30" height="7.2" rx="3.6" fill="#f4efe6" stroke="#d9d0c2" stroke-width="1"/><path d="M-4 -3.2L30 -2.6Q37 0 30 2.8L-4 3.2Z" fill="url(#pl-blade)" stroke="#aab0ba" stroke-width=".8"/><path d="M14 -1.5Q24 -2.6 31 0Q24 2.4 14 1.6Z" fill="${spread}" opacity=".85"/>`;
@@ -282,9 +315,20 @@ function chicken2(n = 5, len = 46) {
     return out;
 }
 // a rice mound where you can see the grains
+// a rice mound (her note 12-22: "האורז לא נראה טוב"): a soft white dome, light on top and shaded at the edge, grains with
+// a soft shadow under each (no outlines), and a little parsley
 function rice2(rx = 30, ry = 24, seed = 11) {
-    const base = `<path d="${blob(rx, ry, 0.18, seed)}" fill="#ece5d4"/><path d="${blob(rx * 0.93, ry * 0.9, 0.18, seed)}" transform="translate(-1 -1.5)" fill="#fbf9f3"/>`;
-    return base + scatter(rx * 0.9, ry * 0.88, Math.round(rx * ry / 6), seed + 2, (x, y, a, rn) => `<ellipse cx="${N(x)}" cy="${N(y)}" rx="3.3" ry="1.45" transform="rotate(${N(a)} ${N(x)} ${N(y)})" fill="${rn() < 0.3 ? '#f1ebdc' : '#fffefb'}" stroke="#d6cdb8" stroke-width=".55"/>`);
+    const shape = blob(rx, ry, 0.12, seed);
+    const rn = rng(seed + 2), count = Math.round(rx * ry / 3.4);
+    let grains = '';
+    for (let i = 0; i < count; i++) {
+        const a = rn() * Math.PI * 2, d = Math.sqrt(rn()) * 0.9, x = Math.cos(a) * rx * d, y = Math.sin(a) * ry * d, ang = rn() * 180;
+        const shade = (x / rx + y / ry) * 0.5;
+        const fill = shade > 0.35 ? '#eee8db' : shade > 0 ? '#f9f6ef' : '#ffffff';
+        grains += `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(ang)})"><ellipse cx=".5" cy=".8" rx="2.9" ry="1.25" fill="#d6cdb7" opacity=".5"/><ellipse rx="2.9" ry="1.2" fill="${fill}"/></g>`;
+    }
+    const parsley = scatter(rx * 0.55, ry * 0.45, 4, seed + 5, (x, y, a) => `<path d="M${N(x)} ${N(y)}l2.4 -1.4" stroke="#4f8a3a" stroke-width="1.6" stroke-linecap="round" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`);
+    return `<path d="${shape}" transform="translate(1.5 2.5)" fill="rgba(80,60,30,.14)"/><path d="${shape}" fill="url(#pl-rice3)"/>${grains}${parsley}`;
 }
 // a blue ceramic bowl with yogurt and a swirl in it
 function yogurtBowl(r = 96) {
@@ -312,7 +356,7 @@ function yogurtGlass() {
 function puddingCup(fill = '#6b3a22', label = '#ece6fb', topping = '') {
     const top = -30, bot = 44, wt = 46, wb = 33;
     const body = `M${-wt} ${top}L${-wb} ${bot - 6}Q${-wb} ${bot} ${-wb + 6} ${bot}L${wb - 6} ${bot}Q${wb} ${bot} ${wb} ${bot - 6}L${wt} ${top}Z`;
-    const lid = `<path d="M${-wt + 6} ${top - 4}Q${-wt - 2} ${top - 40} ${-10} ${top - 52}Q${24} ${top - 58} ${wt - 4} ${top - 8}Z" fill="url(#pl-foil)" stroke="#c4c4d0" stroke-width="1.2"/><path d="M${-wt + 14} ${top - 14}Q${-8} ${top - 44} ${wt - 14} ${top - 16}" stroke="#ffffff" stroke-opacity=".6" stroke-width="3" fill="none"/>`;
+    const lid = ''; // no lid (her note 12-22: what was above the cup did not look good)
     const spoon = `<g transform="rotate(28 8 ${top})"><rect x="5" y="${top - 52}" width="6" height="56" rx="3" fill="#d9d9e2" stroke="#b9b9c6" stroke-width="1"/></g>`;
     return `<ellipse cx="0" cy="${bot + 3}" rx="${wb + 12}" ry="7" fill="rgba(60,30,80,.16)"/>` + lid
         + `<path d="${body}" fill="url(#pl-cup)"/><path d="M${-wt + 4.5} ${top + 16}L${-wb + 3} ${bot - 20}L${wb - 3} ${bot - 20}L${wt - 4.5} ${top + 16}Z" fill="${label}"/><path d="M${-wt + 9} ${top + 8}L${-wb + 7} ${bot - 8}" stroke="#ffffff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/>`
@@ -341,14 +385,17 @@ function cerealBowl(seed = 63) {
         + [[-8, -34, 2.6], [22, -36, 2.2], [-14, -26, 1.8], [28, -26, 2], [2, -42, 1.6]].map(([x, y, s]) => `<circle cx="${x}" cy="${y}" r="${s}" fill="#fffefa" stroke="#e4e0d6" stroke-width=".8"/>`).join('');
 }
 // a puffed rice cake: little puffed grains packed together
+// a puffed rice cake (her note 12-22: "לא נראה טוב הפריכיות"): light and airy - soft puffed grains packed together with no
+// dark outlines, and a pale golden edge
 function riceCake2(seed = 61, r = 22) {
     const rn = rng(seed); let grains = '';
-    for (let gy = -r; gy <= r; gy += 4.6) for (let gx = -r; gx <= r; gx += 5.2) {
-        const x = gx + (rn() - 0.5) * 2.4 + (Math.round(gy / 4.6) % 2 ? 2.6 : 0), y = gy + (rn() - 0.5) * 2;
-        if (x * x + y * y > (r - 3) * (r - 3)) continue;
-        grains += `<ellipse cx="${N(x)}" cy="${N(y)}" rx="${N(2.6 + rn() * 0.9)}" ry="${N(2 + rn() * 0.6)}" transform="rotate(${N(rn() * 180)} ${N(x)} ${N(y)})" fill="${rn() < 0.25 ? '#efd9a6' : '#f8edd2'}" stroke="#d6ba82" stroke-width=".6"/>`;
+    for (let gy = -r; gy <= r; gy += 4.2) for (let gx = -r; gx <= r; gx += 4.8) {
+        const x = gx + (rn() - 0.5) * 2 + (Math.round(gy / 4.2) % 2 ? 2.4 : 0), y = gy + (rn() - 0.5) * 1.8;
+        if (x * x + y * y > (r - 2.6) * (r - 2.6)) continue;
+        const ex = 2.5 + rn() * 0.8, ey = 1.9 + rn() * 0.5, a = rn() * 180, toast = rn() < 0.18;
+        grains += `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(a)})"><ellipse cx=".5" cy=".7" rx="${N(ex)}" ry="${N(ey)}" fill="#d8c08e" opacity=".5"/><ellipse rx="${N(ex)}" ry="${N(ey)}" fill="${toast ? '#f3dfb2' : '#fffaf0'}"/></g>`;
     }
-    return `<circle r="${r}" fill="#d9bc84" stroke="#c6a466" stroke-width="1.4"/>${grains}`;
+    return `<circle r="${r}" fill="url(#pl-rcake)" stroke="#dcc493" stroke-width="1.2"/>${grains}<circle r="${N(r - 1.2)}" fill="none" stroke="#e9d4a6" stroke-width="1.4" opacity=".7"/>`;
 }
 // a chocolate-coated protein bar cut in two: the cut side shows the inside
 function proteinBar2(len1 = 58, len2 = 30) {
@@ -373,7 +420,8 @@ function wrap2() {
         + `<circle cx="${ex + 1}" cy="2" r="2.4" fill="#e8503a"/><circle cx="${ex - 2}" cy="-4" r="1.8" fill="#f47a62"/><path d="M${ex} 0m-3 0a3 4 0 1 0 6 0a5 7 0 1 0 -9 -2" stroke="#f3e1b8" stroke-width="1.4" fill="none"/>`;
 }
 // a quarter avocado: flesh up, dark skin on the curved side, the hollow where the pit was
-const avoQuarter2 = () => `<path d="M0-26C13-26 20-10 20 6C20 20 11 27 0 27L0 17A9 9 0 0 0 0 -1Z" fill="#3f6b2a"/><path d="M.6-22.5C10-22.5 16.4-9 16.4 6C16.4 17 9.4 23.4 .6 23.4L.6 17.6A9.6 9.6 0 0 0 .6 -1.6Z" fill="url(#pl-avo)"/><path d="M0 17A9 9 0 0 0 0 -1" fill="none" stroke="#b9cf5c" stroke-width="1.6"/>`;
+// a quarter avocado as slices fanned out (her note 12-22: "אבוקדו לשנות"): pale green inside, darker to the skin edge
+const avoQuarter2 = () => [-20, 0, 20].map(a => `<g transform="rotate(${a} 0 22)"><path d="M-1 -24C9 -19 12 4 5 21Q1 25 -3 21C-1 8 -2 -4 -6 -12C-8 -17 -6 -22 -1 -24Z" fill="url(#pl-avoS)"/><path d="M-1 -24C9 -19 12 4 5 21" stroke="#2f4a1f" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>`).join('');
 // half a slice of bread (the slice cut in two); mirror with scale(-1 1) for the other half
 const HALF_LOAF = 'M0 -31C-14 -33 -31 -26 -25 -6L-25 26Q-25 30 -21 30L0 30Z';
 function breadHalf(kind = 'spelt', seed = 1) {
@@ -390,7 +438,17 @@ const at = (x, y, r, s, body, shadow = true) => G(C + x, C + y, r, s, shadow ? S
 const Z = (z, body) => `<g transform="translate(${C} ${C}) scale(${z}) translate(${-C} ${-C})">${body}</g>`;
 const onPlate = (body, z = 1.24) => G(C, C, 0, 1, plate()) + Z(z, body);
 const onSide = (r, body, z = 1.35) => G(C, C, 0, 1, sidePlate(r)) + Z(z, body);
-const tuna = (seed = 37) => `<path d="${blob(28, 22, 0.3, seed)}" fill="#e9c9a0"/>` + scatter(24, 18, 22, seed + 1, (x, y, a, r) => `<path d="M${N(x)} ${N(y)}q3-3 7 0" stroke="${r() < 0.5 ? '#c99a64' : '#f4dcb8'}" stroke-width="2.2" fill="none" stroke-linecap="round" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`) + `<path d="${blob(9, 7, 0.3, seed + 5, 8)}" transform="translate(10 -8)" fill="#fbf6e8"/>`;
+// tuna (her pick 12-22: "קופסת טונה פתוחה"): an open round can with the tuna flakes in it and the lid lifted at the back
+function tuna(seed = 37) {
+    const R = 22, rn = rng(seed);
+    const lid = `<g transform="translate(-3 ${-R + 1}) rotate(-7)"><ellipse rx="${R}" ry="8.5" fill="url(#pl-can)" stroke="#9a9eab" stroke-width="1"/><ellipse rx="${R - 4.5}" ry="5.4" fill="none" stroke="#d3d6de" stroke-width="1.3"/><ellipse cx="0" cy="-6.2" rx="5.2" ry="2.6" fill="none" stroke="#a9adb8" stroke-width="2"/></g>`;
+    let flakes = '';
+    for (let i = 0; i < 18; i++) {
+        const a = rn() * Math.PI * 2, d = Math.sqrt(rn()) * (R - 8), x = Math.cos(a) * d, y = Math.sin(a) * d;
+        flakes += `<path d="${blob(2.8 + rn() * 2.6, 2 + rn() * 1.8, 0.6, Math.round(rn() * 900) + 3, 7)}" transform="translate(${N(x)} ${N(y)}) rotate(${N(rn() * 180)})" fill="${rn() < 0.5 ? '#f6e3cd' : '#e2b994'}"/><path d="M${N(x - 2.5)} ${N(y + 0.8)}q2.5 -1.8 5 0" stroke="#c4906a" stroke-width=".9" fill="none" opacity=".75"/>`;
+    }
+    return lid + `<circle cx="1.5" cy="3" r="${R}" fill="rgba(60,40,60,.18)"/><circle r="${R}" fill="url(#pl-can)" stroke="#8e93a0" stroke-width="1"/><circle r="${R - 2.4}" fill="none" stroke="#dfe1e7" stroke-width="1.6"/><circle r="${R - 3.6}" fill="#aeb2bd"/><circle r="${R - 4.8}" fill="url(#pl-tuna)"/>${flakes}<path d="M${-R + 7} -6q5 -7 13 -9" stroke="#fff" stroke-width="1.6" fill="none" opacity=".35" stroke-linecap="round"/>`;
+}
 const at2 = (x, y, r, s, body) => G(C + x, C + y, r, s, body);
 const DISHES = {
     // ארוחה ראשונה
@@ -423,7 +481,7 @@ const DISHES = {
     big_salad_pita: () => onPlate(at(-6, -6, 0, 1, salad(52, 44, 72, { leaves: 24, tom: 8, cuc: 8, pep: 5 })) + at(-50, 40, 20, 0.6, pita2(40, 73)) + at(44, 34, 0, 0.9, avoHalf()) + at(46, -42, 0, 1, tahiniBowl(13)) + at(-8, 22, 30, 0.7, chicken2(3, 38)), 1.14),
     chicken_rice_salad2: () => onPlate(at(-26, -18, 0, 1, rice2(32, 26, 74)) + at(20, -26, 20, 1, chicken2(4, 46)) + at(12, 36, 0, 1, salad(36, 22, 75, { leaves: 12, tom: 4, cuc: 4, pep: 3 }))),
     fish_quinoa: () => onPlate(at(-4, -34, -6, 1, whiteFish()) + at(38, -56, 30, 0.8, lemon()) + at(-34, 26, 0, 1, quinoa(28, 24, 76)) + at(32, 28, 0, 1, rootVeg(77))),
-    pasta_bolognese: () => G(C, C, 0, 1, bowl(96, "#fbf6ec")) + at(0, 0, 0, 1, Array.from({ length: 4 }, (_, i) => `<g transform="rotate(${i * 47}) scale(${1.25 + i * 0.12})">${pasta(78 + i * 7)}</g>`).join(""), false) + at(0, 2, 0, 1, `<path d="${blob(30, 26, 0.3, 79)}" fill="url(#pl-sauce)"/>` + beefSauce(79) + scatter(30, 26, 4, 80, (x, y, a) => G(x, y, a, 0.8, leaf("#3f8a3a")))),
+    pasta_bolognese: () => G(C, C, 0, 1, bowl(96, "#fbf6ec")) + at(0, 0, 0, 1, pasta(78, 62), false) + at(0, 2, 0, 1, `<path d="${blob(30, 26, 0.3, 79)}" fill="url(#pl-sauce)"/>` + beefSauce(79) + scatter(30, 26, 4, 80, (x, y, a) => G(x, y, a, 0.8, leaf("#3f8a3a")))),
     big_salad_pita_egg: () => onPlate(at(-6, -8, 0, 1, salad(52, 42, 82, { leaves: 24, tom: 8, cuc: 8, pep: 5 })) + at(-50, 42, 20, 0.6, pita2(40, 83)) + at(40, 40, 0, 1, eggHalf() + G(10, -14, 30, 1, eggHalf())) + at(48, -40, 0, 1, tahiniBowl(13)) + at(-6, 24, 30, 0.7, chicken2(3, 38)), 1.14),
     // נשנוש שני
     muffin_veg: () => onSide(84, at(-18, -12, 0, 1.15, muffin()) + at(30, 32, 0, 1.4, carrotStick(26) + G(6, 9, 10, 1, kohlrabi(24)) + G(-4, -10, -10, 1, carrotStick(22))), 1.2),
@@ -445,6 +503,416 @@ const DISHES = {
     // ארוחה קטנה נוספת
     half_pita_eggs: () => onPlate(at(-14, -6, 0, 0.98, pita2(40, 94, true)) + at(22, 8, 0, 1, eggHalf()) + at(44, -8, 30, 1, eggHalf()) + at(36, 26, -20, 1, eggHalf()) + at(12, 30, 40, 1, eggHalf()) + at(-36, 32, -20, 1.2, carrotStick(26) + G(2, 9, 4, 1, kohlrabi(22)) + G(-2, -9, -6, 1, carrotStick(22))) + at(-6, 52, 0, 1.2, cucSlice(8) + G(14, 2, 0, 1, cucSlice(8)))),
 };
+// ---------- 🧩 a picture for a meal that changed ----------
+// The approved picture stays while the meal LOOKS the same (gluten-free bread is still bread, the liked vegetables are still
+// a salad, lactose-free yogurt is still yogurt). When what is on the plate looks different (one slice and an egg, tofu
+// instead of chicken, olives instead of avocado, half the rice with green vegetables…), the plate is put together from the
+// same drawn food parts, by what is really on it. items = [[ingredient, quantity, unit]] after all the swaps.
+
+// ingredients that look the same in a picture
+const NMP_LOOK = {
+    whole_bread: 'bread', gf_bread: 'bread', spelt_bread: 'bread', gf_pita: 'spelt_pita', gf_tortilla: 'tortilla',
+    lf_yogurt: 'protein_yogurt', soy_yogurt: 'protein_yogurt', lf_pudding: 'protein_pudding', soy_pudding: 'protein_pudding',
+    lf_milk: 'milk', plant_milk: 'milk', gf_granola: 'granola', gf_oats: 'oats', gf_cereal: 'cereal', nosugar_cereal: 'cereal',
+    gf_pasta: 'pasta', lf_soft_cheese: 'soft_cheese', vegan_cheese: 'yellow_cheese', cheese28: 'yellow_cheese',
+    nosugar_jam: 'jam', silan: 'honey_silan', whole_crispbread: 'rice_cakes', brown_rice_quinoa: 'rice_quinoa', rice: 'rice_quinoa',
+    rice_couscous_sweet_potato: 'rice_quinoa', vegan_bar: 'protein_bar', gf_protein_bar: 'protein_bar', gf_cookie: 'cookie',
+    gf_muffin: 'cheese_muffin', lk_almond_butter: 'peanut_butter', fish: 'white_fish', apple_pear: 'fruit',
+    walnuts_almonds: 'nuts', almonds: 'nuts', lk_nuts: 'nuts', lean_beef_tofu: 'lean_beef',
+};
+const NMP_RAW_VEG = ['lk_tomato', 'lk_cucumber', 'lk_pepper', 'lk_carrot', 'lk_leaves'];
+const NMP_COOK_VEG = ['lk_broccoli', 'lk_cauliflower', 'lk_zucchini', 'lk_eggplant', 'lk_mushrooms'];
+// counted things: how many is part of the look (two slices ≠ one slice and an egg)
+const NMP_COUNT = ['bread', 'spelt_pita', 'tortilla', 'eggs', 'potato', 'sweet_potato', 'rice_cakes', 'fruit', 'medjool_date', 'avocado', 'cheese_muffin', 'tuna_cheese_muffin'];
+// not seen on the plate
+const NMP_HIDDEN = ['olive_oil'];
+function nmpLookOf(ing) {
+    if (NMP_RAW_VEG.includes(ing)) return 'salad_veg';
+    if (NMP_COOK_VEG.includes(ing)) return 'green_veg';
+    return NMP_LOOK[ing] || ing;
+}
+function nmpLookSig(items) {
+    const m = {};
+    (items || []).forEach(([ing, q]) => {
+        const k = nmpLookOf(ing);
+        if (NMP_HIDDEN.includes(k)) return;
+        m[k] = (m[k] || 0) + (Number(q) || 0);
+    });
+    return Object.keys(m).sort().map(k => NMP_COUNT.includes(k) ? `${k}:${Math.round(m[k] * 4) / 4}` : k).join('|');
+}
+
+// ---------- a few more food parts ----------
+const nmpHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+function couscous(rx = 28, ry = 22, seed = 120) { return `<path d="${blob(rx, ry, 0.2, seed)}" fill="#f0d48c"/>` + scatter(rx * 0.86, ry * 0.86, Math.round(rx * ry / 5), seed + 2, (x, y, a, r) => `<circle cx="${N(x)}" cy="${N(y)}" r="${N(0.9 + r() * 0.5)}" fill="${r() < 0.4 ? '#e0b257' : '#fbe7b0'}"/>`) + scatter(rx * 0.7, ry * 0.7, 6, seed + 3, (x, y, a) => `<path d="M${N(x)} ${N(y)}l3 -2" stroke="#3f8a3a" stroke-width="1.8" stroke-linecap="round" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`); }
+function buckwheat(rx = 28, ry = 22, seed = 121) { return `<path d="${blob(rx, ry, 0.2, seed)}" fill="#a77748"/>` + scatter(rx * 0.86, ry * 0.86, Math.round(rx * ry / 7), seed + 2, (x, y, a, r) => `<path d="M${N(x - 2.2)} ${N(y + 1.4)}L${N(x)} ${N(y - 2.2)}L${N(x + 2.2)} ${N(y + 1.4)}Z" fill="${r() < 0.5 ? '#7d522c' : '#c4955f'}" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`); }
+function mash(r = 26, seed = 122) {
+    return `<path d="${blob(r, r * 0.82, 0.18, seed)}" fill="#f2deaa" stroke="#e2c47e" stroke-width="1.2"/><path d="${blob(r * 0.8, r * 0.64, 0.2, seed + 1)}" fill="#f8e9bf"/>`
+        + `<path d="M${N(-r * 0.5)} 0q${N(r * 0.25)} ${N(-r * 0.35)} ${N(r * 0.5)} 0t${N(r * 0.5)} 0" stroke="#e5c983" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${N(-r * 0.35)} ${N(r * 0.3)}q${N(r * 0.3)} ${N(-r * 0.25)} ${N(r * 0.6)} 0" stroke="#e5c983" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+        + scatter(r * 0.6, r * 0.5, 6, seed + 2, (x, y, a) => `<path d="M${N(x)} ${N(y)}l2.6 -1.6" stroke="#4f9a3a" stroke-width="1.6" stroke-linecap="round" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`);
+}
+// corn on the cob cut in two (her note 12-22: "שהתירס יראה יותר טוב")
+function corn(rx = 22, ry = 18, seed = 123) {
+    const cob = (x, y, a, L = 34) => {
+        let k = '';
+        [-5.6, -1.9, 1.9, 5.6].forEach((yy, row) => {
+            const edge = Math.abs(yy) > 4, h = edge ? 2.6 : 3.4;
+            for (let xx = -L / 2 + 3 + (row % 2) * 1.8; xx < L / 2 - 2; xx += 3.8) k += `<rect x="${N(xx - 1.7)}" y="${N(yy - h / 2)}" width="3.4" height="${h}" rx="1.2" fill="${edge ? '#eebb2c' : '#fcd85a'}"/><circle cx="${N(xx - 0.5)}" cy="${N(yy - 0.6)}" r=".6" fill="#fff3b8" opacity=".9"/>`;
+        });
+        return `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(a)})"><rect x="${-L / 2}" y="-8" width="${L}" height="16" rx="7" fill="#d9a21c"/>${k}<rect x="${-L / 2}" y="-8" width="${L}" height="16" rx="7" fill="none" stroke="#c48c14" stroke-width=".8"/></g>`;
+    };
+    return cob(-3, -9, -10) + cob(4, 9, 8);
+}
+function chickpeas(rx = 24, ry = 18, seed = 124) { return scatter(rx, ry, Math.round(rx * ry / 11), seed, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r="4.2" fill="#e6c27e" stroke="#c99a52" stroke-width=".9"/><path d="M${N(x - 1.6)} ${N(y - 1.4)}q1.4 -1.2 2.8 0" stroke="#f6dfae" stroke-width="1" fill="none"/>`); }
+function beans(rx = 24, ry = 18, seed = 125) { return scatter(rx, ry, Math.round(rx * ry / 13), seed, (x, y, a) => `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(a)})"><path d="M-5.5 -1.5C-5.5 -5 -1 -5.5 0 -3C1 -5.5 5.5 -5 5.5 -1.5C5.5 3.5 -5.5 3.5 -5.5 -1.5Z" fill="#8a3326"/><ellipse cx="-2" cy="-2" rx="1.6" ry=".9" fill="#c0614a" opacity=".7"/></g>`); }
+function edamame(n = 5, seed = 126) {
+    const r = rng(seed); let out = '';
+    for (let i = 0; i < n; i++) {
+        const x = (i - (n - 1) / 2) * 9 + (r() - 0.5) * 4, y = (r() - 0.5) * 14, a = -30 + r() * 60;
+        out += `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(a)})"><path d="M-4 -15C-7 -8 -7 8 -4 15C0 18 4 15 5 9C6 3 6 -3 5 -9C4 -15 0 -18 -4 -15Z" fill="#7cbf4a" stroke="#5a9a32" stroke-width="1"/><circle cx="0" cy="-8" r="3" fill="#9ad466"/><circle cx="0.5" cy="0" r="3.2" fill="#9ad466"/><circle cx="0" cy="8" r="3" fill="#9ad466"/></g>`;
+    }
+    return out;
+}
+function olives(n = 7, seed = 127) {
+    return scatter(16, 12, n, seed, (x, y, a, r) => {
+        const green = r() < 0.5;
+        return `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(a)})"><ellipse rx="6" ry="4.6" fill="${green ? '#7d8a32' : '#2e2a30'}"/><ellipse cx="-1.8" cy="-1.6" rx="1.8" ry="1" fill="${green ? '#b3bd62' : '#6a6270'}" opacity=".8"/>${green ? '' : '<circle cx="2" cy=".5" r="1.3" fill="#141116"/>'}</g>`;
+    });
+}
+const seedsBowl = (r = 13) => ramekin(r, '#efe3c8') + scatter(r * 0.62, r * 0.62, 16, 128, (x, y, a, rn) => `<ellipse cx="${N(x)}" cy="${N(y)}" rx="2.2" ry="1.2" fill="${rn() < 0.4 ? '#6f8a3a' : rn() < 0.7 ? '#d9c38f' : '#3a3530'}" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`);
+function nutsPile(n = 6, seed = 129) { return scatter(15, 11, n, seed, (x, y, a, r) => G(x, y, a, 1.05, r() < 0.5 ? walnut() : almond())); }
+// lean beef as a seared steak cut in slices (her note 12-22: "הבקר לא נראה טוב"): a dark crust, pink-brown inside
+function beef(rx = 26, ry = 20, seed = 130) {
+    let out = '';
+    for (let i = 0; i < 5; i++) {
+        const off = i - 2;
+        out += `<g transform="translate(${N(off * 9)} ${N(Math.abs(off) * 2)}) rotate(${N(off * 7)})"><rect x="-8" y="-21" width="16" height="42" rx="6" fill="#6e3820"/><rect x="-6.6" y="-19.6" width="13.2" height="39.2" rx="5" fill="url(#pl-steak)"/><path d="M-2 -14q1.5 14 0 28M2.4 -12q1.2 12 0 24" stroke="#e0a096" stroke-width=".9" fill="none" opacity=".5"/></g>`;
+    }
+    out += scatter(rx * 0.8, ry * 0.7, 8, seed + 1, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r=".9" fill="#2b2420" opacity=".7"/>`);
+    return out + G(rx * 0.6, -ry * 0.8, 30, 0.75, leaf('#3f8a3a'));
+}
+function cauliflower(seed = 131) {
+    const flo = (x, y, s) => G(x, y, 0, s, `<path d="M0 3L0 10" stroke="#d9dcc0" stroke-width="4" stroke-linecap="round"/><circle cx="-5" cy="-1" r="5" fill="#f2eedc"/><circle cx="5" cy="-1" r="5" fill="#ece6cc"/><circle cx="0" cy="-6" r="5.5" fill="#faf7ea"/><circle cx="-2" cy="-7" r="1.4" fill="#e2dcc2"/><circle cx="3" cy="-2" r="1.2" fill="#e2dcc2"/>`);
+    const r = rng(seed); let out = '';
+    for (let i = 0; i < 5; i++) out += flo((r() - 0.5) * 44, (r() - 0.5) * 32, 0.9 + r() * 0.3);
+    return out;
+}
+const zucchiniSlice = () => `<circle r="8" fill="#e9eec0" stroke="#4e7a2a" stroke-width="2.2"/><path d="M-4 -3l8 6M-5 1l7 5" stroke="#b89a5a" stroke-width="1.6" opacity=".6"/>`;
+const eggplantSlice = () => `<circle r="9" fill="#efdcae" stroke="#4a2350" stroke-width="2.4"/><path d="M-5 -3l10 6M-6 1l9 6" stroke="#8a5a2a" stroke-width="1.8" opacity=".55"/>${[0, 90, 180, 270].map(a => `<circle cx="${N(Math.cos(a * Math.PI / 180) * 3.6)}" cy="${N(Math.sin(a * Math.PI / 180) * 3.6)}" r=".9" fill="#b9935a"/>`).join('')}`;
+const mushroomSlice = () => `<path d="M-9 0C-9 -8 9 -8 9 0C9 2 5 2 3 2L3 9Q0 11 -3 9L-3 2C-5 2 -9 2 -9 0Z" fill="#e8d4b2" stroke="#a8825a" stroke-width="1.4"/>`;
+const carrotRound = () => `<circle r="6.5" fill="#ef8420"/><circle r="4.6" fill="#f59a3a"/><circle r="2.2" fill="#f9b968"/>${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return `<path d="M${N(c * 2.4)} ${N(s * 2.4)}L${N(c * 5.6)} ${N(s * 5.6)}" stroke="#e57414" stroke-width=".6" opacity=".6"/>`; }).join('')}<path d="M-3.5 -3.4q2.5 -1.8 5 -1" stroke="#fff" stroke-width="1" fill="none" opacity=".45" stroke-linecap="round"/>`;
+function vegPile(kind, seed) {
+    const r = rng(seed); let out = '';
+    const one = { zucchini: zucchiniSlice, eggplant: eggplantSlice, mushrooms: mushroomSlice, carrot: carrotRound, tomato: () => tomatoSlice(8), cucumber: () => cucSlice(8) }[kind];
+    if (kind === 'pepper') { for (let i = 0; i < 5; i++) out += G((r() - 0.5) * 30, (r() - 0.5) * 22, r() * 360, 1, pepperStrip(i % 2 ? '#ef6a3a' : '#f6c642', 20)); return out; }
+    if (kind === 'leaves') return babyGreens(22, 16, seed);
+    for (let i = 0; i < 6; i++) out += G((r() - 0.5) * 34, (r() - 0.5) * 24, r() * 360, 1, one());
+    return out;
+}
+// leafy greens when leaves are liked (her note 12-22: "שהירקות יראו יותר טובים"): ruffled lettuce, dark spinach and small
+// leaves in many greens
+function leafyMix(rx, ry, n, seed) {
+    const r = rng(seed); let out = '';
+    for (let i = 0; i < n; i++) {
+        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.85, x = Math.cos(a) * rx * d, y = Math.sin(a) * ry * d, rot = r() * 360, k = r();
+        if (k < 0.4) out += `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(rot)})"><path d="${blob(9, 7, 0.55, Math.round(r() * 1000) + 1, 14)}" fill="#8fcf6a"/><path d="${blob(6, 4.5, 0.4, Math.round(r() * 1000) + 1, 10)}" fill="#c3e89d" opacity=".8"/><path d="M0 -6L0 6" stroke="#e8f6d4" stroke-width="1" opacity=".7"/></g>`;
+        else if (k < 0.75) out += `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(rot)})"><path d="M0 -9C6 -8 7 2 0 8C-7 2 -6 -8 0 -9Z" fill="#3e7d32"/><path d="M0 -7L0 10" stroke="#8cc46a" stroke-width="1" stroke-linecap="round"/><path d="M0 -2l-3 -2.4M0 1.5l3 -2.4" stroke="#6aa84f" stroke-width=".7"/></g>`;
+        else out += G(x, y, rot, 0.6, leaf(leafColors[Math.floor(r() * leafColors.length)]));
+    }
+    return out;
+}
+// the salad, with only the vegetables that are liked (when there are liked ones)
+function nmpSalad(raw, rx, ry, seed) {
+    // more in a bigger bowl of salad (the amounts below are for a regular side salad)
+    const f = Math.max(1, (rx * ry) / (30 * 24));
+    const c = n => Math.round(n * f);
+    if (!raw.length) return salad(rx, ry, seed, { leaves: c(9), tom: c(3), cuc: c(3), pep: c(2) });
+    const has = k => raw.includes('lk_' + k);
+    const n = raw.length;
+    let out = (has('leaves') ? leafyMix(rx * 0.9, ry * 0.9, c(13), seed + 11) : '') + salad(rx, ry, seed, { leaves: c(has('leaves') ? 3 : n <= 2 ? 3 : 4), tom: has('tomato') ? c(n === 1 ? 9 : 5) : 0, cuc: has('cucumber') ? c(n === 1 ? 9 : 5) : 0, pep: has('pepper') ? c(n === 1 ? 7 : 4) : 0 });
+    if (has('carrot')) out += scatter(rx * 0.72, ry * 0.72, c(n === 1 ? 8 : 4), seed + 9, (x, y) => G(x, y, 0, 0.95, carrotRound()));
+    return out;
+}
+function nmpCooked(cook, seed) {
+    if (!cook.length) return greenVeg(seed);
+    // up to two kinds side by side
+    const kinds = cook.slice(0, 2).map(i => i.slice(3));
+    const one = (k, s) => k === 'broccoli' ? greenVeg(s) : k === 'cauliflower' ? cauliflower(s) : vegPile(k, s);
+    return kinds.length === 1 ? one(kinds[0], seed) : G(-12, -4, 0, 0.75, one(kinds[0], seed)) + G(14, 8, 0, 0.75, one(kinds[1], seed + 1));
+}
+// sweet potato wedges: orange inside, a darker skin edge
+// baked sweet potato halves (her note 12-22: "וגם הבטטות"): the skin around, orange inside, scored, with herbs
+function sweetWedges(q = 1, seed = 132) {
+    const k = Math.max(1, Math.min(3, Math.round(q * 2)));
+    const pos = k === 1 ? [[0, 0, -15]] : k === 2 ? [[-4, -10, -18], [4, 11, 12]] : [[-6, -17, -20], [6, 0, 10], [-4, 17, -8]];
+    const inE = (px, py) => (px * px) / 361 + (py * py) / 67 < 1;
+    const half = (x, y, a, s) => {
+        let score = '';
+        for (let i = -3; i <= 3; i++) { const x0 = i * 5.4; [[x0 - 3, -6, x0 + 3, 6], [x0 + 3, -6, x0 - 3, 6]].forEach(([a1, b1, a2, b2]) => { if (inE(a1, b1) && inE(a2, b2)) score += `<path d="M${N(a1)} ${N(b1)}L${N(a2)} ${N(b2)}" stroke="#e0782a" stroke-width=".9" opacity=".6"/>`; }); }
+        return `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(a)}) scale(${s})"><ellipse rx="24" ry="12.5" fill="#7b3b2c"/><ellipse cx="-.5" cy="-.6" rx="21.5" ry="10.2" fill="url(#pl-sweet)"/>${score}<ellipse cx="-6" cy="-3.5" rx="7" ry="2.4" fill="#fff" opacity=".22"/></g>`;
+    };
+    return pos.map(([x, y, a]) => half(x, y, a, k === 3 ? 0.82 : 1)).join('') + scatter(20, 16, 6, seed, (x, y, a) => `<path d="M${N(x)} ${N(y)}l2.6 -1.4" stroke="#3f8a3a" stroke-width="1.5" stroke-linecap="round" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`);
+}
+function friedEggs(n, seed) {
+    const pos = [[-14, -8, 0], [16, 8, 40], [-6, 24, -30]];
+    return pos.slice(0, Math.max(1, Math.min(3, Math.round(n)))).map(([x, y, a], i) => G(x, y, a, 0.85, friedEgg(seed + i))).join('');
+}
+// the shakshuka pan with the eggs that are really in it (or tofu, in a vegan menu)
+function shakPan(eggs, tofuG, seed) {
+    const flecks = scatter(42, 42, 16, 11, (x, y, a) => `<path d="M${N(x)} ${N(y)}l3 -2" stroke="#3f8a3a" stroke-width="2.2" stroke-linecap="round" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`);
+    const chunks = scatter(40, 40, 9, 12, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r="3.4" fill="#f08a6a" opacity=".7"/>`);
+    const pos = [[-16, -10, 0], [18, 12, 40], [-10, 22, -30], [20, -18, 20]];
+    const inside = tofuG ? G(0, 2, 0, 1, tofu(tofuG < 120 ? 4 : 6, seed)) : pos.slice(0, Math.max(1, Math.min(4, Math.round(eggs)))).map(([x, y, a], i) => G(x, y, a, eggs > 2 ? 0.86 : 1, friedEgg(21 + i))).join('');
+    return `<rect x="44" y="-7" width="46" height="14" rx="7" fill="#2b2830"/><circle cy="4" r="56" fill="rgba(40,20,30,.2)"/><circle r="56" fill="url(#pl-pan)"/><circle r="49" fill="url(#pl-sauce)"/>${chunks}${inside}${flecks}`;
+}
+function eggHalves(n, seed) {
+    const pos = [[-10, -6, 10], [12, -8, -20], [0, 12, 30], [-20, 12, -10], [22, 10, 20], [2, -24, 0]];
+    let out = '';
+    for (let i = 0; i < Math.max(1, Math.min(6, n)); i++) out += G(pos[i][0], pos[i][1], pos[i][2], 1, eggHalf());
+    return out;
+}
+// slices of bread, with what is spread on them
+function breadSlices(n, spreads, seed) {
+    const top = spreads.length ? spreads.map((k, i) => G(0, 2 - i * 4, 0, 1, k === 'honey' ? honeyDrizzle(22) : smear(k, 17, 20, seed + 7 + i))).join('') : '';
+    if (n <= 0.6) return breadHalf('spelt', seed) + (top ? G(-12, 0, 0, 0.6, top) : '');
+    if (n < 1.6) return bread('whole', seed) + top;
+    const k = Math.min(3, Math.round(n));
+    let out = '';
+    for (let i = 0; i < k; i++) out += G((i - (k - 1) / 2) * 30, (i % 2) * 6, -8 + i * 10, 1, bread('whole', seed + i) + top);
+    return out;
+}
+function pitaPart(n, spreads, seed) {
+    const top = spreads.length ? spreads.map((k, i) => k === 'honey' ? G(0, -2, 0, 1, honeyDrizzle(30)) : G(0, n <= 0.6 ? -14 : 0, 0, 1, smear(k, n <= 0.6 ? 24 : 27, n <= 0.6 ? 10 : 22, seed + 5 + i))).join('') : '';
+    return pita2(40, seed, n <= 0.6) + top;
+}
+function wrapPart(n, seed) { return n <= 0.6 ? wrap2() : G(-4, -14, -14, 1, wrap2()) + G(4, 16, 166, 1, wrap2()); }
+function riceCakes(n, spreads, cucumber, seed) {
+    const k = Math.max(1, Math.min(3, Math.round(n)));
+    const pos = [[-20, -10], [16, -16], [0, 18]];
+    let out = '';
+    for (let i = 0; i < k; i++) out += G(pos[i][0], pos[i][1], 0, 1, riceCake2(seed + i) + spreads.map((s, j) => G(0, 0, 0, 1, smear(s, 14, 12, seed + 10 + i + j))).join('') + (cucumber ? G(-5, 2, 0, 0.9, cucSlice(8)) + G(7, -3, 0, 0.9, cucSlice(8)) : ''));
+    return out;
+}
+
+// ---------- the parts of a plate ----------
+// each part: { k: what, role: c(arbs) p(rotein) v(egetables) s(mall), w: weight (bigger is placed first), r: radius at scale 1, svg }
+function nmpPlateParts(items, slot, seed, base) {
+    const sum = {};
+    items.forEach(([ing, q, u]) => { const k = nmpLookOf(ing); if (!sum[k]) sum[k] = { q: 0, ings: [] }; sum[k].q += Number(q) || 0; sum[k].ings.push(ing); });
+    const has = k => !!sum[k];
+    const q = k => (sum[k] ? sum[k].q : 0);
+    const raw = items.map(i => i[0]).filter(i => NMP_RAW_VEG.includes(i));
+    const cook = items.map(i => i[0]).filter(i => NMP_COOK_VEG.includes(i));
+    const snack = slot === 'snack1' || slot === 'snack2';
+    const parts = [];
+    const add = (k, role, w, r, svg) => parts.push({ k, role, w, r, svg });
+    // what is spread on the bread / pita / rice cakes
+    const SPREAD_OF = { spread: 'hummus', peanut_butter: 'pb', jam: 'jam', honey_silan: 'honey' };
+    const carbBase = has('rice_cakes') ? 'rice_cakes' : has('bread') ? 'bread' : has('spelt_pita') ? 'spelt_pita' : null;
+    const spreads = [];
+    if (carbBase) {
+        Object.keys(SPREAD_OF).forEach(k => { if (has(k)) spreads.push(SPREAD_OF[k]); });
+        // on a snack, the white cheese / hummus goes on the rice cakes or the bread
+        if (snack && has('soft_cheese')) spreads.unshift('cheese');
+        if (snack && has('hummus') && carbBase !== 'spelt_pita') spreads.unshift('hummus');
+    }
+    const spreadTaken = k => carbBase && (SPREAD_OF[k] && spreads.includes(SPREAD_OF[k]) || (snack && (k === 'soft_cheese' || k === 'hummus') && spreads.includes(k === 'soft_cheese' ? 'cheese' : 'hummus')));
+    // carbs
+    if (has('bread')) add('bread', 'c', 2, q('bread') >= 1.6 ? 40 : 28, breadSlices(q('bread'), carbBase === 'bread' ? spreads : [], seed));
+    if (has('spelt_pita')) {
+        const halfP = q('spelt_pita') <= 0.6, sp = carbBase === 'spelt_pita' ? spreads : [];
+        add('pita', 'c', 2, halfP ? 30 : 36, pitaPart(q('spelt_pita'), halfP ? sp.filter(k => k === 'honey') : sp, seed + 1));
+        if (halfP) sp.filter(k => k !== 'honey').forEach((k, i) => add('spread_' + k, 's', 1, 15, ramekin(13, '#fbfaf5') + smear(k, 9.5, 8.5, seed + 30 + i)));
+    }
+    if (has('tortilla')) add('wrap', 'c', 3, 27, wrapPart(q('tortilla'), seed));
+    if (has('rice_cakes')) add('ricecakes', 'c', 2, 34, riceCakes(q('rice_cakes'), carbBase === 'rice_cakes' ? spreads.filter(s => s !== 'honey') : [], snack && has('cucumber'), seed + 2));
+    const grain = (k, r, svg) => add(k, 'c', 2, r, svg);
+    const gs = g => Math.max(0.72, Math.min(1.1, Math.sqrt(g / 45)));
+    if (has('rice_quinoa')) { const s = gs(q('rice_quinoa')); grain('rice', 30 * s, rice2(30 * s, 24 * s, seed + 3)); }
+    if (has('quinoa')) { const s = gs(q('quinoa')); grain('quinoa', 28 * s, quinoa(28 * s, 22 * s, seed + 4)); }
+    if (has('couscous')) { const s = gs(q('couscous')); grain('couscous', 28 * s, couscous(28 * s, 22 * s, seed + 5)); }
+    if (has('quinoa_lentils')) { const s = gs(q('quinoa_lentils')); grain('quinoa', 28 * s, quinoa(28 * s, 22 * s, seed + 4)); }
+    if (has('lk_buckwheat')) { const s = gs(q('lk_buckwheat')); grain('buckwheat', 28 * s, buckwheat(28 * s, 22 * s, seed + 6)); }
+    if (has('lentils')) add('lentils', 'p', 2, 28, lentils(28, 22, seed + 7));
+    if (has('potato')) add('potato', 'c', 2, 26, q('potato') <= 0.6 ? G(0, 0, 0, 1, `<g transform="translate(-12 -6) rotate(-10)"><ellipse rx="15" ry="12" fill="#b98345"/><ellipse cx="-1" cy="-1" rx="12" ry="9.5" fill="#f5d784"/></g><g transform="translate(10 6) rotate(20)"><ellipse rx="15" ry="12" fill="#b98345"/><ellipse cx="-1" cy="-1" rx="12" ry="9.5" fill="#f5d784"/></g>`) : potato(seed + 8));
+    if (has('sweet_potato')) add('sweet_potato', 'c', 2, 26, sweetWedges(q('sweet_potato'), seed + 9));
+    if (has('mash')) add('mash', 'c', 2, 26, mash(26, seed + 10));
+    if (has('lk_corn')) add('corn', 'c', 1, 20, corn(20, 15, seed + 11));
+    if (has('pasta')) add('pasta', 'c', 2, 30, (has('tomato_sauce') ? `<path d="${blob(28, 24, 0.3, seed + 12)}" fill="url(#pl-sauce)"/>` : '') + pasta(seed + 12));
+    // proteins
+    // eggs as in the approved picture of the same meal: fried (eggs, bread and avocado) or hard-boiled halves
+    if (has('eggs')) add('eggs', 'p', 2, 26, base === 'eggs_bread_avocado' ? friedEggs(q('eggs'), seed) : eggHalves(Math.round(q('eggs') * 2), seed));
+    if (has('chicken')) add('chicken', 'p', 3, 28, chicken2(q('chicken') < 70 ? 3 : 5, q('chicken') < 70 ? 38 : 46));
+    if (has('tuna_can') || has('lk_tuna')) add('tuna', 'p', 3, 28, tuna(seed + 13));
+    else if (has('tuna_or_chicken')) add('chicken', 'p', 3, 28, chicken2(5, 46));
+    if (has('salmon')) add('salmon', 'p', 3, 36, salmon());
+    if (has('white_fish')) add('fish', 'p', 3, 36, whiteFish());
+    if (has('tofu')) add('tofu', 'p', 3, 28, tofu(q('tofu') < 70 ? 4 : 6, seed + 14));
+    if (has('lean_beef')) add('beef', 'p', 3, 26, beef(26, 20, seed + 15));
+    if (has('chickpeas')) add('chickpeas', 'p', 2, 24, chickpeas(24, 18, seed + 16));
+    if (has('lk_beans')) add('beans', 'p', 2, 24, beans(24, 18, seed + 17));
+    if (has('lk_edamame')) add('edamame', 'p', 2, 24, edamame(5, seed + 18));
+    if (has('yellow_cheese')) add('yellow_cheese', 'p', 1, 22, G(-6, -4, -8, 0.85, yellowCheese()) + G(8, 6, 12, 0.85, yellowCheese(false)));
+    if (has('cheese_muffin') || has('tuna_cheese_muffin')) add('muffin', 'p', 2, 28, muffin(seed + 19));
+    // vegetables
+    if (has('salad_veg')) add('salad', 'v', q('salad_veg') >= 1.6 ? 3 : 2, q('salad_veg') >= 1.6 ? 40 : 30, nmpSalad(raw, q('salad_veg') >= 1.6 ? 44 : 30, q('salad_veg') >= 1.6 ? 36 : 24, seed + 20));
+    if (has('green_veg')) add('greens', 'v', 2, 28, nmpCooked(cook, seed + 21));
+    if (has('tomatoes')) add('tomatoes', 'v', 1, 18, G(-8, -4, 0, 1, tomatoSlice(9)) + G(8, 4, 0, 1, tomatoSlice(9)) + G(-2, 12, 0, 1, tomatoSlice(8)));
+    if (has('cucumber') && !(snack && carbBase === 'rice_cakes')) add('cucumber', 'v', 1, 18, vegPile('cucumber', seed + 22));
+    if (has('bell_pepper')) add('pepper', 'v', 1, 18, vegPile('pepper', seed + 23));
+    if (has('baby_greens')) add('baby_greens', 's', 1, 18, babyGreens(18, 12, seed + 24));
+    if (has('root_veg')) add('root_veg', 'v', 2, 28, rootVeg(seed + 25));
+    if (has('veg_sticks')) add('veg_sticks', 'v', 2, 24, scatter(18, 14, 6, seed + 26, (x, y, a) => G(x, y, a * 0.3 - 30, 1, babyCarrot())) + G(-10, 22, 20, 1, kohlrabi(22)));
+    // small things around
+    if (has('avocado')) add('avocado', 's', 1, 18, q('avocado') >= 0.45 ? G(0, 0, 20, 0.8, avoHalf()) : G(0, 0, 70, 0.8, avoQuarter2()));
+    if (has('tahini') && !spreadTaken('tahini')) add('tahini', 's', 1, 15, tahiniBowl(13));
+    if (has('light_mayo_tahini')) add('tahini', 's', 1, 15, tahiniBowl(13));
+    if (has('guacamole_tahini')) add('guac', 's', 1, 15, guacBowl(13));
+    // a big portion of white cheese (from what is liked, instead of chicken) is a main part of the plate
+    if (has('soft_cheese') && !spreadTaken('soft_cheese')) { if (q('soft_cheese') >= 100) add('cottage', 'p', 2, 26, cottage(24)); else add('cottage', 's', 1, 16, cottage(15)); }
+    if (has('hummus') && !spreadTaken('hummus')) add('hummus', 's', 1, 17, hummusBowl(15));
+    if (has('lk_olives')) add('olives', 's', 1, 17, olives(8, seed + 27));
+    if (has('nuts')) add('nuts', 's', 1, 17, nutsPile(snack ? 8 : 6, seed + 28));
+    if (has('lk_seeds') || has('chia_flax') || has('nuts_seeds')) add('seeds', 's', 1, 15, seedsBowl(13));
+    if (has('peanut_butter') && !spreadTaken('peanut_butter')) add('pb', 's', 1, 12, G(0, 0, 0, 1.3, pbDollop(10)));
+    if (has('fruit')) add('fruit', snack ? 'p' : 's', snack ? 2 : 1, 24, G(0, 0, 0, snack ? 1 : 0.7, apple()));
+    if (has('medjool_date')) add('date', 's', 1, 16, G(0, 0, -20, 1.2, date()));
+    if (has('berries')) add('berries', 's', 1, 18, scatter(12, 10, 6, seed + 29, (x, y) => G(x, y, 0, 1.2, blueberry())) + [[-8, 12, -20], [10, 10, 30]].map(([x, y, a]) => G(x, y, a, 1.2, strawberry())).join(''));
+    if (has('dark_chocolate')) add('choc', 's', 1, 20, chocolate(2));
+    return parts;
+}
+// where the parts go: the big ones in fixed places, the small ones on the free spots around them
+const NMP_MAIN_SPOTS = {
+    1: [[0, -4, 40]],
+    2: [[-24, -14, 31], [26, 18, 31]],
+    3: [[-26, -24, 27], [28, -20, 27], [0, 30, 28]],
+    4: [[-28, -26, 25], [28, -26, 25], [-28, 30, 25], [28, 30, 25]],
+};
+function nmpLayout(parts, room, smallR) {
+    const order = { c: 0, p: 1, v: 2, s: 3 };
+    // a big salad meal: the salad fills the plate and the rest sits around it (as the approved big salad)
+    const bigSalad = parts.find(p => p.k === 'salad' && p.w >= 3);
+    if (bigSalad && room >= 60) {
+        const k = room / 72;
+        let out = at(-4 * k, -6 * k, 0, N(Math.min(1.2, (44 * k) / bigSalad.r)), bigSalad.svg);
+        const spots = [[-50, 40], [44, 36], [46, -42], [-48, -38], [0, 56], [0, -58]];
+        parts.filter(p => p !== bigSalad).sort((a, b) => b.w - a.w).slice(0, 6).forEach((p, i) => { out += at(N(spots[i][0] * k), N(spots[i][1] * k), 0, N(Math.min(1, ((p.role === 's' ? 15 : 22) * k) / p.r)), p.svg); });
+        return out;
+    }
+    const big = parts.filter(p => p.role !== 's').sort((a, b) => b.w - a.w || order[a.role] - order[b.role]);
+    let mains = big.slice(0, 4);
+    let small = big.slice(4).concat(parts.filter(p => p.role === 's'));
+    if (!mains.length && small.length) { mains = [small[0]]; small = small.slice(1); }
+    // carbs top-right/left, protein next to them, vegetables below (as the approved plates)
+    mains.sort((a, b) => order[a.role] - order[b.role]);
+    const spots = NMP_MAIN_SPOTS[mains.length] || NMP_MAIN_SPOTS[4];
+    const k = room / 72;
+    let out = '';
+    const placed = [];
+    mains.forEach((p, i) => {
+        const [x, y, r] = spots[i];
+        const s = Math.min(1.25, (r * k) / p.r);
+        out += at(x * k, y * k, 0, N(s), p.svg);
+        placed.push([x * k, y * k, r * k]);
+    });
+    // the small ones: around the edge, as far as possible from what is there
+    const ring = Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2 - Math.PI / 2; return [Math.cos(a) * 52 * k, Math.sin(a) * 52 * k]; }).concat([[0, 0]]);
+    small.slice(0, 5).forEach(p => {
+        let best = null, bestD = -1;
+        ring.forEach(([x, y]) => {
+            const d = Math.min(...placed.map(([px, py, pr]) => Math.hypot(x - px, y - py) - pr));
+            if (d > bestD) { bestD = d; best = [x, y]; }
+        });
+        const s = Math.min(1.1, (smallR * k) / p.r);
+        out += at(N(best[0]), N(best[1]), 0, N(s), p.svg);
+        placed.push([best[0], best[1], smallR * k]);
+    });
+    return out;
+}
+
+// ---------- bowls, cups and glasses ----------
+function nmpBowlKind(items, base) {
+    const has = k => items.some(([i]) => nmpLookOf(i) === k);
+    if (has('oats')) return 'oat';
+    if (has('cereal')) return 'cereal';
+    if (has('protein_yogurt') && (has('granola') || has('berries') || has('nuts_seeds') || base === 'yogurt_bowl')) return 'yogurt';
+    if (has('protein_yogurt')) return base === 'yogurt_fruit' ? 'glass' : base === 'choc_yogurt' ? 'yogcup' : 'yogurt';
+    if (has('protein_pudding')) return 'pudding';
+    if (has('pasta') && base === 'pasta_bolognese') return 'pasta';
+    return null;
+}
+function nmpToppings(items, seed, spots) {
+    const has = k => items.some(([i]) => nmpLookOf(i) === k);
+    const tops = [];
+    if (has('granola')) tops.push(granola(24, 15, 36, seed));
+    if (has('nuts_seeds')) tops.push(scatter(22, 14, 20, seed + 1, (x, y, a, r) => r() < 0.5 ? G(x, y, a, 1, almond()) : `<ellipse cx="${N(x)}" cy="${N(y)}" rx="2.4" ry="1.3" fill="${r() < 0.5 ? '#6f8a3a' : '#d9c38f'}" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`));
+    if (has('berries')) tops.push(scatter(12, 14, 8, seed + 2, (x, y) => G(x, y, 0, 1.35, blueberry())) + [[-8, 20, -20], [10, 22, 30]].map(([x, y, a]) => G(x, y, a, 1.35, strawberry())).join(''));
+    if (has('fruit')) tops.push(scatter(20, 18, 7, seed + 3, (x, y) => G(x, y, 0, 1.45, bananaSlice())));
+    if (has('nuts')) tops.push([-24, -12, 0, 12, 24].map((x, i) => G(x, (i % 2) * 5, -20 + i * 10, 1.35, i % 2 ? walnut() : almond())).join(''));
+    if (has('lk_seeds') || has('chia_flax')) tops.push(scatter(20, 12, 26, seed + 4, (x, y, a, r) => `<ellipse cx="${N(x)}" cy="${N(y)}" rx="2.3" ry="1.3" fill="${r() < 0.5 ? '#3a3530' : '#6f8a3a'}" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`));
+    if (has('peanut_butter')) tops.push(G(0, 0, 0, 1.6, pbDollop(11)));
+    if (has('honey_silan')) tops.push(G(0, 0, -20, 1.5, honeyDrizzle(40)));
+    return tops.slice(0, spots.length).map((tp, i) => at(spots[i][0], spots[i][1], 0, 1, tp)).join('');
+}
+function nmpBowl(kind, items, seed) {
+    const spots = [[-34, -30], [38, -18], [-12, 46], [32, 34], [0, 0]];
+    if (kind === 'yogurt') return G(C, C, 0, 1, yogurtBowl(96)) + nmpToppings(items, seed, spots);
+    if (kind === 'oat') return G(C, C, 0, 1, bowl(96, 'url(#pl-oat)')) + at(0, 0, 0, 1, scatter(64, 64, 60, seed, (x, y) => `<ellipse cx="${N(x)}" cy="${N(y)}" rx="3.4" ry="2.2" fill="#e6cf9f"/>`), false) + nmpToppings(items, seed + 1, [[26, -20], [-28, 22], [-22, -32], [30, 36], [0, 4]]);
+    if (kind === 'cereal') return at(0, 14, 0, 1.08, cerealBowl(63), false);
+    if (kind === 'glass') return at(0, 4, 0, 1.05, yogurtGlass(), false);
+    if (kind === 'yogcup') return at(0, 18, 0, 1.25, puddingCup('#6b3a22', '#efe3d6'), false);
+    if (kind === 'pudding') {
+        const has = k => items.some(([i]) => nmpLookOf(i) === k);
+        // what goes on top of the pudding: peanut / almond butter, nuts or seeds
+        const top = has('peanut_butter') ? `<g transform="translate(-8 -30)">${pbDollop(10)}</g>`
+            : has('nuts') ? [-16, -4, 8, 18].map((x, i) => G(x, -30 + (i % 2) * 3, -20 + i * 14, 0.9, i % 2 ? walnut() : almond())).join('')
+                : has('lk_seeds') || has('chia_flax') ? `<g transform="translate(0 -30)">${scatter(18, 5, 16, seed, (x, y, a, r) => `<ellipse cx="${N(x)}" cy="${N(y)}" rx="2.2" ry="1.2" fill="${r() < 0.5 ? '#6f8a3a' : '#3a3530'}" transform="rotate(${N(a)} ${N(x)} ${N(y)})"/>`)}</g>` : '';
+        return at(0, 18, 0, 1.25, puddingCup('#c99a6a', '#f6f1ff', top), false);
+    }
+    if (kind === 'pasta') {
+        const has = k => items.some(([i]) => nmpLookOf(i) === k);
+        const q = k => items.filter(([i]) => nmpLookOf(i) === k).reduce((a, [, n]) => a + (Number(n) || 0), 0);
+        const top = has('lean_beef') ? beefSauce(79) : has('tofu') ? G(0, 0, 0, 0.8, tofu(6, seed)) : has('chickpeas') ? chickpeas(22, 18, seed) : has('lk_beans') ? beans(22, 18, seed) : '';
+        const layers = q('pasta') < 45 ? 3 : 4;
+        return G(C, C, 0, 1, bowl(96, '#fbf6ec')) + at(0, 0, 0, 1, pasta(78, layers === 3 ? 54 : 62), false)
+            + at(0, 2, 0, 1, (has('tomato_sauce') ? `<path d="${blob(30, 26, 0.3, 79)}" fill="url(#pl-sauce)"/>` : '') + top + scatter(30, 26, 4, 80, (x, y, a) => G(x, y, a, 0.8, leaf('#3f8a3a'))))
+            + (has('green_veg') ? at(-44, 40, 0, 0.8, nmpCooked(items.map(i => i[0]).filter(i => NMP_COOK_VEG.includes(i)), seed + 3)) : '');
+    }
+    return null;
+}
+
+// the whole picture: the plate kind follows the approved picture of the same option (bowl / glass / cup / side plate / plate)
+function nmpComposeSvg(items, base, slot, seedKey) {
+    const seed = nmpHash(String(seedKey || base || '')) % 900 + 50;
+    // the shakshuka stays a shakshuka: the pan with its eggs (or tofu), the bread beside it, the salad bowl
+    if (base === 'shakshuka' && items.some(([i]) => i === 'eggs' || i === 'tofu')) {
+        const q = k => items.filter(([i]) => nmpLookOf(i) === k).reduce((a, [, n]) => a + (Number(n) || 0), 0);
+        const raw = items.map(i => i[0]).filter(i => NMP_RAW_VEG.includes(i));
+        const breadN = q('bread');
+        const breadSvg = breadN >= 1.6 ? at(70, 50, -20, 0.8, bread('white', 1)) + at(52, 74, 10, 0.8, bread('white', 2)) : breadN > 0 ? at(62, 62, -20, 0.95, bread('white', 1)) : '';
+        const extra = nmpPlateParts(items.filter(([i]) => !['eggs', 'tofu', 'bread', 'tomatoes', 'salad_veg', 'tahini', 'olive_oil'].includes(nmpLookOf(i)) && !NMP_RAW_VEG.includes(i)), 'meal1', seed, base).filter(p => p.role === 's').slice(0, 2);
+        return at(-12, -8, 0, 1.08, shakPan(q('eggs'), q('tofu'), seed), false) + breadSvg
+            + at(66, -64, 0, 0.82, bowl(34, 'url(#pl-well)') + nmpSalad(raw, 24, 20, 21) + (q('tahini') ? tahiniDrizzle(24) : ''), false)
+            + extra.map((p, i) => at(i ? -74 : -62, i ? 20 : 66, 0, Math.min(1.1, 18 / p.r), p.svg)).join('');
+    }
+    const kind = nmpBowlKind(items, base);
+    if (kind) {
+        // a yogurt / oatmeal bowl with something next to it (an egg from "lower carb"…) - the bowl a little to the side
+        const rest = items.filter(([i]) => !['protein_yogurt', 'oats', 'milk', 'granola', 'berries', 'fruit', 'nuts', 'lk_seeds', 'chia_flax', 'nuts_seeds', 'peanut_butter', 'honey_silan', 'cereal', 'protein_pudding', 'pasta', 'tomato_sauce', 'lean_beef', 'tofu', 'chickpeas', 'lk_beans', 'green_veg', 'olive_oil'].includes(nmpLookOf(i)) && !NMP_COOK_VEG.includes(i));
+        const b = nmpBowl(kind, items, seed);
+        if (b && !rest.length) return b;
+    }
+    const parts = nmpPlateParts(items, slot, seed, base);
+    if (!parts.length) return null;
+    const snack = slot === 'snack1' || slot === 'snack2';
+    const coffee = items.some(([i]) => i === 'coffee');
+    if (snack && parts.length <= 3 && !parts.some(p => p.k === 'salad' && p.w >= 3)) {
+        const body = nmpLayout(parts, 60, 18);
+        // with a coffee: the cup above, the small plate below it (as the approved coffee snacks)
+        const around = (dx, dy, s, b) => `<g transform="translate(${C + dx} ${C + dy}) scale(${s}) translate(${-C} ${-C})">${b}</g>`;
+        return coffee ? at(-36, -28, 0, 1.12, coffeeCup(28), false) + G(C + 46, C + 46, 0, 1, sidePlate(46)) + around(46, 46, 0.62, body) : onSide(86, body, 1.12);
+    }
+    return onPlate(nmpLayout(parts, 70, 16), 1.12);
+}
 
 // ---------- which picture belongs to which menu option ----------
 // [1,300 plan, 1,500 plan] or one picture for both. "Something light" (snack1 F) has none – it is what was picked
@@ -466,16 +934,34 @@ function nmpDishId(key) {
     if (!id) { const v = (NMP_MAP[m[2]] || {})[m[3]]; id = Array.isArray(v) ? v[m[1] === '1500' ? 1 : 0] : v || null; }
     return id && DISHES[id] ? id : null;
 }
-// the meal is not what is drawn any more: a diet changed something in it (gluten-free, vegan, lower carb…) or what is
-// liked brought another protein / carb / fat. Liked vegetables in the salad, or one part of "rice / quinoa", keep the picture
-function nmpChanged(key) {
-    if (typeof nmcSwapOne !== 'function' || typeof NEW_ME_INGREDIENTS === 'undefined') return false;
-    const ings = NEW_ME_INGREDIENTS[key];
-    if (!ings || !ings.length) return false;
-    const diets = typeof nmcState === 'function' ? nmcState().d : [];
-    return ings.some(([ing, q, u]) => { const r = nmcSwapOne(ing, q, u, diets, key); return !!(r.major || (r.by && r.by !== 'like')); });
+// how each option looks as in the menu (no diet, nothing liked) - while the meal still looks like that, its picture stays
+const NMP_BASE_SIG = {"p1300_meal1_A":"bread:2|eggs:2|salad_veg|tahini|tomatoes","p1300_meal1_B":"baby_greens|guacamole_tahini|salad_veg|tortilla:1|tuna_or_chicken","p1300_meal1_F":"baby_greens|chicken|rice_quinoa|salad_veg","p1300_meal1_C":"berries|granola|nuts|protein_yogurt","p1300_snack1_A":"fruit:1|nuts","p1300_snack1_B":"peanut_butter|protein_pudding","p1300_snack1_C":"cucumber|rice_cakes:3|soft_cheese","p1300_meal2_A":"chicken|green_veg|rice_quinoa","p1300_meal2_B":"potato:1|salad_veg|salmon","p1300_meal2_C":"lentils|salad_veg|tahini|tofu","p1300_snack2_A":"salad_veg|tuna_cheese_muffin:1","p1300_snack2_B":"coffee|dark_chocolate","p1300_snack2_C":"hummus|veg_sticks","p1500_meal1_A":"avocado:0.5|bread:2|eggs:2|salad_veg|soft_cheese","p1500_meal1_B":"bread:2|eggs:2|light_mayo_tahini|salad_veg|tuna_can","p1500_meal1_F":"baby_greens|chicken|rice_quinoa|salad_veg","p1500_meal1_C":"fruit:1|honey_silan|milk|oats|peanut_butter","p1500_snack1_A":"medjool_date:1|nuts","p1500_snack1_B":"chia_flax|fruit:0.5|protein_yogurt","p1500_snack1_C":"protein_bar","p1500_meal2_A":"chicken|rice_quinoa|salad_veg","p1500_meal2_B":"quinoa_lentils|root_veg|white_fish","p1500_meal2_C":"lean_beef|pasta|tomato_sauce","p1500_snack2_A":"bread:1|honey_silan|peanut_butter","p1500_snack2_B":"coffee|dark_chocolate|nuts","p1500_snack2_C":"bell_pepper|cucumber|rice_cakes:2|soft_cheese","p1300_meal1_D":"salad_veg|spelt_pita:1|spread","p1300_meal1_E":"eggs:3|salad_veg|soft_cheese|spelt_pita:1","p1300_snack1_D":"spelt_pita:0.5|spread","p1300_snack1_E":"cereal|milk","p1300_meal2_D":"chicken|rice_quinoa|salad_veg|spelt_pita:1|tahini","p1500_meal1_D":"salad_veg|spelt_pita:1|spread","p1500_meal1_E":"avocado:0.25|eggs:3|salad_veg|soft_cheese|spelt_pita:1","p1500_snack1_D":"spelt_pita:1|spread","p1500_snack1_E":"cereal|milk","p1300_meal1_G":"bread:2|eggs:1|salad_veg|tomatoes|yellow_cheese","p1500_meal1_G":"bread:2|eggs:1|salad_veg|tomatoes|yellow_cheese","p1300_snack2_D":"bread:1|tomatoes|yellow_cheese","p1500_snack2_D":"bread:1|tomatoes|yellow_cheese","p1300_meal1_H":"bread:1|jam|peanut_butter|yellow_cheese","p1500_meal1_H":"bread:1|jam|peanut_butter|yellow_cheese","p1500_meal2_D":"chicken|eggs:1|rice_quinoa|salad_veg|spelt_pita:1|tahini","p1300_snack1_G":"protein_yogurt","p1300_snack1_H":"protein_pudding","p1300_snack1_I":"cookie","p1300_snack1_J":"berries|dark_chocolate","p1300_snack1_K":"protein_bar","p1300_snack1_L":"popsicle","p1300_snack1_M":"fruit:1","p1300_snack1_N":"protein_pudding","p1300_snack2_G":"protein_yogurt","p1300_snack2_H":"protein_pudding","p1300_snack2_I":"cookie","p1300_snack2_J":"berries|dark_chocolate","p1300_snack2_K":"protein_bar","p1300_snack2_L":"popsicle","p1300_snack2_M":"fruit:1","p1300_snack2_N":"protein_pudding","p1500_snack1_G":"protein_yogurt","p1500_snack1_H":"protein_pudding","p1500_snack1_I":"cookie","p1500_snack1_J":"berries|dark_chocolate","p1500_snack1_K":"protein_bar","p1500_snack1_L":"popsicle","p1500_snack1_M":"fruit:1","p1500_snack1_N":"protein_pudding","p1500_snack2_G":"protein_yogurt","p1500_snack2_H":"protein_pudding","p1500_snack2_I":"cookie","p1500_snack2_J":"berries|dark_chocolate","p1500_snack2_K":"protein_bar","p1500_snack2_L":"popsicle","p1500_snack2_M":"fruit:1","p1500_snack2_N":"protein_pudding"};
+// a meal that a diet (gluten-free, vegan, lower carb…) or the liked foods changed gets a picture put together from the same
+// drawn food parts, by what is really on the plate (her ask 2026-12-22: "בכל בחירה אפשרויות של הארוחות תמונות אמורות להופיע").
+// The same meal with the same food always gets the same picture
+const nmpComposed = new Map();
+function nmpForKey(key) {
+    const id = nmpDishId(key);
+    if (!id || typeof nmcFlat !== 'function' || typeof NEW_ME_INGREDIENTS === 'undefined' || !NEW_ME_INGREDIENTS[key]) return id;
+    let items, sig;
+    try {
+        items = nmcFlat(key).map(x => [x.ing, +(+x.qty).toFixed(3), x.unit || '']);
+        sig = nmpLookSig(items);
+    } catch (e) { return id; }
+    if (!NMP_BASE_SIG[key] || sig === NMP_BASE_SIG[key]) return id;
+    const seedKey = key + '|' + sig;
+    // the id follows everything on the plate (two meals that look alike can still have other vegetables in the salad)
+    const cid = 'c' + nmpHash(seedKey + '|' + JSON.stringify(items)).toString(36);
+    if (!nmpComposed.has(cid)) {
+        let body = null;
+        try { body = nmpComposeSvg(items, id, /^p\d+_(\w+?)_[A-N]$/.exec(key)[1], seedKey); } catch (e) { body = null; }
+        nmpComposed.set(cid, body || '');
+    }
+    return nmpComposed.get(cid) ? cid : null;
 }
-function nmpForKey(key) { const id = nmpDishId(key); return id && !nmpChanged(key) ? id : null; }
+// the meal does not look as in the menu any more (its picture is put together)
+function nmpChanged(key) { const id = nmpForKey(key); return !!id && !DISHES[id]; }
+const nmpHas = id => !!id && (!!DISHES[id] || !!nmpComposed.get(id));
 // it = nmItemInfo(...) – a meal of one's own (or from the assistant) never has a picture
 function nmpForItem(it) { return it && !it.custom && it.key ? nmpForKey(it.key) : null; }
 function nmpForSide(sideId) { const id = NMP_SIDE[sideId]; return id && DISHES[id] ? id : null; }
@@ -492,12 +978,12 @@ function nmpDefs() {
 }
 const nmpCache = new Map();
 function nmpSvg(id) {
-    if (!nmpCache.has(id)) nmpCache.set(id, `<svg class="nmp-svg" viewBox="0 0 240 240" aria-hidden="true" focusable="false">${DISHES[id]()}</svg>`);
+    if (!nmpCache.has(id)) nmpCache.set(id, `<svg class="nmp-svg" viewBox="0 0 240 240" aria-hidden="true" focusable="false">${DISHES[id] ? DISHES[id]() : nmpComposed.get(id) || ''}</svg>`);
     return nmpCache.get(id);
 }
 // the picture: a button that opens it big (cards), or just the picture (inside another button, like the swap list)
 function nmpPicHtml(id, opts) {
-    if (!id || !DISHES[id]) return '';
+    if (!nmpHas(id)) return '';
     nmpDefs();
     const o = opts || {};
     const cls = 'nmp-pic' + (o.size ? ' nmp-' + o.size : '');
@@ -513,7 +999,7 @@ function nmpRowHtml(id, inner, opts) {
 // big, with the meal's name and text from its card
 function nmpZoom(btn) {
     const id = btn && btn.dataset.nmp;
-    if (!id || !DISHES[id] || typeof nmOpenSheet !== 'function') return;
+    if (!nmpHas(id) || typeof nmOpenSheet !== 'function') return;
     const card = btn.closest('.nm-meal, .nml-card, .nmq-card');
     const txt = sel => { const el = card && card.querySelector(sel); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
     const name = txt('.nm-option-name'), text = txt('.nm-option-text');

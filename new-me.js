@@ -3556,7 +3556,7 @@ function nmMealCardHtml(slot) {
     const crossed = nmIsOverride(slot) || it.custom || it.slot !== slot || it.plan !== nmProfile.plan;
     const diff = it.kcal - NEW_ME_PLANS[nmProfile.plan][slot].target;
     const canRemove = nmActiveOrder().length > NEW_ME_MIN_MEALS;
-    // 🍽️ the drawn picture of the meal (nm-plates.js) - only while it is as in the menu
+    // 🍽️ the drawn picture of the meal (nm-plates.js) - as it really is on the plate (not for a meal of one's own)
     const pic = typeof nmpForItem === 'function' ? nmpForItem(it) : null;
     const nameText = `<div class="nm-option-name">${it.custom ? `<span class="nm-custom-tag" title="${nmEsc(t(it.source === 'ai' || it.source === 'ai_menu' ? 'nm_custom_from_ai' : 'nm_custom_from_saved'))}">${it.source === 'ai' || it.source === 'ai_menu' ? SPARK_ICON : '⭐'}</span> ` : ''}${nmEsc(nmItemShort(it))}</div>
             ${nmItemBuilt(it) ? '' : `<div class="nm-option-text">${nmEsc(nmItemFull(it))}</div>`}`;
