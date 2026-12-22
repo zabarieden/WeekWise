@@ -119,9 +119,10 @@ async function openDreamDiary() {
 function closeDreamDiary() {
     const f = document.activeElement;
     if (f && f.classList && f.classList.contains('dream-dq-in')) dreamDaySave(f);
+    const draft = dreamFlushDraft();
     clearInterval(dreamClockT); dreamClockT = null;
     document.querySelectorAll('.dream-ov').forEach(x => x.remove());
-    if (typeof gvRenderDream === 'function') gvRenderDream();
+    if (typeof gvRenderDream === 'function') { gvRenderDream(); if (draft) draft.then(() => gvRenderDream()); }
 }
 
 // שורת האייקונים לבחירת קטגוריה (ב"הכול" ובעריכה). נגיעה שנייה באותו אייקון מבטלת את הבחירה
@@ -166,8 +167,11 @@ function dreamGlow(d) {
 }
 function dreamCityHtml(list) {
     const open = list.filter(d => !d.done_at);
-    // up to 10 dreams in the picture (her ask 2026-12-22: "עד 10 שיהיה בתמונה")
-    const signs = open.length ? open.slice().sort((a, b) => dreamGlow(b) - dreamGlow(a)).slice(0, 10)
+    // up to 10 dreams in the picture (her ask 2026-12-22: "עד 10 שיהיה בתמונה"), taken by the order of the tabs - travel, then
+    // home, and so on (her ask 2026-12-22: "ומוחקים אחד להביא ולהוסיף מהמקום הבא... אם אין בטיולים אז מבית וכך הלאה"):
+    // a dream that is deleted or comes true makes room for the next one in line; in each place the brighter signs first
+    const rank = d => DREAM_CATS.indexOf(dreamCatOf(d));
+    const signs = open.length ? open.slice().sort((a, b) => rank(a) - rank(b) || dreamGlow(b) - dreamGlow(a)).slice(0, 10)
         : list.length ? list.filter(d => d.done_at).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at))).slice(0, 10)
             : [{ text: t('dream_ex1'), category: 'travel' }, { text: t('dream_ex2'), category: 'self' }];
     const towers = DREAM_TOWERS.map(([x, w, h, dim]) => `<b class="dcity-b${dim ? ' is-dim' : ''}" style="--x:${x}%;--w:${w}%;--h:${h}%"></b>`).join('');
@@ -294,18 +298,29 @@ function dreamRender() {
     if (dreamTab === 'day') dreamClockT = setInterval(dreamClockTick, 15000);
     page.onclick = e => {
         const tb = e.target.closest('[data-tab]');
-        if (tb) { dreamTab = tb.dataset.tab; dreamRender(); return; }
+        if (tb) { dreamFlushDraft(); dreamTab = tb.dataset.tab; dreamRender(); return; }
         const pc = e.target.closest('[data-pcat]');
         if (pc) { dreamPickCat = dreamPickCat === pc.dataset.pcat ? null : pc.dataset.pcat; page.querySelectorAll('[data-pcat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pcat === dreamPickCat))); return; }
         const c = e.target.closest('[data-check]');
-        if (c) { dreamToggle(c.dataset.check, c); return; }
+        if (c) { dreamFlushDraft(); dreamToggle(c.dataset.check, c); return; }
         // 📖 the dream's journal opens on top of the book (dream-journal.js); ✕ there comes back here
         const op = e.target.closest('[data-open]');
-        if (op && typeof openDreamJournal === 'function' && !document.querySelector('.dj-ov:not(.dj-demo)')) openDreamJournal({ item: op.dataset.open });
+        if (op && typeof openDreamJournal === 'function' && !document.querySelector('.dj-ov:not(.dj-demo)')) { dreamFlushDraft(); openDreamJournal({ item: op.dataset.open }); }
     };
 }
 
-async function dreamAdd() {
+// a dream written and left there (another tab, ✕, a dream's journal) without "+" is saved anyway, like the answers of "my dream
+// day" (her 12-22: "רשמתי חלומות בבית וכו וזה לא שמר"). Reads the fields at once, before the page changes
+function dreamFlushDraft() {
+    const t1 = document.getElementById('dream-new');
+    if (!t1 || !String(t1.value || '').trim()) return null;
+    return dreamAdd(true).then(() => {
+        // the counts on the tabs and the city - but not while something new is being written on the page
+        const a = document.activeElement;
+        if (!(a && a.closest && a.closest('#dream-page') && /^(INPUT|TEXTAREA)$/.test(a.tagName))) dreamRender();
+    });
+}
+async function dreamAdd(quiet) {
     const t1 = document.getElementById('dream-new');
     const n1 = document.getElementById('dream-new-note');
     const text = String(t1 && t1.value || '').trim().slice(0, 200);
@@ -326,6 +341,7 @@ async function dreamAdd() {
         return;
     }
     dreamItems.push(data);
+    if (quiet) return;
     dreamRender();
     const again = document.getElementById('dream-new');
     if (again) again.focus();
