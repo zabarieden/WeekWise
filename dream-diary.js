@@ -167,7 +167,8 @@ function dreamTabsHtml(list) {
 // חלום שיש לו "יומן החלומות שלי" פתוח - ראשון, והשלט שלו נדלק חזק יותר עם כל צעד קטן שמסומן שם (dream-journal.js). עד 4 שלטים;
 // בלי חלומות פתוחים - אלה שהתגשמו, בזהב; בלי חלומות בכלל - שתי הדוגמאות, חלשות. רק קישוט (החלומות עצמם ברשימה שמתחת)
 const DREAM_NEON = ['#ffd88a', '#ff9fd2', '#8ee8ff', '#c9b5ff'];
-const DREAM_TOWERS = [[0, 18, 58, 1], [16, 14, 84], [29, 20, 66, 1], [47, 16, 100], [62, 18, 74, 1], [80, 20, 90]];
+// a few towers in the back only (her ask 2026-12-22: "מגדלים מאחורה אבל לא הרבה") - the dream signs stand out in front
+const DREAM_TOWERS = [[3, 15, 64, 1], [27, 13, 92], [57, 16, 72, 1], [82, 14, 100]];
 function dreamGlow(d) {
     if (d.done_at) return 1;
     const dj = typeof djOpenRow === 'function' ? djOpenRow() : null;
@@ -177,8 +178,9 @@ function dreamGlow(d) {
 }
 function dreamCityHtml(list) {
     const open = list.filter(d => !d.done_at);
-    const signs = open.length ? open.slice().sort((a, b) => dreamGlow(b) - dreamGlow(a)).slice(0, 4)
-        : list.length ? list.filter(d => d.done_at).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at))).slice(0, 3)
+    // up to 10 dreams in the picture (her ask 2026-12-22: "עד 10 שיהיה בתמונה")
+    const signs = open.length ? open.slice().sort((a, b) => dreamGlow(b) - dreamGlow(a)).slice(0, 10)
+        : list.length ? list.filter(d => d.done_at).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at))).slice(0, 10)
             : [{ text: t('dream_ex1'), category: 'travel' }, { text: t('dream_ex2'), category: 'self' }];
     const towers = DREAM_TOWERS.map(([x, w, h, dim]) => `<b class="dcity-b${dim ? ' is-dim' : ''}" style="--x:${x}%;--w:${w}%;--h:${h}%"></b>`).join('');
     const cars = [[34, 7, 0], [62, 9, -4], [20, 11, -7]].map(([y, s, d]) => `<i class="dcity-car" style="top:${y}px;--t:${s}s;--d:${d}s"></i>`).join('');
