@@ -40,6 +40,9 @@
                 // במכשיר שעוד לא נשמר בו כלום (פתיחה ראשונה, מסך ההרשמה) - בהיר, כמו ברירת המחדל
                 var lm = localStorage.getItem('weekwise_light_mode');
                 if (lm === 'true' || (lm === null && firstVisit)) document.documentElement.classList.add('light-mode');
+                // 🎨 סגנון האייקונים (פרימיום, icon-looks.js) - גם הוא לפני כל ציור
+                var il = localStorage.getItem('weekwise_last_icon_look');
+                if (/^[15689]$/.test(il || '')) document.documentElement.classList.add('il-on', 'il-' + il);
                 // 🔠 גודל הטקסט (הסרגל בהגדרות) - גם הוא לפני כל ציור, שלא יקפוץ. ערכים ישנים: small / medium / large
                 var uis = localStorage.getItem('weekwise_ui_scale');
                 var uisN = ({ small: 14, medium: 16, large: 22 })[uis] || parseInt(uis, 10);
@@ -190,7 +193,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=956" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=957" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -205,7 +208,7 @@
 </head>
 <body>
     <!-- 🎨 הצבעים של האייקונים המצוירים בתפריט (הבחירה שלה 2026-12-19) - פעם אחת, מחוץ לכל דבר מוסתר -->
-    <svg id="mi-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><linearGradient id="mi-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe1ff"/><stop offset="1" stop-color="#f9c6e4"/></linearGradient><linearGradient id="mi-p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbb6dc"/><stop offset="1" stop-color="#e2569f"/></linearGradient><linearGradient id="mi-v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4c6ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient><linearGradient id="mi-y" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="1" stop-color="#f0a92a"/></linearGradient><linearGradient id="mi-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c3f7e0"/><stop offset="1" stop-color="#3cc99a"/></linearGradient><linearGradient id="mi-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#fbe3f1"/></linearGradient><linearGradient id="mi-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6f0ff"/><stop offset="1" stop-color="#6aa8f7"/></linearGradient><linearGradient id="mi-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0b07a"/><stop offset="1" stop-color="#94592b"/></linearGradient><radialGradient id="mi-s"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffd970"/></radialGradient></defs></svg>
+    <svg id="mi-defs" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><linearGradient id="mi-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe1ff"/><stop offset="1" stop-color="#f9c6e4"/></linearGradient><linearGradient id="mi-p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbb6dc"/><stop offset="1" stop-color="#e2569f"/></linearGradient><linearGradient id="mi-v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4c6ff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient><linearGradient id="mi-y" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="1" stop-color="#f0a92a"/></linearGradient><linearGradient id="mi-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c3f7e0"/><stop offset="1" stop-color="#3cc99a"/></linearGradient><linearGradient id="mi-c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf6"/><stop offset="1" stop-color="#fbe3f1"/></linearGradient><linearGradient id="mi-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6f0ff"/><stop offset="1" stop-color="#6aa8f7"/></linearGradient><linearGradient id="mi-n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0b07a"/><stop offset="1" stop-color="#94592b"/></linearGradient><radialGradient id="mi-s"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffd970"/></radialGradient><linearGradient id="il-nb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a6fa8"/><stop offset="1" stop-color="#1d3358"/></linearGradient><linearGradient id="il-nb2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cc4ff"/><stop offset="1" stop-color="#2f63a6"/></linearGradient><linearGradient id="il-nb3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3f1ff"/><stop offset="1" stop-color="#8dbbe8"/></linearGradient><linearGradient id="il-mt1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".55" stop-color="#b3bcc6"/><stop offset="1" stop-color="#7d8896"/></linearGradient><linearGradient id="il-mt2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8c1cb"/><stop offset="1" stop-color="#4f5966"/></linearGradient><linearGradient id="il-mt3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset="1" stop-color="#c3c9d0"/></linearGradient><linearGradient id="il-mt4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#737d8a"/><stop offset="1" stop-color="#2c3239"/></linearGradient></defs></svg>
     <div id="css-rescue" role="alert"><div class="rest-book"><img src="splash-book.webp?v=3" alt="" onload="this.classList.add('is-ready')" onerror="this.classList.add('is-ready')"></div><div class="rest-dots" aria-hidden="true"><i></i><i></i><i></i></div><button type="button" onclick="location.reload()" aria-label="↻">↻</button></div>
     <script>
         // 📴 אין אינטרנט: אחרי 2.5 שניות בלי חיבור - מסך 8 עם ↻; כשהחיבור חוזר הוא נעלם (ואם האפליקציה עוד לא סיימה להיפתח - נטענת מחדש)
@@ -1792,7 +1795,7 @@
                     </button>
                     <!-- השגרה שלי - הכפתור שלה עבר מהבית ל"היום שלי"; כאן לעריכה ישירה -->
                     <button type="button" data-tour="m-routine" class="hamburger-drawer-item" onclick="closeHamburgerMenu(); openDailyBoardModal();">
-                        <span class="hamburger-drawer-item-icon">⏰</span>
+                        <span class="hamburger-drawer-item-icon"><span class="il-emoji">⏰</span><svg class="mi mi-clock il-only" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mi-o" d="M3.4 8.2a3.1 3.1 0 0 1 4.6-4.3z" fill="url(#mi-p)"/><path class="mi-o" d="M20.6 8.2a3.1 3.1 0 0 0-4.6-4.3z" fill="url(#mi-p)"/><path class="mi-o" d="M19.6 13.4a7.6 7.6 0 1 1-15.2 0 7.6 7.6 0 0 1 15.2 0z" fill="url(#mi-g)"/><path class="mi-q" d="M12 9.4v4.1l2.7 1.7"/><path class="mi-l" d="M7.4 19.8l-1.5 1.7M16.6 19.8l1.5 1.7"/></svg></span>
                         <span class="hamburger-drawer-item-title" data-i18n="daily_board_title">My Routine</span>
                     </button>
 
@@ -3458,6 +3461,11 @@
                          האפשרויות, רק מה שיש לי עכשיו כראשון ואת הרובוט כשני אחרי שמשלמים"):
                          🌟 ברירת המחדל לכולם, והרובוט בפרימיום (theme-swatch-lock כמו בערכות הנושא),
                          ר' AI_ICON_OPTIONS/selectAiIcon ב-app.js -->
+                    <!-- 🎨 סגנון האייקונים (בקשתה 2026-12-23: "מה שיש היום להשאיר", ובפרימיום 1, 8, 6, 5, 9 - אחד לפני הסמל של העוזר).
+                         הכרטיסים נבנים ב-icon-looks.js (renderIconLookPicker) מהאייקונים של התפריט -->
+                    <label class="settings-label" data-i18n="settings_icon_look_label">Icon style (Premium)</label>
+                    <div class="theme-picker-grid icon-look-grid" id="icon-look-grid" role="group" data-i18n-aria-label="settings_icon_look_label" aria-label="Icon style"></div>
+
                     <label class="settings-label" data-i18n="settings_ai_icon_label">AI Assistant Icon (Premium)</label>
                     <div class="theme-picker-grid" id="ai-icon-picker-grid">
                         <button type="button" class="theme-swatch ai-icon-swatch ai-icon-swatch-orb" data-ai-icon="default" onclick="selectAiIcon('default')" data-i18n-title="settings_ai_icon_orb" data-i18n-aria-label="settings_ai_icon_orb" title="Soft bubble" aria-label="Soft bubble"><span class="ai-orb is-mini" aria-hidden="true"><span class="ai-orb-cloud"></span></span></button>
@@ -5503,6 +5511,7 @@
                 <p class="modal-subtitle" data-i18n="premium_modal_subtitle">Unlock every current and future premium feature across the app.</p>
                 <ul class="premium-benefits-list">
                     <li><span class="premium-benefit-icon">🎨</span><span data-i18n="premium_benefit_themes">Custom accent color themes</span></li>
+                    <li><span class="premium-benefit-icon">🖌️</span><span data-i18n="premium_benefit_icon_looks">5 more icon styles – for the menu, every list and settings</span></li>
                     <li><span class="premium-benefit-icon">🧠</span><span data-i18n="premium_benefit_ai_planner">AI Schedule Planner - describe your week in plain language</span></li>
                     <li><span class="premium-benefit-icon">🏆</span><span data-i18n="premium_benefit_goals">Monthly goals with reward celebrations</span></li>
                     <li><span class="premium-benefit-icon">📷</span><span data-i18n="premium_benefit_unlimited">Unlimited recipe scans/uploads and saved meals</span></li>
@@ -5680,17 +5689,18 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=906"></script>
+    <script src="i18n/core.js?v=907"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=95"></script>
-    <script src="app.js?v=903"></script>
+    <script src="app.js?v=904"></script>
+    <script src="icon-looks.js?v=1"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
     <script src="food-find.js?v=2"></script>
     <script src="calendar-views.js?v=12"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
-    <script src="sync-prefs.js?v=21"></script>
+    <script src="sync-prefs.js?v=22"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=9"></script>
     <script src="calendar-extras.js?v=3"></script>

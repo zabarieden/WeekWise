@@ -18782,6 +18782,58 @@ textarea.rtp-item-title { display: block; resize: none; overflow: hidden; line-h
 }
 @media (prefers-reduced-motion: reduce) { .nm-three-note { animation: none; } }
 
+/* 🎨 Icon style (Premium, her picks 2026-12-23: 1, 8, 6, 5, 9 - what is there today stays the default for everyone).
+   html.il-on.il-N = the look of the whole app; .il-on.il-N on an element = that look inside it only (the picker in settings).
+   Every look sets --il-* variables; without them each rule falls back to today's colors. .il-0 = today's look inside a look */
+.il-on .mi { filter: var(--il-glow, none); }
+.il-on .mi .mi-o { stroke: var(--il-ol, var(--mi-ol)); stroke-width: var(--il-ow, 1.05); stroke-linejoin: var(--il-lj, round); }
+.il-on .mi [fill="url(#mi-g)"] { fill: var(--il-g, url(#mi-g)); }
+.il-on .mi [fill="url(#mi-p)"] { fill: var(--il-p, url(#mi-p)); }
+.il-on .mi [fill="url(#mi-v)"] { fill: var(--il-v, url(#mi-v)); }
+.il-on .mi [fill="url(#mi-y)"] { fill: var(--il-y, url(#mi-y)); }
+.il-on .mi [fill="url(#mi-m)"] { fill: var(--il-m, url(#mi-m)); }
+.il-on .mi [fill="url(#mi-c)"] { fill: var(--il-c, url(#mi-c)); }
+.il-on .mi [fill="url(#mi-b)"] { fill: var(--il-b, url(#mi-b)); }
+.il-on .mi [fill="url(#mi-n)"] { fill: var(--il-n, url(#mi-n)); }
+.il-on .mi [fill="url(#mi-s)"] { fill: var(--il-s, url(#mi-s)); }
+.il-on .mi .mi-l { stroke: var(--il-ln, var(--il-ol, var(--mi-ol))); stroke-width: var(--il-lw, 1.3); stroke-linejoin: var(--il-lj, round); }
+.il-on .mi .mi-k { stroke: var(--il-k, var(--mi-gold)); }
+.il-on .mi .mi-s { stroke: var(--il-sk, var(--il-k, var(--mi-gold))); filter: var(--il-sglow, drop-shadow(0 0 1.2px rgba(255, 236, 170, .9))); }
+.il-on .mi .mi-q { stroke: var(--il-q, #6d3fb0); }
+.il-on .mi .mi-w { stroke: var(--il-w, #fff); }
+.il-on .mi .mi-kv { stroke: var(--il-kv, #7c3aed); }
+.il-on .mi .mi-t { stroke: var(--il-t, color-mix(in srgb, var(--mi-ol) 58%, transparent)); }
+html.il-on .ic-work { color: var(--il-work); filter: var(--il-wglow, none); }
+html.il-on .bag-menu-neon { filter: var(--il-bglow, none); }
+html.il-on .bag-menu-neon .bmn-handle { stroke: var(--il-bh); }
+html.il-on .bag-menu-neon .bmn-body { fill: var(--il-bbf); stroke: var(--il-bb); }
+html.il-on .bag-menu-neon .bmn-line { stroke: var(--il-bl); }
+html.il-on .bag-menu-neon .bmn-lock { fill: var(--il-bk); }
+/* ⏰ My Routine in the ☰ menu: an emoji today; with a look - the drawn clock in that look */
+.il-only { display: none !important; }
+html.il-on .il-only { display: block !important; }
+html.il-on .il-emoji { display: none; }
+.il-0 { --il-A: initial; --il-A2: initial; --il-H: initial; --il-F: initial; --il-ol: initial; --il-ow: initial; --il-lj: initial; --il-lw: initial; --il-ln: initial; --il-g: initial; --il-p: initial; --il-v: initial; --il-y: initial; --il-m: initial; --il-c: initial; --il-b: initial; --il-n: initial; --il-s: initial; --il-k: initial; --il-sk: initial; --il-sglow: initial; --il-q: initial; --il-w: initial; --il-kv: initial; --il-t: initial; --il-glow: initial; --il-work: initial; --il-wglow: initial; --il-bh: initial; --il-bbf: initial; --il-bb: initial; --il-bl: initial; --il-bk: initial; --il-bglow: initial; }
+.il-1 { --il-A: #5b3fa0; --il-A2: initial; --il-H: initial; --il-F: color-mix(in srgb, var(--il-A) 8%, var(--bg-sheet, #fff)); --il-ol: var(--il-A); --il-ow: 1.5; --il-lj: initial; --il-lw: 1.5; --il-ln: initial; --il-g: var(--il-F); --il-p: var(--il-F); --il-v: var(--il-F); --il-y: var(--il-F); --il-m: var(--il-F); --il-c: var(--il-F); --il-b: var(--il-F); --il-n: var(--il-F); --il-s: var(--il-F); --il-k: var(--il-A); --il-sk: var(--il-A); --il-sglow: none; --il-q: var(--il-A); --il-w: transparent; --il-kv: var(--il-A); --il-t: color-mix(in srgb, var(--il-A) 50%, transparent); --il-glow: none; --il-work: var(--il-A); --il-wglow: none; --il-bh: var(--il-A); --il-bbf: transparent; --il-bb: var(--il-A); --il-bl: color-mix(in srgb, var(--il-A) 45%, transparent); --il-bk: var(--il-A); --il-bglow: none; }
+html:not(.light-mode).il-1, html:not(.light-mode) .il-1 { --il-A: #e2d6ff; }
+.il-5 { --il-A: #be185d; --il-A2: #7c3aed; --il-H: rgba(219, 39, 119, .35); --il-F: rgba(219, 39, 119, .05); --il-ol: var(--il-A); --il-ow: 1.3; --il-lj: initial; --il-lw: 1.4; --il-ln: var(--il-A2); --il-g: var(--il-F); --il-p: var(--il-F); --il-v: var(--il-F); --il-y: var(--il-F); --il-m: var(--il-F); --il-c: var(--il-F); --il-b: var(--il-F); --il-n: var(--il-F); --il-s: var(--il-A); --il-k: var(--il-A2); --il-sk: var(--il-A); --il-sglow: none; --il-q: var(--il-A2); --il-w: transparent; --il-kv: var(--il-A2); --il-t: color-mix(in srgb, var(--il-A) 50%, transparent); --il-glow: drop-shadow(0 0 2.4px var(--il-H)); --il-work: var(--il-A); --il-wglow: var(--il-glow); --il-bh: var(--il-A2); --il-bbf: var(--il-F); --il-bb: var(--il-A); --il-bl: color-mix(in srgb, var(--il-A) 50%, transparent); --il-bk: var(--il-A2); --il-bglow: var(--il-glow); }
+html:not(.light-mode).il-5, html:not(.light-mode) .il-5 { --il-A: #ff8fd8; --il-A2: #b99bff; --il-H: rgba(185, 155, 255, .6); --il-F: rgba(255, 143, 216, .07); --il-glow: drop-shadow(0 0 1.1px var(--il-A)) drop-shadow(0 0 4px var(--il-H)); }
+.il-6 { --il-A: #a16207; --il-A2: #ca8a04; --il-H: rgba(202, 138, 4, .4); --il-F: rgba(202, 138, 4, .07); --il-ol: var(--il-A); --il-ow: 1.3; --il-lj: initial; --il-lw: 1.4; --il-ln: var(--il-A2); --il-g: var(--il-F); --il-p: var(--il-F); --il-v: var(--il-F); --il-y: var(--il-F); --il-m: var(--il-F); --il-c: var(--il-F); --il-b: var(--il-F); --il-n: var(--il-F); --il-s: var(--il-A); --il-k: var(--il-A2); --il-sk: var(--il-A); --il-sglow: none; --il-q: var(--il-A2); --il-w: transparent; --il-kv: var(--il-A2); --il-t: color-mix(in srgb, var(--il-A) 50%, transparent); --il-glow: drop-shadow(0 0 2.4px var(--il-H)); --il-work: var(--il-A); --il-wglow: var(--il-glow); --il-bh: var(--il-A2); --il-bbf: var(--il-F); --il-bb: var(--il-A); --il-bl: color-mix(in srgb, var(--il-A) 50%, transparent); --il-bk: var(--il-A2); --il-bglow: var(--il-glow); }
+html:not(.light-mode).il-6, html:not(.light-mode) .il-6 { --il-A: #ffd27a; --il-A2: #fff0c8; --il-H: rgba(255, 190, 90, .55); --il-F: rgba(255, 210, 122, .08); --il-glow: drop-shadow(0 0 1.1px var(--il-A)) drop-shadow(0 0 4px var(--il-H)); }
+.il-8 { --il-A: initial; --il-A2: initial; --il-H: initial; --il-F: initial; --il-ol: #12223f; --il-ow: 1.05; --il-lj: initial; --il-lw: initial; --il-ln: initial; --il-g: url(#il-nb1); --il-p: url(#il-nb2); --il-v: url(#il-nb2); --il-y: url(#il-nb3); --il-m: url(#il-nb2); --il-c: url(#il-nb3); --il-b: url(#il-nb2); --il-n: url(#il-nb1); --il-s: #d6ecff; --il-k: #2563eb; --il-sk: #12223f; --il-sglow: none; --il-q: #12223f; --il-w: #fff; --il-kv: #2563eb; --il-t: rgba(18, 34, 63, .4); --il-glow: none; --il-work: #1d4ed8; --il-wglow: none; --il-bh: #2563eb; --il-bbf: url(#il-nb3); --il-bb: #12223f; --il-bl: rgba(18, 34, 63, .35); --il-bk: #2563eb; --il-bglow: none; }
+html:not(.light-mode).il-8, html:not(.light-mode) .il-8 { --il-ol: #0b1426; --il-ln: #a9cfff; --il-k: #7cc0ff; --il-kv: #7cc0ff; --il-work: #8cc4ff; --il-bh: #7cc0ff; --il-bb: #bcd9ff; --il-bl: rgba(188, 217, 255, .4); --il-bk: #7cc0ff; --il-glow: drop-shadow(0 0 1.5px rgba(124, 192, 255, .35)); }
+.il-9 { --il-A: initial; --il-A2: initial; --il-H: initial; --il-F: initial; --il-ol: #1b1f24; --il-ow: 1.1; --il-lj: miter; --il-lw: initial; --il-ln: #1b1f24; --il-g: url(#il-mt1); --il-p: url(#il-mt2); --il-v: url(#il-mt2); --il-y: url(#il-mt3); --il-m: url(#il-mt2); --il-c: url(#il-mt3); --il-b: url(#il-mt2); --il-n: url(#il-mt4); --il-s: #f1f3f5; --il-k: #3b4450; --il-sk: #1b1f24; --il-sglow: none; --il-q: #1b1f24; --il-w: rgba(255, 255, 255, .85); --il-kv: #3b4450; --il-t: rgba(27, 31, 36, .45); --il-glow: drop-shadow(0 1px 0 rgba(255, 255, 255, .7)); --il-work: #374151; --il-wglow: none; --il-bh: #4b5563; --il-bbf: url(#il-mt1); --il-bb: #1b1f24; --il-bl: rgba(27, 31, 36, .4); --il-bk: #4b5563; --il-bglow: none; }
+html:not(.light-mode).il-9, html:not(.light-mode) .il-9 { --il-ol: #0b0d10; --il-ln: #c3cad3; --il-k: #c3cad3; --il-glow: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)); --il-work: #cbd5e1; --il-bh: #cbd5e1; --il-bb: #cbd5e1; }
+/* the picker: a card per look - three icons of the menu and its name */
+.icon-look-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.theme-swatch.icon-look-swatch { width: auto; height: auto; min-width: 0; border-radius: 14px; padding: 9px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: var(--bg-row, rgba(255, 255, 255, .05)); border: 1px solid var(--border-color); color: var(--text-primary); font: inherit; }
+.theme-swatch.icon-look-swatch.selected { border-color: var(--accent-purple); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple) 55%, transparent); }
+.icon-look-icons { display: flex; justify-content: center; gap: 6px; }
+.icon-look-icons .mi, .icon-look-icons .ic-work { width: 22px; height: 22px; }
+.icon-look-name { font-size: .74rem; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; color: var(--text-secondary); }
+.icon-look-swatch.selected .icon-look-name { color: var(--text-primary); }
+@media (max-width: 420px) { .icon-look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

@@ -2835,7 +2835,8 @@ const APP_TOUR_WORLD_MENU = { calendar: 'm-myweek', routine: 'm-routine', goals:
 function appTourWorldIcon(wid) {
     const w = APP_TOUR_WORLDS[wid];
     const mid = APP_TOUR_WORLD_MENU[wid];
-    const svg = mid && document.querySelector(`[data-tour="${mid}"] .hamburger-drawer-item-icon svg`);
+    // (the drawn clock of My Routine shows only with an icon style - icon-looks.js; without one the world keeps its own icon)
+    const svg = mid && document.querySelector(`[data-tour="${mid}"] .hamburger-drawer-item-icon svg:not(.il-only)`);
     return svg ? svg.outerHTML : (w ? w.icon : '');
 }
 // הנושאים בסיור המלא: worlds = העולמות שבנושא (more = עוד שלבים רק ב"כל הנושא"), או pick = נושא אחד בלי עולמות
@@ -4281,6 +4282,7 @@ async function initAppAfterAuth(user) {
         loadAiUsage(),
         loadColorTheme(),
         loadAiIconSetting(),
+        typeof loadIconLookSetting === 'function' ? loadIconLookSetting() : null,
         loadLightModeSetting(),
         loadReminderChimeSetting(),
         loadDailyBoardPeekTabSetting(),
@@ -13214,6 +13216,8 @@ function updateThemeSwatchLocks() {
     // 💎 על הערכות הקסומות - למי שאין New Me
     document.querySelectorAll('.theme-magic-lock').forEach(el => el.classList.toggle('hidden', hasNewMe));
     magicThemeGuard();
+    // 🎨 icon style: now that premium is known - the saved look (or today's look without premium)
+    if (typeof loadIconLookSetting === 'function') loadIconLookSetting();
 }
 
 function openPremiumUpgradeModal() {
@@ -13708,7 +13712,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'new_me', head: 'faq_cat_nm_plan', ids: ['new_me_what', 'new_me_preview', 'new_me_plans', 'new_me_tour', 'nm_me1_guide', 'new_me_home_btn', 'new_me_no_ai', 'new_me_weight_optional', 'new_me_magic_themes'] },
     { tab: 'new_me', head: 'faq_cat_nm_menu', ids: ['new_me_times', 'new_me_names', 'new_me_menu_build', 'nm_meal_pics', 'nm_pics', 'nm_likes', 'nm_people', 'new_me_custom_kcal', 'new_me_tracking', 'new_me_ai_log', 'nm_ai_help', 'nm_ai_plate', 'new_me_swap', 'nm_ai_swap_tools', 'new_me_flexible_menu', 'new_me_meal_review', 'new_me_week_check', 'new_me_favorites', 'new_me_small_breakfast', 'new_me_coffee', 'new_me_day_total', 'new_me_free_meal', 'new_me_free_day', 'new_me_month', 'nm_ai_insights', 'new_me_journey', 'new_me_checkin', 'new_me_body', 'new_me_shopping', 'nm_care', 'nm_care_diet', 'nm_care_preg', 'nm_care_pdf', 'nm_ai_more', 'new_me_reminders', 'new_me_routine_meals', 'routine_newme_sync', 'nm_routine_link', 'nm_hunger', 'nm_hunger_scale', 'nm_swap_week', 'nm_soft_week', 'nm_new_food', 'nm_week_tip'] },
     { tab: 'new_me', head: 'faq_cat_nm_world', ids: ['new_me_hall', 'new_me_game', 'wm_map', 'nm_me_card', 'nm_ai_sky', 'new_me_week_challenge', 'new_me_challenges', 'nm_friend_challenge', 'nm_ai_challenges', 'new_me_challenge_journal', 'new_me_letter_gift', 'secret_room', 'secret_room_places', 'room_genie', 'secret_room_yoga', 'secret_room_diary', 'room_computer', 'room_records', 'room_roof_gifts', 'room_wish_jar', 'nm_ai_room', 'dream_journal_glass'] },
-    { tab: 'settings', head: 'settings_cat_appearance', ids: ['change_language', 'night_mode', 'theme_mode', 'text_size', 'settings_folds', 'ai_icon'] },
+    { tab: 'settings', head: 'settings_cat_appearance', ids: ['change_language', 'night_mode', 'theme_mode', 'text_size', 'settings_folds', 'icon_looks', 'ai_icon'] },
     { tab: 'settings', head: 'settings_cat_personalization', ids: ['myday_water_toggle', 'ai_budget_switch'] },
     { tab: 'settings', head: 'settings_cat_notifications', ids: ['notifications_not_arriving', 'reminder_chime', 'notification_action_buttons', 'reminders_one_place'] },
     { tab: 'settings', head: 'settings_cat_account', ids: ['multi_device_login', 'settings_every_device', 'forgot_password', 'google_calendar_sync', 'google_calendar_reconnect', 'data_export_report', 'delete_account'] },
@@ -13969,7 +13973,8 @@ function applyColorTheme(themeName) {
     if (!themeName || themeName === 'default') document.documentElement.removeAttribute('data-color-theme');
     else document.documentElement.setAttribute('data-color-theme', themeName);
     if (typeof settingsSyncFolds === 'function') setTimeout(settingsSyncFolds, 0);
-    document.querySelectorAll('.theme-swatch').forEach(el => {
+    // (not the icon-style cards - they keep their own ring, icon-looks.js)
+    document.querySelectorAll('.theme-swatch:not(.icon-look-swatch)').forEach(el => {
         el.classList.toggle('selected', el.getAttribute('data-theme') === (themeName || 'default'));
     });
 }

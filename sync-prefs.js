@@ -50,6 +50,8 @@ const SYNC_LS_KEYS = [
     'weekwise_nm_hunger_{u}',
     // 🔄 Nourish+: the swap of the week was answered this week / swaps declined lately; 🌱 the new food of the week (new-me.js nmSw* / nmNf*)
     'weekwise_nm_swapweek_{u}', 'weekwise_nm_newfood_{u}',
+    // 🎨 icon style (Premium, icon-looks.js)
+    'weekwise_icon_look_{u}',
 ];
 // מה צריך להתעדכן על המסך כשערך הגיע ממכשיר אחר (כל השאר נקרא מחדש בציור הבא)
 const SYNC_LS_REFRESH = {
@@ -63,6 +65,7 @@ const SYNC_LS_REFRESH = {
     'weekwise_meal_count': () => { if (typeof applyMealRowCounts === 'function') applyMealRowCounts(); },
     'weekwise_snack_count': () => { if (typeof applyMealRowCounts === 'function') applyMealRowCounts(); },
     'weekwise_myday_tab_order2_{u}': () => { if (typeof applyMyDayTabOrder === 'function') applyMyDayTabOrder(); },
+    'weekwise_icon_look_{u}': () => { if (typeof loadIconLookSetting === 'function') loadIconLookSetting(); },
     'weekwise_gv_goal_order_{u}': () => { if (document.getElementById('vision-drawer-overlay')?.classList.contains('open') && typeof renderVisionGoalsList === 'function') renderVisionGoalsList(); },
 };
 // בכניסה המסך עוד לא צויר (הכול נקרא אחרי הטעינה) - מרעננים רק את מה שכבר הוחל לפני הכניסה

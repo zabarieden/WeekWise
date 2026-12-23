@@ -4175,7 +4175,7 @@ translations.zh = {
     settings_notifications_label: "提醒通知", settings_notifications_btn_enable: "🔔 启用", settings_notifications_btn_enabled: "🔔 已启用", settings_notifications_btn_blocked: "🔕 已屏蔽", settings_reminder_chime_label: "提醒音", reminder_chime_preview_title: "预览此声音", reminder_chime_chord_up: "上升和弦", reminder_chime_bell: "铃铛", reminder_chime_soft_pop: "轻柔砰声", reminder_chime_marimba: "马林巴", reminder_chime_alert: "警报", reminder_chime_wind_chime: "风铃",
     settings_notifications_status_default: "开启此项，即使应用关闭也能收到提醒。", settings_notifications_status_granted: "已启用 - 即使应用关闭也会收到提醒。", settings_notifications_status_denied: "此应用的通知在您的浏览器/手机设置中被屏蔽。请打开设置＞通知（或浏览器中的网站设置），允许NOT10.ai的通知，然后重新打开应用。", settings_notifications_status_unsupported: "此浏览器不支持后台通知。", settings_notifications_status_muted: "已静音 - 即使您已允许通知，也不会收到提醒。",
     settings_theme_label: "应用主题（高级版）",
-    settings_ai_icon_label: "AI助手图标", settings_ai_fab_compact_label: "缩小AI助手按钮",
+    settings_ai_icon_label: "AI助手图标", settings_icon_look_label: "图标风格", icon_look_0: "经典", icon_look_1: "简洁线条", icon_look_8: "夜空蓝", icon_look_6: "闪耀金", icon_look_5: "粉紫霓虹", icon_look_9: "深色金属", premium_benefit_icon_looks: "另外 5 种图标风格——用于菜单、每个列表和设置", faq_q_icon_looks: "图标可以换个样子吗？", faq_a_icon_looks: "可以——在 设置 > 外观与显示 > 图标风格 里。默认是经典，开通 Premium 后还有 5 种风格：简洁线条、夜空蓝、闪耀金、粉紫霓虹和深色金属。风格会改变 ☰ 菜单、每个列表和设置里的图标，在你的所有设备上都一样。", settings_ai_fab_compact_label: "缩小AI助手按钮",
     theme_category_toys: "玩具与游戏", theme_category_design: "建筑与设计", theme_category_space: "太空与天文", theme_category_retro: "复古与数字", theme_category_finance: "金融与市场", theme_category_industrial: "工业与复古", theme_category_art: "艺术与插画", theme_category_nature: "科学与自然", theme_category_kids: "儿童艺术", theme_category_transport: "交通工具", theme_special_section_label: "特殊主题",
     settings_text_color_label: "文字颜色", settings_font_label: "字体（高级版）", font_picker_default_option: "默认", font_search_placeholder: "搜索字体...", settings_accessibility_label: "颜色与对比度无障碍设置", settings_high_contrast_label: "高对比度模式", settings_color_filter_label: "颜色滤镜", color_filter_none: "无", color_filter_grayscale: "灰度",
     settings_ui_scale_label: "显示大小", settings_ui_scale_small: "小", settings_ui_scale_medium: "中", settings_ui_scale_large: "大", ui_scale_preview: "应用里的文字会是这个样子",
@@ -4360,4 +4360,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '906';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '907';
