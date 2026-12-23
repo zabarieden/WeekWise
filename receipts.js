@@ -1387,7 +1387,7 @@ function rcpMailSheet(state) {
         ['rcp_mail_s1', phone
             ? `<li class="rcp-mail-phone"><span>${rcpLtrNames(rcpEsc(t('rcp_mail_s1m')))}</span></li>` + line('rcp_mail_s1n')
             : line('rcp_mail_s1a') + line('rcp_mail_s1b', ` ${open(RCP_MAIL_GMAIL_URL)}`) + line('rcp_mail_s1c'), RCP_GM.s1],
-        ['rcp_mail_s2', line('rcp_mail_s2a') + line('rcp_mail_s2b') + line('rcp_mail_s2c', ` ${copy('addr')}`) + line('rcp_mail_s2d'), RCP_GM.s2],
+        ['rcp_mail_s2', line('rcp_mail_s2a') + line('rcp_mail_s2e') + line('rcp_mail_s2b') + line('rcp_mail_s2c', ` ${copy('addr')}`) + line('rcp_mail_s2d'), RCP_GM.s2],
         ['rcp_mail_s3', line('rcp_mail_g3', `<span class="rcp-mail-line" id="rcp-mail-code-row">${code}</span>`) + line('rcp_mail_s3b'), RCP_GM.s3],
         // 📮 בקשתה 2026-12-19 ("פה אין הסבר על כל זה... שיהיה היותר ברור"): אחרי האישור Gmail מסמן לפעמים לבד
         // "Forward a copy of incoming mail to" - אז כל הדואר עובר. ציור קטן של המסך של Gmail: איזה עיגול מסמנים, ו-Save Changes
@@ -1418,6 +1418,8 @@ function rcpMailSheet(state) {
         </details>
         <button type="button" class="rcp-mail-new" onclick="rcpMailNew()">${rcpEsc(t('rcp_mail_new'))}</button>`;
 }
+// 📮 2026-12-23 (בקשתה: "כמו שרשמת לא עושים"): כשהכתובת כבר נוספה פעם ולא אושרה, ב-Gmail אין כפתור הוספה אלא רשימה עם
+// הכתובת - s2e אומר להסיר אותה מהרשימה ולהוסיף מחדש, ו-h1/h3 מפנים לשם
 // 🛟 "יש שגיאה? מה עושים" (בקשתה 2026-12-20: "ולרשום אם יש שגיאה מה אפשר לעשות"): נלחץ "Save Changes" לפני שהכתובת
 // נוספה (= "Invalid forwarding address"), חלון "Proceed" שנחסם, קוד שלא מגיע - ודרך בלי שום הגדרה: פשוט להעביר חשבונית
 function rcpMailHelpHtml(line) {
