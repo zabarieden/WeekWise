@@ -16,7 +16,8 @@
 const DREAM_X = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const DREAM_SPARKLES = '<span class="dream-sparkles" aria-hidden="true"><i></i><i></i><i></i></span>';
 const DREAM_CATS = ['travel', 'home', 'health', 'love', 'career', 'learn', 'fun', 'spirit', 'self', 'other'];
-const DREAM_DAY_QS = ['morning', 'work', 'body', 'learn', 'people', 'good', 'evening'];
+// her 12-23 ("הכול"): food, look, home, car, travel, money and a part of her own were added, each in its place in the day
+const DREAM_DAY_QS = ['morning', 'food', 'work', 'body', 'look', 'learn', 'people', 'home', 'car', 'travel', 'money', 'good', 'evening', 'own'];
 let dreamItems = [];
 let dreamLoadedFor = null;
 let dreamTab = 'all';
@@ -50,10 +51,23 @@ const DREAM_ICON_LAYERS = {
     learn: [['g', 'M6 11.6v4c0 1.6 2.7 3 6 3s6-1.4 6-3v-4l-6 3z'], ['v', 'M12 4.5L2 9.5l10 5 10-5z'], ['k', 'M20 9.8v5'], ['y', DRI_C(20, 15.6, 1.2)]],
     fun: [['g', 'M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7h2.2A4.2 4.2 0 0 0 21 10.8C21 6.4 17 3 12 3z'], ['p', DRI_C(7.5, 11.5, 1.5)], ['y', DRI_C(9.6, 7.3, 1.5)], ['m', DRI_C(14.3, 6.8, 1.5)], ['v', DRI_C(17.3, 10, 1.5)]],
     spirit: [['v', 'M12 17c-1-3.6-3.9-6.4-7.8-6.8.2 4 3.4 7 7.8 6.8z'], ['v', 'M12 17c1-3.6 3.9-6.4 7.8-6.8-.2 4-3.4 7-7.8 6.8z'], ['p', 'M12 5.5c2.1 2.3 2.7 5.8 0 11.5-2.7-5.7-2.1-9.2 0-11.5z'], ['l', 'M4.5 19.5c4.2 1.4 10.8 1.4 15 0'], ['s', DRI_SP(19.5, 4, 1.5)]],
+    food: [['y', DRI_C(9.2, 10.4, 2.3) + DRI_C(13.6, 9.9, 2.7)], ['v', 'M3.2 11.6h17.6c0 4.9-3.9 8.6-8.8 8.6s-8.8-3.7-8.8-8.6z'], ['l', 'M2.4 11.6h19.2'], ['k', 'M8.6 2.8c-.9 1.1.9 2 0 3.2M12.4 2.4c-.9 1.1.9 2 0 3.2M16.2 2.8c-.9 1.1.9 2 0 3.2'], ['h', DRI_E(7.6, 14.6, 1.6, .9)]],
+    look: [['p', DRI_R(10, 16, 2.4, 6.2, 1.1)], ['v', DRI_E(11.2, 9.4, 6.6, 7.2)], ['g', DRI_E(11.2, 9.4, 4.9, 5.5)], ['h', DRI_E(9.1, 7.2, 1.5, .9)], ['s', DRI_SP(19.8, 4.4, 1.9)]],
+    car: [['p', 'M2.8 16.2v-3.1c0-.9.6-1.7 1.5-2l1.7-.6 2.1-3.5a2 2 0 0 1 1.7-1h5.1a2 2 0 0 1 1.6.8l2.7 3.7 1.6.6c.8.3 1.4 1.1 1.4 2v3.1a.9.9 0 0 1-.9.9H3.7a.9.9 0 0 1-.9-.9z'], ['g', 'M8.4 10.4l1.5-2.6a.8.8 0 0 1 .7-.4h1.8v3zM13.6 7.4h1.1a.8.8 0 0 1 .6.3l1.9 2.7h-3.6z'], ['v', DRI_C(7.2, 17.1, 2.4) + DRI_C(16.8, 17.1, 2.4)], ['h', DRI_C(7.2, 17.1, .8) + DRI_C(16.8, 17.1, .8)], ['y', DRI_E(19.6, 13, .9, .6)]],
+    money: [['y', 'M2.8 17.4v1.9c0 1.2 2.6 2.2 5.8 2.2s5.8-1 5.8-2.2v-1.9'], ['y', DRI_E(8.6, 17.4, 5.8, 2.2)], ['y', 'M2.8 13.6v1.9c0 1.2 2.6 2.2 5.8 2.2s5.8-1 5.8-2.2v-1.9'], ['y', DRI_E(8.6, 13.6, 5.8, 2.2)], ['y', DRI_C(16.8, 8.6, 4.6)], ['l', DRI_C(16.8, 8.6, 3)], ['h', DRI_E(15.3, 6.8, 1.2, .7)], ['s', DRI_SP(21, 3.2, 1.5)]],
     self: [['p', DRI_PET(12, 12, 4.4, 3.4, 5)], ['y', DRI_C(12, 12, 2.3)], ['s', DRI_SP(20.3, 3.8, 1.5)]],
     other: [['y', DRI_ST(12, 12.6, 8.8, 3.9)], ['h', DRI_E(10, 10.5, 1.3, .8)]],
 };
-const DREAM_DAY_ICON = { morning: 'morning', work: 'career', body: 'health', learn: 'learn', people: 'love', good: 'self', evening: 'evening' };
+const DREAM_DAY_ICON = { morning: 'morning', food: 'food', work: 'career', body: 'health', look: 'look', learn: 'learn', people: 'love', home: 'home', car: 'car', travel: 'travel', money: 'money', good: 'self', evening: 'evening', own: 'other' };
+// 👁 parts hidden with "My parts" (her 12-23: one button at the bottom) - the same on every device (sync-prefs.js). What was written
+// in a hidden part stays saved; it only isn't shown. At least one part always stays
+function dreamDayHideKey() { return 'weekwise_dream_day_hide_' + (currentUserId || ''); }
+function dreamDayHidden() { try { const a = JSON.parse(localStorage.getItem(dreamDayHideKey()) || '[]'); return Array.isArray(a) ? a.filter(q => DREAM_DAY_QS.includes(q)) : []; } catch { return []; } }
+let dreamPartsOpen = false;
+// ✏️ the name of "a part of my own" (dream_items.note, up to 80): before anything is written in the part it waits here, and goes in with the text
+function dreamOwnDraftKey() { return 'weekwise_dream_own_title_' + (currentUserId || ''); }
+function dreamOwnDraft() { try { return localStorage.getItem(dreamOwnDraftKey()) || ''; } catch { return ''; } }
+function dreamOwnTitle() { const row = dreamItems.find(d => d.category === 'day:own'); return String((row && row.note) || dreamOwnDraft() || '').trim(); }
 const DRI_FILL = { g: 'url(#dri-g)', p: 'url(#dri-p)', v: 'url(#dri-v)', y: 'url(#dri-y)', m: 'url(#dri-m)' };
 function dreamIcon(key) {
     const layers = DREAM_ICON_LAYERS[key];
@@ -119,6 +133,7 @@ async function openDreamDiary() {
 function closeDreamDiary() {
     const f = document.activeElement;
     if (f && f.classList && f.classList.contains('dream-dq-in')) dreamDaySave(f);
+    if (f && f.matches && f.matches('[data-daytitle]')) dreamOwnTitleSave(f);
     const draft = dreamFlushDraft();
     clearInterval(dreamClockT); dreamClockT = null;
     document.querySelectorAll('.dream-ov').forEach(x => x.remove());
@@ -204,21 +219,70 @@ function dreamClockTick() {
     const set = (sel, v) => { const x = el.querySelector(sel); if (x && x.textContent !== v) x.textContent = v; };
     set('.dmr-time', c.time); set('.dmr-date', c.date); set('.dmr-hi', c.hi);
 }
-function dreamDayHtml() {
-    const c = dreamClockText();
-    return `<div class="dream-day dmr" role="tabpanel">
-        <div class="dmr-glass">
-            <div class="dmr-clock" aria-hidden="true"><bdi class="dmr-time">${dreamEsc(c.time)}</bdi><span class="dmr-date">${dreamEsc(c.date)}</span><span class="dmr-hi">${dreamEsc(c.hi)}</span></div>
-            <div class="dmr-ag">${DREAM_DAY_QS.map(q => {
-        const row = dreamItems.find(d => d.category === 'day:' + q);
-        return `<label class="dream-dq">
+function dreamDayPartHtml(q) {
+    const row = dreamItems.find(d => d.category === 'day:' + q);
+    if (q === 'own') {
+        const title = dreamOwnTitle();
+        return `<div class="dream-dq is-own">
+            <span class="dream-dq-h">${dreamIcon(DREAM_DAY_ICON.own)}<input type="text" class="dream-dq-title" data-daytitle maxlength="80" value="${dreamEsc(title)}" placeholder="${dreamEsc(t('dream_day_q_own'))}" aria-label="${dreamEsc(t('dream_day_own_title'))}" enterkeyhint="next"></span>
+            <textarea class="dream-in dream-dq-in" data-day="own" rows="1" maxlength="200" placeholder="${dreamEsc(t('dream_day_ph_own'))}" aria-label="${dreamEsc(title || t('dream_day_q_own'))}">${dreamEsc(row ? row.text : '')}</textarea>
+        </div>`;
+    }
+    return `<label class="dream-dq">
             <span class="dream-dq-h">${dreamIcon(DREAM_DAY_ICON[q])}<span>${dreamEsc(t('dream_day_q_' + q))}</span></span>
             <textarea class="dream-in dream-dq-in" data-day="${q}" rows="1" maxlength="200" placeholder="${dreamEsc(t('dream_day_ph_' + q))}">${dreamEsc(row ? row.text : '')}</textarea>
         </label>`;
-    }).join('')}</div>
+}
+function dreamDayPartsHtml(hidden) {
+    return `<button type="button" class="dmr-parts-btn" data-dayparts aria-expanded="${dreamPartsOpen}" aria-controls="dmr-parts">${dreamIcon('day')}<span>${dreamEsc(t('dream_day_parts'))}</span></button>
+        <div class="dmr-parts${dreamPartsOpen ? '' : ' hidden'}" id="dmr-parts" role="group" aria-label="${dreamEsc(t('dream_day_parts'))}">${DREAM_DAY_QS.map(q => {
+        const on = !hidden.includes(q);
+        const name = q === 'own' ? (dreamOwnTitle() || t('dream_day_q_own')) : t('dream_day_q_' + q);
+        return `<button type="button" class="dmr-part${on ? ' is-on' : ''}" aria-pressed="${on}" data-daypart="${q}">${dreamIcon(DREAM_DAY_ICON[q])}<span>${dreamEsc(name)}</span></button>`;
+    }).join('')}</div>`;
+}
+function dreamDayHtml() {
+    const c = dreamClockText();
+    const hidden = dreamDayHidden();
+    return `<div class="dream-day dmr" role="tabpanel">
+        <div class="dmr-glass">
+            <div class="dmr-clock" aria-hidden="true"><bdi class="dmr-time">${dreamEsc(c.time)}</bdi><span class="dmr-date">${dreamEsc(c.date)}</span><span class="dmr-hi">${dreamEsc(c.hi)}</span></div>
+            <div class="dmr-ag">${DREAM_DAY_QS.filter(q => !hidden.includes(q)).map(dreamDayPartHtml).join('')}</div>
         </div>
         <span class="dmr-shelf" aria-hidden="true"></span>
+        ${dreamDayPartsHtml(hidden)}
     </div>`;
+}
+// 👁 a part on/off; the open text box is saved first (the mirror is drawn again)
+function dreamDayPartToggle(q) {
+    const f = document.activeElement;
+    if (f && f.classList && f.classList.contains('dream-dq-in')) dreamDaySave(f);
+    if (f && f.matches && f.matches('[data-daytitle]')) dreamOwnTitleSave(f);
+    let hidden = dreamDayHidden();
+    if (hidden.includes(q)) hidden = hidden.filter(x => x !== q);
+    else if (DREAM_DAY_QS.length - hidden.length > 1) hidden.push(q);
+    else return;
+    try { localStorage.setItem(dreamDayHideKey(), JSON.stringify(hidden)); } catch { }
+    dreamRender();
+    const b = document.querySelector(`[data-daypart="${q}"]`);
+    if (b) b.focus({ preventScroll: true });
+}
+// ✏️ the name of my own part: on the row if there is one, otherwise it waits (dreamOwnDraft) for the first line
+function dreamOwnTitleSave(el) {
+    const title = String(el.value || '').trim().slice(0, 80);
+    const row = dreamItems.find(d => d.category === 'day:own');
+    const ta = document.querySelector('.dream-dq-in[data-day="own"]');
+    if (ta) ta.setAttribute('aria-label', title || t('dream_day_q_own'));
+    const chip = document.querySelector('[data-daypart="own"] span');
+    if (chip) chip.textContent = title || t('dream_day_q_own');
+    if (!row) { try { if (title) localStorage.setItem(dreamOwnDraftKey(), title); else localStorage.removeItem(dreamOwnDraftKey()); } catch { } return; }
+    if ((row.note || '') === title) return;
+    dreamDayBusy.own = (dreamDayBusy.own || Promise.resolve()).then(async () => {
+        const { error } = await supabaseClient.from('dream_items').update({ note: title || null }).eq('id', row.id).eq('user_id', currentUserId);
+        if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
+        row.note = title || null;
+        if (el.isConnected) { el.classList.add('is-saved'); setTimeout(() => el.classList.remove('is-saved'), 1400); }
+    }).catch(() => {});
 }
 function dreamGrow(el) { el.style.height = 'auto'; el.style.height = `${el.scrollHeight}px`; }
 
@@ -285,6 +349,10 @@ function dreamRender() {
         el.addEventListener('input', () => dreamGrow(el));
         el.addEventListener('change', () => dreamDaySave(el));
     });
+    page.querySelectorAll('[data-daytitle]').forEach(el => {
+        el.addEventListener('change', () => dreamOwnTitleSave(el));
+        el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const ta = page.querySelector('.dream-dq-in[data-day="own"]'); if (ta) ta.focus(); } });
+    });
     // הלשונית הפעילה נשארת בתוך השורה שנגללת
     const on = page.querySelector('.dream-tab.is-on');
     const bar = page.querySelector('.dream-tabs');
@@ -297,6 +365,10 @@ function dreamRender() {
     clearInterval(dreamClockT); dreamClockT = null;
     if (dreamTab === 'day') dreamClockT = setInterval(dreamClockTick, 15000);
     page.onclick = e => {
+        const pb = e.target.closest('[data-dayparts]');
+        if (pb) { dreamPartsOpen = !dreamPartsOpen; pb.setAttribute('aria-expanded', String(dreamPartsOpen)); const box = page.querySelector('.dmr-parts'); if (box) { box.classList.toggle('hidden', !dreamPartsOpen); if (dreamPartsOpen) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }
+        const dp = e.target.closest('[data-daypart]');
+        if (dp) { dreamDayPartToggle(dp.dataset.daypart); return; }
         const tb = e.target.closest('[data-tab]');
         if (tb) { dreamFlushDraft(); dreamTab = tb.dataset.tab; dreamRender(); return; }
         const pc = e.target.closest('[data-pcat]');
@@ -365,9 +437,10 @@ function dreamDaySave(el) {
             ({ error } = await supabaseClient.from('dream_items').update({ text }).eq('id', row.id).eq('user_id', currentUserId));
             if (!error) row.text = text;
         } else {
-            const res = await supabaseClient.from('dream_items').insert({ user_id: currentUserId, text, category: cat, sort_order: 0 }).select().single();
+            const title = q === 'own' ? (String((document.querySelector('[data-daytitle]') || {}).value || '').trim() || dreamOwnDraft()).slice(0, 80) : '';
+            const res = await supabaseClient.from('dream_items').insert({ user_id: currentUserId, text, category: cat, sort_order: 0, ...(title ? { note: title } : {}) }).select().single();
             error = res.error;
-            if (!error && res.data) dreamItems.push(res.data);
+            if (!error && res.data) { dreamItems.push(res.data); if (q === 'own') try { localStorage.removeItem(dreamOwnDraftKey()); } catch { } }
         }
         if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
         if (el.isConnected) { el.classList.add('is-saved'); setTimeout(() => el.classList.remove('is-saved'), 1400); }

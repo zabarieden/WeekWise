@@ -54,6 +54,8 @@ const SYNC_LS_KEYS = [
     'weekwise_icon_look_{u}',
     // 🩶 the look of the home dream line: the colors or silver (dream-journal.js djHomeLook)
     'weekwise_dj_home_look_{u}',
+    // 🪞 my dream day: parts hidden with "My parts", and the name of my own part before its first line (dream-diary.js)
+    'weekwise_dream_day_hide_{u}', 'weekwise_dream_own_title_{u}',
 ];
 // מה צריך להתעדכן על המסך כשערך הגיע ממכשיר אחר (כל השאר נקרא מחדש בציור הבא)
 const SYNC_LS_REFRESH = {
@@ -69,6 +71,7 @@ const SYNC_LS_REFRESH = {
     'weekwise_myday_tab_order2_{u}': () => { if (typeof applyMyDayTabOrder === 'function') applyMyDayTabOrder(); },
     'weekwise_icon_look_{u}': () => { if (typeof loadIconLookSetting === 'function') loadIconLookSetting(); },
     'weekwise_dj_home_look_{u}': () => { if (typeof djHomeRender === 'function') djHomeRender(); },
+    'weekwise_dream_day_hide_{u}': () => { if (typeof dreamRender === 'function' && typeof dreamTab !== 'undefined' && dreamTab === 'day' && !document.activeElement?.closest?.('.dmr')) dreamRender(); },
     'weekwise_gv_goal_order_{u}': () => { if (document.getElementById('vision-drawer-overlay')?.classList.contains('open') && typeof renderVisionGoalsList === 'function') renderVisionGoalsList(); },
 };
 // בכניסה המסך עוד לא צויר (הכול נקרא אחרי הטעינה) - מרעננים רק את מה שכבר הוחל לפני הכניסה
