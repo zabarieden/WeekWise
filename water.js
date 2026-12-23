@@ -54,9 +54,8 @@ function waterClean(p) {
     o.invite = typeof o.invite === 'string' ? o.invite.slice(0, 40) : '';
     // 💧 השאלון (waterQuizCalc): התשובות והיעד שיצא - נשמר בחשבון עד שממלאים שוב
     const qz = o.quiz && typeof o.quiz === 'object' ? o.quiz : null;
-    // sex: 0 אישה, 1 גבר, 2 לא לציין (null = שאלון ישן, לפני 12-22) · cm: גובה, לא חובה
+    // cm: גובה, לא חובה. אישה / גבר כבר לא נשאל ולא נשמר (12-23) - גם מה שנשמר לפני כן נופל בשמירה הבאה
     o.quiz = qz && Number(qz.ml) > 0 ? {
-        sex: [0, 1, 2].includes(qz.sex) ? qz.sex : null,
         kg: Math.round(Number(qz.kg) * 10) / 10 || 0,
         cm: Number(qz.cm) >= 120 && Number(qz.cm) <= 230 ? Math.round(Number(qz.cm)) : null,
         move: [0, 1, 2, 3].includes(Number(qz.move)) ? Number(qz.move) : 0,
@@ -497,8 +496,9 @@ async function waterRenderSuggest(goal) {
 // הימים +500, הריון +300, הנקה +700. מעוגל ל-50, בין 1,500 ל-5,000. נשמר ב-water_prefs.quiz (בחשבון, בכל המכשירים),
 // והיעד נשאר מה שהשאלון קבע - בלי "יעד מומלץ להיום" ובלי הזמנות - עד שממלאים שוב (או משנים את היעד ביד)
 // 12-22: גם אישה / גבר / לא לציין (sex 0/1/2) וגובה לא חובה (cm). עם גובה, כשהמשקל גבוה בהרבה מהמשקל
-// שמתאים לגובה, החישוב לפי משקל מותאם - כדי שהיעד לא יקפוץ סתם. אישה: ממוצע עם 2,000, גבר: ממוצע עם 2,500.
-// לגבר אין שאלת הריון והנקה
+// שמתאים לגובה, החישוב לפי משקל מותאם - כדי שהיעד לא יקפוץ סתם.
+// 12-23 (בחירתה: "להוריד אותה"): בלי השאלה אישה / גבר - המשקל, הגובה, התנועה והחום כבר מחשבים את רוב ההבדל, והריון או הנקה
+// נשאלים את כולם (מתחיל ב"לא"). גובה במטרים (1.63) מתקבל כמו בס״מ (163)
 const WATER_QUIZ_MOVE = [0, 350, 700, 1000];
 const WATER_QUIZ_PREG = [0, 300, 700];
 const WATER_LB = 0.45359237;
@@ -507,7 +507,7 @@ let waterQuizOpen = false;
 let waterQuizDraft = null;
 function waterQuizCalc(q) {
     const kg = Number(q && q.kg);
-    if (!(kg >= 25 && kg <= 400) || q.sex == null || q.move == null || q.heat == null || (q.sex !== 1 && q.preg == null)) return 0;
+    if (!(kg >= 25 && kg <= 400) || q.move == null || q.heat == null) return 0;
     let w = kg;
     const cm = Number(q.cm);
     if (cm >= 120 && cm <= 230) {
@@ -515,11 +515,9 @@ function waterQuizCalc(q) {
         if (kg > fit * 1.2) w = fit + 0.4 * (kg - fit);
     }
     let ml = Math.min(3000, Math.max(1500, w * 30));
-    if (q.sex === 0) ml = (ml + 2000) / 2;
-    else if (q.sex === 1) ml = (ml + 2500) / 2;
     ml += WATER_QUIZ_MOVE[q.move] || 0;
     if (q.heat) ml += 500;
-    if (q.sex !== 1) ml += WATER_QUIZ_PREG[q.preg] || 0;
+    ml += WATER_QUIZ_PREG[q.preg] || 0;
     return Math.min(5000, Math.max(1500, Math.round(ml / 50) * 50));
 }
 function waterQuizActive() { const p = waterP(); return !!(p.quiz && (p.quiz.ml === p.goal || waterGoalFor(p.quiz.ml) === p.goal)); }
@@ -546,7 +544,7 @@ async function waterRenderQuiz() {
                 kg = Number(w && w.weight_value) || 0;
             } catch {}
         }
-        waterQuizDraft = { sex: prev && prev.sex != null ? prev.sex : null, kg, cm: prev && prev.cm ? prev.cm : 0, move: prev ? prev.move : null, heat: prev ? prev.heat : null, preg: prev ? prev.preg : null };
+        waterQuizDraft = { kg, cm: prev && prev.cm ? prev.cm : 0, move: prev ? prev.move : null, heat: prev ? prev.heat : null, preg: prev && prev.preg != null ? prev.preg : 0 };
     }
     const d = waterQuizDraft;
     const lb = waterUnit() === 'oz';
@@ -559,8 +557,6 @@ async function waterRenderQuiz() {
     }).join('')}</div>`;
     box.innerHTML = `<div class="water-quiz-card">
         <div class="water-quiz-top"><b><span aria-hidden="true">💧</span> ${waterEsc(t('water_quiz_title'))}</b><button type="button" class="water-quiz-x" data-wq-close aria-label="${waterEsc(t('close_btn'))}">✕</button></div>
-        <div class="water-quiz-q">${waterEsc(t('water_quiz_sex'))}</div>
-        ${chips('sex', ['water_quiz_sex_0', 'water_quiz_sex_1', 'water_quiz_sex_2'])}
         <label class="water-quiz-q" for="water-quiz-kg">${waterEsc(t('water_quiz_weight'))}</label>
         <div class="water-quiz-kg"><input type="number" id="water-quiz-kg" inputmode="decimal" min="1" step="any" value="${waterEsc(shownW)}"><span>${waterEsc(t(lb ? 'water_quiz_lb' : 'nm_unit_kg'))}</span></div>
         <label class="water-quiz-q" for="water-quiz-cm">${waterEsc(t('water_quiz_height'))}</label>
@@ -569,8 +565,8 @@ async function waterRenderQuiz() {
         ${chips('move', ['water_quiz_move_0', 'water_quiz_move_1', 'water_quiz_move_2', 'water_quiz_move_3'])}
         <div class="water-quiz-q">${waterEsc(t('water_quiz_heat'))}</div>
         ${chips('heat', ['water_quiz_heat_0', 'water_quiz_heat_1'])}
-        ${d.sex === 1 ? '' : `<div class="water-quiz-q">${waterEsc(t('water_quiz_preg'))}</div>
-        ${chips('preg', ['water_quiz_preg_0', 'water_quiz_preg_1', 'water_quiz_preg_2'])}`}
+        <div class="water-quiz-q">${waterEsc(t('water_quiz_preg'))}</div>
+        ${chips('preg', ['water_quiz_preg_0', 'water_quiz_preg_1', 'water_quiz_preg_2'])}
         <div class="water-quiz-result" aria-live="polite"></div>
         <button type="button" class="water-quiz-save" data-wq-save disabled>${waterEsc(t('water_quiz_save'))}</button>
         <p class="water-quiz-note">${waterEsc(t('water_quiz_note'))}</p>
@@ -589,8 +585,9 @@ async function waterRenderQuiz() {
         refresh();
     });
     box.querySelector('#water-quiz-cm').addEventListener('input', e => {
-        const n = parseFloat(e.target.value);
-        d.cm = n > 0 ? Math.round(lb ? n * WATER_IN : n) : 0;
+        const n = parseFloat(String(e.target.value).replace(',', '.'));
+        // 1.63 = meters (1.63 m = 163 cm)
+        d.cm = n > 0 ? Math.round(lb ? n * WATER_IN : n < 3 ? n * 100 : n) : 0;
         refresh();
     });
     box.querySelectorAll('[data-wq]').forEach(b => b.addEventListener('click', () => {
@@ -604,7 +601,7 @@ async function waterRenderQuiz() {
         if (!ml) return;
         save.disabled = true;
         const cm = d.cm >= 120 && d.cm <= 230 ? d.cm : null;
-        await waterSavePrefs({ goal: waterGoalFor(ml), quiz: { sex: d.sex, kg: d.kg, cm, move: d.move, heat: !!d.heat, preg: d.sex === 1 ? 0 : d.preg, ml, at: getLocalDateString() } });
+        await waterSavePrefs({ goal: waterGoalFor(ml), quiz: { kg: d.kg, cm, move: d.move, heat: !!d.heat, preg: d.preg || 0, ml, at: getLocalDateString() } });
         waterQuizOpen = false;
         waterQuizDraft = null;
         showAppToast(t('water_quiz_saved').replace('{amount}', waterFmt(ml)));
