@@ -193,7 +193,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=957" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=958" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3464,6 +3464,9 @@
                     <!-- 🎨 סגנון האייקונים (בקשתה 2026-12-23: "מה שיש היום להשאיר", ובפרימיום 1, 8, 6, 5, 9 - אחד לפני הסמל של העוזר).
                          הכרטיסים נבנים ב-icon-looks.js (renderIconLookPicker) מהאייקונים של התפריט -->
                     <label class="settings-label" data-i18n="settings_icon_look_label">Icon style (Premium)</label>
+                    <!-- 👀 תצוגה מקדימה: שורות אמיתיות מהתפריט בסגנון שנבחר (בקשתה 2026-12-23); סגנון נעול = רק כאן + כפתור פרימיום -->
+                    <div class="icon-look-preview" id="icon-look-preview" aria-hidden="true"></div>
+                    <button type="button" class="icon-look-unlock hidden" id="icon-look-unlock" onclick="openPremiumUpgradeModal()" data-i18n="glib_unlock_btn">⭐ Unlock with Premium</button>
                     <div class="theme-picker-grid icon-look-grid" id="icon-look-grid" role="group" data-i18n-aria-label="settings_icon_look_label" aria-label="Icon style"></div>
 
                     <label class="settings-label" data-i18n="settings_ai_icon_label">AI Assistant Icon (Premium)</label>
@@ -5689,11 +5692,11 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=907"></script>
+    <script src="i18n/core.js?v=908"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=95"></script>
     <script src="app.js?v=904"></script>
-    <script src="icon-looks.js?v=1"></script>
+    <script src="icon-looks.js?v=2"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->

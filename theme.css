@@ -18833,6 +18833,17 @@ html:not(.light-mode).il-9, html:not(.light-mode) .il-9 { --il-ol: #0b0d10; --il
 .icon-look-name { font-size: .74rem; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; color: var(--text-secondary); }
 .icon-look-swatch.selected .icon-look-name { color: var(--text-primary); }
 @media (max-width: 420px) { .icon-look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 👀 the preview list above the cards - rows like the ☰ menu, in the chosen look */
+.icon-look-preview { display: flex; flex-direction: column; gap: 6px; padding: 10px; margin: 2px 0 10px; border-radius: 16px; background: var(--bg-row, rgba(255, 255, 255, .05)); border: 1px solid var(--border-color); }
+.icon-look-preview:empty { display: none; }
+.icon-look-prev-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .05); color: var(--text-primary); font-size: .88rem; font-weight: 500; }
+html.light-mode .icon-look-prev-row { background: rgba(255, 255, 255, .7); border-color: color-mix(in srgb, var(--accent-purple) 14%, transparent); }
+.icon-look-prev-ic { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+.icon-look-prev-ic .mi { width: 24px; height: 24px; }
+.icon-look-prev-name { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.icon-look-unlock { display: block; margin: 0 auto 12px; padding: 8px 18px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); color: var(--text-primary); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; max-width: 100%; }
+.icon-look-unlock.hidden { display: none; }
+.theme-swatch.icon-look-swatch.peek { border-color: color-mix(in srgb, var(--accent-purple) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-purple) 40%, transparent); }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

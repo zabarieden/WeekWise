@@ -7,6 +7,10 @@
 const ICON_LOOKS = ['0', '1', '8', '6', '5', '9'];
 // three icons of the ☰ menu in each card
 const ICON_LOOK_SAMPLE = ['mi-goals', 'mi-reading', 'mi-drop'];
+// 👀 the preview list above the cards (her ask 12-23: "רשימה תצוגה קדמית כזו שיראו איך זה נראה") - real ☰ menu rows
+const ICON_LOOK_PREVIEW = ['m-vision', 'm-books', 'm-sport', 'm-myweek', 'm-routine', 'm-water'];
+// a locked look shown only in the preview (before Premium) - never applied to the app
+let iconLookPeek = null;
 
 function iconLookKey() { return 'weekwise_icon_look_' + (typeof currentUserId !== 'undefined' && currentUserId ? currentUserId : ''); }
 function iconLookSaved() {
@@ -26,11 +30,19 @@ function applyIconLook(id) {
         b.classList.toggle('selected', on);
         b.setAttribute('aria-pressed', String(on));
     });
+    renderIconLookPreview();
+}
+
+function iconLookCurrent() {
+    const h = document.documentElement;
+    return h.classList.contains('il-on') ? (ICON_LOOKS.find(n => n !== '0' && h.classList.contains('il-' + n)) || '0') : '0';
 }
 
 function selectIconLook(id) {
     if (!ICON_LOOKS.includes(id)) return;
-    if (!iconLookAllowed(id)) { if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal(); return; }
+    // locked: show it in the preview list first; the Premium button is right under it
+    if (!iconLookAllowed(id)) { iconLookPeek = id; renderIconLookPreview(); return; }
+    iconLookPeek = null;
     try { if (id === '0') localStorage.removeItem(iconLookKey()); else localStorage.setItem(iconLookKey(), id); } catch { /* blocked storage */ }
     applyIconLook(id);
 }
@@ -39,7 +51,34 @@ async function loadIconLookSetting() {
     // before the premium check ends - keep what the little boot script already put on (no flash back to today's look)
     const known = typeof premiumStatusKnown === 'undefined' || !!premiumStatusKnown;
     if (known) { const id = iconLookSaved(); applyIconLook(iconLookAllowed(id) ? id : '0'); }
+    if (iconLookPeek && iconLookAllowed(iconLookPeek)) iconLookPeek = null;
     renderIconLookPicker();
+}
+
+// the preview list: the same rows as the ☰ menu (icon + name), drawn in the chosen look - or in a locked look being peeked at
+function renderIconLookPreview() {
+    const box = document.getElementById('icon-look-preview');
+    if (!box) return;
+    const n = iconLookPeek || iconLookCurrent();
+    const rows = ICON_LOOK_PREVIEW.map(tour => {
+        const item = document.querySelector(`.hamburger-drawer [data-tour="${tour}"]`);
+        const ic = item && item.querySelector('.hamburger-drawer-item-icon');
+        const ti = item && item.querySelector('.hamburger-drawer-item-title');
+        if (!ic || !ti) return '';
+        const icon = ic.cloneNode(true);
+        // ⏰ or the drawn clock - by the look shown HERE (the page rule follows the whole app's look)
+        icon.querySelectorAll(n === '0' ? '.il-only' : '.il-emoji').forEach(x => x.remove());
+        icon.querySelectorAll('.il-only, .il-emoji').forEach(x => x.classList.remove('il-only', 'il-emoji'));
+        icon.className = 'icon-look-prev-ic';
+        const key = ti.getAttribute('data-i18n');
+        const name = String(ti.textContent.trim()).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+        return `<div class="icon-look-prev-row">${icon.outerHTML}<span class="icon-look-prev-name"${key ? ` data-i18n="${key}"` : ''}>${name}</span></div>`;
+    }).join('');
+    box.className = `icon-look-preview il-on il-${n}`;
+    box.innerHTML = rows;
+    const unlock = document.getElementById('icon-look-unlock');
+    if (unlock) unlock.classList.toggle('hidden', !iconLookPeek);
+    document.querySelectorAll('.icon-look-swatch').forEach(b => b.classList.toggle('peek', !!iconLookPeek && b.dataset.iconLook === iconLookPeek));
 }
 
 // the cards: the same drawings as the menu, each card in its own look (il-on il-N on the card itself)
@@ -47,7 +86,7 @@ function renderIconLookPicker() {
     const grid = document.getElementById('icon-look-grid');
     if (!grid) return;
     const icons = ICON_LOOK_SAMPLE.map(c => document.querySelector(`.hamburger-drawer svg.${c}`)).filter(Boolean).map(svg => svg.outerHTML).join('');
-    const cur = document.documentElement.classList.contains('il-on') ? (ICON_LOOKS.find(n => document.documentElement.classList.contains('il-' + n) && n !== '0') || '0') : '0';
+    const cur = iconLookCurrent();
     const locked = !(typeof isPremiumUser !== 'undefined' && isPremiumUser);
     grid.innerHTML = ICON_LOOKS.map(n => {
         const name = typeof t === 'function' ? t('icon_look_' + n) : n;
@@ -56,6 +95,7 @@ function renderIconLookPicker() {
             + `<span class="icon-look-icons" aria-hidden="true">${icons}</span><span class="icon-look-name" data-i18n="icon_look_${n}">${esc}</span>`
             + (n === '0' ? '' : `<span class="theme-swatch-lock${locked ? '' : ' hidden'}">🔒</span>`) + '</button>';
     }).join('');
+    renderIconLookPreview();
 }
 
 // (the names follow the language by themselves - data-i18n)
