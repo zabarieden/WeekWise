@@ -18,7 +18,7 @@ main { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px; box-shadow: 0 14px 40px -18px color-mix(in srgb, var(--a1) 45%, transparent); }
 .eyebrow { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .head { display: flex; align-items: center; gap: 14px; }
-.icon { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 1.8rem; background: linear-gradient(140deg, color-mix(in srgb, var(--a1) 25%, var(--card)), color-mix(in srgb, var(--a2) 22%, var(--card))); }
+.icon { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--ink); background: linear-gradient(140deg, color-mix(in srgb, var(--a1) 25%, var(--card)), color-mix(in srgb, var(--a2) 22%, var(--card))); }
 h1 { margin: 2px 0 0; font-size: 1.35rem; line-height: 1.25; overflow-wrap: anywhere; }
 .since { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
 .bar { margin-top: 14px; height: 10px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; display: flex; }
@@ -47,7 +47,7 @@ li.done span { color: var(--muted); }
 </head>
 <body>
 <main id="g"><div class="card skeleton" aria-hidden="true"></div></main>
-<script src="i18n/core.js?v=737"></script>
+<script src="i18n/core.js?v=914"></script>
 <script>
 (function () {
     var q = new URLSearchParams(location.search);
@@ -60,6 +60,8 @@ li.done span { color: var(--muted); }
     document.head.appendChild(s);
 
     function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    // a drawn flag on the way to the goal (the app draws its goal icons; no emoji here)
+    var FLAG = '<svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false"><defs><linearGradient id="gflag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0739f"/><stop offset="1" stop-color="#9b5de5"/></linearGradient></defs><path d="M6 21V3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6 4.5h11l-2.5 3.5 2.5 3.5H6z" fill="url(#gflag)" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>';
     function day(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     function start() {
         document.documentElement.lang = currentLang;
@@ -78,7 +80,7 @@ li.done span { color: var(--muted); }
             if (g.reached) pct = 100;
             var since = g.started ? new Date(g.started + 'T12:00:00').toLocaleDateString(currentLang, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
             var html = '<div class="card"><div class="eyebrow">' + esc(t(g.reached ? 'gshare_reached_eyebrow' : 'gshare_on_way')) + '</div>'
-                + '<div class="head"><span class="icon" aria-hidden="true">' + esc(g.icon || '🎯') + '</span><div><h1>' + esc(g.title) + '</h1>' + (since ? '<p class="since">' + esc(t('gshare_since').replace('{date}', since)) + '</p>' : '') + '</div></div>'
+                + '<div class="head"><span class="icon" aria-hidden="true">' + FLAG + '</span><div><h1>' + esc(g.title) + '</h1>' + (since ? '<p class="since">' + esc(t('gshare_since').replace('{date}', since)) + '</p>' : '') + '</div></div>'
                 + (pct || prog ? '<div class="bar" role="img" aria-label="' + pct + '%"><i style="width:' + pct + '%"></i></div>' + (prog ? '<p class="prog">' + esc(prog) + '</p>' : '') : '')
                 + (g.reached ? '<div class="reached">' + esc(t('gshare_reached')) + '</div>' : '') + '</div>';
             if (st.length) html += '<div class="card"><h2>' + esc(t('gshare_stations')) + '</h2><ol>' + st.map(function (x, i) { return '<li class="' + (x.done ? 'done' : '') + '"><span class="dot">' + (x.done ? '✓' : (i + 1)) + '</span><span>' + esc(x.title) + '</span></li>'; }).join('') + '</ol></div>';

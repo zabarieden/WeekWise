@@ -1,4 +1,4 @@
--- My Goals: an accountability friend (her pick, idea 14 from Coach.me, approved 2026-11-17) - a read-only link to one goal's path.
+-- My Goals: an accountability friend (her pick, idea 14, approved 2026-11-17) - a read-only link to one goal's path.
 -- The friend needs no account: the public page app.not10.ai/goal.html?t=TOKEN asks the goal-share Edge Function, which reads
 -- only that goal (title, icon, stations, the last 12 weeks of step days) with the service role. Turning the share off deletes the row.
 -- Run with: supabase db query --linked -f supabase/sql/2026-11-17_goal_shares.sql
