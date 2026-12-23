@@ -18652,7 +18652,42 @@ html.light-mode #btn-home-goals { --hglow: color-mix(in srgb, var(--accent-purpl
 .dmr-part .dri { flex: none; width: 16px; height: 16px; opacity: .45; filter: grayscale(.6); }
 .dmr-part.is-on { border-color: rgba(140, 232, 255, .6); background: linear-gradient(180deg, rgba(110, 220, 255, .2), rgba(170, 120, 255, .16)); color: #fff; box-shadow: 0 0 10px rgba(110, 220, 255, .2); }
 .dmr-part.is-on .dri { opacity: 1; filter: none; }
-@media (prefers-reduced-motion: reduce) { .dcity-car { display: none; } .dcity-sign, .dmr-glass::before { animation: none; } }
+/* ✦ the mirror's magic (her picks 12-23): ☆ lights a written part that came true, small buttons under a written part (AI writes with
+   me, the place in the app), the AI's line with "Use this", the gold line when the whole day is lit, and Share next to "My parts" */
+.dmr .dream-dq-h > label { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
+.dmr-star { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -4px 0 -4px auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: rgba(255, 216, 138, .6); cursor: pointer; }
+.dmr-star svg { width: 19px; height: 19px; }
+.dmr-star:not(.is-on) svg path { fill: none; }
+.dmr-star.is-on { color: #ffd88a; filter: drop-shadow(0 0 6px rgba(255, 216, 138, .85)); }
+.dmr-star:disabled { opacity: .6; }
+.dmr .dream-dq.is-lit { border-color: rgba(255, 216, 138, .8); background: linear-gradient(180deg, rgba(255, 216, 138, .2), rgba(255, 170, 90, .1)); box-shadow: 0 0 14px rgba(255, 216, 138, .35), inset 0 0 12px rgba(255, 216, 138, .16); }
+.dmr .dream-dq.is-lit-new { animation: dmrLitIn 1s ease-out; }
+@keyframes dmrLitIn { 0% { box-shadow: 0 0 0 rgba(255, 216, 138, 0); } 45% { box-shadow: 0 0 28px rgba(255, 216, 138, .9), inset 0 0 18px rgba(255, 216, 138, .4); } 100% { box-shadow: 0 0 14px rgba(255, 216, 138, .35), inset 0 0 12px rgba(255, 216, 138, .16); } }
+.dmr-acts { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 4px; }
+.dmr-act { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-height: 28px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(140, 232, 255, .42); background: rgba(20, 28, 70, .5); color: #e6f6ff; font: inherit; font-size: .74rem; font-weight: 700; line-height: 1.25; text-align: start; cursor: pointer; }
+.dmr-act span { min-width: 0; overflow-wrap: anywhere; }
+.dmr-act svg, .dmr-act .ic-spark { flex: none; width: 14px; height: 14px; }
+.dmr-act.is-ai { border-color: rgba(255, 216, 138, .6); color: #ffe9b8; }
+.dmr-act.is-busy { opacity: .75; cursor: progress; }
+.dmr-act.is-busy .ic-spark { animation: dmrAiTwinkle 1s ease-in-out infinite; }
+@keyframes dmrAiTwinkle { 0%, 100% { transform: scale(.8) rotate(0deg); opacity: .6; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+[dir="rtl"] .dmr-act.is-go svg { transform: scaleX(-1); }
+.dmr-act:focus-visible, .dmr-star:focus-visible { outline: 2px solid #ffd88a; outline-offset: 2px; }
+.dmr-ai { margin: 2px 0 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255, 216, 138, .55); background: linear-gradient(180deg, rgba(255, 216, 138, .14), rgba(170, 120, 255, .12)); }
+.dmr-ai-text { margin: 0 0 7px; color: #fff; font-family: "Playpen Sans Hebrew", var(--user-font, inherit), sans-serif; font-size: .86rem; line-height: 1.45; overflow-wrap: anywhere; }
+.dmr-ai-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.dmr-act.is-use { border-color: #ffd88a; background: linear-gradient(180deg, rgba(255, 216, 138, .38), rgba(255, 170, 90, .22)); color: #fff; }
+.dmr-lit-note { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 8px; padding: 6px 12px; border-radius: 14px; border: 1px solid rgba(255, 216, 138, .6); background: rgba(255, 216, 138, .16); color: #ffe9b8; font-weight: 800; font-size: .82rem; line-height: 1.35; text-align: center; text-shadow: 0 0 10px rgba(255, 216, 138, .45); }
+.dmr-lit-note svg { flex: none; width: 16px; height: 16px; color: #ffd88a; }
+.dmr-lit-note span { min-width: 0; overflow-wrap: anywhere; }
+.dmr-lit-note.is-new { animation: dmrLitIn 1.2s ease-out; }
+.dmr-glass > .premium-sparkle-field { position: absolute; inset: 0; z-index: 3; }
+.dmr-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.dmr-btns .dmr-parts-btn { margin: 0; max-width: 100%; }
+.dmr-btns .dmr-parts-btn span { min-width: 0; overflow-wrap: anywhere; }
+.dmr-parts-btn.hidden { display: none; }
+.dmr-share-btn svg { flex: none; width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) { .dcity-car { display: none; } .dcity-sign, .dmr-glass::before, .dmr .dream-dq.is-lit-new, .dmr-lit-note.is-new, .dmr-act.is-busy .ic-spark { animation: none; } }
 
 /* 🌌 "יומן החלומות שלי" (יומן של חלום אחד) באותו מראה עתידני של יומן החלומות (בקשתה 2026-12-21: "למה זה נראה ככה? דרך הבשבילי זה נראה אחרת"):
    קודם היומן לקח את צבעי הערכה ונראה אחרת מספר החלומות. עכשיו – לילה כחול עם ניאון תכלת-סגול-ורוד, אבק נצנצים וכוכבים, בכל ערכה.

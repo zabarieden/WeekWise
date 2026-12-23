@@ -420,6 +420,125 @@ async function scShareQuote(q) {
     await scOpenShare(canvas, text, 'quote.jpg', caption || 'NOT10.ai');
 }
 
+// 🪞 "My dream day" as a picture that also fits as a phone wallpaper (her pick 34, 12-23; dream-diary.js dreamDayShare): the night of
+// the mirror with stars, the top part left free for the clock of the lock screen, and below it the mirror with the written parts -
+// ★ on the ones that came true. The letters get as big as the parts allow; a very full day gets smaller letters, never cut words
+function scDreamStar(ctx, cx, cy, R) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+        const a = (-90 + i * 36) * Math.PI / 180, r = i % 2 ? R * 0.44 : R;
+        if (i) ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); else ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+    }
+    ctx.closePath();
+}
+async function scShareDreamDay(title, parts) {
+    if (!parts || !parts.length) return;
+    await scFontsReady();
+    const st0 = scStyle();
+    const x = 70, y0 = 610, w = SC_W - 140, aH = 130, r = 30, inW = w - 130, starW = 52;
+    const m = scMeasurer();
+    const layout = size => {
+        const head = Math.round(size * 0.72), lh = size * 1.32, gap = Math.round(size * 0.62);
+        let total = 0;
+        const rows = parts.map(p => {
+            m.font = scF(st0, 800, head);
+            const hl = scWrap(m, p.name, inW - (p.lit ? starW : 0), 2);
+            m.font = scF(st0, 600, size);
+            const tl = scWrap(m, p.text, inW);
+            total += hl.length * head * 1.25 + tl.length * lh + gap;
+            return { p, hl, tl };
+        });
+        return { rows, total: total - gap, head, lh, gap, size };
+    };
+    const room = 1920 - 150 - 54 - (y0 + 190);
+    let L = null;
+    for (let size = 50; size >= 26; size -= 2) { L = layout(size); if (L.total <= room) break; }
+    const H = Math.max(1920, Math.ceil(y0 + 190 + L.total + 54 + 150));
+    // the mirror as tall as the day in it (at least a nice arch), in the middle of the free part under the clock
+    const avail = H - 150 - y0;
+    const h = Math.min(avail, Math.max(700, Math.ceil(190 + L.total + 70)));
+    const y = y0 + Math.round((avail - h) / 2);
+    const { canvas, ctx, s } = scStart(H, (c, w, h) => {
+        const g = c.createLinearGradient(0, 0, w * 0.45, h);
+        g.addColorStop(0, '#3a4a8a'); g.addColorStop(0.4, '#1b2350'); g.addColorStop(0.7, '#2c3b78'); g.addColorStop(1, '#111a40');
+        c.fillStyle = g;
+        c.fillRect(0, 0, w, h);
+        // the stars - the same every time
+        let seed = 11;
+        const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+        for (let i = 0; i < 150; i++) {
+            c.globalAlpha = 0.25 + rnd() * 0.6;
+            c.fillStyle = rnd() < 0.22 ? '#ffe9b8' : '#ffffff';
+            c.beginPath();
+            c.arc(rnd() * w, rnd() * h, 0.9 + rnd() * 2.3, 0, Math.PI * 2);
+            c.fill();
+        }
+        c.globalAlpha = 1;
+        return { ...st0, ink: '#ffffff', sub: 'rgba(191, 243, 255, 0.85)', glass: 'rgba(110, 220, 255, 0.08)', glassEdge: 'rgba(255, 216, 138, 0.6)' };
+    });
+    // the mirror: an arch with a gold glow
+    const arch = () => {
+        ctx.beginPath();
+        ctx.moveTo(x, y + aH);
+        ctx.ellipse(x + w / 2, y + aH, w / 2, aH, 0, Math.PI, Math.PI * 2);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.closePath();
+    };
+    ctx.save();
+    arch();
+    const gl = ctx.createLinearGradient(x, y, x + w, y + h);
+    gl.addColorStop(0, 'rgba(110, 220, 255, 0.16)'); gl.addColorStop(1, 'rgba(170, 120, 255, 0.12)');
+    ctx.fillStyle = gl;
+    ctx.fill();
+    ctx.shadowColor = 'rgba(255, 216, 138, 0.75)';
+    ctx.shadowBlur = 36;
+    ctx.strokeStyle = 'rgba(255, 216, 138, 0.7)';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.restore();
+    // the title in the arch
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd88a';
+    ctx.font = scF(s, 800, 60);
+    ctx.save();
+    ctx.shadowColor = 'rgba(255, 216, 138, 0.55)';
+    ctx.shadowBlur = 18;
+    ctx.fillText(wkFitText(ctx, title, w - 200), SC_W / 2, y + 112);
+    ctx.restore();
+    // the parts: the biggest letters that fit (measured above)
+    const top = y + 190, bottom = y + h - 54;
+    let ty = top + Math.max(0, (bottom - top - L.total) / 2.4);
+    const sx = s.rtl ? x + w - 65 : x + 65;
+    ctx.textAlign = 'start';
+    L.rows.forEach(({ p, hl, tl }) => {
+        ctx.font = scF(s, 800, L.head);
+        let hx = sx;
+        if (p.lit) {
+            const cx = s.rtl ? sx - 18 : sx + 18;
+            ctx.save();
+            scDreamStar(ctx, cx, ty + L.head * 0.6, 19);
+            ctx.fillStyle = '#ffd88a';
+            ctx.shadowColor = 'rgba(255, 216, 138, 0.9)';
+            ctx.shadowBlur = 14;
+            ctx.fill();
+            ctx.restore();
+            hx = s.rtl ? sx - starW : sx + starW;
+        }
+        ctx.fillStyle = '#ffd88a';
+        hl.forEach(l => { ctx.fillText(l, hx, ty + L.head * 0.62); ty += L.head * 1.25; });
+        ctx.font = scF(s, 600, L.size);
+        ctx.fillStyle = '#ffffff';
+        tl.forEach(l => { ctx.fillText(l, sx, ty + L.lh * 0.52); ty += L.lh; });
+        ty += L.gap;
+    });
+    scFoot(ctx, s, H);
+    const text = [`${shareBold(title)} 💜`, '', ...parts.map(p => `${p.lit ? '★' : '•'} ${p.name}: ${p.text}`)].join('\n');
+    await scOpenShare(canvas, text, 'dream-day.jpg', title);
+}
+
 // ============================================================================
 // 3 · השגרה כ-PDF למקרר: כל הפריטים של הטאב, ולכל יום של הטאב ריבוע לסמן לאורך השבוע
 // ============================================================================

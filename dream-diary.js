@@ -68,6 +68,16 @@ let dreamPartsOpen = false;
 function dreamOwnDraftKey() { return 'weekwise_dream_own_title_' + (currentUserId || ''); }
 function dreamOwnDraft() { try { return localStorage.getItem(dreamOwnDraftKey()) || ''; } catch { return ''; } }
 function dreamOwnTitle() { const row = dreamItems.find(d => d.category === 'day:own'); return String((row && row.note) || dreamOwnDraft() || '').trim(); }
+// ✦ her picks 12-23 for the mirror: 35 a written part lights up in gold when it comes true (dream_items.done_at on the part's row),
+// and when all the written parts are lit (at least 3) there are fireworks; 33 a written part opens the place in the app that helps
+// make it real; 32 "AI writes with me" turns the short line into the day as if it is already happening (1 AI action, nothing changes
+// without "Use this"); 34 "Share" makes a picture of the day that also fits as a phone wallpaper (share-cards.js scShareDreamDay)
+const DREAM_DAY_GO = { morning: 'routine', food: 'meals', work: 'goals', body: 'sport', learn: 'goals', home: 'goals', car: 'goals', travel: 'budget', money: 'budget', evening: 'routine' };
+const DREAM_GO_LABEL = { routine: 'daily_board_title', meals: 'nutrition_daily_tracker_title', goals: 'vision_board_menu_label', sport: 'hamburger_sport_tracking_label', budget: 'bottom_tab_finance' };
+const DREAM_STAR = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${DRI_ST(12, 12.6, 9.4, 4.1)}" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+const DREAM_GO_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="dmr-go-arrow" d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg>';
+const dreamAiSugg = {};
+const dreamAiBusy = {};
 const DRI_FILL = { g: 'url(#dri-g)', p: 'url(#dri-p)', v: 'url(#dri-v)', y: 'url(#dri-y)', m: 'url(#dri-m)' };
 function dreamIcon(key) {
     const layers = DREAM_ICON_LAYERS[key];
@@ -135,6 +145,7 @@ function closeDreamDiary() {
     if (f && f.classList && f.classList.contains('dream-dq-in')) dreamDaySave(f);
     if (f && f.matches && f.matches('[data-daytitle]')) dreamOwnTitleSave(f);
     const draft = dreamFlushDraft();
+    Object.keys(dreamAiSugg).forEach(k => delete dreamAiSugg[k]);
     clearInterval(dreamClockT); dreamClockT = null;
     document.querySelectorAll('.dream-ov').forEach(x => x.remove());
     if (typeof gvRenderDream === 'function') { gvRenderDream(); if (draft) draft.then(() => gvRenderDream()); }
@@ -219,22 +230,179 @@ function dreamClockTick() {
     const set = (sel, v) => { const x = el.querySelector(sel); if (x && x.textContent !== v) x.textContent = v; };
     set('.dmr-time', c.time); set('.dmr-date', c.date); set('.dmr-hi', c.hi);
 }
+function dreamDayRow(q) { const row = dreamItems.find(d => d.category === 'day:' + q); return row && String(row.text || '').trim() ? row : null; }
+function dreamDayName(q) { return q === 'own' ? (dreamOwnTitle() || t('dream_day_q_own')) : t('dream_day_q_' + q); }
+// a part: the heading (a label for the box; in my own part - its name), ☆ once something is written, the box, and under a written
+// part its small buttons (a div and not a <label>, so the buttons inside are not part of the label)
 function dreamDayPartHtml(q) {
     const row = dreamItems.find(d => d.category === 'day:' + q);
-    if (q === 'own') {
-        const title = dreamOwnTitle();
-        return `<div class="dream-dq is-own">
-            <span class="dream-dq-h">${dreamIcon(DREAM_DAY_ICON.own)}<input type="text" class="dream-dq-title" data-daytitle maxlength="80" value="${dreamEsc(title)}" placeholder="${dreamEsc(t('dream_day_q_own'))}" aria-label="${dreamEsc(t('dream_day_own_title'))}" enterkeyhint="next"></span>
-            <textarea class="dream-in dream-dq-in" data-day="own" rows="1" maxlength="200" placeholder="${dreamEsc(t('dream_day_ph_own'))}" aria-label="${dreamEsc(title || t('dream_day_q_own'))}">${dreamEsc(row ? row.text : '')}</textarea>
+    const has = !!dreamDayRow(q);
+    const lit = has && !!row.done_at;
+    const id = 'dq-' + q;
+    const own = q === 'own';
+    const title = own ? dreamOwnTitle() : '';
+    const head = own
+        ? `<input type="text" class="dream-dq-title" data-daytitle maxlength="80" value="${dreamEsc(title)}" placeholder="${dreamEsc(t('dream_day_q_own'))}" aria-label="${dreamEsc(t('dream_day_own_title'))}" enterkeyhint="next">`
+        : `<label for="${id}">${dreamEsc(t('dream_day_q_' + q))}</label>`;
+    const star = has ? `<button type="button" class="dmr-star${lit ? ' is-on' : ''}" data-daystar="${q}" aria-pressed="${lit}" aria-label="${dreamEsc(t('dream_day_lit'))}" title="${dreamEsc(t('dream_day_lit'))}">${DREAM_STAR}</button>` : '';
+    const go = DREAM_DAY_GO[q];
+    const acts = has ? `<div class="dmr-acts"><button type="button" class="dmr-act is-ai${dreamAiBusy[q] ? ' is-busy' : ''}" data-dayai="${q}"${dreamAiBusy[q] ? ' aria-busy="true"' : ''}>${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''}<span>${dreamEsc(t('dream_ai_btn'))}</span></button>${go ? `<button type="button" class="dmr-act is-go" data-daygo="${go}">${DREAM_GO_ICON}<span>${dreamEsc(t(DREAM_GO_LABEL[go]))}</span></button>` : ''}</div>` : '';
+    const sugg = dreamAiSugg[q];
+    const ai = sugg ? `<div class="dmr-ai" role="group" aria-label="${dreamEsc(t('dream_ai_btn'))}"><p class="dmr-ai-text">${dreamEsc(sugg)}</p><div class="dmr-ai-btns"><button type="button" class="dmr-act is-use" data-aiuse="${q}">${dreamEsc(t('dream_ai_use'))}</button><button type="button" class="dmr-act" data-aikeep="${q}">${dreamEsc(t('dream_ai_keep'))}</button></div></div>` : '';
+    return `<div class="dream-dq${own ? ' is-own' : ''}${lit ? ' is-lit' : ''}" data-dq="${q}">
+            <span class="dream-dq-h">${dreamIcon(DREAM_DAY_ICON[q])}${head}${star}</span>
+            <textarea class="dream-in dream-dq-in" id="${id}" data-day="${q}" rows="1" maxlength="200" placeholder="${dreamEsc(t('dream_day_ph_' + q))}"${own ? ` aria-label="${dreamEsc(title || t('dream_day_q_own'))}"` : ''}>${dreamEsc(row ? row.text : '')}</textarea>
+            ${acts}${ai}
         </div>`;
+}
+// a part after its line was saved (☆ and the buttons come and go) - only around the box, so the typing goes on undisturbed
+function dreamDayPartRefresh(q) {
+    const box = document.querySelector(`.dmr .dream-dq[data-dq="${q}"]`);
+    if (!box) return;
+    const tmp = document.createElement('div');
+    tmp.innerHTML = dreamDayPartHtml(q);
+    const fresh = tmp.firstElementChild;
+    box.className = fresh.className;
+    ['.dmr-star', '.dmr-acts', '.dmr-ai'].forEach(sel => { const o = box.querySelector(sel); if (o) o.remove(); });
+    const star = fresh.querySelector('.dmr-star');
+    if (star) box.querySelector('.dream-dq-h').appendChild(star);
+    let after = box.querySelector('.dream-dq-in');
+    ['.dmr-acts', '.dmr-ai'].forEach(sel => { const n = fresh.querySelector(sel); if (n && after) { after.after(n); after = n; } });
+    dreamDayMirrorRefresh();
+}
+// the written parts that are shown; all of them lit (at least 3) = the whole day came true
+function dreamDayWritten() { const hidden = dreamDayHidden(); return DREAM_DAY_QS.filter(q => !hidden.includes(q) && dreamDayRow(q)); }
+function dreamDayAllLit() { const w = dreamDayWritten(); return w.length >= 3 && w.every(q => dreamDayRow(q).done_at); }
+function dreamDayLitNoteHtml() { return dreamDayAllLit() ? `<p class="dmr-lit-note" role="status">${DREAM_STAR}<span>${dreamEsc(t('dream_day_all_lit'))}</span></p>` : ''; }
+// the gold line in the glass and the "Share" button follow what is written and lit
+function dreamDayMirrorRefresh() {
+    const glass = document.querySelector('.dmr-glass');
+    if (!glass) return;
+    const old = glass.querySelector('.dmr-lit-note');
+    const html = dreamDayLitNoteHtml();
+    if (old && !html) old.remove();
+    else if (!old && html) { const clock = glass.querySelector('.dmr-clock'); if (clock) clock.insertAdjacentHTML('afterend', html); }
+    const sh = document.querySelector('[data-dayshare]');
+    if (sh) sh.classList.toggle('hidden', !dreamDayWritten().length);
+}
+// ☆ → ★: the part came true. The double tap waits for the first one (disabled until it is saved)
+async function dreamDayStar(q, btn) {
+    const row = dreamDayRow(q);
+    if (!row || !supabaseClient || !currentUserId || btn.disabled) return;
+    const before = dreamDayAllLit();
+    const doneAt = row.done_at ? null : new Date().toISOString();
+    btn.disabled = true;
+    const { error } = await supabaseClient.from('dream_items').update({ done_at: doneAt }).eq('id', row.id).eq('user_id', currentUserId);
+    btn.disabled = false;
+    if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
+    row.done_at = doneAt;
+    dreamDayPartRefresh(q);
+    const box = document.querySelector(`.dmr .dream-dq[data-dq="${q}"]`);
+    if (box && doneAt) box.classList.add('is-lit-new');
+    const nb = document.querySelector(`[data-daystar="${q}"]`);
+    if (nb) nb.focus({ preventScroll: true });
+    if (doneAt && !before && dreamDayAllLit()) dreamDayCelebrate();
+}
+// 🎆 the whole day is lit: fireworks inside the mirror and the gold line at the top of the glass
+function dreamDayCelebrate() {
+    const glass = document.querySelector('.dmr-glass');
+    if (!glass) return;
+    let field = glass.querySelector('.premium-sparkle-field');
+    if (!field) { field = document.createElement('div'); field.className = 'premium-sparkle-field'; field.setAttribute('aria-hidden', 'true'); glass.appendChild(field); }
+    if (typeof spawnUnlockFireworks === 'function') spawnUnlockFireworks(glass);
+    const note = glass.querySelector('.dmr-lit-note');
+    if (note) note.classList.add('is-new');
+    showAppToast(t('dream_day_all_lit'));
+}
+// 🔗 to the place in the app (the book closes first; from inside "My Goals" the goals close too, so the place is not hidden under them)
+function dreamDayGo(where) {
+    const go = {
+        routine: () => { if (typeof openDailyBoardModal === 'function') openDailyBoardModal(); },
+        meals: () => navigateFromMenu('nutrition-section', 'meals'),
+        goals: () => { if (typeof openGoalsVisionDrawer === 'function') openGoalsVisionDrawer(); },
+        sport: () => navigateFromMenu('sport-section'),
+        budget: () => navigateFromMenu('finance-section'),
+    }[where];
+    if (!go) return;
+    closeDreamDiary();
+    if (where !== 'goals' && typeof closeGoalsVisionDrawer === 'function') closeGoalsVisionDrawer();
+    go();
+}
+// ✦ "AI writes with me": the same server helper as the rest of the app (nourish-ai, mode dreamday) - 1 AI action, the same line again is free
+function dreamSig(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+async function dreamAiCall(payload) {
+    try {
+        const call = async () => {
+            const { data } = await supabaseClient.auth.getSession();
+            const token = data && data.session ? data.session.access_token : null;
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 45000);
+            try {
+                return await fetch(`${SUPABASE_URL}/functions/v1/nourish-ai`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ mode: 'dreamday', lang: currentLang, ...payload }),
+                    signal: ctl.signal,
+                });
+            } finally { clearTimeout(timer); }
+        };
+        let res = await call();
+        if (res.status === 401) { await supabaseClient.auth.refreshSession().catch(() => {}); res = await call(); }
+        const j = await res.json().catch(() => ({}));
+        if (res.status === 402 || j.error === 'limit_reached') { if (typeof openAiTopupSheet === 'function') openAiTopupSheet(); return null; }
+        if (!res.ok || !j.ok || !j.result) { showAppToast(t('nai_fail'), 'error'); return null; }
+        if (!j.cached && typeof loadAiUsage === 'function') loadAiUsage();
+        return j.result;
+    } catch {
+        showAppToast(t('nai_fail'), 'error');
+        return null;
     }
-    return `<label class="dream-dq">
-            <span class="dream-dq-h">${dreamIcon(DREAM_DAY_ICON[q])}<span>${dreamEsc(t('dream_day_q_' + q))}</span></span>
-            <textarea class="dream-in dream-dq-in" data-day="${q}" rows="1" maxlength="200" placeholder="${dreamEsc(t('dream_day_ph_' + q))}">${dreamEsc(row ? row.text : '')}</textarea>
-        </label>`;
+}
+async function dreamDayAi(q, btn) {
+    const ta = document.getElementById('dq-' + q);
+    const text = String(ta && ta.value || '').trim().slice(0, 200);
+    if (!text || dreamAiBusy[q]) return;
+    if (!supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
+    dreamDaySave(ta);
+    const name = dreamDayName(q);
+    dreamAiBusy[q] = true;
+    btn.classList.add('is-busy');
+    btn.setAttribute('aria-busy', 'true');
+    const res = await dreamAiCall({ text, ctx: { facts: [`The part of the dream day: ${name}`] }, ckey: `dd:${q}:${dreamSig(name + '|' + text)}` });
+    delete dreamAiBusy[q];
+    document.querySelectorAll(`[data-dayai="${q}"]`).forEach(b => { b.classList.remove('is-busy'); b.removeAttribute('aria-busy'); });
+    const line = res && String(res.text || '').trim().slice(0, 200);
+    if (!line) return;
+    dreamAiSugg[q] = line;
+    dreamDayPartRefresh(q);
+    const use = document.querySelector(`[data-aiuse="${q}"]`);
+    if (use) { use.focus({ preventScroll: true }); use.closest('.dmr-ai').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+}
+function dreamDayAiUse(q) {
+    const line = dreamAiSugg[q];
+    delete dreamAiSugg[q];
+    const ta = document.getElementById('dq-' + q);
+    if (ta && line) { ta.value = line; dreamGrow(ta); dreamDaySave(ta); }
+    dreamDayPartRefresh(q);
+    if (ta) ta.focus({ preventScroll: true });
+}
+function dreamDayAiKeep(q) {
+    delete dreamAiSugg[q];
+    dreamDayPartRefresh(q);
+    const b = document.querySelector(`[data-dayai="${q}"]`);
+    if (b) b.focus({ preventScroll: true });
+}
+// 📤 the day as a picture (the parts that are shown and written, ★ on the ones that came true)
+function dreamDayShare() {
+    const f = document.activeElement;
+    if (f && f.classList && f.classList.contains('dream-dq-in')) dreamDaySave(f);
+    const parts = dreamDayWritten().map(q => { const r = dreamDayRow(q); return { name: dreamDayName(q), text: String(r.text).trim(), lit: !!r.done_at }; });
+    if (!parts.length || typeof scShareDreamDay !== 'function') return;
+    scShareDreamDay(t('dream_day_tab'), parts);
 }
 function dreamDayPartsHtml(hidden) {
-    return `<button type="button" class="dmr-parts-btn" data-dayparts aria-expanded="${dreamPartsOpen}" aria-controls="dmr-parts">${dreamIcon('day')}<span>${dreamEsc(t('dream_day_parts'))}</span></button>
+    const share = typeof DJ_SHARE !== 'undefined' ? DJ_SHARE : '';
+    return `<div class="dmr-btns"><button type="button" class="dmr-parts-btn" data-dayparts aria-expanded="${dreamPartsOpen}" aria-controls="dmr-parts">${dreamIcon('day')}<span>${dreamEsc(t('dream_day_parts'))}</span></button><button type="button" class="dmr-parts-btn dmr-share-btn${dreamDayWritten().length ? '' : ' hidden'}" data-dayshare>${share}<span>${dreamEsc(t('dj_share'))}</span></button></div>
         <div class="dmr-parts${dreamPartsOpen ? '' : ' hidden'}" id="dmr-parts" role="group" aria-label="${dreamEsc(t('dream_day_parts'))}">${DREAM_DAY_QS.map(q => {
         const on = !hidden.includes(q);
         const name = q === 'own' ? (dreamOwnTitle() || t('dream_day_q_own')) : t('dream_day_q_' + q);
@@ -247,6 +415,7 @@ function dreamDayHtml() {
     return `<div class="dream-day dmr" role="tabpanel">
         <div class="dmr-glass">
             <div class="dmr-clock" aria-hidden="true"><bdi class="dmr-time">${dreamEsc(c.time)}</bdi><span class="dmr-date">${dreamEsc(c.date)}</span><span class="dmr-hi">${dreamEsc(c.hi)}</span></div>
+            ${dreamDayLitNoteHtml()}
             <div class="dmr-ag">${DREAM_DAY_QS.filter(q => !hidden.includes(q)).map(dreamDayPartHtml).join('')}</div>
         </div>
         <span class="dmr-shelf" aria-hidden="true"></span>
@@ -369,6 +538,17 @@ function dreamRender() {
         if (pb) { dreamPartsOpen = !dreamPartsOpen; pb.setAttribute('aria-expanded', String(dreamPartsOpen)); const box = page.querySelector('.dmr-parts'); if (box) { box.classList.toggle('hidden', !dreamPartsOpen); if (dreamPartsOpen) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }
         const dp = e.target.closest('[data-daypart]');
         if (dp) { dreamDayPartToggle(dp.dataset.daypart); return; }
+        const ds = e.target.closest('[data-daystar]');
+        if (ds) { dreamDayStar(ds.dataset.daystar, ds); return; }
+        const dg = e.target.closest('[data-daygo]');
+        if (dg) { dreamDayGo(dg.dataset.daygo); return; }
+        const da = e.target.closest('[data-dayai]');
+        if (da) { dreamDayAi(da.dataset.dayai, da); return; }
+        const au = e.target.closest('[data-aiuse]');
+        if (au) { dreamDayAiUse(au.dataset.aiuse); return; }
+        const ak = e.target.closest('[data-aikeep]');
+        if (ak) { dreamDayAiKeep(ak.dataset.aikeep); return; }
+        if (e.target.closest('[data-dayshare]')) { dreamDayShare(); return; }
         const tb = e.target.closest('[data-tab]');
         if (tb) { dreamFlushDraft(); dreamTab = tb.dataset.tab; dreamRender(); return; }
         const pc = e.target.closest('[data-pcat]');
@@ -444,6 +624,9 @@ function dreamDaySave(el) {
         }
         if (error) { showAppToast(t('nm_save_error'), 'error'); return; }
         if (el.isConnected) { el.classList.add('is-saved'); setTimeout(() => el.classList.remove('is-saved'), 1400); }
+        // ☆ and the small buttons appear with the first line (and leave when the line is erased)
+        if (!text) delete dreamAiSugg[q];
+        if (el.isConnected) dreamDayPartRefresh(q);
     }).catch(() => {});
 }
 

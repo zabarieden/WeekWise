@@ -281,6 +281,11 @@ const LETTER = {
     name: "letter", description: "A small warm letter.",
     input_schema: { type: "object", properties: { text: { type: "string", description: "the letter, 60–110 words, one or two short paragraphs" } }, required: ["text"] },
 };
+// the dream journal (12-23, "AI writes with me" in "My dream day"): one part of the day, written as if it is happening now
+const DREAMLINE = {
+    name: "dream_line", description: "The person's line for one part of their dream day, written as if it is happening now.",
+    input_schema: { type: "object", properties: { text: { type: "string", description: "the new line: 1–2 short sentences, at most 190 characters, in the present tense" } }, required: ["text"] },
+};
 const FLORA = {
     name: "flora", description: "Flora's short answer.",
     input_schema: {
@@ -328,6 +333,7 @@ const TRIVIA = {
 const ROOM_ABOUT = "You are a gentle helper in the secret room of NOT10 Nourish+, a warm, private place for writing, calm and dreams inside a gentle program (its motto \"not 10\": progress, not perfection). You write like a kind, calm friend: short, simple and warm.";
 const GENIE_ABOUT = "You are the gentle forest spirit from the lamp in the secret room of NOT10 Nourish+ (a gentle program; its motto \"not 10\": progress, not perfection). You help turn a wish into small, real steps.";
 const FLORA_ABOUT = "You are Flora, the calm, gentle yoga teacher of the forest in the secret room of NOT10 Nourish+ (its motto \"not 10\": progress, not perfection). You talk softly in the first person, short and kind, like a warm teacher who really listens.";
+const DREAM_ABOUT = "You are a small, warm helper in the dream journal of NOT10, a gentle planner app (its motto \"not 10\": progress, not perfection). The person describes their dream day, part by part (the morning, the food, the work and so on), as if it is already their life.";
 const TRIVIA_ABOUT = "You write a small, cheerful quiz for the game machine in the secret room of NOT10 Nourish+, a gentle daily-menu program (its motto \"not 10\": progress, not perfection).";
 
 const MOVE_KINDS = ["walking", "running", "cycling", "strength", "functional", "hiit", "yoga", "pilates", "dance", "custom"];
@@ -501,6 +507,11 @@ const MODES: Record<string, Mode> = {
         tool: STEP, maxTokens: 400, cache: "user", about: CH_ABOUT,
         rules: "Yesterday the person did not mark their challenge. The facts give the challenge, how far it is, and what they tapped or wrote about what got in the way. Use the small_step tool: one short warm sentence that it is completely fine and one day does not erase the progress (no guilt, no \"you should\"), and ONE small, concrete step for today that makes the challenge easier with exactly that obstacle (for example: tired → a smaller version; busy → put it at a fixed time; an event → plan it before; forgot → a reminder or a note in a visible place).",
     },
+    // ---- the dream journal (12-23): "AI writes with me" ----
+    dreamday: {
+        tool: DREAMLINE, maxTokens: 400, cache: "user", about: DREAM_ABOUT,
+        rules: "The facts give one part of the person's dream day, and the person wrote their short line for it. Use the dream_line tool: write their line again as a vivid, warm moment in the present tense, as if this part of the day is happening right now (for example \"I wake up at seven to soft light, a coffee on the balcony and a quiet street\"). Keep everything they wrote – their facts, places, names, times, numbers and wishes – and add only small details of the senses and the feeling (light, a smell, a sound, calm, joy) that fit; never add big new facts they did not write (money amounts, people, places, jobs, a body size). At most 190 characters, 1–2 short sentences. Grammatical gender: this is the person's own line about themselves – if their words show a gender, keep exactly that gender; if they do not, write without gendered forms (in Hebrew: noun phrases and impersonal phrasing, for example \"בוקר רך, קפה במרפסת ורחוב שקט\"). If the line is harsh or unsafe about themselves (for example eating very little or hurting their body), write a kind, healthy version of the same wish instead.",
+    },
     // ---- the workouts screen (12-20): 41, 48, 46, 49 ----
     quick: {
         tool: MOVE, maxTokens: 900, cache: "user", about: MOVE_ABOUT,
@@ -554,7 +565,7 @@ Deno.serve(async (req) => {
         if (image && (image.length > 6_000_000 || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mediaType))) return jsonResponse({ error: "bad_image" }, 400);
         if (mode.image === "required" && !image) return jsonResponse({ error: "missing_image" }, 400);
         if (!mode.image && image) return jsonResponse({ error: "bad_image" }, 400);
-        const needsText = ["event", "holiday", "travel", "convert", "explain", "times", "mych", "skyask", "worry", "genie", "flora"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
+        const needsText = ["event", "holiday", "travel", "convert", "explain", "times", "mych", "skyask", "worry", "genie", "flora", "dreamday"].includes(modeName) || (modeName === "fridge" && !image) || (modeName === "restaurant" && !image);
         if (needsText && text.length < 2) return jsonResponse({ error: "missing_text" }, 400);
 
         const plan = num(ctx.plan, 0, 5000);
@@ -613,7 +624,7 @@ Deno.serve(async (req) => {
 
         const langRule = `- Write every text in ${languageName}, simple and natural` +
             (REGISTER[language] ? ` (${REGISTER[language]})` : "") +
-            (language === "he" ? "; in Hebrew never use gendered forms: use infinitives and impersonal phrasing (\"אפשר\", \"כדאי\", \"לשתות\", \"לבחור\"), never gendered second-person verbs or adjectives and never slash forms" : "") +
+            (language === "he" && modeName !== "dreamday" ? "; in Hebrew never use gendered forms: use infinitives and impersonal phrasing (\"אפשר\", \"כדאי\", \"לשתות\", \"לבחור\"), never gendered second-person verbs or adjectives and never slash forms" : "") +
             ".\n";
         const system =
             (mode.about || "You are a small helper inside NOT10 Nourish+, a gentle daily-menu program in the NOT10 planner app (its motto \"not 10\": progress, not perfection). The person follows a calorie menu and wants a quick, kind, practical answer.") + "\n\n" +
@@ -729,6 +740,9 @@ Deno.serve(async (req) => {
         } else if (mode.tool === LETTER) {
             const t1 = txt(input.text, 900);
             if (t1.length > 20) result = { text: t1 };
+        } else if (mode.tool === DREAMLINE) {
+            const t1 = txt(input.text, 200);
+            if (t1.length > 2) result = { text: t1 };
         } else if (mode.tool === FLORA) {
             const t1 = txt(input.text, 320);
             if (t1.length > 2) result = { text: t1, next: ["pose_tree", "pose_child", "pose_heart"].includes(input.next) ? input.next : "" };
