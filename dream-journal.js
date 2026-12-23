@@ -44,6 +44,15 @@ const DJ_HOME_MAX = 3;
 function djHomeRows() {
     return (djRows || []).filter(r => r.on_home && !r.done_at).sort((a, b) => String(a.created_at || '').localeCompare(String(b.created_at || ''))).slice(0, DJ_HOME_MAX);
 }
+// 🩶 the look of the home line (her 12-23: a silver, futuristic option next to the colors - e.g. for men): 'silver' or 'color'.
+// The same on every device (sync-prefs.js). In light mode the colors follow the theme (theme.css .home-dream-line)
+const DJ_HOME_LOOKS = ['color', 'silver'];
+function djHomeLookKey() { return 'weekwise_dj_home_look_' + (currentUserId || ''); }
+function djHomeLook() { try { return localStorage.getItem(djHomeLookKey()) === 'silver' ? 'silver' : 'color'; } catch { return 'color'; } }
+function djHomeLookHtml(r) {
+    const cur = djHomeLook();
+    return `<div class="dj-look-row${r.on_home ? '' : ' hidden'}" role="radiogroup" aria-label="${djEsc(t('dj_home_look'))}"><span class="dj-look-lbl">${djEsc(t('dj_home_look'))}</span><span class="dj-look-chips">${DJ_HOME_LOOKS.map(k => `<button type="button" class="dj-look-chip is-${k}${cur === k ? ' is-on' : ''}" role="radio" aria-checked="${cur === k}" data-djlook="${k}"><i aria-hidden="true"></i>${djEsc(t('dj_home_look_' + k))}</button>`).join('')}</span></div>`;
+}
 function djDoneRows() { return (djRows || []).filter(r => r.done_at).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at))); }
 function djDate(v) {
     if (!v) return '';
@@ -285,6 +294,7 @@ function djJournalHtml(r) {
             <ol class="dj-pages">${djPagesHtml(r)}</ol>
         </section>
         <label class="dj-switch-row"><span>${djEsc(t('dj_on_home'))}</span><input type="checkbox" class="dj-switch" data-djhome role="switch" ${r.on_home ? 'checked' : ''}></label>
+        ${djHomeLookHtml(r)}
         ${ask}
         ${djAsk ? '' : `<button type="button" class="dj-link" data-djdel>${djEsc(t('dj_delete'))}</button>`}
     </div>`;
@@ -373,8 +383,15 @@ function djWire(body) {
             return;
         }
         if (!await djUpdate(r, { on_home: home.checked })) { home.checked = !home.checked; return; }
+        const lookRow = body.querySelector('.dj-look-row');
+        if (lookRow) lookRow.classList.toggle('hidden', !home.checked);
         djHomeRender();
     });
+    body.querySelectorAll('[data-djlook]').forEach(b => b.addEventListener('click', () => {
+        try { localStorage.setItem(djHomeLookKey(), b.dataset.djlook); } catch { }
+        body.querySelectorAll('[data-djlook]').forEach(x => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-checked', String(on)); });
+        djHomeRender();
+    }));
 }
 function djScrollEnd() { const b = djBody(); const a = b && b.querySelector('.dj-ask'); if (a) a.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 function djSaveField(el, now) {
@@ -590,6 +607,7 @@ async function djHomeRender() {
             : `<span class="hdl-ic hdl-star" aria-hidden="true">${DJ_HOME_STAR}</span><button type="button" class="hdl-open" data-hdlopen><b>${djEsc(t('dj_home_label'))}</b> <span>${djEsc(r.title)}</span></button>`}</div>`;
     }).join('');
     el.setAttribute('aria-label', t('dj_menu'));
+    el.classList.toggle('is-silver', djHomeLook() === 'silver');
     el.classList.remove('hidden');
     el.querySelectorAll('.hdl-row').forEach(row => {
         const id = row.dataset.dj;

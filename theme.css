@@ -18355,12 +18355,41 @@ html[dir="rtl"] .home-dream-line { padding: 4px 2px 8px; }
 .hdl-ic.hdl-star { width: 18px; height: 18px; color: #ff8fd8; filter: drop-shadow(0 0 4px rgba(255, 143, 216, .85)); }
 .hdl-ic.hdl-star svg { width: 15px; height: 15px; }
 html.light-mode .home-dream-line { color: var(--text-primary); text-shadow: none; }
-html.light-mode .home-dream-line::after { background: linear-gradient(90deg, transparent, #db2777 28%, #0891b2 72%, transparent); box-shadow: 0 0 8px rgba(219, 39, 119, .3); }
-html.light-mode .home-dream-line .hdl-open b { color: #db2777; text-shadow: 0 0 8px rgba(219, 39, 119, .25); }
-html.light-mode .home-dream-line .hdl-check { border-color: #db2777; box-shadow: 0 0 6px rgba(219, 39, 119, .3); }
-html.light-mode .home-dream-line .hdl-check:hover, html.light-mode .home-dream-line .hdl-check:focus-visible { color: rgba(219, 39, 119, .6); }
-html.light-mode .home-dream-line .hdl-check.is-done { background: linear-gradient(135deg, #db2777, #7c3aed); }
-html.light-mode .hdl-ic.hdl-star { color: #db2777; filter: drop-shadow(0 0 3px rgba(219, 39, 119, .45)); }
+/* light mode: the theme's own color instead of a fixed pink (her 12-23, a light brown theme still showed pink) */
+html.light-mode .home-dream-line::after { background: linear-gradient(90deg, transparent, var(--accent-purple) 28%, var(--accent-purple-light, var(--accent-pink)) 72%, transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent-purple) 30%, transparent); }
+html.light-mode .home-dream-line .hdl-open b { color: var(--accent-purple-text, var(--accent-purple)); text-shadow: 0 0 8px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
+html.light-mode .home-dream-line .hdl-check { border-color: var(--accent-purple); box-shadow: 0 0 6px color-mix(in srgb, var(--accent-purple) 30%, transparent); }
+html.light-mode .home-dream-line .hdl-check:hover, html.light-mode .home-dream-line .hdl-check:focus-visible { color: color-mix(in srgb, var(--accent-purple) 60%, transparent); }
+html.light-mode .home-dream-line .hdl-check.is-done { background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-light, var(--accent-pink))); }
+html.light-mode .hdl-ic.hdl-star { color: var(--accent-purple); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent-purple) 45%, transparent)); }
+/* 🩶 silver (her 12-23: "משהו כסוף כזה יפה עתידני"): cool chrome light, a soft shine that passes along the line */
+.home-dream-line.is-silver::after { background: linear-gradient(90deg, transparent, #b8c4d4 22%, #f4f7fb 50%, #a9b8cc 78%, transparent); background-size: 220% 100%; box-shadow: 0 0 10px rgba(198, 214, 236, .55); animation: hdlSilverShine 5s ease-in-out infinite; }
+.home-dream-line.is-silver .hdl-open b { color: #e3eaf3; text-shadow: 0 0 10px rgba(190, 210, 236, .75); }
+.home-dream-line.is-silver .hdl-check { border-color: #cfd9e6; box-shadow: 0 0 8px rgba(190, 210, 236, .55), inset 0 0 6px rgba(190, 210, 236, .25); }
+.home-dream-line.is-silver .hdl-check:hover, .home-dream-line.is-silver .hdl-check:focus-visible { color: rgba(214, 226, 241, .75); }
+.home-dream-line.is-silver .hdl-check.is-done { background: linear-gradient(135deg, #f4f7fb, #94a3b8); color: #1f2937; }
+.home-dream-line.is-silver .hdl-ic.hdl-star { color: #e3eaf3; filter: drop-shadow(0 0 4px rgba(198, 214, 236, .9)); }
+html.light-mode .home-dream-line.is-silver::after { background: linear-gradient(90deg, transparent, #64748b 22%, #cbd5e1 50%, #64748b 78%, transparent); background-size: 220% 100%; box-shadow: 0 0 6px rgba(100, 116, 139, .3); }
+html.light-mode .home-dream-line.is-silver .hdl-open b { color: #475569; text-shadow: 0 0 6px rgba(148, 163, 184, .35); }
+html.light-mode .home-dream-line.is-silver .hdl-check { border-color: #64748b; box-shadow: 0 0 6px rgba(100, 116, 139, .3); }
+html.light-mode .home-dream-line.is-silver .hdl-check:hover, html.light-mode .home-dream-line.is-silver .hdl-check:focus-visible { color: rgba(100, 116, 139, .6); }
+html.light-mode .home-dream-line.is-silver .hdl-check.is-done { background: linear-gradient(135deg, #94a3b8, #475569); color: #fff; }
+html.light-mode .home-dream-line.is-silver .hdl-ic.hdl-star { color: #64748b; filter: drop-shadow(0 0 3px rgba(100, 116, 139, .45)); }
+@keyframes hdlSilverShine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .home-dream-line.is-silver::after { animation: none; } }
+/* the choice inside the journal, right under "Show on the home screen" */
+.dj-look-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: -4px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--border-color); background: var(--bg-row); }
+.dj-look-row.hidden { display: none; }
+.dj-look-lbl { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.dj-look-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dj-look-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.dj-look-chip i { flex: none; width: 14px; height: 14px; border-radius: 50%; }
+.dj-look-chip.is-color i { background: linear-gradient(135deg, #ff8fd8, #7ef9ff); }
+html.light-mode .dj-look-chip.is-color i { background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-light, var(--accent-pink))); }
+.dj-look-chip.is-silver i { background: linear-gradient(135deg, #f4f7fb, #94a3b8 60%, #e2e8f0); box-shadow: 0 0 4px rgba(198, 214, 236, .6); }
+.dj-look-chip.is-on { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); font-weight: 800; }
+.dj-look-chip:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+
 /* the dream list in "For me": open a journal for this dream */
 .dream-to-dj { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(139, 92, 246, .35); background: rgba(139, 92, 246, .1); color: inherit; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .dream-to-dj .dj-book-svg { width: 18px; height: 18px; }
