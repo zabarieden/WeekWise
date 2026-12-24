@@ -1113,6 +1113,7 @@ function rcpMailFilters() {
 
 async function rcpMailLoad() {
     if (!supabaseClient || !currentUserId) return;
+    if (typeof gmlPreload === 'function') gmlPreload();
     const { data, error } = await supabaseClient.from('receipt_inbox').select('*')
         .eq('user_id', currentUserId).order('received_at', { ascending: false }).limit(100);
     rcpMail.items = error ? [] : (data || []);
@@ -1129,7 +1130,9 @@ function rcpMailRender() {
     const box = document.getElementById('rcp-mail-box');
     if (!box) return;
     box.classList.toggle('has-items', !!n);
-    const head = `<button type="button" class="rcp-inbox-head" onclick="rcpOpenMail()">${RCP_MAIL_SVG}<span class="rcp-inbox-title">${rcpEsc(t('rcp_mail_title'))}</span>${n ? `<span class="rcp-mail-n"><bdi>${n > 99 ? '99+' : n}</bdi></span>` : ''}<svg class="rcp-ic rcp-inbox-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
+    // 📥 "חיבור ל-Gmail" (gmail-import.js): מתחת לכותרת - הספירה בזמן שחשבוניות נכנסות, או השורה הזוהרת "חשבוניות חדשות מ-Gmail"
+    const gmRow = typeof gmlRowHtml === 'function' ? `<div id="gml-row-slot">${gmlRowHtml()}</div>` : '';
+    const head = `<button type="button" class="rcp-inbox-head" onclick="rcpOpenMail()">${RCP_MAIL_SVG}<span class="rcp-inbox-title">${rcpEsc(t('rcp_mail_title'))}</span>${n ? `<span class="rcp-mail-n"><bdi>${n > 99 ? '99+' : n}</bdi></span>` : ''}<svg class="rcp-ic rcp-inbox-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` + gmRow;
     if (!n) { box.innerHTML = head; return; }
     box.innerHTML = head + `
         <ul class="rcp-mail-list">${rcpMail.items.map(it => {
@@ -1333,6 +1336,7 @@ function rcpLinkify(line) {
 function rcpMailAddr() { return rcpMail.token ? `${rcpMail.token}@${RCP_MAIL_DOMAIN}` : ''; }
 async function rcpOpenMail() {
     if (!supabaseClient || !currentUserId) return;
+    if (typeof gmlPreload === 'function') gmlPreload();
     rcpMailSheet('loading');
     openModal('modal-rcp-mail');
     const { data, error } = await supabaseClient.rpc('inbound_address', { p_reset: false });
@@ -1406,8 +1410,9 @@ function rcpMailSheet(state) {
                 <button type="button" class="rcp-small-btn is-main rcp-step-next" onclick="rcpStepNext(${n})">${rcpEsc(t(n === steps.length ? 'rcp_mail_finish' : 'rcp_mail_next'))}</button></div>
         </details>`;
     }).join('');
-    // ✉️ המשפט "מגדירים פעם אחת ב-Gmail..." גר בשורה הראשונה של ה-i שלמעלה (בקשתה 12-09: שיישאר, בקטן), ולא בכרטיס שנעלם
-    body.innerHTML = head + `
+    // ✉️ המשפט "מגדירים פעם אחת ב-Gmail..." גר בשורה הראשונה של ה-i שלמעלה (בקשתה 12-09: שיישאר, בקטן), ולא בכרטיס שנעלם.
+    // 📥 מעל הכתובת: "חיבור ל-Gmail" (gmail-import.js) - למי שיש לו אותו
+    body.innerHTML = head + (typeof gmlCardHtml === 'function' ? gmlCardHtml() : '') + `
         <div class="rcp-mail-addr"><span class="rcp-mail-email" dir="ltr">${rcpEsc(rcpMailAddr()).replace('@', '@<wbr>')}</span>${copy('addr', true)}</div>
         <details class="rcp-mail-auto"${rcpMail.autoOpen ? ' open' : ''} ontoggle="rcpMailAutoToggle(this)">
             <summary>${RCP_MAIL_SVG}<span>${rcpEsc(t('rcp_mail_auto'))}</span></summary>
@@ -1425,7 +1430,7 @@ function rcpMailSheet(state) {
 function rcpMailHelpHtml(line) {
     return `<details class="rcp-mail-help">
             <summary><span>${rcpEsc(t('rcp_mail_help'))}</span><svg class="rcp-ic rcp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-            <ul class="rcp-step-list">${line('rcp_mail_h1') + line('rcp_mail_h2') + line('rcp_mail_h3') + line('rcp_mail_h4')}</ul>
+            <ul class="rcp-step-list">${line('rcp_mail_h1') + line('rcp_mail_h5') + line('rcp_mail_h2') + line('rcp_mail_h3') + line('rcp_mail_h4')}${typeof gmlAvailable === 'function' && gmlAvailable() ? line('rcp_mail_h6') : ''}</ul>
         </details>`;
 }
 // טלפון = מסך מגע קטן (טאבלט מקבל את Gmail המלא בדפדפן, ולכן נשאר עם ההוראות הרגילות)
