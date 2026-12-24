@@ -177,13 +177,16 @@ function nmSlotOpts(plan, slot) {
     if (!s) return [];
     const keys = Object.keys(s.options);
     if (!/^snack/.test(slot)) return keys;
-    const dessert = nmDessertActive();
-    return keys.filter(k => !!s.options[k].dessert === dessert);
+    // "2 meals + something sweet": only the sweet things (with the protein drink and ice cream - popcorn, peanut puffs and edamame
+    // are not sweet). Every other day shape: the usual snacks AND the sweet things and new snacks - a big choice (her ask
+    // 2026-12-24: "בבחירות למה אין מעדנים ועוד כל מיני דברים באמצע?")
+    if (nmDessertActive()) return keys.filter(k => s.options[k].dessert || (s.options[k].treat && s.options[k].sweet));
+    return keys;
 }
 function nmHasOpt(plan, slot, opt) { return nmSlotOpts(plan, slot).includes(opt); }
 function nmFirstOpt(plan, slot) { return nmSlotOpts(plan, slot)[0] || 'A'; }
 function nmParseItem(key) {
-    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-N])$/.exec(key || '');
+    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-S])$/.exec(key || '');
     return m && nmSlotOptsAll(Number(m[1]), m[2]).includes(m[3]) ? { key, plan: Number(m[1]), slot: m[2], opt: m[3] } : null;
 }
 // ארוחה אישית (מהארוחות הקבועות או מכתיבה ל-AI) - מפתח c_<uuid> מטבלת new_me_custom_meals
@@ -202,7 +205,7 @@ function nmItemInfo(key) {
     if (!p) return null;
     const o = NEW_ME_PLANS[p.plan][p.slot].options[p.opt];
     const n = nmOptNutrition(p.plan, p.slot, p.opt);
-    return { ...p, kcal: n.kcal, protein: n.protein, small: !!o.small, fixed: !!o.dessert };
+    return { ...p, kcal: n.kcal, protein: n.protein, small: !!o.small, fixed: !!(o.dessert || o.treat) };
 }
 // 🧈 הבחירות שבתוך אפשרות (NEW_ME_PICKS, לפי בקשה מפורשת, 2026-10-14): בשאלון - מה שנבחר בו, אחרת מה שנשמר בפרופיל,
 // ועד שבוחרים - ברירת המחדל. בטקסט: "זה או זה או זה"
@@ -375,8 +378,8 @@ function nmDinnerDefault() {
 }
 function nmPermanentKey(slot) {
     const v = (nmProfile && nmProfile['choice_' + slot]) || (slot === 'meal3' ? nmDinnerDefault() : 'A');
-    if (/^[A-N]$/.test(v) && nmHasOpt(nmProfile.plan, slot, v)) return nmItemKey(nmProfile.plan, slot, v);
-    return nmValidKey(v) && !/^[A-N]$/.test(v) ? v : nmItemKey(nmProfile.plan, slot, nmFirstOpt(nmProfile.plan, slot));
+    if (/^[A-S]$/.test(v) && nmHasOpt(nmProfile.plan, slot, v)) return nmItemKey(nmProfile.plan, slot, v);
+    return nmValidKey(v) && !/^[A-S]$/.test(v) ? v : nmItemKey(nmProfile.plan, slot, nmFirstOpt(nmProfile.plan, slot));
 }
 function nmIsOverride(slot) { return !!(nmToday && nmToday.overrides && nmValidKey(nmToday.overrides[slot])); }
 function nmTodayKey(slot) { return nmIsOverride(slot) ? nmToday.overrides[slot] : nmPermanentKey(slot); }
@@ -389,7 +392,7 @@ function nmSlotKcalHtml(slot) {
     return `<bdi dir="ltr">${nmFmt(nmSlotShownKcal(slot))}</bdi> ${nmEsc(t('calories_unit'))}`;
 }
 // לשאלון: האות שנבחרה לכל משבצת (פריט מכל התפריט → A)
-function nmChoice(slot) { const v = nmProfile && nmProfile['choice_' + slot]; return /^[A-N]$/.test(v || '') && nmHasOpt(nmProfile.plan, slot, v) ? v : (nmProfile ? (slot === 'meal3' && !v ? nmDinnerDefault() : nmFirstOpt(nmProfile.plan, slot)) : 'A'); }
+function nmChoice(slot) { const v = nmProfile && nmProfile['choice_' + slot]; return /^[A-S]$/.test(v || '') && nmHasOpt(nmProfile.plan, slot, v) ? v : (nmProfile ? (slot === 'meal3' && !v ? nmDinnerDefault() : nmFirstOpt(nmProfile.plan, slot)) : 'A'); }
 // שתי אהובות לכל ארוחה (לפי בקשה מפורשת: "מתוך 6 אפשרויות או 4 הם יבחרו ב2 שהן הכי אוהבים וזה יהיה רשום בתפריט או זה
 // או זה"): choice_<slot> = הראשונה (מה שמוצג), choice2_<slot> = השנייה - בכל יום נגיעה בה מחליפה אליה להיום
 // ארוחה אישית (c_...) כ'או' - גם היא נשארת בבניית התפריט (נכנסת מ'ארוחה משלי' או מהעוזר)
@@ -2326,7 +2329,7 @@ function nmQuizItem(q, slot) {
     const P = NEW_ME_PLANS[q.plan][slot];
     const opt = nmHasOpt(q.plan, slot, choice) ? choice : nmFirstOpt(q.plan, slot);
     const n = nmOptNutrition(q.plan, slot, opt);
-    return { key: opt, kcal: n.kcal, protein: n.protein, small: !!P.options[opt].small, fixed: !!P.options[opt].dessert };
+    return { key: opt, kcal: n.kcal, protein: n.protein, small: !!P.options[opt].small, fixed: !!(P.options[opt].dessert || P.options[opt].treat) };
 }
 function nmQuizOptionHtml(q, slot, key, info) {
     const picked = q.choices[slot] === key || (q.choices2 && q.choices2[slot] === key);
@@ -6621,7 +6624,7 @@ function nmSoftWeekRowHtml(sw) {
 // A row under the menu opens 3 easy ways to make it, "add to the shopping list" and "tasted and liked" (→ the likes, so the
 // menu can use it). ✕ = not this week. The week's food is kept, so it does not change in the middle of the week.
 // Diets: vegetarian / vegan hide what they hide (nmlHidden), gluten-free leaves out oats, lower-carb the grains
-const NM_NF_FOODS = { p: ['edamame', 'tofu', 'legumes', 'beans', 'salmon', 'turkey'], c: ['quinoa', 'buckwheat', 'sweet_potato', 'oats'], f: ['tahini', 'avocado', 'seeds'], v: ['cauliflower', 'eggplant', 'mushrooms'] };
+const NM_NF_FOODS = { p: ['edamame', 'tofu', 'legumes', 'beans', 'salmon', 'turkey'], c: ['quinoa', 'buckwheat', 'sweet_potato', 'oats'], f: ['tahini', 'avocado', 'seeds'], v: ['cauliflower', 'eggplant', 'mushrooms'], s: [] };
 const NM_NF_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#efe6ff"/><path d="M16 25v-9" stroke="#5fbf86" stroke-width="2" stroke-linecap="round"/><path d="M16 17c0-4.4 2.8-7.2 7.8-7.2 0 4.6-2.9 7.2-7.8 7.2z" fill="#7fd6a0"/><path d="M16 19.5c0-3.8-2.5-6.3-6.8-6.3 0 4 2.5 6.3 6.8 6.3z" fill="#5fbf86"/><circle cx="23.4" cy="22.6" r="2.2" fill="#ffb3dc"/><circle cx="8.8" cy="22.8" r="1.5" fill="#ffd88a"/></svg>';
 function nmNfKey() { return `weekwise_nm_newfood_${currentUserId}`; }
 function nmNfData() { try { const v = JSON.parse(localStorage.getItem(nmNfKey()) || 'null'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } }

@@ -87,6 +87,8 @@ const NMC_SWAPS = {
         protein_yogurt: [['soy_yogurt', 1]], lf_yogurt: [['soy_yogurt', 1]], protein_pudding: [['soy_pudding', 1]], lf_pudding: [['soy_pudding', 1]],
         milk: [['plant_milk', 1]], lf_milk: [['plant_milk', 1]], honey_silan: [['silan', 1]], light_mayo_tahini: [['tahini', 0.5]],
         protein_bar: [['vegan_bar', 1]],
+        // the new snacks (2026-12-24)
+        protein_drink: [['plant_protein_drink', 1]], protein_icecream: [['popsicle', 1]],
     },
     gf: {
         bread: [['gf_bread', 1]], whole_bread: [['gf_bread', 1]], spelt_bread: [['gf_bread', 1]],
@@ -96,7 +98,7 @@ const NMC_SWAPS = {
         rice_couscous_sweet_potato: [['rice_quinoa', 1]], tuna_cheese_muffin: [['gf_muffin', 1]], cheese_muffin: [['gf_muffin', 1]],
         couscous: [['rice', 1]],
     },
-    lf: { milk: [['lf_milk', 1]], protein_yogurt: [['lf_yogurt', 1]], protein_pudding: [['lf_pudding', 1]], soft_cheese: [['lf_soft_cheese', 1]] },
+    lf: { milk: [['lf_milk', 1]], protein_yogurt: [['lf_yogurt', 1]], protein_pudding: [['lf_pudding', 1]], soft_cheese: [['lf_soft_cheese', 1]], protein_drink: [['lf_protein_drink', 1]], protein_icecream: [['popsicle', 1]] },
 };
 // the new ingredients in the shopping list groups
 [['grains', ['gf_bread', 'gf_pita', 'gf_tortilla', 'gf_granola', 'gf_oats', 'gf_cereal', 'gf_pasta', 'whole_bread', 'brown_rice_quinoa', 'nosugar_cereal', 'whole_crispbread', 'rice', 'quinoa', 'couscous']],
@@ -242,6 +244,7 @@ const NMC_PROT = {
     bread: 2.7, whole_bread: 3.5, spelt_bread: 3, spelt_pita: 4, tortilla: 5,
     avocado: 0.02, tahini: 0.17, peanut_butter: 0.25, lk_almond_butter: 0.21, lk_nuts: 0.2, lk_olives: 0.01, lk_seeds: 0.2,
     almonds: 0.25, walnuts_almonds: 0.3, chia_flax: 0.7,
+    protein_drink: 25, lf_protein_drink: 25, plant_protein_drink: 20, protein_icecream: 12, popcorn: 0.12, peanut_puffs: 0.15,
 };
 function nmcProteinDelta(key) {
     const ings = typeof NEW_ME_INGREDIENTS !== 'undefined' && NEW_ME_INGREDIENTS[key];

@@ -262,6 +262,73 @@ function cookie(seed = 91) { return `<circle cx="0" cy="3" r="25" fill="rgba(60,
 function popsicle() { return `<g transform="rotate(-25)"><rect x="-4" y="26" width="8" height="34" rx="4" fill="#e7c88e" stroke="#cfa86a" stroke-width="1"/><path d="M-18 -34Q-18 -44 -8 -44L8 -44Q18 -44 18 -34L18 30Q18 34 14 34L-14 34Q-18 34-18 30Z" fill="url(#pl-pop)"/><path d="M-10 -36L-10 22" stroke="rgba(255,255,255,.45)" stroke-width="4" stroke-linecap="round"/>` + scatter(10, 28, 12, 95, (x, y) => `<circle cx="${N(x + 2)}" cy="${N(y - 6)}" r="1" fill="#ffe0ea"/>`) + `</g>`; }
 function bakedApple() { return `<circle r="25" fill="#b84a36"/><path d="${blob(25, 25, 0.12, 97, 12)}" fill="#c25b3e"/><path d="M-14 -6q6 4 12 0M-10 8q7 -3 14 2M4 -14q4 6 10 4" stroke="#8a3424" stroke-width="1.6" fill="none"/><ellipse cx="0" cy="0" rx="9" ry="8" fill="#f1cf8a"/><ellipse cx="0" cy="0" rx="5" ry="4.4" fill="#d9a35a"/>` + scatter(22, 22, 22, 98, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r=".9" fill="#6b3a1f" opacity=".8"/>`) + `<path d="M0 -4L1 -12" stroke="#6b3a1f" stroke-width="2.4" stroke-linecap="round"/><path d="M27 8q6 6 2 12" stroke="rgba(214,140,70,.6)" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
 const chiaDots = (rx, ry, seed = 99) => scatter(rx, ry, 24, seed, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r=".9" fill="#2b2b33"/>`);
+// ---------- the big snack choice (2026-12-24): a protein drink, popcorn, peanut puffs, edamame, protein ice cream ----------
+// a drink bottle seen from the side: a soft lilac label with no writing on it, a ridged cap
+function drinkBottle() {
+    const bot = 66, top = -34, w = 27, nw = 12;
+    const body = `M${-w} ${bot - 10}L${-w} ${top + 26}Q${-w} ${top + 6} ${-nw} ${top - 4}L${-nw} ${top - 12}L${nw} ${top - 12}L${nw} ${top - 4}Q${w} ${top + 6} ${w} ${top + 26}L${w} ${bot - 10}Q${w} ${bot} ${w - 10} ${bot}L${-w + 10} ${bot}Q${-w} ${bot} ${-w} ${bot - 10}Z`;
+    let ridges = '';
+    for (let x = -nw + 1; x <= nw - 1; x += 4) ridges += `<path d="M${x} ${top - 31}V${top - 15}" stroke="#7258c2" stroke-width="1.2"/>`;
+    return `<ellipse cx="0" cy="${bot + 3}" rx="${w + 10}" ry="6" fill="rgba(60,30,80,.16)"/>`
+        + `<path d="${body}" fill="url(#pl-cup)" stroke="#d6cfe6" stroke-width="1.4"/>`
+        + `<path d="M${-w + 1} ${top + 34}H${w - 1}V${bot - 16}H${-w + 1}Z" fill="#cfc0f2"/><path d="M${-w + 1} ${top + 52}Q${-w / 2} ${top + 44} 0 ${top + 52}T${w - 1} ${top + 52}V${bot - 16}H${-w + 1}Z" fill="#b29ce6"/>`
+        + `<circle cx="0" cy="${top + 47}" r="7" fill="#f6f1ff" opacity=".9"/><path d="M-3 ${top + 47}h6M0 ${top + 44}v6" stroke="#9a82dc" stroke-width="1.8" stroke-linecap="round"/>`
+        + `<rect x="${-nw - 3}" y="${top - 33}" width="${(nw + 3) * 2}" height="22" rx="4" fill="#8f73d6"/>${ridges}<rect x="${-nw - 3}" y="${top - 33}" width="${(nw + 3) * 2}" height="5" rx="2.5" fill="#a990e8"/>`
+        + `<path d="M${-w + 7} ${top + 30}L${-w + 7} ${bot - 14}" stroke="#ffffff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>`;
+}
+// a short glass with a light cocoa drink in it, from the side
+function drinkGlass() {
+    const top = -26, bot = 30, wt = 21, wb = 17;
+    const body = `M${-wt} ${top}L${-wb} ${bot - 5}Q${-wb} ${bot} ${-wb + 5} ${bot}L${wb - 5} ${bot}Q${wb} ${bot} ${wb} ${bot - 5}L${wt} ${top}Z`;
+    const lvl = top + 12, xAt = y => wt - (wt - wb) * (y - top) / (bot - top);
+    return `<ellipse cx="0" cy="${bot + 3}" rx="${wb + 8}" ry="4.5" fill="rgba(60,30,80,.15)"/>`
+        + `<path d="M${N(-xAt(lvl) + 1.5)} ${lvl}L${-wb + 2} ${bot - 4}Q0 ${bot - 1} ${wb - 2} ${bot - 4}L${N(xAt(lvl) - 1.5)} ${lvl}Z" fill="#c9a07a"/>`
+        + `<ellipse cx="0" cy="${lvl}" rx="${N(xAt(lvl) - 1.5)}" ry="4" fill="#dcb892"/><ellipse cx="-4" cy="${lvl - .6}" rx="6" ry="1.4" fill="#f2dcc0" opacity=".7"/>`
+        + `<path d="${body}" fill="rgba(215,232,245,.22)" stroke="#c4d3e0" stroke-width="1.6"/><ellipse cx="0" cy="${top}" rx="${wt}" ry="4.5" fill="none" stroke="#cfdbe6" stroke-width="1.6"/>`
+        + `<path d="M${-wt + 5} ${top + 7}L${-wb + 4} ${bot - 8}" stroke="#ffffff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`;
+}
+// one popped corn: a soft cloud of puffs with one outline around all of them, a light shade inside, sometimes the golden hull
+const popKernel = (x, y, a, r) => {
+    const c = [];
+    for (let i = 0; i < 5; i++) { const ang = i / 5 * Math.PI * 2 + r(); c.push([N(Math.cos(ang) * (2.6 + r() * 1.6)), N(Math.sin(ang) * (2.2 + r() * 1.4)), N(2.6 + r() * 1.6)]); }
+    c.push([0, 0, 3.4]);
+    const out = c.map(([cx, cy, rr]) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + N(rr + 0.8) + '" fill="#d9bf86"/>').join('');
+    const fill = c.map(([cx, cy, rr]) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + rr + '" fill="' + (r() < 0.6 ? '#fffdf5' : '#fbf1d6') + '"/>').join('');
+    const shade = '<path d="M' + N(c[1][0] - 1.5) + ' ' + N(c[1][1] + 1) + 'q2 1.6 4 0M' + N(c[3][0] - 1.5) + ' ' + N(c[3][1]) + 'q2 1.4 3.6 -.4" stroke="#ecdcb2" stroke-width=".9" fill="none" stroke-linecap="round"/>';
+    const hull = r() < 0.5 ? '<path d="M' + N(c[0][0]) + ' ' + N(c[0][1] + c[0][2] - 1.2) + 'q1.6 1.8 3.2 .2l-1 -1.6z" fill="#e3a93a"/>' : '';
+    return G(x, y, a, 1.55, out + fill + shade + hull);
+};
+// a blue bowl full to the top (the light snacks show well on it)
+const snackBowl = r => bowl(r, '#d7e6f3', 'url(#pl-ceramic)');
+function popcornBowl(r = 86, seed = 131) {
+    return snackBowl(r) + SH(scatter(r * 0.7, r * 0.7, 58, seed, popKernel) + scatter(r * 0.48, r * 0.48, 30, seed + 1, popKernel) + scatter(r * 0.25, r * 0.25, 10, seed + 2, popKernel));
+}
+// peanut puffs: golden curved sticks with a few darker specks
+const puff = (x, y, a, r) => {
+    const L = 8 + r() * 3;
+    return G(x, y, a, 1.45, '<path d="M' + N(-L) + ' 0Q' + N(-L) + ' -4.6 ' + N(-L / 2) + ' -4.3Q0 -3 ' + N(L / 2) + ' -4.5Q' + N(L) + ' -4.7 ' + N(L) + ' 0Q' + N(L) + ' 4.7 ' + N(L / 2) + ' 4.3Q0 3 ' + N(-L / 2) + ' 4.5Q' + N(-L) + ' 4.7 ' + N(-L) + ' 0Z" fill="' + (r() < 0.5 ? '#e8ad45' : '#eeb955') + '" stroke="#c98a2a" stroke-width=".8"/><path d="M' + N(-L + 3) + ' -1.8q' + N(L * 0.6) + ' -1.6 ' + N(L * 1.2) + ' 0" stroke="#f7d58a" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="' + N(-L / 3) + '" cy="1.6" r=".7" fill="#b9782a"/><circle cx="' + N(L / 3) + '" cy="1" r=".6" fill="#b9782a"/>');
+};
+function puffsBowl(r = 86, seed = 133) {
+    return snackBowl(r) + SH(scatter(r * 0.68, r * 0.68, 44, seed, puff) + scatter(r * 0.45, r * 0.45, 22, seed + 1, puff) + scatter(r * 0.22, r * 0.22, 8, seed + 2, puff));
+}
+// shelled edamame (as in the text), two pods at the side so they are known at once, a few flakes of salt
+function edamameBowl(r = 86, seed = 135) {
+    const bean = (x, y, a, rn) => G(x, y, a, 1, '<ellipse rx="' + N(7 + rn() * 1.4) + '" ry="5.4" fill="' + (rn() < 0.5 ? '#8cc756' : '#79b846') + '" stroke="#5a9432" stroke-width=".9"/><ellipse cx="-2" cy="-1.8" rx="3" ry="1.5" fill="#c9eaa0" opacity=".8"/>');
+    const beans = scatter(r * 0.7, r * 0.7, 70, seed, bean) + scatter(r * 0.45, r * 0.45, 30, seed + 4, bean) + scatter(r * 0.2, r * 0.2, 8, seed + 5, bean);
+    const pods = G(-36, 34, -25, 1.45, edamame(1, 7)) + G(40, -30, 35, 1.45, edamame(1, 11));
+    const salt = scatter(r * 0.7, r * 0.7, 30, seed + 2, (x, y, a) => '<rect x="' + N(x) + '" y="' + N(y) + '" width="1.8" height="1.8" fill="#ffffff" opacity=".95" transform="rotate(' + N(a) + ' ' + N(x) + ' ' + N(y) + ')"/>');
+    return bowl(r, '#f5f1e8') + SH(beans + pods) + salt;
+}
+// two big scoops on top of the cup: vanilla in front, cocoa behind
+const iceScoops = () => {
+    const scoop = (cx, cy, rr, fill, edge, hi) => {
+        let d = 'M' + (cx - rr) + ' ' + cy + 'A' + rr + ' ' + rr + ' 0 0 1 ' + (cx + rr) + ' ' + cy;
+        const n = 6, st = rr * 2 / n;
+        for (let i = 0; i < n; i++) d += 'q' + N(-st / 2) + ' ' + N(st * 0.5) + ' ' + N(-st) + ' 0';
+        return '<path d="' + d + 'Z" fill="' + fill + '" stroke="' + edge + '" stroke-width="1.3"/><path d="M' + N(cx - rr * 0.6) + ' ' + N(cy - rr * 0.5) + 'q' + N(rr * 0.3) + ' ' + N(-rr * 0.3) + ' ' + N(rr * 0.65) + ' ' + N(-rr * 0.3) + '" stroke="' + hi + '" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".85"/>';
+    };
+    return scoop(16, -40, 27, '#a87452', '#8a5a3c', '#c99674') + scoop(-14, -34, 30, '#f7ecd6', '#e2cfa8', '#ffffff');
+};
 
 // ---------- more parts ----------
 // pita (her note 12-22: "הפיתה לא נראית טוב"): a soft round bread, pale in the middle and golden to the edge, a puffed
@@ -500,6 +567,12 @@ const DISHES = {
     ice_pop: () => onSide(80, at(0, -4, 0, 1.1, popsicle()), 1.15),
     baked_apple: () => onSide(84, at(0, 0, 0, 1.3, bakedApple()), 1.2),
     plant_pudding: () => at(0, 18, 0, 1.25, puddingCup('#f2e2bf', '#e6f4e7'), false),
+    // the big snack choice (2026-12-24)
+    protein_drink: () => at(-26, -4, 0, 1.2, drinkBottle(), false) + at(48, 40, 0, 1.15, drinkGlass(), false),
+    popcorn_bowl: () => G(C, C, 0, 1, popcornBowl()),
+    peanut_puffs: () => G(C, C, 0, 1, puffsBowl()),
+    edamame_bowl: () => G(C, C, 0, 1, edamameBowl()),
+    protein_icecream: () => at(0, 28, 0, 1.18, puddingCup('#f4e6cc', '#e6f0fb', iceScoops()), false),
     // ארוחה קטנה נוספת
     half_pita_eggs: () => onPlate(at(-14, -6, 0, 0.98, pita2(40, 94, true)) + at(22, 8, 0, 1, eggHalf()) + at(44, -8, 30, 1, eggHalf()) + at(36, 26, -20, 1, eggHalf()) + at(12, 30, 40, 1, eggHalf()) + at(-36, 32, -20, 1.2, carrotStick(26) + G(2, 9, 4, 1, kohlrabi(22)) + G(-2, -9, -6, 1, carrotStick(22))) + at(-6, 52, 0, 1.2, cucSlice(8) + G(14, 2, 0, 1, cucSlice(8)))),
 };
@@ -519,6 +592,7 @@ const NMP_LOOK = {
     rice_couscous_sweet_potato: 'rice_quinoa', vegan_bar: 'protein_bar', gf_protein_bar: 'protein_bar', gf_cookie: 'cookie',
     gf_muffin: 'cheese_muffin', lk_almond_butter: 'peanut_butter', fish: 'white_fish', apple_pear: 'fruit',
     walnuts_almonds: 'nuts', almonds: 'nuts', lk_nuts: 'nuts', lean_beef_tofu: 'lean_beef',
+    lf_protein_drink: 'protein_drink', plant_protein_drink: 'protein_drink',
 };
 const NMP_RAW_VEG = ['lk_tomato', 'lk_cucumber', 'lk_pepper', 'lk_carrot', 'lk_leaves'];
 const NMP_COOK_VEG = ['lk_broccoli', 'lk_cauliflower', 'lk_zucchini', 'lk_eggplant', 'lk_mushrooms'];
@@ -923,19 +997,21 @@ const NMP_MAP = {
     snack2: { A: ['muffin_veg', 'bread_pb_honey'], B: ['choc_coffee', 'choc_almonds_coffee'], C: ['carrots_hummus', 'ricecakes_cheese_pepper'], D: 'small_toast' },
 };
 // "something sweet" – the same in both snacks and both plans
-const NMP_SWEET = { G: 'choc_yogurt', H: 'protein_pudding', I: 'cookie_tea', J: 'choc_berries', K: 'small_bar', L: 'ice_pop', M: 'baked_apple', N: 'plant_pudding' };
+const NMP_SWEET = { G: 'choc_yogurt', H: 'protein_pudding', I: 'cookie_tea', J: 'choc_berries', K: 'small_bar', L: 'ice_pop', M: 'baked_apple', N: 'plant_pudding',
+    // the new snacks (2026-12-24): a protein drink, natural popcorn, peanut puffs, edamame, protein ice cream
+    O: 'protein_drink', P: 'popcorn_bowl', Q: 'peanut_puffs', R: 'edamame_bowl', S: 'protein_icecream' };
 // the extra small meal (NEW_ME_SIDE_OPTIONS)
 const NMP_SIDE = { pita: 'pita_spread', yogurt: 'yogurt_fruit', rice: 'ricecakes_cheese', cereal: 'cereal_milk', egg: 'half_pita_eggs' };
 
 function nmpDishId(key) {
-    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-N])$/.exec(key || '');
+    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-S])$/.exec(key || '');
     if (!m) return null;
     let id = (m[2] === 'snack1' || m[2] === 'snack2') && NMP_SWEET[m[3]] ? NMP_SWEET[m[3]] : null;
     if (!id) { const v = (NMP_MAP[m[2]] || {})[m[3]]; id = Array.isArray(v) ? v[m[1] === '1500' ? 1 : 0] : v || null; }
     return id && DISHES[id] ? id : null;
 }
 // how each option looks as in the menu (no diet, nothing liked) - while the meal still looks like that, its picture stays
-const NMP_BASE_SIG = {"p1300_meal1_A":"bread:2|eggs:2|salad_veg|tahini|tomatoes","p1300_meal1_B":"baby_greens|guacamole_tahini|salad_veg|tortilla:1|tuna_or_chicken","p1300_meal1_F":"baby_greens|chicken|rice_quinoa|salad_veg","p1300_meal1_C":"berries|granola|nuts|protein_yogurt","p1300_snack1_A":"fruit:1|nuts","p1300_snack1_B":"peanut_butter|protein_pudding","p1300_snack1_C":"cucumber|rice_cakes:3|soft_cheese","p1300_meal2_A":"chicken|green_veg|rice_quinoa","p1300_meal2_B":"potato:1|salad_veg|salmon","p1300_meal2_C":"lentils|salad_veg|tahini|tofu","p1300_snack2_A":"salad_veg|tuna_cheese_muffin:1","p1300_snack2_B":"coffee|dark_chocolate","p1300_snack2_C":"hummus|veg_sticks","p1500_meal1_A":"avocado:0.5|bread:2|eggs:2|salad_veg|soft_cheese","p1500_meal1_B":"bread:2|eggs:2|light_mayo_tahini|salad_veg|tuna_can","p1500_meal1_F":"baby_greens|chicken|rice_quinoa|salad_veg","p1500_meal1_C":"fruit:1|honey_silan|milk|oats|peanut_butter","p1500_snack1_A":"medjool_date:1|nuts","p1500_snack1_B":"chia_flax|fruit:0.5|protein_yogurt","p1500_snack1_C":"protein_bar","p1500_meal2_A":"chicken|rice_quinoa|salad_veg","p1500_meal2_B":"quinoa_lentils|root_veg|white_fish","p1500_meal2_C":"lean_beef|pasta|tomato_sauce","p1500_snack2_A":"bread:1|honey_silan|peanut_butter","p1500_snack2_B":"coffee|dark_chocolate|nuts","p1500_snack2_C":"bell_pepper|cucumber|rice_cakes:2|soft_cheese","p1300_meal1_D":"salad_veg|spelt_pita:1|spread","p1300_meal1_E":"eggs:3|salad_veg|soft_cheese|spelt_pita:1","p1300_snack1_D":"spelt_pita:0.5|spread","p1300_snack1_E":"cereal|milk","p1300_meal2_D":"chicken|rice_quinoa|salad_veg|spelt_pita:1|tahini","p1500_meal1_D":"salad_veg|spelt_pita:1|spread","p1500_meal1_E":"avocado:0.25|eggs:3|salad_veg|soft_cheese|spelt_pita:1","p1500_snack1_D":"spelt_pita:1|spread","p1500_snack1_E":"cereal|milk","p1300_meal1_G":"bread:2|eggs:1|salad_veg|tomatoes|yellow_cheese","p1500_meal1_G":"bread:2|eggs:1|salad_veg|tomatoes|yellow_cheese","p1300_snack2_D":"bread:1|tomatoes|yellow_cheese","p1500_snack2_D":"bread:1|tomatoes|yellow_cheese","p1300_meal1_H":"bread:1|jam|peanut_butter|yellow_cheese","p1500_meal1_H":"bread:1|jam|peanut_butter|yellow_cheese","p1500_meal2_D":"chicken|eggs:1|rice_quinoa|salad_veg|spelt_pita:1|tahini","p1300_snack1_G":"protein_yogurt","p1300_snack1_H":"protein_pudding","p1300_snack1_I":"cookie","p1300_snack1_J":"berries|dark_chocolate","p1300_snack1_K":"protein_bar","p1300_snack1_L":"popsicle","p1300_snack1_M":"fruit:1","p1300_snack1_N":"protein_pudding","p1300_snack2_G":"protein_yogurt","p1300_snack2_H":"protein_pudding","p1300_snack2_I":"cookie","p1300_snack2_J":"berries|dark_chocolate","p1300_snack2_K":"protein_bar","p1300_snack2_L":"popsicle","p1300_snack2_M":"fruit:1","p1300_snack2_N":"protein_pudding","p1500_snack1_G":"protein_yogurt","p1500_snack1_H":"protein_pudding","p1500_snack1_I":"cookie","p1500_snack1_J":"berries|dark_chocolate","p1500_snack1_K":"protein_bar","p1500_snack1_L":"popsicle","p1500_snack1_M":"fruit:1","p1500_snack1_N":"protein_pudding","p1500_snack2_G":"protein_yogurt","p1500_snack2_H":"protein_pudding","p1500_snack2_I":"cookie","p1500_snack2_J":"berries|dark_chocolate","p1500_snack2_K":"protein_bar","p1500_snack2_L":"popsicle","p1500_snack2_M":"fruit:1","p1500_snack2_N":"protein_pudding"};
+const NMP_BASE_SIG = {"p1300_meal1_A":"bread:2|eggs:2|salad_veg|tahini|tomatoes","p1300_meal1_B":"baby_greens|guacamole_tahini|salad_veg|tortilla:1|tuna_or_chicken","p1300_meal1_F":"baby_greens|chicken|rice_quinoa|salad_veg","p1300_meal1_C":"berries|granola|nuts|protein_yogurt","p1300_snack1_A":"fruit:1|nuts","p1300_snack1_B":"peanut_butter|protein_pudding","p1300_snack1_C":"cucumber|rice_cakes:3|soft_cheese","p1300_meal2_A":"chicken|green_veg|rice_quinoa","p1300_meal2_B":"potato:1|salad_veg|salmon","p1300_meal2_C":"lentils|salad_veg|tahini|tofu","p1300_snack2_A":"salad_veg|tuna_cheese_muffin:1","p1300_snack2_B":"coffee|dark_chocolate","p1300_snack2_C":"hummus|veg_sticks","p1500_meal1_A":"avocado:0.5|bread:2|eggs:2|salad_veg|soft_cheese","p1500_meal1_B":"bread:2|eggs:2|light_mayo_tahini|salad_veg|tuna_can","p1500_meal1_F":"baby_greens|chicken|rice_quinoa|salad_veg","p1500_meal1_C":"fruit:1|honey_silan|milk|oats|peanut_butter","p1500_snack1_A":"medjool_date:1|nuts","p1500_snack1_B":"chia_flax|fruit:0.5|protein_yogurt","p1500_snack1_C":"protein_bar","p1500_meal2_A":"chicken|rice_quinoa|salad_veg","p1500_meal2_B":"quinoa_lentils|root_veg|white_fish","p1500_meal2_C":"lean_beef|pasta|tomato_sauce","p1500_snack2_A":"bread:1|honey_silan|peanut_butter","p1500_snack2_B":"coffee|dark_chocolate|nuts","p1500_snack2_C":"bell_pepper|cucumber|rice_cakes:2|soft_cheese","p1300_meal1_D":"salad_veg|spelt_pita:1|spread","p1300_meal1_E":"eggs:3|salad_veg|soft_cheese|spelt_pita:1","p1300_snack1_D":"spelt_pita:0.5|spread","p1300_snack1_E":"cereal|milk","p1300_meal2_D":"chicken|rice_quinoa|salad_veg|spelt_pita:1|tahini","p1500_meal1_D":"salad_veg|spelt_pita:1|spread","p1500_meal1_E":"avocado:0.25|eggs:3|salad_veg|soft_cheese|spelt_pita:1","p1500_snack1_D":"spelt_pita:1|spread","p1500_snack1_E":"cereal|milk","p1300_meal1_G":"bread:2|eggs:1|salad_veg|tomatoes|yellow_cheese","p1500_meal1_G":"bread:2|eggs:1|salad_veg|tomatoes|yellow_cheese","p1300_snack2_D":"bread:1|tomatoes|yellow_cheese","p1500_snack2_D":"bread:1|tomatoes|yellow_cheese","p1300_meal1_H":"bread:1|jam|peanut_butter|yellow_cheese","p1500_meal1_H":"bread:1|jam|peanut_butter|yellow_cheese","p1500_meal2_D":"chicken|eggs:1|rice_quinoa|salad_veg|spelt_pita:1|tahini","p1300_snack1_G":"protein_yogurt","p1300_snack1_H":"protein_pudding","p1300_snack1_I":"cookie","p1300_snack1_J":"berries|dark_chocolate","p1300_snack1_K":"protein_bar","p1300_snack1_L":"popsicle","p1300_snack1_M":"fruit:1","p1300_snack1_N":"protein_pudding","p1300_snack2_G":"protein_yogurt","p1300_snack2_H":"protein_pudding","p1300_snack2_I":"cookie","p1300_snack2_J":"berries|dark_chocolate","p1300_snack2_K":"protein_bar","p1300_snack2_L":"popsicle","p1300_snack2_M":"fruit:1","p1300_snack2_N":"protein_pudding","p1500_snack1_G":"protein_yogurt","p1500_snack1_H":"protein_pudding","p1500_snack1_I":"cookie","p1500_snack1_J":"berries|dark_chocolate","p1500_snack1_K":"protein_bar","p1500_snack1_L":"popsicle","p1500_snack1_M":"fruit:1","p1500_snack1_N":"protein_pudding","p1500_snack2_G":"protein_yogurt","p1500_snack2_H":"protein_pudding","p1500_snack2_I":"cookie","p1500_snack2_J":"berries|dark_chocolate","p1500_snack2_K":"protein_bar","p1500_snack2_L":"popsicle","p1500_snack2_M":"fruit:1","p1500_snack2_N":"protein_pudding","p1300_snack1_O":"protein_drink","p1300_snack1_P":"popcorn","p1300_snack1_Q":"peanut_puffs","p1300_snack1_R":"lk_edamame","p1300_snack1_S":"protein_icecream","p1300_snack2_O":"protein_drink","p1300_snack2_P":"popcorn","p1300_snack2_Q":"peanut_puffs","p1300_snack2_R":"lk_edamame","p1300_snack2_S":"protein_icecream","p1500_snack1_O":"protein_drink","p1500_snack1_P":"popcorn","p1500_snack1_Q":"peanut_puffs","p1500_snack1_R":"lk_edamame","p1500_snack1_S":"protein_icecream","p1500_snack2_O":"protein_drink","p1500_snack2_P":"popcorn","p1500_snack2_Q":"peanut_puffs","p1500_snack2_R":"lk_edamame","p1500_snack2_S":"protein_icecream"};
 // a meal that a diet (gluten-free, vegan, lower carb…) or the liked foods changed gets a picture put together from the same
 // drawn food parts, by what is really on the plate (her ask 2026-12-22: "בכל בחירה אפשרויות של הארוחות תמונות אמורות להופיע").
 // The same meal with the same food always gets the same picture
@@ -949,12 +1025,18 @@ function nmpForKey(key) {
         sig = nmpLookSig(items);
     } catch (e) { return id; }
     if (!NMP_BASE_SIG[key] || sig === NMP_BASE_SIG[key]) return id;
+    // a sweet snack that now looks just like another sweet of the menu (protein ice cream → an ice pop for vegans): that one's picture
+    const sw = /^p(\d+)_(snack[12])_([A-S])$/.exec(key);
+    if (sw && NMP_SWEET[sw[3]]) {
+        const twin = Object.keys(NMP_SWEET).find(L => L !== sw[3] && NMP_BASE_SIG[`p${sw[1]}_${sw[2]}_${L}`] === sig);
+        if (twin && DISHES[NMP_SWEET[twin]]) return NMP_SWEET[twin];
+    }
     const seedKey = key + '|' + sig;
     // the id follows everything on the plate (two meals that look alike can still have other vegetables in the salad)
     const cid = 'c' + nmpHash(seedKey + '|' + JSON.stringify(items)).toString(36);
     if (!nmpComposed.has(cid)) {
         let body = null;
-        try { body = nmpComposeSvg(items, id, /^p\d+_(\w+?)_[A-N]$/.exec(key)[1], seedKey); } catch (e) { body = null; }
+        try { body = nmpComposeSvg(items, id, /^p\d+_(\w+?)_[A-S]$/.exec(key)[1], seedKey); } catch (e) { body = null; }
         nmpComposed.set(cid, body || '');
     }
     return nmpComposed.get(cid) ? cid : null;

@@ -19,7 +19,7 @@ function nmlSavedState() {
 function nmlClean(st) {
     st = st && typeof st === 'object' ? st : {};
     const arr = (v, g) => (Array.isArray(v) ? v.filter(x => NML_LIKES[g].includes(x)) : []);
-    return { p: arr(st.p, 'p'), c: arr(st.c, 'c'), f: arr(st.f, 'f'), v: arr(st.v, 'v') };
+    return { p: arr(st.p, 'p'), c: arr(st.c, 'c'), f: arr(st.f, 'f'), v: arr(st.v, 'v'), s: arr(st.s, 's') };
 }
 // ✏️ in the questionnaire the likes are a draft (nmQuiz.likesDraft) - saved only when it is finished (nmlCommitDraft), so the
 // menu in My Day / My Routine does not change while it is still being filled (her report 2026-12-22)
@@ -40,14 +40,17 @@ function nmlCommitDraft(q) {
 // ---------- the chips ----------
 // p = protein, c = carbs, f = healthy fat, v = vegetables (her ask 2026-12-21: "maybe give more food options to choose").
 // Meat and fish are hidden when "vegetarian" is on, and eggs / dairy too when "vegan" is on (and not counted)
-const NML_GROUPS = ['p', 'c', 'f', 'v'];
+// + s = sweet things and snacks (her ask 2026-12-24: "מעדנים משקאות חלבון וכו שתהיה בחירה גדולה - וגם אפשר פופקורן טבעי,
+// במבה וכאלה") - what is liked here brings these snacks first in the snack meals
+const NML_GROUPS = ['p', 'c', 'f', 'v', 's'];
 const NML_LIKES = {
     p: ['chicken', 'turkey', 'beef', 'fish', 'salmon', 'tuna', 'eggs', 'cheese', 'yogurt', 'tofu', 'legumes', 'beans', 'edamame'],
     c: ['rice', 'quinoa', 'potato', 'mash', 'sweet_potato', 'pasta', 'couscous', 'buckwheat', 'corn', 'bread', 'pita', 'rice_cakes', 'oats', 'fruit'],
     f: ['olive_oil', 'tahini', 'avocado', 'nuts', 'peanut_butter', 'almond_butter', 'olives', 'seeds'],
     v: ['tomato', 'cucumber', 'pepper', 'carrot', 'leaves', 'broccoli', 'cauliflower', 'zucchini', 'eggplant', 'mushrooms'],
+    s: ['protein_drink', 'protein_dessert', 'popcorn', 'peanut_puffs', 'dark_chocolate', 'ice_cream', 'cookie', 'protein_bar'],
 };
-const NML_GROUP_ICON = { p: '🥩', c: '🍞', f: '🌿', v: '🥗' };
+const NML_GROUP_ICON = { p: '🥩', c: '🍞', f: '🌿', v: '🥗', s: '🍮' };
 const NML_MEAT = ['chicken', 'turkey', 'beef', 'fish', 'salmon', 'tuna'];
 const NML_ANIMAL = NML_MEAT.concat(['eggs', 'cheese', 'yogurt']);
 function nmlHidden(id) {
@@ -184,14 +187,20 @@ const NML_ING = {
     chicken: ['chicken', 'turkey'], tuna_or_chicken: ['chicken', 'turkey', 'tuna'], salmon: ['salmon', 'fish'], fish: ['fish', 'salmon'],
     tofu: ['tofu'], lean_beef_tofu: ['beef', 'tofu'], tuna_can: ['tuna'], tuna_cheese_muffin: ['tuna', 'cheese'], eggs: ['eggs'],
     lentils: ['legumes'], quinoa_lentils: ['quinoa', 'legumes'], hummus: ['legumes'],
-    soft_cheese: ['cheese'], yellow_cheese: ['cheese'], cheese28: ['cheese'], protein_yogurt: ['yogurt'], protein_pudding: ['yogurt'],
+    soft_cheese: ['cheese'], yellow_cheese: ['cheese'], cheese28: ['cheese'], protein_yogurt: ['yogurt', 'protein_dessert'], protein_pudding: ['yogurt', 'protein_dessert'],
     rice_quinoa: ['rice', 'quinoa'], rice_couscous_sweet_potato: ['rice', 'couscous', 'sweet_potato'], pasta: ['pasta'], potato: ['potato'],
     root_veg: ['sweet_potato', 'potato'], bread: ['bread'], spelt_bread: ['bread'], spelt_pita: ['pita'], tortilla: ['pita'], rice_cakes: ['bread', 'rice_cakes'],
     oats: ['oats'], granola: ['oats'], cereal: ['oats'], fruit: ['fruit'], apple_pear: ['fruit'], berries: ['fruit'], medjool_date: ['fruit'],
     olive_oil: ['olive_oil'], tahini: ['tahini'], guacamole_tahini: ['avocado', 'tahini'], light_mayo_tahini: ['tahini'], avocado: ['avocado'],
     almonds: ['nuts'], walnuts_almonds: ['nuts'], peanut_butter: ['peanut_butter'], chia_flax: ['seeds'],
+    // the sweet things and snacks
+    protein_drink: ['protein_drink'], lf_protein_drink: ['protein_drink'], plant_protein_drink: ['protein_drink'],
+    soy_pudding: ['protein_dessert'], lf_pudding: ['protein_dessert'], lf_yogurt: ['protein_dessert'], soy_yogurt: ['protein_dessert'],
+    dark_chocolate: ['dark_chocolate'], popsicle: ['ice_cream'], protein_icecream: ['ice_cream', 'protein_dessert'],
+    cookie: ['cookie'], gf_cookie: ['cookie'], protein_bar: ['protein_bar'], gf_protein_bar: ['protein_bar'], vegan_bar: ['protein_bar'],
+    popcorn: ['popcorn'], peanut_puffs: ['peanut_puffs'], lk_edamame: ['edamame'],
 };
-const NML_WEIGHT = { p: 3, c: 2, f: 1, v: 0 };
+const NML_WEIGHT = { p: 3, c: 2, f: 1, v: 0, s: 2 };
 // the main thing of a meal (so lunch and dinner are not the same dish)
 const NML_MAIN = ['chicken', 'tuna_or_chicken', 'salmon', 'fish', 'tofu', 'lean_beef_tofu', 'tuna_can', 'eggs'];
 function nmlScore(plan, slot, opt, st, diets, used) {
@@ -199,7 +208,7 @@ function nmlScore(plan, slot, opt, st, diets, used) {
     const hit = new Set();
     let s = 0;
     ings.forEach(([ing]) => {
-        (NML_ING[ing] || []).forEach(id => ['p', 'c', 'f'].forEach(g => { if (st[g].includes(id)) hit.add(g + ':' + id); }));
+        (NML_ING[ing] || []).forEach(id => ['p', 'c', 'f', 's'].forEach(g => { if ((st[g] || []).includes(id)) hit.add(g + ':' + id); }));
         // the main protein is not one that was picked (her note 2026-12-21: "I did not pick salmon") - it is swapped, but a
         // meal with a picked protein comes first
         if (st.p.length && NML_MAIN.includes(ing) && !(NML_ING[ing] || []).some(id => st.p.includes(id))) s -= 2;
@@ -208,6 +217,10 @@ function nmlScore(plan, slot, opt, st, diets, used) {
         if (used && used.has(ing) && NML_MAIN.includes(ing)) s -= 1.5;
     });
     hit.forEach(h => { s += NML_WEIGHT[h[0]]; });
+    // 🍮 a sweet thing / a snack in a snack meal (since 2026-12-24 they are offered in every snack meal): after the usual snacks,
+    // unless it is one of the sweet things that were liked - in "2 meals + something sweet" they are all sweet, so no change
+    const O = NEW_ME_PLANS[plan] && NEW_ME_PLANS[plan][slot] && NEW_ME_PLANS[plan][slot].options[opt];
+    if (O && (O.dessert || O.treat) && !(typeof nmDessertActive === 'function' && nmDessertActive()) && ![...hit].some(h => h[0] === 's')) s -= 1.5;
     return s;
 }
 // the options of a meal, best first. auto = without the small ones (they stay reachable with 🔄)
@@ -218,7 +231,7 @@ function nmlRank(plan, slot, auto, used) {
     let opts = all;
     if (auto) { const big = all.filter(o => !P.options[o].small); if (big.length >= 2) opts = big; }
     const st = nmlState();
-    const L = { p: nmlLiked('p', st), c: nmlLiked('c', st), f: nmlLiked('f', st), v: nmlLiked('v', st) };
+    const L = { p: nmlLiked('p', st), c: nmlLiked('c', st), f: nmlLiked('f', st), v: nmlLiked('v', st), s: nmlLiked('s', st) };
     const diets = typeof nmcState === 'function' ? nmcState().d : [];
     return opts.map(o => ({ o, s: nmlScore(plan, slot, o, L, diets, used) }))
         .sort((a, b) => b.s - a.s || all.indexOf(a.o) - all.indexOf(b.o)).map(x => x.o);
