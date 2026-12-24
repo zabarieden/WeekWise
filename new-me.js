@@ -3013,6 +3013,45 @@ async function nmSaveMealReview(choice) {
     if (changed) { showAppToast(t('nm_review_saved')); nmRenderView(nmRoot()); nmAfterTrackerChange(); }
 }
 
+// ---------- 🌱 the adaptation week (her ask 2026-12-24: "לעשות שבוע ראשון של הסתגלות לאוכל בנוריש ואז לשאול איך הלך";
+// her pick: the whole menu from the first day, gently) ----------
+// Days 1–7 of the journey: the menu stays the same (the day still sums exactly), but nothing says "over the goal" - the ring
+// shows what was eaten, and a day with its meals marked counts as a good day. A small tag "Adaptation week – day 3 of 7" opens
+// the day's tip from Sky, and once a day Sky's bubble in the hall offers it (nm-ai.js). On day 8 the week check asks how it went.
+// Seen-today is kept on the device, synced (SYNC_LS_KEYS)
+const NM_ADAPT_DAYS = 7;
+function nmAdaptKey() { return `weekwise_nm_adapt_${currentUserId || 'x'}`; }
+function nmAdaptState() { let v = null; try { v = JSON.parse(localStorage.getItem(nmAdaptKey()) || 'null'); } catch { v = null; } return v && typeof v === 'object' ? v : {}; }
+function nmAdaptSave(st) { try { localStorage.setItem(nmAdaptKey(), JSON.stringify(st)); } catch { /* private mode */ } }
+function nmAdaptDayOf(ds) {
+    if (!nmProfile || !ds) return 0;
+    const n = nmDaysBetween(nmStartDay(), ds) + 1;
+    return n >= 1 && n <= NM_ADAPT_DAYS ? n : 0;
+}
+function nmAdaptDay() { return nmAdaptDayOf(getLocalDateString()); }
+function nmAdaptTagText(n) { return t('nm_adapt_tag').replace('{n}', nmFmt(n)).replace('{total}', nmFmt(NM_ADAPT_DAYS)); }
+function nmAdaptTagHtml() {
+    const n = nmAdaptDay();
+    return n ? `<button type="button" class="nm-adapt-tag" onclick="nmOpenAdaptTip()"><span aria-hidden="true">🌱</span> ${nmEsc(nmAdaptTagText(n))}</button>` : '';
+}
+function nmAdaptBubbleDue() { return !!nmAdaptDay() && nmAdaptState().seen !== getLocalDateString(); }
+function nmOpenAdaptTip() {
+    const n = nmAdaptDay() || 1;
+    const st = nmAdaptState();
+    st.seen = getLocalDateString();
+    st.any = true;
+    nmAdaptSave(st);
+    document.querySelectorAll('.nai-sky-bub[data-kind="adapt"]').forEach(b => b.remove());
+    const av = typeof naiSkyAvatar === 'function' ? naiSkyAvatar() : '';
+    nmOpenSheet(`
+        <h4 class="nmpe-h">${av}<span>${nmEsc(nmAdaptTagText(n))}</span></h4>
+        <div class="nai-sky-say nm-adapt-say" data-day="${n}">
+            <p class="nmpe-tip-t">${nmEsc(t('nm_adapt_t' + n))}</p>
+            <p class="nai-answer">${nmEsc(t('nm_adapt_' + n))}</p>
+        </div>
+        <div class="nm-celebrate-actions"><button type="button" class="nm-btn-primary" data-close>${nmEsc(t('close_btn'))}</button></div>`, 'nmpe-sheet nm-adapt-sheet');
+}
+
 // ---------- 🗓️ "how is it going after a week?" (her ask 2026-12-22: "איך הולך לך אחרי שבוע? האם ארוחות מתאימות לך? מה לא
 // עובד? ואפשרויות ואפשר גם... להתחיל מההתחלה ולנסות מחדש ארוחות יותר מתאימות") ----------
 // Once, on the day's meals screen, between day 8 and day 28 of the journey (someone who is far along is not asked "after a
@@ -3035,7 +3074,7 @@ function nmMaybeWeekCheck() {
     if (!nmWeekCheckDue()) return false;
     const ans = { fit: null, issues: new Set() };
     const ov = nmOpenSheet(`
-        <h3 class="nm-review-title">${nmEsc(t('nm_wk_title'))}</h3>
+        <h3 class="nm-review-title">${nmEsc(t(nmAdaptState().any ? 'nm_wk_title_adapt' : 'nm_wk_title'))}</h3>
         <p class="nm-wk-q">${nmEsc(t('nm_wk_fit_q'))}</p>
         <div class="nm-review-picks nm-wk-fit" role="radiogroup" aria-label="${nmEsc(t('nm_wk_fit_q'))}">${NM_WK_FIT.map(v => `<button type="button" role="radio" aria-checked="false" class="nm-review-pick" data-fit="${v}">${nmEsc(t('nm_wk_fit_' + v))}</button>`).join('')}</div>
         <p class="nm-wk-q">${nmEsc(t('nm_wk_issue_q'))}</p>
@@ -3163,7 +3202,8 @@ function nmJourneyDay() { return Math.max(1, nmDaysBetween(nmStartDay(), getLoca
 // מ-2026-12-17 היעד קבוע ("היעד היומי הקבוע נשאר") - ימים שכבר עברו נשארים לפי הכלל הקודם (יעד + מה שנשרף), כדי שרצף או אבן שכבר הושגו לא ייעלמו
 const NM_FIXED_GOAL_FROM = '2026-12-17';
 function nmDayGoal(r) { return nmGoal() + (r && r.day < NM_FIXED_GOAL_FROM ? Number(r.burned) || 0 : 0); }
-function nmIsGoodDay(r) { return r.checks >= nmGoodDayChecks() && (r.free || r.kcal <= nmDayGoal(r) * 1.1); }
+// in the adaptation week (days 1–7) a day with its meals marked is good even above the goal - nothing is "over" that week
+function nmIsGoodDay(r) { return r.checks >= nmGoodDayChecks() && (r.free || nmAdaptDayOf(r.day) > 0 || r.kcal <= nmDayGoal(r) * 1.1); }
 // 🌿 יום חופשי בשבוע (בקשתה 2026-12-19: "כמו ארוחת צ'יט אבל יום שלם בלי להשתגע אבל אפשר לאכול קצת מהכל"): יום אחד בשבוע
 // בלי התפריט. ביום הזה הרצף לא נשבר (וגם לא גדל), ובאתגרים הוא לא נחשב יום שהוחמץ. free_day = 0 (ראשון) עד 6, מ-free_day_since
 function nmFreeWeekday() { const v = nmProfile && nmProfile.free_day; return v === null || v === undefined || v === '' ? null : Number(v); }
@@ -3373,7 +3413,9 @@ function nmRingHtml(eaten, goal) {
     const r = 52, c = 2 * Math.PI * r;
     const pct = goal > 0 ? Math.min(1, eaten / goal) : 0;
     const left = goal - eaten;
-    const leftLabel = left >= 0 ? t('nm_left') : t('nm_over');
+    // the adaptation week never says "over the goal": past the goal the ring shows what was eaten
+    const soft = left < 0 && nmAdaptDay() > 0;
+    const leftLabel = soft ? t('nm_eaten') : left >= 0 ? t('nm_left') : t('nm_over');
     return `
         <div class="nm-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -3382,7 +3424,7 @@ function nmRingHtml(eaten, goal) {
                 <circle cx="60" cy="60" r="${r}" class="nm-ring-fill" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct)).toFixed(1)}"/>
             </svg>
             <div class="nm-ring-center">
-                <span class="nm-ring-num">${nmFmt(Math.abs(left))}</span>
+                <span class="nm-ring-num">${nmFmt(soft ? eaten : Math.abs(left))}</span>
                 <span class="nm-ring-label">${nmEsc(leftLabel)}</span>
             </div>
         </div>`;
@@ -3614,6 +3656,7 @@ function nmRenderDay(root) {
                     ${nmRingHtml(eaten.kcal, plan)}
                     <div class="nm-dash-stats">
                         <div class="nm-eyebrow">${NM_ICON_SVG} ${NM_NAME} · ${nmFmt(plan)} ${nmEsc(t('calories_unit'))}</div>
+                        ${nmAdaptTagHtml()}
                         <button type="button" class="nm-day-chip" onclick="nmGo('journey')">${nmDayHtml(day)}${sw.n > 0 ? `<span class="nm-day-streak nm-ss-chip" title="${nmEsc(t('nm_ss_of').replace('{n}', nmFmt(sw.n)))}">${nmPlantSvg(sw.n)}<bdi dir="ltr">${nmFmt(sw.n)}/7</bdi></span>` : ''}</button>
                         <div class="nm-stat"><span class="nm-num">${nmFmt(eaten.kcal)}</span> ${nmEsc(t('nm_eaten'))} · <span class="nm-num">${nmFmt(Math.round(eaten.protein))}</span> ${nmEsc(t('nm_protein_unit'))}</div>
                         <div class="nm-split">${nmEsc(t('nm_split_line').replace('{plan}', nmFmt(eaten.plan)).replace('{drinks}', nmFmt(eaten.drinks)).replace('{extra}', nmFmt(eaten.extra)))}</div>

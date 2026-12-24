@@ -923,6 +923,8 @@ function naiSkyMemPick() {
 // ---------- the bubble above Sky in the hall ----------
 function naiSkyBubbleKind() {
     if (!nmProfile) return null;
+    // the adaptation week (days 1–7): the day's gentle tip, once a day (new-me.js nmAdapt*, no AI)
+    if (typeof nmAdaptBubbleDue === 'function' && nmAdaptBubbleDue()) return 'adapt';
     // once a week: what the hunger-before-meals answers show (new-me.js nmHb*, no AI)
     if (typeof nmHbBubbleDue === 'function' && nmHbBubbleDue()) return 'hunger';
     // about once a week, for whoever said people around make good eating harder: a small gentle tip (nm-people.js, no AI)
@@ -938,7 +940,7 @@ function naiSkyBubbleHtml() {
     const kind = naiSkyBubbleKind();
     if (!kind) return '';
     const a = nmTipAnchor(naiSkyPos());
-    return `<button type="button" class="nmh-weektip nai-sky-bub" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="naiOpenSky('${kind}')"><span class="nmh-weektip-ic">${kind === 'hunger' ? NM_HB_SVG : kind === 'people' ? NMPE_SVG : kind === 'eve' ? NAI_MOON_SVG : NAI_NOTE_SVG}</span><span class="nmh-weektip-t">${nmEsc(t(kind === 'hunger' ? 'nm_hb_bub' : kind === 'people' ? 'nm_people_bub' : kind === 'eve' ? 'naisky_eve_bub' : 'naisky_mem_bub'))}</span></button>`;
+    return `<button type="button" class="nmh-weektip nai-sky-bub" data-kind="${kind}" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="naiOpenSky('${kind}')"><span class="nmh-weektip-ic">${kind === 'adapt' ? NM_SS_LEAF.replace('currentColor', '#5fbf86') : kind === 'hunger' ? NM_HB_SVG : kind === 'people' ? NMPE_SVG : kind === 'eve' ? NAI_MOON_SVG : NAI_NOTE_SVG}</span><span class="nmh-weektip-t">${nmEsc(t(kind === 'adapt' ? 'nm_adapt_bub' : kind === 'hunger' ? 'nm_hb_bub' : kind === 'people' ? 'nm_people_bub' : kind === 'eve' ? 'naisky_eve_bub' : 'naisky_mem_bub'))}</span></button>`;
 }
 function naiSkyInsertBubble() {
     const hall = document.querySelector('#new-me-root .nmh');
@@ -951,7 +953,8 @@ function naiSkyInsertBubble() {
 }
 function naiOpenSky(kind) {
     document.querySelectorAll('.nai-sky-bub').forEach(b => b.remove());
-    if (kind === 'hunger') nmHbOpenSky();
+    if (kind === 'adapt') nmOpenAdaptTip();
+    else if (kind === 'hunger') nmHbOpenSky();
     else if (kind === 'people') nmpeOpen();
     else if (kind === 'eve') naiOpenSkyEve(); else naiOpenSkyMem();
 }
