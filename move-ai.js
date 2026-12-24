@@ -201,7 +201,9 @@ async function mvaiLog(r, place) {
     mvaiAfterChange();
     if (typeof afterSportChanged === 'function') afterSportChanged();
     if (document.getElementById('sport-summary-next-btn') && typeof renderSportSummary === 'function') { renderSportSummary(); if (typeof renderSportHistory === 'function') renderSportHistory(); }
-    if (typeof waterOfferAfterWorkout === 'function') setTimeout(waterOfferAfterWorkout, 1200);
+    // walking / cardio - the pace question first (workouts.js), then the glass of water
+    if (typeof wkPaceAfterLog === 'function') wkPaceAfterLog(data);
+    else if (typeof waterOfferAfterWorkout === 'function') setTimeout(waterOfferAfterWorkout, 1200);
     return true;
 }
 

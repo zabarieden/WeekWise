@@ -48,6 +48,8 @@ const SYNC_LS_KEYS = [
     'weekwise_nm_people_{u}',
     // 🌱 Nourish+: the adaptation week - the day's tip was seen today, and that it was seen at all (new-me.js nmAdapt*)
     'weekwise_nm_adapt_{u}',
+    // 🚶 the pace after a walk / cardio: the usual pace per kind ("this is my usual pace") + the numbers of the last 40 workouts (workouts.js wkPace*)
+    'weekwise_wk_pace_{u}',
     // 🍽️ Nourish+: hunger before each meal (1–5) + when Sky last told what it shows (new-me.js nmHb*)
     'weekwise_nm_hunger_{u}',
     // 🔄 Nourish+: the swap of the week was answered this week / swaps declined lately; 🌱 the new food of the week (new-me.js nmSw* / nmNf*)

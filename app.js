@@ -13702,7 +13702,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_books', ids: ['books_what', 'book_recs', 'book_done_share', 'books_deadline', 'books_home_chip', 'book_quotes', 'quote_practice', 'quote_photo'] },
     { tab: 'general', head: 'faq_cat_myweek', ids: ['add_myweek_task', 'add_reminder', 'myweek_reminder', 'reminder_snooze', 'move_task_between_days', 'calendar_goals_reading', 'weekly_table', 'cal_views', 'cal_settings', 'cal_details', 'cal_photo', 'cal_calendars', 'cal_repeat_more', 'cal_reminders', 'cal_holidays', 'cal_birthdays', 'cal_invite', 'cal_shared', 'cal_ics', 'cal_subscribe', 'cal_apple', 'cal_search_free', 'cal_drag_undo', 'task_not_done_by_eod'] },
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
-    { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_pdf', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'workout_ai_more', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'steps_in_sport', 'water_month'] },
+    { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_pdf', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'workout_ai_more', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'workout_pace', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['meals_table', 'meals_copy', 'food_not_found','food_variety', 'food_coffee', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
     { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_recurring_photo', 'finance_cards', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', 'receipts_mail', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'vision_cards', 'achievements', 'goal_edit', 'goals_month', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_map', 'change_trial', 'change_shrink', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'dream_city', 'dream_day', 'dream_mirror', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
@@ -16718,12 +16718,12 @@ async function submitSportSession() {
     const sportRow = { sport_type: isCustom ? 'custom' : currentSportType, custom_type_name: customName, duration_minutes: duration, distance_km: distance };
     const motOtherEl = document.getElementById('sport-motivation-other');
     const motivation = currentSportMotivation === '__other' ? ((motOtherEl && motOtherEl.value.trim().slice(0, 40)) || null) : currentSportMotivation;
-    const { error } = await supabaseClient.from('sport_sessions').insert({
+    const { data: added, error } = await supabaseClient.from('sport_sessions').insert({
         user_id: currentUserId, username: currentUsername, ...sportRow,
         motivation, session_date: dateInput.value || getLocalDateString(),
         notes: notesInput.value.trim() || null, photo_url: photoUrlInput.value || null,
         calories_burned: estimateSportKcal(sportRow),
-    });
+    }).select().single();
     if (error) { showAppToast(t('sport_add_failed'), 'error'); return; }
     afterSportChanged();
     durationInput.value = '';
@@ -16733,7 +16733,9 @@ async function submitSportSession() {
     photoUrlInput.value = '';
     setSportPhotoPreview(null);
     showAppToast(t('sport_add_success'));
-    if (typeof waterOfferAfterWorkout === 'function') setTimeout(waterOfferAfterWorkout, 1200);
+    // 🚶 הליכה / אירובי - שאלת הקצב (workouts.js), ואחריה כוס המים
+    if (typeof wkPaceAfterLog === 'function') wkPaceAfterLog(added);
+    else if (typeof waterOfferAfterWorkout === 'function') setTimeout(waterOfferAfterWorkout, 1200);
     await Promise.all([renderSportSummary(), renderSportHistory()]);
 }
 
@@ -16784,16 +16786,17 @@ async function submitSportQuickAdd() {
     const notes = notesInput && notesInput.value.trim() ? notesInput.value.trim() : null;
     if (burnWeightKg == null) await refreshBurnWeight();
     const sportRow = { sport_type: currentSportQuickType, custom_type_name: customName, duration_minutes: duration, distance_km: distance };
-    const { error } = await supabaseClient.from('sport_sessions').insert({
+    const { data: added, error } = await supabaseClient.from('sport_sessions').insert({
         user_id: currentUserId, username: currentUsername, ...sportRow,
         motivation: null, session_date: sessionDate, notes: notes, photo_url: null,
         calories_burned: estimateSportKcal(sportRow),
-    });
+    }).select().single();
     if (error) { showAppToast(t('sport_add_failed'), 'error'); return; }
     afterSportChanged();
     closeModal('modal-sport-quick-add');
     showAppToast(t('sport_add_success'));
-    if (typeof waterOfferAfterWorkout === 'function') setTimeout(waterOfferAfterWorkout, 1200);
+    if (typeof wkPaceAfterLog === 'function') wkPaceAfterLog(added);
+    else if (typeof waterOfferAfterWorkout === 'function') setTimeout(waterOfferAfterWorkout, 1200);
     if (document.getElementById('sport-summary-next-btn')) await Promise.all([renderSportSummary(), renderSportHistory()]);
 }
 
@@ -16914,7 +16917,10 @@ function estimateSportKcal(row) {
 }
 // ה-MET של אימון שנרשם: מהטבלה של האימונים (הסוג והעצימות שלו), רישום סטים (sets) - כוח, ואחרת לפי הסוג / השם והמהירות
 function sportRowMet(row) {
-    const plan = row.source_workout_id && typeof workoutPlan !== 'undefined' && Array.isArray(workoutPlan) ? workoutPlan.find(w => w.id === row.source_workout_id) : null;
+    // 🚶 קצב שנרשם לאימון (מהירות / שיפוע / רמת קושי, workouts.js) - קודם לכול
+    const paceMet = typeof wkPaceMet === 'function' ? wkPaceMet(row) : 0;
+    if (paceMet) return paceMet;
+    const plan =row.source_workout_id && typeof workoutPlan !== 'undefined' && Array.isArray(workoutPlan) ? workoutPlan.find(w => w.id === row.source_workout_id) : null;
     const factor = typeof WORKOUT_INTENSITY_FACTOR !== 'undefined' ? WORKOUT_INTENSITY_FACTOR[row.intensity || (plan && plan.intensity)] || 1 : 1;
     if (plan && typeof workoutMet === 'function') return workoutMet(plan, row.duration_minutes) * factor;
     if (Array.isArray(row.sets) && row.sets.length) return SPORT_LOG_MET * factor;
@@ -16927,7 +16933,7 @@ function sportSessionKcal(row) {
 async function loadBurnedKcalForDate(date) {
     if (!supabaseClient || !currentUserId) return 0;
     if (burnWeightKg == null) await refreshBurnWeight();
-    const { data } = await supabaseClient.from('sport_sessions').select('sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, intensity, source_workout_id, sets').eq('user_id', currentUserId).eq('session_date', date);
+    const { data } = await supabaseClient.from('sport_sessions').select('id, sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, intensity, source_workout_id, sets').eq('user_id', currentUserId).eq('session_date', date);
     return (data || []).reduce((sum, row) => sum + sportSessionKcal(row), 0);
 }
 // שריפה ביום שמוצג במעקב הארוחות (בדרך כלל היום) - מוצגת כמידע בלבד; מ-2026-12-17 לא נכנסת לתקציב
@@ -16963,7 +16969,7 @@ async function renderSportSummary() {
     if (nextBtn) nextBtn.disabled = monthKey === currentMonthKey();
     const { firstStr, lastStr } = sportMonthRange(monthKey);
     if (burnWeightKg == null) await refreshBurnWeight();
-    const { data } = await supabaseClient.from('sport_sessions').select('session_date, sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, intensity, source_workout_id, sets')
+    const { data } = await supabaseClient.from('sport_sessions').select('id, session_date, sport_type, custom_type_name, duration_minutes, distance_km, calories_burned, intensity, source_workout_id, sets')
         .eq('user_id', currentUserId).gte('session_date', firstStr).lte('session_date', lastStr);
     const rows = data || [];
     let totalMinutes = 0, totalKm = 0, totalKcal = 0;
@@ -17046,7 +17052,9 @@ async function renderSportHistory() {
         const habitSourceBadge = row.source_habit_id ? `<span class="recurring-expense-source-tag">${t('habit_auto_logged_sport_badge')}</span>` : '';
         // אימון שסומן ✓ בטבלת האימונים - תג, והעצימות (קל / בינוני / קשה) והמקום שנשמרו איתו
         const workoutBadge = row.source_workout_id ? `<span class="recurring-expense-source-tag">${t('workout_history_badge')}</span>` : '';
-        const intensityPart = row.intensity ? `<span class="wk-int wk-int-${escapeHtmlForReport(row.intensity)}">${escapeHtmlForReport(t('workout_int_' + row.intensity))}</span>` : '';
+        // הליכה / אירובי: שורת "קצב" אחת (המילה והמספרים, נגיעה = לשנות) במקום תג העצימות
+        const pacePart = typeof wkPaceHistoryHtml === 'function' ? wkPaceHistoryHtml(row) : '';
+        const intensityPart = pacePart || (row.intensity ? `<span class="wk-int wk-int-${escapeHtmlForReport(row.intensity)}">${escapeHtmlForReport(t('workout_int_' + row.intensity))}</span>` : '');
         const placePart = row.place && typeof wkPlaceLabel === 'function' ? `<span class="finance-history-note">${escapeHtmlForReport(wkPlaceLabel(row.place))}</span>` : '';
         // בלי אימוג'ים (כמו בטבלת האימונים): כוכב בצבע של סוג הספורט לפני השם
         const typeStar = typeof wkSessionColor === 'function' ? wkStarSvg(wkSessionColor(row), 'wk-star-inline') : '';

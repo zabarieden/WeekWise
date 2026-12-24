@@ -290,6 +290,251 @@ function workoutKcal(row, minutes, intensity) {
     return sportBurnKcal(workoutMet(row, minutes) * (WORKOUT_INTENSITY_FACTOR[intensity] || 1), minutes);
 }
 
+// ---------- 🚶 הקצב אחרי הליכה / אירובי (בקשתה 2026-12-24: "אחרי כל הליכה או אירובי אם לא רשום כמה קצב... לשאול כמה קצב היה ואם
+// להשאיר את זה קבוע... גם בהליכון במדרגות אופניים... מה הקצב מהירות וכמה קושי כמו על הר"; בחרה "מילים + מספר למי שיודע").
+// רגוע / בינוני / מהיר = העצימות של האימון (intensity), ולמי שיודע: מהירות, שיפוע ורמת קושי. "זה הקצב הקבוע שלי" = לא שואלים יותר,
+// והקצב נרשם לבד. בלי קצב רשום - שואלים עד פעמיים (בפעם השנייה עם התשובה הקודמת); היה רשום (עצימות באימון / מרחק) - פעם אחת לעדכן;
+// אחר כך התשובה האחרונה נרשמת לבד. המספרים של כל אימון - כאן (s, 40 האחרונים, בכל המכשירים דרך SYNC_LS_KEYS); מהירות → גם distance_km.
+// בהיסטוריית הספורט שורת "קצב" לכל אימון כזה - לשנות, ומשם אפשר גם לבטל את הקבוע ---
+const WK_PACE_WORDS = [['easy', 'wk_pace_easy'], ['medium', 'wk_pace_medium'], ['hard', 'wk_pace_fast']];
+const WK_PACE_FIELDS = { walk: ['kmh', 'inc'], run: ['kmh', 'inc'], bike: ['kmh', 'lvl'], stairs: ['lvl'], ellip: ['lvl'], row: ['lvl'] };
+const WK_PACE_BASE_MET = { walk: 3.5, run: 9.8, bike: 7, stairs: 9, ellip: 5, row: 7 };
+const WK_PACE_LIMITS = { kmh: [1, 60], inc: [0, 30], lvl: [1, 30] };
+const WK_PACE_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';
+// שם של אימון "אחר" → איזה סוג קצב: קודם השמות של החימום בשפה של האפליקציה (מדרגות, הליכון...), אחר כך מילים בכמה שפות
+const WK_PACE_NAME_RE = [
+    ['stairs', /stair|step ?mill|stepper|מדרגות|escaler|escalier|treppe|лестниц|сходи|درج|escada|scale\b|merdiven|tangga|schody|σκάλ|traplop|trapp|portaat|lépcső/i],
+    ['ellip', /ellip|אליפט|elípt|ellitt|crosstrainer|cross trainer|эллипс|еліпс|إهليلج|إليبتيك|eliptik|orbitrek|ελλειπτικ|el·líp/i],
+    ['row', /\brow(ing)?\b|rowing machine|חתיר|\bremo\b|aviron|rameur|rudern|гребл|веслув|تجديف|kürek|dayung|wiosł|κωπηλ|roei|vogator|rodd|roing|roning|soutu|evez|canotaj/i],
+    ['bike', /bike|cycl|spin|אופני|ספינינג|bici|vélo|velo\b|fahrrad|велосипед|دراج|bisiklet|sepeda|rower|ποδήλατ|fiets|cykel|sykkel|kerékpár|bicikli|pyör/i],
+];
+const WK_PACE_NAME_RE2 = [
+    ['run', /\brun|jog|ריצ|correr|corrida|course à pied|joggen|\blauf(en)?\b|бег|біг|جري|koşu|\blari\b|bieg|τρέξ|hardloop|löp|løp|běh|futás|juoks/i],
+    ['walk', /walk|hik|treadmill|הליכ|טיול|camin|marche|randon|spazier|wander|gehen|laufband|ходьб|прогул|مشي|yürü|jalan kaki|spacer|bieżni|περπάτ|wandel|promenad|gåtur|kävel|séta|chůze/i],
+];
+function wkPaceKey() { return `weekwise_wk_pace_${currentUserId || 'x'}`; }
+function wkPaceState() {
+    try {
+        const v = JSON.parse(localStorage.getItem(wkPaceKey()) || 'null');
+        if (v && typeof v === 'object') return { k: v.k && typeof v.k === 'object' ? v.k : {}, s: v.s && typeof v.s === 'object' ? v.s : {} };
+    } catch {}
+    return { k: {}, s: {} };
+}
+function wkPaceSave(st) {
+    const ids = Object.keys(st.s);
+    if (ids.length > 40) ids.slice(0, ids.length - 40).forEach(id => delete st.s[id]);
+    try { localStorage.setItem(wkPaceKey(), JSON.stringify(st)); } catch {}
+}
+function wkPaceNum(v, f) {
+    const n = parseFloat(String(v == null ? '' : v).replace(',', '.'));
+    if (!Number.isFinite(n) || !WK_PACE_LIMITS[f]) return 0;
+    const [lo, hi] = WK_PACE_LIMITS[f];
+    if (f === 'inc' ? n <= 0 : n < lo) return 0;
+    return Math.round(Math.min(hi, n) * 10) / 10;
+}
+function wkPaceCatOfName(name) {
+    const s = String(name || '').trim();
+    if (!s) return null;
+    const low = s.toLowerCase();
+    const act = [['stairs', 'stairs'], ['ellip', 'elliptical'], ['row', 'rowing'], ['walk', 'treadmill'], ['bike', 'bike'], ['walk', 'walk']]
+        .find(([, a]) => { const w = String(t('wl_act_' + a) || '').toLowerCase(); return w && !w.startsWith('wl_act') && low.includes(w); });
+    if (act) return act[0];
+    const re = WK_PACE_NAME_RE.find(([, r]) => r.test(s));
+    if (re) return re[0];
+    const kind = wkGuessKind(s);
+    if (kind === 'walking') return 'walk';
+    if (kind === 'running') return 'run';
+    if (kind === 'cycling') return 'bike';
+    if (kind) return null;
+    const re2 = WK_PACE_NAME_RE2.find(([, r]) => r.test(s));
+    return re2 ? re2[0] : null;
+}
+// איזה סוג קצב יש לאימון שנרשם (או null - כוח, יוגה, שחייה...)
+function wkPaceCat(row, plan) {
+    if (!row) return null;
+    const p = plan || (row.source_workout_id ? workoutPlan.find(w => w.id === row.source_workout_id) : null);
+    if (Array.isArray(row.sets) && row.sets.length) return null;
+    if (p) {
+        if (p.kind === 'walking') return 'walk';
+        if (p.kind === 'running') return 'run';
+        if (p.kind === 'cycling') return 'bike';
+        return p.kind === 'custom' ? wkPaceCatOfName(wkName(p)) : null;
+    }
+    if (row.sport_type === 'running') return 'run';
+    if (row.sport_type === 'cycling') return 'bike';
+    return row.sport_type === 'custom' ? wkPaceCatOfName(row.custom_type_name) : null;
+}
+// ה-MET מהקצב שנרשם לאימון (0 = אין מספרים, וממשיכים בדרך הרגילה). הליכה / ריצה: מהירות ושיפוע (נוסחת ההליכה והריצה הידועה),
+// אופניים: מהירות, ומכשירים: רמת הקושי משנה מעט את הבסיס
+function wkPaceMet(row) {
+    const p = row && row.id ? wkPaceState().s[row.id] : null;
+    if (!Array.isArray(p)) return 0;
+    const cat = wkPaceCat(row);
+    if (!cat) return 0;
+    const [kmh, inc, lvl] = p.map(x => Number(x) || 0);
+    const lvlF = lvl ? Math.min(1.4, Math.max(0.8, 0.8 + lvl * 0.02)) : 1;
+    if (cat === 'walk' || cat === 'run') {
+        const byWord = { walk: { easy: 4, medium: 5, hard: 6 }, run: { easy: 8, medium: 10, hard: 12 } }[cat];
+        const speed = kmh || (inc ? byWord[row.intensity] || byWord.medium : 0);
+        if (!speed) return 0;
+        const v = speed * 1000 / 60, g = inc / 100;
+        const vo2 = cat === 'run' || speed >= 8 ? 0.2 * v + 0.9 * v * g + 3.5 : 0.1 * v + 1.8 * v * g + 3.5;
+        return Math.min(18, Math.max(2, vo2 / 3.5));
+    }
+    if (cat === 'bike' && kmh) return sportMet({ sport_type: 'cycling', duration_minutes: 60, distance_km: kmh }) * lvlF;
+    return lvl ? WK_PACE_BASE_MET[cat] * lvlF : 0;
+}
+function wkPaceRowKmh(row) {
+    const mins = Number(row && row.duration_minutes) || 0;
+    return row && row.distance_km && mins ? Math.round(Number(row.distance_km) / (mins / 60) * 10) / 10 : 0;
+}
+// שומר את הקצב לאימון: המילה → intensity, מהירות → distance_km (רק כשאין מרחק שנכתב ביד), והמספרים לרשימה של האימונים
+async function wkPaceApply(row, pace, cat) {
+    if (!supabaseClient || !currentUserId || !row || !row.id) return false;
+    const fields = WK_PACE_FIELDS[cat] || [];
+    const st = wkPaceState();
+    const prev = st.s[row.id];
+    const derived = Array.isArray(prev) && prev[3] === 1;
+    const mins = Number(row.duration_minutes) || 0;
+    const ownKmh = row.distance_km && !derived ? wkPaceRowKmh(row) : 0;
+    let kmh = fields.includes('kmh') ? wkPaceNum(pace.kmh, 'kmh') : 0;
+    const inc = fields.includes('inc') ? wkPaceNum(pace.inc, 'inc') : 0;
+    const lvl = fields.includes('lvl') ? wkPaceNum(pace.lvl, 'lvl') : 0;
+    const upd = {};
+    if (pace.w && WORKOUT_INTENSITIES.includes(pace.w)) upd.intensity = pace.w;
+    let fromKmh = 0;
+    if (ownKmh && (!kmh || pace.auto || Math.abs(kmh - ownKmh) < 0.15)) kmh = ownKmh;
+    else if (kmh && mins) { upd.distance_km = Math.round(kmh * mins / 60 * 100) / 100; fromKmh = 1; }
+    else if (!kmh && derived) upd.distance_km = null;
+    delete st.s[row.id];
+    if (kmh || inc || lvl) st.s[row.id] = [kmh, inc, lvl, fromKmh];
+    wkPaceSave(st);
+    const next = { ...row, ...upd };
+    upd.calories_burned = typeof sportSessionKcal === 'function' ? sportSessionKcal(next) : row.calories_burned;
+    const { error } = await supabaseClient.from('sport_sessions').update(upd).eq('id', row.id).eq('user_id', currentUserId);
+    if (error) return false;
+    Object.assign(row, upd);
+    const ws = workoutWeekSessions.find(x => x.id === row.id);
+    if (ws) Object.assign(ws, upd);
+    afterSportChanged();
+    if (document.getElementById('sport-summary-next-btn')) { renderSportSummary(); renderSportHistory(); }
+    return true;
+}
+// אחרי שאימון נרשם (✓ בטבלה, רישום מהיר, הטופס המלא): שאלת הקצב, או הקצב הקבוע נרשם לבד. כוס המים (water.js) - אחרי
+function wkPaceAfterLog(row, opts = {}) {
+    const water = delay => { if (typeof waterOfferAfterWorkout === 'function') setTimeout(waterOfferAfterWorkout, delay); };
+    const cat = row && row.id ? wkPaceCat(row, opts.plan) : null;
+    if (!cat) { water(1200); return; }
+    const k = wkPaceState().k[cat] || {};
+    const plan = opts.plan || (row.source_workout_id ? workoutPlan.find(w => w.id === row.source_workout_id) : null);
+    const had = !!(row.intensity || (plan && plan.intensity) || row.distance_km);
+    if (!k.fixed && (k.n || 0) < (had ? 1 : 2)) {
+        setTimeout(() => wkOpenPace(row, { cat, onClose: () => water(500) }), 700);
+        return;
+    }
+    if (k.w || k.kmh || k.inc || k.lvl) wkPaceApply(row, { w: k.w, kmh: k.kmh, inc: k.inc, lvl: k.lvl, auto: true }, cat);
+    water(1200);
+}
+async function wkOpenPaceFor(id) {
+    if (!supabaseClient || !currentUserId || !id) return;
+    const { data } = await supabaseClient.from('sport_sessions').select('*').eq('id', id).eq('user_id', currentUserId).maybeSingle();
+    if (data) wkOpenPace(data, { edit: true });
+}
+function wkOpenPace(row, opts = {}) {
+    const cat = opts.cat || wkPaceCat(row);
+    if (!row || !cat) return;
+    document.querySelectorAll('.wk-pace-pop').forEach(x => x.remove());
+    const st = wkPaceState();
+    const k = st.k[cat] || {};
+    const prev = Array.isArray(st.s[row.id]) ? st.s[row.id] : null;
+    const fields = WK_PACE_FIELDS[cat];
+    const rowKmh = wkPaceRowKmh(row);
+    let word = opts.edit ? row.intensity || null : k.w || row.intensity || null;
+    const val = {
+        kmh: opts.edit ? (prev && prev[0]) || rowKmh || '' : rowKmh || k.kmh || '',
+        inc: opts.edit ? (prev && prev[1]) || '' : k.inc || '',
+        lvl: opts.edit ? (prev && prev[2]) || '' : k.lvl || '',
+    };
+    let fixed = !!k.fixed;
+    const hasNums = fields.some(f => val[f]);
+    const name = row.sport_type === 'custom' ? row.custom_type_name || t('sport_type_custom') : sportTypeLabel(row);
+    const pop = document.createElement('div');
+    pop.className = 'wl-pop wk-pace-pop' + (document.querySelector('.apple-modal.open') ? ' is-top' : '');
+    pop.innerHTML = `<div class="wl-pop-card wk-pace-card" role="dialog" aria-modal="true" aria-labelledby="wk-pace-q">
+        <h3 id="wk-pace-q">${wkEsc(t('wk_pace_q'))}</h3>
+        <p class="wl-long-sub"><b>${wkEsc(splitLeadingEmoji(name, '')[1] || name)}</b>${row.duration_minutes ? `<span><bdi>${wkEsc(row.duration_minutes)}</bdi> ${wkEsc(t('sport_minutes_unit'))}</span>` : ''}</p>
+        <div class="wl-pick-groups wk-pace-words" role="group" aria-labelledby="wk-pace-q">${WK_PACE_WORDS.map(([v, key]) => `<button type="button" class="wl-chip${word === v ? ' is-on' : ''}" data-pw="${v}" aria-pressed="${word === v}">${wkEsc(t(key))}</button>`).join('')}</div>
+        <button type="button" class="wk-pace-more${hasNums ? ' hidden' : ''}" data-pace-more aria-expanded="${hasNums}">＋ ${wkEsc(t('wk_pace_numbers'))}</button>
+        <div class="wk-pace-nums${hasNums ? '' : ' hidden'}">${fields.map(f => `<label class="wk-pace-f"><span>${wkEsc(t('wk_pace_f_' + f))}</span><input type="text" inputmode="decimal" dir="ltr" maxlength="5" autocomplete="off" data-pf="${f}" value="${wkEsc(val[f])}"></label>`).join('')}</div>
+        <button type="button" class="wk-pace-fixed${fixed ? ' is-on' : ''}" data-pace-fixed aria-pressed="${fixed}"><span class="wk-pace-box">${WK_PACE_CHECK}</span><span>${wkEsc(t('wk_pace_fixed'))}</span></button>
+        <div class="action-buttons-wrap is-stacked">
+            <button type="button" class="btn-primary" data-pace-save>${wkEsc(t('save_generic'))}</button>
+            <button type="button" class="btn-clear-specific" data-pace-close>${wkEsc(t(opts.edit ? 'close_btn' : 'wk_pace_later'))}</button>
+        </div></div>`;
+    let closed = false;
+    const close = () => { if (closed) return; closed = true; pop.remove(); if (typeof opts.onClose === 'function') opts.onClose(); };
+    pop.addEventListener('click', async e => {
+        if (e.target === pop || e.target.closest('[data-pace-close]')) { close(); return; }
+        const w = e.target.closest('[data-pw]');
+        if (w) {
+            word = word === w.dataset.pw ? null : w.dataset.pw;
+            pop.querySelectorAll('[data-pw]').forEach(x => { const on = x.dataset.pw === word; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+            return;
+        }
+        const more = e.target.closest('[data-pace-more]');
+        if (more) {
+            more.classList.add('hidden');
+            more.setAttribute('aria-expanded', 'true');
+            const box = pop.querySelector('.wk-pace-nums');
+            box.classList.remove('hidden');
+            const first = box.querySelector('input');
+            if (first) first.focus();
+            return;
+        }
+        const fx = e.target.closest('[data-pace-fixed]');
+        if (fx) { fixed = !fixed; fx.classList.toggle('is-on', fixed); fx.setAttribute('aria-pressed', String(fixed)); return; }
+        const save = e.target.closest('[data-pace-save]');
+        if (!save || save.disabled) return;
+        const nums = {};
+        pop.querySelectorAll('[data-pf]').forEach(inp => { nums[inp.dataset.pf] = wkPaceNum(inp.value, inp.dataset.pf); });
+        if (!word && !fields.some(f => nums[f])) {
+            const g = pop.querySelector('.wk-pace-words');
+            g.classList.remove('wk-pace-nudge');
+            void g.offsetWidth;
+            g.classList.add('wk-pace-nudge');
+            return;
+        }
+        save.disabled = true;
+        const ok = await wkPaceApply(row, { w: word, ...nums }, cat);
+        if (!ok) { save.disabled = false; showAppToast(t('sport_add_failed'), 'error'); return; }
+        const st2 = wkPaceState();
+        const cur = st2.k[cat] || {};
+        // ביטול "קבוע" מההיסטוריה = שואלים שוב מההתחלה; עריכה של אימון ישן משנה את הקצב הרגיל רק כשמסמנים "קבוע"
+        const n = opts.edit ? (cur.fixed && !fixed ? 0 : cur.n || 0) : (cur.n || 0) + 1;
+        st2.k[cat] = opts.edit && !fixed ? { ...cur, fixed: false, n } : { w: word || null, kmh: nums.kmh || 0, inc: nums.inc || 0, lvl: nums.lvl || 0, fixed, n };
+        wkPaceSave(st2);
+        showAppToast(t('wk_pace_saved'));
+        close();
+    });
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(pop);
+}
+// שורת הקצב בהיסטוריית הספורט: המילה והמספרים, או "＋ קצב" - נגיעה פותחת את החלון לאותו אימון
+function wkPaceHistoryHtml(row) {
+    if (!row || !row.id || !wkPaceCat(row)) return '';
+    const p = wkPaceState().s[row.id];
+    const word = WK_PACE_WORDS.find(([v]) => v === row.intensity);
+    const parts = [];
+    if (word) parts.push(t(word[1]));
+    if (Array.isArray(p)) {
+        const fmt = n => Number(n).toLocaleString();
+        if (p[0]) parts.push(t('wk_pace_kmh_v').replace('{n}', fmt(p[0])));
+        if (p[1]) parts.push(t('wk_pace_inc_v').replace('{n}', fmt(p[1])));
+        if (p[2]) parts.push(t('wk_pace_lvl_v').replace('{n}', fmt(p[2])));
+    }
+    const txt = parts.length ? `${t('wk_pace_add')}: ${parts.join(' · ')}` : `＋ ${t('wk_pace_add')}`;
+    return `<button type="button" class="wk-pace-line${parts.length ? '' : ' is-empty'}" onclick="wkOpenPaceFor('${wkEsc(row.id)}')">${wkEsc(txt)}</button>`;
+}
+
 // ---------- טעינה ----------
 async function loadWorkoutPlan() {
     if (!supabaseClient || !currentUserId) return;
@@ -1103,8 +1348,8 @@ async function toggleWorkoutDone(planId, dateStr, opts = {}) {
         workoutWeekDone.set(key, data);
         workoutWeekSessions.push(data);
         showAppToast(t('workout_logged_toast'));
-        // 💧 13: כוס מים אחרי האימון (water.js)
-        if (typeof waterOfferAfterWorkout === 'function') setTimeout(waterOfferAfterWorkout, 1200);
+        // 🚶 הקצב (הליכה / אירובי), ואחריו 💧 13: כוס מים אחרי האימון (water.js)
+        wkPaceAfterLog(data, { plan: w });
     }
     renderWorkoutPlan();
     renderMyDayWorkoutChip();

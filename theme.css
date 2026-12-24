@@ -18957,6 +18957,29 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 .nm-adapt-tag:active { transform: scale(.97); }
 html.light-mode .nm-adapt-tag { background: color-mix(in srgb, #5fbf86 20%, #fff); border-color: color-mix(in srgb, #3f9a63 45%, transparent); }
 
+/* 🚶 the pace after a walk / cardio (2026-12-24): calm / moderate / fast (the chosen one glows), numbers for anyone who knows, "my usual pace" */
+.wk-pace-words { gap: 8px; }
+.wk-pace-words .wl-chip { flex: 1 1 auto; min-width: 0; padding: 10px 8px; font-size: .9rem; text-align: center; overflow-wrap: anywhere; transition: box-shadow .2s, background .2s, transform .15s; }
+.wk-pace-words .wl-chip.is-on { background: color-mix(in srgb, var(--accent-purple, #a78bfa) 42%, transparent); border-color: var(--accent-purple, #a78bfa); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple, #a78bfa) 50%, transparent), 0 0 16px color-mix(in srgb, var(--accent-purple, #a78bfa) 55%, transparent); }
+.wk-pace-words .wl-chip:active { transform: scale(.96); }
+.wk-pace-nudge { animation: wk-pace-nudge .4s ease; }
+@keyframes wk-pace-nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.wk-pace-more { align-self: flex-start; max-width: 100%; padding: 4px 2px; border: 0; background: none; color: var(--accent-purple, #a78bfa); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
+.wk-pace-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.wk-pace-f { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; font-size: .78rem; font-weight: 800; color: var(--text-secondary); }
+.wk-pace-f span { overflow-wrap: anywhere; }
+.wk-pace-f input { width: 100%; box-sizing: border-box; margin: 0 !important; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: 1rem; text-align: center; font-weight: 800; }
+.wk-pace-f input:focus { outline: none; border-color: var(--accent-purple, #a78bfa); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple, #a78bfa) 35%, transparent); }
+.wk-pace-card .action-buttons-wrap { flex-direction: column; gap: 8px; }
+.wk-pace-card .action-buttons-wrap > button { width: 100%; margin: 0; }
+.wk-pace-fixed { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: .88rem; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: anywhere; transition: box-shadow .2s, border-color .2s; }
+.wk-pace-box { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--border-color); display: inline-flex; align-items: center; justify-content: center; color: transparent; box-sizing: border-box; }
+.wk-pace-box svg { width: 15px; height: 15px; }
+.wk-pace-fixed.is-on { border-color: var(--accent-purple, #a78bfa); box-shadow: 0 0 14px color-mix(in srgb, var(--accent-purple, #a78bfa) 40%, transparent); }
+.wk-pace-fixed.is-on .wk-pace-box { background: var(--accent-purple, #a78bfa); border-color: var(--accent-purple, #a78bfa); color: #fff; }
+.wk-pace-line { align-self: flex-start; display: inline-block; max-width: 100%; margin-top: 2px; padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, #4ade80 45%, transparent); background: color-mix(in srgb, #4ade80 14%, transparent); color: var(--text-primary); font: inherit; font-size: .74rem; font-weight: 700; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.wk-pace-line.is-empty { border-color: var(--border-color); background: transparent; color: var(--text-secondary); }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

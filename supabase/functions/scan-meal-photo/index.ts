@@ -126,7 +126,17 @@ Deno.serve(async (req) => {
                                     "a per-package or per-serving column, use it directly. Use kcal, never kJ (if only kJ is shown, " +
                                     "divide by 4.184). Count the whole package unless the photo clearly shows only part of it was eaten. " +
                                     "Never replace the label numbers with a typical value. Name the item with the product name and its " +
-                                    "weight, for example a yogurt with its fat percent and 150 g, in the requested language.",
+                                    "weight, for example a yogurt with its fat percent and 150 g, in the requested language. " +
+                                    // 🏷️ מוצר מוכר בלי תווית בתמונה (בקשתה 2026-12-24: משקה חלבון בטעם קפה יצא 180 במקום 158 - "זה מוצר
+                                    // מוכר שיש באינטרנט"; הגודל של הבקבוק נוחש 500 מ"ל): הערכים של היצרן לאותו מוצר בדיוק ובגודל האמיתי שלו
+                                    "BRANDED PRODUCTS WITHOUT A VISIBLE NUTRITION TABLE: if the brand and the product name or line can be " +
+                                    "read on the package (for example a protein drink bottle with its brand, flavor and the protein grams on " +
+                                    "the front) but the nutrition table is not visible, use the manufacturer's own published nutrition values " +
+                                    "for that exact product, flavor and package size as it is sold, as you know them - not a typical value " +
+                                    "for the food category. Take the package size from the package when it is printed on it; otherwise use " +
+                                    "the real size this product is sold in, and never assume a bigger size. A protein amount printed on the " +
+                                    "front (such as 25 g protein) is for the whole package - keep it, and match the calories to that same " +
+                                    "product. If the exact flavor isn't known, use the closest product of the same brand and line.",
                             },
                         ],
                     },
