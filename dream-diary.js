@@ -193,11 +193,11 @@ function dreamGlow(d) {
 }
 function dreamCityHtml(list) {
     const open = list.filter(d => !d.done_at);
-    // up to 10 dreams in the picture (her ask 2026-12-22: "עד 10 שיהיה בתמונה"), taken by the order of the tabs - travel, then
-    // home, and so on (her ask 2026-12-22: "ומוחקים אחד להביא ולהוסיף מהמקום הבא... אם אין בטיולים אז מבית וכך הלאה"):
-    // a dream that is deleted or comes true makes room for the next one in line; in each place the brighter signs first
-    const rank = d => DREAM_CATS.indexOf(dreamCatOf(d));
-    const signs = open.length ? open.slice().sort((a, b) => rank(a) - rank(b) || dreamGlow(b) - dreamGlow(a)).slice(0, 10)
+    // up to 10 dreams in the picture (her ask 2026-12-22: "עד 10 שיהיה בתמונה") - the first 10 written, in the order they were
+    // written (her ask 2026-12-24: "עשר הראשונים שכתבתי ביומן החלומות יהיו למעלה תמיד, הוספות אחריהן רק במידה וסיימתי חלום
+    // ועשיתי עליו וי או מחקתי" - instead of the order by places of 12-22). The list is already in that order (sort_order,
+    // created_at - every new dream goes to the end), so a dream that comes true or is deleted makes room for the next one
+    const signs = open.length ? open.slice(0, 10)
         : list.length ? list.filter(d => d.done_at).sort((a, b) => String(b.done_at).localeCompare(String(a.done_at))).slice(0, 10)
             : [{ text: t('dream_ex1'), category: 'travel' }, { text: t('dream_ex2'), category: 'self' }];
     const towers = DREAM_TOWERS.map(([x, w, h, dim]) => `<b class="dcity-b${dim ? ' is-dim' : ''}" style="--x:${x}%;--w:${w}%;--h:${h}%"></b>`).join('');

@@ -19945,7 +19945,7 @@ const FOOD_CALORIE_DB = [
     { name: "כרוב", re: /כרוב(?!ית)|cabbage/i, kcal100g: 25, unitGrams: 80 },
     { name: "תרד", re: /תרד|spinach/i, kcal100g: 23, unitGrams: 50 },
     { name: "סלק", re: /סלק|beet(root)?/i, kcal100g: 43, unitGrams: 80 },
-    { name: "צנונית", re: /צנונית|radish/i, kcal100g: 16, unitGrams: 50 },
+    { name: "צנונית", re: /צנונית|radish/i, kcal100g: 16, unitGrams: 15, protein100g: 0.7 },
     { name: "פטריות", re: /פטריות|mushrooms?/i, kcal100g: 22, unitGrams: 70 },
     // "שומר" (הירק) הוא גם מילה נפוצה במשמעות "שומר/מאבטח" - אותו טריק גבול-
     // מילה עברי כמו שום/יין/לבן/מלון למעלה, לא lookbehind (תאימות Safari)
