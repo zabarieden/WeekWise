@@ -18905,26 +18905,47 @@ html:not(.light-mode).il-6, html:not(.light-mode) .il-6 { --il-A: #ffd27a; --il-
 html:not(.light-mode).il-8, html:not(.light-mode) .il-8 { --il-ol: #0b1426; --il-ln: #a9cfff; --il-k: #7cc0ff; --il-kv: #7cc0ff; --il-work: #8cc4ff; --il-bh: #7cc0ff; --il-bb: #bcd9ff; --il-bl: rgba(188, 217, 255, .4); --il-bk: #7cc0ff; --il-glow: drop-shadow(0 0 1.5px rgba(124, 192, 255, .35)); }
 .il-9 { --il-A: initial; --il-A2: initial; --il-H: initial; --il-F: initial; --il-ol: #1b1f24; --il-ow: 1.1; --il-lj: miter; --il-lw: initial; --il-ln: #1b1f24; --il-g: url(#il-mt1); --il-p: url(#il-mt2); --il-v: url(#il-mt2); --il-y: url(#il-mt3); --il-m: url(#il-mt2); --il-c: url(#il-mt3); --il-b: url(#il-mt2); --il-n: url(#il-mt4); --il-s: #f1f3f5; --il-k: #3b4450; --il-sk: #1b1f24; --il-sglow: none; --il-q: #1b1f24; --il-w: rgba(255, 255, 255, .85); --il-kv: #3b4450; --il-t: rgba(27, 31, 36, .45); --il-glow: drop-shadow(0 1px 0 rgba(255, 255, 255, .7)); --il-work: #374151; --il-wglow: none; --il-bh: #4b5563; --il-bbf: url(#il-mt1); --il-bb: #1b1f24; --il-bl: rgba(27, 31, 36, .4); --il-bk: #4b5563; --il-bglow: none; }
 html:not(.light-mode).il-9, html:not(.light-mode) .il-9 { --il-ol: #0b0d10; --il-ln: #c3cad3; --il-k: #c3cad3; --il-glow: drop-shadow(0 1px 1px rgba(0, 0, 0, .7)); --il-work: #cbd5e1; --il-bh: #cbd5e1; --il-bb: #cbd5e1; }
-/* the picker: a card per look - three icons of the menu and its name */
-.icon-look-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.theme-swatch.icon-look-swatch { width: auto; height: auto; min-width: 0; border-radius: 14px; padding: 9px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: var(--bg-row, rgba(255, 255, 255, .05)); border: 1px solid var(--border-color); color: var(--text-primary); font: inherit; }
-.theme-swatch.icon-look-swatch.selected { border-color: var(--accent-purple); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple) 55%, transparent); }
-.icon-look-icons { display: flex; justify-content: center; gap: 6px; }
-.icon-look-icons .mi, .icon-look-icons .ic-work { width: 22px; height: 22px; }
-.icon-look-name { font-size: .74rem; font-weight: 600; line-height: 1.25; text-align: center; overflow-wrap: anywhere; color: var(--text-secondary); }
-.icon-look-swatch.selected .icon-look-name { color: var(--text-primary); }
-@media (max-width: 420px) { .icon-look-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* 👀 the preview list above the cards - rows like the ☰ menu, in the chosen look */
-.icon-look-preview { display: flex; flex-direction: column; gap: 6px; padding: 10px; margin: 2px 0 10px; border-radius: 16px; background: var(--bg-row, rgba(255, 255, 255, .05)); border: 1px solid var(--border-color); }
+/* 🎨 סגנון האייקונים בקטן (בקשתה 2026-12-24: "הכל בקטן ושיראה בצד כמו הרשימה עצמה ודף תצוגה אחד ויותר קטן"):
+   דף תפריט קטן אחד בצד (כמו מגירת ☰ - בעברית מימין, ב-LTR משמאל), ולידו הסגנונות כרשימה קטנה */
+.icon-look-stage { display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 12px; }
+/* 👀 the mini ☰ page - the drawer's own colors, rows with a thin line between them */
+.icon-look-preview { flex: 0 0 50%; max-width: 190px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; padding: 4px 5px; border-radius: 14px; background-color: var(--bg-sheet); background-image: linear-gradient(160deg, var(--border-color), transparent 55%); border: 1px solid var(--border-color); box-shadow: -4px 2px 14px rgba(0, 0, 0, .3); }
+html[dir="ltr"] .icon-look-preview { box-shadow: 4px 2px 14px rgba(0, 0, 0, .3); }
+html.light-mode .icon-look-preview { box-shadow: -3px 2px 12px rgba(60, 40, 30, .14); }
+html.light-mode[dir="ltr"] .icon-look-preview { box-shadow: 3px 2px 12px rgba(60, 40, 30, .14); }
 .icon-look-preview:empty { display: none; }
-.icon-look-prev-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .05); color: var(--text-primary); font-size: .88rem; font-weight: 500; }
-html.light-mode .icon-look-prev-row { background: rgba(255, 255, 255, .7); border-color: color-mix(in srgb, var(--accent-purple) 14%, transparent); }
-.icon-look-prev-ic { flex: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
-.icon-look-prev-ic .mi { width: 24px; height: 24px; }
+.icon-look-prev-row { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 6px 2px; color: var(--text-primary); font-size: .68rem; font-weight: 500; line-height: 1.25; }
+.icon-look-prev-row + .icon-look-prev-row { border-top: 1px solid var(--border-color); }
+.icon-look-prev-ic { flex: none; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+.icon-look-prev-ic .mi { width: 16px; height: 16px; }
 .icon-look-prev-name { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
-.icon-look-unlock { display: block; margin: 0 auto 12px; padding: 8px 18px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); color: var(--text-primary); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; max-width: 100%; }
+/* the looks: small rows - one drawn icon of the menu + the name */
+.icon-look-grid { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.theme-swatch.icon-look-swatch { width: 100%; height: auto; min-width: 0; box-sizing: border-box; border-radius: 10px; padding: 6px 7px; display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; background: var(--bg-row, rgba(255, 255, 255, .05)); border: 1px solid var(--border-color); color: var(--text-primary); font: inherit; text-align: start; }
+.theme-swatch.icon-look-swatch.selected { border-color: var(--accent-purple); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent-purple) 55%, transparent); }
+.icon-look-icons { flex: none; display: flex; align-items: center; }
+.icon-look-icons .mi, .icon-look-icons .ic-work { width: 16px; height: 16px; }
+.icon-look-name { flex: 1 1 auto; min-width: 0; font-size: .68rem; font-weight: 600; line-height: 1.25; text-align: start; overflow-wrap: break-word; color: var(--text-secondary); }
+.icon-look-swatch.selected .icon-look-name { color: var(--text-primary); }
+.icon-look-swatch .theme-swatch-lock { top: -5px; bottom: auto; inset-inline-end: -5px; width: 15px; height: 15px; font-size: .55rem; }
+.icon-look-unlock { display: block; margin: 0 auto 12px; padding: 6px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, transparent); background: color-mix(in srgb, var(--accent-purple) 16%, transparent); color: var(--text-primary); font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; max-width: 100%; }
 .icon-look-unlock.hidden { display: none; }
 .theme-swatch.icon-look-swatch.peek { border-color: color-mix(in srgb, var(--accent-purple) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-purple) 40%, transparent); }
+
+/* ✦ nm-pick-glow - Nourish+: התשובה שנבחרה זוהרת (בקשתה 2026-12-24: "שהבחירות פה יהיו יותר זוהרות כי הכל נראה אותו הדבר זה מבלבל"
+   + "גם ב2 + 3 כמובן" = גם כפתורי מספר הארוחות). שאר הכפתורים נשארים כמו שהם */
+.nm-count-pick.selected, .nm-struct-pick.selected, .nm-times-pick.selected, .nm-late-choice.selected,
+.nm-quiz .nm-chip.selected, .nm-times-count .nm-chip.selected, .nm-side-opts .nm-chip.selected {
+    border: 2px solid var(--accent-pink);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-pink) 55%, var(--bg-row)), color-mix(in srgb, var(--accent-purple) 45%, var(--bg-row)));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-pink) 60%, transparent), 0 0 26px color-mix(in srgb, var(--accent-pink) 80%, transparent), inset 0 0 16px rgba(255, 255, 255, .22);
+    color: var(--text-primary);
+}
+html.light-mode .nm-count-pick.selected, html.light-mode .nm-struct-pick.selected, html.light-mode .nm-times-pick.selected, html.light-mode .nm-late-choice.selected,
+html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-chip.selected, html.light-mode .nm-side-opts .nm-chip.selected {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-pink) 34%, #fff), color-mix(in srgb, var(--accent-purple) 26%, #fff));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-pink) 55%, transparent), 0 0 20px color-mix(in srgb, var(--accent-pink) 55%, transparent), inset 0 0 12px rgba(255, 255, 255, .6);
+}
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

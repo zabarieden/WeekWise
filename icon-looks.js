@@ -5,8 +5,8 @@
 // weekwise_last_icon_look = מה שהוחל בפעם האחרונה, כדי שהסקריפט הקטן בראש index.html יחיל אותו לפני הציור.
 // בלי פרימיום (או כשהוא נגמר) - המראה של היום, בשקט; הבחירה עצמה נשארת שמורה לפעם הבאה
 const ICON_LOOKS = ['0', '1', '8', '6', '5', '9'];
-// three icons of the ☰ menu in each card
-const ICON_LOOK_SAMPLE = ['mi-goals', 'mi-reading', 'mi-drop'];
+// one icon of the ☰ menu in each small row (her ask 12-24: "הכל בקטן" - the mini menu page beside it shows the rest)
+const ICON_LOOK_SAMPLE = ['mi-goals'];
 // 👀 the preview list above the cards (her ask 12-23: "רשימה תצוגה קדמית כזו שיראו איך זה נראה") - real ☰ menu rows
 const ICON_LOOK_PREVIEW = ['m-vision', 'm-books', 'm-sport', 'm-myweek', 'm-routine', 'm-water'];
 // a locked look shown only in the preview (before Premium) - never applied to the app
