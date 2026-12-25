@@ -19225,7 +19225,9 @@ span.rtg-thumb { cursor: default; }
 /* Nourish+ dish picking: deeper glass cards and a soft light behind each picture (her ask 2026-12-25) - no blur, so a long list stays quick */
 :is(#new-me-section, .nm-sheet-overlay) .nml-pic { background: linear-gradient(165deg, rgba(168, 138, 236, .24), rgba(44, 28, 78, .52) 52%, rgba(26, 15, 48, .66)); border-color: rgba(255, 255, 255, .17); box-shadow: 0 8px 22px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .18); }
 :is(#new-me-section, .nm-sheet-overlay) .nml-pic.on { background: linear-gradient(165deg, color-mix(in srgb, var(--accent-pink) 34%, transparent), rgba(46, 28, 78, .56) 58%, rgba(26, 15, 48, .7)); border-color: var(--accent-pink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-pink) 35%, transparent), 0 10px 26px rgba(0, 0, 0, .3); }
-:is(#new-me-section, .nm-sheet-overlay) .nml-pic .nmp-pic { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 246, 252, .34), color-mix(in srgb, var(--accent-pink) 20%, transparent) 64%, transparent); }
+/* the light is a little bigger than the picture, so a full plate (a meal) glows around its rim like a cup or a bottle does (her ask 12-25: "בוא נעשה את הכל בזוהר") */
+:is(#new-me-section, .nm-sheet-overlay) .nml-pic .nmp-pic { position: relative; isolation: isolate; border-radius: 50%; overflow: visible; }
+:is(#new-me-section, .nm-sheet-overlay) .nml-pic .nmp-pic::before { content: ''; position: absolute; inset: -16%; z-index: -1; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 246, 252, .34), color-mix(in srgb, var(--accent-pink) 26%, transparent) 58%, transparent); }
 :is(#new-me-section, .nm-sheet-overlay) .nml-pic.is-locked { filter: saturate(.5) brightness(.85); }
 
 /* ✦ Nourish+ chosen answer, softer (her ask 2026-12-25: "זוהר פה חזק מידי"): a thin ring and a small glow instead of the big halo.
