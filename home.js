@@ -1260,6 +1260,7 @@ async function addMyDayWaterGlass(btn) {
 let homeFocusShownKey = '';
 let homeFocusPeekKey = '';   // הכרטיס שהובא קדימה בדפדוף ('' = הדבר של עכשיו)
 let homeFocusDeck = [];
+let homeFocusDonePrev = null;   // null = עוד לא צויר מאז שנפתח (פתיחה כשהכל כבר סומן לא חוגגת שוב)
 function homeFocusKey(item) { return `${item.title}|${item.minutes}`; }
 function isHomeFocusOn() { return document.body.classList.contains('home-focus-on'); }
 // [x, y, רדיוס, השהיה בשניות, זהב] - הכוכבים של מצב המנוחה בפוקוס
@@ -1275,7 +1276,7 @@ function toggleHomeFocus(force, persist = true) {
     if (persist) { try { localStorage.setItem(HOME_FOCUS_KEY, on ? '1' : '0'); } catch {} }
     const layer = document.getElementById('home-focus-layer');
     if (layer) layer.classList.toggle('hidden', !on);
-    if (on) { homeFocusShownKey = ''; homeFocusPeekKey = ''; renderHomeFocus(); }
+    if (on) { homeFocusShownKey = ''; homeFocusPeekKey = ''; homeFocusDonePrev = null; renderHomeFocus(); }
 }
 // ◎ פוקוס = רשימה של היום (לפי בקשה מפורשת, 2026-11-17: "שיהיה כמו רשימה - מה שסיימתי ממש בקטן עם וי ומה שנשאר יראה
 // כמובן", ולמעלה "מטרה קטנה לסוף השנה... עד 2 מטרות"). מה שסומן קטן ודהוי עם ✓, מה שנשאר בגודל מלא עם עיגול לסימון,
@@ -1606,11 +1607,23 @@ function renderHomeFocus() {
         if (b) { if (!shown.has(b.key)) { shown.add(b.key); rows += homeFocusBlockHtml(b, items, pick, false); } return; }
         rows += rowHtml(it, i);
     });
+    // 🎆 הכל סומן בפוקוס - אותה שורה של "היום שלי" (עם הלב) בראש הרשימה, וזיקוקים ברגע שהאחרון מסומן (בקשתה 2026-12-25:
+    // "הפוקוס פה אם אני מסיימת את כל המשימות גם שיהיה את הזיקוקים ומה שרשום"). "לא היום" נחשב כמו סומן; יום של ארוחות בלבד -
+    // השורה השקטה, בלי זיקוקים (כמו ב"היום שלי")
+    const checks = items.filter(x => x.checkable && !x.optional);
+    const allDone = !demoBlock && !homeFocusDemoOn() && checks.length > 0 && checks.every(x => x.done || x.skipped) && checks.some(x => x.done);
+    const mealsOnly = allDone && checks.every(x => x.kind === 'newme');
+    const doneLine = allDone ? `<p class="hf-all-done" role="status">${withDrawnHeart(myDayEsc(t(mealsOnly ? 'myday_meals_all_done' : 'today_tasks_all_done_message')))}</p>` : '';
     // בלי "נעשו · נשארו" ובלי אחוזים למעלה (לפי בקשה מפורשת, 2026-12-05) - רק הרשימה עצמה
     body.innerHTML = withGoals(`
         <section class="hf-today">
-            <ul class="hf-list">${rows}</ul>
+            ${doneLine}<ul class="hf-list">${rows}</ul>
         </section>`);
+    if (allDone && !mealsOnly && homeFocusDonePrev === false && typeof triggerAllDoneSparkles === 'function') {
+        const line = body.querySelector('.hf-all-done');
+        requestAnimationFrame(() => triggerAllDoneSparkles(line));
+    }
+    homeFocusDonePrev = allDone;
     body.querySelectorAll('.hf-check[data-i]').forEach(btn => { btn.onclick = () => { btn.disabled = true; btn.classList.add('is-ticking'); items[Number(btn.dataset.i)].toggle(true); }; });
     body.querySelectorAll('.hf-undo[data-i]:not([data-hf])').forEach(btn => { btn.onclick = () => { btn.disabled = true; items[Number(btn.dataset.i)].toggle(false); }; });
     // הבלוקים, ההערות וההצעה - לחיצה אחת שמטפלת בכולם (data-hf)

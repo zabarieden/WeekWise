@@ -9269,7 +9269,10 @@ function routineCheckAllDone() {
 
 function triggerAllDoneSparkles(anchorEl) {
     if (document.getElementById('all-done-sparkles')) return;
-    const wrapper = document.querySelector('.phone-wrapper');
+    // ◎ בפוקוס - הזיקוקים בתוך שכבת הפוקוס ומהשורה "כל הכבוד" שלה, ולא מאחוריה מ"היום שלי" (בקשתה 2026-12-25)
+    const focusLayer = document.body.classList.contains('home-focus-on') ? document.getElementById('home-focus-layer') : null;
+    if (focusLayer) anchorEl = focusLayer.querySelector('.hf-all-done') || null;
+    const wrapper = focusLayer || document.querySelector('.phone-wrapper');
     if (!wrapper) return;
     const overlay = document.createElement('div');
     overlay.id = 'all-done-sparkles';

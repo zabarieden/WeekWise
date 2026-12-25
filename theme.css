@@ -19314,6 +19314,11 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 .wlv-after { display: flex; gap: 10px; width: 100%; max-width: 460px; }
 .wlv-after > button { flex: 1; margin: 0; min-width: 0; white-space: normal; }
 .wlv-bar { position: absolute; top: 0; inset-inline-start: 0; height: 4px; width: 0; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); transition: width .25s linear; }
+/* ◎ הכל סומן בפוקוס - השורה עם הלב בראש הרשימה (home.js renderHomeFocus) */
+.home-focus-layer .hf-all-done { margin: 2px auto 14px; max-width: 30em; text-align: center; text-wrap: balance; overflow-wrap: anywhere; font-size: .98rem; font-weight: 600; line-height: 1.5; color: var(--text-primary); animation: hfDoneIn .5s ease both; }
+.home-focus-layer .hf-all-done .ic-heart { color: var(--focus-neon); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--focus-neon) 70%, transparent)); }
+@keyframes hfDoneIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .home-focus-layer .hf-all-done { animation: none; } }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
