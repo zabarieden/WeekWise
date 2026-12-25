@@ -3521,6 +3521,7 @@ async function appTourShow() {
     await appTourEnsureContext(step);
     if (token !== appTourToken || !appTourActive) return;
     appTourWxRows(!!step.wxRows);
+    appTourReveal(step);
     appTourTarget = appTourResolveTarget(step);
     // 🌍 soft: הדבר לא במסך (למשל רשימת קניות ריקה) - ממשיכים לשלב הבא (או לקודם, כשחוזרים אחורה)
     if (step.soft && !appTourTarget) {
@@ -3726,6 +3727,13 @@ function appTourWxRows(on) {
     if (!appTourWxRowsOn) return;
     appTourWxRowsOn = false;
     if (typeof homeWxSyncUnitRow === 'function') homeWxSyncUnitRow();
+}
+// 👁 step.reveal: כפתור שמוסתר כרגע (למשל השיתוף ברשימת קניות ריקה) מוצג רק בזמן השלב שלו, כדי שיראו איפה הוא; אחר כך חוזר להיות מוסתר
+let appTourRevealed = [];
+function appTourReveal(step) {
+    appTourRevealed.forEach(el => el.classList.add('hidden'));
+    appTourRevealed = [];
+    ((step && step.reveal) || []).forEach(sel => { const el = document.querySelector(sel); if (el && el.classList.contains('hidden')) { el.classList.remove('hidden'); appTourRevealed.push(el); } });
 }
 // ⛅ הבחירה בתוך הסיור (בקשתה 2026-12-12: "תראה לו עם מזג אוויר ובלי והוא יבחר באותו רגע", בלי כל ההסבר): שני כפתורים.
 // עד שבוחרים - השמיים מתחלפים לבד בין "עם" ל"בלי". "עם" מבקש את המיקום מיד (מהנגיעה עצמה); בלי אישור - נשאר "בלי" עם הודעה.
@@ -4047,6 +4055,7 @@ function closeAppTour() {
     appTourResetNoteDest();
     appTourWxPreview(false);
     appTourWxRows(false);
+    appTourReveal(null);
     if (typeof ndClear === 'function') ndClear(true);
     appTourRemoveRoom();
     const layer = appTourLayer;

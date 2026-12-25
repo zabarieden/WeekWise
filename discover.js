@@ -185,11 +185,13 @@ const DISC_TOUR = {
         { id: 'x_books_quotes', deep: true, soft: true, section: 'books-section', open: () => openBooksSection(), icon: '💬', target: () => discEl('#books-section .books-quotes-chip'), titleKey: 'books_quotes_chip', text: 'dt_books_quotes_text' },
         { id: 'x_books_bag', section: 'books-section', open: () => openBooksSection(), icon: '🎒', target: () => discEl('#books-section .brec-bag-btn'), titleKey: 'brec_title', text: 'dt_books_bag_text' }],
     shopping: ['m_shopping',
-        { id: 'x_shop_add', section: 'my-center-section', sub: 'shopping', icon: '➕', target: () => discEl('#my-center-section [data-subview="shopping"] .btn-floating-add'), titleKey: 'dt_shop_add_title', text: 'dt_shop_add_text' },
+        { id: 'x_shop_add', deep: true, section: 'my-center-section', sub: 'shopping', icon: '➕', target: () => discEl('#my-center-section [data-subview="shopping"] .btn-floating-add'), titleKey: 'dt_shop_add_title', text: 'dt_shop_add_text' },
+        // 📤 sending to a friend is in the SHORT tour too (her ask 2026-12-25: show what people would not find alone - sharing, and
+        // the new 'anything not to send?' step); adding an item is clear by itself, so it stays for the full tour only
+        { id: 'x_shop_share', soft: true, reveal: ['#shop-btn-share'], section: 'my-center-section', sub: 'shopping', icon: '📤', target: () => discEl('#shop-btn-share'), titleKey: 'shop_share_btn', text: 'dt_shop_share_text' },
         { id: 'x_shop_list', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '🛒', target: () => discEl(document.querySelector('#general-list > li') ? '#general-list' : null), titleKey: 'dt_shop_list_title', text: 'dt_shop_list_text' },
         { id: 'x_shop_basics', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '🧺', target: () => discEl('#shop-basics'), titleKey: 'shop_basics_title', text: 'dt_shop_basics_text' },
         { id: 'x_shop_order', section: 'my-center-section', sub: 'shopping', icon: '🚚', target: () => discEl('#shop-btn-order'), titleKey: 'shop_order_btn', text: 'dt_shop_order_text' },
-        { id: 'x_shop_share', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '📤', target: () => discEl('#shop-btn-share'), titleKey: 'shop_share_btn', text: 'dt_shop_share_text' },
         { id: 'x_shop_holiday', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '🎉', target: () => discEl('#shop-btn-holiday'), titleKey: 'shop_hol_btn', text: 'dt_shop_holiday_text' },
         { id: 'x_shop_again', deep: true, soft: true, section: 'my-center-section', sub: 'shopping', icon: '↺', target: () => discEl('#shop-again-toggle'), titleKey: 'shop_again_title', text: 'dt_shop_again_text' }],
     // 💻 משימות לעבודה, 🔗 קישורים, 📋 הרשימות שלי, ⭐ ארוחות קבועות, 🔥 מדדי קלוריות, 🗓️ "היום שלי" - רק בעולמות של הסיור (אין להם גילוי)

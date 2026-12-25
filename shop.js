@@ -676,10 +676,45 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'cente
 // העיצוב שנבחר (2026-11-18, "שיתוף הרשימה קניות: 18 + 19"): כותרת בתוך מסגרת דקה, סמל לכל מחלקה, ◦ לכל דבר -
 // ובסוף "🚚 כבר בדרך - לא לקנות" עם מה שהוזמן ובדרך, שלא יקנו פעמיים
 const SHOP_DEPT_EMOJI = { produce: '🥬', bakery: '🍞', dairy: '🥛', meat: '🍗', pantry: '🥫', frozen: '🧊', drinks: '🧃', snacks: '🍪', cleaning: '🧽', care: '🧴', baby: '🍼', pets: '🐾', other: '🛍️' };
+// ✓ לפני השליחה (בקשתה 2026-12-25: "האם יש משהו שלא תרצה לסמן? ואז אפשר להוריד לפני השיתוף"): הכול מסומן, נגיעה מורידה
+// את הסימון - ונשלח רק מה שמסומן. דבר אחד בלבד - ישר לשיתוף
 function shareShoppingList() {
     const active = shopItemsCache.filter(shopIsActive);
     if (!active.length) return;
     const transit = shopItemsCache.filter(shopIsTransit);
+    if (active.length + transit.length < 2) { shopShareSend(active, transit); return; }
+    const picked = new Set(active.concat(transit).map(x => String(x.id)));
+    const row = it => `<button type="button" class="shop-pick on" data-id="${it.id}" aria-pressed="true"><span class="shop-pick-box" aria-hidden="true">✓</span><span>${shopEsc(it.content)}${shopQtyOf(it) > 1 ? ` <bdi dir="ltr">×${shopQtyOf(it)}</bdi>` : ''}</span></button>`;
+    const body = shopSheet(`
+        <h3>${shopEsc(t('shop_share_pick_title'))}</h3>
+        <div class="shop-pick-tools"><button type="button" data-all>${shopEsc(t('shop_order_all'))}</button><button type="button" data-clear>${shopEsc(t('shop_order_clear'))}</button></div>
+        <div class="shop-pick-list">${active.map(row).join('')}</div>
+        ${transit.length ? `<p class="settings-label shop-share-transit">🚚 ${shopEsc(String(t('shop_share_transit')).replace(/[:：]\s*$/, ''))}</p><div class="shop-pick-list">${transit.map(row).join('')}</div>` : ''}
+        <div class="action-buttons-wrap">
+            <button type="button" class="btn-primary" data-go></button>
+            <button type="button" class="btn-clear-specific" data-cancel>${shopEsc(t('cancel_btn'))}</button>
+        </div>`);
+    if (!body) return;
+    const go = body.querySelector('[data-go]');
+    const n = () => active.filter(x => picked.has(String(x.id))).length;
+    const sync = () => {
+        body.querySelectorAll('.shop-pick').forEach(b => { const on = picked.has(b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        go.textContent = t('shop_share_go').replace('{n}', n().toLocaleString(currentLang));
+        go.disabled = !n();
+    };
+    body.querySelectorAll('.shop-pick').forEach(b => b.addEventListener('click', () => { picked.has(b.dataset.id) ? picked.delete(b.dataset.id) : picked.add(b.dataset.id); sync(); }));
+    body.querySelector('[data-all]').addEventListener('click', () => { active.concat(transit).forEach(x => picked.add(String(x.id))); sync(); });
+    body.querySelector('[data-clear]').addEventListener('click', () => { picked.clear(); sync(); });
+    body.querySelector('[data-cancel]').addEventListener('click', closeShopSheet);
+    go.addEventListener('click', () => {
+        if (!n()) return;
+        closeShopSheet();
+        shopShareSend(active.filter(x => picked.has(String(x.id))), transit.filter(x => picked.has(String(x.id))));
+    });
+    sync();
+}
+function shopShareSend(active, transit) {
+    if (!active.length) return;
     const groups = shopGroups(active);
     const heads = groups.length > 1 || (groups.length === 1 && groups[0].dept !== 'other');
     const qty = it => (shopQtyOf(it) > 1 ? ` ×${shopQtyOf(it)}` : '');
