@@ -1172,9 +1172,13 @@ function rcpMailRender() {
     const box = document.getElementById('rcp-mail-box');
     if (!box) return;
     box.classList.toggle('has-items', !!n);
+    box.classList.toggle('hidden', !rcpMailBoxOn());
     // 📥 "חיבור ל-Gmail" (gmail-import.js): מתחת לכותרת - הספירה בזמן שחשבוניות נכנסות, או השורה הזוהרת "חשבוניות חדשות מ-Gmail"
     const gmRow = typeof gmlRowHtml === 'function' ? `<div id="gml-row-slot">${gmlRowHtml()}</div>` : '';
-    const head = `<button type="button" class="rcp-inbox-head" onclick="rcpOpenMail()">${RCP_MAIL_SVG}<span class="rcp-inbox-title">${rcpEsc(t('rcp_mail_title'))}</span>${n ? `<span class="rcp-mail-n"><bdi>${n > 999 ? '999+' : n}</bdi></span>` : ''}<svg class="rcp-ic rcp-inbox-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` + gmRow;
+    // אין מה לפתוח (בלי הכתובת ובלי Gmail, רק מה שממתין למיון): הכותרת היא שורה רגילה, בלי חץ
+    const can = rcpMailCanOpen();
+    const tag = can ? 'button type="button"' : 'div';
+    const head = `<${tag} class="rcp-inbox-head"${can ? ' onclick="rcpOpenMail()"' : ''}>${RCP_MAIL_SVG}<span class="rcp-inbox-title">${rcpEsc(t('rcp_mail_title'))}</span>${n ? `<span class="rcp-mail-n"><bdi>${n > 999 ? '999+' : n}</bdi></span>` : ''}${can ? '<svg class="rcp-ic rcp-inbox-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>' : ''}</${can ? 'button' : 'div'}>` + gmRow;
     box.innerHTML = head + (typeof rtgBoxHtml === 'function' ? rtgBoxHtml() : '');
 }
 async function rcpMailView(id) {
@@ -1257,15 +1261,24 @@ function rcpLinkify(line) {
 }
 
 // --- החלון: הכתובת, העתקה, העברה אוטומטית (Gmail + Outlook) ו"כתובת חדשה" ---
+// 🙈 בקשתה 2026-12-25 ("תמחק את זה רגע לגמרי... תכלס זה לא עבד"): הכתובת האישית, ההעתקה, ההעברה האוטומטית ו"כתובת חדשה"
+// מוסתרים לגמרי - החלון מראה רק את "חיבור ל-Gmail", שקל יותר ועובד. הקוד, הכתובות שכבר נוצרו והקבלה בשרת נשארים
+// (מייל שמישהו כבר מעביר עדיין נכנס למיון). להחזרה: true, וגם 'receipts_mail' חוזר לקבוצת הכספים בעזרה
+const RCP_MAIL_ADDR_ON = false;
+// הקופסה "חשבוניות מהמייל" במסך הראשי: כשהכתובת מוסתרת היא מופיעה רק למי שיש לו "חיבור ל-Gmail", או כשמשהו ממתין למיון
+function rcpMailCanOpen() { return RCP_MAIL_ADDR_ON || (typeof gmlAvailable === 'function' && gmlAvailable()); }
+function rcpMailBoxOn() { return rcpMailCanOpen() || rcpMail.items.length > 0; }
 function rcpMailAddr() { return rcpMail.token ? `${rcpMail.token}@${RCP_MAIL_DOMAIN}` : ''; }
 async function rcpOpenMail() {
-    if (!supabaseClient || !currentUserId) return;
+    if (!supabaseClient || !currentUserId || !rcpMailCanOpen()) return;
     if (typeof gmlPreload === 'function') gmlPreload();
+    if (!RCP_MAIL_ADDR_ON) { rcpMail.ready = true; rcpMailSheet(); openModal('modal-rcp-mail'); return; }
     rcpMailSheet('loading');
     openModal('modal-rcp-mail');
     const { data, error } = await supabaseClient.rpc('inbound_address', { p_reset: false });
     if (error || !data || !/^[a-z2-9]{12}$/.test(String(data))) { rcpMailSheet('error'); return; }
     rcpMail.token = String(data);
+    rcpMail.ready = true;
     await rcpMailCode();
     rcpMailSheet();
 }
@@ -1290,7 +1303,11 @@ function rcpMailSheet(state) {
             <button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="rcp-mail-info" aria-label="${rcpEsc(t('rcp_info_aria'))}" onclick="toggleSettingsInfo(this)">i</button>
             <button type="button" class="rcp-icon-btn" onclick="rcpCloseMail()" aria-label="${rcpEsc(t('close_btn'))}">${RCP_SVG.x}</button>
         </div>
-        <p class="settings-info-text rcp-mail-info hidden" id="rcp-mail-info"><span class="rcp-mail-info-lead">${rcpEsc(t('rcp_mail_intro'))}</span>${rcpEsc(t('rcp_mail_info'))}</p>`;
+        <p class="settings-info-text rcp-mail-info hidden" id="rcp-mail-info">${RCP_MAIL_ADDR_ON
+            ? `<span class="rcp-mail-info-lead">${rcpEsc(t('rcp_mail_intro'))}</span>${rcpEsc(t('rcp_mail_info'))}`
+            : rcpEsc(t('faq_a_receipts_gmail'))}</p>`;
+    // 🙈 בלי הכתובת (RCP_MAIL_ADDR_ON): רק הכרטיס של Gmail, וה-i מסביר אותו
+    if (!RCP_MAIL_ADDR_ON) { body.innerHTML = head + (typeof gmlCardHtml === 'function' ? gmlCardHtml() : ''); return; }
     if (state === 'loading') { body.innerHTML = head + '<p class="rcp-mail-wait" role="status">…</p>'; return; }
     if (state === 'error') { body.innerHTML = head + `<p class="rcp-mail-wait" role="alert">${rcpEsc(t('rcp_mail_err'))}</p>`; return; }
     const open = url => `<a class="rcp-small-btn" href="${url}" target="_blank" rel="noopener">${rcpEsc(t('rcp_open'))}</a>`;

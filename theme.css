@@ -17598,6 +17598,7 @@ html[dir="rtl"] .myday-progress-track > i { background: linear-gradient(270deg, 
 .rcp-inbox { margin: 0 0 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--accent-purple) 30%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 7%, var(--bg-glass)); overflow: hidden; }
 #receipts-section:has(.subview-panel.open) .rcp-inbox { display: none; }
 .rcp-inbox-head { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; min-height: 50px; padding: 10px 14px; border: 0; background: none; font: inherit; font-weight: 800; font-size: .95rem; line-height: 1.3; color: var(--text-primary); text-align: start; cursor: pointer; }
+div.rcp-inbox-head { cursor: default; }
 .rcp-inbox-head > .rcp-ic:first-child { width: 22px; height: 22px; color: var(--accent-purple-light-text); }
 .rcp-inbox-title { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .rcp-inbox-head .rcp-mail-n { margin-inline-start: 0; }

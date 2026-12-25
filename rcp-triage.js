@@ -697,6 +697,13 @@ async function rtgOwnerReset() {
     for (let i = 0; i < files.length; i += 100) await supabaseClient.storage.from(RCP_BUCKET).remove(files.slice(i, i + 100)).catch(() => {});
     for (let i = 0; i < rows.length; i += 200) await supabaseClient.from('receipt_inbox').delete().in('id', rows.slice(i, i + 200).map(r => r.id)).eq('user_id', currentUserId);
     if (typeof gmlKey === 'function') { try { localStorage.setItem(gmlKey(), JSON.stringify({ reset: Date.now() })); } catch { /* */ } }
+    // 🔌 בקשתה 2026-12-25 ("תוציא את החיבור למייל שאנסה מחדש"): גם ההרשאה אצל Google מתבטלת, כדי שהחיבור הבא יתחיל
+    // מאפס - עם החלון המלא של Google. בלי מפתח פעיל אי אפשר לבטל מכאן, ואז בכרטיס מופיע הקישור לדף ההרשאות של Google
+    if (typeof gml !== 'undefined' && typeof gmlLib === 'function' && typeof gmlTokenOk === 'function') {
+        const oa = gmlLib(), had = !!(oa && gmlTokenOk());
+        if (had) { try { oa.revoke(gml.token, () => {}); } catch { /* פג ממילא */ } }
+        gml.discLink = !had;
+    }
     if (typeof gmlDropToken === 'function') gmlDropToken();
     rtg.items = []; rtg.ignored = []; rtg.nIgnored = 0; rcpMail.items = [];
     showAppToast(t('rtg_reset_done'));

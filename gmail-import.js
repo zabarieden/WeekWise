@@ -451,7 +451,7 @@ function gmlRowHtml() {
 }
 // חובר / נותק: כל החלון מצטייר מחדש - כי הכתובת וההוראות מתקפלות לשורה אחת כש-Gmail מחובר (ונפתחות כשמנותק)
 function gmlRedraw() {
-    if (typeof rcpMailSheet === 'function' && typeof rcpMail !== 'undefined' && rcpMail.token && document.getElementById('rcp-mail-body')) rcpMailSheet();
+    if (typeof rcpMailSheet === 'function' && typeof rcpMail !== 'undefined' && (rcpMail.ready || rcpMail.token) && document.getElementById('rcp-mail-body')) rcpMailSheet();
     gmlPaint();
 }
 function gmlPaint() {
