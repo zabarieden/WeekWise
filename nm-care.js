@@ -44,8 +44,11 @@ const NMC_DIETS = [['gf', '🍞'], ['lf', '🥛'], ['lowgi', '🍎'], ['lowcarb'
 // 'noseeds' (her ask 2026-12-25: "if someone wants it without seeds - ask and swap") is not a diet chip: it is asked in the
 // pictures step, next to a picked meal that has seeds, and swaps them for the same calories of almonds / nuts. Last, so it
 // also catches the seeds that another swap brought
-const NMC_ORDER = ['lowcarb', 'lowgi', 'veg', 'vegan', 'gf', 'lf', 'noseeds'];
+// 'powder' (her pick 2026-12-25: "כאבקת חלבון אם מישהו רוצה במקום"): also asked in the pictures step, next to a picked
+// protein drink – a ready drink, or a portion of protein powder in a shaker
+const NMC_ORDER = ['lowcarb', 'lowgi', 'veg', 'vegan', 'gf', 'lf', 'powder', 'noseeds'];
 const NMC_SEEDS = ['chia_flax', 'lk_seeds', 'nuts_seeds'];
+const NMC_DRINKS = ['protein_drink', 'lf_protein_drink', 'plant_protein_drink'];
 // a swap by these changes what the meal is (its name is then built from what is on the plate - nmcTitle)
 const NMC_MAJOR = ['lowcarb', 'veg', 'vegan'];
 // ingredient → [[new ingredient, quantity × factor, unit (default: the same)]], or a function (quantity, unit) → the final
@@ -107,6 +110,8 @@ const NMC_SWAPS = {
     lf: { milk: [['lf_milk', 1]], protein_yogurt: [['lf_yogurt', 1]], protein_pudding: [['lf_pudding', 1]], soft_cheese: [['lf_soft_cheese', 1]], protein_drink: [['lf_protein_drink', 1]], protein_icecream: [['popsicle', 1]] },
     // a teaspoon of chia / flax (~20 kcal) = 3 almonds; liked seeds / nuts and seeds = the same calories of nuts
     noseeds: { chia_flax: [['almonds', 3, 'pcs']], lk_seeds: [['lk_nuts', 0.8]], nuts_seeds: [['lk_nuts', 1]] },
+    // one ready drink = a portion of powder (about 30 g, ~24 g protein) shaken with cold water
+    powder: { protein_drink: [['protein_powder', 30, 'g']], lf_protein_drink: [['protein_powder', 30, 'g']], plant_protein_drink: [['plant_protein_powder', 30, 'g']] },
 };
 // the new ingredients in the shopping list groups
 [['grains', ['gf_bread', 'gf_pita', 'gf_tortilla', 'gf_granola', 'gf_oats', 'gf_cereal', 'gf_pasta', 'whole_bread', 'brown_rice_quinoa', 'nosugar_cereal', 'whole_crispbread', 'rice', 'quinoa', 'couscous']],
@@ -115,7 +120,7 @@ const NMC_SWAPS = {
         'lk_broccoli', 'lk_cauliflower', 'lk_zucchini', 'lk_eggplant', 'lk_mushrooms']],
     ['protein', ['chickpeas', 'cheese_muffin', 'gf_muffin', 'lean_beef', 'white_fish', 'lk_tuna', 'lk_beans', 'lk_edamame']],
     ['grains', ['lk_buckwheat']],
-    ['pantry', ['nosugar_jam', 'nuts_seeds', 'silan', 'lk_nuts', 'lk_almond_butter', 'lk_olives', 'lk_seeds']],
+    ['pantry', ['nosugar_jam', 'nuts_seeds', 'silan', 'lk_nuts', 'lk_almond_butter', 'lk_olives', 'lk_seeds', 'protein_powder', 'plant_protein_powder']],
     ['other', ['gf_cookie', 'nosugar_cookie', 'gf_protein_bar', 'vegan_bar']]].forEach(([g, list]) => {
     if (typeof NEW_ME_SHOP_GROUPS !== 'undefined' && NEW_ME_SHOP_GROUPS[g]) list.forEach(x => { if (!NEW_ME_SHOP_GROUPS[g].includes(x)) NEW_ME_SHOP_GROUPS[g].push(x); });
 });
@@ -127,6 +132,14 @@ function nmcHasSeeds(key) {
     const d = nmcState().d.filter(x => x !== 'noseeds');
     return ings.some(([ing, q, u]) => nmcSwapOne(ing, q, u, d, key).items.some(([i]) => NMC_SEEDS.includes(i)));
 }
+// a protein drink in this meal (before "powder")? - then the pictures step asks: ready drink or powder
+function nmcHasDrink(key) {
+    const ings = typeof NEW_ME_INGREDIENTS !== 'undefined' && NEW_ME_INGREDIENTS[key];
+    if (!ings || !ings.length) return false;
+    const d = nmcState().d.filter(x => x !== 'powder');
+    return ings.some(([ing, q, u]) => nmcSwapOne(ing, q, u, d, key).items.some(([i]) => NMC_DRINKS.includes(i)));
+}
+function nmcPowderOn() { return nmcDietOn('powder'); }
 function nmcDietName(id) { return t('nmc_diet_' + id); }
 function nmcDietIcon(id) { const d = NMC_DIETS.find(x => x[0] === id); return d ? d[1] : ''; }
 // one ingredient through all the swaps that are on; by = the last adjustment that changed it (its icon goes next to the note).
@@ -260,6 +273,7 @@ const NMC_PROT = {
     avocado: 0.02, tahini: 0.17, peanut_butter: 0.25, lk_almond_butter: 0.21, lk_nuts: 0.2, lk_olives: 0.01, lk_seeds: 0.2,
     almonds: 0.25, walnuts_almonds: 0.3, chia_flax: 0.7,
     protein_drink: 25, lf_protein_drink: 25, plant_protein_drink: 20, protein_icecream: 12, popcorn: 0.12, peanut_puffs: 0.15,
+    protein_powder: 0.8, plant_protein_powder: 0.7,
 };
 function nmcProteinDelta(key) {
     const ings = typeof NEW_ME_INGREDIENTS !== 'undefined' && NEW_ME_INGREDIENTS[key];

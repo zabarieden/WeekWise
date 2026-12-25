@@ -75,6 +75,15 @@ const PL_DEFS = `<svg width="0" height="0" style="position:absolute;width:0;heig
 <radialGradient id="pl-rcake" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset=".8" stop-color="#f5ead0"/><stop offset="1" stop-color="#e6d2a6"/></radialGradient>
 <linearGradient id="pl-can" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f7fa"/><stop offset=".45" stop-color="#b6bac5"/><stop offset=".7" stop-color="#eaebf0"/><stop offset="1" stop-color="#9a9eab"/></linearGradient>
 <radialGradient id="pl-tuna" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#f3dcc4"/><stop offset="1" stop-color="#dcb08c"/></radialGradient>
+<linearGradient id="pl-rtdc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3320"/><stop offset=".42" stop-color="#8d5a38"/><stop offset="1" stop-color="#4e2c1a"/></linearGradient>
+<linearGradient id="pl-rtdv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6cfa4"/><stop offset=".42" stop-color="#fbeed2"/><stop offset="1" stop-color="#dcc296"/></linearGradient>
+<linearGradient id="pl-rtdl1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7aa8"/><stop offset=".55" stop-color="#b665e8"/><stop offset="1" stop-color="#7b56e0"/></linearGradient>
+<linearGradient id="pl-rtdl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fd3c6"/><stop offset=".55" stop-color="#4aa6e8"/><stop offset="1" stop-color="#6a7be6"/></linearGradient>
+<linearGradient id="pl-rtdsh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".25" stop-color="#ffffff" stop-opacity=".45"/><stop offset=".4" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+<clipPath id="pl-rtd-clip"><path d="M-10 -56C-10 -46 -26 -44 -26 -30C-26 -14 -20 -8 -20 4C-20 16 -26 22 -26 40L-26 58Q-26 68 -16 68L16 68Q26 68 26 58L26 40C26 22 20 16 20 4C20 -8 26 -14 26 -30C26 -44 10 -46 10 -56Z"/></clipPath>
+<linearGradient id="pl-shkm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98a62"/><stop offset=".45" stop-color="#d6ab82"/><stop offset="1" stop-color="#a87a52"/></linearGradient>
+<linearGradient id="pl-teaam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9731f"/><stop offset=".45" stop-color="#e59a3c"/><stop offset="1" stop-color="#b8661a"/></linearGradient>
+<radialGradient id="pl-bisc" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#f6d79a"/><stop offset=".7" stop-color="#e9b867"/><stop offset="1" stop-color="#d49a48"/></radialGradient>
 </defs></svg>`;
 
 // ---------- dishes & bowls ----------
@@ -251,7 +260,6 @@ const bananaSlice = () => `<circle r="7" fill="#fbeeb8" stroke="#efd889" stroke-
 const chocPiece = (w = 20, h = 14) => `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="1.6" fill="url(#pl-choc)"/><path d="M0 ${-h / 2 + 1}V${h / 2 - 1}" stroke="#3e2216" stroke-width="1.2"/><rect x="${-w / 2 + 2}" y="${-h / 2 + 2}" width="${w / 2 - 3}" height="${h - 4}" rx="1" fill="none" stroke="#9a6a4a" stroke-width=".8" opacity=".5"/>`;
 function chocolate(n = 3) { let out = ''; for (let i = 0; i < n; i++) out += G((i - (n - 1) / 2) * 16, (i % 2) * 5, (i - 1) * 12, 1, chocPiece()); return out; }
 function coffeeCup(r = 26) { return `<circle cx="0" cy="4" r="${r + 10}" fill="rgba(60,30,80,.12)"/><circle r="${r + 10}" fill="url(#pl-plate)"/><rect x="${r - 4}" y="-6" width="16" height="12" rx="6" fill="#ffffff" stroke="#e2dbe8" stroke-width="1.4"/><circle r="${r}" fill="#ffffff" stroke="#e2dbe8" stroke-width="1.6"/><circle r="${N(r * 0.8)}" fill="url(#pl-coffee)"/><circle cx="${N(-r * 0.2)}" cy="${N(-r * 0.2)}" r="${N(r * 0.18)}" fill="#e4b98a" opacity=".55"/>`; }
-function teaCup(r = 22) { return `<circle cx="0" cy="4" r="${r + 8}" fill="rgba(60,30,80,.12)"/><circle r="${r + 8}" fill="url(#pl-plate)"/><rect x="${r - 4}" y="-5" width="14" height="10" rx="5" fill="#ffffff" stroke="#e2dbe8" stroke-width="1.4"/><circle r="${r}" fill="#ffffff" stroke="#e2dbe8" stroke-width="1.6"/><circle r="${N(r * 0.8)}" fill="#d9993a" opacity=".85"/><circle cx="${N(-r * 0.25)}" cy="${N(-r * 0.25)}" r="${N(r * 0.2)}" fill="#f3c97a" opacity=".6"/>`; }
 function riceCake(seed = 61) { return `<circle r="22" fill="#e9d3a2" stroke="#d6b77a" stroke-width="1.6"/>` + scatter(18, 18, 34, seed, (x, y, a, r) => `<circle cx="${N(x)}" cy="${N(y)}" r="${N(2 + r() * 1.6)}" fill="${r() < 0.5 ? '#f3e3bf' : '#dcc08a'}"/>`); }
 function cupDessert(fill, r = 26, spoon = true, label = '#efe8ff') { return `<circle cx="0" cy="4" r="${r}" fill="rgba(60,30,80,.16)"/><circle r="${r}" fill="${label}" stroke="#d6cdea" stroke-width="1.6"/><circle r="${N(r * 0.84)}" fill="${fill}"/><path d="M${N(-r * 0.4)} ${N(-r * 0.2)}q${N(r * 0.4)} -${N(r * 0.25)} ${N(r * 0.8)} 0" stroke="rgba(255,255,255,.35)" stroke-width="2" fill="none"/>${spoon ? `<g transform="rotate(35)"><ellipse cx="0" cy="${N(-r * 0.15)}" rx="7" ry="9.5" fill="#d9d9e2" stroke="#b9b9c6" stroke-width="1"/><rect x="-2.2" y="${N(-r * 0.15 + 8)}" width="4.4" height="${N(r * 1.3)}" rx="2.2" fill="#d9d9e2" stroke="#b9b9c6" stroke-width="1"/></g>` : ''}`; }
 function proteinBar(open = true) {
@@ -263,29 +271,69 @@ function popsicle() { return `<g transform="rotate(-25)"><rect x="-4" y="26" wid
 function bakedApple() { return `<circle r="25" fill="#b84a36"/><path d="${blob(25, 25, 0.12, 97, 12)}" fill="#c25b3e"/><path d="M-14 -6q6 4 12 0M-10 8q7 -3 14 2M4 -14q4 6 10 4" stroke="#8a3424" stroke-width="1.6" fill="none"/><ellipse cx="0" cy="0" rx="9" ry="8" fill="#f1cf8a"/><ellipse cx="0" cy="0" rx="5" ry="4.4" fill="#d9a35a"/>` + scatter(22, 22, 22, 98, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r=".9" fill="#6b3a1f" opacity=".8"/>`) + `<path d="M0 -4L1 -12" stroke="#6b3a1f" stroke-width="2.4" stroke-linecap="round"/><path d="M27 8q6 6 2 12" stroke="rgba(214,140,70,.6)" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
 const chiaDots = (rx, ry, seed = 99) => scatter(rx, ry, 24, seed, (x, y) => `<circle cx="${N(x)}" cy="${N(y)}" r=".9" fill="#2b2b33"/>`);
 // ---------- the big snack choice (2026-12-24): a protein drink, popcorn, peanut puffs, edamame, protein ice cream ----------
-// a drink bottle seen from the side: a soft lilac label with no writing on it, a ridged cap
-function drinkBottle() {
-    const bot = 66, top = -34, w = 27, nw = 12;
-    const body = `M${-w} ${bot - 10}L${-w} ${top + 26}Q${-w} ${top + 6} ${-nw} ${top - 4}L${-nw} ${top - 12}L${nw} ${top - 12}L${nw} ${top - 4}Q${w} ${top + 6} ${w} ${top + 26}L${w} ${bot - 10}Q${w} ${bot} ${w - 10} ${bot}L${-w + 10} ${bot}Q${-w} ${bot} ${-w} ${bot - 10}Z`;
+// 🥤 a ready protein drink (her ask 2026-12-25, with a photo: "משקה חלבון אני רוצה שתעשה משהו ממש בסגנון הזה"): a curved
+// plastic bottle, a ridged cap, a chocolate (or vanilla) top and a bright label with a big number – no name on it
+const RTD_BODY = 'M-10 -56C-10 -46 -26 -44 -26 -30C-26 -14 -20 -8 -20 4C-20 16 -26 22 -26 40L-26 58Q-26 68 -16 68L16 68Q26 68 26 58L26 40C26 22 20 16 20 4C20 -8 26 -14 26 -30C26 -44 10 -46 10 -56Z';
+function rtdBottle(top = 'url(#pl-rtdc)', label = 'url(#pl-rtdl1)', cap = '#6a4bc6', num = '25') {
     let ridges = '';
-    for (let x = -nw + 1; x <= nw - 1; x += 4) ridges += `<path d="M${x} ${top - 31}V${top - 15}" stroke="#7258c2" stroke-width="1.2"/>`;
-    return `<ellipse cx="0" cy="${bot + 3}" rx="${w + 10}" ry="6" fill="rgba(60,30,80,.16)"/>`
-        + `<path d="${body}" fill="url(#pl-cup)" stroke="#d6cfe6" stroke-width="1.4"/>`
-        + `<path d="M${-w + 1} ${top + 34}H${w - 1}V${bot - 16}H${-w + 1}Z" fill="#cfc0f2"/><path d="M${-w + 1} ${top + 52}Q${-w / 2} ${top + 44} 0 ${top + 52}T${w - 1} ${top + 52}V${bot - 16}H${-w + 1}Z" fill="#b29ce6"/>`
-        + `<circle cx="0" cy="${top + 47}" r="7" fill="#f6f1ff" opacity=".9"/><path d="M-3 ${top + 47}h6M0 ${top + 44}v6" stroke="#9a82dc" stroke-width="1.8" stroke-linecap="round"/>`
-        + `<rect x="${-nw - 3}" y="${top - 33}" width="${(nw + 3) * 2}" height="22" rx="4" fill="#8f73d6"/>${ridges}<rect x="${-nw - 3}" y="${top - 33}" width="${(nw + 3) * 2}" height="5" rx="2.5" fill="#a990e8"/>`
-        + `<path d="M${-w + 7} ${top + 30}L${-w + 7} ${bot - 14}" stroke="#ffffff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>`;
+    for (let x = -10; x <= 10; x += 4) ridges += `<path d="M${x} -76V-62" stroke="rgba(0,0,0,.18)" stroke-width="1.2"/>`;
+    return `<ellipse cx="0" cy="70" rx="34" ry="6" fill="rgba(60,30,80,.16)"/>`
+        + `<path d="${RTD_BODY}" fill="${top}"/>`
+        + `<g clip-path="url(#pl-rtd-clip)"><path d="M-30 -18Q0 -26 30 -18V52Q0 44 -30 52Z" fill="${label}"/><path d="M-30 -18Q0 -26 30 -18" stroke="#ffffff" stroke-opacity=".75" stroke-width="2" fill="none"/>`
+        + `<path d="M-30 52Q0 44 30 52" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6" fill="none"/><rect x="-30" y="-60" width="60" height="130" fill="url(#pl-rtdsh)"/></g>`
+        + `<text x="0" y="22" text-anchor="middle" direction="ltr" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-weight="900" font-size="27" fill="#ffffff" letter-spacing="-1">${num}</text>`
+        + `<text x="0" y="36" text-anchor="middle" direction="ltr" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-weight="800" font-size="9" fill="#ffffff" opacity=".9">g</text>`
+        + `<path d="M-12 -4h24" stroke="#ffffff" stroke-opacity=".8" stroke-width="2.4" stroke-linecap="round"/>`
+        + `<rect x="-13" y="-62" width="26" height="8" rx="2" fill="${cap}" opacity=".85"/><rect x="-12" y="-78" width="24" height="17" rx="4" fill="${cap}"/>${ridges}<rect x="-12" y="-78" width="24" height="4" rx="2" fill="#ffffff" opacity=".28"/>`;
 }
-// a short glass with a light cocoa drink in it, from the side
-function drinkGlass() {
-    const top = -26, bot = 30, wt = 21, wb = 17;
-    const body = `M${-wt} ${top}L${-wb} ${bot - 5}Q${-wb} ${bot} ${-wb + 5} ${bot}L${wb - 5} ${bot}Q${wb} ${bot} ${wb} ${bot - 5}L${wt} ${top}Z`;
-    const lvl = top + 12, xAt = y => wt - (wt - wb) * (y - top) / (bot - top);
-    return `<ellipse cx="0" cy="${bot + 3}" rx="${wb + 8}" ry="4.5" fill="rgba(60,30,80,.15)"/>`
-        + `<path d="M${N(-xAt(lvl) + 1.5)} ${lvl}L${-wb + 2} ${bot - 4}Q0 ${bot - 1} ${wb - 2} ${bot - 4}L${N(xAt(lvl) - 1.5)} ${lvl}Z" fill="#c9a07a"/>`
-        + `<ellipse cx="0" cy="${lvl}" rx="${N(xAt(lvl) - 1.5)}" ry="4" fill="#dcb892"/><ellipse cx="-4" cy="${lvl - .6}" rx="6" ry="1.4" fill="#f2dcc0" opacity=".7"/>`
-        + `<path d="${body}" fill="rgba(215,232,245,.22)" stroke="#c4d3e0" stroke-width="1.6"/><ellipse cx="0" cy="${top}" rx="${wt}" ry="4.5" fill="none" stroke="#cfdbe6" stroke-width="1.6"/>`
-        + `<path d="M${-wt + 5} ${top + 7}L${-wb + 4} ${bot - 8}" stroke="#ffffff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`;
+// 🧴 protein powder in a shaker (her pick 2026-12-25: picture 2 "כאבקת חלבון אם מישהו רוצה במקום"): a clear shaker with a
+// chocolate shake inside, measuring lines, a lid with a flip spout and a loop
+function shakerBottle() {
+    const top = -28, bot = 62, wt = 28, wb = 24, lvl = top + 14;
+    const xAt = y => wt - (wt - wb) * (y - top) / (bot - top);
+    let ticks = '';
+    for (let i = 0; i < 4; i++) { const y = lvl + 14 + i * 13; ticks += `<path d="M${N(xAt(y) - 9)} ${y}H${N(xAt(y) - 3)}" stroke="#f6efe8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>`; }
+    let ridges = '';
+    for (let x = -wt + 3; x <= wt - 3; x += 5) ridges += `<path d="M${x} ${top - 14}V${top - 3}" stroke="#6a4bc6" stroke-width="1.2"/>`;
+    return `<ellipse cx="0" cy="${bot + 3}" rx="${wb + 12}" ry="6" fill="rgba(60,30,80,.16)"/>`
+        + `<path d="M${N(-xAt(lvl) + 1.6)} ${lvl}L${-wb + 2} ${bot - 7}Q${-wb + 2} ${bot - 2} ${-wb + 7} ${bot - 2}L${wb - 7} ${bot - 2}Q${wb - 2} ${bot - 2} ${wb - 2} ${bot - 7}L${N(xAt(lvl) - 1.6)} ${lvl}Z" fill="url(#pl-shkm)"/>`
+        + `<ellipse cx="0" cy="${lvl}" rx="${N(xAt(lvl) - 1.6)}" ry="4" fill="#e6c6a2"/>${ticks}`
+        + `<path d="M${-wt} ${top}L${-wb} ${bot - 7}Q${-wb} ${bot} ${-wb + 7} ${bot}L${wb - 7} ${bot}Q${wb} ${bot} ${wb} ${bot - 7}L${wt} ${top}Z" fill="rgba(215,232,245,.18)" stroke="#c4d3e0" stroke-width="1.8"/>`
+        + `<path d="M${-wt + 6} ${top + 6}L${-wb + 5} ${bot - 12}" stroke="#ffffff" stroke-opacity=".75" stroke-width="3.5" stroke-linecap="round"/>`
+        + `<path d="M${-wt - 2} ${top - 15}Q0 ${top - 40} ${wt + 2} ${top - 15}Z" fill="#9a80e0"/>`
+        + `<rect x="${-wt - 3}" y="${top - 16}" width="${(wt + 3) * 2}" height="16" rx="4" fill="#8466d8"/>${ridges}<rect x="${-wt - 3}" y="${top - 16}" width="${(wt + 3) * 2}" height="4" rx="2" fill="#a68ae8"/>`
+        + `<path d="M4 ${top - 30}L14 ${top - 34}L18 ${top - 26}L8 ${top - 22}Z" fill="#6a4bc6"/>`
+        + `<path d="M-20 ${top - 18}C-28 ${top - 40} -8 ${top - 46} -6 ${top - 27}" stroke="#6a4bc6" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+}
+// ☕ tea (her pick 2026-12-25: picture 5, "התיון לצד השני ועדין יותר"): a glass mug from the side with amber tea, the handle
+// on the left, a thin string over the rim on the right with a small light tag, and soft steam
+function teaGlassMug() {
+    const top = -30, bot = 34, w = 26, lvl = top + 10;
+    const handle = `M${-w + 2} ${top + 10}C${-w - 22} ${top + 8} ${-w - 22} ${bot - 16} ${-w + 2} ${bot - 12}`;
+    return `<ellipse cx="0" cy="${bot + 3}" rx="${w + 9}" ry="5" fill="rgba(60,30,80,.15)"/>`
+        + `<path d="${handle}" stroke="#cfdbe6" stroke-width="7" fill="none" stroke-linecap="round"/><path d="${handle}" stroke="rgba(255,255,255,.75)" stroke-width="3" fill="none" stroke-linecap="round"/>`
+        + `<path d="M${-w + 2} ${lvl}L${-w + 2} ${bot - 6}Q${-w + 2} ${bot - 2} ${-w + 6} ${bot - 2}L${w - 6} ${bot - 2}Q${w - 2} ${bot - 2} ${w - 2} ${bot - 6}L${w - 2} ${lvl}Z" fill="url(#pl-teaam)"/>`
+        + `<ellipse cx="0" cy="${lvl}" rx="${w - 2}" ry="4.5" fill="#f0b45a"/>`
+        + `<path d="M2 ${lvl + 7}h10v12q-5 3.5 -10 0Z" fill="#9a5a22" opacity=".45"/>`
+        + `<path d="M${-w} ${top}L${-w} ${bot - 6}Q${-w} ${bot} ${-w + 6} ${bot}L${w - 6} ${bot}Q${w} ${bot} ${w} ${bot - 6}L${w} ${top}" fill="rgba(215,232,245,.18)" stroke="#c4d3e0" stroke-width="1.8"/>`
+        + `<ellipse cx="0" cy="${top}" rx="${w}" ry="5" fill="none" stroke="#cfdbe6" stroke-width="1.8"/>`
+        + `<path d="M${w - 7} ${top + 8}L${w - 7} ${bot - 10}" stroke="#ffffff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>`
+        + `<path d="M7 ${lvl + 7}Q10 ${top - 8} ${w + 1} ${top - 1}Q${w + 6} ${top + 5} ${w + 6} ${top + 13}" stroke="#d8cbb2" stroke-width=".8" fill="none"/>`
+        + `<rect x="${w + 1.5}" y="${top + 13}" width="9" height="8" rx="1.6" fill="#fffdf7" stroke="#e2d6bf" stroke-width=".8"/><path d="M${w + 3.6} ${top + 17}h4.8" stroke="#d6bf94" stroke-width="1" stroke-linecap="round"/>`
+        + `<path d="M-8 ${top - 10}c-6 -7 6 -11 0 -19M6 ${top - 8}c-6 -7 6 -11 0 -19" stroke="#c9bfe0" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>`;
+}
+// 🍪 a tea biscuit (her ask 2026-12-25: "עוגייה אחרת"): a rectangle with a scalloped edge, small holes in rows, golden
+function teaBiscuit(seed = 141) {
+    const W = 46, H = 32, r = rng(seed);
+    let edge = '';
+    const bump = 4;
+    for (let x = -W / 2 + bump; x <= W / 2 - bump + 0.1; x += bump * 2) edge += `<circle cx="${N(x)}" cy="${-H / 2}" r="${bump}"/><circle cx="${N(x)}" cy="${H / 2}" r="${bump}"/>`;
+    for (let y = -H / 2 + bump; y <= H / 2 - bump + 0.1; y += bump * 2) edge += `<circle cx="${-W / 2}" cy="${N(y)}" r="${bump}"/><circle cx="${W / 2}" cy="${N(y)}" r="${bump}"/>`;
+    let holes = '';
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) holes += `<circle cx="${N(-12 + i * 8)}" cy="${N(-7 + j * 7)}" r="1.1" fill="#b77a34" opacity="${N(0.6 + r() * 0.3)}"/>`;
+    return `<rect x="${-W / 2 - 2}" y="${-H / 2 + 1}" width="${W + 4}" height="${H + 4}" rx="6" fill="rgba(60,30,80,.14)"/>`
+        + `<g fill="#d9a352">${edge}</g><rect x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}" rx="3" fill="url(#pl-bisc)"/>`
+        + `<rect x="${-W / 2 + 5}" y="${-H / 2 + 5}" width="${W - 10}" height="${H - 10}" rx="2.5" fill="none" stroke="#c98b3e" stroke-width=".9" opacity=".6"/>${holes}`;
 }
 // one popped corn: a soft cloud of puffs with one outline around all of them, a light shade inside, sometimes the golden hull
 const popKernel = (x, y, a, r) => {
@@ -561,14 +609,16 @@ const DISHES = {
     // משהו מתוק
     choc_yogurt: () => at(0, 18, 0, 1.25, puddingCup('#6b3a22', '#efe3d6'), false),
     protein_pudding: () => at(0, 18, 0, 1.25, puddingCup('#c99a6a', '#f6f1ff'), false),
-    cookie_tea: () => at(-32, -30, 0, 1.1, teaCup(26), false) + at(44, 44, 0, 1, sidePlate(46) + G(0, 0, 0, 1.25, cookie()), false),
+    cookie_tea: () => at(-30, -26, 0, 1.12, teaGlassMug(), false) + at(44, 46, 0, 1, sidePlate(46) + G(-3, -6, -12, 1, teaBiscuit()) + G(5, 9, 8, 1, teaBiscuit(147)), false),
     choc_berries: () => onSide(84, at(-26, -18, -10, 1.3, chocolate(2)) + [[14, 8], [30, 2], [24, 22], [8, 30], [40, 26], [44, 10], [30, 38]].map(([x, y]) => at(x, y, 0, 1.25, blueberry())).join("") + [[-8, 26, -20], [20, 46, 30], [48, 40, 10]].map(([x, y, a]) => at(x, y, a, 1.3, strawberry())).join(""), 1.15),
     small_bar: () => onSide(80, at(0, 4, -8, 0.95, proteinBar2(50, 26)), 1.12),
     ice_pop: () => onSide(80, at(0, -4, 0, 1.1, popsicle()), 1.15),
     baked_apple: () => onSide(84, at(0, 0, 0, 1.3, bakedApple()), 1.2),
     plant_pudding: () => at(0, 18, 0, 1.25, puddingCup('#f2e2bf', '#e6f4e7'), false),
     // the big snack choice (2026-12-24)
-    protein_drink: () => at(-26, -4, 0, 1.2, drinkBottle(), false) + at(48, 40, 0, 1.15, drinkGlass(), false),
+    protein_drink: () => at(-38, 4, -6, 0.95, rtdBottle('url(#pl-rtdv)', 'url(#pl-rtdl2)', '#3f8fd0'), false) + at(24, -4, 4, 1.15, rtdBottle(), false),
+    // protein powder in a shaker - the choice instead of a ready drink (nm-care 'powder')
+    protein_shaker: () => at(-4, -6, 0, 1.12, shakerBottle(), false),
     popcorn_bowl: () => G(C, C, 0, 1, popcornBowl()),
     peanut_puffs: () => G(C, C, 0, 1, puffsBowl()),
     edamame_bowl: () => G(C, C, 0, 1, edamameBowl()),
@@ -1025,6 +1075,8 @@ function nmpForKey(key) {
         sig = nmpLookSig(items);
     } catch (e) { return id; }
     if (!NMP_BASE_SIG[key] || sig === NMP_BASE_SIG[key]) return id;
+    // protein powder instead of a ready drink → the shaker
+    if (items.some(([i]) => i === 'protein_powder' || i === 'plant_protein_powder')) return 'protein_shaker';
     // a sweet snack that now looks just like another sweet of the menu (protein ice cream → an ice pop for vegans): that one's picture
     const sw = /^p(\d+)_(snack[12])_([A-S])$/.exec(key);
     if (sw && NMP_SWEET[sw[3]]) {

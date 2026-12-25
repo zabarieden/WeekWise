@@ -124,7 +124,11 @@ function nmFmt(n) { try { return Number(n).toLocaleString(currentLang); } catch 
 function nmFmtNum(n, digits = 1) { try { return new Intl.NumberFormat(currentLang, { maximumFractionDigits: digits }).format(n); } catch { return String(n); } }
 // {spread} / {cereal} / {milk} / {light} בטקסט = מה שנבחר בתוך האפשרות ("זה או זה או זה" - ר' nmPicks)
 function nmFillPicks(s) { return String(s).replace(/\{(spread|cereal|milk|light)\}/g, (m, g) => nmPicksText(g)); }
-function nmOptText(plan, slot, opt, short) { return nmFillPicks(newMeText(`p${plan}_${nmSrcSlot(slot)}_${opt}${short ? '_t' : ''}`)); }
+function nmOptText(plan, slot, opt, short) {
+    // the protein drink made from powder in a shaker (nm-care 'powder', asked in the pictures step)
+    if (opt === 'O' && typeof nmcPowderOn === 'function' && nmcPowderOn()) return t(short ? 'nm_powder_shaker' : 'nm_powder_how');
+    return nmFillPicks(newMeText(`p${plan}_${nmSrcSlot(slot)}_${opt}${short ? '_t' : ''}`));
+}
 function nmRoot() { return document.getElementById('new-me-root'); }
 function nmDate(ds) { return new Date(ds + 'T12:00:00'); }
 function nmShortDate(ds) { return new Intl.DateTimeFormat(currentLang, { day: 'numeric', month: 'short' }).format(nmDate(ds)); }

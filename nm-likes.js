@@ -416,11 +416,22 @@ function nmlSeedsHtml(q, slot, o) {
     return `<div class="nml-seeds" role="group" aria-label="${nmEsc(t('nm_seeds_q'))}"><span class="nml-seeds-q">${nmEsc(t('nm_seeds_q'))}</span>
         <span class="nm-chip-row nml-chips">${chip(false, 'nm_seeds_with')}${chip(true, 'nm_seeds_without')}</span></div>`;
 }
+// a picked protein drink → one small question under its card: a ready drink, or protein powder in a shaker (her pick
+// 2026-12-25: picture 2 "כאבקת חלבון אם מישהו רוצה במקום")
+function nmlPowderHtml(q, slot, o) {
+    if (typeof nmcHasDrink !== 'function' || !nmcHasDrink(nmItemKey(q.plan, slot, o))) return '';
+    const on = typeof nmcPowderOn === 'function' && nmcPowderOn();
+    const chip = (v, key) => `<button type="button" class="nm-pick${v === on ? ' on' : ''}" aria-pressed="${v === on}" onclick="nmlSetPowder(${v})">${nmEsc(t(key))}</button>`;
+    return `<div class="nml-seeds nml-powder" role="group" aria-label="${nmEsc(t('nm_powder_q'))}"><span class="nml-seeds-q">${nmEsc(t('nm_powder_q'))}</span>
+        <span class="nm-chip-row nml-chips">${chip(false, 'nm_powder_ready')}${chip(true, 'nm_powder_shaker')}</span></div>`;
+}
+function nmlSetPowder(on) { nmlSetAsk('powder', on); }
 // saved like a diet (a draft until the questionnaire ends); only the picked cards and the question change - no new drawing
 // of the whole step, so the screen stays where it is
-function nmlSetNoSeeds(on) {
+function nmlSetNoSeeds(on) { nmlSetAsk('noseeds', on); }
+function nmlSetAsk(diet, on) {
     if (typeof nmcToggleDiet !== 'function') return;
-    nmcToggleDiet('noseeds', 'sheet', !!on);
+    nmcToggleDiet(diet, 'sheet', !!on);
     const q = typeof nmQuiz !== 'undefined' ? nmQuiz : null;
     if (!q) return;
     ((typeof nmRoot === 'function' && nmRoot()) || document).querySelectorAll('.nml-pics-slot').forEach(box => {
@@ -436,11 +447,13 @@ function nmlSetNoSeeds(on) {
         nmlSeedsRefresh(q, slot, box);
     });
 }
-// the question sits right after the first picked card that has seeds
+// each question sits right after the first picked card it is about (seeds / a protein drink)
 function nmlSeedsRefresh(q, slot, box) {
     box.querySelectorAll('.nml-seeds').forEach(x => x.remove());
-    const first = [...box.querySelectorAll('.nml-pic.on')].find(b => nmlSeedsHtml(q, slot, b.getAttribute('data-opt')));
-    if (first) first.insertAdjacentHTML('afterend', nmlSeedsHtml(q, slot, first.getAttribute('data-opt')));
+    [nmlSeedsHtml, nmlPowderHtml].forEach(fn => {
+        const first = [...box.querySelectorAll('.nml-pic.on')].find(b => fn(q, slot, b.getAttribute('data-opt')));
+        if (first) first.insertAdjacentHTML('afterend', fn(q, slot, first.getAttribute('data-opt')));
+    });
 }
 function nmlPicsOn(q) { return !!q && nmlPicSlots(q).length > 0; }
 // what was picked and is still offered
@@ -455,7 +468,7 @@ function nmlPicsHtml(q) {
         ${nmlPicSlots(q).map(slot => {
             const on = nmlPicked(q, slot);
             const full = on.length >= NML_PIC_MAX;
-            let seedsAsked = false;
+            let seedsAsked = false, powderAsked = false;
             return `<div class="nml-pics-slot" data-slot="${slot}">
                 <div class="nml-pics-head"><span class="nm-slot-name">${nmEsc(nmSlotName(slot))}</span><span class="nml-pics-max">${nmEsc(t('nm_pics_up_to').replace('{n}', nmFmt(NML_PIC_MAX)))}</span></div>
                 <div class="nml-pics" role="group" aria-label="${nmEsc(nmSlotName(slot))}">${nmlPicOpts(q, slot).map(({ o, id }) => {
@@ -467,7 +480,7 @@ function nmlPicsHtml(q) {
                         ${nmpPicHtml(id, { still: true })}
                         <span class="nml-pic-body"><span class="nml-pic-name">${nmEsc(name)}</span>${sel ? nmlPicGramsHtml(q, slot, o) : ''}</span>
                         <span class="nml-pic-check" aria-hidden="true">${NML_CHECK}</span>
-                    </button>${sel && !seedsAsked && (seedsAsked = !!nmlSeedsHtml(q, slot, o)) ? nmlSeedsHtml(q, slot, o) : ''}`;
+                    </button>${sel && !seedsAsked && (seedsAsked = !!nmlSeedsHtml(q, slot, o)) ? nmlSeedsHtml(q, slot, o) : ''}${sel && !powderAsked && (powderAsked = !!nmlPowderHtml(q, slot, o)) ? nmlPowderHtml(q, slot, o) : ''}`;
                 }).join('')}</div>
             </div>`;
         }).join('')}`;
