@@ -15157,9 +15157,11 @@ html[dir="ltr"] .qna-send svg { transform: scaleX(-1); }
 .rcp-confirm-icon .rcp-ic { width: 26px; height: 26px; }
 .rcp-confirm h3 { margin: 0; font-size: 1.08rem; color: var(--text-primary); overflow-wrap: anywhere; }
 .rcp-confirm p { margin: 0 0 6px; font-size: .88rem; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
-.rcp-confirm-yes, .rcp-confirm-back { width: 100%; min-height: 46px; padding: 8px 14px; border-radius: 14px; font: inherit; font-weight: 800; font-size: .95rem; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
+.rcp-confirm-yes, .rcp-confirm-back, .rcp-confirm-alt { width: 100%; min-height: 46px; padding: 8px 14px; border-radius: 14px; font: inherit; font-weight: 800; font-size: .95rem; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
 .rcp-confirm-yes { border: 0; background: var(--text-primary); color: var(--bg-sheet); }
 .rcp-confirm-back { border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); }
+/* כפתור שלישי (״לשמור בכל זאת״ בכפילות) - בין שני האחרים, במסגרת בצבע הערכה */
+.rcp-confirm-alt { border: 1px solid color-mix(in srgb, var(--accent-purple) 55%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 8%, transparent); color: var(--text-primary); }
 .rcv-ov { z-index: 2600; }
 #rcp-exp-years, #rcp-exp-range { margin-top: 8px; }
 .rcp-summary { margin-top: 14px; padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--accent-purple) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); display: flex; flex-direction: column; gap: 8px; }
@@ -15266,6 +15268,22 @@ html.light-mode .rcp-mail-email { text-shadow: none; }
 .rcp-mail-wait { margin: 0; color: var(--text-secondary); font-size: .82rem; }
 .rcp-mail-outlook { margin: 0 0 12px; font-size: .84rem; line-height: 1.5; color: var(--text-primary); overflow-wrap: anywhere; }
 .rcp-mail-new { display: block; margin: 2px auto 0; padding: 8px; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; }
+/* 🗂️ Gmail מחובר (בקשתה 12-25): הכתובת וההוראות בשורה אחת קטנה וסגורה, שאומרת למי היא. בפנים - הכתובת קטנה ושקטה */
+.rcp-mail-other { margin: 10px 0 2px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-glass); }
+.rcp-mail-other > summary { display: flex; align-items: center; gap: 8px; padding: 9px 0; list-style: none; cursor: pointer; }
+.rcp-mail-other > summary::-webkit-details-marker { display: none; }
+.rcp-mail-other > summary .rcp-ic { width: 16px; height: 16px; flex: none; color: var(--text-secondary); }
+.rcp-mail-other > summary::after { content: '▾'; flex: none; margin-inline-start: auto; font-size: .8rem; color: var(--text-secondary); transition: transform .2s; }
+.rcp-mail-other[open] > summary::after { transform: rotate(180deg); }
+.rcp-mail-other-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.rcp-mail-other-h { font-weight: 700; font-size: .82rem; color: var(--text-primary); overflow-wrap: anywhere; }
+.rcp-mail-other-s { font-size: .72rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.rcp-mail-other-body { padding-bottom: 6px; }
+.rcp-mail-other .rcp-mail-addr { margin: 2px 0 10px; padding: 10px; gap: 8px; border-width: 1px; box-shadow: none; animation: none; }
+.rcp-mail-other .rcp-mail-addr::after { display: none; }
+.rcp-mail-other .rcp-mail-email { font-size: min(.92rem, 3.8vw); text-shadow: none; }
+.rcp-mail-other .rcp-mail-auto { margin-bottom: 6px; }
+.rcp-mail-other .rcp-mail-auto > summary { padding: 10px 0; font-size: .84rem; }
 /* ✉️ "מגדירים פעם אחת ב-Gmail..." - השורה הראשונה של ה-i שלמעלה (בקשתה 12-09), בקטן ובולטת מעט */
 .rcp-mail-info-lead { display: block; margin-bottom: 4px; font-weight: 700; }
 /* 📤 "לאן לשמור?" אחרי שיתוף מאפליקציה אחרת (12-09): הקובץ שהגיע, ומתחתיו בחירות גדולות */

@@ -253,7 +253,8 @@ function renderReceiptsList() {
 }
 
 // =================== חלון אישור משלנו (בלי "ביטול" ליד "ביטול המסמך") ===================
-function rcpConfirm({ icon, title, text, yes, tone }) {
+// alt: כפתור שלישי (מחזיר 'alt'). בלי alt - true / false כמו תמיד
+function rcpConfirm({ icon, title, text, yes, tone, alt }) {
     return new Promise(resolve => {
         document.querySelectorAll('.rcp-confirm-ov').forEach(x => x.remove());
         const ov = document.createElement('div');
@@ -263,13 +264,14 @@ function rcpConfirm({ icon, title, text, yes, tone }) {
             <h3 id="rcp-confirm-t">${rcpEsc(title)}</h3>
             <p id="rcp-confirm-d">${rcpEsc(text)}</p>
             <button type="button" class="rcp-confirm-yes is-${tone || 'soft'}" data-a="yes">${rcpEsc(yes)}</button>
+            ${alt ? `<button type="button" class="rcp-confirm-alt" data-a="alt">${rcpEsc(alt)}</button>` : ''}
             <button type="button" class="rcp-confirm-back" data-a="back">${rcpEsc(t('rcp_back'))}</button>
         </div>`;
         const done = v => { ov.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
         const onKey = e => { if (e.key === 'Escape') done(false); };
         ov.addEventListener('click', e => {
             const a = e.target.closest('[data-a]');
-            if (a) done(a.dataset.a === 'yes');
+            if (a) done(a.dataset.a === 'alt' ? 'alt' : a.dataset.a === 'yes');
             else if (e.target === ov) done(false);
         });
         document.addEventListener('keydown', onKey);
@@ -1019,7 +1021,7 @@ const RCP_MAIL_GMAIL_URL = 'https://mail.google.com/mail/u/0/#settings/fwdandpop
 const RCP_MAIL_OUTLOOK_URL = 'https://outlook.live.com/mail/0/options/mail/rules';
 const RCP_MAIL_SVG = '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/></svg>';
 // step = השלב הפתוח בהוראות (0 = אף אחד, אחרי "סיום"); done = שלבים שעברו עם "לשלב הבא"
-let rcpMail = { token: null, code: null, items: [], poll: null, autoOpen: false, step: 1, done: new Set(), busy: new Set() };
+let rcpMail = { token: null, code: null, items: [], poll: null, autoOpen: false, otherOpen: false, step: 1, done: new Set(), busy: new Set() };
 const RCP_STEP_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>';
 // 🖼️ ציור קטן של המסך של Gmail בכל שלב (בקשתה 2026-12-19: "אני לא מבינה מזה כלום, תשנה את ההסבר שיהיה יותר מדויק את
 // השלבים"): בדיוק מה רואים ב-Gmail ואיפה לוחצים - מה שלוחצים עליו מסומן בוורוד. השמות באנגלית, כמו ב-Gmail, ולכן אותו ציור
@@ -1216,11 +1218,27 @@ async function rcpMailFile(id, cat) {
     if (!f) { rcpMailAdd(id, cat, null, t('rcp_ai_none')); return; }
     const payload = rcpMailPayload(it, cat, f);
     if (!payload) { rcpMailAdd(id, cat, f); return; }
+    // 👯 בקשתה 2026-12-25 ("שלא יעשה כפילויות"): כבר שמור מסמך עם אותו סכום, מטבע ותאריך - כנראה אותו תשלום (חשבונית
+    // וקבלה עליו, או אותה חשבונית שהגיעה פעמיים). שואלים: להסיר מהרשימה / לשמור בכל זאת / חזרה (נשאר ברשימה)
+    if (await rcpMailIsDup(payload)) {
+        if (!rcpMail.items.some(x => x.id === id)) return;
+        const ans = await rcpConfirm({ icon: RCP_SVG.doc, title: t('rcp_dup_q'), text: t('rcp_dup_msg'), yes: t('rcp_dup_remove'), alt: t('rcp_dup_keep'), tone: 'soft' });
+        if (ans === true) { rcpMailDone({ id: it.id, path: it.file_path || null }, null); return; }
+        if (ans !== 'alt' || !rcpMail.items.some(x => x.id === id)) return;
+    }
     const { error } = await supabaseClient.from('receipts').insert({ user_id: currentUserId, username: currentUsername, ...payload });
     if (error) { rcpMailAdd(id, cat, f); return; }
     rcpMailDone({ id: it.id, path: it.file_path || null }, payload.file_path);
     showAppToast(t('rcp_mail_filed').replace('{name}', rcpCatTitle(cat)));
     if (currentReceiptCategory === cat && document.querySelector('#receipts-section .subview-panel.open')) loadReceipts(cat);
+}
+// מסמך שהתקבל עם אותו סכום, מטבע ותאריך כבר שמור? (בלי קשר לבית / עסק). שגיאה = לא עוצרים את השמירה
+async function rcpMailIsDup(p) {
+    try {
+        const { data, error } = await supabaseClient.from('receipts').select('id').eq('user_id', currentUserId)
+            .eq('direction', 'in').eq('receipt_date', p.receipt_date).eq('amount', p.amount).eq('currency', p.currency).limit(1);
+        return !error && !!(data && data.length);
+    } catch { return false; }
 }
 // מה שה-AI מצא → שורה לשמירה. בלי סכום, תאריך ומטבע בטוחים - null (ואז הטופס נפתח לבדיקה)
 function rcpMailPayload(it, cat, f) {
@@ -1412,7 +1430,7 @@ function rcpMailSheet(state) {
     }).join('');
     // ✉️ המשפט "מגדירים פעם אחת ב-Gmail..." גר בשורה הראשונה של ה-i שלמעלה (בקשתה 12-09: שיישאר, בקטן), ולא בכרטיס שנעלם.
     // 📥 מעל הכתובת: "חיבור ל-Gmail" (gmail-import.js) - למי שיש לו אותו
-    body.innerHTML = head + (typeof gmlCardHtml === 'function' ? gmlCardHtml() : '') + `
+    const addr = `
         <div class="rcp-mail-addr"><span class="rcp-mail-email" dir="ltr">${rcpEsc(rcpMailAddr()).replace('@', '@<wbr>')}</span>${copy('addr', true)}</div>
         <details class="rcp-mail-auto"${rcpMail.autoOpen ? ' open' : ''} ontoggle="rcpMailAutoToggle(this)">
             <summary>${RCP_MAIL_SVG}<span>${rcpEsc(t('rcp_mail_auto'))}</span></summary>
@@ -1422,6 +1440,15 @@ function rcpMailSheet(state) {
             <p class="rcp-mail-outlook"><span>${rcpEsc(t('rcp_mail_outlook'))}</span> ${open(RCP_MAIL_OUTLOOK_URL)}</p>
         </details>
         <button type="button" class="rcp-mail-new" onclick="rcpMailNew()">${rcpEsc(t('rcp_mail_new'))}</button>`;
+    // 🗂️ בקשתה 2026-12-25: כש-Gmail מחובר - הכתובת וההוראות מתקפלות לשורה אחת קטנה וסגורה, שאומרת למי היא
+    // (אין Gmail: Outlook, iCloud, Yahoo...)
+    const folded = typeof gmlAvailable === 'function' && gmlAvailable() && typeof gmlState === 'function' && !!gmlState();
+    body.innerHTML = head + (typeof gmlCardHtml === 'function' ? gmlCardHtml() : '') + (folded
+        ? `<details class="rcp-mail-other"${rcpMail.otherOpen ? ' open' : ''} ontoggle="rcpMail.otherOpen = this.open">
+            <summary>${RCP_MAIL_SVG}<span class="rcp-mail-other-t"><span class="rcp-mail-other-h">${rcpEsc(t('rcp_mail_other'))}</span><span class="rcp-mail-other-s">${rcpEsc(t('rcp_mail_other_s'))}</span></span></summary>
+            <div class="rcp-mail-other-body">${addr}</div>
+        </details>`
+        : addr);
 }
 // 📮 2026-12-23 (בקשתה: "כמו שרשמת לא עושים"): כשהכתובת כבר נוספה פעם ולא אושרה, ב-Gmail אין כפתור הוספה אלא רשימה עם
 // הכתובת - s2e אומר להסיר אותה מהרשימה ולהוסיף מחדש, ו-h1/h3 מפנים לשם

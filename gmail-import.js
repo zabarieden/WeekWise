@@ -363,7 +363,7 @@ function gmlConnect() {
         }
         gml.discLink = false;
         gmlSave(st);
-        gmlPaint();
+        gmlRedraw();
         gmlRun();
     });
 }
@@ -388,7 +388,7 @@ async function gmlDisconnect() {
     if (raw) gmlSave({ ...raw, off: true });
     // בלי מפתח פעיל אי אפשר לבטל את ההרשאה מכאן - קישור לדף ההרשאות של Google
     gml.discLink = !had;
-    gmlPaint();
+    gmlRedraw();
     showAppToast(t('gml_disc_done'));
 }
 
@@ -440,6 +440,11 @@ function gmlRowHtml() {
     }
     if (st.done && age < GML_ROW_GAP) return '';
     return `<button type="button" class="gml-row" onclick="gmlSyncTap()">${GML_ICON}<span>${gmlTx(st.done ? 'gml_new_row' : 'gml_resume')}</span></button>`;
+}
+// חובר / נותק: כל החלון מצטייר מחדש - כי הכתובת וההוראות מתקפלות לשורה אחת כש-Gmail מחובר (ונפתחות כשמנותק)
+function gmlRedraw() {
+    if (typeof rcpMailSheet === 'function' && typeof rcpMail !== 'undefined' && rcpMail.token && document.getElementById('rcp-mail-body')) rcpMailSheet();
+    gmlPaint();
 }
 function gmlPaint() {
     const card = document.getElementById('gml-card');
