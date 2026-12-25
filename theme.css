@@ -19221,6 +19221,56 @@ span.rtg-thumb { cursor: default; }
 :is(#new-me-section, .nm-sheet-overlay) .nml-pic .nmp-pic { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 246, 252, .34), color-mix(in srgb, var(--accent-pink) 20%, transparent) 64%, transparent); }
 :is(#new-me-section, .nm-sheet-overlay) .nml-pic.is-locked { filter: saturate(.5) brightness(.85); }
 
+/* ✦ Nourish+ chosen answer, softer (her ask 2026-12-25: "זוהר פה חזק מידי"): a thin ring and a small glow instead of the big halo.
+   On the dark Nourish screen (also when the app is light) the chosen card is a deeper pink-purple glass with white text -
+   the light-mode gradient was almost white there, under white text */
+.nm-count-pick.selected, .nm-struct-pick.selected, .nm-times-pick.selected, .nm-late-choice.selected,
+.nm-quiz .nm-chip.selected, .nm-times-count .nm-chip.selected, .nm-side-opts .nm-chip.selected {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-pink) 45%, transparent), 0 0 12px color-mix(in srgb, var(--accent-pink) 36%, transparent);
+}
+html.light-mode .nm-count-pick.selected, html.light-mode .nm-struct-pick.selected, html.light-mode .nm-times-pick.selected, html.light-mode .nm-late-choice.selected,
+html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-chip.selected, html.light-mode .nm-side-opts .nm-chip.selected {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-pink) 40%, transparent), 0 0 10px color-mix(in srgb, var(--accent-pink) 28%, transparent);
+}
+#new-me-section.active-tab:not(.nm-hall-mode) :is(.nm-count-pick, .nm-struct-pick, .nm-times-pick, .nm-late-choice).selected,
+#new-me-section.active-tab:not(.nm-hall-mode) :is(.nm-quiz, .nm-times-count, .nm-side-opts) .nm-chip.selected {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent-pink) 44%, rgba(28, 16, 50, .8)), color-mix(in srgb, var(--accent-purple) 40%, rgba(28, 16, 50, .8)));
+    border-color: color-mix(in srgb, var(--accent-pink) 80%, #fff);
+    color: #fff;
+}
+
+/* 🎬 a video for each exercise (her ask 2026-12-25): the square at the start of the exercise head - camera frame = no video yet, colored with a play sign = has one */
+.wl-vid { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 11px; border: 1.5px solid color-mix(in srgb, var(--accent-purple) 70%, transparent); background: transparent; color: var(--accent-purple); display: grid; place-items: center; cursor: pointer; }
+.wl-vid .wl-ic { width: 18px; height: 18px; }
+.wl-vid.has { border-color: transparent; background: linear-gradient(140deg, var(--accent-purple), var(--accent-pink)); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-purple) 32%, transparent); }
+.wlv-pop .wlv-acts { display: flex; flex-direction: column; gap: 8px; }
+.wlv-pop .wlv-acts > button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; white-space: normal; }
+.wlv-pop .wlv-acts .wl-ic { width: 20px; height: 20px; flex: none; }
+.wlv-player { border-radius: 16px; overflow: hidden; background: #000; }
+.wlv-video { display: block; width: 100%; max-height: 60vh; background: #000; }
+.wlv-row { display: flex; gap: 8px; }
+.wlv-row > button { flex: 1; margin: 0; min-width: 0; white-space: normal; }
+.wlv-del.is-sure { background: var(--accent-purple); border-color: var(--accent-purple); color: #fff; }
+.wlv-ov { position: fixed; inset: 0; z-index: 100060; background: #000; color: #fff; display: flex; flex-direction: column; }
+.wlv-stage { position: absolute; inset: 0; display: grid; place-items: center; }
+.wlv-stage video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+.wlv-stage .wlv-play { object-fit: contain; }
+.wlv-live.is-mirror { transform: scaleX(-1); }
+.wlv-top { position: relative; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px; background: linear-gradient(rgba(0, 0, 0, .55), transparent); }
+.wlv-name { flex: 1; min-width: 0; font-size: 1rem; overflow-wrap: anywhere; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.wlv-x, .wlv-flip { flex: none; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(0, 0, 0, .4); color: #fff; font: inherit; font-size: 1.1rem; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.wlv-flip .wl-ic { width: 22px; height: 22px; }
+.wlv-ov.is-rec .wlv-flip, .wlv-ov.is-take .wlv-flip { visibility: hidden; }
+.wlv-bottom { position: relative; margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 22px); background: linear-gradient(transparent, rgba(0, 0, 0, .6)); }
+.wlv-time { font-variant-numeric: tabular-nums; font-weight: 700; text-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.wlv-ov.is-take .wlv-time { display: none; }
+.wlv-rec { width: 74px; height: 74px; border-radius: 50%; border: 4px solid #fff; background: transparent; padding: 0; display: grid; place-items: center; cursor: pointer; }
+.wlv-rec i { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(140deg, var(--accent-purple), var(--accent-pink)); transition: all .2s ease; }
+.wlv-ov.is-rec .wlv-rec i { width: 28px; height: 28px; border-radius: 8px; }
+.wlv-after { display: flex; gap: 10px; width: 100%; max-width: 460px; }
+.wlv-after > button { flex: 1; margin: 0; min-width: 0; white-space: normal; }
+.wlv-bar { position: absolute; top: 0; inset-inline-start: 0; height: 4px; width: 0; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); transition: width .25s linear; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

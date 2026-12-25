@@ -129,6 +129,8 @@ const DISC_TOUR = {
         // the card is closed by default (her ask 2026-12-13) - the tour opens it so its buttons are seen
         { id: 'x_sport_log', section: 'sport-section', icon: '🏋️', target: () => { const c = document.getElementById('workout-log-card'); if (c) c.classList.add('expanded'); return discEl(c); }, titleKey: 'wl_card_title', text: 'dt_sport_log_text' },
         { id: 'x_sport_wl_sets', section: 'sport-section', wlDemo: true, icon: '🏋️', target: () => (typeof wlTourDemo === 'function' ? wlTourDemo('sets') : null), titleKey: 'dt_sport_wl_title', text: 'dt_sport_wl_sets_text' },
+        // 🎬 סרטון לכל תרגיל (בקשתה 2026-12-25: "תוסיף את זה לסיור") - הריבוע בראש התרגיל באימון לדוגמה
+        { id: 'x_sport_wl_vid', section: 'sport-section', wlDemo: true, icon: '🎬', when: () => typeof wlvOn === 'function' && wlvOn(), target: () => (typeof wlTourDemo === 'function' ? wlTourDemo('vid') : null), titleKey: 'wlv_label', text: 'dt_sport_wl_vid_text' },
         { id: 'x_sport_wl_head', deep: true, section: 'sport-section', wlDemo: true, icon: '⏱️', target: () => (typeof wlTourDemo === 'function' ? wlTourDemo('head') : null), titleKey: 'dt_sport_wl_title', text: 'dt_sport_wl_head_text' },
         { id: 'x_sport_add', deep: true, section: 'sport-section', icon: '🏃', target: () => discEl(document.getElementById('sport-type-picker')?.closest('.card')?.querySelector('.card-title-row')), titleKey: 'sport_add_title', text: 'dt_sport_add_text' }],
     recipes: ['m_recipes',

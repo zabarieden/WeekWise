@@ -629,7 +629,7 @@ function wlOpen() {
     ov.addEventListener('click', wlOnClick);
     ov.addEventListener('change', wlOnChange);
     ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wl-quick') { e.preventDefault(); wlQuickAdd(); } });
-    Promise.all([wlLoadHist(), wlLoadTpls()]).then(() => wlRender()).catch(() => {});
+    Promise.all([wlLoadHist(), wlLoadTpls(), wlvLoad()]).then(() => wlRender()).catch(() => {});
     wlRender();
     wlTick();
     wlKeepAwake(true);
@@ -678,13 +678,13 @@ function wlTourDemo(part) {
             <div class="wl-rest wl-demo-rest"><button type="button" class="wl-rest-main" tabindex="-1"><span class="wl-rest-label">${wlEsc(t('wl_rest'))}</span><b><bdi class="wl-rest-time">1:12</bdi></b></button><span class="wl-rest-acts"><button type="button" class="wl-rest-btn" tabindex="-1"><bdi>+15″</bdi></button><span class="wl-rest-sep" aria-hidden="true">·</span><button type="button" class="wl-rest-btn" tabindex="-1">${wlEsc(t('wl_rest_skip'))}</button></span><i class="wl-rest-bar" style="width:80%"></i></div>
         </div>`;
         (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
-        try { wlRender(); } finally { wl = keep; }
+        try { wlvDemo = true; wlRender(); } finally { wl = keep; wlvDemo = false; }
         const body = ov.querySelector('#wl-body');
         if (body) body.removeAttribute('id');
         ov.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
         ov.querySelectorAll('input, button').forEach(i => { i.readOnly = true; i.tabIndex = -1; });
     }
-    const el = part === 'head' ? ov.querySelector('.wl-head') : ov.querySelector('.wl-ex');
+    const el = part === 'head' ? ov.querySelector('.wl-head') : part === 'vid' ? ov.querySelector('.wl-ex .wl-ex-head') : ov.querySelector('.wl-ex');
     return el && typeof appTourVisible === 'function' ? appTourVisible(el) : el;
 }
 function wlTourDemoClear() { document.querySelectorAll('.wl-ov.wl-demo').forEach(x => x.remove()); }
@@ -742,6 +742,7 @@ function wlRender() {
         return `<section class="wl-ex${ex.ss ? ' is-ss' : ''}${ssWithPrev ? ' is-ss-next' : ''}" data-i="${i}">
             ${ex.ss && !ssWithPrev ? `<span class="wl-ss-tag">${wlEsc(t('wl_superset'))}</span>` : ''}
             <div class="wl-ex-head">
+                ${wlvBtn(ex, i)}
                 <button type="button" class="wl-ex-name" data-wl="graph" data-i="${i}">${wlEsc(wlExName(ex))}</button>
                 ${hasPr ? `<span class="wl-pr">⭐ ${wlEsc(t('wl_pr'))}</span>` : ''}
                 ${prevTop ? `<button type="button" class="wl-prev-all" data-wl="prevall" data-i="${i}">${wlEsc(t('wl_col_prev'))} <bdi>${wlEsc(wlSetLabel(prevTop, info))}</bdi></button>` : ''}
@@ -866,6 +867,7 @@ function wlOnClick(e) {
     if (a === 'graph' && ex) { wlOpenGraph(ex); return; }
     if (a === 'exmenu' && ex) { wlOpenExMenu(i); return; }
     if (a === 'mach' && ex) { wlOpenMachine(i); return; }
+    if (a === 'vid' && ex) { wlvOpen(ex); return; }
 }
 // 🚶 חימום / שחרור: מה עושים (עם "אחר") וכמה זמן (עם "אחר")
 function wlOpenWarm(k) {
@@ -1186,6 +1188,7 @@ function wlOpenExMenu(i) {
         <div class="wl-menu">
             <button type="button" data-m="graph">${wlEsc(t('wl_menu_graph'))}</button>
             <button type="button" data-m="mach">${wlEsc(t('wl_menu_machine'))}</button>
+            ${wlvOn() ? `<button type="button" data-m="vid">${wlEsc(t('wlv_label'))}</button>` : ''}
             ${hasNext || linked ? `<button type="button" data-m="ss">${wlEsc(t(linked ? 'wl_menu_ss_off' : 'wl_menu_ss_on'))}</button>` : ''}
             ${info && info.timed ? '' : `<button type="button" data-m="plates">${wlEsc(t('wl_menu_plates'))}</button>`}
             <button type="button" data-m="rest">${wlEsc(t('wl_menu_rest').replace('{n}', rest))}</button>
@@ -1200,6 +1203,7 @@ function wlOpenExMenu(i) {
         pop.remove();
         if (m === 'graph') { wlOpenGraph(ex); return; }
         if (m === 'mach') { wlOpenMachine(i); return; }
+        if (m === 'vid') { wlvOpen(ex); return; }
         if (m === 'plates') { const last = [...ex.sets].reverse().find(s => s.w); wlOpenPlates(last ? last.w : null); return; }
         if (m === 'ss') {
             if (linked) { const id = ex.ss; wl.exercises.forEach(x => { if (x.ss === id) x.ss = null; }); }
@@ -1717,6 +1721,315 @@ function wlPrintHistory(rows, s) {
             .wk table { margin-top: 6px; font-size: 0.9rem; } .wk td { border-bottom: 1px solid #f3ecfa; padding: 5px 4px; overflow-wrap: anywhere; } .wk td:first-child { width: 38%; font-weight: 600; }
             .wk tr:last-child td { border-bottom: none; } .wk .miss td, .wk .no { color: #a79fb5; font-weight: 400; } .wk .nt { margin: 6px 0 0; color: #6b6478; font-size: 0.86rem; }`,
     }));
+}
+
+// 🎬 סרטון לכל תרגיל (בקשתה 2026-12-25: "שליד כל תרגיל יהיה אפשרות לסרטון וידאו שהמשתמש יצלם פעם אחת ויסביר איך עושים אותו"):
+// מצלמים פעם אחת, עד דקה - בתוך האפליקציה, באיכות שלא מנפחת את הקובץ (בערך 12MB לדקה) - או בוחרים סרטון מהטלפון.
+// הסרטון שייך לתרגיל ולא לאימון, אז הוא מופיע בכל אימון שיש בו את התרגיל. נשמר בענן בתיקייה של המשתמש
+// (exercise-videos/<user>/<תרגיל>.mp4) ורק הוא רואה אותו (קישור זמני לצפייה)
+const WLV_BUCKET = 'exercise-videos';
+const WLV_MAX_S = 60;
+const WLV_MAX_MB = 50;
+const WLV_PLAY = '<svg class="wl-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>';
+const WLV_CAM = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13.5" height="12" rx="3"/><path d="M16 10.5l5.5-3.2v9.4L16 13.5z"/></svg>';
+const WLV_PICK = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9.5v5l4-2.5z" fill="currentColor"/></svg>';
+const WLV_FLIP = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg>';
+let wlvFiles = null, wlvUid = null, wlvLoadP = null, wlvDemo = false;
+const wlvUrls = {};
+// ⏳ רק בחשבון הבדיקה, עד שמחיקת חשבון תמחק גם את הסרטונים (delete-account)
+function wlvOn() { return typeof isDevSuperuserAccount !== 'undefined' && !!isDevSuperuserAccount; }
+function wlvSlug(ex) {
+    if (ex.key) return 'k-' + String(ex.key).replace(/[^a-z0-9_]/gi, '');
+    let h = 2166136261;
+    for (const ch of String(ex.name || '').trim().toLowerCase()) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    return 'c-' + h.toString(36);
+}
+function wlvLoad(force) {
+    if (!wlvOn() || typeof supabaseClient === 'undefined' || !supabaseClient || !currentUserId) return Promise.resolve(null);
+    if (wlvFiles && wlvUid === currentUserId && !force) return Promise.resolve(wlvFiles);
+    if (wlvLoadP) return wlvLoadP;
+    const uid = currentUserId;
+    wlvLoadP = supabaseClient.storage.from(WLV_BUCKET).list(uid, { limit: 1000 }).then(({ data, error }) => {
+        if (error) return null;
+        const m = {};
+        (data || []).forEach(f => { if (f && f.name && !f.name.startsWith('.')) m[f.name.replace(/\.[a-z0-9]+$/i, '')] = f.name; });
+        wlvFiles = m; wlvUid = uid;
+        return m;
+    }, () => null).finally(() => { wlvLoadP = null; });
+    return wlvLoadP;
+}
+function wlvFile(ex) { return wlvFiles && wlvUid === currentUserId ? wlvFiles[wlvSlug(ex)] || null : null; }
+function wlvHas(ex) { return wlvDemo ? ex.key === 'squat' : !!wlvFile(ex); }
+// הכפתור בראש התרגיל: עם סרטון - ריבוע צבעוני עם משולש; בלי - מסגרת עם מצלמה
+function wlvBtn(ex, i) {
+    if (!wlvOn()) return '';
+    const has = wlvHas(ex);
+    return `<button type="button" class="wl-vid${has ? ' has' : ''}" data-wl="vid" data-i="${i}" aria-label="${wlEsc(t('wlv_label') + ': ' + wlExName(ex))}">${has ? WLV_PLAY : WLV_CAM}</button>`;
+}
+function wlvCanRecord() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined'); }
+async function wlvOpen(ex) {
+    if (!wlvOn() || !ex) return;
+    if (!wlvFiles) await wlvLoad();
+    if (wlvHas(ex)) wlvPlay(ex); else wlvAsk(ex);
+}
+function wlvAsk(ex) {
+    const pop = wlPop(`<h3>${wlEsc(wlExName(ex))}</h3>
+        <div class="wlv-acts">
+            <button type="button" class="btn-primary" data-v="rec">${WLV_CAM}<span>${wlEsc(t('wlv_record'))}</span></button>
+            <button type="button" class="btn-secondary" data-v="pick">${WLV_PICK}<span>${wlEsc(t('wlv_pick'))}</span></button>
+        </div>
+        <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>`, 'wlv-pop');
+    pop.addEventListener('click', e => {
+        const b = e.target.closest('[data-v]');
+        if (!b) return;
+        pop.remove();
+        // הבחירה מהטלפון חייבת לקרות מיד בנגיעה (אחרת הדפדפן חוסם) - גם כשאין צילום בתוך האפליקציה
+        if (b.dataset.v === 'rec' && wlvCanRecord()) wlvStudio(ex); else wlvPickFile(ex);
+    });
+}
+function wlvPickFile(ex) {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'video/*';
+    inp.addEventListener('change', async () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        if (!/^video\//.test(f.type || '') && !/\.(mp4|m4v|mov|webm|3gp)$/i.test(f.name || '')) { showAppToast(t('wlv_err'), 'error'); return; }
+        if (f.size > WLV_MAX_MB * 1048576) { showAppToast(t('wlv_too_big'), 'error'); return; }
+        const dur = await wlvDuration(f);
+        if (dur > WLV_MAX_S + 1.5) { showAppToast(t('wlv_too_long'), 'error'); return; }
+        wlvStudio(ex, f);
+    });
+    inp.click();
+}
+// כמה זמן הסרטון (0 = לא ידוע - אז רק הגודל שומר)
+function wlvDuration(blob) {
+    return new Promise(res => {
+        const v = document.createElement('video');
+        const url = URL.createObjectURL(blob);
+        let over = false;
+        const done = d => { if (over) return; over = true; URL.revokeObjectURL(url); v.removeAttribute('src'); res(Number.isFinite(d) ? d : 0); };
+        v.preload = 'metadata';
+        v.muted = true;
+        v.onloadedmetadata = () => {
+            if (v.duration !== Infinity) { done(v.duration || 0); return; }
+            v.ontimeupdate = () => { v.ontimeupdate = null; done(v.duration); };
+            v.currentTime = 1e7;
+        };
+        v.onerror = () => done(0);
+        setTimeout(() => done(0), 8000);
+        v.src = url;
+    });
+}
+function wlvMime() {
+    const list = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    return list.find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
+}
+const wlvClock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let wlvSt = null;   // { ov, stream, rec, chunks, t0, timer, facing, blob, url, ex }
+function wlvStopStream() {
+    if (!wlvSt) return;
+    clearInterval(wlvSt.timer);
+    if (wlvSt.rec && wlvSt.rec.state !== 'inactive') { wlvSt.rec.onstop = null; try { wlvSt.rec.stop(); } catch (e) { /* */ } }
+    if (wlvSt.stream) wlvSt.stream.getTracks().forEach(tr => tr.stop());
+    wlvSt.stream = null; wlvSt.rec = null;
+}
+function wlvClose() {
+    wlvStopStream();
+    if (wlvSt && wlvSt.url) URL.revokeObjectURL(wlvSt.url);
+    if (wlvSt && wlvSt.ov) wlvSt.ov.remove();
+    wlvSt = null;
+    document.removeEventListener('visibilitychange', wlvOnHide);
+}
+function wlvOnHide() { if (document.hidden && wlvSt && wlvSt.rec && wlvSt.rec.state === 'recording') wlvSt.rec.stop(); }
+// 🎥 מסך הצילום והתצוגה: blob = סרטון שנבחר מהטלפון (ישר לתצוגה), בלי = מצלמה
+function wlvStudio(ex, blob) {
+    if (wlvSt) wlvClose();
+    const ov = document.createElement('div');
+    ov.className = 'wlv-ov';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', wlExName(ex));
+    ov.innerHTML = `<div class="wlv-stage"><video class="wlv-live" playsinline muted autoplay></video><video class="wlv-play hidden" playsinline controls></video></div>
+        <div class="wlv-top">
+            <button type="button" class="wlv-x" data-v="close" aria-label="${wlEsc(t('close_btn'))}">✕</button>
+            <b class="wlv-name">${wlEsc(wlExName(ex))}</b>
+            <button type="button" class="wlv-flip" data-v="flip" aria-label="${wlEsc(t('wlv_flip'))}">${WLV_FLIP}</button>
+        </div>
+        <div class="wlv-bottom">
+            <span class="wlv-time"><bdi>0:00 / ${wlvClock(WLV_MAX_S)}</bdi></span>
+            <button type="button" class="wlv-rec" data-v="rec" aria-label="${wlEsc(t('wlv_start'))}"><i></i></button>
+            <div class="wlv-after hidden">
+                <button type="button" class="btn-secondary" data-v="again">${wlEsc(t(blob ? 'wlv_pick' : 'wlv_retake'))}</button>
+                <button type="button" class="btn-primary" data-v="save">${wlEsc(t('save_generic'))}</button>
+            </div>
+        </div>
+        <i class="wlv-bar" aria-hidden="true"></i>`;
+    (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
+    wlvSt = { ov, ex, facing: 'user', chunks: [] };
+    document.addEventListener('visibilitychange', wlvOnHide);
+    ov.addEventListener('click', e => {
+        const b = e.target.closest('[data-v]');
+        if (!b || !wlvSt) return;
+        const v = b.dataset.v;
+        if (v === 'close') { wlvClose(); return; }
+        if (v === 'flip') { wlvSt.facing = wlvSt.facing === 'user' ? 'environment' : 'user'; wlvCamera(); return; }
+        if (v === 'rec') { if (wlvSt.rec && wlvSt.rec.state === 'recording') wlvSt.rec.stop(); else wlvStartRec(); return; }
+        if (v === 'again') { if (blob) { wlvClose(); wlvPickFile(ex); } else wlvCamera(); return; }
+        if (v === 'save') wlvSave(b);
+    });
+    if (blob) wlvShowTake(blob); else wlvCamera();
+}
+async function wlvCamera() {
+    const st = wlvSt;
+    if (!st) return;
+    wlvStopStream();
+    if (st.url) { URL.revokeObjectURL(st.url); st.url = null; }
+    st.blob = null;
+    const ov = st.ov;
+    ov.classList.remove('is-take', 'is-rec');
+    ov.querySelector('.wlv-play').classList.add('hidden');
+    ov.querySelector('.wlv-play').removeAttribute('src');
+    ov.querySelector('.wlv-after').classList.add('hidden');
+    ov.querySelector('.wlv-rec').classList.remove('hidden');
+    ov.querySelector('.wlv-time bdi').textContent = `0:00 / ${wlvClock(WLV_MAX_S)}`;
+    ov.querySelector('.wlv-bar').style.width = '0';
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: st.facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } },
+            audio: { echoCancellation: true, noiseSuppression: true },
+        });
+        if (wlvSt !== st) { stream.getTracks().forEach(tr => tr.stop()); return; }
+        st.stream = stream;
+        const live = ov.querySelector('.wlv-live');
+        live.classList.remove('hidden');
+        live.classList.toggle('is-mirror', st.facing === 'user');
+        live.srcObject = stream;
+        live.play().catch(() => {});
+    } catch (e) {
+        if (wlvSt !== st) return;
+        wlvClose();
+        showAppToast(t('wlv_cam_err'), 'error');
+    }
+}
+function wlvStartRec() {
+    const st = wlvSt;
+    if (!st || !st.stream) return;
+    const mime = wlvMime();
+    let rec;
+    try { rec = new MediaRecorder(st.stream, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 1500000, audioBitsPerSecond: 64000 }); } catch (e) {
+        try { rec = new MediaRecorder(st.stream); } catch (e2) { showAppToast(t('wlv_err'), 'error'); return; }
+    }
+    st.rec = rec;
+    st.chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) st.chunks.push(e.data); };
+    rec.onstop = () => {
+        clearInterval(st.timer);
+        const type = (rec.mimeType || mime || 'video/mp4').split(';')[0];
+        const blob = new Blob(st.chunks, { type });
+        if (st.stream) st.stream.getTracks().forEach(tr => tr.stop());
+        st.stream = null; st.rec = null;
+        if (wlvSt === st && blob.size) wlvShowTake(blob);
+    };
+    rec.start(1000);
+    st.t0 = Date.now();
+    st.ov.classList.add('is-rec');
+    st.ov.querySelector('.wlv-rec').setAttribute('aria-label', t('wlv_stop'));
+    const time = st.ov.querySelector('.wlv-time bdi'), bar = st.ov.querySelector('.wlv-bar');
+    st.timer = setInterval(() => {
+        const s = Math.min(WLV_MAX_S, (Date.now() - st.t0) / 1000);
+        time.textContent = `${wlvClock(s)} / ${wlvClock(WLV_MAX_S)}`;
+        bar.style.width = (s / WLV_MAX_S * 100) + '%';
+        if (s >= WLV_MAX_S && rec.state === 'recording') rec.stop();
+    }, 250);
+}
+function wlvShowTake(blob) {
+    const st = wlvSt;
+    if (!st) return;
+    st.blob = blob;
+    st.url = URL.createObjectURL(blob);
+    const ov = st.ov;
+    ov.classList.remove('is-rec');
+    ov.classList.add('is-take');
+    ov.querySelector('.wlv-rec').setAttribute('aria-label', t('wlv_start'));
+    ov.querySelector('.wlv-live').classList.add('hidden');
+    ov.querySelector('.wlv-rec').classList.add('hidden');
+    ov.querySelector('.wlv-after').classList.remove('hidden');
+    const play = ov.querySelector('.wlv-play');
+    play.classList.remove('hidden');
+    play.src = st.url;
+}
+async function wlvSave(btn) {
+    const st = wlvSt;
+    if (!st || !st.blob || btn.disabled) return;
+    if (typeof supabaseClient === 'undefined' || !supabaseClient || !currentUserId) { showAppToast(t('error_not_connected'), 'error'); return; }
+    if (st.blob.size > WLV_MAX_MB * 1048576) { showAppToast(t('wlv_too_big'), 'error'); return; }
+    let type = (st.blob.type || 'video/mp4').split(';')[0];
+    if (!/^video\/(mp4|webm|quicktime|3gpp)$/.test(type)) type = 'video/mp4';
+    const ext = { 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/3gpp': '3gp' }[type] || 'mp4';
+    const ex = st.ex, slug = wlvSlug(ex), name = `${slug}.${ext}`, uid = currentUserId;
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = t('wlv_saving');
+    st.ov.querySelectorAll('.wlv-after button').forEach(b => { b.disabled = true; });
+    const { error } = await supabaseClient.storage.from(WLV_BUCKET).upload(`${uid}/${name}`, st.blob, { upsert: true, contentType: type, cacheControl: '3600' });
+    if (error) {
+        if (wlvSt === st) { st.ov.querySelectorAll('.wlv-after button').forEach(b => { b.disabled = false; }); btn.textContent = label; }
+        showAppToast(t('wlv_err'), 'error');
+        return;
+    }
+    // סרטון קודם בסוג אחר (mov ← mp4) - יוצא, שלא יישארו שניים לאותו תרגיל
+    const old = wlvFile(ex);
+    if (old && old !== name) supabaseClient.storage.from(WLV_BUCKET).remove([`${uid}/${old}`]).then(() => {}, () => {});
+    if (wlvUid !== uid || !wlvFiles) { wlvFiles = {}; wlvUid = uid; }
+    wlvFiles[slug] = name;
+    delete wlvUrls[`${uid}/${name}`];
+    wlvClose();
+    showAppToast(t('wlv_saved'));
+    wlRender();
+}
+async function wlvUrl(path) {
+    const c = wlvUrls[path];
+    if (c && Date.now() - c.at < 50 * 60000) return c.url;
+    const { data, error } = await supabaseClient.storage.from(WLV_BUCKET).createSignedUrl(path, 3600);
+    if (error || !data || !data.signedUrl) return null;
+    wlvUrls[path] = { url: data.signedUrl, at: Date.now() };
+    return data.signedUrl;
+}
+// ▶ צפייה: הסרטון בחלון, ואפשר להחליף או למחוק (מחיקה - בנגיעה שנייה)
+async function wlvPlay(ex) {
+    const file = wlvFile(ex);
+    if (!file) { wlvAsk(ex); return; }
+    const path = `${currentUserId}/${file}`;
+    const pop = wlPop(`<h3>${wlEsc(wlExName(ex))}</h3>
+        <div class="wlv-player"><video class="wlv-video" playsinline controls preload="metadata"></video></div>
+        <div class="wlv-row">
+            <button type="button" class="btn-secondary" data-v="replace">${wlEsc(t('wlv_replace'))}</button>
+            <button type="button" class="btn-secondary wlv-del" data-v="del">${wlEsc(t('wlv_delete'))}</button>
+        </div>
+        <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>`, 'wlv-pop');
+    let sure = 0;
+    pop.addEventListener('click', async e => {
+        const b = e.target.closest('[data-v]');
+        if (!b) return;
+        if (b.dataset.v === 'replace') { pop.remove(); wlvAsk(ex); return; }
+        if (b.dataset.v !== 'del' || b.disabled) return;
+        if (!sure) { sure = setTimeout(() => { sure = 0; b.textContent = t('wlv_delete'); b.classList.remove('is-sure'); }, 4000); b.textContent = t('wlv_delete_sure'); b.classList.add('is-sure'); return; }
+        clearTimeout(sure);
+        b.disabled = true;
+        const { error } = await supabaseClient.storage.from(WLV_BUCKET).remove([path]);
+        if (error) { b.disabled = false; showAppToast(t('wlv_err'), 'error'); return; }
+        if (wlvFiles) delete wlvFiles[wlvSlug(ex)];
+        delete wlvUrls[path];
+        pop.remove();
+        showAppToast(t('wlv_deleted'));
+        wlRender();
+    });
+    const url = await wlvUrl(path);
+    const v = pop.querySelector('.wlv-video');
+    if (!v || !pop.isConnected) return;
+    if (!url) { pop.remove(); showAppToast(t('wlv_err'), 'error'); return; }
+    v.src = url;
 }
 
 document.addEventListener('DOMContentLoaded', wlRenderCard);
