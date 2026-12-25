@@ -193,7 +193,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=980" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=981" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3483,14 +3483,15 @@
                          ר' AI_ICON_OPTIONS/selectAiIcon ב-app.js -->
                     <!-- 🎨 סגנון האייקונים (בקשתה 2026-12-23: "מה שיש היום להשאיר", ובפרימיום 1, 8, 6, 5, 9 - אחד לפני הסמל של העוזר).
                          הכרטיסים נבנים ב-icon-looks.js (renderIconLookPicker) מהאייקונים של התפריט -->
-                    <label class="settings-label" data-i18n="settings_icon_look_label">Icon style (Premium)</label>
                     <!-- 👀 תצוגה מקדימה: שורות אמיתיות מהתפריט בסגנון שנבחר (בקשתה 2026-12-23); סגנון נעול = רק כאן + כפתור פרימיום -->
-                    <!-- בקטן (בקשתה 2026-12-24): דף תפריט קטן אחד בצד + הסגנונות כרשימה קטנה לידו -->
-                    <div class="icon-look-stage">
-                        <div class="icon-look-preview" id="icon-look-preview" aria-hidden="true"></div>
-                        <div class="theme-picker-grid icon-look-grid" id="icon-look-grid" role="group" data-i18n-aria-label="settings_icon_look_label" aria-label="Icon style"></div>
-                    </div>
+                    <!-- מאז 2026-12-25 (בקשתה: "לעיגולים... שיראה כמו ההמבורגר שיבינו מזה וכמובן שיהיה מקופל"): קבוצה סגורה עם חץ,
+                         הסגנונות כעיגולים, ומתחתם תפריט ☰ קטן לכל הרוחב בסגנון שנבחר -->
+                    <details class="settings-fold icon-look-fold" id="icon-look-fold">
+                    <summary class="settings-fold-head"><span class="settings-fold-dots icon-look-fold-ic" id="icon-look-fold-ic" aria-hidden="true"></span><span class="settings-fold-title"><span data-i18n="settings_icon_look_label">Icon style (Premium)</span><small id="icon-look-fold-name"></small></span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
+                    <div class="theme-picker-grid icon-look-grid" id="icon-look-grid" role="group" data-i18n-aria-label="settings_icon_look_label" aria-label="Icon style"></div>
+                    <div class="icon-look-preview" id="icon-look-preview" aria-hidden="true"></div>
                     <button type="button" class="icon-look-unlock hidden" id="icon-look-unlock" onclick="openPremiumUpgradeModal()" data-i18n="glib_unlock_btn">⭐ Unlock with Premium</button>
+                    </details>
 
                     <label class="settings-label" data-i18n="settings_ai_icon_label">AI Assistant Icon (Premium)</label>
                     <div class="theme-picker-grid" id="ai-icon-picker-grid">
@@ -5719,7 +5720,7 @@
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=99"></script>
     <script src="app.js?v=920"></script>
-    <script src="icon-looks.js?v=3"></script>
+    <script src="icon-looks.js?v=4"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->

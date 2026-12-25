@@ -8,7 +8,11 @@ const ICON_LOOKS = ['0', '1', '8', '6', '5', '9'];
 // one icon of the ☰ menu in each small row (her ask 12-24: "הכל בקטן" - the mini menu page beside it shows the rest)
 const ICON_LOOK_SAMPLE = ['mi-goals'];
 // 👀 the preview list above the cards (her ask 12-23: "רשימה תצוגה קדמית כזו שיראו איך זה נראה") - real ☰ menu rows
-const ICON_LOOK_PREVIEW = ['m-vision', 'm-books', 'm-sport', 'm-myweek', 'm-routine', 'm-water'];
+// since 12-25 (her ask: "שיראה כמו ההמבורגר שיבינו מזה"): a small ☰ menu across the whole width, 4 rows like the real menu cards
+const ICON_LOOK_PREVIEW = ['m-vision', 'm-books', 'm-sport', 'm-routine'];
+function iconLookEsc(v) { return String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
+function iconLookName(n) { return typeof t === 'function' ? t('icon_look_' + n) : n; }
+function iconLookSampleHtml() { return ICON_LOOK_SAMPLE.map(c => document.querySelector(`.hamburger-drawer svg.${c}`)).filter(Boolean).map(svg => svg.outerHTML).join(''); }
 // a locked look shown only in the preview (before Premium) - never applied to the app
 let iconLookPeek = null;
 
@@ -71,11 +75,18 @@ function renderIconLookPreview() {
         icon.querySelectorAll('.il-only, .il-emoji').forEach(x => x.classList.remove('il-only', 'il-emoji'));
         icon.className = 'icon-look-prev-ic';
         const key = ti.getAttribute('data-i18n');
-        const name = String(ti.textContent.trim()).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+        const name = iconLookEsc(ti.textContent.trim());
         return `<div class="icon-look-prev-row">${icon.outerHTML}<span class="icon-look-prev-name"${key ? ` data-i18n="${key}"` : ''}>${name}</span></div>`;
     }).join('');
     box.className = `icon-look-preview il-on il-${n}`;
-    box.innerHTML = rows;
+    // the head of the ☰ menu: three lines + the name of the look shown
+    box.innerHTML = `<div class="icon-look-prev-head"><span class="icon-look-prev-burger"><i></i><i></i><i></i></span><span class="icon-look-prev-title" data-i18n="icon_look_${n}">${iconLookEsc(iconLookName(n))}</span></div>${rows}`;
+    // the closed fold shows the applied look: its icon + its name
+    const cur = iconLookCurrent();
+    const foldIc = document.getElementById('icon-look-fold-ic');
+    if (foldIc) { foldIc.className = `settings-fold-dots icon-look-fold-ic il-on il-${cur}`; foldIc.innerHTML = iconLookSampleHtml(); }
+    const foldName = document.getElementById('icon-look-fold-name');
+    if (foldName) { foldName.setAttribute('data-i18n', 'icon_look_' + cur); foldName.textContent = iconLookName(cur); }
     const unlock = document.getElementById('icon-look-unlock');
     if (unlock) unlock.classList.toggle('hidden', !iconLookPeek);
     document.querySelectorAll('.icon-look-swatch').forEach(b => b.classList.toggle('peek', !!iconLookPeek && b.dataset.iconLook === iconLookPeek));
@@ -85,14 +96,14 @@ function renderIconLookPreview() {
 function renderIconLookPicker() {
     const grid = document.getElementById('icon-look-grid');
     if (!grid) return;
-    const icons = ICON_LOOK_SAMPLE.map(c => document.querySelector(`.hamburger-drawer svg.${c}`)).filter(Boolean).map(svg => svg.outerHTML).join('');
+    const icons = iconLookSampleHtml();
     const cur = iconLookCurrent();
     const locked = !(typeof isPremiumUser !== 'undefined' && isPremiumUser);
     grid.innerHTML = ICON_LOOKS.map(n => {
-        const name = typeof t === 'function' ? t('icon_look_' + n) : n;
-        const esc = String(name).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-        return `<button type="button" class="theme-swatch icon-look-swatch il-on il-${n}${n === cur ? ' selected' : ''}" data-icon-look="${n}" aria-pressed="${n === cur}" onclick="selectIconLook('${n}')">`
-            + `<span class="icon-look-icons" aria-hidden="true">${icons}</span><span class="icon-look-name" data-i18n="icon_look_${n}">${esc}</span>`
+        // circles (her ask 12-25) - the name is in the tooltip / screen reader and in the ☰ head under them
+        const esc = iconLookEsc(iconLookName(n));
+        return `<button type="button" class="theme-swatch icon-look-swatch il-on il-${n}${n === cur ? ' selected' : ''}" data-icon-look="${n}" aria-pressed="${n === cur}" title="${esc}" aria-label="${esc}" data-i18n-title="icon_look_${n}" data-i18n-aria-label="icon_look_${n}" onclick="selectIconLook('${n}')">`
+            + `<span class="icon-look-icons" aria-hidden="true">${icons}</span>`
             + (n === '0' ? '' : `<span class="theme-swatch-lock${locked ? '' : ' hidden'}">🔒</span>`) + '</button>';
     }).join('');
     renderIconLookPreview();
