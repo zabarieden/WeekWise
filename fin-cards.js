@@ -126,7 +126,7 @@ function fcRender() {
     if (!box || !FC_ON) return;
     const list = fcKnown();
     // 📷 קודם מתמונות ("בכללי עם תמונה שהכל יהיה קל"), ואחריו "+ כרטיס" ביד
-    const scan = FC_SCAN_ON ? `<button type="button" class="btn-secondary" onclick="fcScanPick()">${escapeHtmlForReport(t('finance_recurring_photo_btn'))}</button>` : '';
+    const scan = FC_SCAN_ON ? `<button type="button" class="btn-secondary ai-photo-btn" onclick="fcScanPick()"><span>${escapeHtmlForReport(t('finance_recurring_photo_btn'))}</span>${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''}</button>` : '';
     if (FC_SCAN_ON && typeof rpLoadUsed === 'function') rpLoadUsed();
     box.innerHTML = (list.length
         ? `<div class="fc-list">${list.map(fcItemHtml).join('')}</div>`

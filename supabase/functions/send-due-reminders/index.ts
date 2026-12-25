@@ -172,6 +172,43 @@ const KEEP_WORDS: Record<string, { w: string; r: string }> = {
     hu: { w: "Garancia vége: {date}", r: "Visszaküldés határideje: {date}" },
     fi: { w: "Takuu päättyy {date}", r: "Palautus viimeistään {date}" },
 };
+// 📸 Nourish+ - the monthly progress photos (her OK 2026-12-25: "כן תוסיף התראה"): the same words as the card in the app
+// (i18n: nm_pm_nudge_title / nm_pm_nudge_sub), no emoji in the push
+const NM_PHOTO_WORDS: Record<string, { t: string; b: string }> = {
+    en: { t: "Time for this month's photos", b: "Up to 2 photos, front and side – and a weigh-in, if you like" },
+    he: { t: "הגיע הזמן לתמונות של החודש", b: "עד 2 תמונות, מלפנים ומהצד – ואם רוצים, גם שקילה" },
+    es: { t: "Es hora de las fotos de este mes", b: "Hasta 2 fotos, de frente y de lado, y si quieres, también el peso" },
+    fr: { t: "C'est le moment des photos du mois", b: "Jusqu'à 2 photos, de face et de profil – et une pesée, si vous voulez" },
+    ar: { t: "حان وقت صور هذا الشهر", b: "حتى صورتين، من الأمام ومن الجانب – وإن أردت، الوزن أيضًا" },
+    ru: { t: "Пора сделать фото этого месяца", b: "До 2 фото, спереди и сбоку – и взвешивание, если хотите" },
+    de: { t: "Zeit für die Fotos dieses Monats", b: "Bis zu 2 Fotos, von vorne und von der Seite – und wenn du willst, auch dein Gewicht" },
+    pt: { t: "Hora das fotos deste mês", b: "Até 2 fotos, de frente e de lado – e, se você quiser, o peso também" },
+    ja: { t: "今月の写真の時間です", b: "正面と横から最大2枚 – よければ体重も" },
+    zh: { t: "该拍本月的照片了", b: "最多 2 张，正面和侧面——如果你愿意，也可以记下体重" },
+    hi: { t: "इस महीने की तस्वीरों का समय", b: "2 तक तस्वीरें, सामने से और बगल से – और चाहें तो वज़न भी" },
+    ko: { t: "이번 달 사진을 찍을 시간이에요", b: "정면과 옆면, 최대 2장 – 원하면 체중도요" },
+    tr: { t: "Bu ayın fotoğraflarının zamanı", b: "Önden ve yandan en fazla 2 fotoğraf – istersen kilo da" },
+    id: { t: "Saatnya foto bulan ini", b: "Hingga 2 foto, dari depan dan samping – dan berat badan juga, jika Anda mau" },
+    it: { t: "È ora delle foto di questo mese", b: "Fino a 2 foto, di fronte e di lato – e anche il peso, se vuoi" },
+    vi: { t: "Đến lúc chụp ảnh của tháng này", b: "Tối đa 2 ảnh, phía trước và bên hông – và cả cân nặng nếu bạn muốn" },
+    pl: { t: "Czas na zdjęcia z tego miesiąca", b: "Do 2 zdjęć, z przodu i z boku – a jeśli chcesz, także waga" },
+    th: { t: "ถึงเวลาถ่ายรูปของเดือนนี้แล้ว", b: "สูงสุด 2 รูป ด้านหน้าและด้านข้าง – และถ้าต้องการ ก็ชั่งน้ำหนักด้วย" },
+    ur: { t: "اس مہینے کی تصاویر کا وقت", b: "زیادہ سے زیادہ 2 تصاویر، سامنے اور پہلو سے – اور چاہیں تو وزن بھی" },
+    bn: { t: "এই মাসের ছবির সময়", b: "সামনে ও পাশ থেকে সর্বোচ্চ 2টি ছবি – আর চাইলে ওজনও" },
+    sw: { t: "Ni wakati wa picha za mwezi huu", b: "Hadi picha 2, mbele na ubavuni – na uzito pia, ukipenda" },
+    uk: { t: "Час для фото цього місяця", b: "До 2 фото, спереду і збоку – і зважування, якщо хочете" },
+    el: { t: "Ώρα για τις φωτογραφίες του μήνα", b: "Έως 2 φωτογραφίες, από μπροστά και από το πλάι – και ζύγισμα, αν θέλετε" },
+    nl: { t: "Tijd voor de foto's van deze maand", b: "Tot 2 foto's, van voren en van opzij – en je gewicht, als je wilt" },
+    ca: { t: "És hora de les fotos d'aquest mes", b: "Fins a 2 fotos, de cara i de costat, i si vols, també el pes" },
+    ro: { t: "E timpul pentru pozele lunii", b: "Până la 2 poze, din față și din profil – și greutatea, dacă vrei" },
+    yo: { t: "Àkókò fọ́tò oṣù yìí ti tó", b: "Títí dé fọ́tò 2, láti iwájú àti láti ẹ̀gbẹ́ – àti ìwúwo pẹ̀lú, tí o bá fẹ́" },
+    sv: { t: "Dags för månadens bilder", b: "Upp till 2 bilder, framifrån och från sidan – och vikten, om du vill" },
+    nb: { t: "Tid for månedens bilder", b: "Opptil 2 bilder, forfra og fra siden – og vekten, om du vil" },
+    da: { t: "Tid til månedens billeder", b: "Op til 2 billeder, forfra og fra siden – og vægten, hvis du vil" },
+    cs: { t: "Čas na fotky tohoto měsíce", b: "Až 2 fotky, zepředu a z boku – a když chcete, i váhu" },
+    hu: { t: "Itt az ideje a hónap fotóinak", b: "Legfeljebb 2 fotó, elölről és oldalról – és ha szeretnéd, a testsúly is" },
+    fi: { t: "Tämän kuun kuvien aika", b: "Enintään 2 kuvaa, edestä ja sivulta – ja paino, jos haluat" },
+};
 const KEEP_DAYS_AHEAD = 7;
 // 🗣️ שיחת סוף השבוע (בקשתה 2026-12-12: "להוסיף התראה בטלפון בשעה שבחרת... ולשים כן בטח") - אותן מילים כמו בכרטיס
 // באפליקציה (i18n: rp_talk_title / rp_talk_sub), בלי אימוג׳י בהתראה
@@ -682,6 +719,21 @@ async function handleRequest(): Promise<Response> {
             const tag = `weekwise-reminder-${sn.source_type}-${sn.source_id}-${sn.source_date}`;
             const data = { sourceType: sn.source_type, sourceId: sn.source_id, sourceDate: sn.source_date, userId, snooze: true, taskTitle: sn.title || "", text: sn.body || "" };
             await pushToUser(targets, { title, body: sn.body || "", tag, actions, data, renotify: true }, { urgency: "high", TTL: 300 });
+        }
+
+        // 📸 Nourish+ monthly progress photos (her OK 2026-12-25): ONE push on the 1st of the month at 10:00 (this function runs
+        // once a minute, so the 10:00 run is the only one that sends - no delivery row needed), if no photo was taken this month
+        // yet and the Nourish+ reminders are on. Tap → Nourish+ (the card with the month's photos is there too)
+        if (wallClock.dateStr.endsWith("-01") && nowMinutes === 600) {
+            const { data: nmProf } = await supabase.from("new_me_profile").select("reminders_on").eq("user_id", userId).maybeSingle();
+            if (nmProf?.reminders_on) {
+                checked++;
+                const { data: monthPics, error: picsErr } = await supabase.from("new_me_photos").select("id").eq("user_id", userId).gte("taken_on", wallClock.dateStr).limit(1);
+                if (!picsErr && !(monthPics ?? []).length) {
+                    const pw = NM_PHOTO_WORDS[lang] || NM_PHOTO_WORDS.en;
+                    await pushToUser(targets, { title: pw.t, body: pw.b, tag: `weekwise-nm-photos-${wallClock.dateStr}`, data: { open: "newme" }, lateOk: true }, { urgency: "normal", TTL: 6 * 3600 });
+                }
+            }
         }
 
         // תזכורות ארוחה של New Me: שעה אחת לכל ארוחה (new_me_reminders, הטקסט נכתב מהאפליקציה

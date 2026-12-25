@@ -5821,13 +5821,22 @@ function nmInitCompare(el) {
     });
     el.addEventListener('pointermove', e => { if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) set(e.clientX); });
 }
+// 🔄 "החלפת התמונה" (בקשתה 2026-12-25 - "הודעה אומרת לגעת בתמונה ולמחוק אותה כדי להחליף. ולא הבנתי"): בתמונה של החודש הזה
+// בוחרים תמונה חדשה, והיא נכנסת לאותו מקום (מלפנים / מהצד) במקום הישנה - בלי למחוק קודם
 function nmPhotoActions(id) {
+    const p = nmPhotos.find(x => x.id === id);
+    const slots = nmMonthSlots();
+    const kind = NM_PHOTO_KINDS.find(k => slots[k] && slots[k].id === id) || '';
+    const thisMonth = !!p && nmMonthOf(p.taken_on) === nmMonthOf(getLocalDateString());
     const ov = nmOpenSheet(`
         <h4>${nmEsc(t('nm_tile_photos'))}</h4>
+        ${thisMonth ? `<label class="nm-row-btn nm-pm-replace">🔄 ${nmEsc(t('nm_photo_replace'))}<input type="file" accept="image/*" hidden></label>` : ''}
         <button type="button" class="nm-row-btn" data-act="before">⬅️ ${nmEsc(t('nm_photo_set_before'))}</button>
         <button type="button" class="nm-row-btn" data-act="after">➡️ ${nmEsc(t('nm_photo_set_after'))}</button>
         <button type="button" class="nm-row-btn nm-danger" data-act="delete">${BIN_SVG} ${nmEsc(t('nm_photo_delete'))}</button>
         <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_back'))}</button>`);
+    const rep = ov.querySelector('.nm-pm-replace input');
+    if (rep) rep.addEventListener('change', () => { const f = rep.files && rep.files[0]; ov.remove(); if (f) nmUploadPhoto({ files: [f], value: '' }, kind, id); });
     ov.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
         ov.remove();
         const act = b.dataset.act;
@@ -5851,12 +5860,13 @@ async function nmCompressImage(file, maxSide = 1280, quality = 0.82) {
         URL.revokeObjectURL(url);
     }
 }
-async function nmUploadPhoto(input, kind) {
+async function nmUploadPhoto(input, kind, replaceId) {
     const file = input.files && input.files[0];
     input.value = '';
     if (!file) return;
-    // עד 2 בחודש - להחלפה נוגעים בתמונה ומוחקים אותה
-    if (nmMonthPhotos().length >= NM_PHOTO_MONTH_MAX) { showAppToast(t('nm_pm_full'), 'error'); return; }
+    const old = replaceId ? nmPhotos.find(x => x.id === replaceId) : null;
+    // עד 2 בחודש - להחלפה נוגעים בתמונה ובוחרים "החלפת התמונה" (אז הישנה יוצאת אחרי שהחדשה נשמרה)
+    if (!old && nmMonthPhotos().length >= NM_PHOTO_MONTH_MAX) { showAppToast(t('nm_pm_full'), 'error'); return; }
     const k = NM_PHOTO_KINDS.includes(kind) ? kind : '';
     showAppToast(t('nm_photo_uploading'));
     const blob = await nmCompressImage(file).catch(() => null);
@@ -5867,6 +5877,12 @@ async function nmUploadPhoto(input, kind) {
     if (error) { showAppToast(t('nm_photo_error'), 'error'); return; }
     const { error: rowError } = await supabaseClient.from('new_me_photos').insert({ user_id: currentUserId, taken_on: day, path });
     if (rowError) { await supabaseClient.storage.from('new-me-photos').remove([path]); showAppToast(t('nm_photo_error'), 'error'); return; }
+    if (old) {
+        await supabaseClient.storage.from('new-me-photos').remove([old.path]);
+        await supabaseClient.from('new_me_photos').delete().eq('id', old.id).eq('user_id', currentUserId);
+        delete nmPhotoUrls[old.path];
+        if (nmCompare.before === old.id) nmCompare.before = null;
+    }
     showAppToast(t('nm_photo_saved'));
     nmCompare.after = null;
     nmLastPhotoDay = day;

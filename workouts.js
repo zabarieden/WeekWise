@@ -782,7 +782,7 @@ function wkPanelHtml() {
                 </div>
                 <div class="wk-stepper">
                     <button type="button" class="wk-step" data-wk-goal-step="-1" aria-label="−">${WK_ICONS.minus}</button>
-                    <b class="wk-step-value"><bdi dir="ltr">${value}</bdi></b>
+                    <input type="number" class="wk-step-value wk-step-input" data-wk-goal-input inputmode="numeric" min="${kind === 'minutes' ? 15 : 1}" max="${kind === 'minutes' ? 1500 : 21}" step="${kind === 'minutes' ? 15 : 1}" value="${value}" aria-label="${wkEsc(t('workout_goal_title'))}">
                     <button type="button" class="wk-step" data-wk-goal-step="1" aria-label="+">${WK_ICONS.plus}</button>
                 </div>
             </div>`;
@@ -960,6 +960,14 @@ function wkBindCard(body) {
         const max = workoutGoal.kind === 'minutes' ? 1500 : 21;
         const min = workoutGoal.kind === 'minutes' ? 15 : 1;
         setWorkoutGoal(workoutGoal.kind, Math.min(max, Math.max(min, workoutGoalValue() + step)));
+    }));
+    // ✏️ the number can also be typed (her note 12-25: someone who trains hard and wants e.g. 20 a week - not 19 taps on +)
+    body.querySelectorAll('[data-wk-goal-input]').forEach(inp => inp.addEventListener('change', () => {
+        const max = workoutGoal.kind === 'minutes' ? 1500 : 21;
+        const min = workoutGoal.kind === 'minutes' ? 15 : 1;
+        const v = Math.round(Number(inp.value));
+        if (!Number.isFinite(v) || v <= 0) { inp.value = workoutGoalValue(); return; }
+        setWorkoutGoal(workoutGoal.kind, Math.min(max, Math.max(min, v)));
     }));
     body.querySelectorAll('[data-wk-ex-toggle]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.wkExToggle;

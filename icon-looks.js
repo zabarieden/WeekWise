@@ -7,9 +7,7 @@
 const ICON_LOOKS = ['0', '1', '8', '6', '5', '9'];
 // one icon of the ☰ menu in each small row (her ask 12-24: "הכל בקטן" - the mini menu page beside it shows the rest)
 const ICON_LOOK_SAMPLE = ['mi-goals'];
-// 👀 the preview list above the cards (her ask 12-23: "רשימה תצוגה קדמית כזו שיראו איך זה נראה") - real ☰ menu rows
-// since 12-25 (her ask: "שיראה כמו ההמבורגר שיבינו מזה"): a small ☰ menu across the whole width, 4 rows like the real menu cards
-const ICON_LOOK_PREVIEW = ['m-vision', 'm-books', 'm-sport', 'm-routine'];
+// 👀 the preview (her ask 12-23: "רשימה תצוגה קדמית כזו שיראו איך זה נראה") - since 12-25 a small phone with the ☰ menu (below)
 function iconLookEsc(v) { return String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
 function iconLookName(n) { return typeof t === 'function' ? t('icon_look_' + n) : n; }
 function iconLookSampleHtml() { return ICON_LOOK_SAMPLE.map(c => document.querySelector(`.hamburger-drawer svg.${c}`)).filter(Boolean).map(svg => svg.outerHTML).join(''); }
@@ -59,38 +57,99 @@ async function loadIconLookSetting() {
     renderIconLookPicker();
 }
 
-// the preview list: the same rows as the ☰ menu (icon + name), drawn in the chosen look - or in a locked look being peeked at
+// 📱 since 12-25 (her ask: "שיראה בדיוק כמו בערכות מיוחדות רק במקום זה שיראה את ההמבורגר ברשימה ויחליף כל פעם... מצד ימין
+// (או שמאל באנגלית) את האייפון עצמו ומשמאל את הבהיר כהה ולמטה אפשרויות"): the same box as the theme preview (.tpv, theme-preview.js) -
+// a small phone with the ☰ menu (three lines + menu cards, each with its icon drawn in the look shown), and beside it the look's name and
+// a light / dark switch that changes only the phone (in the app's own theme colours). The circles stay under it.
+const ICON_LOOK_PHONE = ['m-vision', 'm-books', 'm-sport', 'm-routine', 'm-shopping'];
+let iconLookPvLight = null;   // null = like the app now
+function iconLookIconHtml(tour, n) {
+    const item = document.querySelector(`.hamburger-drawer [data-tour="${tour}"]`);
+    const ic = item && item.querySelector('.hamburger-drawer-item-icon');
+    if (!ic) return '';
+    const icon = ic.cloneNode(true);
+    // ⏰ or the drawn clock - by the look shown HERE (the page rule follows the whole app's look)
+    icon.querySelectorAll(n === '0' ? '.il-only' : '.il-emoji').forEach(x => x.remove());
+    icon.querySelectorAll('.il-only, .il-emoji').forEach(x => x.classList.remove('il-only', 'il-emoji'));
+    icon.className = 'ilp-ic';
+    return icon.outerHTML;
+}
+function iconLookBuildBox(box) {
+    if (box.querySelector('.ilp-phone')) return;
+    const tt = k => iconLookEsc(typeof t === 'function' ? t(k) : k);
+    const sun = typeof TPV_SUN !== 'undefined' ? TPV_SUN : '';
+    const moon = typeof TPV_MOON !== 'undefined' ? TPV_MOON : '';
+    box.className = 'tpv icon-look-tpv';
+    box.removeAttribute('aria-hidden');
+    box.innerHTML = `<div class="tpv-phone ilp-phone" aria-hidden="true"><span class="home-theme-pattern"></span><div class="tpv-ui ilp-ui"></div></div>
+        <div class="tpv-side">
+            <b class="tpv-name"></b>
+            <div class="tpv-mode" role="group">
+                <button type="button" class="tpv-m" data-m="light">${sun}<span data-i18n="tpv_light">${tt('tpv_light')}</span></button>
+                <button type="button" class="tpv-m" data-m="dark">${moon}<span data-i18n="tpv_dark">${tt('tpv_dark')}</span></button>
+            </div>
+            <button type="button" class="tpv-open" data-i18n="tpv_open_premium" hidden>${tt('tpv_open_premium')}</button>
+        </div>`;
+    box.querySelectorAll('.tpv-m').forEach(b => b.addEventListener('click', () => { iconLookPvLight = b.dataset.m === 'light'; iconLookPaintPhone(); }));
+    box.querySelector('.tpv-open').addEventListener('click', () => { if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal(); });
+}
+// the phone's colours: the app's theme, light or dark (only the phone changes)
+function iconLookPaintPhone() {
+    const box = document.getElementById('icon-look-preview');
+    const phone = box && box.querySelector('.ilp-phone');
+    if (!phone) return;
+    const light = iconLookPvLight == null ? document.documentElement.classList.contains('light-mode') : iconLookPvLight;
+    const theme = (typeof currentColorThemeName === 'function' && currentColorThemeName()) || 'default';
+    const key = theme + '|' + (light ? 1 : 0);
+    if (phone.dataset.pv !== key && typeof tpvVars === 'function') {
+        const vars = tpvVars(theme, light);
+        if (Object.keys(vars).length) {
+            phone.dataset.pv = key;
+            phone.setAttribute('data-color-theme', theme);
+            phone.removeAttribute('style');
+            Object.entries(vars).forEach(([p, v]) => phone.style.setProperty(p, v));
+            phone.classList.toggle('is-light', light);
+        }
+    }
+    box.querySelectorAll('.tpv-m').forEach(b => { const on = (b.dataset.m === 'light') === light; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+}
 function renderIconLookPreview() {
     const box = document.getElementById('icon-look-preview');
     if (!box) return;
     const n = iconLookPeek || iconLookCurrent();
-    const rows = ICON_LOOK_PREVIEW.map(tour => {
-        const item = document.querySelector(`.hamburger-drawer [data-tour="${tour}"]`);
-        const ic = item && item.querySelector('.hamburger-drawer-item-icon');
-        const ti = item && item.querySelector('.hamburger-drawer-item-title');
-        if (!ic || !ti) return '';
-        const icon = ic.cloneNode(true);
-        // ⏰ or the drawn clock - by the look shown HERE (the page rule follows the whole app's look)
-        icon.querySelectorAll(n === '0' ? '.il-only' : '.il-emoji').forEach(x => x.remove());
-        icon.querySelectorAll('.il-only, .il-emoji').forEach(x => x.classList.remove('il-only', 'il-emoji'));
-        icon.className = 'icon-look-prev-ic';
-        const key = ti.getAttribute('data-i18n');
-        const name = iconLookEsc(ti.textContent.trim());
-        return `<div class="icon-look-prev-row">${icon.outerHTML}<span class="icon-look-prev-name"${key ? ` data-i18n="${key}"` : ''}>${name}</span></div>`;
-    }).join('');
-    box.className = `icon-look-preview il-on il-${n}`;
-    // the head of the ☰ menu: three lines + the name of the look shown
-    box.innerHTML = `<div class="icon-look-prev-head"><span class="icon-look-prev-burger"><i></i><i></i><i></i></span><span class="icon-look-prev-title" data-i18n="icon_look_${n}">${iconLookEsc(iconLookName(n))}</span></div>${rows}`;
+    iconLookBuildBox(box);
+    const ui = box.querySelector('.ilp-ui');
+    ui.className = `tpv-ui ilp-ui il-on il-${n}`;
+    ui.innerHTML = `<div class="ilp-head"><span class="ilp-burger"><i></i><i></i><i></i></span><s></s></div>`
+        + ICON_LOOK_PHONE.map(tp => `<div class="ilp-row">${iconLookIconHtml(tp, n)}<s></s></div>`).join('');
+    const name = box.querySelector('.tpv-name');
+    name.setAttribute('data-i18n', 'icon_look_' + n);
+    name.textContent = iconLookName(n);
+    box.querySelector('.tpv-mode').setAttribute('aria-label', name.textContent);
+    box.querySelector('.tpv-open').hidden = !iconLookPeek;
+    iconLookPaintPhone();
+    iconLookFit();
     // the closed fold shows the applied look: its icon + its name
     const cur = iconLookCurrent();
     const foldIc = document.getElementById('icon-look-fold-ic');
     if (foldIc) { foldIc.className = `settings-fold-dots icon-look-fold-ic il-on il-${cur}`; foldIc.innerHTML = iconLookSampleHtml(); }
     const foldName = document.getElementById('icon-look-fold-name');
     if (foldName) { foldName.setAttribute('data-i18n', 'icon_look_' + cur); foldName.textContent = iconLookName(cur); }
-    const unlock = document.getElementById('icon-look-unlock');
-    if (unlock) unlock.classList.toggle('hidden', !iconLookPeek);
     document.querySelectorAll('.icon-look-swatch').forEach(b => b.classList.toggle('peek', !!iconLookPeek && b.dataset.iconLook === iconLookPeek));
 }
+// a long word ("Întunecat") gets a slightly smaller font instead of breaking - the same fit as the theme preview (tpvFit)
+function iconLookFit() {
+    const f = document.getElementById('icon-look-fold');
+    if (f && f.open && typeof tpvFit === 'function') tpvFit(f);
+}
+// opening the group, or changing the theme / light mode / language in the same screen - the phone follows
+document.addEventListener('toggle', e => { if (e.target && e.target.id === 'icon-look-fold' && e.target.open) renderIconLookPreview(); }, true);
+new MutationObserver(recs => {
+    const f = document.getElementById('icon-look-fold');
+    if (!f || !f.open) return;
+    iconLookPaintPhone();
+    if (recs.some(r => r.attributeName === 'lang')) setTimeout(iconLookFit, 0);
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-color-theme', 'class', 'lang'] });
 
 // the cards: the same drawings as the menu, each card in its own look (il-on il-N on the card itself)
 function renderIconLookPicker() {

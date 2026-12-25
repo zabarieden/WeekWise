@@ -87,7 +87,7 @@ let wlTpls = null;      // התבניות
 let wlRestT = null;     // { end, total, timer }
 let wlWake = null;
 function wlDraftKey() { return wlPrefKey('draft'); }
-function wlSaveDraft() { try { if (wl) localStorage.setItem(wlDraftKey(), JSON.stringify(wl)); else localStorage.removeItem(wlDraftKey()); } catch {} }
+function wlSaveDraft() { try { if (wl && wl.tpl) return; if (wl) localStorage.setItem(wlDraftKey(), JSON.stringify(wl)); else localStorage.removeItem(wlDraftKey()); } catch {} }
 function wlLoadDraft() { try { const d = JSON.parse(localStorage.getItem(wlDraftKey()) || 'null'); return d && Array.isArray(d.exercises) ? d : null; } catch { return null; } }
 
 async function wlLoadHist(force) {
@@ -523,8 +523,12 @@ const WL_PIN = '<svg class="wl-pin" viewBox="0 0 24 24" fill="none" stroke="curr
 // נשמר רק כשיש (שלא יגדיל את השורה)
 function wlMachineSave(ex) { const o = {}; if (ex.machine) o.machine = String(ex.machine).slice(0, 12); if (ex.spot) o.spot = String(ex.spot).slice(0, 40); return o; }
 function wlMachineText(ex) { return [ex.machine ? t('workout_ex_machine_n').replace('{n}', ex.machine) : '', ex.spot || ''].filter(Boolean).join(' · '); }
-async function wlStart(template) {
+// ⏱️ (her ask 2026-12-25: "בונה תבנית עם אימוני כח זה לא אומר שאני מתחילה אימון אז שישאל לפני שמפעיל את הטיימר"): "להתחיל אימון"
+// and a template from the list first ask - yes = the workout and its clock start; no = only build a new template or fix this one
+// (wlTplEdit: the same screen with no clock, no ✓ and no rest, and "שמירה" saves the template)
+async function wlStart(template, go) {
     if (wlResumeDraft()) return;
+    if (!go) { wlAskStart(template); return; }
     await wlLoadHist();
     if (template) {
         wlNewSession(template.name, wlCopyExercises(template.exercises), template.id, template.kind);
@@ -533,6 +537,68 @@ async function wlStart(template) {
         supabaseClient.from('workout_templates').update({ last_used_at: new Date().toISOString() }).eq('id', template.id).then(() => {}, () => {});
     } else wlNewSession(null, []);
     wlOpen();
+}
+function wlAskStart(template) {
+    const p = wlPop(`<h3>${wlEsc(t('wl_ask_start_q'))}</h3>
+        ${template ? `<p class="wl-long-sub"><b>${wlEsc(template.name)}</b></p>` : ''}
+        <div class="action-buttons-wrap is-stacked">
+            <button type="button" class="btn-primary" data-st="go">${wlEsc(t('wl_ask_start_go'))}</button>
+            <button type="button" class="btn-secondary" data-st="tpl">${wlEsc(t(template ? 'wl_ask_start_edit' : 'wl_ask_start_build'))}</button>
+            <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>
+        </div>`, 'is-top');
+    p.addEventListener('click', e => {
+        const b = e.target.closest('[data-st]');
+        if (!b) return;
+        p.remove();
+        if (b.dataset.st === 'go') wlStart(template, true); else wlTplEdit(template);
+    });
+}
+// 📋 only the template: new (tp = null) or an existing one - nothing here is a workout, so no draft is kept
+function wlTplEdit(tp) {
+    if ((wl && !wl.tpl) || wlLoadDraft()) { showAppToast(t('wl_hist_busy')); return; }
+    wl = { tpl: true, name: tp ? tp.name : '', kind: (tp && tp.kind) || 'strength', templateId: tp ? tp.id : null, startedAt: null, exercises: tp ? wlCopyExercises(tp.exercises) : [] };
+    if (tp) wl.warm = wlWarmFresh(tp.exercises);
+    wlOpen();
+}
+// the exercises as a template keeps them: sets without ✓, warm-up first and cool-down last
+function wlTplExercises() {
+    const exercises = wl.exercises.map(ex => ({ key: ex.key || null, name: ex.key ? null : ex.name, ss: ex.ss || null, rest: ex.rest || null, ...wlMachineSave(ex), ...wlTimedSave(ex),
+        sets: ex.sets.map(s => ({ t: s.t, w: s.w ?? null, r: s.r ?? null, s: s.s ?? null })) }));
+    const warmRows = wlWarmRows(wl.warm);
+    exercises.unshift(...warmRows.filter(r => r.wu === 'pre'));
+    exercises.push(...warmRows.filter(r => r.wu === 'post'));
+    return exercises;
+}
+async function wlTplSave(btn) {
+    document.querySelectorAll('#wl-body .wl-in').forEach(el => wlOnChange({ target: el }));
+    const exercises = wlTplExercises();
+    if (!wlExOnly(exercises).length) { showAppToast(t('wl_no_ex'), 'error'); return; }
+    if (btn) btn.disabled = true;
+    const name = (String(wl.name || '').trim() || t('wl_default_name')).slice(0, 60);
+    const payload = { name, kind: wl.kind || 'strength', exercises, updated_at: new Date().toISOString() };
+    const { error } = wl.templateId
+        ? await supabaseClient.from('workout_templates').update(payload).eq('id', wl.templateId)
+        : await supabaseClient.from('workout_templates').insert({ ...payload, user_id: currentUserId });
+    if (error) { if (btn) btn.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
+    wlTpls = null;
+    wl = null;
+    wlClose();
+    showAppToast(t('wl_tpl_saved'));
+}
+function wlTplExitAsk() {
+    if (!wl.exercises.length && !Object.keys(wl.warm || {}).length) { wl = null; wlClose(); return; }
+    const p = wlPop(`<h3>${wlEsc(t('wl_tpl_exit_q'))}</h3>
+        <div class="action-buttons-wrap is-stacked">
+            <button type="button" class="btn-primary" data-tx="save">${wlEsc(t('wl_yes_save'))}</button>
+            <button type="button" class="btn-secondary" data-tx="no">${wlEsc(t('wl_exit_nosave'))}</button>
+            <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('wl_tpl_keep_edit'))}</button>
+        </div>`, 'is-top');
+    p.addEventListener('click', e => {
+        const b = e.target.closest('[data-tx]');
+        if (!b) return;
+        p.remove();
+        if (b.dataset.tx === 'save') wlTplSave(null); else { wl = null; wlClose(); }
+    });
 }
 // ↺ כמו בפעם הקודמת: אותם תרגילים, סטים ומשקלים כמו באימון האחרון - רק לסמן ✓ או לשנות
 async function wlStartLast() {
@@ -611,7 +677,7 @@ function wlOpen() {
     document.querySelectorAll('.wl-ov').forEach(x => x.remove());
     wlOpenI = null;
     const ov = document.createElement('div');
-    ov.className = 'wl-ov';
+    ov.className = 'wl-ov' + (wl.tpl ? ' is-tpl' : '');
     ov.setAttribute('role', 'dialog');
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-label', t('wl_card_title'));
@@ -619,9 +685,9 @@ function wlOpen() {
         <div class="wl-head">
             <button type="button" class="wl-x" data-wl="close" aria-label="${wlEsc(t('close_btn'))}">✕</button>
             <input type="text" class="wl-name" id="wl-name" maxlength="60" value="${wlEsc(wl.name)}" aria-label="${wlEsc(t('wl_name_ph'))}" placeholder="${wlEsc(t('wl_name_ph'))}">
-            <span class="wl-clock" id="wl-clock" aria-live="off"></span>
+            <span class="wl-clock${wl.tpl ? ' is-tpl' : ''}" id="wl-clock" aria-live="off">${wl.tpl ? wlEsc(t('wl_tpl_tag')) : ''}</span>
             <button type="button" class="wl-menu-btn" data-wl="settings" aria-label="${wlEsc(t('settings_title'))}">⋯</button>
-            <button type="button" class="btn-primary wl-finish" data-wl="finish">${wlEsc(t('wl_finish'))}</button>
+            <button type="button" class="btn-primary wl-finish" data-wl="finish">${wlEsc(t(wl.tpl ? 'wl_tpl_save_btn' : 'wl_finish'))}</button>
         </div>
         <div class="wl-body" id="wl-body"></div>
     </div>`;
@@ -632,6 +698,7 @@ function wlOpen() {
     ov.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wl-quick') { e.preventDefault(); wlQuickAdd(); } });
     Promise.all([wlLoadHist(), wlLoadTpls(), wlvLoad()]).then(() => wlRender()).catch(() => {});
     wlRender();
+    if (wl.tpl) return;
     wlTick();
     wlKeepAwake(true);
     wlResumeRest();
@@ -697,7 +764,7 @@ function wlTick() {
     clearInterval(wlClockTimer);
     const draw = () => {
         const el = document.getElementById('wl-clock');
-        if (!el || !wl) { clearInterval(wlClockTimer); return; }
+        if (!el || !wl || wl.tpl) { clearInterval(wlClockTimer); return; }
         const sec = Math.max(0, Math.floor((Date.now() - wl.startedAt) / 1000));
         // מעל שעה - שעות:דקות:שניות (לא "7639:33")
         const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), p2 = n => String(n).padStart(2, '0');
@@ -713,7 +780,7 @@ async function wlKeepAwake(on) {
         if ('wakeLock' in navigator) wlWake = await navigator.wakeLock.request('screen');
     } catch { wlWake = null; }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.querySelector('.wl-ov')) wlKeepAwake(true); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.querySelector('.wl-ov') && !(wl && wl.tpl)) wlKeepAwake(true); });
 
 // 📋 "אחד פתוח, השאר בשורה" (הבחירה שלה 2026-12-25, אפשרות 2): רק התרגיל של עכשיו פתוח; מה שנגמר - שורה אחת עם וי
 // וסיכום, ומה שמחכה - שורה עם מה שצריך לעשות. נגיעה בשורה פותחת אותה (wlOpenI), ואחרי הסט האחרון של התרגיל הפתוח
@@ -836,7 +903,7 @@ function wlAddFrom(name, list, warm, tplId) {
     wl.exercises = wl.exercises.concat((list || []).map(wlFillMachine));
     if (!was && name) { wl.name = name; const n = document.getElementById('wl-name'); if (n) n.value = name; }
     Object.entries(warm || {}).forEach(([k, w]) => { if (w && !(wl.warm && wl.warm[k])) { wl.warm = wl.warm || {}; wl.warm[k] = w; } });
-    if (tplId && !wl.templateId) wl.templateId = tplId;
+    if (tplId && !wl.templateId && !wl.tpl) wl.templateId = tplId;
     wlSaveDraft();
     wlRender();
 }
@@ -891,9 +958,10 @@ function wlOnClick(e) {
     if (!b) return;
     const a = b.dataset.wl, i = +b.dataset.i, j = +b.dataset.j;
     const ex = wl && wl.exercises[i];
-    if (a === 'close') { wlExitAsk(); return; }
+    if (a === 'close') { if (wl && wl.tpl) wlTplExitAsk(); else wlExitAsk(); return; }
     if (a === 'from') { wlFromPick(b); return; }
-    if (a === 'finish') { wlFinish(); return; }
+    if (a === 'finish') { if (wl && wl.tpl) wlTplSave(b); else wlFinish(); return; }
+    if (wl && wl.tpl && (a === 'ok' || a === 'warmok')) return;
     if (a === 'settings') { wlOpenSettings(); return; }
     if (a === 'addex') { wlOpenPicker(); return; }
     if (a === 'warm') { wlOpenWarm(b.dataset.k); return; }
@@ -1367,6 +1435,7 @@ async function wlOpenTemplates(onPick) {
     const tpls = await wlLoadTpls(true);
     const pop = wlPop(`<h3>${wlEsc(t('wl_tpl_title'))}</h3>
         <input type="search" class="wl-pick-search" id="wl-tpl-search" placeholder="${wlEsc(t('wl_tpl_search'))}" aria-label="${wlEsc(t('wl_tpl_search'))}">
+        ${onPick ? '' : `<button type="button" class="wl-tpl-new" data-tplnew>＋ ${wlEsc(t('wl_tpl_new'))}</button>`}
         <div class="wl-pick-list" id="wl-tpl-list"></div>
         <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>`, 'is-picker');
     const list = pop.querySelector('#wl-tpl-list'), search = pop.querySelector('#wl-tpl-search');
@@ -1380,6 +1449,7 @@ async function wlOpenTemplates(onPick) {
             : `<p class="wl-empty">${wlEsc(t('wl_tpl_empty'))}</p>`;
     };
     pop.addEventListener('click', async e => {
+        if (e.target.closest('[data-tplnew]')) { pop.remove(); wlTplEdit(null); return; }
         const s = e.target.closest('[data-tpl]');
         if (s) { const tp = tpls.find(x => x.id === s.dataset.tpl); pop.remove(); if (tp) { if (onPick) onPick(tp); else wlStart(tp); } return; }
         const p = e.target.closest('[data-plan]');
@@ -1544,12 +1614,8 @@ function wlTplKey(name, list) {
 async function wlAfterSave(sum) {
     const name = wl.name || t('wl_default_name');
     const tplId = wl.templateId;
-    const exercises = wl.exercises.map(ex => ({ key: ex.key || null, name: ex.key ? null : ex.name, ss: ex.ss || null, rest: ex.rest || null, ...wlMachineSave(ex), ...wlTimedSave(ex),
-        sets: ex.sets.map(s => ({ t: s.t, w: s.w ?? null, r: s.r ?? null, s: s.s ?? null })) }));
     // התבנית זוכרת גם את החימום והשחרור
-    const warmRows = wlWarmRows(wl.warm);
-    exercises.unshift(...warmRows.filter(r => r.wu === 'pre'));
-    exercises.push(...warmRows.filter(r => r.wu === 'post'));
+    const exercises = wlTplExercises();
     const kind = wl.kind || 'strength';
     const shareText = wlShareText(sum);
     wl = null;

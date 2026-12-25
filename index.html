@@ -193,7 +193,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=983" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=984" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3376,6 +3376,11 @@
                     <summary class="settings-fold-head"><span class="settings-fold-dots" aria-hidden="true">🧭</span><span class="settings-fold-title" id="admin-disc-label"></span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
                     <div id="admin-disc-days" class="admin-disc"></div>
                     </details>
+                    <!-- 🎁 קודי ההטבה (בקשתה 2026-12-25: "ותרשום לי בהגדרות למנהל את הפרומו קודים שיש ה100 וה50 אחוז... וגם כמובן אחרי שאעלה את זה לAPPLE STORE") - סגור בהתחלה (adminPromoRender) -->
+                    <details class="settings-fold admin-disc-fold admin-promo-fold">
+                    <summary class="settings-fold-head"><span class="settings-fold-dots" aria-hidden="true">🎁</span><span class="settings-fold-title" id="admin-promo-label"></span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
+                    <div id="admin-promo" class="admin-disc"></div>
+                    </details>
                 </div>
 
                 <!-- 🎨 מראה ותצוגה -->
@@ -3445,6 +3450,8 @@
                     <details class="settings-fold theme-fold" data-theme-fold="special">
                     <summary class="settings-fold-head"><span class="settings-fold-dots" aria-hidden="true"><i class="ic-spark"></i></span><span class="settings-fold-title" data-i18n="theme_special_section_label">Special Themes</span><span class="settings-fold-mark" aria-hidden="true">✓</span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
                     <div class="theme-picker-grid">
+                        <!-- 🌌 מאז 2026-12-25 (בקשתה: "מה שיש עכשיו ערכת נושא שהיא תהיה הראשונה בפרימיום"): הזוהר הצפוני ראשון, אחריו הוורוד; החללית שישית -->
+                        <button type="button" class="theme-swatch theme-preview-tile" data-theme="aurora_borealis" data-color-theme="aurora_borealis" onclick="selectColorTheme('aurora_borealis')" data-i18n-title="theme_name_aurora_borealis" data-i18n-aria-label="theme_name_aurora_borealis" title="Aurora Borealis" aria-label="Aurora Borealis"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <!-- 🩷 מאז 2026-12-12 (ערב, בקשתה: "שהצהוב יהיה חמישי והראשון יהיה הורוד"): הוורוד ראשון, החללית חמישית -->
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="pink_sparkle" data-color-theme="pink_sparkle" onclick="selectColorTheme('pink_sparkle')" data-i18n-title="theme_name_pink_sparkle" data-i18n-aria-label="theme_name_pink_sparkle" title="Pink Sparkle" aria-label="Pink Sparkle"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="gold_sparkle" data-color-theme="gold_sparkle" onclick="selectColorTheme('gold_sparkle')" data-i18n-title="theme_name_gold_sparkle" data-i18n-aria-label="theme_name_gold_sparkle" title="Gold Sparkle" aria-label="Gold Sparkle"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
@@ -3452,7 +3459,6 @@
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="turquoise_sparkle" data-color-theme="turquoise_sparkle" onclick="selectColorTheme('turquoise_sparkle')" data-i18n-title="theme_name_turquoise_sparkle" data-i18n-aria-label="theme_name_turquoise_sparkle" title="Turquoise Sparkle" aria-label="Turquoise Sparkle"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="space_rocket" data-color-theme="space_rocket" onclick="selectColorTheme('space_rocket')" data-i18n-title="theme_name_space_rocket" data-i18n-aria-label="theme_name_space_rocket" title="Space Rocket" aria-label="Space Rocket"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="watercolor_wash" data-color-theme="watercolor_wash" onclick="selectColorTheme('watercolor_wash')" data-i18n-title="theme_name_watercolor_wash" data-i18n-aria-label="theme_name_watercolor_wash" title="Watercolor" aria-label="Watercolor"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
-                        <button type="button" class="theme-swatch theme-preview-tile" data-theme="aurora_borealis" data-color-theme="aurora_borealis" onclick="selectColorTheme('aurora_borealis')" data-i18n-title="theme_name_aurora_borealis" data-i18n-aria-label="theme_name_aurora_borealis" title="Aurora Borealis" aria-label="Aurora Borealis"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="barbie_dream" data-color-theme="barbie_dream" onclick="selectColorTheme('barbie_dream')" data-i18n-title="theme_name_barbie_dream" data-i18n-aria-label="theme_name_barbie_dream" title="Barbie" aria-label="Barbie"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="star_map" data-color-theme="star_map" onclick="selectColorTheme('star_map')" data-i18n-title="theme_name_star_map" data-i18n-aria-label="theme_name_star_map" title="Star Map" aria-label="Star Map"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
                         <button type="button" class="theme-swatch theme-preview-tile" data-theme="botanical_greenhouse" data-color-theme="botanical_greenhouse" onclick="selectColorTheme('botanical_greenhouse')" data-i18n-title="theme_name_botanical_greenhouse" data-i18n-aria-label="theme_name_botanical_greenhouse" title="Botanical Greenhouse" aria-label="Botanical Greenhouse"><span class="home-theme-pattern"></span><span class="theme-swatch-lock">🔒</span></button>
@@ -3486,11 +3492,12 @@
                     <!-- 👀 תצוגה מקדימה: שורות אמיתיות מהתפריט בסגנון שנבחר (בקשתה 2026-12-23); סגנון נעול = רק כאן + כפתור פרימיום -->
                     <!-- מאז 2026-12-25 (בקשתה: "לעיגולים... שיראה כמו ההמבורגר שיבינו מזה וכמובן שיהיה מקופל"): קבוצה סגורה עם חץ,
                          הסגנונות כעיגולים, ומתחתם תפריט ☰ קטן לכל הרוחב בסגנון שנבחר -->
+                    <!-- 📱 מאז 2026-12-25 בערב (בקשתה: "שיראה בדיוק כמו בערכות מיוחדות... מצד ימין את האייפון עצמו ומשמאל את הבהיר כהה
+                         ולמטה אפשרויות"): למעלה טלפון קטן עם תפריט ☰ + השם ומתג בהיר / כהה (כמו .tpv של הערכות), העיגולים מתחת -->
                     <details class="settings-fold icon-look-fold" id="icon-look-fold">
                     <summary class="settings-fold-head"><span class="settings-fold-dots icon-look-fold-ic" id="icon-look-fold-ic" aria-hidden="true"></span><span class="settings-fold-title"><span data-i18n="settings_icon_look_label">Icon style (Premium)</span><small id="icon-look-fold-name"></small></span><span class="settings-fold-chev" aria-hidden="true"></span></summary>
+                    <div class="tpv icon-look-tpv" id="icon-look-preview"></div>
                     <div class="theme-picker-grid icon-look-grid" id="icon-look-grid" role="group" data-i18n-aria-label="settings_icon_look_label" aria-label="Icon style"></div>
-                    <div class="icon-look-preview" id="icon-look-preview" aria-hidden="true"></div>
-                    <button type="button" class="icon-look-unlock hidden" id="icon-look-unlock" onclick="openPremiumUpgradeModal()" data-i18n="glib_unlock_btn">⭐ Unlock with Premium</button>
                     </details>
 
                     <label class="settings-label" data-i18n="settings_ai_icon_label">AI Assistant Icon (Premium)</label>
@@ -5716,11 +5723,11 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=940"></script>
+    <script src="i18n/core.js?v=941"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
-    <script src="nourish-loader.js?v=101"></script>
-    <script src="app.js?v=922"></script>
-    <script src="icon-looks.js?v=4"></script>
+    <script src="nourish-loader.js?v=102"></script>
+    <script src="app.js?v=923"></script>
+    <script src="icon-looks.js?v=5"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
     <!-- 🔎 "לא מצאנו התאמה מדויקת": הצעות, הזנה ידנית, והמאכלים של המשתמש -->
@@ -5744,12 +5751,12 @@
     <script src="change.js?v=21"></script>
     <script src="bag.js?v=16"></script>
     <script src="tables.js?v=6"></script>
-    <script src="workouts.js?v=41"></script>
+    <script src="workouts.js?v=42"></script>
     <script src="move-ai.js?v=2"></script>
-    <script src="workout-log.js?v=16"></script>
+    <script src="workout-log.js?v=17"></script>
     <!-- 📷 הוראות קבע ותשלומים מתמונות בתקציב (2026-12-17) -->
-    <script src="recurring-photos.js?v=2"></script>
-    <script src="fin-cards.js?v=6"></script>
+    <script src="recurring-photos.js?v=3"></script>
+    <script src="fin-cards.js?v=7"></script>
     <!-- 🖼️ כרטיסי שיתוף כתמונה ודפי PDF (10 המקומות, 2026-11-25) - אחרי workouts.js כי משתמש ברקע שלו -->
     <script src="share-cards.js?v=9"></script>
     <!-- NOT10 Nourish+ (8 קבצים) נטען רק כשצריך - ר' nourish-loader.js (הגרסאות שלהם שם) -->

@@ -4905,6 +4905,7 @@ function openSettingsSubscreen(name) {
         devRenderSettingsPanel();
         appTourAdminRender(document.getElementById('admin-tours'));
         if (typeof discAdminRender === 'function') discAdminRender(document.getElementById('admin-disc-days'));
+        adminPromoRender(document.getElementById('admin-promo'));
     }
     // 🤖 "פעולות AI": כמה נשארו החודש, אוכל ושתייה, חבילות (ai-topup.js)
     if (name === 'account' && typeof renderAiActionsCard === 'function') renderAiActionsCard();
@@ -12281,9 +12282,52 @@ function devRenderPremiumPills() {
 // כל המתגים והכל מה שיש לי בהגדרות אבל הכל בתוך כפתור סגור... ובסוף הרשימה של ההגדרות - תקרא לזה הגדרות מנהל... רק לי"):
 // פתוח / נעול, שימור, מזג האוויר והערכות לתצוגה, וכל יום במסע הגילויים (discAdminRender ב-discover.js). בעברית / אנגלית בלבד
 const ADMIN_TEXT = {
-    he: { title: 'הגדרות מנהל', wx: 'מזג אוויר וערכות – תצוגה', disc: 'מסע הגילויים – כל יום', tours: 'הסיורים – אחד אחד' },
-    en: { title: 'Admin settings', wx: 'Weather and themes – preview', disc: 'Discovery journey – every day', tours: 'Tours – one by one' },
+    he: { title: 'הגדרות מנהל', wx: 'מזג אוויר וערכות – תצוגה', disc: 'מסע הגילויים – כל יום', tours: 'הסיורים – אחד אחד', promo: 'קודי הטבה' },
+    en: { title: 'Admin settings', wx: 'Weather and themes – preview', disc: 'Discovery journey – every day', tours: 'Tours – one by one', promo: 'Promo codes' },
 };
+// 🎁 "קודי הטבה" (בקשתה 2026-12-25: "ותרשום לי בהגדרות למנהל את הפרומו קודים שיש ה100 וה50 אחוז... לדוגמא אם אני רוצה שאמא שלי
+// תנסה לרכוש אבל ב100 אחוז שלא באמת תשלם וגם כמובן אחרי שאעלה את זה לAPPLE STORE וכו אבל תשים לי שאדע"). רק לקריאה - הקודים
+// עצמם בטבלה promo_codes (2026-12-18), כל חשבון פעם אחת. העתקה של הקוד או של קישור שפותח את חלון הפרימיום עם הקוד בפנים (?promo=)
+const ADMIN_PROMO_CODES = [
+    { code: 'NOT10GIFT', pct: '100%' },
+    { code: 'NOT10HALF', pct: '50%' },
+];
+const ADMIN_PROMO_TEXT = {
+    he: {
+        rule: 'מכניסים בחלון הפרימיום ‹ ״יש לי קוד״, או שולחים את הקישור – הוא פותח את החלון עם הקוד בפנים. כל חשבון – פעם אחת.',
+        NOT10GIFT: 'פרימיום ל־3 חודשים + 100 פעולות AI, בלי כרטיס אשראי ובלי לשלם. עד 100 שימושים. למשל לאמא, לחברה, למי שבודקת.',
+        NOT10HALF: '50% הנחה על פרימיום חודשי או שנתי ל־3 חודשים, דרך התשלום הרגיל. אחרי 3 חודשים – המחיר הרגיל.',
+        copyCode: 'העתקת הקוד', copyLink: 'העתקת הקישור', copied: 'הועתק',
+        storeHead: 'אחרי העלייה ל־App Store ול־Google Play',
+        store: 'באפליקציה שבחנות של Apple אסור לפתוח פרימיום בקוד שלנו (חוק של Apple). שם נותנים קודים דרך Offer Codes של Apple ו־Promo codes של Google Play, ו״יש לי קוד״ מוסתר באפליקציות האלה. באתר app.not10.ai הקודים האלה ממשיכים לעבוד.',
+    },
+    en: {
+        rule: 'Enter it in the Premium window › "I have a code", or send the link – it opens the window with the code inside. Once per account.',
+        NOT10GIFT: 'Premium for 3 months + 100 AI actions, no card and no payment. Up to 100 uses. For example for family, friends, testers.',
+        NOT10HALF: '50% off Premium monthly or yearly for 3 months, through the regular checkout. After 3 months – the regular price.',
+        copyCode: 'Copy code', copyLink: 'Copy link', copied: 'Copied',
+        storeHead: 'After the App Store and Google Play',
+        store: 'Inside the Apple store app, Premium may not be unlocked with our own codes (Apple rule). There, codes go through Apple Offer Codes and Google Play promo codes, and "I have a code" is hidden in those apps. On the app.not10.ai site these codes keep working.',
+    },
+};
+function adminPromoRender(box) {
+    if (!box || !isDevSuperuserAccount) return;
+    const L = ADMIN_PROMO_TEXT[currentLang === 'he' ? 'he' : 'en'];
+    const esc = appTourEsc;
+    const rows = ADMIN_PROMO_CODES.map(p => `<div class="admin-promo-row">
+        <div class="admin-promo-top"><b class="admin-promo-code" dir="ltr">${esc(p.code)}</b><span class="admin-promo-pct" dir="ltr">${esc(p.pct)}</span></div>
+        <p class="admin-promo-what">${esc(L[p.code])}</p>
+        <div class="admin-promo-btns"><button type="button" class="admin-disc-show" data-promo-copy="${esc(p.code)}">${esc(L.copyCode)}</button>
+        <button type="button" class="admin-disc-show" data-promo-link="${esc(p.code)}">${esc(L.copyLink)}</button></div></div>`).join('');
+    box.innerHTML = `<p class="admin-disc-rule">${esc(L.rule)}</p><div class="admin-promo-list">${rows}</div>
+        <div class="admin-promo-store"><b>${esc(L.storeHead)}</b><p>${esc(L.store)}</p></div>`;
+    const copy = async text => {
+        try { await navigator.clipboard.writeText(text); showAppToast(L.copied, 'success', 1800); }
+        catch (_) { showAppToast(text, 'success', 4000); }
+    };
+    box.querySelectorAll('[data-promo-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.promoCopy)));
+    box.querySelectorAll('[data-promo-link]').forEach(b => b.addEventListener('click', () => copy(`https://app.not10.ai/?promo=${b.dataset.promoLink}`)));
+}
 // 🗺️ "הסיורים – אחד אחד" (בקשתה 2026-12-17: "תוסיף לי פה מעל מסע הגילויים את הסיורים שאוכל לבדוק בעצמי אחד אחד מה שארצה
 // רק להגדרות מנהל"): הסיור הקצר של חשבון חדש (עם שתי השאלות), הסיור המלא, וכל נושא וכל עולם שבתוכו - "לראות" פותח אותו ישר.
 // כמו "לראות" במסע הגילויים - שום דבר לא נשמר (לא "כבר נראה", לא התשובות, לא "היה סיור היום")
@@ -12337,6 +12381,7 @@ function devRenderAdminLabels() {
     set('admin-wx-label', L.wx);
     set('admin-disc-label', L.disc);
     set('admin-tours-label', L.tours);
+    set('admin-promo-label', L.promo);
 }
 function devRenderSettingsPanel() {
     const adminRow = document.getElementById('settings-admin-row');
@@ -15733,7 +15778,7 @@ async function renderFinanceCategoryBudgets() {
                 <div class="fin-cat-sub"><span class="fin-cat-used">${fmt(used)}</span><span aria-hidden="true">/</span><input type="number" inputmode="decimal" min="0" class="fin-cat-input" value="${target || ''}" placeholder="0" aria-label="${escapeHtmlForReport(t('finance_cat_budget_aria').replace('{cat}', plainLabel))}" onchange="saveFinanceCategoryTarget('${cat}', this.value)"></div>
             </div>
             ${line ? `<div class="fin-cat-side"><span class="fin-cat-dot" aria-hidden="true"></span><span class="fin-cat-lines"><span class="fin-cat-line">${escapeHtmlForReport(line)}</span>${sub ? `<span class="fin-cat-day">${escapeHtmlForReport(sub)}</span>` : ''}</span></div>` : ''}
-            ${cat in cachedFinanceCatTargets ? `<button type="button" class="fin-cat-del" onclick="removeFinanceCategoryTarget('${cat}')" aria-label="${escapeHtmlForReport(t('finance_cat_remove').replace('{cat}', plainLabel))}" title="${escapeHtmlForReport(t('finance_cat_remove').replace('{cat}', plainLabel))}">✕</button>` : ''}
+            ${cat in cachedFinanceCatTargets ? `<button type="button" class="fin-cat-del" onclick="removeFinanceCategoryTarget('${cat}')" aria-label="${escapeHtmlForReport(t('finance_cat_remove').replace('{cat}', plainLabel))}" title="${escapeHtmlForReport(t('finance_cat_remove').replace('{cat}', plainLabel))}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>` : ''}
         </div>`;
     }).join('');
     const others = all.filter(c => !shown.includes(c));

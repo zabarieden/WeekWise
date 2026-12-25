@@ -33,7 +33,7 @@ function rpLoadPacks() {
 function rpButtonHtml() {
     if (!RP_SCAN_ON) return '';
     rpLoadUsed();
-    return `<button type="button" class="btn-secondary" onclick="rpPick()">${escapeHtmlForReport(t('finance_recurring_photo_btn'))}</button>`;
+    return `<button type="button" class="btn-secondary ai-photo-btn" onclick="rpPick()"><span>${escapeHtmlForReport(t('finance_recurring_photo_btn'))}</span>${typeof SPARK_ICON !== 'undefined' ? SPARK_ICON : ''}</button>`;
 }
 function rpLimitFree() {
     rpUsed = Math.max(rpUsed || 0, RP_FREE);
