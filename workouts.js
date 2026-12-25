@@ -316,10 +316,18 @@ function wkPaceKey() { return `weekwise_wk_pace_${currentUserId || 'x'}`; }
 function wkPaceState() {
     try {
         const v = JSON.parse(localStorage.getItem(wkPaceKey()) || 'null');
-        if (v && typeof v === 'object') return { k: v.k && typeof v.k === 'object' ? v.k : {}, s: v.s && typeof v.s === 'object' ? v.s : {} };
+        if (v && typeof v === 'object') return { k: v.k && typeof v.k === 'object' ? v.k : {}, s: v.s && typeof v.s === 'object' ? v.s : {}, u: v.u === 'mph' || v.u === 'kmh' ? v.u : null };
     } catch {}
-    return { k: {}, s: {} };
+    return { k: {}, s: {}, u: null };
 }
+// מהירות בקמ״ש או במייל לשעה (st.u, כמו בהליכון של כל אחד). נשמר תמיד בקמ״ש; בלי בחירה - מייל למי ששוקל בליברות
+const WK_MI = 1.609344;
+function wkPaceUnit(st) {
+    const u = (st || wkPaceState()).u;
+    if (u) return u;
+    return typeof wlUnit === 'function' && wlUnit() === 'lb' ? 'mph' : 'kmh';
+}
+function wkPaceSpeedShow(kmh, unit) { return kmh ? (unit === 'mph' ? Math.round(kmh / WK_MI * 10) / 10 : kmh) : ''; }
 function wkPaceSave(st) {
     const ids = Object.keys(st.s);
     if (ids.length > 40) ids.slice(0, ids.length - 40).forEach(id => delete st.s[id]);
@@ -450,8 +458,9 @@ function wkOpenPace(row, opts = {}) {
     const fields = WK_PACE_FIELDS[cat];
     const rowKmh = wkPaceRowKmh(row);
     let word = opts.edit ? row.intensity || null : k.w || row.intensity || null;
+    let unit = wkPaceUnit(st);
     const val = {
-        kmh: opts.edit ? (prev && prev[0]) || rowKmh || '' : rowKmh || k.kmh || '',
+        kmh: wkPaceSpeedShow(opts.edit ? (prev && prev[0]) || rowKmh || 0 : rowKmh || k.kmh || 0, unit),
         inc: opts.edit ? (prev && prev[1]) || '' : k.inc || '',
         lvl: opts.edit ? (prev && prev[2]) || '' : k.lvl || '',
     };
@@ -465,7 +474,7 @@ function wkOpenPace(row, opts = {}) {
         <p class="wl-long-sub"><b>${wkEsc(splitLeadingEmoji(name, '')[1] || name)}</b>${row.duration_minutes ? `<span><bdi>${wkEsc(row.duration_minutes)}</bdi> ${wkEsc(t('sport_minutes_unit'))}</span>` : ''}</p>
         <div class="wl-pick-groups wk-pace-words" role="group" aria-labelledby="wk-pace-q">${WK_PACE_WORDS.map(([v, key]) => `<button type="button" class="wl-chip${word === v ? ' is-on' : ''}" data-pw="${v}" aria-pressed="${word === v}">${wkEsc(t(key))}</button>`).join('')}</div>
         <button type="button" class="wk-pace-more${hasNums ? ' hidden' : ''}" data-pace-more aria-expanded="${hasNums}">＋ ${wkEsc(t('wk_pace_numbers'))}</button>
-        <div class="wk-pace-nums${hasNums ? '' : ' hidden'}">${fields.map(f => `<label class="wk-pace-f"><span>${wkEsc(t('wk_pace_f_' + f))}</span><input type="text" inputmode="decimal" dir="ltr" maxlength="5" autocomplete="off" data-pf="${f}" value="${wkEsc(val[f])}"></label>`).join('')}</div>
+        <div class="wk-pace-nums${hasNums ? '' : ' hidden'}"><div class="wk-pace-top">${fields.includes('kmh') ? `<div class="wl-seg wk-pace-unit" role="group" aria-label="${wkEsc(t('wk_pace_f_kmh'))}">${['kmh', 'mph'].map(u => `<button type="button" class="wl-chip${u === unit ? ' is-on' : ''}" data-pu="${u}" aria-pressed="${u === unit}">${wkEsc(t('wk_pace_u_' + u))}</button>`).join('')}</div>` : ''}<button type="button" class="settings-info-btn" aria-expanded="false" aria-controls="wk-pace-info" aria-label="${wkEsc(t('rcp_info_aria'))}" onclick="toggleSettingsInfo(this)">i</button></div><p class="settings-info-text wk-pace-info hidden" id="wk-pace-info">${wkEsc(t('wk_pace_info'))}</p>${fields.map(f => `<label class="wk-pace-f"><span${f === 'kmh' ? ' data-pl="kmh"' : ''}>${wkEsc(t(f === 'kmh' && unit === 'mph' ? 'wk_pace_f_mph' : 'wk_pace_f_' + f))}</span><input type="text" inputmode="decimal" dir="ltr" maxlength="5" autocomplete="off" data-pf="${f}" value="${wkEsc(val[f])}"></label>`).join('')}</div>
         <button type="button" class="wk-pace-fixed${fixed ? ' is-on' : ''}" data-pace-fixed aria-pressed="${fixed}"><span class="wk-pace-box">${WK_PACE_CHECK}</span><span>${wkEsc(t('wk_pace_fixed'))}</span></button>
         <div class="action-buttons-wrap is-stacked">
             <button type="button" class="btn-primary" data-pace-save>${wkEsc(t('save_generic'))}</button>
@@ -491,12 +500,32 @@ function wkOpenPace(row, opts = {}) {
             if (first) first.focus();
             return;
         }
+        const pu = e.target.closest('[data-pu]');
+        if (pu) {
+            const nu = pu.dataset.pu;
+            if (nu === unit) return;
+            const inp = pop.querySelector('[data-pf="kmh"]');
+            const n = inp ? parseFloat(String(inp.value).replace(',', '.')) : NaN;
+            if (inp && Number.isFinite(n) && n > 0) inp.value = String(Math.round((nu === 'mph' ? n / WK_MI : n * WK_MI) * 10) / 10);
+            unit = nu;
+            pop.querySelectorAll('[data-pu]').forEach(x => { const on = x.dataset.pu === unit; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+            const lab = pop.querySelector('[data-pl="kmh"]');
+            if (lab) lab.textContent = t(unit === 'mph' ? 'wk_pace_f_mph' : 'wk_pace_f_kmh');
+            const s3 = wkPaceState();
+            s3.u = unit;
+            wkPaceSave(s3);
+            return;
+        }
         const fx = e.target.closest('[data-pace-fixed]');
         if (fx) { fixed = !fixed; fx.classList.toggle('is-on', fixed); fx.setAttribute('aria-pressed', String(fixed)); return; }
         const save = e.target.closest('[data-pace-save]');
         if (!save || save.disabled) return;
         const nums = {};
-        pop.querySelectorAll('[data-pf]').forEach(inp => { nums[inp.dataset.pf] = wkPaceNum(inp.value, inp.dataset.pf); });
+        pop.querySelectorAll('[data-pf]').forEach(inp => {
+            const f = inp.dataset.pf;
+            const raw = f === 'kmh' && unit === 'mph' ? parseFloat(String(inp.value).replace(',', '.')) * WK_MI : inp.value;
+            nums[f] = wkPaceNum(Number.isFinite(raw) || typeof raw === 'string' ? raw : '', f);
+        });
         if (!word && !fields.some(f => nums[f])) {
             const g = pop.querySelector('.wk-pace-words');
             g.classList.remove('wk-pace-nudge');
@@ -527,7 +556,8 @@ function wkPaceHistoryHtml(row) {
     if (word) parts.push(t(word[1]));
     if (Array.isArray(p)) {
         const fmt = n => Number(n).toLocaleString();
-        if (p[0]) parts.push(t('wk_pace_kmh_v').replace('{n}', fmt(p[0])));
+        const mph = wkPaceUnit() === 'mph';
+        if (p[0]) parts.push(t(mph ? 'wk_pace_mph_v' : 'wk_pace_kmh_v').replace('{n}', fmt(wkPaceSpeedShow(p[0], mph ? 'mph' : 'kmh'))));
         if (p[1]) parts.push(t('wk_pace_inc_v').replace('{n}', fmt(p[1])));
         if (p[2]) parts.push(t('wk_pace_lvl_v').replace('{n}', fmt(p[2])));
     }

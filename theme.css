@@ -13887,6 +13887,7 @@ html.light-mode .gp-sheet { --jar-line: var(--accent-purple); --jar-lid: color-m
 .wl-rest-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-sheet); color: var(--text-primary); font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
 .wl-pop { position: fixed; inset: 0; z-index: 1600; background: rgba(0, 0, 0, .5); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
 .wl-pop.is-top { z-index: 2100; }   /* נפתח מתוך חלון אחר (אימון חדש) */
+#nm-hud ~ .wl-pop { z-index: 2600; }   /* מעל הכפתורים הצפים של Nourish+ (קצב אחרי אימון, סרטון תרגיל) */
 .wl-pop-card { width: 100%; max-width: 460px; max-height: 86vh; overflow-y: auto; overflow-x: hidden; padding: 16px; border-radius: 20px; background: var(--bg-sheet); border: 1px solid var(--border-color); color: var(--text-primary); box-shadow: 0 10px 40px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
 .wl-pop-card h3 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; overflow-wrap: anywhere; }
 .wl-pop-card > .btn-clear-specific, .wl-pop-card > .btn-secondary { width: 100%; margin: 0; }
@@ -19020,6 +19021,12 @@ html.light-mode .nm-adapt-tag { background: color-mix(in srgb, #5fbf86 20%, #fff
 @keyframes wk-pace-nudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 .wk-pace-more { align-self: flex-start; max-width: 100%; padding: 4px 2px; border: 0; background: none; color: var(--accent-purple, #a78bfa); font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
 .wk-pace-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+/* קמ״ש / מייל לשעה + ה-i הקטן (איזה מספר במכשיר) - שורה מעל השדות */
+.wk-pace-top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.wk-pace-top .wk-pace-unit { flex: 0 1 auto; min-width: 0; }
+.wk-pace-top .settings-info-btn { margin-inline-start: auto; }
+.settings-info-text.wk-pace-info { grid-column: 1 / -1; margin: 0; }
+.settings-info-text.wk-pace-info.hidden { display: none; }
 .wk-pace-f { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-width: 0; font-size: .78rem; font-weight: 800; color: var(--text-secondary); }
 .wk-pace-f span { overflow-wrap: anywhere; }
 .wk-pace-f input { width: 100%; box-sizing: border-box; margin: 0 !important; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); font: inherit; font-size: 1rem; text-align: center; font-weight: 800; }
