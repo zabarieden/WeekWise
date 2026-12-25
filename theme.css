@@ -19024,6 +19024,117 @@ html.light-mode .nm-adapt-tag { background: color-mix(in srgb, #5fbf86 20%, #fff
 .gml-row.is-busy { display: block; cursor: default; animation: none; box-shadow: none; border-color: color-mix(in srgb, var(--accent-purple) 40%, var(--border-color)); }
 @media (prefers-reduced-motion: reduce) { .gml-row, .gml-busy svg { animation: none; } }
 
+/* 🗂️ מיון החשבוניות מהמייל (rcp-triage.js, 2026-12-25): שלוש קבוצות עם מספרים בקופסה, וחלון מיון עם אישור קבוצתי */
+.rtg-box { display: grid; gap: 10px; padding: 10px 12px 12px; }
+.rtg-reading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent-purple) 12%, transparent); font-size: .82rem; font-weight: 700; line-height: 1.35; color: var(--accent-purple-light-text); }
+.rtg-reading > span { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.rtg-reading > svg { width: 16px; height: 16px; flex: none; animation: rcpMailRead 1.2s ease-in-out infinite; }
+.rtg-reading.is-wait { background: color-mix(in srgb, var(--accent-gold) 12%, transparent); color: var(--text-primary); }
+.rtg-reading.is-wait > svg { animation: none; color: var(--accent-gold-text); }
+.rtg-reading .rcp-small-btn { flex: none; }
+.rtg-box-groups { display: grid; grid-template-columns: repeat(3, minmax(min-content, 1fr)); gap: 8px; }
+.rtg-gchip { --rtg-c: var(--accent-purple); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 64px; padding: 8px 4px; box-sizing: border-box; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--rtg-c) 45%, var(--border-color)); background: color-mix(in srgb, var(--rtg-c) 12%, var(--bg-glass)); color: var(--text-primary); font: inherit; cursor: pointer; box-shadow: 0 0 14px color-mix(in srgb, var(--rtg-c) 18%, transparent); }
+.rtg-gchip.is-home, .rtg-tab.is-home { --rtg-c: var(--accent-pink); }
+.rtg-gchip.is-check, .rtg-tab.is-check { --rtg-c: var(--accent-gold); }
+.rtg-gchip-n { font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+.rtg-gchip-t { max-width: 100%; font-size: .74rem; font-weight: 700; line-height: 1.25; color: var(--text-secondary); text-align: center; overflow-wrap: normal; }
+.rtg-gchip:focus-visible, .rtg-tab:focus-visible, .rtg-row-main:focus-visible, .rtg-ign-link:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+.rtg-open-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin: 0; border-radius: 14px; font-weight: 800; font-size: .95rem; line-height: 1.3; overflow-wrap: anywhere; animation: rcpMailGlow 2.8s ease-in-out infinite; }
+.rtg-ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .rtg-flip { transform: scaleX(-1); }
+.rtg-sheet { padding-bottom: 0; }
+.rtg-head .settings-info-btn { flex: none; margin-inline-start: auto; }
+.rtg-head h3 { flex: 1 1 auto; }
+.rtg-head .rcp-icon-btn .rtg-ic { width: 20px; height: 20px; }
+.rtg-sheet > #rtg-body > .rtg-reading { margin-bottom: 10px; }
+.rtg-high { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--accent-purple); background: linear-gradient(135deg, color-mix(in srgb, var(--accent-purple) 20%, var(--bg-glass)), color-mix(in srgb, var(--accent-pink) 14%, var(--bg-glass))); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple) 18%, transparent), 0 0 18px color-mix(in srgb, var(--accent-purple) 32%, transparent); animation: rcpMailGlow 2.8s ease-in-out infinite; }
+.rtg-high-t { flex: 1 1 150px; min-width: 0; font-size: .86rem; font-weight: 700; line-height: 1.35; color: var(--text-primary); overflow-wrap: anywhere; }
+.rtg-high-btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; margin: 0; border-radius: 12px; font-weight: 800; font-size: .9rem; line-height: 1.25; overflow-wrap: anywhere; }
+.rtg-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--text-secondary) 10%, transparent); border: 1px solid var(--border-color); }
+.rtg-tab { --rtg-c: var(--accent-purple); flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 48px; padding: 5px 3px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.rtg-tab-t { max-width: 100%; font-size: .78rem; font-weight: 700; line-height: 1.25; text-align: center; overflow-wrap: normal; }
+.rtg-tab-n { font-size: .95rem; font-weight: 800; line-height: 1.1; color: var(--text-primary); }
+.rtg-tab.is-on { background: color-mix(in srgb, var(--rtg-c) 26%, transparent); border-color: var(--rtg-c); box-shadow: 0 0 12px color-mix(in srgb, var(--rtg-c) 30%, transparent); color: var(--text-primary); }
+.rtg-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 2px 6px; }
+.rtg-all, .rtg-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; font-size: .84rem; font-weight: 700; color: var(--text-primary); cursor: pointer; line-height: 1.3; }
+.rtg-all > span, .rtg-opt > span { min-width: 0; overflow-wrap: anywhere; }
+.rtg-sheet input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--accent-purple); cursor: pointer; }
+.rtg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; isolation: isolate; }
+.rtg-row { border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-glass); transition: border-color .15s, box-shadow .15s; }
+.rtg-row.is-sel { border-color: var(--accent-purple); box-shadow: 0 0 0 1px var(--accent-purple), 0 0 14px color-mix(in srgb, var(--accent-purple) 25%, transparent); }
+.rtg-row.is-open { border-color: color-mix(in srgb, var(--accent-purple) 60%, var(--border-color)); }
+.rtg-row-top { display: flex; align-items: center; gap: 10px; padding: 8px 10px; min-width: 0; }
+.rtg-check { display: grid; place-items: center; flex: none; width: 30px; min-height: 40px; cursor: pointer; }
+.rtg-thumb { width: 42px; height: 42px; border: 0; padding: 0; cursor: pointer; font: inherit; }
+span.rtg-thumb { cursor: default; }
+.rtg-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 3px; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.rtg-row-main.is-static { cursor: default; }
+.rtg-name { font-weight: 700; font-size: .9rem; line-height: 1.3; color: var(--text-primary); overflow-wrap: anywhere; }
+.rtg-meta { font-size: .76rem; line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
+.rtg-amt { font-weight: 800; color: var(--text-primary); }
+.rtg-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.rtg-badges:empty { display: none; }
+.rtg-badge { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; box-sizing: border-box; padding: 2px 9px; border-radius: 999px; font-size: .7rem; font-weight: 700; line-height: 1.5; color: var(--text-primary); overflow-wrap: anywhere; }
+.rtg-badge.is-scope { background: color-mix(in srgb, var(--accent-purple) 20%, transparent); }
+.rtg-badge.is-scope.is-home { background: color-mix(in srgb, var(--accent-pink) 22%, transparent); }
+.rtg-badge.is-scope.is-mixed { background: linear-gradient(90deg, color-mix(in srgb, var(--accent-purple) 24%, transparent), color-mix(in srgb, var(--accent-pink) 24%, transparent)); }
+.rtg-badge.is-kind { border: 1px solid color-mix(in srgb, var(--text-secondary) 45%, transparent); color: var(--text-secondary); }
+.rtg-badge.is-credit, .rcp-badge.is-credit { border: 1px solid color-mix(in srgb, var(--accent-purple) 60%, transparent); background: color-mix(in srgb, var(--accent-purple) 10%, transparent); color: var(--accent-purple-light-text); }
+.rtg-badge.is-warn { background: color-mix(in srgb, var(--accent-gold) 16%, transparent); border: 1px solid color-mix(in srgb, var(--accent-gold) 55%, transparent); color: var(--text-primary); }
+.rtg-badge.is-wait { background: color-mix(in srgb, var(--text-secondary) 14%, transparent); color: var(--text-secondary); }
+.rtg-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; }
+.rtg-dot.is-high { background: currentColor; box-shadow: 0 0 6px color-mix(in srgb, var(--accent-purple) 70%, transparent); }
+.rtg-dot.is-medium { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+[dir="rtl"] .rtg-dot.is-medium { background: linear-gradient(270deg, currentColor 50%, transparent 50%); }
+.rtg-panel { display: grid; gap: 10px; padding: 2px 12px 12px; border-top: 1px solid color-mix(in srgb, var(--accent-purple) 18%, var(--border-color)); }
+.rtg-why { margin: 8px 0 0; font-size: .8rem; line-height: 1.45; color: var(--text-secondary); text-align: start; overflow-wrap: anywhere; }
+.rtg-scope-seg { margin-top: 0; }
+/* מילה ארוכה (Entreprise, Vállalkozás...) לא נשברת: הכפתור שלה מתרחב והאחרים מצטמצמים */
+.rtg-scope-seg button { min-width: min-content; padding: 6px 7px; overflow-wrap: normal; }
+.rtg-tab { min-width: min-content; }
+.rtg-scope-seg.is-small button { min-height: 34px; font-size: .78rem; }
+.rtg-panel-opts { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.rtg-panel-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rtg-panel-acts .rtg-ok { flex: 1 1 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 0; border-radius: 12px; font-weight: 800; font-size: .92rem; line-height: 1.25; overflow-wrap: anywhere; }
+.rtg-panel-acts .rcp-small-btn { flex: 1 1 auto; justify-content: center; }
+.rtg-panel-acts .rcp-small-btn > span, .rtg-bulk .rcp-small-btn > span, .rtg-ign-acts .rcp-small-btn > span { min-width: 0; overflow-wrap: anywhere; }
+.rtg-empty { margin: 18px 0; font-size: .88rem; line-height: 1.5; color: var(--text-secondary); text-align: center; overflow-wrap: anywhere; }
+.rtg-ign-link { display: flex; align-items: center; gap: 8px; width: 100%; margin: 14px 0 6px; padding: 10px 12px; box-sizing: border-box; border-radius: 12px; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font: inherit; font-size: .84rem; font-weight: 700; line-height: 1.3; cursor: pointer; text-align: start; }
+.rtg-ign-link > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.rtg-ign-link > bdi { flex: none; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--text-secondary) 14%, transparent); }
+.rtg-ign-acts { display: flex; align-items: center; gap: 4px; flex: none; }
+.rtg-list.is-ignored .rtg-row-top { flex-wrap: wrap; }
+.rtg-list.is-ignored .rtg-row-main { flex: 1 1 150px; }
+.rtg-list.is-ignored .rtg-ign-acts { margin-inline-start: auto; }
+#rtg-body { padding-bottom: 22px; }
+.rtg-bulk { position: sticky; bottom: 0; z-index: 30; display: grid; gap: 8px; margin: 14px -20px 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1.5px solid var(--accent-purple); background: color-mix(in srgb, var(--bg-sheet) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 -8px 24px color-mix(in srgb, var(--accent-purple) 22%, transparent); }
+#rtg-body:has(.rtg-bulk) { padding-bottom: 0; }
+.rtg-bulk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rtg-bulk-n { flex: 1 1 90px; min-width: min-content; font-size: .86rem; font-weight: 800; color: var(--text-primary); overflow-wrap: normal; }
+.rtg-bulk-ok { flex: 1 1 150px; min-width: min-content; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; margin: 0; border-radius: 12px; font-weight: 800; font-size: .9rem; line-height: 1.25; overflow-wrap: normal; }
+.rtg-bulk-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.rtg-bulk-acts .rcp-small-btn { flex: 1 1 auto; justify-content: center; }
+.rtg-rules { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rtg-rule-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border-color); background: var(--bg-glass); }
+.rtg-rule-name { flex: 1 1 100%; min-width: 0; font-weight: 700; font-size: .88rem; color: var(--text-primary); overflow-wrap: anywhere; }
+.rtg-rule-row .rtg-scope-seg { flex: 1 1 0; min-width: min-content; }
+.rtg-rule-row .btn-delete-slot { flex: none; }
+.rtg-info-body { display: grid; gap: 8px; padding: 6px 2px 4px; }
+.rtg-info-line { display: grid; gap: 1px; font-size: .86rem; line-height: 1.4; color: var(--text-primary); overflow-wrap: anywhere; }
+.rtg-info-k { font-size: .74rem; font-weight: 700; color: var(--text-secondary); }
+.rtg-info-ov .rcp-mailtext-file { margin-top: 12px; }
+.rtg-info-ov .rcp-mailtext-file .btn-primary { flex: 1 1 auto; min-height: 44px; margin: 0; border-radius: 14px; }
+/* בטופס: "מעורב" / "זיכוי או החזר" */
+.rcp-marks { margin-top: 10px; }
+.rcp-marks.hidden { display: none; }
+.rcp-row-amt.is-credit { color: var(--accent-purple-light-text); }
+.rcp-badge.is-mixed { background: linear-gradient(90deg, color-mix(in srgb, var(--accent-purple) 22%, transparent), color-mix(in srgb, var(--accent-pink) 22%, transparent)); }
+/* בייצוא: מה שכבר יוצא בעבר */
+.rcp-exp-fresh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+.rcp-exp-fresh-n { flex: 1 1 140px; min-width: 0; font-size: .8rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+.rtg-reset-btn { justify-self: center; padding: 6px 10px; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: .78rem; text-decoration: underline; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .rtg-open-btn, .rtg-high, .rtg-reading > svg { animation: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

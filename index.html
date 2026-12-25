@@ -193,7 +193,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=966" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=967" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -3167,6 +3167,8 @@
                         <button type="button" data-cat="home" aria-pressed="true" onclick="rcpSetCategory('home')" data-i18n="rcp_cat_home">Home</button>
                         <button type="button" data-cat="business" aria-pressed="false" onclick="rcpSetCategory('business')" data-i18n="rcp_cat_business">Business</button>
                     </div>
+                    <!-- 🗂️ 2026-12-25: מעורב (רק בעסק) וזיכוי / החזר (רק במסמך שהתקבל) - receipts.js rcpRenderMarks -->
+                    <div class="rcp-chips rcp-marks" id="rcp-marks"></div>
                 </div>
                 <div class="rcp-field">
                     <label class="rcp-label" for="rcp-tag"><span data-i18n="rcp_tag_label">Tag</span></label>
@@ -3195,6 +3197,13 @@
             <div class="modal-sheet rcp-sheet" role="dialog" aria-modal="true" aria-labelledby="rcp-mail-title">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
                 <div id="rcp-mail-body"></div>
+            </div>
+        </div>
+        <!-- 🗂️ מיון חשבוניות מהמייל (rcp-triage.js, 2026-12-25): קבוצות, בחירה מרובה, אישור קבוצתי -->
+        <div id="modal-rcp-triage" class="apple-modal">
+            <div class="modal-sheet rcp-sheet rtg-sheet" role="dialog" aria-modal="true" aria-labelledby="rtg-title">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <div id="rtg-body"></div>
             </div>
         </div>
         <!-- 📤 "לאן לשמור?" - קובץ ששותף לאפליקציה מאפליקציה אחרת (אנדרואיד, share_target ב-manifest.json; receipts.js) -->
@@ -5695,10 +5704,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=920"></script>
+    <script src="i18n/core.js?v=921"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=95"></script>
-    <script src="app.js?v=909"></script>
+    <script src="app.js?v=910"></script>
     <script src="icon-looks.js?v=3"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
@@ -5706,7 +5715,7 @@
     <script src="food-find.js?v=2"></script>
     <script src="calendar-views.js?v=12"></script>
     <!-- 🔄 הגדרות שהיו רק במכשיר - גם בחשבון, אותו דבר בכל מכשיר (2026-12-06) - מיד אחרי calendar-views.js -->
-    <script src="sync-prefs.js?v=27"></script>
+    <script src="sync-prefs.js?v=28"></script>
     <!-- 📅 יומן שלב 2: פרטי האירוע וחזרות -->
     <script src="calendar-details.js?v=9"></script>
     <script src="calendar-extras.js?v=3"></script>
@@ -5758,8 +5767,9 @@
     <!-- 🎨 תצוגה מקדימה של ערכת צבעים בכל קבוצה (בהיר / כהה, 2026-12-15) - אחרי app.js -->
     <script src="theme-preview.js?v=2"></script>
     <!-- 🧾 חשבוניות וקבלות: התקבל/הוצא, ביטול במקום מחיקה, סיכום וייצוא ZIP/PDF (2026-12-07) - אחרי app.js -->
-    <script src="receipts.js?v=18"></script>
-    <script src="gmail-import.js?v=3"></script>
+    <script src="receipts.js?v=19"></script>
+    <script src="gmail-import.js?v=4"></script>
+    <script src="rcp-triage.js?v=1"></script>
     <!-- 🤖 פעולות AI: החלון "נגמרו פעולות ה-AI" עם שתי החבילות והכרטיס בהגדרות (2026-12-08) - אחרי app.js -->
     <script src="ai-topup.js?v=8"></script>
     <script src="friend-challenge.js?v=2"></script>

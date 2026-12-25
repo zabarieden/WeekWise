@@ -189,6 +189,8 @@ function rcpBadges(r, withTag) {
     // ב"הוצאות לבית" כל מסמך "התקבל", אז התגית מופיעה שם רק על מסמך ישן שסומן "הוצא"
     let html = r.category === 'home' && dir === 'in' ? '' : `<span class="rcp-badge is-${dir}">${RCP_SVG[dir]}${rcpEsc(rcpDirLabel(dir))}</span>`;
     if (rcpIsCanceled(r)) html += `<span class="rcp-badge is-canceled">${rcpEsc(t('rcp_canceled'))}</span>`;
+    if (r.is_credit) html += `<span class="rcp-badge is-credit">${rcpEsc(t('rtg_kind_credit'))}</span>`;
+    if (r.is_mixed && r.category === 'business') html += `<span class="rcp-badge is-mixed">${rcpEsc(t('rtg_to_mixed'))}</span>`;
     html += rcpKeepBadges(r);
     if (withTag && r.tag) html += `<span class="rcp-tag">${rcpEsc(r.tag)}</span>`;
     return html;
@@ -242,7 +244,7 @@ function renderReceiptsList() {
                 </span>
             </button>
             <span class="rcp-row-end">
-                <span class="rcp-row-amt"><bdi>${rcpEsc(rcpMoney(r.amount, r.currency))}</bdi></span>
+                <span class="rcp-row-amt${r.is_credit ? ' is-credit' : ''}"><bdi>${r.is_credit ? '−' : ''}${rcpEsc(rcpMoney(r.amount, r.currency))}</bdi></span>
                 <span class="rcp-row-acts">
                     <button type="button" class="btn-edit-item" onclick="openEditReceiptModal('${r.id}')" aria-label="${rcpEsc(t('rcp_edit'))}">${EDIT_ICON_SVG}</button>
                     ${lastBtn}
@@ -312,6 +314,8 @@ function rcpRenderDetails() {
     if (out && !canceled) actions.push(`<button type="button" class="rcp-act is-soft" onclick="rcpCancelDoc('${r.id}')">${RCP_SVG.cancel}<span>${rcpEsc(t('rcp_cancel_doc'))}</span></button>`);
     else if (canceled) actions.push(`<button type="button" class="rcp-act is-soft" onclick="rcpRestoreDoc('${r.id}')">${RCP_SVG.restore}<span>${rcpEsc(t('rcp_restore'))}</span></button>`);
     else actions.push(`<button type="button" class="rcp-act is-soft" onclick="deleteReceipt('${r.id}')"><span aria-hidden="true">✕</span><span>${rcpEsc(t('rcp_delete'))}</span></button>`);
+    // ✉️ הגיע מהמייל (אושר במיון) - קישור למייל המקורי
+    if (r.class_source && typeof rtgOrigOfReceipt === 'function') actions.push(`<button type="button" class="rcp-act is-soft" onclick="rtgOrigOfReceipt('${r.id}')">${RCP_MAIL_SVG}<span>${rcpEsc(t('rtg_orig'))}</span></button>`);
     body.innerHTML = `
         <div class="rcp-det-head">
             <h3 id="rcp-det-title">${rcpEsc(rcpTypeLabel(r) || rcpName(r))}</h3>
@@ -325,7 +329,7 @@ function rcpRenderDetails() {
             ${kv(t('rcp_number_label'), r.doc_number ? `<bdi>${rcpEsc(r.doc_number)}</bdi>` : '')}
             ${kv(t('rcp_before_vat'), money(r.amount_before_vat))}
             ${kv(t('rcp_vat'), money(r.vat_amount))}
-            ${kv(t('rcp_total_label'), money(r.amount), 'is-total')}
+            ${kv(t('rcp_total_label'), r.is_credit ? `<bdi>−${rcpEsc(rcpMoney(r.amount, r.currency))}</bdi>` : money(r.amount), 'is-total')}
             ${r.category === 'home' ? kv(t('rcp_warranty_label'), r.warranty_until ? rcpEsc(rcpDateLabel(r.warranty_until, true)) : '') : ''}
             ${r.category === 'home' ? kv(t('rcp_return_label'), r.return_until ? rcpEsc(rcpDateLabel(r.return_until, true)) : '') : ''}
             ${kv(t('rcp_cat_label'), catTag)}
@@ -538,7 +542,25 @@ function rcpNewDraft(row) {
         keepRel: {},
         // מסמך קיים שסומן "הוצא": הטופס המלא נשאר (גם ב"הוצאות לבית"), כדי שהכיוון שלו לא ישתנה בלי שרואים
         legacyOut: !!(row && row.direction === 'out'),
+        // 🗂️ מיון החשבוניות מהמייל (2026-12-25): "מעורב" = בתוך "עסק" עם סימון; "זיכוי / החזר" = לא נספר כהוצאה רגילה
+        mixed: !!(row && row.is_mixed),
+        credit: !!(row && row.is_credit),
     };
+}
+// הסימונים בטופס: "מעורב" רק בעסק, "זיכוי / החזר" רק במסמך שהתקבל
+function rcpRenderMarks() {
+    const box = rcpEl('rcp-marks'), d = rcpDraft;
+    if (!box || !d) return;
+    const marks = [];
+    if (d.category === 'business') marks.push(['mixed', 'rtg_to_mixed']);
+    if (rcpDir(d) === 'in') marks.push(['credit', 'rtg_kind_credit']);
+    box.innerHTML = marks.map(([k, key]) => `<button type="button" class="rcp-chip rcp-mark${d[k] ? ' is-on' : ''}" aria-pressed="${!!d[k]}" onclick="rcpToggleMark('${k}')">${rcpEsc(t(key))}</button>`).join('');
+    box.classList.toggle('hidden', !marks.length);
+}
+function rcpToggleMark(k) {
+    if (!rcpDraft || !['mixed', 'credit'].includes(k)) return;
+    rcpDraft[k] = !rcpDraft[k];
+    rcpRenderMarks();
 }
 // 🏠 "הוצאות לבית": בלי "התקבל / הוצא" (תמיד התקבל), סוג המסמך, המספר והמע"מ ב"פרטים נוספים", ו"אחריות עד" / "אפשר להחזיר עד"
 function rcpHomeMode(d) { return !!d && d.category === 'home' && !d.legacyOut; }
@@ -680,6 +702,7 @@ function rcpRenderForm() {
     const partyLabel = rcpEl('rcp-party-label-text');
     if (partyLabel) { const k = rcpDir(d) === 'out' ? 'rcp_party_out' : 'rcp_party_in'; partyLabel.setAttribute('data-i18n', k); partyLabel.textContent = t(k); }
     rcpRenderKeep();
+    rcpRenderMarks();
     const types = rcpEl('rcp-type-chips');
     types.innerHTML = RCP_TYPES.map(k => `<button type="button" class="rcp-chip${d.doc_type === k ? ' is-on' : ''}" aria-pressed="${d.doc_type === k}" onclick="rcpSetType('${k}')">${k === 'other' ? RCP_SVG.pencil : ''}${rcpEsc(t('rcp_type_' + k))}</button>`).join('');
     rcpEl('rcp-type-other').classList.toggle('hidden', d.doc_type !== 'other');
@@ -904,13 +927,29 @@ async function submitReceiptEntry() {
         image_url: d.file && d.file.legacyUrl ? d.file.legacyUrl : null,
         warranty_until: home ? d.keep.warranty : null,
         return_until: home ? d.keep.ret : null,
+        is_mixed: d.category === 'business' && !!d.mixed,
+        is_credit: rcpDir(d) === 'in' && !!d.credit,
     };
     // קבלה מהגרסה הקודמת: הכותרת הישנה הופיעה בשדה השם, אז מה שנשמר עכשיו בשדה הוא השם, והכותרת הישנה מתפנה
     const old = editingReceiptId ? cachedReceiptsRows.find(r => r.id === editingReceiptId) : null;
     if (old && old.title) payload.title = null;
-    let error;
+    // 🗂️ מהמיון: נשמר כ"נערך ידנית"; עסק / בית / מעורב שונה ממה שהוצע = בחירה ידנית
+    const scopeOf = (cat, mixed) => cat === 'business' ? (mixed ? 'mixed' : 'business') : 'home';
+    const chosen = scopeOf(payload.category, payload.is_mixed);
+    if (d.triage && !editingReceiptId) {
+        payload.edited = true;
+        payload.class_source = chosen === d.triage.scope && d.triage.source ? d.triage.source : 'user_override';
+    } else if (old && old.class_source) {
+        payload.edited = true;
+        if (chosen !== scopeOf(old.category, old.is_mixed)) payload.class_source = 'user_override';
+    }
+    let error, newId = null;
     if (editingReceiptId) {
         ({ error } = await supabaseClient.from('receipts').update(payload).eq('id', editingReceiptId));
+    } else if (d.fromInbox) {
+        let data;
+        ({ data, error } = await supabaseClient.from('receipts').insert({ user_id: currentUserId, username: currentUsername, ...payload }).select('id').single());
+        newId = data && data.id ? data.id : null;
     } else {
         ({ error } = await supabaseClient.from('receipts').insert({ user_id: currentUserId, username: currentUsername, ...payload }));
     }
@@ -923,7 +962,11 @@ async function submitReceiptEntry() {
         if (legacy) supabaseClient.storage.from(RCP_LEGACY_BUCKET).remove([legacy]).catch(() => {});
     }
     if (d.file) d.file.isNew = false;
-    if (d.fromInbox && !editingReceiptId) rcpMailDone(d.fromInbox, payload.file_path);
+    // מהמייל: השורה שם נשארת "אושר" (כך המייל לא חוזר). קובץ מהמייל שהוסר מהטופס - נמחק
+    if (d.fromInbox && !editingReceiptId) {
+        if (d.fromInbox.path && d.fromInbox.path !== payload.file_path) supabaseClient.storage.from(RCP_BUCKET).remove([d.fromInbox.path]).catch(() => {});
+        if (typeof rtgFormSaved === 'function') rtgFormSaved(d.fromInbox.id, newId, d.triage || null);
+    }
     rcpDraft = null;
     const savedCat = payload.category;
     closeModal('modal-add-receipt');
@@ -1113,20 +1156,17 @@ function rcpMailFilters() {
     ];
 }
 
+// 🗂️ מה שהגיע במייל מחכה למיון (rcp-triage.js): ה-AI קורא ומציע, ושום דבר לא נשמר בלי "אישור"
 async function rcpMailLoad() {
     if (!supabaseClient || !currentUserId) return;
     if (typeof gmlPreload === 'function') gmlPreload();
-    const { data, error } = await supabaseClient.from('receipt_inbox').select('*')
-        .eq('user_id', currentUserId).order('received_at', { ascending: false }).limit(100);
-    rcpMail.items = error ? [] : (data || []);
-    await rcpSign(rcpMail.items.map(x => x.file_path).filter(Boolean));
-    rcpMailRender();
+    await rtgLoad();
 }
 // "Fwd: חשבונית 12" → "חשבונית 12"
 function rcpMailSubject(s) { return String(s || '').replace(/^\s*((fwd?|fw|re|tr|wg|aw|rv|enc|res|sv|vs|vb|doorst|השב|הועבר)\s*:\s*)+/i, '').trim(); }
 function rcpMailDay(it) { const d = new Date(it.received_at || Date.now()); return rcpDateLabel(getLocalDateString(isNaN(d) ? new Date() : d)); }
 // ✉️ הבחירה שלה A (2026-12-19): קופסה אחת במסך הראשי של חשבוניות וקבלות, מעל שלושת העיגולים. הכותרת ״חשבוניות מהמייל״
-// פותחת את הכתובת וההוראות; מה שהגיע מחכה מתחתיה לבחירה (לא נשמר לבד), ו״לבית״ / ״לעסק״ שומרים בנגיעה אחת (rcpMailFile)
+// פותחת את הכתובת וההוראות. מתחתיה (2026-12-25) - המיון: שלוש קבוצות עם מספרים ו"למיון ואישור" (rcp-triage.js)
 function rcpMailRender() {
     const n = rcpMail.items.length;
     const box = document.getElementById('rcp-mail-box');
@@ -1134,34 +1174,8 @@ function rcpMailRender() {
     box.classList.toggle('has-items', !!n);
     // 📥 "חיבור ל-Gmail" (gmail-import.js): מתחת לכותרת - הספירה בזמן שחשבוניות נכנסות, או השורה הזוהרת "חשבוניות חדשות מ-Gmail"
     const gmRow = typeof gmlRowHtml === 'function' ? `<div id="gml-row-slot">${gmlRowHtml()}</div>` : '';
-    const head = `<button type="button" class="rcp-inbox-head" onclick="rcpOpenMail()">${RCP_MAIL_SVG}<span class="rcp-inbox-title">${rcpEsc(t('rcp_mail_title'))}</span>${n ? `<span class="rcp-mail-n"><bdi>${n > 99 ? '99+' : n}</bdi></span>` : ''}<svg class="rcp-ic rcp-inbox-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` + gmRow;
-    if (!n) { box.innerHTML = head; return; }
-    box.innerHTML = head + `
-        <ul class="rcp-mail-list">${rcpMail.items.map(it => {
-            const isImg = /^image\//.test(it.file_type || '');
-            const url = it.file_path ? (rcpSigned.get(it.file_path) || {}).url : '';
-            const thumb = it.file_path
-                ? `<button type="button" class="rcp-thumb rcp-mail-thumb${isImg && url ? '' : ' is-icon'}" onclick="rcpMailView('${it.id}')" aria-label="${rcpEsc(t('rcp_open'))}">${isImg && url ? `<img src="${rcpEsc(url)}" alt="" loading="lazy">` : RCP_SVG.doc}</button>`
-                : it.body_text
-                    // 📝 מייל בלי קובץ שהטקסט שלו נשמר - נגיעה פותחת את הטקסט
-                    ? `<button type="button" class="rcp-thumb rcp-mail-thumb is-icon is-text" onclick="rcpMailText('${it.id}')" aria-label="${rcpEsc(t('rcp_mail_text'))}">${RCP_MAIL_SVG}</button>`
-                    : `<span class="rcp-thumb rcp-mail-thumb is-icon">${RCP_MAIL_SVG}</span>`;
-            const title = rcpMailSubject(it.subject) || it.file_name || it.from_addr || t('rcp_file');
-            const meta = [
-                it.file_path && it.file_name && it.file_name !== title ? `<bdi>${rcpEsc(it.file_name)}</bdi>` : '',
-                it.file_path ? '' : rcpEsc(t(it.body_text ? 'rcp_mail_text' : 'rcp_mail_nofile')),
-                rcpEsc(rcpMailDay(it)),
-            ].filter(Boolean).join(' · ');
-            // ״לבית״ / ״לעסק״ מתחת לנושא (ולא לידו) - כך לנושא יש את כל הרוחב גם בשפות עם מילים ארוכות על הכפתורים.
-            // בזמן הקריאה - ״קריאת המסמך…״ במקום הכפתורים
-            const acts = rcpMail.busy.has(it.id)
-                ? `<span class="rcp-mail-busy" role="status">${typeof SPARK_SVG !== 'undefined' ? SPARK_SVG : ''}<span>${rcpEsc(t('rcp_ai_reading'))}</span></span>`
-                : `<span class="rcp-mail-file">${['home', 'business'].map(c => `<button type="button" class="rcp-small-btn is-main" onclick="rcpMailFile('${it.id}', '${c}')">${rcpEsc(t(c === 'home' ? 'rcp_mail_to_home' : 'rcp_mail_to_business'))}</button>`).join('')}</span>`;
-            return `<li class="rcp-mail-row${rcpMail.busy.has(it.id) ? ' is-busy' : ''}">${thumb}
-                <div class="rcp-mail-text"><span class="rcp-mail-name"><bdi>${rcpEsc(title)}</bdi></span><span class="rcp-mail-meta">${meta}</span>${acts}</div>
-                <button type="button" class="btn-delete-slot" onclick="rcpMailDel('${it.id}')" aria-label="${rcpEsc(t('calsh_remove'))}">✕</button>
-            </li>`;
-        }).join('')}</ul>`;
+    const head = `<button type="button" class="rcp-inbox-head" onclick="rcpOpenMail()">${RCP_MAIL_SVG}<span class="rcp-inbox-title">${rcpEsc(t('rcp_mail_title'))}</span>${n ? `<span class="rcp-mail-n"><bdi>${n > 999 ? '999+' : n}</bdi></span>` : ''}<svg class="rcp-ic rcp-inbox-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` + gmRow;
+    box.innerHTML = head + (typeof rtgBoxHtml === 'function' ? rtgBoxHtml() : '');
 }
 async function rcpMailView(id) {
     const it = rcpMail.items.find(x => x.id === id);
@@ -1190,116 +1204,10 @@ function rcpMailAdd(id, cat, fields, banner) {
     if (fields) rcpApplyAi(fields);
     else if (banner) rcpAiBanner(banner);
 }
-// ״לבית״ / ״לעסק״: נגיעה אחת - ה-AI קורא את המסמך (רק עכשיו, בנגיעה - לא כשהוא מגיע), ואם נמצאו בביטחון סכום, תאריך
-// ומטבע - המסמך נשמר מיד ברשימה שנבחרה. אחרת נפתח הטופס במקום הזה עם מה שזוהה, ושום דבר לא נשמר בלי ״שמירה״
-async function rcpMailFile(id, cat) {
-    const it = rcpMail.items.find(x => x.id === id);
-    if (!it || rcpMail.busy.has(id) || !supabaseClient || !currentUserId) return;
-    cat = cat === 'business' ? 'business' : 'home';
-    const readable = it.file_path ? /^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(it.file_type || '') : !!it.body_text;
-    if (!RCP_AI_LIVE || !readable) { rcpMailAdd(id, cat); return; }
-    const { data: sessionData } = await supabaseClient.auth.getSession();
-    const token = sessionData && sessionData.session ? sessionData.session.access_token : null;
-    if (!token) { showAppToast(t('error_not_connected'), 'error'); return; }
-    rcpMail.busy.add(id);
-    rcpMailRender();
-    const out = await rcpScan(token, it.file_path ? { path: it.file_path } : { inbox_id: it.id }, 'in');
-    rcpMail.busy.delete(id);
-    rcpMailRender();
-    if (!rcpMail.items.some(x => x.id === id)) return;
-    if (out && out.error === 'limit_reached') {
-        rcpMailAdd(id, cat, null, out.scope === 'free_lifetime'
-            ? t('ai_free_lifetime_limit_toast').replace('{limit}', String(RCP_AI_FREE_LIMIT)).replace('{feature}', t('feature_name_receipt_ai'))
-            : t('routine_ai_limit'));
-        return;
-    }
-    if (out && out.error === 'too_many_pages') { rcpMailAdd(id, cat, null, t('rcp_ai_long')); return; }
-    const f = out && !out.error ? out.fields : null;
-    if (!f) { rcpMailAdd(id, cat, null, t('rcp_ai_none')); return; }
-    const payload = rcpMailPayload(it, cat, f);
-    if (!payload) { rcpMailAdd(id, cat, f); return; }
-    // 👯 בקשתה 2026-12-25 ("שלא יעשה כפילויות"): כבר שמור מסמך עם אותו סכום, מטבע ותאריך - כנראה אותו תשלום (חשבונית
-    // וקבלה עליו, או אותה חשבונית שהגיעה פעמיים). שואלים: להסיר מהרשימה / לשמור בכל זאת / חזרה (נשאר ברשימה)
-    if (await rcpMailIsDup(payload)) {
-        if (!rcpMail.items.some(x => x.id === id)) return;
-        const ans = await rcpConfirm({ icon: RCP_SVG.doc, title: t('rcp_dup_q'), text: t('rcp_dup_msg'), yes: t('rcp_dup_remove'), alt: t('rcp_dup_keep'), tone: 'soft' });
-        if (ans === true) { rcpMailDone({ id: it.id, path: it.file_path || null }, null); return; }
-        if (ans !== 'alt' || !rcpMail.items.some(x => x.id === id)) return;
-    }
-    const { error } = await supabaseClient.from('receipts').insert({ user_id: currentUserId, username: currentUsername, ...payload });
-    if (error) { rcpMailAdd(id, cat, f); return; }
-    rcpMailDone({ id: it.id, path: it.file_path || null }, payload.file_path);
-    showAppToast(t('rcp_mail_filed').replace('{name}', rcpCatTitle(cat)));
-    if (currentReceiptCategory === cat && document.querySelector('#receipts-section .subview-panel.open')) loadReceipts(cat);
-}
-// מסמך שהתקבל עם אותו סכום, מטבע ותאריך כבר שמור? (בלי קשר לבית / עסק). שגיאה = לא עוצרים את השמירה
-async function rcpMailIsDup(p) {
-    try {
-        const { data, error } = await supabaseClient.from('receipts').select('id').eq('user_id', currentUserId)
-            .eq('direction', 'in').eq('receipt_date', p.receipt_date).eq('amount', p.amount).eq('currency', p.currency).limit(1);
-        return !error && !!(data && data.length);
-    } catch { return false; }
-}
-// מה שה-AI מצא → שורה לשמירה. בלי סכום, תאריך ומטבע בטוחים - null (ואז הטופס נפתח לבדיקה)
-function rcpMailPayload(it, cat, f) {
-    const sure = k => f[k] && f[k].value != null && f[k].value !== '' && f[k].sure !== false;
-    const total = sure('total') && isFinite(Number(f.total.value)) ? Number(f.total.value) : null;
-    const date = sure('date') && /^\d{4}-\d{2}-\d{2}$/.test(String(f.date.value)) ? String(f.date.value) : null;
-    let cur = sure('currency') ? String(f.currency.value).trim().toUpperCase() : '';
-    if (!(total > 0) || !date || !/^[A-Z]{3}$/.test(cur)) return null;
-    const num = k => sure(k) && isFinite(Number(f[k].value)) ? Number(f[k].value) : null;
-    const str = (k, max) => sure(k) ? String(f[k].value).trim().slice(0, max) || null : null;
-    const type = sure('doc_type') && RCP_TYPES.includes(f.doc_type.value) ? f.doc_type.value : null;
-    const subj = rcpMailSubject(it.subject);
-    return {
-        direction: 'in',
-        doc_type: type,
-        doc_type_other: type === 'other' && f.doc_type_other && f.doc_type_other.value ? String(f.doc_type_other.value).slice(0, 80) : null,
-        party_name: str('party', 200),
-        doc_number: str('number', 80),
-        receipt_date: date,
-        amount: Math.round(total * 100) / 100,
-        amount_before_vat: num('net'),
-        vat_amount: num('vat'),
-        currency: cur.slice(0, 12),
-        category: cat,
-        tag: null,
-        note: subj && !it.file_path ? subj.slice(0, 500) : null,
-        file_path: it.file_path || null,
-        file_name: it.file_path ? (it.file_name || null) : null,
-        file_type: it.file_path ? (it.file_type || null) : null,
-        image_url: null,
-        warranty_until: null,
-        return_until: null,
-    };
-}
-// נשמר מ"הגיעו במייל": השורה יוצאת מהרשימה. הקובץ נשאר רק אם הוא הקובץ של המסמך שנשמר
-function rcpMailDone(src, keptPath) {
-    if (!src || !supabaseClient) return;
-    supabaseClient.from('receipt_inbox').delete().eq('id', src.id).then(() => {}, () => {});
-    if (src.path && src.path !== keptPath) supabaseClient.storage.from(RCP_BUCKET).remove([src.path]).catch(() => {});
-    rcpMail.items = rcpMail.items.filter(x => x.id !== src.id);
-    rcpMailRender();
-}
-async function rcpMailDel(id) {
-    const it = rcpMail.items.find(x => x.id === id);
-    if (!it || !supabaseClient) return;
-    // שואלים רק כשיש מה לאבד: קובץ, או הטקסט של מייל בלי קובץ
-    if (it.file_path || it.body_text) {
-        const ok = await rcpConfirm({ icon: RCP_SVG.x, title: t('rcp_mail_del_q'), text: t(it.file_path ? 'rcp_mail_del_msg' : 'rcp_mail_del_text'), yes: t('calsh_remove'), tone: 'soft' });
-        if (!ok) return;
-    }
-    const { error } = await supabaseClient.from('receipt_inbox').delete().eq('id', id);
-    if (error) { showAppToast(t('rcp_mail_err'), 'error'); return; }
-    if (it.file_path) supabaseClient.storage.from(RCP_BUCKET).remove([it.file_path]).catch(() => {});
-    rcpMail.items = rcpMail.items.filter(x => x.id !== id);
-    rcpMailRender();
-}
-
 // 📝 הטקסט של מייל שהגיע בלי קובץ: חלון קריאה מעל מה שפתוח - גם מעל הטופס, ולכן לא apple-modal (openModal סוגר את
 // החלון שמתחת). לכל שורה כיוון משלה (dir="auto"), כך שקבלה בעברית עם שורות באנגלית נקראת נכון; קישורים נפתחים בלשונית חדשה.
-// מהרשימה יש גם "הוספה"; מהטופס (fromForm) רק קוראים
-async function rcpMailText(id, fromForm) {
+// רק קוראים (השמירה עצמה - במיון, rcp-triage.js)
+async function rcpMailText(id) {
     let it = rcpMail.items.find(x => x.id === id);
     if ((!it || !it.body_text) && supabaseClient && currentUserId) {
         const { data } = await supabaseClient.from('receipt_inbox').select('id, subject, from_addr, received_at, body_text')
@@ -1320,12 +1228,10 @@ async function rcpMailText(id, fromForm) {
             </div>
             ${meta ? `<div class="rcp-mailtext-meta">${meta}</div>` : ''}
             <div class="rcp-mailtext-body" tabindex="0">${lines}</div>
-            ${fromForm ? '' : `<div class="rcp-mailtext-file">${['home', 'business'].map(c => `<button type="button" class="btn-primary rcp-mailtext-add" data-a="${c}">${rcpEsc(t(c === 'home' ? 'rcp_mail_to_home' : 'rcp_mail_to_business'))}</button>`).join('')}</div>`}
         </div>`;
     ov.addEventListener('click', e => {
         const a = e.target.closest('[data-a]');
-        if (a && (a.dataset.a === 'home' || a.dataset.a === 'business')) { rcpMailTextClose(); rcpMailFile(it.id, a.dataset.a); }
-        else if ((a && a.dataset.a === 'close') || e.target === ov) rcpMailTextClose();
+        if ((a && a.dataset.a === 'close') || e.target === ov) rcpMailTextClose();
     });
     document.addEventListener('keydown', rcpMailTextKey);
     (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
@@ -1568,7 +1474,7 @@ async function openReceiptsExport(cat) {
     const rows = data || [];
     const years = rcpYears(rows);
     const thisYear = String(new Date().getFullYear());
-    rcpExp = { mode: 'year', year: years.includes(thisYear) || !years.length ? thisYear : years[0], from: '', to: '', dir: 'all', cat: cat || 'all', rows };
+    rcpExp = { mode: 'year', year: years.includes(thisYear) || !years.length ? thisYear : years[0], from: '', to: '', dir: 'all', cat: cat || 'all', fresh: false, rows };
     const fromEl = rcpEl('rcp-exp-from'), toEl = rcpEl('rcp-exp-to');
     if (fromEl) { fromEl.value = `${rcpExp.year}-01-01`; updateDateFieldDisplay('rcp-exp-from'); }
     if (toEl) { toEl.value = getLocalDateString(); updateDateFieldDisplay('rcp-exp-to'); }
@@ -1576,17 +1482,21 @@ async function openReceiptsExport(cat) {
     openModal('modal-receipts-export');
 }
 function rcpExpSet(kind, value) { rcpExp[kind] = value; rcpRenderExport(); }
+function rcpExpFresh() { rcpExp.fresh = !rcpExp.fresh; rcpRenderExport(); }
+// 🗂️ זיכוי / החזר יורד מהסכום (לא הוצאה רגילה)
+function rcpSigned1(r) { return (Number(r.amount) || 0) * (r.is_credit ? -1 : 1); }
 function rcpExpRange() {
     if (rcpExp.mode === 'year') return [`${rcpExp.year}-01-01`, `${rcpExp.year}-12-31`];
     let a = rcpEl('rcp-exp-from').value || '0000-01-01', b = rcpEl('rcp-exp-to').value || '9999-12-31';
     if (a > b) [a, b] = [b, a];
     return [a, b];
 }
-function rcpExpRows() {
+function rcpExpRows(all) {
     const [a, b] = rcpExpRange();
     return rcpExp.rows.filter(r => r.receipt_date >= a && r.receipt_date <= b
         && (rcpExp.dir === 'all' || (r.direction || 'in') === rcpExp.dir)
-        && (rcpExp.cat === 'all' || r.category === rcpExp.cat));
+        && (rcpExp.cat === 'all' || r.category === rcpExp.cat)
+        && (all || !rcpExp.fresh || !r.exported_at));
 }
 function rcpRenderExport() {
     if (!rcpEl('rcp-exp-summary')) return;
@@ -1604,7 +1514,7 @@ function rcpRenderExport() {
     const sums = dir => {
         const act = rows.filter(r => (r.direction || 'in') === dir && !rcpIsCanceled(r));
         const by = {};
-        act.forEach(r => { const c = String(r.currency || 'ILS'); by[c] = (by[c] || 0) + (Number(r.amount) || 0); });
+        act.forEach(r => { const c = String(r.currency || 'ILS'); by[c] = (by[c] || 0) + rcpSigned1(r); });
         const curs = Object.keys(by).sort((a, b) => (a === 'ILS' ? -1 : b === 'ILS' ? 1 : a.localeCompare(b)));
         return { n: act.length, lines: curs.map(c => rcpMoney(by[c], c)) };
     };
@@ -1619,6 +1529,12 @@ function rcpRenderExport() {
         ${rcpExp.dir !== 'in' ? line('out', sOut) : ''}
         ${canceled ? `<div class="rcp-sum-row"><span class="rcp-badge is-canceled">${rcpEsc(t('rcp_canceled'))}</span><span class="rcp-sum-n">${rcpEsc(t('rcp_docs_count').replace('{n}', canceled))}</span><span class="rcp-sum-amt is-muted">—</span></div>` : ''}`
         : `<p class="rcp-sum-empty">${rcpEsc(t('rcp_export_empty'))}</p>`;
+    // 📦 מה שכבר יוצא בעבר: אפשר לייצא רק את מה שעוד לא
+    const sent = rcpExpRows(true).filter(r => r.exported_at).length;
+    if (sent || rcpExp.fresh) rcpEl('rcp-exp-summary').insertAdjacentHTML('beforeend', `<div class="rcp-exp-fresh">
+        <span class="rcp-exp-fresh-n">${rcpEsc(t('rtg_exported_n').replace('{n}', sent))}</span>
+        <button type="button" class="rcp-chip${rcpExp.fresh ? ' is-on' : ''}" aria-pressed="${rcpExp.fresh}" onclick="rcpExpFresh()">${rcpEsc(t('rtg_export_fresh'))}</button>
+    </div>`);
     rcpEl('rcp-exp-zip').disabled = !rows.length;
     rcpEl('rcp-exp-pdf').disabled = !rows.length;
 }
@@ -1632,6 +1548,7 @@ function rcpCsvSep() {
 function rcpCsv(rows, fileNames) {
     const { sep, dec } = rcpCsvSep();
     const num = n => n == null || !isFinite(Number(n)) ? '' : rcpNumStr(n).replace('.', dec);
+    const neg = (r, n) => n == null || !r.is_credit ? n : -Math.abs(Number(n));
     const cell = (v, isNum) => {
         let s = v == null ? '' : String(v);
         if (!isNum && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
@@ -1643,14 +1560,14 @@ function rcpCsv(rows, fileNames) {
         lines.push([
             cell(String(r.receipt_date || '').slice(0, 10)),
             cell(rcpDirLabel(r.direction)),
-            cell(rcpTypeLabel(r)),
+            cell([rcpTypeLabel(r), r.is_credit ? t('rtg_kind_credit') : ''].filter(Boolean).join(' · ')),
             cell((r.party_name || r.title || '').trim()),
             cell(r.doc_number || ''),
-            cell(num(r.amount_before_vat), true),
-            cell(num(r.vat_amount), true),
-            cell(num(r.amount), true),
+            cell(num(neg(r, r.amount_before_vat)), true),
+            cell(num(neg(r, r.vat_amount)), true),
+            cell(num(neg(r, r.amount)), true),
             cell(String(r.currency || 'ILS')),
-            cell(rcpCatLabel(r.category) + (r.tag ? ' · ' + r.tag : '')),
+            cell(rcpCatLabel(r.category) + (r.is_mixed && r.category === 'business' ? ' · ' + t('rtg_to_mixed') : '') + (r.tag ? ' · ' + r.tag : '')),
             cell(r.note || ''),
             cell(t(rcpIsCanceled(r) ? 'rcp_canceled' : 'rcp_status_active')),
             cell(fileNames[i] || ''),
@@ -1730,15 +1647,29 @@ async function rcpExportZip() {
         if (missing) showAppToast(t('rcp_zip_missing').replace('{n}', missing), 'error');
         const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
         try {
-            if (coarse && navigator.canShare && navigator.canShare({ files: [zip] })) { await navigator.share({ files: [zip], title: n.zip }); return; }
+            if (coarse && navigator.canShare && navigator.canShare({ files: [zip] })) { await navigator.share({ files: [zip], title: n.zip }); rcpMarkExported(rows); return; }
         } catch (e) { if (e && e.name === 'AbortError') return; }
         saveFileToDevice(zip);
+        rcpMarkExported(rows);
         showAppToast(t('rcp_zip_done'));
     } catch (e) {
         showAppToast(t('settings_export_data_failed'), 'error');
     } finally {
         if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); }
     }
+}
+
+// 📦 נרשם מה כבר יוצא (פעם ראשונה בלבד), כדי שבפעם הבאה אפשר לייצא רק את החדשים
+async function rcpMarkExported(rows) {
+    const ids = rows.filter(r => !r.exported_at).map(r => r.id);
+    if (!ids.length || !supabaseClient) return;
+    const now = new Date().toISOString();
+    for (let i = 0; i < ids.length; i += 200) {
+        const part = ids.slice(i, i + 200);
+        const { error } = await supabaseClient.from('receipts').update({ exported_at: now }).in('id', part).eq('user_id', currentUserId);
+        if (!error) rcpExp.rows.forEach(r => { if (part.includes(r.id)) r.exported_at = now; });
+    }
+    rcpRenderExport();
 }
 
 // --- PDF מסודר (כמו קודם: חלון הדפסה עם HTML אמיתי), עכשיו לפי הסינון של הייצוא ---
@@ -1755,14 +1686,15 @@ async function rcpExportPdf() {
     const entries = rows.map(r => {
         const img = rcpIsImage(r) ? rcpUrlNow(r) : '';
         const meta = [rcpDateLabel(r.receipt_date), rcpTypeLabel(r), r.doc_number || '', rcpDirLabel(r.direction), r.tag || ''].filter(Boolean).map(esc).join(' · ');
+        const marks = [rcpIsCanceled(r) ? t('rcp_canceled') : '', r.is_credit ? t('rtg_kind_credit') : '', r.is_mixed && r.category === 'business' ? t('rtg_to_mixed') : ''].filter(Boolean);
         return `<div class="entry${rcpIsCanceled(r) ? ' canceled' : ''}">
             ${img ? `<img class="entry-img" src="${esc(img)}" alt="">` : ''}
             <div class="entry-text">
-                <div class="entry-main">${esc(rcpName(r))}${rcpIsCanceled(r) ? ` <span class="tag">${esc(t('rcp_canceled'))}</span>` : ''}</div>
+                <div class="entry-main">${esc(rcpName(r))}${marks.map(m => ` <span class="tag">${esc(m)}</span>`).join('')}</div>
                 <div class="entry-sub">${meta}</div>
                 ${r.note ? `<div class="entry-sub">${esc(r.note)}</div>` : ''}
             </div>
-            <div class="entry-value">${esc(rcpMoney(r.amount, r.currency))}</div>
+            <div class="entry-value">${r.is_credit ? '−' : ''}${esc(rcpMoney(r.amount, r.currency))}</div>
         </div>`;
     }).join('');
     printWindow.document.write(`<!DOCTYPE html><html dir="${isRtl ? 'rtl' : 'ltr'}" lang="${esc(currentLang)}"><head><meta charset="utf-8"><title>NOT10.ai - ${esc(sub)}</title>

@@ -189,6 +189,13 @@ async function gmlHave(ids) {
         .eq('user_id', currentUserId).in('email_id', ids.map(i => 'gmail:' + i));
     return new Set((data || []).map(r => `${String(r.email_id).slice(6)}|${r.attachment_id}`));
 }
+// 👯 טביעת האצבע של הקובץ (SHA-256): אותו קובץ בדיוק שהגיע בשני מיילים = כפילות במיון (rcp-triage.js)
+async function gmlHash(bytes) {
+    try {
+        const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        return Array.from(d, b => b.toString(16).padStart(2, '0')).join('');
+    } catch { return null; }
+}
 // מייל אחד: הקבצים המתאימים → התיקייה הפרטית + שורה בטיוטות. מחזיר כמה נכנסו ומתי המייל הגיע (שניות)
 async function gmlTakeMessage(id, have) {
     const msg = await gmlGet(`/messages/${id}`, { format: 'full' });
@@ -215,6 +222,7 @@ async function gmlTakeMessage(id, have) {
             user_id: currentUserId,
             email_id: 'gmail:' + id,
             attachment_id: att,
+            file_hash: await gmlHash(bytes),
             file_path: path,
             file_name: gmlFileName(p.filename),
             file_type: type,
