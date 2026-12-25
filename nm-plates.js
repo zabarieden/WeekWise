@@ -589,7 +589,7 @@ const NMP_LOOK = {
     lf_milk: 'milk', plant_milk: 'milk', gf_granola: 'granola', gf_oats: 'oats', gf_cereal: 'cereal', nosugar_cereal: 'cereal',
     gf_pasta: 'pasta', lf_soft_cheese: 'soft_cheese', vegan_cheese: 'yellow_cheese', cheese28: 'yellow_cheese',
     nosugar_jam: 'jam', silan: 'honey_silan', whole_crispbread: 'rice_cakes', brown_rice_quinoa: 'rice_quinoa', rice: 'rice_quinoa',
-    rice_couscous_sweet_potato: 'rice_quinoa', vegan_bar: 'protein_bar', gf_protein_bar: 'protein_bar', gf_cookie: 'cookie',
+    rice_couscous_sweet_potato: 'rice_quinoa', vegan_bar: 'protein_bar', gf_protein_bar: 'protein_bar', gf_cookie: 'cookie', nosugar_cookie: 'cookie',
     gf_muffin: 'cheese_muffin', lk_almond_butter: 'peanut_butter', fish: 'white_fish', apple_pear: 'fruit',
     walnuts_almonds: 'nuts', almonds: 'nuts', lk_nuts: 'nuts', lean_beef_tofu: 'lean_beef',
     lf_protein_drink: 'protein_drink', plant_protein_drink: 'protein_drink',

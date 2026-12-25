@@ -5,7 +5,7 @@
 // Also here (not in new-me.js) because the whole app uses it: the styled time picker (nmTimeBtnHtml & co.).
 // ⚠️ When one of these files changes, bump its ?v= HERE (they are no longer in index.html).
 const NOURISH_SCRIPTS = [
-    'new-me-data.js?v=32',
+    'new-me-data.js?v=33',
     'new-me.js?v=150',
     'new-me-challenges.js?v=28',
     'secret-room.js?v=50',
@@ -15,9 +15,9 @@ const NOURISH_SCRIPTS = [
     'world-map.js?v=9',
     'nm-icons.js?v=3',
     'nm-ai.js?v=12',
-    'nm-care.js?v=7',
-    'nm-likes.js?v=11',
-    'nm-plates.js?v=3',
+    'nm-care.js?v=8',
+    'nm-likes.js?v=12',
+    'nm-plates.js?v=4',
     'nm-people.js?v=1',
 ];
 let nourishPromise = null;

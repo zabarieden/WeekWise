@@ -18880,6 +18880,11 @@ textarea.rtp-item-title { display: block; resize: none; overflow: hidden; line-h
 .nml-pic-it bdi { flex: none; font-weight: 800; color: var(--accent-pink); white-space: nowrap; }
 .nml-pic-txt { font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
 .nml-pic-more .nm-option-meta { font-size: .76rem; }
+.nml-pic-more .nml-pic-txt + .nml-pic-list { padding-top: 2px; }
+/* a picked meal with seeds: "with seeds / no seeds" under its pictures (her ask 2026-12-25) */
+.nml-seeds { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 0 0 4px; }
+.nml-seeds-q { font-size: .84rem; font-weight: 700; color: var(--text-primary); overflow-wrap: anywhere; text-align: center; }
+.nml-seeds .nm-chip-row { margin: 0; gap: 6px; flex-wrap: wrap; justify-content: center; }
 /* 🎬 Nourish+ sales page: the video a little bigger, and the two ways to pay only after "what's included" (her ask 2026-12-22) */
 .nm-sales-video-player { height: min(62vh, 600px); }
 .nm-sales-video .vid-caps { width: calc(min(62vh, 600px) * 9 / 16); }

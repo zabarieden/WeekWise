@@ -197,7 +197,7 @@ const NML_ING = {
     protein_drink: ['protein_drink'], lf_protein_drink: ['protein_drink'], plant_protein_drink: ['protein_drink'],
     soy_pudding: ['protein_dessert'], lf_pudding: ['protein_dessert'], lf_yogurt: ['protein_dessert'], soy_yogurt: ['protein_dessert'],
     dark_chocolate: ['dark_chocolate'], popsicle: ['ice_cream'], protein_icecream: ['ice_cream', 'protein_dessert'],
-    cookie: ['cookie'], gf_cookie: ['cookie'], protein_bar: ['protein_bar'], gf_protein_bar: ['protein_bar'], vegan_bar: ['protein_bar'],
+    cookie: ['cookie'], gf_cookie: ['cookie'], nosugar_cookie: ['cookie'], protein_bar: ['protein_bar'], gf_protein_bar: ['protein_bar'], vegan_bar: ['protein_bar'],
     popcorn: ['popcorn'], peanut_puffs: ['peanut_puffs'], lk_edamame: ['edamame'],
 };
 const NML_WEIGHT = { p: 3, c: 2, f: 1, v: 0, s: 2 };
@@ -388,7 +388,9 @@ function nmlPicSlots(q) {
     const active = typeof nmQuizActive === 'function' ? nmQuizActive() : NML_PIC_SLOTS;
     return active.filter(s => NML_PIC_SLOTS.includes(s) && nmlPicOpts(q, s).length >= 2);
 }
-// inside a picked card: every food and how much of it, then calories and protein
+// inside a picked card: every food and how much of it, then calories and protein. A sweet thing or a snack also says what
+// it is and how it is made (her ask 2026-12-25: "a baked apple with cinnamon - what does that even mean? how is it made, what
+// size") - unless a diet made it another thing (then its own words would not fit)
 function nmlPicGramsHtml(q, slot, o) {
     const ik = nmItemKey(q.plan, slot, o);
     const flat = typeof nmcFlat === 'function' ? nmcFlat(ik) : [];
@@ -398,9 +400,46 @@ function nmlPicGramsHtml(q, slot, o) {
         const txt = nmOptText(q.plan, slot, o);
         return `<span class="nml-pic-more">${txt ? `<span class="nml-pic-txt">${nmEsc(txt)}</span>` : ''}${meta}</span>`;
     }
+    const src = NEW_ME_PLANS[q.plan] && NEW_ME_PLANS[q.plan][nmSrcSlot(slot)];
+    const so = src && src.options && src.options[o];
+    const how = so && (so.dessert || so.treat) && !(typeof nmcMajor === 'function' && nmcMajor(ik)) ? nmOptText(q.plan, slot, o) : '';
     // things counted by the piece (eggs, a yogurt cup) show just the number, without "×"
     const amt = x => String(nmcAmount(x.ing, x.qty, x.unit)).replace(/^×\s*/, '');
-    return `<span class="nml-pic-more"><span class="nml-pic-list">${flat.map(x => `<span class="nml-pic-it"><span>${nmEsc(nmcIngName(x.ing))}</span><bdi>${nmEsc(amt(x))}</bdi></span>`).join('')}</span>${meta}</span>`;
+    return `<span class="nml-pic-more">${how ? `<span class="nml-pic-txt">${nmEsc(how)}</span>` : ''}<span class="nml-pic-list">${flat.map(x => `<span class="nml-pic-it"><span>${nmEsc(nmcIngName(x.ing))}</span><bdi>${nmEsc(amt(x))}</bdi></span>`).join('')}</span>${meta}</span>`;
+}
+// a picked meal with seeds → one small question right under its card: with seeds, or without (the same calories of almonds)
+function nmlSeedsHtml(q, slot, o) {
+    if (typeof nmcHasSeeds !== 'function' || !nmcHasSeeds(nmItemKey(q.plan, slot, o))) return '';
+    const no = typeof nmcDietOn === 'function' && nmcDietOn('noseeds');
+    const chip = (v, key) => `<button type="button" class="nm-pick${v === no ? ' on' : ''}" aria-pressed="${v === no}" onclick="nmlSetNoSeeds(${v})">${nmEsc(t(key))}</button>`;
+    return `<div class="nml-seeds" role="group" aria-label="${nmEsc(t('nm_seeds_q'))}"><span class="nml-seeds-q">${nmEsc(t('nm_seeds_q'))}</span>
+        <span class="nm-chip-row nml-chips">${chip(false, 'nm_seeds_with')}${chip(true, 'nm_seeds_without')}</span></div>`;
+}
+// saved like a diet (a draft until the questionnaire ends); only the picked cards and the question change - no new drawing
+// of the whole step, so the screen stays where it is
+function nmlSetNoSeeds(on) {
+    if (typeof nmcToggleDiet !== 'function') return;
+    nmcToggleDiet('noseeds', 'sheet', !!on);
+    const q = typeof nmQuiz !== 'undefined' ? nmQuiz : null;
+    if (!q) return;
+    ((typeof nmRoot === 'function' && nmRoot()) || document).querySelectorAll('.nml-pics-slot').forEach(box => {
+        const slot = box.getAttribute('data-slot');
+        const ids = new Map(nmlPicOpts(q, slot).map(x => [x.o, x.id]));
+        box.querySelectorAll('.nml-pic.on').forEach(b => {
+            const o = b.getAttribute('data-opt');
+            const more = b.querySelector('.nml-pic-more');
+            if (more) more.outerHTML = nmlPicGramsHtml(q, slot, o);
+            const pic = b.querySelector('.nmp-pic');
+            if (pic && ids.get(o)) pic.outerHTML = nmpPicHtml(ids.get(o), { still: true });
+        });
+        nmlSeedsRefresh(q, slot, box);
+    });
+}
+// the question sits right after the first picked card that has seeds
+function nmlSeedsRefresh(q, slot, box) {
+    box.querySelectorAll('.nml-seeds').forEach(x => x.remove());
+    const first = [...box.querySelectorAll('.nml-pic.on')].find(b => nmlSeedsHtml(q, slot, b.getAttribute('data-opt')));
+    if (first) first.insertAdjacentHTML('afterend', nmlSeedsHtml(q, slot, first.getAttribute('data-opt')));
 }
 function nmlPicsOn(q) { return !!q && nmlPicSlots(q).length > 0; }
 // what was picked and is still offered
@@ -415,6 +454,7 @@ function nmlPicsHtml(q) {
         ${nmlPicSlots(q).map(slot => {
             const on = nmlPicked(q, slot);
             const full = on.length >= NML_PIC_MAX;
+            let seedsAsked = false;
             return `<div class="nml-pics-slot" data-slot="${slot}">
                 <div class="nml-pics-head"><span class="nm-slot-name">${nmEsc(nmSlotName(slot))}</span><span class="nml-pics-max">${nmEsc(t('nm_pics_up_to').replace('{n}', nmFmt(NML_PIC_MAX)))}</span></div>
                 <div class="nml-pics" role="group" aria-label="${nmEsc(nmSlotName(slot))}">${nmlPicOpts(q, slot).map(({ o, id }) => {
@@ -426,7 +466,7 @@ function nmlPicsHtml(q) {
                         ${nmpPicHtml(id, { still: true })}
                         <span class="nml-pic-body"><span class="nml-pic-name">${nmEsc(name)}</span>${sel ? nmlPicGramsHtml(q, slot, o) : ''}</span>
                         <span class="nml-pic-check" aria-hidden="true">${NML_CHECK}</span>
-                    </button>`;
+                    </button>${sel && !seedsAsked && (seedsAsked = !!nmlSeedsHtml(q, slot, o)) ? nmlSeedsHtml(q, slot, o) : ''}`;
                 }).join('')}</div>
             </div>`;
         }).join('')}`;
@@ -466,6 +506,7 @@ function nmlPicToggle(slot, opt) {
             if (more) more.remove();
             if (sel && body) body.insertAdjacentHTML('beforeend', nmlPicGramsHtml(q, slot, o));
         });
+        nmlSeedsRefresh(q, slot, box);
         if (typeof nmQuizSaveDraft === 'function') nmQuizSaveDraft();
         return;
     }
