@@ -2730,6 +2730,8 @@ const APP_TOUR_STEPS = [
     { id: 's_account', ch: 'settings', ctx: 'settings', target: '[data-tour="s-account"]', text: 'apptour_s_account_text' },
     { id: 's_gcal_inside', ch: 'settings', ctx: 'settings_sub', sub: 'account', icon: '🗓️', target: () => appTourVisible('#google-calendar-connected-section') || appTourVisible('#google-calendar-disconnected-section'), titleKey: 'settings_google_calendar_title', text: 'apptour_s_gcal_inside_text' },
     { id: 's_support', ch: 'settings', ctx: 'settings', target: '[data-tour="s-support"]', text: 'apptour_s_support_text' },
+    // 🎬 סרטון ההדרכה ב"עזרה ושימוש" (2026-12-25) - גם בסיור הקצר
+    { id: 's_video', ch: 'settings', ctx: 'settings_sub', sub: 'support', icon: '🎬', target: '#settings-subscreen-support .sup-row[onclick*="openVideoGuide"]', titleKey: 'settings_video_guide_btn', text: 'apptour_s_video_text', when: () => typeof openVideoGuide === 'function' && !!document.querySelector('#settings-subscreen-support .sup-row[onclick*="openVideoGuide"]') },
     { id: 'connect', ch: 'summary', ctx: 'home', icon: '🔗', titleKey: 'apptour_connect_title', text: 'apptour_connect_text', flows: true },
     // ❓ העוזר עונה על שאלות - הדבר האחרון והחשוב בסיור (בקשתה 2026-12-16: "וגם בסיור זה יהיה הדבר האחרון חשוב").
     // פותח את העוזר ומצביע על "עזרה" הקטן בצד (ai-help.js)
@@ -2797,8 +2799,10 @@ const APP_TOUR_ASK_STEPS = [
     { id: 'ask_int', ch: 'home', ctx: 'home', ask: 'int', icon: TOUR_HEART_SVG, titleKey: 'apptour_ask_int_title', text: 'apptour_ask_int_text' },
     { id: 'ask_style', ch: 'home', ctx: 'home', ask: 'style', icon: '💬', titleKey: 'apptour_ask_style_title' },
 ];
-// מה כל תחום מוסיף לסיור הקצר (פריט אחד בתפריט, וביעדים גם השביל לדוגמה) - לפי סדר התפריט
-const APP_TOUR_INT_STEPS = { day: ['m_myweek'], goals: ['m_vision', 'g_demo'], food: ['m_recipes'], sport: ['m_sport'], money: ['m_budget'], lists: ['m_shopping'] };
+// מה כל תחום מוסיף לסיור הקצר - הדבר החכם שבו שלא מוצאים לבד, ולא "איפה זה בתפריט" (הבחירה שלה 3, 2026-12-25): יומן - שליחת
+// השבוע כתמונה וחיבור ל-Google Calendar; יעדים - השביל לדוגמה; אוכל - צילום הצלחת והקלוריות נרשמות לבד; אימונים - הסרטון של
+// כל תרגיל; כסף - ייבוא הרשימה מהבנק והחשבוניות מ-Gmail ('a|b' = הראשון שקיים); רשימות - שליחת רשימת הקניות לחבר
+const APP_TOUR_INT_STEPS = { day: ['x_cal_share', 's_gcal_inside'], goals: ['g_demo'], food: ['ai_food'], sport: ['x_sport_wl_vid'], money: ['x_fin_import', 'x_gml_connect|x_receipts_mail'], lists: ['x_shop_share'] };
 // 🌍 כל תכונה - עולם ומלואו (בקשתה 2026-12-12: "אני רוצה שתראה את כל הפיצרים - וכל פיצר זה עולם ומלואו - אנסה אחד אחד... לדוגמא
 // היומן תרחיב עליו יותר חשוב - והקניות והכל הכל"): בכל נושא - העולמות שלו, וכל עולם הוא סיור עמוק של תכונה אחת. נגיעה בנושא
 // פותחת את העולמות שבו (appTourWorldsHtml), ו"להתחיל" = כל הנושא. x_* = השלבים שבפנים (DISC_TOUR ב-discover.js).
@@ -2817,7 +2821,7 @@ const APP_TOUR_WORLDS = {
     calories: { icon: '🔥', key: 'calorie_metrics_title', ids: ['m_calories', 'x_kcal_stats', 'x_kcal_goal', 'x_kcal_month', 'x_kcal_weight'] },
     water: { icon: '💧', key: 'water_title', ids: ['m_water', 'x_water_lake', 'x_water_cups', 'x_water_quiz'] },
     sport: { icon: '🏋️', key: 'hamburger_sport_tracking_label', ids: ['m_sport', 'x_sport_plan', 'x_sport_today', 'x_sport_ai', 'x_sport_more', 'x_sport_log', 'x_sport_wl_sets', 'x_sport_wl_vid', 'x_sport_wl_head', 'x_sport_add'] },
-    budget: { icon: '💰', key: 'bottom_tab_finance', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_cycle', 'x_fin_cats', 'x_fin_inst', 'x_fin_standing', 'x_fin_cards', 'x_fin_history', 'x_fin_ai'] },
+    budget: { icon: '💰', key: 'bottom_tab_finance', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_cycle', 'x_fin_cats', 'x_fin_inst', 'x_fin_import', 'x_fin_standing', 'x_fin_cards', 'x_fin_history', 'x_fin_ai'] },
     receipts: { icon: '🧾', key: 'receipts_entry_title', ids: ['m_receipts', 'x_receipts', 'x_receipts_mail', 'x_gml_connect', 'x_gml_run', 'x_rtg_work', 'x_rtg_open'] },
     work: { icon: '💻', key: 'work_title', ids: ['m_work', 'x_work_quick', 'x_work_new', 'x_work_week', 'x_work_top', 'x_work_link'] },
     links: { icon: '🔗', key: 'links_title', ids: ['m_links', 'x_links_add', 'x_links_list'] },
@@ -4120,25 +4124,31 @@ async function markAppTourSeen() {
 
 // פעם אחת אוטומטית: מחכים למסך בית רגוע (בלי חלון/מגירה פתוחים) ורק אז מתחילים.
 // אם המשתמש/ת כבר עבר/ה למסך אחר - לא מפריעים; ננסה שוב בכניסה הבאה
-// 🚀 הסיור הקצר: 5 דברים שהכי חשוב להכיר (ירח הלילה עם הנגיעה האמיתית ביניהם), וכרטיס סיום עם "לסיור המלא"
-// + "השגרה שלי" מבפנים, עם הבלוקים (לפי בקשה מפורשת, 2026-12-01: "בכניסה בסיור להסביר על השגרה ועל הבלוקים והכל")
-// 📝 כפתור הפתקים ראשון - לפני הכול (לפי בקשה מפורשת, 2026-12-05); 🗣️ שיחת סוף שבוע - רק למי שעוד לא פגש אותה
-const APP_TOUR_QUICK_IDS = ['notedest', 'wx', 'wx_menu', 'focus', 'f_enter', 'f_block', 'f_exit', 'peek', 'ai', 'menu', 'm_night', 'routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'];
-// 🧭 לפי התשובות (appTourAns): "לכתוב במילים שלי" / "גם וגם" - גם כלי הלו"ז של העוזר; כל תחום שנבחר - הפריט שלו בתפריט
-// (לפי סדר התפריט: מה שלפני "השגרה שלי" לפניה, והשאר אחרי החלק של השגרה). withAsk - השאלות עצמן בהתחלה.
-// בכרטיס האחרון - המתנה של מסע הגילויים, שמתחיל מחר
+// 🚀 הסיור הקצר, וכרטיס סיום עם "לסיור המלא". "השגרה שלי" מבפנים עם הבלוקים (2026-12-01); 🗣️ שיחת סוף שבוע - רק למי שעוד לא
+// פגש אותה. (כפתור הפתקים היה ראשון מ-2026-12-05 עד הבחירה החדשה שלה למטה)
+// 🧭 2026-12-25 (הבחירה שלה 3, "לפי מה שבחרו בהתחלה"): הסיור הקצר מראה רק מה שלא מוצאים לבד - מזג אוויר עם או בלי (בוחרים
+// בתוך השלב), איך נכנסים לפוקוס ואיך יוצאים, מצב לילה, הבלוקים בשגרה עם ההדגמה ושיחת סוף שבוע, שליחה לחבר, סרטון ההדרכה,
+// העוזר, ו"יש שאלה? העוזר עונה" בסוף. בלי "איפה זה בתפריט" (המסכים נפתחים לבד) - הכפתור של הפתקים, ההצצה ל"היום שלי", ☰,
+// המתג בתפריט ושאר שלבי השגרה נשארים בסיור המלא בהגדרות
+const APP_TOUR_QUICK_IDS = ['wx', 'f_enter', 'f_exit', 'm_night', 'r_blocks', 'r_block_demo', 'r_talk', 'x_shop_share', 's_video', 'ai', 'ai_help'];
+// הסדר של כל מה שיכול להיות בסיור הקצר - כך שהמסכים לא קופצים הלוך ושוב (ההגדרות יחד, העוזר יחד ובסוף)
+const APP_TOUR_QUICK_ORDER = ['wx', 'f_enter', 'f_exit', 'm_night', 'r_blocks', 'r_block_demo', 'r_talk', 'x_cal_share', 'g_demo', 'x_sport_wl_vid', 'x_fin_import', 'x_gml_connect', 'x_receipts_mail', 'x_shop_share', 's_gcal_inside', 's_video', 'ai', 'ai_schedule', 'ai_food', 'ai_help'];
+// שלב שקיים עכשיו (when) - לבחירה בין שתי אפשרויות 'a|b'
+function appTourQuickPick(spec) {
+    return String(spec).split('|').find(id => { const s = appTourStepById(id); return s && (!s.when || s.when()); }) || null;
+}
+// 🧭 לפי התשובות (appTourAns): "לכתוב במילים שלי" / "גם וגם" - גם כלי הלו"ז של העוזר; לכל תחום שנבחר - הדבר החכם שבו
+// (APP_TOUR_INT_STEPS): עד שני תחומים - שני דברים בכל אחד, יותר - הראשון בכל תחום, כדי שהסיור יישאר קצר.
+// withAsk - השאלות עצמן בהתחלה. בכרטיס האחרון - המתנה של מסע הגילויים, שמתחיל מחר
 function appTourQuickSteps(withAsk) {
-    const ids = APP_TOUR_QUICK_IDS.slice();
-    if (appTourAns.style === 'ai' || appTourAns.style === 'both') ids.splice(ids.indexOf('ai') + 1, 0, 'ai_schedule');
-    const order = APP_TOUR_STEPS.map(st => st.id);
-    const extra = [...new Set(appTourAns.int.flatMap(k => APP_TOUR_INT_STEPS[k] || []))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    const at = order.indexOf('routine');
-    ids.splice(ids.indexOf('routine'), 0, ...extra.filter(id => order.indexOf(id) < at));
-    ids.splice(ids.indexOf('r_add') + 1, 0, ...extra.filter(id => order.indexOf(id) > at));
+    const want = new Set(APP_TOUR_QUICK_IDS);
+    if (appTourAns.style === 'ai' || appTourAns.style === 'both') want.add('ai_schedule');
+    const areas = appTourAns.int.filter(k => APP_TOUR_INT_STEPS[k]);
+    areas.forEach(k => APP_TOUR_INT_STEPS[k].slice(0, areas.length > 2 ? 1 : 2).forEach(spec => { const id = appTourQuickPick(spec); if (id) want.add(id); }));
     // ❓ "יש שאלה? העוזר עונה" - הדבר האחרון לפני כרטיס הסיום (בקשתה 2026-12-16)
-    ids.push('ai_help');
+    const ids = APP_TOUR_QUICK_ORDER.filter(id => want.has(id));
     return (withAsk ? APP_TOUR_ASK_STEPS : []).concat(
-        ids.map(id => APP_TOUR_STEPS.find(st => st.id === id)).filter(Boolean),
+        ids.map(appTourStepById).filter(Boolean),
         [{ id: 'quick_done', ch: 'summary', ctx: 'home', icon: typeof GIFT_SVG !== 'undefined' ? GIFT_SVG : undefined, titleKey: 'apptour_quick_done_title', text: 'apptour_quick_done_text', fullTour: true }],
     );
 }
