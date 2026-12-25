@@ -101,6 +101,25 @@ function rtgPaidRef(it) {
     const k = rtgVendorKey(it), r = rtgNorm(ref);
     return rtg.items.some(o => o !== it && o.doc_kind !== 'receipt' && rtgNorm(rtgV(o, 'number')) === r && rtgVendorKey(o) === k);
 }
+// 🏠💼 חשבון Gmail שסומן "בית" / "עסק" (gmail-import.js, gmlToHtml) - כל חשבונית שהגיעה ממנו הולכת לשם (בקשתה 12-25:
+// "מייל של העסק - תמיד לעסק"). רק מה שהגיע מ-Gmail; החשבון לפי התג בשם הקובץ (gmlEmailOf)
+function rtgAcctScope(it) {
+    if (!it || !String(it.email_id || '').startsWith('gmail:') || typeof gmlEmailOf !== 'function' || typeof gmlSlotOf !== 'function') return null;
+    const email = gmlEmailOf(it.file_path);
+    const s = email ? gmlSlotOf(email) : null;
+    const to = s && s.st ? s.st.to : null;
+    return to === 'home' || to === 'business' ? to : null;
+}
+// הבחירה השתנתה: מה שכבר נקרא ומחכה, מהחשבון הזה, ולא הועבר ביד - עובר עכשיו
+async function rtgApplyAcct(email, to) {
+    if (!RTG_SCOPES.includes(to) || typeof rtg === 'undefined' || !Array.isArray(rtg.items)) return;
+    let n = 0;
+    for (const o of rtg.items) {
+        if (!o.read_at || o.class_source === 'user_override' || o.suggested_scope === to || !String(o.email_id || '').startsWith('gmail:') || gmlEmailOf(o.file_path) !== email) continue;
+        if (await rtgUpdate(o, { suggested_scope: to, confidence: 'high', class_source: 'vendor_rule' })) n++;
+    }
+    if (n && typeof rtgPaint === 'function') rtgPaint();
+}
 function rtgUserSet(it) { return it.class_source === 'user_override' || it.class_source === 'vendor_rule'; }
 function rtgGroup(it) {
     // הבחירה של המשתמש (או כלל קבוע שלו) קובעת - גם כשחסר סכום או שהמסמך לא נקרא
@@ -242,6 +261,9 @@ async function rtgReadOne(it) {
     let scope = RTG_SCOPES.includes(sg.scope) ? sg.scope : null, conf = sg.confidence || null, src = 'ai_suggested', reason = sg.reason || null;
     const rule = rtgRuleFor(it);
     if (rule) { scope = rule.s; conf = 'high'; src = 'vendor_rule'; }
+    // חשבון Gmail שסומן "בית" / "עסק" - תמיד לשם (גם לפני כלל של ספק)
+    const acct = rtgAcctScope(it);
+    if (acct) { scope = acct; conf = 'high'; src = 'vendor_rule'; }
     // הועבר ביד לפני שה-AI סיים - הבחירה של המשתמש נשארת
     if (it.class_source === 'user_override' && RTG_SCOPES.includes(it.suggested_scope)) { scope = it.suggested_scope; conf = 'high'; src = 'user_override'; }
     const upd = { ai, suggested_scope: scope, confidence: scope ? (conf || 'low') : null, reason, class_source: scope ? src : null, doc_kind: sg.kind || null, read_at: now };
@@ -444,7 +466,8 @@ function rtgRowHtml(it) {
     </li>`;
 }
 function rtgPanelHtml(it) {
-    const src = it.class_source === 'vendor_rule' ? t('rtg_src_rule') : it.class_source === 'user_override' ? t('rtg_src_user') : '';
+    const byAcct = it.class_source === 'vendor_rule' && rtgAcctScope(it) === it.suggested_scope;
+    const src = byAcct ? t('rtg_src_acct') : it.class_source === 'vendor_rule' ? t('rtg_src_rule') : it.class_source === 'user_override' ? t('rtg_src_user') : '';
     const conf = it.suggested_scope && !rtgUserSet(it) && it.confidence ? t('rtg_conf_' + it.confidence) : '';
     const why = [it.reason || '', conf, src].filter(Boolean).map(rcpEsc).join(' · ');
     const vk = rtgVendorKey(it), rule = rtgRuleFor(it);

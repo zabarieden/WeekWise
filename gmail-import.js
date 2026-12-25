@@ -72,6 +72,8 @@ function gmlSave(s, slot) {
 function gmlKeep(st, slot) {
     const cur = gmlRaw(slot);
     if (cur && cur.off && cur.email === st.email) st.off = true;
+    // "בית / עסק" של החשבון יכול להשתנות בזמן הריצה - נשאר מה שנבחר עכשיו
+    if (cur && cur.email === st.email) { if (cur.to) st.to = cur.to; else delete st.to; }
     gmlSave(st, slot);
 }
 function gmlSlots() { return Array.from({ length: GML_MAX_ACCTS }, (_, i) => ({ i, st: gmlRaw(i) })); }
@@ -505,10 +507,27 @@ function gmlSinceHtml() {
 function gmlPermHtml() {
     return gml.discLink ? `<a class="rcp-small-btn gml-perm" href="${GML_GOOGLE_PERMISSIONS}" target="_blank" rel="noopener">${gmlTx('gml_disc_google')}</a>` : '';
 }
-// חשבון מחובר אחד: הכתובת, כמה נכנסו ומתי, ו"עדכון" / "להמשיך" + "ניתוק"
+// 🏠💼 לאן הולכות החשבוניות של חשבון (בקשתה 2026-12-25: "2 מיילים - כל אחד במקום שלו?"): ה-AI מחליט (ברירת המחדל),
+// או תמיד בית / תמיד עסק - נשמר בתא של החשבון (to), מסונכרן, ו-rcp-triage.js (rtgAcctScope) שם כל חשבונית שלו שם
+const GML_TO = [['', 'gml_to_ai'], ['home', 'rtg_to_home'], ['business', 'rtg_to_business']];
+function gmlToHtml(i, st) {
+    const cur = st.to === 'home' || st.to === 'business' ? st.to : '';
+    return `<div class="gml-to" role="group" aria-label="${gmlTx('gml_to_q')}"><span class="gml-since-q">${gmlTx('gml_to_q')}</span>
+            <span class="gml-to-chips">${GML_TO.map(([v, k]) => `<button type="button" class="gml-since-chip${v === cur ? ' is-on' : ''}" data-to="${v}" aria-pressed="${v === cur}" onclick="gmlSetTo(${i}, '${v}')">${gmlTx(k)}</button>`).join('')}</span></div>`;
+}
+async function gmlSetTo(slot, to) {
+    const st = gmlRaw(slot);
+    if (!st) return;
+    if (to === 'home' || to === 'business') st.to = to; else delete st.to;
+    gmlSave(st, slot);
+    gmlPaint();
+    // מה שכבר נקרא ומחכה למיון (ולא הועבר ביד) - עובר לשם עכשיו
+    if (st.to && typeof rtgApplyAcct === 'function') await rtgApplyAcct(st.email, st.to);
+}
+// חשבון מחובר אחד: הכתובת, כמה נכנסו ומתי, לאן הולכות החשבוניות שלו, ו"עדכון" / "להמשיך" + "ניתוק"
 function gmlAcctHtml({ i, st }) {
     const status = st.n || st.last ? `<span class="gml-status"><bdi>${gmlTx('gml_status').replace('{n}', gmlNum(st.n)).replace('{when}', st.last ? rcpEsc(gmlWhen(st.last)) : '')}</bdi></span>` : '';
-    return `<div class="gml-acct-row"><span class="gml-acct"><bdi dir="ltr">${rcpEsc(st.email)}</bdi></span>${status}
+    return `<div class="gml-acct-row"><span class="gml-acct"><bdi dir="ltr">${rcpEsc(st.email)}</bdi></span>${status}${gmlToHtml(i, st)}
             <span class="gml-acts"><button type="button" class="rcp-small-btn is-main" onclick="gmlSyncTap(${i})">${gmlTx(st.done ? 'gml_sync' : 'gml_resume')}</button>
             <button type="button" class="rcp-small-btn" onclick="gmlDisconnect(${i})">${gmlTx('gml_disc')}</button></span></div>`;
 }
