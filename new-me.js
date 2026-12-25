@@ -2118,10 +2118,12 @@ function nmStartQuiz(fromSettings, fresh) {
 function nmQuizSteps() {
     const has = typeof nmlLikesHtml === 'function';
     const pics = has && typeof nmlPicsOn === 'function' && nmlPicsOn(nmQuiz) ? ['pics'] : [];
-    if (nmQuiz && nmQuiz.menuOnly) return has ? ['fit', 'times', 'names', 'likes', ...pics, 'menu'] : ['times', 'names', 'menu'];
+    // 🏃 'train' = which training and what to eat before it (nm-train.js, 2026-12-25) - right before the meal times
+    const train = typeof nmtStepHtml === 'function' ? ['train'] : [];
+    if (nmQuiz && nmQuiz.menuOnly) return has ? ['fit', ...train, 'times', 'names', 'likes', ...pics, 'menu'] : ['times', 'names', 'menu'];
     const people = typeof nmpeStepHtml === 'function' ? ['people'] : [];
     // המכתב מהעבר כבר לא נכתב בשאלון (2026-12-18, בחירה 8 של המתנה בסוף) - מכתב שנכתב בעבר עדיין נפתח בבקבוק ובמתנה
-    return has ? ['agree', 'about', 'fit', 'plan', 'free', ...people, 'times', 'names', 'likes', ...pics, 'menu'] : ['agree', 'about', 'plan', 'free', ...people, 'times', 'names', 'menu'];
+    return has ? ['agree', 'about', 'fit', 'plan', 'free', ...people, ...train, 'times', 'names', 'likes', ...pics, 'menu'] : ['agree', 'about', 'plan', 'free', ...people, 'times', 'names', 'menu'];
 }
 function nmQuizTotal() { return nmQuizSteps().length; }
 function nmQuizStepId() { return nmQuiz ? nmQuizSteps()[nmQuiz.step] : null; }
@@ -2231,6 +2233,9 @@ function nmRenderQuiz(root) {
         body = nmlPicsHtml(q);
     } else if (id === 'people') {
         body = nmpeStepHtml(q);
+    } else if (id === 'train') {
+        body = nmtStepHtml(q);
+        canContinue = nmtCanContinue();
     } else if (id === 'free') {
         body = `
             <h3 class="nm-step-title">${nmEsc(t('nm_free_day_title'))}</h3>

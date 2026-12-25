@@ -19313,6 +19313,13 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 .wlv-after { display: flex; gap: 10px; width: 100%; max-width: 460px; }
 .wlv-after > button { flex: 1; margin: 0; min-width: 0; white-space: normal; }
 .wlv-bar { position: absolute; top: 0; inset-inline-start: 0; height: 4px; width: 0; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); transition: width .25s linear; }
+/* 🏃 Nourish+ - מתאמנים? ומה לאכול לפני (nm-train.js) */
+.nmt-label { margin-top: 16px; }
+.nmt-pres { display: flex; flex-direction: column; gap: 8px; }
+.nm-option.nmt-pre { text-align: start; }
+.nm-option.nmt-pre .nm-option-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nmt-rec { flex: none; padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink)); }
+.nm-fine.nmt-after { margin-top: 10px; }
 /* ◎ הכל סומן בפוקוס - השורה עם הלב בראש הרשימה (home.js renderHomeFocus) */
 .home-focus-layer .hf-all-done { margin: 2px auto 14px; max-width: 30em; text-align: center; text-wrap: balance; overflow-wrap: anywhere; font-size: .98rem; font-weight: 600; line-height: 1.5; color: var(--text-primary); animation: hfDoneIn .5s ease both; }
 .home-focus-layer .hf-all-done .ic-heart { color: var(--focus-neon); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--focus-neon) 70%, transparent)); }

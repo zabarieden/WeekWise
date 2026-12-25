@@ -6,7 +6,7 @@
 // ⚠️ When one of these files changes, bump its ?v= HERE (they are no longer in index.html).
 const NOURISH_SCRIPTS = [
     'new-me-data.js?v=33',
-    'new-me.js?v=151',
+    'new-me.js?v=152',
     'new-me-challenges.js?v=28',
     'secret-room.js?v=50',
     'secret-places.js?v=48',
@@ -16,9 +16,10 @@ const NOURISH_SCRIPTS = [
     'nm-icons.js?v=3',
     'nm-ai.js?v=12',
     'nm-care.js?v=9',
-    'nm-likes.js?v=14',
+    'nm-likes.js?v=15',
     'nm-plates.js?v=6',
     'nm-people.js?v=1',
+    'nm-train.js?v=1',
 ];
 let nourishPromise = null;
 // true only after ALL the files ran (Sentry JAVASCRIPT-5: new-me.js was already there but new-me-challenges.js not yet,

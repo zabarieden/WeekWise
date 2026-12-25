@@ -358,7 +358,9 @@ function nmlWords(slot, idx) {
 // stick with the menu - and how? by eating things we love and enjoy"
 function nmlMenuNotesHtml() {
     const line = (icon, txt) => `<p><span class="nml-note-ic" aria-hidden="true">${icon}</span><span>${nmEsc(txt)}</span></p>`;
-    return `<div class="nml-notes">${line('💜', t('nml_note_stay'))}${line('✍️', t('nml_note_other').replace('{words}', t('nml_words')))}${line('🕐', t('nml_note_order'))}</div>`;
+    // 🏃 what was chosen to eat before training (nm-train.js, 2026-12-25)
+    const train = typeof nmtMenuNoteText === 'function' ? nmtMenuNoteText() : '';
+    return `<div class="nml-notes">${line('💜', t('nml_note_stay'))}${line('✍️', t('nml_note_other').replace('{words}', t('nml_words')))}${line('🕐', t('nml_note_order'))}${train ? line('🏃', train) : ''}</div>`;
 }
 
 // ---------- 🍽️ the pictures step ----------

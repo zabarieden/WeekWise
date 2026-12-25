@@ -46,6 +46,7 @@ const SYNC_LS_KEYS = [
     'weekwise_nm_likes_{u}',
     // 💜 Nourish+: people around make good eating harder? "yes" = a gentle tip about once a week (nm-people.js)
     'weekwise_nm_people_{u}',
+    'weekwise_nm_train_{u}',
     // 🌱 Nourish+: the adaptation week - the day's tip was seen today, and that it was seen at all (new-me.js nmAdapt*)
     'weekwise_nm_adapt_{u}',
     // 🚶 the pace after a walk / cardio: the usual pace per kind ("this is my usual pace") + the numbers of the last 40 workouts (workouts.js wkPace*)
