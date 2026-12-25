@@ -84,6 +84,8 @@ const PL_DEFS = `<svg width="0" height="0" style="position:absolute;width:0;heig
 <linearGradient id="pl-shkm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98a62"/><stop offset=".45" stop-color="#d6ab82"/><stop offset="1" stop-color="#a87a52"/></linearGradient>
 <linearGradient id="pl-teaam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9731f"/><stop offset=".45" stop-color="#e59a3c"/><stop offset="1" stop-color="#b8661a"/></linearGradient>
 <radialGradient id="pl-bisc" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#f6d79a"/><stop offset=".7" stop-color="#e9b867"/><stop offset="1" stop-color="#d49a48"/></radialGradient>
+<linearGradient id="br-ctop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#946141"/><stop offset="1" stop-color="#6a3f25"/></linearGradient>
+<linearGradient id="br-cfront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a321d"/><stop offset="1" stop-color="#3c2012"/></linearGradient>
 </defs></svg>`;
 
 // ---------- dishes & bowls ----------
@@ -513,18 +515,28 @@ function riceCake2(seed = 61, r = 22) {
     return `<circle r="${r}" fill="url(#pl-rcake)" stroke="#dcc493" stroke-width="1.2"/>${grains}<circle r="${N(r - 1.2)}" fill="none" stroke="#e9d4a6" stroke-width="1.4" opacity=".7"/>`;
 }
 // a chocolate-coated protein bar cut in two: the cut side shows the inside
-function proteinBar2(len1 = 58, len2 = 30) {
-    const piece = (L, x0, y0) => {
-        const d = 14, h = 11;
-        const topF = `M${x0} ${y0}L${x0 + L} ${y0}L${x0 + L + d} ${y0 - d}L${x0 + d} ${y0 - d}Z`;
-        const front = `M${x0} ${y0}L${x0 + L} ${y0}L${x0 + L} ${y0 + h}L${x0} ${y0 + h}Z`;
-        const cut = `M${x0 + L} ${y0}L${x0 + L + d} ${y0 - d}L${x0 + L + d} ${y0 - d + h}L${x0 + L} ${y0 + h}Z`;
-        const zig = Array.from({ length: Math.floor(L / 7) }, (_, i) => `${i ? 'L' : 'M'}${N(x0 + 5 + i * 7)} ${N(y0 - (i % 2 ? 3 : d - 3))}`).join('');
-        const nuts = [[0.3, 0.35, '#b07a3e'], [0.62, 0.55, '#f0dcb0'], [0.45, 0.75, '#9a6a34'], [0.78, 0.3, '#f0dcb0']].map(([fx, fy, c]) => `<circle cx="${N(x0 + L + d * fx)}" cy="${N(y0 - d * fx + h * fy)}" r="1.7" fill="${c}"/>`).join('');
-        return `<path d="${front}" fill="#4a2716"/><path d="${topF}" fill="url(#pl-choc)"/><path d="${zig}" stroke="#9a6442" stroke-width="1.8" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="${cut}" fill="#e6c38a" stroke="#4a2716" stroke-width="1.6"/>${nuts}`;
-    };
-    return piece(len1, -52, 8) + piece(len2, 18, 2);
+// 🍫 the protein bar (her pick 12-25: option 16 "בלי השקדים") - a chocolate bar in 3D: top, front, a cut end with the layers inside
+function bar3(x0, y0, L, H, d, o = {}) {
+    const dx = d, dy = -d * 0.6;
+    const top = o.top || 'url(#br-ctop)', front = o.front || 'url(#br-cfront)', ink = o.ink || '#3c2012';
+    const topF = `M${x0} ${y0}L${x0 + L} ${y0}L${N(x0 + L + dx)} ${N(y0 + dy)}L${N(x0 + dx)} ${N(y0 + dy)}Z`;
+    const frontF = `M${x0} ${y0}H${x0 + L}V${y0 + H}Q${x0 + L} ${y0 + H + 2} ${x0 + L - 3} ${y0 + H + 2}H${x0 + 3}Q${x0} ${y0 + H + 2} ${x0} ${y0 + H}Z`;
+    const endF = `M${x0 + L} ${y0}L${N(x0 + L + dx)} ${N(y0 + dy)}V${N(y0 + dy + H)}L${x0 + L} ${y0 + H + 1}Z`;
+    let zig = '';
+    if (o.drizzle) {
+        const n = Math.max(4, Math.round(L / 9));
+        for (let i = 0; i <= n; i++) { const t = i % 2 ? 0.82 : 0.18; zig += `${i ? 'L' : 'M'}${N(x0 + 5 + (L - 10) * i / n + dx * t)} ${N(y0 + dy * t)}`; }
+    }
+    const cut = o.cut ? `<path d="${endF}" fill="#f3e0b6" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>`
+        + `<path d="M${x0 + L + 1.5} ${N(y0 + 3)}L${N(x0 + L + dx - 1.5)} ${N(y0 + dy + 2)}V${N(y0 + dy + H * 0.34)}L${x0 + L + 1.5} ${N(y0 + H * 0.4)}Z" fill="#d6913f"/>`
+        + [[0.3, 0.62], [0.6, 0.75], [0.45, 0.5], [0.75, 0.6]].map(([t, v], i) => `<circle cx="${N(x0 + L + dx * t)}" cy="${N(y0 + dy * t + H * v)}" r="1.5" fill="${i % 2 ? '#b07a3e' : '#9a6a34'}"/>`).join('')
+        : `<path d="${endF}" fill="${o.endFill || ink}"/>`;
+    return `<ellipse cx="${N(x0 + L / 2 + dx / 2)}" cy="${y0 + H + 5}" rx="${N(L / 2 + 6)}" ry="5" fill="rgba(60,30,80,.15)"/>`
+        + `<path d="${frontF}" fill="${front}"/><path d="${topF}" fill="${top}"/>`
+        + (zig ? `<path d="${zig}" stroke="${o.drizzle}" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` : '')
+        + `<path d="M${x0 + 2} ${y0 + 0.8}H${x0 + L - 2}" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>` + cut;
 }
+const chocBar = (x0, y0, L) => bar3(x0, y0, L, 18, 20, { drizzle: '#e8cca0', cut: true });
 // one half of a whole-wheat wrap: the cut end shows the filling
 function wrap2() {
     const L = 64, R = 17, ex = L / 2 - 4;
@@ -585,7 +597,7 @@ const DISHES = {
     ricecakes_cheese: () => onPlate(at(-34, -18, 0, 1.15, riceCake2(56)) + at(10, -30, 0, 1.15, riceCake2(57) + G(0, 0, 0, 1, smear('cheese', 14, 12, 58)) + G(-6, -2, 0, 0.9, cucSlice(8)) + G(7, 4, 0, 0.9, cucSlice(8))) + at(-12, 22, 0, 1.15, riceCake2(59) + G(0, 0, 0, 1, smear('cheese', 14, 12, 60)) + G(-5, 2, 0, 0.9, cucSlice(8)) + G(8, -4, 0, 0.9, cucSlice(8))) + at(44, 30, 0, 1, cucSlice(9) + G(10, 10, 0, 1, cucSlice(9)) + G(-6, 14, 0, 1, cucSlice(9))), 1.12),
     date_nuts: () => onSide(80, at(-18, -18, -20, 1.6, date()) + [[22, 0, 1], [36, 18, 0], [16, 22, 1], [2, 36, 0], [28, 40, 1], [46, -2, 0], [-14, 22, 1], [40, 34, 0], [10, 4, 0], [-28, 38, 1], [54, 16, 1]].map(([x, y, w], i) => at(x, y, i * 47, 1.15, w ? walnut() : almond())).join(''), 1.2),
     yogurt_fruit: () => at(0, 4, 0, 1.05, yogurtGlass(), false),
-    protein_bar: () => onSide(84, at(0, 4, -8, 1.05, proteinBar2()) + at(-30, 40, 0, 1, almond() + G(10, 4, 40, 1, almond()) + G(22, -2, -30, 1, almond())), 1.12),
+    protein_bar: () => at(-10, 2, -8, 1.3, chocBar(-48, -4, 80), false),
     half_pita_spread: () => onSide(86, at(0, 12, 0, 1.25, pita2(40, 61, true) + G(0, -15, 0, 1, smear('pb', 24, 10, 62))) + at(12, 44, -8, 1, knife('#c07f3e')), 1.12),
     pita_spread: () => onSide(86, at(-4, -8, 0, 1.15, pita2(40, 62) + smear('labneh', 28, 24, 63)) + at(16, 52, -10, 1, knife('#f2efe6')), 1.1),
     cereal_milk: () => at(0, 14, 0, 1.08, cerealBowl(63), false),
@@ -611,7 +623,7 @@ const DISHES = {
     protein_pudding: () => at(0, 18, 0, 1.25, puddingCup('#c99a6a', '#f6f1ff'), false),
     cookie_tea: () => at(-30, -26, 0, 1.12, teaGlassMug(), false) + at(44, 46, 0, 1, sidePlate(46) + G(-3, -6, -12, 1, teaBiscuit()) + G(5, 9, 8, 1, teaBiscuit(147)), false),
     choc_berries: () => onSide(84, at(-26, -18, -10, 1.3, chocolate(2)) + [[14, 8], [30, 2], [24, 22], [8, 30], [40, 26], [44, 10], [30, 38]].map(([x, y]) => at(x, y, 0, 1.25, blueberry())).join("") + [[-8, 26, -20], [20, 46, 30], [48, 40, 10]].map(([x, y, a]) => at(x, y, a, 1.3, strawberry())).join(""), 1.15),
-    small_bar: () => onSide(80, at(0, 4, -8, 0.95, proteinBar2(50, 26)), 1.12),
+    small_bar: () => at(-8, 6, -8, 1.3, chocBar(-30, -4, 46), false),
     ice_pop: () => onSide(80, at(0, -4, 0, 1.1, popsicle()), 1.15),
     baked_apple: () => onSide(84, at(0, 0, 0, 1.3, bakedApple()), 1.2),
     plant_pudding: () => at(0, 18, 0, 1.25, puddingCup('#f2e2bf', '#e6f4e7'), false),

@@ -81,16 +81,16 @@ function nmlFitHtml(q) {
         <div class="nm-chip-row nml-chips nml-fit" role="group" aria-label="${nmEsc(t('nm_q_fit_title'))}">${chips}</div>
         ${!q.menuOnly && typeof nmcPregChipHtml === 'function' ? `<div class="nm-chip-row nml-chips nmc-preg-row">${nmcPregChipHtml('quiz')}</div>` : ''}`;
 }
-// 'likes': three groups of chips; the sweet things and snacks are little tiles with a picture (her ask 2026-12-25)
+// 'likes': the groups of tiles - since 12-25 her pick (option 21): three in a row, all the same size, no pictures,
+// a chosen tile glows with a check (the pictured snack tiles of the same day were replaced)
 function nmlLikesHtml() {
     const st = nmlState();
-    const pic = id => (typeof nmpLikePic === 'function' ? nmpLikePic(id) : '');
     return `<h3 class="nm-step-title">${nmEsc(t('nm_q_likes_title'))}</h3>
         ${NML_GROUPS.map(g => `<div class="nml-group" data-group="${g}">
             <div class="nm-sheet-label">${NML_GROUP_ICON[g]} ${nmEsc(t('nml_g_' + g))}</div>
-            <div class="nm-chip-row nml-chips${g === 's' ? ' nml-tiles' : ''}" role="group" aria-label="${nmEsc(t('nml_g_' + g))}">${nmlShown(g).map(id => {
-                const on = st[g].includes(id), p = g === 's' ? pic(id) : '';
-                return `<button type="button" class="nm-pick${on ? ' on' : ''}${p ? ' nml-tile' : ''}" aria-pressed="${on}" data-like="${id}" onclick="nmlToggle('${g}', '${id}')">${p}${p ? `<span class="nml-tile-name">${nmEsc(t('nml_' + id))}</span>` : nmEsc(t('nml_' + id))}</button>`;
+            <div class="nml-g3" role="group" aria-label="${nmEsc(t('nml_g_' + g))}">${nmlShown(g).map(id => {
+                const on = st[g].includes(id);
+                return `<button type="button" class="nm-pick nml-t3${on ? ' on' : ''}" aria-pressed="${on}" data-like="${id}" onclick="nmlToggle('${g}', '${id}')">${on ? NML_CHECK : ''}<span>${nmEsc(t('nml_' + id))}</span></button>`;
             }).join('')}</div>
         </div>`).join('')}`;
 }

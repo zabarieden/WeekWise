@@ -5955,7 +5955,8 @@ function fitTileWords(root) {
 // לשוניות של New Me (החלפת ארוחה, וגם הדוגמה בדף המכירה) - מתאימים כשהן נכנסות למסך, בכל מקום שהן נבנות.
 // מ-2026-12-16 (בדיקת השפות): גם שמות מתכונים והקטגוריות שלהם, אריחי מסמכי העסק, ומחברות וטבלאות בתיק - מילה ארוכה
 // ("Rindfleischbällchen", "Husholdningsutgifter", "Geburtstagsfeier") נכנסת שלמה במקום להישבר באמצע. עד 62% מהגודל
-const FIT_WORDS_SELECTOR = '.nm-swap-tab, .recipe-tile-title, .recipe-tile-cat, .sub-tile-title, .nb-cover-label, .bag-table-card-name';
+// (12-25) גם אריחי הטעמים ב-Nourish+, שלושה בשורה ("Zartbitterschokolade", "lehtivihannekset")
+const FIT_WORDS_SELECTOR = '.nm-swap-tab, .recipe-tile-title, .recipe-tile-cat, .sub-tile-title, .nb-cover-label, .bag-table-card-name, .nml-t3 > span';
 // (התור נשמר על הפונקציה עצמה - כך אפשר לקרוא לה גם מקוד שרץ לפני השורה הזו)
 function fitWordsSoon() {
     if (fitWordsSoon.queued) return;

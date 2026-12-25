@@ -438,7 +438,8 @@ function rtgThumb(it) {
     const isImg = /^image\//.test(it.file_type || '');
     const url = it.file_path ? (rcpSigned.get(it.file_path) || {}).url : '';
     if (it.file_path) return `<button type="button" class="rcp-thumb rtg-thumb${isImg && url ? '' : ' is-icon'}" onclick="rtgFileView('${it.id}')" aria-label="${rcpEsc(t('rcp_open'))}">${isImg && url ? `<img src="${rcpEsc(url)}" alt="" loading="lazy">` : RCP_SVG.doc}</button>`;
-    if (it.body_text) return `<button type="button" class="rcp-thumb rtg-thumb is-icon" onclick="rcpMailText('${it.id}')" aria-label="${rcpEsc(t('rcp_mail_text'))}">${RCP_MAIL_SVG}</button>`;
+    // ברשימת "למיון בסוף" הטקסט לא נטען מראש (rcpMailText טוען אותו כשנוגעים)
+    if (it.body_text || (it.status === 'ignored' && !it.file_path)) return `<button type="button" class="rcp-thumb rtg-thumb is-icon" onclick="rcpMailText('${it.id}')" aria-label="${rcpEsc(t('rcp_mail_text'))}">${RCP_MAIL_SVG}</button>`;
     return `<span class="rcp-thumb rtg-thumb is-icon">${RCP_MAIL_SVG}</span>`;
 }
 function rtgMeta(it) {
@@ -565,14 +566,33 @@ function rtgRemove(ids) {
     ids.forEach(id => rtg.sel.delete(id));
     if (set.has(rtg.open)) rtg.open = null;
 }
+// ⏭️ "למיון בסוף" (תיקון 12-25: "קצת נתקע ועבד בדילאי"): יוצא מהרשימה מיד, והשמירה בשרת אחר כך - בחלקים של 150
+// (רשימה ארוכה של מזהים בבקשה אחת נתקעה). אם השמירה נכשלה - הפריטים חוזרים לרשימה
 async function rtgSkip(ids) {
-    ids = ids.filter(id => rtg.items.some(x => x.id === id));
-    if (!ids.length) return;
-    const { error } = await supabaseClient.from('receipt_inbox').update({ status: 'ignored', reviewed_at: new Date().toISOString() }).in('id', ids).eq('user_id', currentUserId);
-    if (error) { showAppToast(t('rcp_mail_err'), 'error'); return; }
+    const rows = ids.map(id => rtg.items.find(x => x.id === id)).filter(Boolean);
+    if (!rows.length) return;
+    ids = rows.map(r => r.id);
+    const now = new Date().toISOString();
     rtgRemove(ids);
+    rows.forEach(r => { r.status = 'ignored'; r.reviewed_at = now; });
+    rtg.ignored = rows.concat(rtg.ignored.filter(x => !ids.includes(x.id)));
     rtg.nIgnored += ids.length;
     showAppToast(t('rtg_skipped_n').replace('{n}', ids.length));
+    rtgPaint();
+    const failed = [];
+    for (let i = 0; i < ids.length; i += 150) {
+        const part = ids.slice(i, i + 150);
+        const { error } = await supabaseClient.from('receipt_inbox').update({ status: 'ignored', reviewed_at: now }).in('id', part).eq('user_id', currentUserId);
+        if (error) failed.push(...part);
+    }
+    if (!failed.length) return;
+    const back = rows.filter(r => failed.includes(r.id));
+    back.forEach(r => { r.status = 'pending_review'; r.reviewed_at = null; });
+    rtg.ignored = rtg.ignored.filter(x => !failed.includes(x.id));
+    rtg.nIgnored = Math.max(0, rtg.nIgnored - back.length);
+    rtg.items = back.concat(rtg.items);
+    rcpMail.items = rtg.items;
+    showAppToast(t('rcp_mail_err'), 'error');
     rtgPaint();
 }
 
@@ -716,14 +736,26 @@ function rtgInfo(it) {
 }
 
 // ---------- דולגו ----------
+// בלי הטקסט המלא של המייל (body_text) - הוא הכבד, והרשימה הזאת לא צריכה אותו (טקסט נטען רק כשפותחים אותו)
+const RTG_IGN_COLS = 'id, subject, from_addr, received_at, created_at, file_path, file_name, file_type, file_hash, dup_of, ai, doc_kind, read_at, status, suggested_scope, confidence, class_source, reason';
 async function rtgLoadIgnored() {
-    const { data } = await supabaseClient.from('receipt_inbox').select('*').eq('user_id', currentUserId).eq('status', 'ignored').order('received_at', { ascending: false }).range(0, 499);
-    rtg.ignored = data || [];
-    rtg.nIgnored = rtg.ignored.length;
+    const uid = currentUserId;
+    rtg.ignLoading = true;
+    const { data, error } = await supabaseClient.from('receipt_inbox').select(RTG_IGN_COLS).eq('user_id', uid).eq('status', 'ignored').order('received_at', { ascending: false }).range(0, 499);
+    rtg.ignLoading = false;
+    if (uid !== currentUserId) return;
+    if (!error) {
+        rtg.ignored = data || [];
+        rtg.nIgnored = rtg.ignored.length;
+    }
     if (rtg.view === 'ignored') rtgRender();
+    // תמונות קטנות - אחרי שהרשימה כבר על המסך
+    const pics = rtg.ignored.filter(x => x.file_path && /^image\//.test(x.file_type || '')).slice(0, 60).map(x => x.file_path);
+    if (pics.length) rcpSign(pics).then(() => { if (rtg.view === 'ignored' && rtgSheetOpen()) rtgRender(); });
 }
 function rtgIgnoredHtml() {
     const rows = rtg.ignored;
+    if (!rows.length && rtg.ignLoading) return rtgHeadHtml('rtg_g_ignored', true) + `<ul class="rtg-list is-ignored" aria-busy="true">${'<li class="rtg-row rtg-skel" aria-hidden="true"><span></span></li>'.repeat(3)}</ul>`;
     return rtgHeadHtml('rtg_g_ignored', true) + (rows.length ? `<ul class="rtg-list is-ignored">${rows.map(it => `<li class="rtg-row">
         <div class="rtg-row-top">
             ${rtgThumb(it)}
@@ -744,11 +776,12 @@ async function rtgRestore(id) {
     // 'kept' = הוחזר ביד, ולא נבדק שוב ככפילות; עותק שסומן לפני הקריאה - נקרא עכשיו
     const upd = { status: 'pending_review', dup_of: 'kept', reviewed_at: null };
     if (it.ai && it.ai.dupFile) { upd.read_at = null; upd.ai = null; }
-    const { error } = await supabaseClient.from('receipt_inbox').update(upd).eq('id', id);
+    // השורה המלאה חוזרת מהשרת (הרשימה של "למיון בסוף" נטענת בלי הטקסט של המייל)
+    const { data: full, error } = await supabaseClient.from('receipt_inbox').update(upd).eq('id', id).eq('user_id', currentUserId).select('*').maybeSingle();
     if (error) { showAppToast(t('rcp_mail_err'), 'error'); return; }
     rtg.ignored = rtg.ignored.filter(x => x.id !== id);
     rtg.nIgnored = rtg.ignored.length;
-    Object.assign(it, upd);
+    Object.assign(it, full || {}, upd);
     rtg.items.unshift(it);
     rcpMail.items = rtg.items;
     rtgPaint();
