@@ -13,7 +13,7 @@
 // והמנהלת). אחרי האישור: GML_PUBLIC = true. בלי GML_CLIENT_ID אין כפתור בכלל
 'use strict';
 
-const GML_CLIENT_ID = '';
+const GML_CLIENT_ID = '378885407818-duehb4usej93sb441c91dlifcba0c1a5.apps.googleusercontent.com';   // פרויקט NOT10 Gmail (מזהה ציבורי, בלי סוד)
 const GML_PUBLIC = false;
 const GML_TEST_EMAILS = [];
 const GML_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
