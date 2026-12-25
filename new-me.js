@@ -801,10 +801,14 @@ function nmThreeMode() { return String((nmProfile && nmProfile.hidden_slots) || 
 // "I didn't choose this... I haven't finished the Nourish process yet, why is it already here?" + two "Energy 3"). Outside the
 // questionnaire screen - My Routine, My Day, the home screen, or after leaving it in the middle - only what was saved counts.
 // The times / names windows (not in the questionnaire) clear nmTimes when they close, so they are a draft only while open
+// ⚡ called ~1,000 times per questionnaire render (every diet / likes check) – by id only: a querySelector with two selectors
+// walked the whole page each time (with the ~9,500 picture nodes the whole questionnaire got stuck, her report 2026-12-25)
 function nmQuizOnScreen() {
     if (!nmQuiz) return false;
     const sec = document.getElementById('new-me-section');
-    return !!(sec && sec.classList.contains('active-tab')) && !document.querySelector('#modal-daily-board.open, #today-peek-content-panel.open');
+    if (!sec || !sec.classList.contains('active-tab')) return false;
+    const open = id => { const el = document.getElementById(id); return !!(el && el.classList.contains('open')); };
+    return !open('modal-daily-board') && !open('today-peek-content-panel');
 }
 function nmDraft() { return nmTimes && (!nmTimes.inQuiz || nmQuizOnScreen()) ? nmTimes : null; }
 function nmDessertActive() { const d = nmDraft(); return d ? !!d.dessert : nmDessertMode(); }

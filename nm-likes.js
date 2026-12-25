@@ -414,13 +414,15 @@ function nmlPicsHtml(q) {
     return `<h3 class="nm-step-title">${nmEsc(t('nm_q_pics_title'))}</h3>
         ${nmlPicSlots(q).map(slot => {
             const on = nmlPicked(q, slot);
+            const full = on.length >= NML_PIC_MAX;
             return `<div class="nml-pics-slot" data-slot="${slot}">
                 <div class="nml-pics-head"><span class="nm-slot-name">${nmEsc(nmSlotName(slot))}</span><span class="nml-pics-max">${nmEsc(t('nm_pics_up_to').replace('{n}', nmFmt(NML_PIC_MAX)))}</span></div>
                 <div class="nml-pics" role="group" aria-label="${nmEsc(nmSlotName(slot))}">${nmlPicOpts(q, slot).map(({ o, id }) => {
                     const sel = on.includes(o);
                     const ik = nmItemKey(q.plan, slot, o);
                     const name = (typeof nmcTitle === 'function' && nmcTitle(ik)) || nmOptText(q.plan, slot, o, true);
-                    return `<button type="button" class="nml-pic${sel ? ' on' : ''}" aria-pressed="${sel}" data-opt="${o}" onclick="nmlPicToggle('${slot}', '${o}')">
+                    const lock = full && !sel;
+                    return `<button type="button" class="nml-pic${sel ? ' on' : ''}${lock ? ' is-locked' : ''}" aria-pressed="${sel}"${lock ? ' aria-disabled="true"' : ''} data-opt="${o}" onclick="nmlPicToggle('${slot}', '${o}')">
                         ${nmpPicHtml(id, { still: true })}
                         <span class="nml-pic-body"><span class="nml-pic-name">${nmEsc(name)}</span>${sel ? nmlPicGramsHtml(q, slot, o) : ''}</span>
                         <span class="nml-pic-check" aria-hidden="true">${NML_CHECK}</span>
@@ -429,7 +431,8 @@ function nmlPicsHtml(q) {
             </div>`;
         }).join('')}`;
 }
-// a tap picks / lets go; a third picture takes the place of the first one picked
+// a tap picks / lets go. Once the group is full the other pictures are locked (her 12-25):
+// to swap, tap a picked one again to free its place; a tap on a locked one only nudges the picked ones
 function nmlPicToggle(slot, opt) {
     const q = typeof nmQuiz !== 'undefined' ? nmQuiz : null;
     if (!q) return;
@@ -440,13 +443,21 @@ function nmlPicToggle(slot, opt) {
     const shown = box ? [...box.querySelectorAll('.nml-pic')].map(b => b.getAttribute('data-opt')) : null;
     let arr = shown ? (Array.isArray(q.pics[slot]) ? q.pics[slot] : []).filter(o => shown.includes(o)).slice(0, NML_PIC_MAX) : nmlPicked(q, slot);
     if (arr.includes(opt)) arr = arr.filter(x => x !== opt);
-    else { arr.push(opt); if (arr.length > NML_PIC_MAX) arr.shift(); }
+    else if (arr.length >= NML_PIC_MAX) {
+        if (box) box.querySelectorAll('.nml-pic.on').forEach(b => { b.classList.remove('is-nudge'); void b.offsetWidth; b.classList.add('is-nudge'); setTimeout(() => b.classList.remove('is-nudge'), 600); });
+        return;
+    }
+    else arr.push(opt);
     q.pics[slot] = arr;
     // only the cards that changed (her 12-22: drawing every picture again on each tap got stuck)
     if (box) {
+        const full = arr.length >= NML_PIC_MAX;
         box.querySelectorAll('.nml-pic').forEach(b => {
             const o = b.getAttribute('data-opt');
             const sel = arr.includes(o);
+            const lock = full && !sel;
+            b.classList.toggle('is-locked', lock);
+            if (lock) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
             if (b.classList.contains('on') === sel) return;
             b.classList.toggle('on', sel);
             b.setAttribute('aria-pressed', String(sel));
