@@ -981,7 +981,7 @@ translations.en = {
     magic_picker_title: "Your magical world",
     magic_rose_name: "Rose Fairy",
     magic_stardust_name: "Stardust",
-    nm_sales_f14: "5 magical themes with sparkles", nm_sales_f16: "Sky is with you all the way: he explains at the start, gives tips, and grows from Sky 1 to Sky 3 as you progress", nm_sales_f17: "A magical world map – every good day lights a stone on the path, and keys from challenges open surprises along the way", nm_sales_f15: "A menu for your own need too: any calorie amount from 1,200 to 4,000, and the day adds up exactly to it",
+    nm_sales_f14: "5 magical themes with sparkles", nm_sales_f16: "Sky is with you all the way: he explains at the start, gives tips, and grows from Sky 1 to Sky 3 as you progress", nm_sales_f17: "A magical world map – every good day lights a stone on the path, and keys from challenges open surprises along the way", nm_sales_f18: "Once a month: up to 2 progress photos – front and side – with a reminder on the 1st, and your weight beside them if you want. All private, and in the Bag too", nm_sales_f15: "A menu for your own need too: any calorie amount from 1,200 to 4,000, and the day adds up exactly to it",
     nm_settings_magic: "Magical theme",
     notes_look_clean: "Clean list",
     notes_look_glass: "Glass",
@@ -3119,7 +3119,7 @@ translations.en = {
     faq_a_reminder_snooze: "It works like a snooze: in the reminder's note, choose to be reminded again in 10 minutes, 30 minutes or an hour, and it comes back until you tap '✓ Done, thanks!' or 'Got it!' (with no answer – again every 10 minutes, up to 6 times). The snooze works even when the app is closed, and if the task was already marked done, it stops on its own. The next reminder doesn’t jump to another device that happens to be open at that moment. You can also type any number of minutes, from 1 to 600.",
     faq_q_reminder_snooze: "How do I get a reminder again later?",
     reminder_snoozed_toast: "Another reminder in 5 minutes ⏰",
-    faq_a_new_me_body: "📏 Measurements: enter waist, hips, arm and thigh in cm (any of them), plus an optional 'Other' measurement with its own name (for example chest). Each measurement gets a card with the latest value, the change since the first measurement and a mini chart; there is one entry per day – saving again on the same date updates it. 📸 Progress photos: add a photo once a week (the same light and pose work best). With two photos or more, a before/after comparison appears – drag on the photo to compare, and tap any photo to choose whether it's 'Before' or 'After', or to delete it. The photos are completely private: they are kept in a private storage area that only this account can reach, they are never shared, and they are deleted together with the account.",
+    faq_a_new_me_body: "📏 Measurements: enter waist, hips, arm and thigh in cm (any of them), plus an optional 'Other' measurement with its own name (for example chest). Each measurement gets a card with the latest value, the change since the first measurement and a mini chart; there is one entry per day – saving again on the same date updates it. 📸 Progress photos: once a month, up to 2 photos – one spot for the front and one for the side – and from the 1st of the month a small reminder waits on the main screen. Next to the photos you can note your weight if you want (weigh in whenever you like). The photos also wait in “My Bag”, in a pocket of their own. With two photos or more, a before/after comparison appears – drag on the photo to compare, and tap any photo to choose whether it's 'Before' or 'After', or to delete it. The photos are completely private: they are kept in a private storage area that only this account can reach, they are never shared, and they are deleted together with the account.",
     faq_q_new_me_body: "Where are measurements and progress photos, and who can see the photos?",
     faq_a_new_me_checkin: "Every day from 19:30, a '🌙 How was today?' card appears in NOT10 Nourish+'s whole day (on the side) with three quick questions on a 1–5 scale: hunger, energy and mood. After saving, it shrinks to a small summary that can still be edited. In 📅 Monthly calendar, each day shows its mood emoji, and the 'Check-in vs. the menu' card compares the month's averages on days the menu was kept (3+ meals checked) with the other days – to see whether the menu is filling and gives energy.",
     faq_q_new_me_checkin: "What is the evening check-in?",
@@ -3307,7 +3307,7 @@ translations.en = {
     nm_photo_before: "Before",
     nm_photo_tip: "Tip: once a week, same light, same pose, same spot.",
     nm_photo_add: "Add a photo",
-    nm_photo_privacy: "Photos are private: they are stored only in this account, and no one else can see them.",
+    nm_photo_privacy: "Photos are private: they are stored only in this account, and no one else can see them.", nm_pm_title: "This month's photos", nm_pm_front: "Front", nm_pm_side: "Side", nm_pm_weight_ph: "Weight (optional)", nm_pm_full: "There are already 2 photos this month. To swap one, tap it and delete it.", nm_pm_tip: "Tip: on the 1st of the month, in the same light, pose and place.", nm_pm_nudge_title: "Time for this month's photos", nm_pm_nudge_sub: "Up to 2 photos, front and side – and a weigh-in, if you like",
     nm_month_weight_link: "Weight & chart to the goal → My journey",
     nm_insight_more_data: "A few more check-ins and a pattern will appear here.",
     nm_insight_same: "Pretty similar either way – keep going!",
@@ -4354,4 +4354,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '938';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '939';

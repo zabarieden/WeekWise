@@ -981,7 +981,7 @@ translations.cs = {
     magic_picker_title: "Váš kouzelný svět",
     magic_rose_name: "Růžová víla",
     magic_stardust_name: "Hvězdný prach",
-    nm_sales_f14: "5 kouzelných motivů se třpytkami", nm_sales_f16: "Sky vás provází celou cestou: na začátku vysvětlí, dává tipy a roste od Sky 1 po Sky 3 s vaším pokrokem", nm_sales_f17: "Kouzelná mapa světa – každý dobrý den rozsvítí kámen na stezce a klíče z výzev otevírají překvapení na cestě", nm_sales_f15: "Také jídelníček podle potřeby: libovolný počet kalorií od 1 200 do 4 000 a den vychází přesně na něj",
+    nm_sales_f14: "5 kouzelných motivů se třpytkami", nm_sales_f16: "Sky vás provází celou cestou: na začátku vysvětlí, dává tipy a roste od Sky 1 po Sky 3 s vaším pokrokem", nm_sales_f17: "Kouzelná mapa světa – každý dobrý den rozsvítí kámen na stezce a klíče z výzev otevírají překvapení na cestě", nm_sales_f18: "Jednou měsíčně: až 2 fotky pokroku – zepředu a z boku – s připomenutím 1. dne v měsíci a váhou vedle, když chcete. Vše soukromé, a také v tašce", nm_sales_f15: "Také jídelníček podle potřeby: libovolný počet kalorií od 1 200 do 4 000 a den vychází přesně na něj",
     nm_settings_magic: "Kouzelný motiv",
     notes_look_clean: "Čistý seznam",
     notes_look_glass: "Sklo",
@@ -3122,7 +3122,7 @@ translations.cs = {
     faq_a_reminder_snooze: "Funguje to jako odložení budíku: v lístku připomínky zvolte připomenutí znovu za 10 minut, 30 minut nebo hodinu a bude se vracet, dokud neklepnete na „✓ Hotovo, díky!“ nebo „Rozumím!“ (bez odpovědi – znovu každých 10 minut, až 6krát). Funguje i při zavřené aplikaci, a pokud je úkol už označený jako hotový, sám se zastaví. Další připomínka nepřeskočí na jiné zařízení, které je zrovna otevřené. Můžete také napsat libovolný počet minut, od 1 do 600.",
     faq_q_reminder_snooze: "Jak dostanu připomínku znovu později?",
     reminder_snoozed_toast: "Další připomínka za 5 minut ⏰",
-    faq_a_new_me_body: "📏 Měření: zadejte obvod pasu, boků, paže a stehna v cm (kterékoli z nich) a k tomu volitelnou míru „Jiné“ s vlastním názvem (například hrudník). Každá míra má kartu s poslední hodnotou, změnou od prvního měření a malým grafem; na den připadá jeden záznam – opětovné uložení se stejným datem ho aktualizuje. 📸 Fotky pokroku: přidávejte fotku jednou týdně (nejlépe při stejném světle a ve stejné póze). Od dvou fotek se objeví porovnání před/po – tažením po fotce porovnáte a klepnutím na kteroukoli fotku vyberete, zda je „Před“, nebo „Po“, případně ji smažete. Fotky jsou zcela soukromé: ukládají se v soukromém úložišti, ke kterému má přístup jen tento účet, nikdy se nesdílejí a smažou se spolu s účtem.",
+    faq_a_new_me_body: "📏 Měření: zadejte obvod pasu, boků, paže a stehna v cm (kterékoli z nich) a k tomu volitelnou míru „Jiné“ s vlastním názvem (například hrudník). Každá míra má kartu s poslední hodnotou, změnou od prvního měření a malým grafem; na den připadá jeden záznam – opětovné uložení se stejným datem ho aktualizuje. 📸 Fotky pokroku: jednou měsíčně až 2 fotky – jedno místo pro fotku zepředu a jedno z boku – a od 1. dne v měsíci na hlavní obrazovce čeká malé připomenutí. Vedle fotek si můžete zapsat váhu, pokud chcete (važte se, kdy chcete). Fotky čekají také v „Moje taška“, ve vlastní kapse. Od dvou fotek se objeví porovnání před/po – tažením po fotce porovnáte a klepnutím na kteroukoli fotku vyberete, zda je „Před“, nebo „Po“, případně ji smažete. Fotky jsou zcela soukromé: ukládají se v soukromém úložišti, ke kterému má přístup jen tento účet, nikdy se nesdílejí a smažou se spolu s účtem.",
     faq_q_new_me_body: "Kde jsou měření a fotky pokroku a kdo může fotky vidět?",
     faq_a_new_me_checkin: "Každý den od 19:30 se v části Celý den v NOT10 Nourish+ (po straně) objeví karta „🌙 Jaký byl dnešek?“ se třemi rychlými otázkami na stupnici 1–5: hlad, energie a nálada. Po uložení se zmenší na malé shrnutí, které lze dál upravovat. V 📅 Měsíčním kalendáři má každý den emoji nálady a karta „Check-in vs. menu“ porovnává měsíční průměry dnů, kdy se menu dodrželo (3+ odškrtnutá jídla), s ostatními dny – aby bylo vidět, zda menu zasytí a dodává energii.",
     faq_q_new_me_checkin: "Co je večerní check-in?",
@@ -3310,7 +3310,7 @@ translations.cs = {
     nm_photo_before: "Před",
     nm_photo_tip: "Tip: jednou týdně, při stejném světle, ve stejné póze a na stejném místě.",
     nm_photo_add: "Přidat fotku",
-    nm_photo_privacy: "Fotky jsou soukromé: ukládají se jen v tomto účtu a nikdo jiný je nevidí.",
+    nm_photo_privacy: "Fotky jsou soukromé: ukládají se jen v tomto účtu a nikdo jiný je nevidí.", nm_pm_title: "Fotky tohoto měsíce", nm_pm_front: "Zepředu", nm_pm_side: "Z boku", nm_pm_weight_ph: "Váha (nepovinné)", nm_pm_full: "Tento měsíc už jsou 2 fotky. Chcete-li jednu vyměnit, klepněte na ni a smažte ji.", nm_pm_tip: "Tip: 1. den v měsíci, při stejném světle, ve stejné póze a na stejném místě.", nm_pm_nudge_title: "Čas na fotky tohoto měsíce", nm_pm_nudge_sub: "Až 2 fotky, zepředu a z boku – a když chcete, i váhu",
     nm_month_weight_link: "Hmotnost a graf k cíli → Moje cesta",
     nm_insight_more_data: "Ještě pár check-inů a objeví se tu vzorec.",
     nm_insight_same: "V obou případech dost podobné – jen tak dál!",
@@ -4366,4 +4366,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '938';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '939';

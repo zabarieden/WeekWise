@@ -293,6 +293,7 @@ function bagFillContent(content) {
     const has = s => String(s || '').toLowerCase().includes(q);
     if (bagFilter === 'tasks') { bagFillTasks(content, q, has); return false; }
     if (bagFilter === 'all' && !q) content.appendChild(bagBuildTasksCard());
+    if (bagFilter === 'all' && !q && typeof hasNewMe !== 'undefined' && hasNewMe) content.appendChild(bagBuildNmPhotosCard());
     const filtered = bagFilter !== 'all' || !!q;
     let shown = 0;
     projectsCache.forEach(p => {
@@ -349,6 +350,24 @@ function bagBuildPocketCard(p, nbs, tbs, tasks, opts = {}) {
         card.appendChild(row);
     }
     if (tasks.length) card.appendChild(bagBuildTaskList(bagSortTasks(tasks)));
+    return card;
+}
+
+// 📸 תמונות ההתקדמות של NOT10 Nourish+ - כיס משלהן בתיק, רק למי שיש לו Nourish+ ורק לתמונות (בקשתה 2026-12-25).
+// התמונות עצמן נטענות מ-Nourish+ (nmBagPhotosFill ב-new-me.js); נגיעה פותחת את מסך התמונות
+function bagBuildNmPhotosCard() {
+    const card = document.createElement('section');
+    card.className = 'bag-pocket bag-nm-photos';
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'bag-pocket-head';
+    head.innerHTML = `<span class="bag-pocket-icon" aria-hidden="true">📸</span><span class="bag-pocket-name">${bagEsc(t('nm_tile_photos'))}</span>${BAG_CHEVRON_SVG}`;
+    head.onclick = () => openNewMe('photos');
+    card.appendChild(head);
+    const row = document.createElement('div');
+    row.className = 'bag-pocket-row bag-nm-photos-row';
+    card.appendChild(row);
+    if (typeof nourishCall === 'function') nourishCall('nmBagPhotosFill', row);
     return card;
 }
 

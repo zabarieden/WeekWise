@@ -981,7 +981,7 @@ translations.vi = {
     magic_picker_title: "Thế giới phép thuật của bạn",
     magic_rose_name: "Tiên hoa hồng",
     magic_stardust_name: "Bụi sao",
-    nm_sales_f14: "5 giao diện phép thuật lấp lánh", nm_sales_f16: "Sky đồng hành suốt chặng đường: giải thích lúc đầu, đưa lời khuyên, và lớn dần từ Sky 1 đến Sky 3 khi bạn tiến bộ", nm_sales_f17: "Bản đồ thế giới kỳ diệu – mỗi ngày tốt thắp sáng một viên đá trên lối đi, và chìa khóa từ thử thách mở ra bất ngờ dọc đường", nm_sales_f15: "Cũng có thực đơn theo nhu cầu: bất kỳ lượng calo nào từ 1.200 đến 4.000, và tổng cả ngày đúng bằng con số đó",
+    nm_sales_f14: "5 giao diện phép thuật lấp lánh", nm_sales_f16: "Sky đồng hành suốt chặng đường: giải thích lúc đầu, đưa lời khuyên, và lớn dần từ Sky 1 đến Sky 3 khi bạn tiến bộ", nm_sales_f17: "Bản đồ thế giới kỳ diệu – mỗi ngày tốt thắp sáng một viên đá trên lối đi, và chìa khóa từ thử thách mở ra bất ngờ dọc đường", nm_sales_f18: "Mỗi tháng một lần: tối đa 2 ảnh tiến trình – phía trước và bên hông – có nhắc nhở vào ngày 1, và ghi cân nặng bên cạnh nếu bạn muốn. Tất cả đều riêng tư, và có cả trong túi", nm_sales_f15: "Cũng có thực đơn theo nhu cầu: bất kỳ lượng calo nào từ 1.200 đến 4.000, và tổng cả ngày đúng bằng con số đó",
     nm_settings_magic: "Giao diện phép thuật",
     notes_look_clean: "Danh sách gọn",
     notes_look_glass: "Kính",
@@ -3118,7 +3118,7 @@ translations.vi = {
     faq_a_reminder_snooze: "Nó hoạt động như báo thức hoãn: trong ghi chú nhắc nhở, chọn nhắc lại sau 10 phút, 30 phút hoặc 1 giờ, và nó sẽ quay lại cho đến khi bạn chạm «✓ Đã xong, cảm ơn!» hoặc «Đã hiểu!» (nếu không phản hồi – lại mỗi 10 phút, tối đa 6 lần). Vẫn hoạt động khi ứng dụng đóng, và tự dừng nếu việc đã được đánh dấu xong. Lời nhắc tiếp theo không chuyển sang thiết bị khác đang mở vào lúc đó. Bạn cũng có thể nhập số phút bất kỳ, từ 1 đến 600.",
     faq_q_reminder_snooze: "Làm sao để được nhắc lại sau?",
     reminder_snoozed_toast: "Sẽ nhắc lại sau 5 phút ⏰",
-    faq_a_new_me_body: "📏 Số đo cơ thể: nhập vòng eo, vòng hông, vòng bắp tay và vòng đùi theo cm (bất kỳ số đo nào), cùng một số đo ‘Khác’ không bắt buộc với tên riêng (ví dụ vòng ngực). Mỗi số đo có một thẻ với giá trị mới nhất, mức thay đổi kể từ lần đo đầu tiên và biểu đồ nhỏ; mỗi ngày có một bản ghi – lưu lại vào cùng ngày sẽ cập nhật bản ghi đó. 📸 Ảnh tiến trình: thêm ảnh mỗi tuần một lần (cùng ánh sáng và tư thế là tốt nhất). Từ hai ảnh trở lên sẽ xuất hiện phần so sánh trước/sau – kéo trên ảnh để so sánh, và chạm vào bất kỳ ảnh nào để chọn đó là ‘Trước’ hay ‘Sau’, hoặc để xóa. Ảnh hoàn toàn riêng tư: được lưu trong khu vực lưu trữ riêng mà chỉ tài khoản này truy cập được, không bao giờ được chia sẻ, và sẽ bị xóa cùng với tài khoản.",
+    faq_a_new_me_body: "📏 Số đo cơ thể: nhập vòng eo, vòng hông, vòng bắp tay và vòng đùi theo cm (bất kỳ số đo nào), cùng một số đo ‘Khác’ không bắt buộc với tên riêng (ví dụ vòng ngực). Mỗi số đo có một thẻ với giá trị mới nhất, mức thay đổi kể từ lần đo đầu tiên và biểu đồ nhỏ; mỗi ngày có một bản ghi – lưu lại vào cùng ngày sẽ cập nhật bản ghi đó. 📸 Ảnh tiến trình: mỗi tháng một lần, tối đa 2 ảnh – một chỗ cho ảnh phía trước và một chỗ cho ảnh bên hông – và từ ngày 1 hằng tháng, một lời nhắc nhỏ chờ trên màn hình chính. Bên cạnh ảnh, bạn có thể ghi cân nặng nếu muốn (cân lúc nào cũng được). Ảnh cũng nằm trong “Túi của tôi”, ở một ngăn riêng. Từ hai ảnh trở lên sẽ xuất hiện phần so sánh trước/sau – kéo trên ảnh để so sánh, và chạm vào bất kỳ ảnh nào để chọn đó là ‘Trước’ hay ‘Sau’, hoặc để xóa. Ảnh hoàn toàn riêng tư: được lưu trong khu vực lưu trữ riêng mà chỉ tài khoản này truy cập được, không bao giờ được chia sẻ, và sẽ bị xóa cùng với tài khoản.",
     faq_q_new_me_body: "Số đo và ảnh tiến trình ở đâu, và ai có thể xem ảnh?",
     faq_a_new_me_checkin: "Mỗi ngày từ 19:30, thẻ “🌙 Hôm nay thế nào?” xuất hiện trong Cả ngày của NOT10 Nourish+ (ở bên cạnh) với ba câu hỏi nhanh theo thang 1–5: độ đói, năng lượng và tâm trạng. Sau khi lưu, thẻ thu gọn thành một bản tóm tắt nhỏ vẫn có thể chỉnh sửa. Trong 📅 Lịch tháng, mỗi ngày hiển thị biểu tượng cảm xúc của tâm trạng, và thẻ “Check-in so với thực đơn” so sánh mức trung bình trong tháng của những ngày theo đúng thực đơn (đánh dấu 3+ bữa) với các ngày còn lại – để xem thực đơn có đủ no và cho năng lượng không.",
     faq_q_new_me_checkin: "Check-in buổi tối là gì?",
@@ -3306,7 +3306,7 @@ translations.vi = {
     nm_photo_before: "Trước",
     nm_photo_tip: "Mẹo: mỗi tuần một lần, cùng ánh sáng, cùng tư thế, cùng chỗ.",
     nm_photo_add: "Thêm ảnh",
-    nm_photo_privacy: "Ảnh là riêng tư: chỉ được lưu trong tài khoản này, và không ai khác có thể xem.",
+    nm_photo_privacy: "Ảnh là riêng tư: chỉ được lưu trong tài khoản này, và không ai khác có thể xem.", nm_pm_title: "Ảnh của tháng này", nm_pm_front: "Phía trước", nm_pm_side: "Bên hông", nm_pm_weight_ph: "Cân nặng (không bắt buộc)", nm_pm_full: "Tháng này đã có 2 ảnh. Để thay một ảnh, chạm vào ảnh đó và xóa.", nm_pm_tip: "Mẹo: vào ngày 1 hằng tháng, cùng ánh sáng, tư thế và nơi chụp.", nm_pm_nudge_title: "Đến lúc chụp ảnh của tháng này", nm_pm_nudge_sub: "Tối đa 2 ảnh, phía trước và bên hông – và cả cân nặng nếu bạn muốn",
     nm_month_weight_link: "Cân nặng & biểu đồ đến mục tiêu → Hành trình của tôi",
     nm_insight_more_data: "Thêm vài lần check-in nữa là một xu hướng sẽ hiện ra ở đây.",
     nm_insight_same: "Khá giống nhau ở cả hai trường hợp – cứ tiếp tục nhé!",
@@ -4360,4 +4360,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '938';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '939';

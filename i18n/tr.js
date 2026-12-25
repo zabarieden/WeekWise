@@ -981,7 +981,7 @@ translations.tr = {
     magic_picker_title: "Büyülü dünyan",
     magic_rose_name: "Gül Perisi",
     magic_stardust_name: "Yıldız Tozu",
-    nm_sales_f14: "Işıltılı 5 büyülü tema", nm_sales_f16: "Sky tüm yol boyunca yanında: başta anlatır, ipuçları verir ve ilerledikçe Sky 1'den Sky 3'e büyür", nm_sales_f17: "Büyülü bir dünya haritası – her iyi gün patikada bir taşı yakar, görevlerden gelen anahtarlar yol boyunca sürprizler açar", nm_sales_f15: "İhtiyacına göre bir menü de: 1.200 ile 4.000 arasında istediğin kalori, ve gün tam olarak ona ulaşır",
+    nm_sales_f14: "Işıltılı 5 büyülü tema", nm_sales_f16: "Sky tüm yol boyunca yanında: başta anlatır, ipuçları verir ve ilerledikçe Sky 1'den Sky 3'e büyür", nm_sales_f17: "Büyülü bir dünya haritası – her iyi gün patikada bir taşı yakar, görevlerden gelen anahtarlar yol boyunca sürprizler açar", nm_sales_f18: "Ayda bir: önden ve yandan en fazla 2 ilerleme fotoğrafı – ayın 1'inde hatırlatma ve istersen yanında kilon. Hepsi gizli, çantada da", nm_sales_f15: "İhtiyacına göre bir menü de: 1.200 ile 4.000 arasında istediğin kalori, ve gün tam olarak ona ulaşır",
     nm_settings_magic: "Büyülü tema",
     notes_look_clean: "Sade liste",
     notes_look_glass: "Cam",
@@ -3118,7 +3118,7 @@ translations.tr = {
     faq_a_reminder_snooze: "Erteleme gibi çalışır: hatırlatmanın notunda 10 dakika, 30 dakika ya da 1 saat sonra tekrar hatırlatılmayı seç; «✓ Tamamdır, teşekkürler!» ya da «Anladım!»a dokunana kadar geri gelir (yanıt yoksa her 10 dakikada bir, en fazla 6 kez). Uygulama kapalıyken de çalışır, görev zaten yapıldı olarak işaretlendiyse kendiliğinden durur. Sonraki hatırlatma, o an açık olan başka bir cihaza geçmez. 1’den 600’e kadar istediğin dakikayı da yazabilirsin.",
     faq_q_reminder_snooze: "Bir hatırlatmayı daha sonra tekrar nasıl alırım?",
     reminder_snoozed_toast: "5 dakika sonra bir hatırlatma daha ⏰",
-    faq_a_new_me_body: "📏 'Vücut ölçüleri': bel, kalça, kol ve uyluk ölçülerini cm olarak gir (herhangi biri yeterli); ayrıca kendi adı olan isteğe bağlı bir 'Diğer' ölçüsü ekleyebilirsin (örneğin göğüs). Her ölçü için en son değeri, ilk ölçümden bu yana değişimi ve küçük bir grafiği gösteren bir kart oluşur; günde bir kayıt vardır – aynı tarihte yeniden kaydetmek onu günceller. 📸 'İlerleme fotoları': haftada bir fotoğraf ekle (aynı ışık ve poz en iyi sonucu verir). İki veya daha fazla fotoğraf olduğunda önce/sonra karşılaştırması görünür – karşılaştırmak için fotoğrafın üzerinde sürükle ve 'Önce' mi 'Sonra' mı olacağını seçmek ya da silmek için herhangi bir fotoğrafa dokun. Fotoğraflar tamamen gizlidir: yalnızca bu hesabın erişebildiği özel bir depolama alanında tutulur, asla paylaşılmaz ve hesapla birlikte silinir.",
+    faq_a_new_me_body: "📏 'Vücut ölçüleri': bel, kalça, kol ve uyluk ölçülerini cm olarak gir (herhangi biri yeterli); ayrıca kendi adı olan isteğe bağlı bir 'Diğer' ölçüsü ekleyebilirsin (örneğin göğüs). Her ölçü için en son değeri, ilk ölçümden bu yana değişimi ve küçük bir grafiği gösteren bir kart oluşur; günde bir kayıt vardır – aynı tarihte yeniden kaydetmek onu günceller. 📸 İlerleme fotoğrafları: ayda bir, en fazla 2 fotoğraf – biri önden, biri yandan için bir yer – ve ayın 1'inden itibaren ana ekranda küçük bir hatırlatma seni bekler. Fotoğrafların yanına istersen kilonu yazabilirsin (istediğin zaman tartıl). Fotoğraflar “Çantam” içinde, kendilerine ait bir cepte de durur. İki veya daha fazla fotoğraf olduğunda önce/sonra karşılaştırması görünür – karşılaştırmak için fotoğrafın üzerinde sürükle ve 'Önce' mi 'Sonra' mı olacağını seçmek ya da silmek için herhangi bir fotoğrafa dokun. Fotoğraflar tamamen gizlidir: yalnızca bu hesabın erişebildiği özel bir depolama alanında tutulur, asla paylaşılmaz ve hesapla birlikte silinir.",
     faq_q_new_me_body: "Ölçüler ve ilerleme fotoğrafları nerede, fotoğrafları kim görebilir?",
     faq_a_new_me_checkin: "Her gün 19:30'dan itibaren NOT10 Nourish+'ın “Bütün gün” bölümünde (yan tarafta) “🌙 Bugün nasıldı?” kartı çıkar; 1–5 ölçeğinde üç kısa soru vardır: açlık, enerji ve ruh hali. Kaydettikten sonra hâlâ düzenlenebilen küçük bir özete dönüşür. 📅 Aylık takvimde her gün ruh halinin emojisini gösterir; “Değerlendirme ve menü” kartı ise menüye uyulan günlerin (3+ öğün işaretli) aylık ortalamalarını diğer günlerle karşılaştırır – menünün doyurup doyurmadığını ve enerji verip vermediğini görmek için.",
     faq_q_new_me_checkin: "Akşam değerlendirmesi nedir?",
@@ -3306,7 +3306,7 @@ translations.tr = {
     nm_photo_before: "Önce",
     nm_photo_tip: "İpucu: haftada bir, aynı ışık, aynı poz, aynı yer.",
     nm_photo_add: "Fotoğraf ekle",
-    nm_photo_privacy: "Fotoğraflar gizlidir: yalnızca bu hesapta saklanır ve başka hiç kimse göremez.",
+    nm_photo_privacy: "Fotoğraflar gizlidir: yalnızca bu hesapta saklanır ve başka hiç kimse göremez.", nm_pm_title: "Bu ayın fotoğrafları", nm_pm_front: "Önden", nm_pm_side: "Yandan", nm_pm_weight_ph: "Kilo (isteğe bağlı)", nm_pm_full: "Bu ay zaten 2 fotoğraf var. Birini değiştirmek için ona dokun ve sil.", nm_pm_tip: "İpucu: ayın 1'inde, aynı ışıkta, aynı pozda ve aynı yerde.", nm_pm_nudge_title: "Bu ayın fotoğraflarının zamanı", nm_pm_nudge_sub: "Önden ve yandan en fazla 2 fotoğraf – istersen kilo da",
     nm_month_weight_link: "Kilo ve hedefe kadar grafik → Yolculuğum",
     nm_insight_more_data: "Birkaç değerlendirme daha olunca burada bir örüntü belirecek.",
     nm_insight_same: "Her iki durumda da oldukça benzer – böyle devam!",
@@ -4361,4 +4361,4 @@ translations.tr = {
     faq_q_contact_support: "Destekle nasıl iletişime geçerim ve yanıt almak ne kadar sürer?", faq_a_contact_support: "Ayarlar'daki aynı 📬 Bize Ulaş butonu, desteğe ulaşmanın da yoludur - bu uygulama bir destek ekibi tarafından değil, tek bir geliştirici tarafından oluşturulur ve bakımı yapılır, bu yüzden her mesaj kişisel olarak okunur. Sabit garantili bir yanıt süresi yoktur, ama gerçek sorunlar ciddiye alınır ve mümkün olan en kısa sürede incelenir.",
     faq_q_delete_account: "Hesabımı kalıcı olarak nasıl silerim?", faq_a_delete_account: "Ayarlar > Hesap ve Güvenlik bölümünün en altında bir Hesabı Sil seçeneği var - bu kesin ve geri alınamaz, bu yüzden onaylamak için 'SİL' yazman gerekir. Yüklediğin fotoğraflar dahil her şey silinir. Google Calendar bağlıysa uygulama önce bağlantıyı keser – Google Calendar'ın kendisinden hiçbir şey silinmez.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '938';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.tr = '939';

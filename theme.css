@@ -19326,6 +19326,26 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 @keyframes hfDoneIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .home-focus-layer .hf-all-done { animation: none; } }
 
+/* 📸 Nourish+ - התמונות של החודש (2026-12-25): שני מקומות (מלפנים / מהצד), משקל לבחירה, ובתיק כיס משלהן */
+.nm-pm-card .nm-slot-name { margin-bottom: 10px; }
+.nm-pm-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nm-pm-slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; aspect-ratio: 3 / 4; border-radius: 18px; overflow: hidden; padding: 0; cursor: pointer; background: color-mix(in srgb, var(--accent-purple) 10%, var(--bg-row)); border: 1.5px solid color-mix(in srgb, var(--accent-purple) 38%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent-purple) 18%, transparent); color: var(--text-primary); font: inherit; box-sizing: border-box; }
+.nm-pm-slot.is-off { opacity: .45; cursor: default; box-shadow: none; }
+.nm-pm-cam { font-size: 1.7rem; line-height: 1; }
+.nm-pm-name { display: inline-flex; align-items: center; gap: 5px; font-size: .86rem; font-weight: 700; max-width: 100%; padding: 0 6px; box-sizing: border-box; text-align: center; overflow-wrap: anywhere; }
+.nm-pm-slot.has img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nm-pm-slot.has .nm-pm-name { position: absolute; bottom: 0; left: 0; right: 0; justify-content: center; padding: 18px 6px 7px; background: linear-gradient(transparent, rgba(0, 0, 0, .6)); color: #fff; }
+.nm-pm-slot.has .nm-pm-name svg { width: 14px; height: 14px; flex-shrink: 0; }
+.nm-pm-weight { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.nm-pm-weight input { flex: 1 1 auto; min-width: 0; border: 1px solid var(--border-color); background: var(--bg-row); color: var(--text-primary); border-radius: 14px; padding: 11px 12px; font: inherit; font-size: 1rem; box-sizing: border-box; }
+.nm-pm-weight .nm-btn-small { flex-shrink: 0; width: auto; }
+.nm-pm-wl { font-size: 1.15rem; flex-shrink: 0; }
+.nm-pm-wlast { margin: 8px 0 0; font-size: .8rem; color: var(--text-secondary); text-align: center; }
+.bag-nm-photos { --pocket: var(--accent-purple); }
+.bag-nm-photo { position: relative; flex: 0 0 auto; width: 66px; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; padding: 0; border: 1.5px solid color-mix(in srgb, var(--accent-purple) 40%, transparent); background: var(--bg-row); cursor: pointer; }
+.bag-nm-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bag-nm-photo span { position: absolute; bottom: 0; left: 0; right: 0; padding: 10px 3px 3px; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); color: #fff; font-size: .6rem; font-weight: 700; text-align: center; white-space: nowrap; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

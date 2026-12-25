@@ -981,7 +981,7 @@ translations.sv = {
     magic_picker_title: "Din magiska värld",
     magic_rose_name: "Rosfé",
     magic_stardust_name: "Stjärnstoft",
-    nm_sales_f14: "5 magiska teman med glitter", nm_sales_f16: "Sky följer med hela vägen: förklarar i början, ger tips och växer från Sky 1 till Sky 3 i takt med dina framsteg", nm_sales_f17: "En magisk världskarta – varje bra dag tänder en sten på stigen, och nycklar från utmaningar öppnar överraskningar på vägen", nm_sales_f15: "Även en meny efter behov: valfri kalorimängd mellan 1 200 och 4 000, och dagen landar exakt på den",
+    nm_sales_f14: "5 magiska teman med glitter", nm_sales_f16: "Sky följer med hela vägen: förklarar i början, ger tips och växer från Sky 1 till Sky 3 i takt med dina framsteg", nm_sales_f17: "En magisk världskarta – varje bra dag tänder en sten på stigen, och nycklar från utmaningar öppnar överraskningar på vägen", nm_sales_f18: "En gång i månaden: upp till 2 framstegsbilder – framifrån och från sidan – med en påminnelse den 1:a och vikten bredvid om du vill. Allt privat, och även i väskan", nm_sales_f15: "Även en meny efter behov: valfri kalorimängd mellan 1 200 och 4 000, och dagen landar exakt på den",
     nm_settings_magic: "Magiskt tema",
     notes_look_clean: "Ren lista",
     notes_look_glass: "Glas",
@@ -3118,7 +3118,7 @@ translations.sv = {
     faq_a_reminder_snooze: "Det fungerar som snooze: i påminnelsens lapp väljer du att bli påmind igen om 10 minuter, 30 minuter eller en timme, och den kommer tillbaka tills du trycker på ”✓ Klart, tack!” eller ”Uppfattat!” (utan svar – igen var tionde minut, upp till 6 gånger). Det fungerar även när appen är stängd, och om uppgiften redan är markerad som klar slutar den av sig själv. Nästa påminnelse hoppar inte över till en annan enhet som råkar vara öppen just då. Du kan också skriva valfritt antal minuter, från 1 till 600.",
     faq_q_reminder_snooze: "Hur får jag en påminnelse igen senare?",
     reminder_snoozed_toast: "Ny påminnelse om 5 minuter ⏰",
-    faq_a_new_me_body: "📏 Kroppsmått: ange midja, höfter, arm och lår i cm (vilka du vill), plus ett valfritt mått ”Annat” med eget namn (till exempel bröst). Varje mått får ett kort med det senaste värdet, förändringen sedan första mätningen och en minigraf; det finns en registrering per dag – sparar du igen samma datum uppdateras den. 📸 Framstegsbilder: lägg till en bild en gång i veckan (samma ljus och pose fungerar bäst). Med två bilder eller fler visas en före/efter-jämförelse – dra på bilden för att jämföra, och tryck på valfri bild för att välja om den är ”Före” eller ”Efter”, eller för att ta bort den. Bilderna är helt privata: de sparas i ett privat lagringsutrymme som bara det här kontot kommer åt, de delas aldrig och de raderas tillsammans med kontot.",
+    faq_a_new_me_body: "📏 Kroppsmått: ange midja, höfter, arm och lår i cm (vilka du vill), plus ett valfritt mått ”Annat” med eget namn (till exempel bröst). Varje mått får ett kort med det senaste värdet, förändringen sedan första mätningen och en minigraf; det finns en registrering per dag – sparar du igen samma datum uppdateras den. 📸 Framstegsbilder: en gång i månaden, upp till 2 bilder – en plats framifrån och en från sidan – och från den 1:a i månaden väntar en liten påminnelse på huvudskärmen. Bredvid bilderna kan du skriva in din vikt om du vill (väg dig när du vill). Bilderna finns också i ”Min väska”, i ett eget fack. Med två bilder eller fler visas en före/efter-jämförelse – dra på bilden för att jämföra, och tryck på valfri bild för att välja om den är ”Före” eller ”Efter”, eller för att ta bort den. Bilderna är helt privata: de sparas i ett privat lagringsutrymme som bara det här kontot kommer åt, de delas aldrig och de raderas tillsammans med kontot.",
     faq_q_new_me_body: "Var finns kroppsmåtten och framstegsbilderna, och vem kan se bilderna?",
     faq_a_new_me_checkin: "Varje dag från 19:30 visas ett kort '🌙 Hur var dagen?' under Hela dagen i NOT10 Nourish+ (på sidan) med tre snabba frågor på en skala 1–5: hunger, energi och humör. När det sparats krymper det till en liten sammanfattning som fortfarande kan redigeras. I 📅 Månadskalender visar varje dag sin humör-emoji, och kortet 'Incheckning vs. menyn' jämför månadens snitt för dagar då menyn följdes (3+ måltider avbockade) med övriga dagar – för att se om menyn mättar och ger energi.",
     faq_q_new_me_checkin: "Vad är kvällsincheckningen?",
@@ -3306,7 +3306,7 @@ translations.sv = {
     nm_photo_before: "Före",
     nm_photo_tip: "Tips: en gång i veckan, samma ljus, samma pose, samma plats.",
     nm_photo_add: "Lägg till en bild",
-    nm_photo_privacy: "Bilderna är privata: de sparas bara i det här kontot och ingen annan kan se dem.",
+    nm_photo_privacy: "Bilderna är privata: de sparas bara i det här kontot och ingen annan kan se dem.", nm_pm_title: "Månadens bilder", nm_pm_front: "Framifrån", nm_pm_side: "Från sidan", nm_pm_weight_ph: "Vikt (valfritt)", nm_pm_full: "Det finns redan 2 bilder den här månaden. Tryck på en och radera den för att byta.", nm_pm_tip: "Tips: den 1:a i månaden, i samma ljus, samma pose och på samma plats.", nm_pm_nudge_title: "Dags för månadens bilder", nm_pm_nudge_sub: "Upp till 2 bilder, framifrån och från sidan – och vikten, om du vill",
     nm_month_weight_link: "Vikt & graf mot målet → Min resa",
     nm_insight_more_data: "Några incheckningar till så dyker ett mönster upp här.",
     nm_insight_same: "Ganska lika i båda fallen – fortsätt så!",
@@ -4362,4 +4362,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '938';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '939';

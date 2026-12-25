@@ -1556,7 +1556,7 @@ function nmGoodDayChecks() { return Math.min(3, nmActiveOrder().length); }
 // מה ש-New Me זוכר במכשיר (סיור שנראה, הזמנות חד-פעמיות, היומן בתפריט) - נמחק כשאין עדיין פרופיל, כך שמי שמתחיל/ה
 // מחדש רואה הכול כמו בפעם הראשונה (המפתחות, המחשב וההעדפות של החדר - ר' roomLoad)
 function nmClearLocalFlags() {
-    const keys = ['weekwise_nm_tour_seen', 'weekwise_nm_me1_intro_seen', 'weekwise_nm_ch_seen_ended', 'weekwise_nm_ch_suggest_hidden', 'weekwise_nm_photo_nudge_week'];
+    const keys = ['weekwise_nm_tour_seen', 'weekwise_nm_me1_intro_seen', 'weekwise_nm_ch_seen_ended', 'weekwise_nm_ch_suggest_hidden', 'weekwise_nm_photo_nudge_week', 'weekwise_nm_photo_nudge_month'];
     if (currentUserId) keys.push(nmMagicOfferKey(), nmDiaryMenuKey());
     try { keys.forEach(k => localStorage.removeItem(k)); } catch {}
     if (typeof updateDiaryMenuItem === 'function') updateDiaryMenuItem();
@@ -1683,7 +1683,7 @@ function nmPickSalesPlan(plan) {
 const NEW_ME_SALES_GROUPS = [
     ['nm_sales_g_menu', ['nm_sales_f1', 'nm_sales_f15', 'nm_sales_f5', 'nm_sales_f8', 'nm_sales_f6', 'nm_sales_f4']],
     ['nm_sales_g_track', ['nm_sales_f2', 'nm_sales_f10', 'nm_sales_f11', 'nm_sales_f3']],
-    ['nm_sales_g_journey', ['nm_sales_f17', 'nm_sales_f12', 'nm_sales_f16', 'nm_sales_f7', 'nm_sales_f13', 'nm_sales_f14']],
+    ['nm_sales_g_journey', ['nm_sales_f17', 'nm_sales_f12', 'nm_sales_f16', 'nm_sales_f7', 'nm_sales_f18', 'nm_sales_f13', 'nm_sales_f14']],
 ];
 // "תפריט גמיש" בולט עם זוהר עדין - כדי שיבינו אותו (בקשתה 2026-12-12: "שיהיה יותר ברור וגם שיהיה זוהר קצת")
 const NEW_ME_SALES_GLOW = ['nm_sales_f8'];
@@ -4654,23 +4654,25 @@ async function nmSaveCheckin(btn) {
     nmAwardBadges();
 }
 
-// ---------- תמונה שבועית: תזכורת עדינה במסך הראשי ----------
+// ---------- 📸 תמונות החודש: תזכורת עדינה במסך הראשי ----------
+// פעם בחודש (בקשתה 2026-12-25: "כל 1 לחודש מצלמים"): מה-1 לחודש ועד שיש תמונה החודש (או ✕ לחודש הזה) - במקום התזכורת השבועית
 function nmPhotoNudgeHtml() {
-    if (nmLastPhotoDay && nmDaysBetween(nmLastPhotoDay, getLocalDateString()) < 7) return '';
+    const month = nmMonthOf(getLocalDateString());
+    if (nmLastPhotoDay && nmMonthOf(nmLastPhotoDay) === month) return '';
     let dismissed = null;
-    try { dismissed = localStorage.getItem('weekwise_nm_photo_nudge_week'); } catch { /* ok */ }
-    if (dismissed === nmWeekStart()) return '';
+    try { dismissed = localStorage.getItem('weekwise_nm_photo_nudge_month'); } catch { /* ok */ }
+    if (dismissed === month) return '';
     return `
         <div class="nm-nudge">
             <button type="button" class="nm-nudge-main" onclick="nmGo('photos')">
                 <span class="nm-nudge-icon" aria-hidden="true">📸</span>
-                <span class="nm-nudge-text"><b>${nmEsc(t(nmLastPhotoDay ? 'nm_photo_nudge_title' : 'nm_photo_nudge_first'))}</b><span>${nmEsc(t('nm_photo_nudge_sub'))}</span></span>
+                <span class="nm-nudge-text"><b>${nmEsc(t(nmLastPhotoDay ? 'nm_pm_nudge_title' : 'nm_photo_nudge_first'))}</b><span>${nmEsc(t('nm_pm_nudge_sub'))}</span></span>
             </button>
             <button type="button" class="nm-nudge-x" onclick="nmDismissPhotoNudge(this)" aria-label="${nmEsc(t('nm_remove'))}">✕</button>
         </div>`;
 }
 function nmDismissPhotoNudge(btn) {
-    try { localStorage.setItem('weekwise_nm_photo_nudge_week', nmWeekStart()); } catch { /* ok */ }
+    try { localStorage.setItem('weekwise_nm_photo_nudge_month', nmMonthOf(getLocalDateString())); } catch { /* ok */ }
     const el = btn.closest('.nm-nudge');
     if (el) el.remove();
 }
@@ -5698,15 +5700,77 @@ function nmDeleteMeasure(id) {
 }
 
 // ---------- תמונות התקדמות (פרטיות: bucket פרטי, כתובות חתומות לשעה) ----------
+let nmPhotosAt = 0;
 async function nmLoadPhotos() {
     const { data } = await supabaseClient.from('new_me_photos').select('*').eq('user_id', currentUserId).order('taken_on', { ascending: true }).order('created_at', { ascending: true });
     nmPhotos = data || [];
+    nmPhotosAt = Date.now();
     nmLastPhotoDay = nmPhotos.length ? nmPhotos[nmPhotos.length - 1].taken_on : null;
     const missing = nmPhotos.filter(p => !nmPhotoUrls[p.path]).map(p => p.path);
     if (missing.length) {
         const { data: signed } = await supabaseClient.storage.from('new-me-photos').createSignedUrls(missing, 3600);
         (signed || []).forEach(s => { if (s.signedUrl && s.path) nmPhotoUrls[s.path] = s.signedUrl; });
     }
+}
+// 📸 פעם בחודש (בקשתה 2026-12-25): עד 2 תמונות בחודש - למשל מלפנים ומהצד - ומשקל לידן למי שרוצה (שוקלים מתי שרוצים, וגם
+// ב-1 לחודש). הצד נשמר בשם הקובץ (…-front-… / …-side-…), בלי עמודה חדשה; תמונה ישנה בלי צד נכנסת למקום הפנוי הראשון
+const NM_PHOTO_KINDS = ['front', 'side'];
+const NM_PHOTO_MONTH_MAX = 2;
+function nmMonthOf(day) { return String(day || '').slice(0, 7); }
+function nmPhotoKind(p) { const m = /-(front|side)-[a-z0-9]+\.jpg$/.exec((p && p.path) || ''); return m ? m[1] : ''; }
+function nmMonthPhotos() { const m = nmMonthOf(getLocalDateString()); return (nmPhotos || []).filter(p => nmMonthOf(p.taken_on) === m); }
+// { front: תמונה, side: תמונה } של החודש
+function nmMonthSlots() {
+    const list = nmMonthPhotos();
+    const slots = {};
+    NM_PHOTO_KINDS.forEach(k => { slots[k] = list.find(p => nmPhotoKind(p) === k) || null; });
+    list.filter(p => !nmPhotoKind(p)).forEach(p => { const k = NM_PHOTO_KINDS.find(x => !slots[x]); if (k) slots[k] = p; });
+    return slots;
+}
+function nmMonthPhotosHtml() {
+    const slots = nmMonthSlots();
+    const full = nmMonthPhotos().length >= NM_PHOTO_MONTH_MAX;
+    const month = nmMonthOf(getLocalDateString());
+    const w = (nmWeights || []).filter(x => Number(x.weight_value) > 0 && nmMonthOf(x.weight_date) === month).pop();
+    return `
+        <div class="nm-card nm-pm-card">
+            <div class="nm-slot-name">📸 ${nmEsc(t('nm_pm_title'))}</div>
+            <div class="nm-pm-slots">${NM_PHOTO_KINDS.map(k => {
+                const p = slots[k];
+                const label = t('nm_pm_' + k);
+                if (p) return `<button type="button" class="nm-pm-slot has" onclick="nmPhotoActions('${p.id}')"><img src="${nmEsc(nmPhotoUrls[p.path] || '')}" alt="${nmEsc(label)}"><span class="nm-pm-name">${CHECK_ICON_SVG}${nmEsc(label)}</span></button>`;
+                if (full) return `<div class="nm-pm-slot is-off"><span class="nm-pm-cam" aria-hidden="true">📸</span><span class="nm-pm-name">${nmEsc(label)}</span></div>`;
+                return `<label class="nm-pm-slot"><span class="nm-pm-cam" aria-hidden="true">📸</span><span class="nm-pm-name">${nmEsc(label)}</span><input type="file" accept="image/*" onchange="nmUploadPhoto(this, '${k}')" hidden></label>`;
+            }).join('')}</div>
+            <div class="nm-pm-weight">
+                <span class="nm-pm-wl" aria-hidden="true">⚖️</span>
+                <input type="number" id="nm-pm-weight" inputmode="decimal" step="0.1" min="20" max="400" placeholder="${nmEsc(t('nm_pm_weight_ph'))}" aria-label="${nmEsc(t('nm_pm_weight_ph'))}">
+                <button type="button" class="nm-btn-primary nm-btn-small" onclick="nmPmAddWeight(this)">${nmEsc(t('nm_add_weight'))}</button>
+            </div>
+            ${w ? `<p class="nm-pm-wlast"><bdi dir="ltr">${nmEsc(nmFmtNum(Number(w.weight_value), 1))}</bdi> ${nmEsc(t('nm_unit_kg'))} · ${nmEsc(nmShortDate(w.weight_date))}</p>` : ''}
+        </div>`;
+}
+// 🎒 בתיק: כיס של תמונות ההתקדמות, רק למי שיש לו Nourish+ ורק לתמונות (bagBuildNmPhotosCard ב-bag.js) - 4 האחרונות,
+// נגיעה פותחת את התמונות ב-Nourish+. בלי טעינה חוזרת בכל ציור של התיק (דקה)
+async function nmBagPhotosFill(row) {
+    if (!row || !currentUserId) return;
+    try { if (Date.now() - nmPhotosAt > 60000) await nmLoadPhotos(); } catch { return; }
+    const last = nmPhotos.slice(-4).reverse();
+    row.innerHTML = last.length
+        ? last.map(p => `<button type="button" class="bag-nm-photo" onclick="openNewMe('photos')"><img src="${nmEsc(nmPhotoUrls[p.path] || '')}" alt="" loading="lazy"><span>${nmEsc(nmShortDate(p.taken_on))}</span></button>`).join('')
+        : `<span class="bag-pocket-empty">${nmEsc(t('nm_photo_empty'))}</span>`;
+}
+async function nmPmAddWeight(btn) {
+    const input = document.getElementById('nm-pm-weight');
+    const w = parseFloat(input && input.value);
+    if (!(w >= 20 && w <= 400)) { showAppToast(t('nm_q_weight_missing'), 'error'); return; }
+    btn.disabled = true;
+    const res = await insertWeightRecord(w, getLocalDateString(), null);
+    if (res && res.error) { btn.disabled = false; showAppToast(t('nm_save_error'), 'error'); return; }
+    showAppToast(t('nm_weight_saved'));
+    await nmLoadJourney();
+    if (nmView === 'photos') await nmRenderPhotos(document.getElementById('nm-view-body'));
+    nmAwardBadges();
 }
 async function nmRenderPhotos(body) {
     body.innerHTML = '<div class="nm-loading"></div>';
@@ -5721,11 +5785,8 @@ async function nmRenderPhotos(body) {
     const leftLabel = t(rtl ? 'nm_photo_after' : 'nm_photo_before'), rightLabel = t(rtl ? 'nm_photo_before' : 'nm_photo_after');
     body.innerHTML = `
         <div class="nm-privacy">🔒 ${nmEsc(t('nm_photo_privacy'))}</div>
-        <label class="nm-btn-primary nm-upload">
-            📸 ${nmEsc(t('nm_photo_add'))}
-            <input type="file" accept="image/*" onchange="nmUploadPhoto(this)" hidden>
-        </label>
-        <p class="nm-fine">${nmEsc(t('nm_photo_tip'))}</p>
+        ${nmMonthPhotosHtml()}
+        <p class="nm-fine nm-center">${nmEsc(t('nm_pm_tip'))}</p>
         ${canCompare ? `
         <div class="nm-compare" dir="ltr" style="--pos: 50%">
             <img class="nm-compare-img" src="${nmEsc(nmPhotoUrls[rightP.path] || '')}" alt="${nmEsc(rightLabel)}">
@@ -5790,15 +5851,18 @@ async function nmCompressImage(file, maxSide = 1280, quality = 0.82) {
         URL.revokeObjectURL(url);
     }
 }
-async function nmUploadPhoto(input) {
+async function nmUploadPhoto(input, kind) {
     const file = input.files && input.files[0];
     input.value = '';
     if (!file) return;
+    // עד 2 בחודש - להחלפה נוגעים בתמונה ומוחקים אותה
+    if (nmMonthPhotos().length >= NM_PHOTO_MONTH_MAX) { showAppToast(t('nm_pm_full'), 'error'); return; }
+    const k = NM_PHOTO_KINDS.includes(kind) ? kind : '';
     showAppToast(t('nm_photo_uploading'));
     const blob = await nmCompressImage(file).catch(() => null);
     if (!blob) { showAppToast(t('nm_photo_error'), 'error'); return; }
     const day = getLocalDateString();
-    const path = `${currentUserId}/${day}-${Date.now().toString(36)}.jpg`;
+    const path = `${currentUserId}/${day}-${k ? k + '-' : ''}${Date.now().toString(36)}.jpg`;
     const { error } = await supabaseClient.storage.from('new-me-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
     if (error) { showAppToast(t('nm_photo_error'), 'error'); return; }
     const { error: rowError } = await supabaseClient.from('new_me_photos').insert({ user_id: currentUserId, taken_on: day, path });
