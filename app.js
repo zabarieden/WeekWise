@@ -3520,6 +3520,7 @@ async function appTourShow() {
     if (!step) { closeAppTour(); return; }
     await appTourEnsureContext(step);
     if (token !== appTourToken || !appTourActive) return;
+    appTourWxRows(!!step.wxRows);
     appTourTarget = appTourResolveTarget(step);
     // 🌍 soft: הדבר לא במסך (למשל רשימת קניות ריקה) - ממשיכים לשלב הבא (או לקודם, כשחוזרים אחורה)
     if (step.soft && !appTourTarget) {
@@ -3711,6 +3712,20 @@ function appTourWxPreview(on) {
     if (!appTourWxOn) return;
     appTourWxOn = false;
     if (typeof refreshHomeWeather === 'function') refreshHomeWeather(false);
+}
+// ⛅ ההגדרות של מזג האוויר בסיור (בקשתה 2026-12-25: "הסיור של המזג אוויר ממש קצר להראות עוד על המתג ועוד"): בשלבים שלהן
+// (wxRows ב-discover.js) השורות של המקום והמעלות מוצגות גם כשמזג האוויר כבוי - רק במסך; אחרי השלב / בסגירה - חוזרות כמו שהיו
+let appTourWxRowsOn = false;
+function appTourWxRows(on) {
+    if (on) {
+        if (typeof homeWxSyncUnitRow === 'function') homeWxSyncUnitRow();
+        ['home-wx-temp-row', 'home-wx-side-row', 'home-wx-unit-row', 'home-wx-place-row'].forEach(id => { const r = document.getElementById(id); if (r) r.classList.remove('hidden'); });
+        appTourWxRowsOn = true;
+        return;
+    }
+    if (!appTourWxRowsOn) return;
+    appTourWxRowsOn = false;
+    if (typeof homeWxSyncUnitRow === 'function') homeWxSyncUnitRow();
 }
 // ⛅ הבחירה בתוך הסיור (בקשתה 2026-12-12: "תראה לו עם מזג אוויר ובלי והוא יבחר באותו רגע", בלי כל ההסבר): שני כפתורים.
 // עד שבוחרים - השמיים מתחלפים לבד בין "עם" ל"בלי". "עם" מבקש את המיקום מיד (מהנגיעה עצמה); בלי אישור - נשאר "בלי" עם הודעה.
@@ -4031,6 +4046,7 @@ function closeAppTour() {
     clearTimeout(appTourDemoTimer);
     appTourResetNoteDest();
     appTourWxPreview(false);
+    appTourWxRows(false);
     if (typeof ndClear === 'function') ndClear(true);
     appTourRemoveRoom();
     const layer = appTourLayer;

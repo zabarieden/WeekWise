@@ -1072,6 +1072,23 @@ function nmpPicHtml(id, opts) {
     if (o.still) return `<span class="${cls}" aria-hidden="true">${nmpSvg(id)}</span>`;
     return `<button type="button" class="${cls}" data-nmp="${id}" onclick="nmpZoom(this)" aria-label="${nmEsc(t('nmp_pic_label'))}" title="${nmEsc(t('nmp_pic_label'))}">${nmpSvg(id)}</button>`;
 }
+// ---------- 🍮 the "sweet things and snacks" likes have a picture too (her ask 2026-12-25: "להוסיף תמונות לכל המתוק ונשנושים") ----------
+// a menu picture where one fits, else a small drawing of its own
+const NMP_LIKE = {
+    protein_drink: 'protein_drink', protein_dessert: 'protein_pudding', popcorn: 'popcorn_bowl', peanut_puffs: 'peanut_puffs',
+    dark_chocolate: () => onSide(80, at(0, 2, -12, 2.2, chocolate(2)), 1.15),
+    ice_cream: 'protein_icecream',
+    cookie: () => onSide(80, at(0, 0, 0, 1.6, cookie()), 1.15),
+    protein_bar: 'small_bar'
+};
+const nmpLikeCache = new Map();
+function nmpLikePic(likeId) {
+    const v = NMP_LIKE[likeId];
+    if (!v || (typeof v === 'string' && !DISHES[v])) return '';
+    nmpDefs();
+    if (!nmpLikeCache.has(likeId)) nmpLikeCache.set(likeId, typeof v === 'function' ? `<svg class="nmp-svg" viewBox="0 0 240 240" aria-hidden="true" focusable="false">${v()}</svg>` : nmpSvg(v));
+    return `<span class="nmp-pic nmp-like" aria-hidden="true">${nmpLikeCache.get(likeId)}</span>`;
+}
 // name + text beside the picture (or just them, when there is no picture)
 function nmpRowHtml(id, inner, opts) {
     if (!id) return inner;
@@ -1092,6 +1109,6 @@ function nmpZoom(btn) {
         ${text && text !== name ? `<p class="nm-fine nmp-big-text">${nmEsc(text)}</p>` : ''}
         <button type="button" class="nm-btn-ghost" data-close>${nmEsc(t('nm_back'))}</button>`, 'nmp-sheet');
 }
-Object.assign(window, { nmpDishId, nmpChanged, nmpForKey, nmpForItem, nmpForSide, nmpPicHtml, nmpRowHtml, nmpZoom, NMP_DISH_IDS: Object.keys(DISHES) });
+Object.assign(window, { nmpDishId, nmpChanged, nmpForKey, nmpForItem, nmpForSide, nmpPicHtml, nmpLikePic, nmpRowHtml, nmpZoom, NMP_DISH_IDS: Object.keys(DISHES) });
 
 })();

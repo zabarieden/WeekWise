@@ -106,7 +106,15 @@ const DISC_TOUR = {
         { id: 'x_notes_to_today', ctx: 'myday', soft: true, icon: '🗓️', target: () => ndTodayTarget(), titleKey: 'today_tasks_title', text: 'dt_notes_today_text', textVars: () => ndTextVars(), noteDemo: 'today' },
         { id: 'x_notes_to_cal', section: 'schedule-section', soft: true, icon: '📅', target: () => ndCalTarget(), titleKey: 'nav_myweek', text: 'dt_notes_cal_text', textVars: () => ndTextVars(), noteDemo: 'cal' }],
     notelook: ['m_notes', { id: 'x_notes_look', section: 'my-center-section', sub: 'notes', icon: '🎨', target: () => discEl('#btn-notes-look'), titleKey: 'notes_look_title', text: 'dt_notes_look_text' }],
-    weather: ['m_weather'],
+    // ⛅ a longer weather tour (her ask 2026-12-25: "הסיור של המזג אוויר ממש קצר להראות עוד על המתג ועוד"): with / without in the sky,
+    // the switch in ☰ (night = off, sunrise = on), the same switch in the settings and the choices under it - the place and the
+    // degrees (show, side, °C / °F) - shown even when the weather is off (wxRows: only on the screen, back after the step), and
+    // the degrees on the home screen when they are there
+    weather: ['wx', 'm_weather',
+        { id: 'x_wx_settings', ctx: 'settings_sub', sub: 'personalization', icon: '⛅', target: () => discEl('#home-weather-toggle', '.settings-toggle-row'), titleKey: 'settings_weather_label', text: 'dt_wx_settings_text', wxRows: true },
+        { id: 'x_wx_place', ctx: 'settings_sub', sub: 'personalization', icon: '📍', target: () => discEl('#home-wx-place-row'), titleKey: 'weather_place_label', text: 'dt_wx_place_text', wxRows: true },
+        { id: 'x_wx_temp', ctx: 'settings_sub', sub: 'personalization', icon: '🌡️', target: () => discEl('#home-wx-temp-row'), titleKey: 'weather_unit_label', text: 'dt_wx_temp_text', wxRows: true },
+        { id: 'x_wx_chip', ctx: 'home', soft: true, when: () => typeof isHomeWeatherOn === 'function' && isHomeWeatherOn() && homeWxTempOn(), icon: '🌡️', target: () => discQ('#home-chips .home-chip-wx'), titleKey: 'weather_unit_label', text: 'dt_wx_chip_text' }],
     water: ['m_water',
         { id: 'x_water_lake', section: 'nutrition-section', sub: 'water', icon: '💧', target: () => discEl('#water-lake'), titleKey: 'dt_water_lake_title', text: 'dt_water_lake_text' },
         { id: 'x_water_cups', section: 'nutrition-section', sub: 'water', icon: '🥛', target: () => discEl('#water-cups'), titleKey: 'dt_water_cups_title', text: 'dt_water_cups_text' },

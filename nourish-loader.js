@@ -16,8 +16,8 @@ const NOURISH_SCRIPTS = [
     'nm-icons.js?v=3',
     'nm-ai.js?v=12',
     'nm-care.js?v=8',
-    'nm-likes.js?v=12',
-    'nm-plates.js?v=4',
+    'nm-likes.js?v=13',
+    'nm-plates.js?v=5',
     'nm-people.js?v=1',
 ];
 let nourishPromise = null;
