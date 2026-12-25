@@ -193,7 +193,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=970" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=971" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -2470,6 +2470,7 @@
             <div class="modal-sheet">
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
                 <h3 id="fin-card-modal-title" data-i18n="fin_card_new_title">New card</h3>
+                <p class="fc-why" data-i18n="fin_card_why">Only the last 4 digits – so every payment links to its own card, also when a bank list is photographed. The full number is never saved.</p>
                 <div class="preset-manager-grid">
                     <input type="text" id="fin-card-name-input" maxlength="40" autocomplete="off" data-i18n-placeholder="fin_card_name_ph" placeholder="Card name (optional)">
                     <input type="text" id="fin-card-last4-input" class="fc-digits" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-i18n-placeholder="fin_card_last4_ph" placeholder="Last 4 digits">
@@ -2496,6 +2497,16 @@
                         <button type="button" class="btn-clear-specific" onclick="closeModal('modal-fin-card-pick')" data-i18n="cancel_btn">Cancel</button>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- 🎨 "＋ תקציב לקטגוריה": the categories with drawn icons, centered (renderFinanceCategoryBudgets, her ask 12-25) -->
+        <div id="modal-fin-cat-pick" class="apple-modal">
+            <div class="modal-sheet">
+                <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
+                <h3 data-i18n="finance_cat_pick_title">Budget for a category</h3>
+                <div id="fin-cat-pick-grid" class="fin-cat-pick-grid"></div>
+                <button type="button" class="btn-clear-specific fin-cat-pick-cancel" onclick="closeModal('modal-fin-cat-pick')" data-i18n="cancel_btn">Cancel</button>
             </div>
         </div>
 
@@ -5704,10 +5715,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=926"></script>
+    <script src="i18n/core.js?v=927"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=96"></script>
-    <script src="app.js?v=913"></script>
+    <script src="app.js?v=914"></script>
     <script src="icon-looks.js?v=3"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>

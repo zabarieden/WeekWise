@@ -4014,7 +4014,7 @@ translations.zh = {
     receipts_entry_title: "🧾 发票和收据", receipt_category_business: "商业单据", receipt_category_home: "家庭支出", receipts_add_btn: "添加单据", receipt_title_placeholder: "这张收据是用于什么的？", receipt_amount_placeholder: "金额", receipt_add_photo_btn: "📷 添加照片", receipt_photo_upload_failed: "照片上传失败，请重试。", receipts_empty_hint: "这里还没有单据。", receipt_save_btn: "保存", receipt_export_btn: "导出为PDF", receipt_export_empty: "这个分类下还没有可导出的收据。", faq_q_receipts_feature: "如何保存发票和收据？", faq_a_receipts_feature: "打开菜单，点按“发票和收据”。选择“家庭支出”或“商业单据”，然后点按 ➕。选择单据是收到的还是开具的，附上照片或 PDF，再填写类型、日期、编号、供应商或客户名称以及总金额。增值税、标签和备注可以不填。文件保存在私密空间中，只有本账户才能打开。",
     receipt_photos_all: "所有收据照片", receipt_download: "下载", receipt_photos_none: "这里还没有单据照片", receipt_photos_done: "已保存 {n} 张照片", receipt_photo_failed: "无法加载照片。请重试。", faq_q_receipt_view: "如何放大查看单据照片、分享或保存？", faq_a_receipt_view: "点按列表中的单据，会打开它的详情和文件。“打开”可放大显示照片（用箭头或滑动切换照片）或打开 PDF，“分享”可发送，“下载”可保存到设备。列表上方的 🖼️ 可一次分享或保存该类别的所有照片。",
     finance_summary_title: "月度总结", finance_total_income: "收入", finance_total_expense: "支出", finance_balance: "余额",
-    finance_cat_budget_title: "分类预算", finance_cat_today: "今天可用 {n}", finance_cat_left: "剩余 {n}", finance_cat_over: "超出 {n}", finance_cat_budget_aria: "{cat}的月度预算", finance_cat_add: "＋ 为分类设预算", faq_q_finance_cat_budget: "分类预算怎么用？", faq_a_finance_cat_budget: "在“预算”的月度汇总下面，给每个分类定一个月度金额（每月相同，直到你修改）。每个分类都有一支随花费变空的玻璃试管、一个圆点（绿色 = 正常，金色 = 快到了，紫色 = 超出），以及为了让钱撑到月底今天还能花多少。",
+    finance_cat_budget_title: "分类预算", finance_cat_today: "今天可用 {n}", finance_cat_left: "剩余 {n}", finance_cat_per_day: "每天 {n}", finance_cat_remove: "移除{cat}的预算", finance_cat_pick_title: "为分类设预算", fin_card_why: "只需后 4 位：这样每笔付款都能对应到自己的卡，拍银行清单时也一样。完整卡号永远不会保存。", finance_cat_over: "超出 {n}", finance_cat_budget_aria: "{cat}的月度预算", finance_cat_add: "＋ 为分类设预算", faq_q_finance_cat_budget: "分类预算怎么用？", faq_a_finance_cat_budget: "在“预算”的月度汇总下面，点 “＋ 为分类设预算”，选一个分类，写下每月愿意花多少（每月相同，直到你修改）。这个分类里的每笔支出都会让它的玻璃试管变空一些。旁边显示还剩多少，下面显示到月底每天可以花多少。圆点：绿色 = 正常，金色 = 快到了，紫色 = 超出。✕ 可以移除预算。",
     finance_target_budget: "支出预算", finance_target_income: "预期收入", finance_remaining_to_spend: "本月结余", finance_overspend_label: "超出预算", finance_card_settings_title: "选择显示的卡片",
     finance_history_title: "历史记录", finance_history_empty: "暂无记录。",
     finance_invalid_amount: "请输入有效金额。", finance_add_failed: "无法保存记录，请重试。", finance_add_success: "记录已添加。",
@@ -4360,4 +4360,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '926';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '927';

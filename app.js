@@ -5285,7 +5285,16 @@ async function insertCenterItemDirect(type, content, textColor, glowColor, bgCol
         if (!skipSuccessToast) showAppToast(res.status === 'bumped' ? t('shop_dup_toast').replace('{n}', res.qty) : res.status === 'revived' ? t('shop_revived') : res.status === 'exists' ? t('shop_dup_hint') : t('item_added_success'));
         return true;
     }
-    const { error } = await supabaseClient.from('my_center_tasks').insert({ username: currentUsername, user_id: currentUserId, task_type: type, content: content, text_color: textColor, glow_color: glowColor, bg_color: bgColor, ...(extra || {}) });
+    // ⬆️ a new note goes to the TOP (her 12-25: "כל פריט שנרשם שירשם קודם כל למעלה... לא מעל חשוב"). The list is ordered
+    // urgent first, then sort_order, so after a drag (sort_order 0, 10, 20…) a note with no sort_order fell to the bottom –
+    // now it takes a place just above the first one, and the urgent ones stay above it
+    let top = {};
+    try {
+        const { data: first } = await supabaseClient.from('my_center_tasks').select('sort_order').eq('user_id', currentUserId).eq('task_type', type).eq('is_deleted', false).not('sort_order', 'is', null).order('sort_order', { ascending: true }).limit(1);
+        const min = first && first[0] ? Number(first[0].sort_order) : NaN;
+        if (isFinite(min)) top = { sort_order: Math.floor(min) - 10 };
+    } catch { /* no order yet – the newest comes first anyway */ }
+    const { error } = await supabaseClient.from('my_center_tasks').insert({ username: currentUsername, user_id: currentUserId, task_type: type, content: content, text_color: textColor, glow_color: glowColor, bg_color: bgColor, ...top, ...(extra || {}) });
     if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return false; }
     await loadCenterItems(type);
     expandCardForList(`${type}-list`);
@@ -15664,24 +15673,74 @@ async function renderFinanceCategoryBudgets() {
         const label = financeCategoryLabel('expense', cat);
         const state = !target ? 'none' : used > target ? 'over' : used >= target * 0.8 ? 'near' : 'ok';
         const fill = target > 0 ? Math.max(0, Math.min(1, left / target)) : 0;
-        let line = '';
+        // "נשאר 500" + "31 ליום" under it (her 12-25: "אפשר היום 31" was not clear) – per day = what is left ÷ the days left
+        let line = '', sub = '';
         if (target > 0) {
             if (left < 0) line = t('finance_cat_over').replace('{n}', fmt(-left));
-            else if (isCurrent) line = t('finance_cat_today').replace('{n}', fmt(left / daysLeft));
-            else line = t('finance_cat_left').replace('{n}', fmt(left));
+            else {
+                line = t('finance_cat_left').replace('{n}', fmt(left));
+                if (isCurrent) sub = t('finance_cat_per_day').replace('{n}', fmt(left / daysLeft));
+            }
         }
+        const plainLabel = financeCatPlainLabel(label);
         return `<div class="fin-cat-row is-${state}">
             <span class="fin-cat-tube" style="--fill:${fill.toFixed(3)}" aria-hidden="true"></span>
             <div class="fin-cat-main">
-                <div class="fin-cat-name">${escapeHtmlForReport(label)}</div>
-                <div class="fin-cat-sub"><span class="fin-cat-used">${fmt(used)}</span><span aria-hidden="true">/</span><input type="number" inputmode="decimal" min="0" class="fin-cat-input" value="${target || ''}" placeholder="0" aria-label="${escapeHtmlForReport(t('finance_cat_budget_aria').replace('{cat}', label))}" onchange="saveFinanceCategoryTarget('${cat}', this.value)"></div>
+                <div class="fin-cat-name">${financeCatIconSvg(cat)}<span>${escapeHtmlForReport(plainLabel)}</span></div>
+                <div class="fin-cat-sub"><span class="fin-cat-used">${fmt(used)}</span><span aria-hidden="true">/</span><input type="number" inputmode="decimal" min="0" class="fin-cat-input" value="${target || ''}" placeholder="0" aria-label="${escapeHtmlForReport(t('finance_cat_budget_aria').replace('{cat}', plainLabel))}" onchange="saveFinanceCategoryTarget('${cat}', this.value)"></div>
             </div>
-            ${line ? `<div class="fin-cat-side"><span class="fin-cat-dot" aria-hidden="true"></span><span class="fin-cat-line">${escapeHtmlForReport(line)}</span></div>` : ''}
+            ${line ? `<div class="fin-cat-side"><span class="fin-cat-dot" aria-hidden="true"></span><span class="fin-cat-lines"><span class="fin-cat-line">${escapeHtmlForReport(line)}</span>${sub ? `<span class="fin-cat-day">${escapeHtmlForReport(sub)}</span>` : ''}</span></div>` : ''}
+            ${cat in cachedFinanceCatTargets ? `<button type="button" class="fin-cat-del" onclick="removeFinanceCategoryTarget('${cat}')" aria-label="${escapeHtmlForReport(t('finance_cat_remove').replace('{cat}', plainLabel))}" title="${escapeHtmlForReport(t('finance_cat_remove').replace('{cat}', plainLabel))}">✕</button>` : ''}
         </div>`;
     }).join('');
     const others = all.filter(c => !shown.includes(c));
-    const addHtml = others.length ? `<select class="fin-cat-add" aria-label="${escapeHtmlForReport(t('finance_cat_add'))}" onchange="addFinanceCategoryTarget(this.value)"><option value="">${escapeHtmlForReport(t('finance_cat_add'))}</option>${others.map(c => `<option value="${c}">${escapeHtmlForReport(financeCategoryLabel('expense', c))}</option>`).join('')}</select>` : '';
+    financeCatPickOthers = others;
+    // a button that opens a centered picker with drawn icons (her 12-25: the native list had emoji, long rows and ran left to right)
+    const addHtml = others.length ? `<button type="button" class="fin-cat-add" onclick="openFinanceCategoryPicker()">${escapeHtmlForReport(t('finance_cat_add'))}</button>` : '';
     box.innerHTML = rowsHtml + addHtml;
+}
+// 🎨 drawn category icons in the style of the ☰ menu (.mi, theme colors and the premium icon looks) instead of the emoji
+const FIN_CAT_ICON_PATHS = {
+    food: '<path class="mi-o" d="M5 7h15l-1.8 7.2a2 2 0 0 1-1.94 1.5H9.1a2 2 0 0 1-1.95-1.56L5 7z" fill="url(#mi-m)"/><path class="mi-l" d="M2.5 4h2.2L5 7"/><path class="mi-l" d="M9 10.5h8"/><circle class="mi-o" cx="9.5" cy="19.5" r="1.6" fill="url(#mi-g)"/><circle class="mi-o" cx="16.5" cy="19.5" r="1.6" fill="url(#mi-g)"/>',
+    transport: '<path class="mi-o" d="M3.5 15.5v-3l2-4.5a2 2 0 0 1 1.8-1.2h9.4a2 2 0 0 1 1.8 1.2l2 4.5v3a1.5 1.5 0 0 1-1.5 1.5h-14a1.5 1.5 0 0 1-1.5-1.5z" fill="url(#mi-v)"/><path class="mi-l" d="M6.5 11.5h11"/><circle class="mi-o" cx="7.5" cy="17.5" r="2" fill="url(#mi-g)"/><circle class="mi-o" cx="16.5" cy="17.5" r="2" fill="url(#mi-g)"/>',
+    housing: '<path class="mi-o" d="M4 11L12 4l8 7v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5V11z" fill="url(#mi-g)"/><path class="mi-o" d="M10 21v-5.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1V21" fill="url(#mi-p)"/><path class="mi-l" d="M2.5 12.2L12 4l9.5 8.2"/>',
+    bills: '<path class="mi-o" d="M13.5 2.5L5 13.5h6l-1.5 8 8.5-11h-6l1.5-8z" fill="url(#mi-y)"/>',
+    shopping: '<path class="mi-o" d="M5 8h14l-1 12a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20L5 8z" fill="url(#mi-p)"/><path class="mi-l" d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+    health: '<path class="mi-l" d="M7.5 12h9"/><rect class="mi-o" x="4.5" y="7" width="3" height="10" rx="1.2" fill="url(#mi-v)"/><rect class="mi-o" x="16.5" y="7" width="3" height="10" rx="1.2" fill="url(#mi-v)"/><rect class="mi-o" x="2" y="9.5" width="2.5" height="5" rx="1" fill="url(#mi-g)"/><rect class="mi-o" x="19.5" y="9.5" width="2.5" height="5" rx="1" fill="url(#mi-g)"/>',
+    entertainment: '<path class="mi-o" d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="url(#mi-g)"/><circle class="mi-o" cx="7.5" cy="11" r="1.4" fill="url(#mi-p)"/><circle class="mi-o" cx="10" cy="7.3" r="1.4" fill="url(#mi-y)"/><circle class="mi-o" cx="14.6" cy="7.3" r="1.4" fill="url(#mi-m)"/>',
+    work: '<rect class="mi-o" x="3" y="7.5" width="18" height="12" rx="2" fill="url(#mi-v)"/><path class="mi-l" d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path class="mi-l" d="M3 12.5h18"/>',
+    other: '<path class="mi-o" d="M12 3a5.5 5.5 0 0 0-5.5 5.6c0 3.6 3.2 6.9 5.5 7.4 2.3-.5 5.5-3.8 5.5-7.4A5.5 5.5 0 0 0 12 3z" fill="url(#mi-p)"/><path class="mi-l" d="M12 16c-.6 1.6.9 2.4.2 3.8-.4.8-.2 1.5.3 2.2"/>',
+    custom: '<path class="mi-o" d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0L3.5 12.2z" fill="url(#mi-g)"/><circle class="mi-o" cx="8" cy="8" r="1.5" fill="url(#mi-y)"/>',
+};
+function financeCatIconSvg(cat) {
+    const d = FIN_CAT_ICON_PATHS[cat] || FIN_CAT_ICON_PATHS.custom;
+    return `<svg class="mi fin-cat-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${d}</svg>`;
+}
+// the label without its leading emoji (the drawn icon stands beside it)
+function financeCatPlainLabel(label) {
+    return String(label || '').replace(/^\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*\s*/u, '').trim() || String(label || '');
+}
+let financeCatPickOthers = [];
+function openFinanceCategoryPicker() {
+    const grid = document.getElementById('fin-cat-pick-grid');
+    if (!grid) return;
+    grid.innerHTML = financeCatPickOthers.map(c => {
+        const name = financeCatPlainLabel(financeCategoryLabel('expense', c));
+        return `<button type="button" class="fin-cat-pick-btn" onclick="pickFinanceCategory('${c}')">${financeCatIconSvg(c)}<span>${escapeHtmlForReport(name)}</span></button>`;
+    }).join('');
+    openModal('modal-fin-cat-pick');
+}
+async function pickFinanceCategory(cat) {
+    closeModal('modal-fin-cat-pick');
+    await addFinanceCategoryTarget(cat);
+}
+// ✕ on a row: the category budget goes away (her 12-25: after choosing "פנאי" there was no way to remove it). What was
+// spent in it this month still shows (without a budget), like any other spending
+async function removeFinanceCategoryTarget(cat) {
+    if (!supabaseClient || !currentUserId) return;
+    const { error } = await supabaseClient.from('budget_category_targets').delete().eq('user_id', currentUserId).eq('category', cat);
+    if (error) { showAppToast(t('error_adding_item') + error.message, 'error'); return; }
+    await renderFinanceCategoryBudgets();
 }
 async function saveFinanceCategoryTarget(cat, value) {
     if (!supabaseClient || !currentUserId) return;
