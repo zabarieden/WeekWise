@@ -209,6 +209,44 @@ const NM_PHOTO_WORDS: Record<string, { t: string; b: string }> = {
     hu: { t: "Itt az ideje a hónap fotóinak", b: "Legfeljebb 2 fotó, elölről és oldalról – és ha szeretnéd, a testsúly is" },
     fi: { t: "Tämän kuun kuvien aika", b: "Enintään 2 kuvaa, edestä ja sivulta – ja paino, jos haluat" },
 };
+
+// 🗣️ Nourish+ - Sky's talk every two weeks (her OK 2026-12-26: "התראה באותו יום … פעם אחת, בבוקר"): t = the two-week talk,
+// m = the monthly one (every 2nd talk), no emoji in the push
+const NM_TALK_WORDS: Record<string, { t: string; m: string; b: string }> = {
+    en: { t: "Sky is waiting for your two-week talk", m: "Sky is waiting for your monthly talk", b: "A few minutes together: what went well, and what comes next" },
+    he: { t: "Sky מחכה לשיחה של השבועיים", m: "Sky מחכה לשיחת החודש", b: "כמה דקות יחד: מה הלך טוב, ומה הלאה" },
+    es: { t: "Sky te espera para la charla de las dos semanas", m: "Sky te espera para la charla del mes", b: "Unos minutos para ver qué salió bien y qué sigue" },
+    fr: { t: "Sky vous attend pour le bilan des deux semaines", m: "Sky vous attend pour le bilan du mois", b: "Quelques minutes pour voir ce qui a bien marché, et la suite" },
+    de: { t: "Sky wartet auf dein Zwei-Wochen-Gespräch", m: "Sky wartet auf dein Monatsgespräch", b: "Ein paar Minuten: was gut lief und was als Nächstes kommt" },
+    it: { t: "Sky ti aspetta per la chiacchierata delle due settimane", m: "Sky ti aspetta per la chiacchierata del mese", b: "Pochi minuti: cosa è andato bene e cosa viene dopo" },
+    pt: { t: "Sky está esperando a conversa das duas semanas", m: "Sky está esperando a conversa do mês", b: "Alguns minutos: o que deu certo e o que vem a seguir" },
+    ru: { t: "Sky ждёт вас на разговор за две недели", m: "Sky ждёт вас на разговор за месяц", b: "Несколько минут: что получилось и что дальше" },
+    uk: { t: "Sky чекає на вас для розмови за два тижні", m: "Sky чекає на вас для розмови за місяць", b: "Кілька хвилин: що вдалося і що далі" },
+    ar: { t: "Sky ينتظر حديث الأسبوعين", m: "Sky ينتظر حديث الشهر", b: "دقائق قليلة: ما الذي سار جيدًا، وما التالي" },
+    ja: { t: "Skyが2週間のおしゃべりを待っています", m: "Skyが今月のおしゃべりを待っています", b: "少しの時間で、うまくいったことと次のことを" },
+    ko: { t: "Sky가 2주 대화를 기다리고 있어요", m: "Sky가 이번 달 대화를 기다리고 있어요", b: "잠깐 시간 내서 잘된 일과 다음 할 일을 함께 봐요" },
+    zh: { t: "Sky 在等你的两周谈话", m: "Sky 在等你的月度谈话", b: "花几分钟，看看哪些做得好，接下来做什么" },
+    hi: { t: "Sky दो हफ़्ते की बातचीत के लिए आपका इंतज़ार कर रहा है", m: "Sky महीने की बातचीत के लिए आपका इंतज़ार कर रहा है", b: "कुछ मिनट: क्या अच्छा रहा, और आगे क्या" },
+    tr: { t: "Sky iki haftalık sohbetini bekliyor", m: "Sky aylık sohbetini bekliyor", b: "Birkaç dakika: neler iyi gitti, sırada ne var" },
+    pl: { t: "Sky czeka na rozmowę po dwóch tygodniach", m: "Sky czeka na rozmowę po miesiącu", b: "Kilka minut: co poszło dobrze i co dalej" },
+    nl: { t: "Sky wacht op je tweewekelijkse gesprek", m: "Sky wacht op je maandgesprek", b: "Een paar minuten: wat ging goed en wat komt hierna" },
+    sv: { t: "Sky väntar på tvåveckorssamtalet", m: "Sky väntar på månadssamtalet", b: "Några minuter: vad som gick bra och vad som kommer härnäst" },
+    da: { t: "Sky venter på tougerssamtalen", m: "Sky venter på månedens samtale", b: "Et par minutter: hvad der gik godt, og hvad der kommer nu" },
+    nb: { t: "Sky venter på tobukerssamtalen", m: "Sky venter på månedssamtalen", b: "Noen minutter: hva som gikk bra, og hva som kommer nå" },
+    fi: { t: "Sky odottaa kahden viikon juttutuokiota", m: "Sky odottaa kuukauden juttutuokiota", b: "Muutama minuutti: mikä meni hyvin ja mitä seuraavaksi" },
+    cs: { t: "Sky na vás čeká s rozhovorem po dvou týdnech", m: "Sky na vás čeká s rozhovorem po měsíci", b: "Pár minut: co se povedlo a co dál" },
+    hu: { t: "Sky vár a kéthetes beszélgetésre", m: "Sky vár a havi beszélgetésre", b: "Pár perc: mi ment jól, és mi jön ezután" },
+    el: { t: "Ο Sky σας περιμένει για την κουβέντα των δύο εβδομάδων", m: "Ο Sky σας περιμένει για την κουβέντα του μήνα", b: "Λίγα λεπτά: τι πήγε καλά και τι ακολουθεί" },
+    ro: { t: "Sky te așteaptă la discuția de două săptămâni", m: "Sky te așteaptă la discuția lunii", b: "Câteva minute: ce a mers bine și ce urmează" },
+    ca: { t: "Sky t'espera per a la xerrada de les dues setmanes", m: "Sky t'espera per a la xerrada del mes", b: "Uns minuts: què ha anat bé i què ve ara" },
+    id: { t: "Sky menunggu obrolan dua mingguan Anda", m: "Sky menunggu obrolan bulanan Anda", b: "Beberapa menit: apa yang berjalan baik, dan apa selanjutnya" },
+    vi: { t: "Sky đang chờ cuộc trò chuyện hai tuần của bạn", m: "Sky đang chờ cuộc trò chuyện tháng này của bạn", b: "Vài phút thôi: điều gì đã tốt, và tiếp theo là gì" },
+    th: { t: "Sky รอคุยกับคุณรอบสองสัปดาห์", m: "Sky รอคุยกับคุณประจำเดือน", b: "ไม่กี่นาที: อะไรที่ไปได้ดี และต่อไปคืออะไร" },
+    bn: { t: "Sky দুই সপ্তাহের আলাপের জন্য আপনার অপেক্ষায়", m: "Sky মাসের আলাপের জন্য আপনার অপেক্ষায়", b: "কয়েক মিনিট: কী ভালো গেল, আর এরপর কী" },
+    ur: { t: "Sky دو ہفتوں کی بات چیت کے لیے آپ کا انتظار کر رہا ہے", m: "Sky مہینے کی بات چیت کے لیے آپ کا انتظار کر رہا ہے", b: "چند منٹ: کیا اچھا رہا، اور آگے کیا ہے" },
+    sw: { t: "Sky anasubiri mazungumzo ya wiki mbili", m: "Sky anasubiri mazungumzo ya mwezi", b: "Dakika chache: nini kilienda vizuri, na kinachofuata" },
+    yo: { t: "Sky ń dúró de ìjíròrò ọ̀sẹ̀ méjì", m: "Sky ń dúró de ìjíròrò oṣù", b: "Ìṣẹ́jú díẹ̀: ohun tó lọ dáadáa, àti ohun tó kàn" },
+};
 const KEEP_DAYS_AHEAD = 7;
 // 🗣️ שיחת סוף השבוע (בקשתה 2026-12-12: "להוסיף התראה בטלפון בשעה שבחרת... ולשים כן בטח") - אותן מילים כמו בכרטיס
 // באפליקציה (i18n: rp_talk_title / rp_talk_sub), בלי אימוג׳י בהתראה
@@ -732,6 +770,32 @@ async function handleRequest(): Promise<Response> {
                 if (!picsErr && !(monthPics ?? []).length) {
                     const pw = NM_PHOTO_WORDS[lang] || NM_PHOTO_WORDS.en;
                     await pushToUser(targets, { title: pw.t, body: pw.b, tag: `weekwise-nm-photos-${wallClock.dateStr}`, data: { open: "newme" }, lateOk: true }, { urgency: "normal", TTL: 6 * 3600 });
+                }
+            }
+        }
+
+        // 🗣️ Nourish+ - Sky's talk (every 14 days from the start, or from a fresh start of the menu): ONE push at 10:00 on the
+        // morning it opens (this function runs once a minute, so only the 10:00 run sends), only with the Nourish+ reminders on,
+        // and not when that talk was already had (the app keeps it in the synced pref weekwise_nm_talk_{u}: { base, done })
+        if (nowMinutes === 600) {
+            const { data: nmTalkProf } = await supabase.from("new_me_profile").select("reminders_on, started_on, created_at").eq("user_id", userId).maybeSingle();
+            if (nmTalkProf?.reminders_on) {
+                const start = String(nmTalkProf.started_on || String(nmTalkProf.created_at || "").slice(0, 10));
+                let st: { base?: string; done?: Record<string, unknown> } = {};
+                try {
+                    const lsAll = userCalPrefs.get(userId)?.ls as Record<string, unknown> | undefined;
+                    const e = lsAll ? lsAll["weekwise_nm_talk_{u}"] : null;
+                    if (Array.isArray(e) && typeof e[0] === "string") st = JSON.parse(e[0]) || {};
+                } catch { st = {}; }
+                const base = typeof st.base === "string" && st.base > start ? st.base : start;
+                if (/^\d{4}-\d{2}-\d{2}$/.test(base)) {
+                    const day = dayNumOf(wallClock.dateStr) - dayNumOf(base) + 1;
+                    const k = day / 14;
+                    if (day >= 14 && day % 14 === 0 && !(st.done && st.done[String(k)])) {
+                        checked++;
+                        const tw = NM_TALK_WORDS[lang] || NM_TALK_WORDS.en;
+                        await pushToUser(targets, { title: k % 2 === 0 ? tw.m : tw.t, body: tw.b, tag: `weekwise-nm-talk-${wallClock.dateStr}`, data: { open: "newme" }, lateOk: true }, { urgency: "normal", TTL: 6 * 3600 });
+                    }
                 }
             }
         }

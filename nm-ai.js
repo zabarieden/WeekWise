@@ -927,6 +927,8 @@ function naiSkyMemPick() {
 // ---------- the bubble above Sky in the hall ----------
 function naiSkyBubbleKind() {
     if (!nmProfile) return null;
+    // 💬 the talk with Sky every two weeks comes first (nm-sky-talk.js, her pick 2026-12-26: a glowing bubble + a push)
+    if (typeof nskDue === 'function' && nskDue()) return 'talk';
     // the adaptation week (days 1–7): the day's gentle tip, once a day (new-me.js nmAdapt*, no AI)
     if (typeof nmAdaptBubbleDue === 'function' && nmAdaptBubbleDue()) return 'adapt';
     // once a week: what the hunger-before-meals answers show (new-me.js nmHb*, no AI)
@@ -944,6 +946,7 @@ function naiSkyBubbleHtml() {
     const kind = naiSkyBubbleKind();
     if (!kind) return '';
     const a = nmTipAnchor(naiSkyPos());
+    if (kind === 'talk') return `<button type="button" class="nmh-weektip nai-sky-bub nsk-bub" data-kind="talk" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="naiOpenSky('talk')"><span class="nmh-weektip-ic">${NSK_SVG}</span><span class="nmh-weektip-t">${nmEsc(nskBubbleText(nskDue()))}</span></button>`;
     return `<button type="button" class="nmh-weektip nai-sky-bub" data-kind="${kind}" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="naiOpenSky('${kind}')"><span class="nmh-weektip-ic">${kind === 'adapt' ? NM_SS_LEAF.replace('currentColor', '#5fbf86') : kind === 'hunger' ? NM_HB_SVG : kind === 'people' ? NMPE_SVG : kind === 'eve' ? NAI_MOON_SVG : NAI_NOTE_SVG}</span><span class="nmh-weektip-t">${nmEsc(t(kind === 'adapt' ? 'nm_adapt_bub' : kind === 'hunger' ? 'nm_hb_bub' : kind === 'people' ? 'nm_people_bub' : kind === 'eve' ? 'naisky_eve_bub' : 'naisky_mem_bub'))}</span></button>`;
 }
 function naiSkyInsertBubble() {
@@ -957,7 +960,8 @@ function naiSkyInsertBubble() {
 }
 function naiOpenSky(kind) {
     document.querySelectorAll('.nai-sky-bub').forEach(b => b.remove());
-    if (kind === 'adapt') nmOpenAdaptTip();
+    if (kind === 'talk') nskOpen();
+    else if (kind === 'adapt') nmOpenAdaptTip();
     else if (kind === 'hunger') nmHbOpenSky();
     else if (kind === 'people') nmpeOpen();
     else if (kind === 'eve') naiOpenSkyEve(); else naiOpenSkyMem();
@@ -1015,13 +1019,15 @@ function naiSkyChat() {
 function naiSkyChatSave(items) { try { localStorage.setItem(naiSkyChatKey(), JSON.stringify({ date: getLocalDateString(), items })); } catch { /* not important */ } }
 // in Sky's window (tap Sky in the hall): the question, and from 19:30 the evening summary too
 function naiSkyMeRowHtml() {
+    const talk = typeof nskDue === 'function' ? nskDue() : null;
     return `<div class="nai-tools nai-sky-row">
+        ${talk ? `<button type="button" class="nm-chip nsk-chip" data-sky="talk"><span class="nsk-chip-ic">${NSK_SVG}</span> ${nmEsc(nskTitle(talk))}</button>` : ''}
         <button type="button" class="nm-chip" data-sky="ask"><span aria-hidden="true">💭</span> ${nmEsc(t('naisky_ask_btn'))}</button>
         ${typeof nmCheckinOpen === 'function' && nmCheckinOpen() ? `<button type="button" class="nm-chip" data-sky="eve"><span aria-hidden="true">🌙</span> ${nmEsc(t('naisky_eve_title'))}</button>` : ''}
     </div>`;
 }
 function naiSkyBindMeRow(ov) {
-    ov.querySelectorAll('[data-sky]').forEach(b => b.addEventListener('click', () => { ov.remove(); if (b.dataset.sky === 'ask') naiOpenSkyAsk(); else naiOpenSky('eve'); }));
+    ov.querySelectorAll('[data-sky]').forEach(b => b.addEventListener('click', () => { ov.remove(); if (b.dataset.sky === 'ask') naiOpenSkyAsk(); else naiOpenSky(b.dataset.sky === 'talk' ? 'talk' : 'eve'); }));
 }
 function naiOpenSkyAsk() {
     const ov = nmOpenSheet('', 'nai-sheet nai-sky-sheet', naiStopMic);

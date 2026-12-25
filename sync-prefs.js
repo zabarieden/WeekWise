@@ -62,6 +62,9 @@ const SYNC_LS_KEYS = [
     'weekwise_nm_hunger_{u}',
     // 🔄 Nourish+: the swap of the week was answered this week / swaps declined lately; 🌱 the new food of the week (new-me.js nmSw* / nmNf*)
     'weekwise_nm_swapweek_{u}', 'weekwise_nm_newfood_{u}',
+    // 💬 Nourish+: the talk with Sky every two weeks - which talks were done, the patterns, the step, the letter (nm-sky-talk.js);
+    // the push on a talk day reads it too (send-due-reminders)
+    'weekwise_nm_talk_{u}',
     // 🎨 icon style (Premium, icon-looks.js)
     'weekwise_icon_look_{u}',
     // 🩶 the look of the home dream line: the colors or silver (dream-journal.js djHomeLook)

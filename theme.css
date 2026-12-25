@@ -19398,6 +19398,45 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 .admin-promo-store b { display: block; font-size: .82rem; color: var(--text-primary); }
 .admin-promo-store p { margin: 4px 0 0; font-size: .76rem; line-height: 1.5; color: var(--text-secondary); }
 
+/* 💬 NOT10 Nourish+ - the talk with Sky every two weeks (nm-sky-talk.js). The bubble in the hall glows more than the others
+   (her pick 2026-12-26: a glowing bubble + a push) */
+.nmh-weektip.nsk-bub { animation: nmhWeekTipUp 3.2s ease-in-out infinite, nskBubGlow 2.4s ease-in-out infinite; }
+@keyframes nskBubGlow {
+    0%, 100% { box-shadow: 0 0 calc(14 * var(--u)) rgba(220, 200, 255, .75), 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(30, 14, 56, .3); }
+    50% { box-shadow: 0 0 calc(30 * var(--u)) calc(6 * var(--u)) rgba(230, 190, 255, .95), 0 0 calc(60 * var(--u)) calc(10 * var(--u)) rgba(244, 140, 210, .45), 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(30, 14, 56, .3); }
+}
+.nsk-chip { display: inline-flex; align-items: center; gap: 6px; border-color: var(--accent-purple); box-shadow: 0 0 12px color-mix(in srgb, var(--accent-purple) 45%, transparent); }
+.nsk-chip-ic { display: inline-grid; width: 1.3em; height: 1.3em; }
+.nsk-chip-ic svg, .nsk-ch-ic svg { width: 100%; height: 100%; }
+.nsk-h { margin-bottom: 10px; }
+.nsk-chat { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 4px; }
+.nsk-chat > * { animation: nskIn .35s ease both; animation-delay: var(--d, 0s); }
+@keyframes nskIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.nsk-a, .nsk-q { min-width: 0; }
+.nsk-card { align-self: stretch; min-width: 0; }
+.nsk-card .nai-lines { margin: 0; }
+.nsk-facts { border-radius: 16px; padding: 10px 14px; background: color-mix(in srgb, var(--accent-purple) 9%, var(--bg-row)); border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, transparent); }
+.nsk-facts-h { font-weight: 800; font-size: .86rem; margin-bottom: 4px; color: var(--text-primary); }
+.nsk-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 5px 0; font-size: .86rem; border-top: 1px solid color-mix(in srgb, var(--accent-purple) 14%, transparent); }
+.nsk-fact span { min-width: 0; color: var(--text-secondary); overflow-wrap: anywhere; }
+.nsk-fact b { flex: none; max-width: 55%; text-align: end; color: var(--text-primary); overflow-wrap: anywhere; }
+.nsk-ch { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent-pink) 10%, var(--bg-row)); }
+.nsk-ch b { min-width: 0; overflow-wrap: anywhere; }
+.nsk-ch-ic { display: inline-grid; flex: none; width: 1.8em; height: 1.8em; }
+.nsk-letter { margin: 0; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, var(--accent-purple) 8%, var(--bg-row)); border-inline-start: 3px solid var(--accent-purple); white-space: pre-wrap; overflow-wrap: anywhere; font-style: italic; line-height: 1.6; }
+.nsk-ans { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.nsk-ans:empty { display: none; }
+.nsk-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.nsk-picks .nsk-pick { flex: 1 1 auto; min-width: calc(33% - 6px); }
+.nsk-picks.is-many .nsk-pick { min-width: calc(50% - 3px); }
+.nsk-pick { overflow-wrap: anywhere; }
+.nsk-btns { display: flex; flex-direction: column; gap: 8px; }
+.nsk-btns > *, .nsk-ans > .nm-btn-primary, .nsk-ans > .nm-btn-ghost { width: 100%; }
+.nsk-other[hidden] { display: none; }
+.nsk-foot { display: flex; flex-direction: column; margin-top: 12px; }
+.nsk-foot > * { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .nmh-weektip.nsk-bub, .nsk-chat > * { animation: none; } }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

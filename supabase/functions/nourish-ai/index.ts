@@ -461,6 +461,11 @@ const MODES: Record<string, Mode> = {
         tool: ANSWER, maxTokens: 400, cache: "user", about: SKY_ABOUT,
         rules: "The facts give one wish the person put in their wish jar, or one goal they wrote, and the time of day. Use the answer tool: you gently remember it – 1–2 short warm sentences that mention it shortly in their words and connect it to one tiny thing that fits today. Never pressure, never \"you should\".",
     },
+    // ---- Sky's monthly talk (12-26, her OK "כן תבני את כל שבועיים") ----
+    skymonth: {
+        tool: LINES, maxTokens: 600, cache: "user", about: SKY_ABOUT,
+        rules: "It is the monthly talk with the person in the menu program. The facts give their last weeks (days with meals marked out of the days, good days, how it went in their words, the pattern they notice, last month's small step and how it went, what changed, the step they picked for next month). Use the lines tool: exactly 3 short lines. Line 1: one true thing that went well this month, found in the facts – even in a hard month (opening the app, marking some days, being honest in the talk). Line 2: the pattern they notice or the step they picked, said gently as something small and doable, with no blame. Line 3: warm encouragement for the month ahead. Never mention weight, body size or looks, no guilt, no \"you should\", no numbers lecture, nothing medical.",
+    },
     // ---- the secret room (12-20) ----
     diaryweek: {
         tool: LINES, maxTokens: 650, cache: "user", about: ROOM_ABOUT,
@@ -590,7 +595,7 @@ Deno.serve(async (req) => {
             const lines = ctx.facts.slice(0, 45).map((l: unknown) => clean(l, 180)).filter((l: string) => l.length > 1);
             if (lines.length) facts.push(lines.join("\n"));
         }
-        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum", "nextch", "chyday", "skyeve", "skymem", "diaryweek", "diaryq", "goodmonth", "genie", "flora", "quote", "trivia"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
+        if (["weight", "protein", "helped", "moodfood", "hunger", "shop", "quick", "moveweek", "movesum", "nextch", "chyday", "skyeve", "skymem", "skymonth", "diaryweek", "diaryq", "goodmonth", "genie", "flora", "quote", "trivia"].includes(modeName) && !(Array.isArray(ctx.facts) && ctx.facts.length)) return jsonResponse({ error: "missing_facts" }, 400);
         let candidateKeys = new Set<string>();
         if (modeName === "sweet" && Array.isArray(ctx.candidates)) {
             const list = ctx.candidates.slice(0, 14).filter((c: any) => /^[A-Za-z0-9_-]{1,40}$/.test(String(c?.key || "")));

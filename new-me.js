@@ -1685,7 +1685,8 @@ function nmPickSalesPlan(plan) {
 const NEW_ME_SALES_GROUPS = [
     ['nm_sales_g_menu', ['nm_sales_f1', 'nm_sales_f15', 'nm_sales_f5', 'nm_sales_f8', 'nm_sales_f6', 'nm_sales_f4']],
     ['nm_sales_g_track', ['nm_sales_f2', 'nm_sales_f10', 'nm_sales_f11', 'nm_sales_f3']],
-    ['nm_sales_g_journey', ['nm_sales_f17', 'nm_sales_f12', 'nm_sales_f16', 'nm_sales_f7', 'nm_sales_f18', 'nm_sales_f13', 'nm_sales_f14']],
+    // nm_sales_f19 = the talk with Sky every two weeks (2026-12-26), right after Sky
+    ['nm_sales_g_journey', ['nm_sales_f17', 'nm_sales_f12', 'nm_sales_f16', 'nm_sales_f19', 'nm_sales_f7', 'nm_sales_f18', 'nm_sales_f13', 'nm_sales_f14']],
 ];
 // "תפריט גמיש" בולט עם זוהר עדין - כדי שיבינו אותו (בקשתה 2026-12-12: "שיהיה יותר ברור וגם שיהיה זוהר קצת")
 const NEW_ME_SALES_GLOW = ['nm_sales_f8'];
@@ -3040,7 +3041,8 @@ function nmAdaptState() { let v = null; try { v = JSON.parse(localStorage.getIte
 function nmAdaptSave(st) { try { localStorage.setItem(nmAdaptKey(), JSON.stringify(st)); } catch { /* private mode */ } }
 function nmAdaptDayOf(ds) {
     if (!nmProfile || !ds) return 0;
-    const n = nmDaysBetween(nmStartDay(), ds) + 1;
+    // a fresh start of the menu from the talk with Sky (nm-sky-talk.js) brings a new adaptation week from that day
+    const n = nmDaysBetween(typeof nskBaseFor === 'function' ? nskBaseFor(ds) : nmStartDay(), ds) + 1;
     return n >= 1 && n <= NM_ADAPT_DAYS ? n : 0;
 }
 function nmAdaptDay() { return nmAdaptDayOf(getLocalDateString()); }
@@ -3079,7 +3081,8 @@ function nmWeekCheckSave(st) { try { localStorage.setItem(nmWeekCheckKey(), JSON
 function nmWeekCheckDue() {
     if (!nmProfile || !nmJourneyLoaded || nmView !== 'day' || document.querySelector('.nm-sheet-overlay')) return false;
     const day = nmJourneyDay();
-    if (day < 8 || day > 28) return false;
+    // from day 14 the talk with Sky asks the same (and more) - nm-sky-talk.js
+    if (day < 8 || day > (typeof nskDue === 'function' ? 13 : 28)) return false;
     const st = nmWeekCheckState();
     return !(st && (st.done || st.later === getLocalDateString()));
 }
@@ -6465,7 +6468,8 @@ const NM_TIP_STARS = (() => {
 })();
 function nmTipHallHtml() {
     // no new tip → Sky's own thought bubble (nm-ai.js: the evening summary from 19:30, or "I remembered something")
-    if (!nmTipHasNew()) return typeof naiSkyBubbleHtml === 'function' ? naiSkyBubbleHtml() : '';
+    // the talk with Sky every two weeks comes before the week's scroll (the scroll waits in the map and the list too)
+    if (!nmTipHasNew() || (typeof nskDue === 'function' && nskDue())) return typeof naiSkyBubbleHtml === 'function' ? naiSkyBubbleHtml() : '';
     const a = nmTipAnchor((typeof nmgMePos !== 'undefined' && nmgMePos) || (typeof NMG_ME_HOME !== 'undefined' ? NMG_ME_HOME : { x: 195, y: 595 }));
     return `<button type="button" class="nmh-weektip" style="left:${nmhX(a.x)};top:${nmhY(a.y)}" onclick="nmOpenWeekTip()"><span class="nmh-weektip-ic">${NM_SCROLL_SVG}</span><span class="nmh-weektip-t">${nmEsc(t('nm_tip_week_label'))}</span></button>`;
 }
