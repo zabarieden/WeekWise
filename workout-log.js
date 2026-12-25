@@ -609,6 +609,7 @@ function wlOpen() {
     const todaySheet = document.getElementById('modal-workout-today');
     if (todaySheet && todaySheet.classList.contains('open') && typeof closeModal === 'function') closeModal('modal-workout-today');
     document.querySelectorAll('.wl-ov').forEach(x => x.remove());
+    wlOpenI = null;
     const ov = document.createElement('div');
     ov.className = 'wl-ov';
     ov.setAttribute('role', 'dialog');
@@ -678,7 +679,8 @@ function wlTourDemo(part) {
             <div class="wl-rest wl-demo-rest"><button type="button" class="wl-rest-main" tabindex="-1"><span class="wl-rest-label">${wlEsc(t('wl_rest'))}</span><b><bdi class="wl-rest-time">1:12</bdi></b></button><span class="wl-rest-acts"><button type="button" class="wl-rest-btn" tabindex="-1"><bdi>+15″</bdi></button><span class="wl-rest-sep" aria-hidden="true">·</span><button type="button" class="wl-rest-btn" tabindex="-1">${wlEsc(t('wl_rest_skip'))}</button></span><i class="wl-rest-bar" style="width:80%"></i></div>
         </div>`;
         (document.querySelector('.phone-wrapper') || document.body).appendChild(ov);
-        try { wlvDemo = true; wlRender(); } finally { wl = keep; wlvDemo = false; }
+        const keepOpen = wlOpenI;
+        try { wlvDemo = true; wlOpenI = null; wlRender(); } finally { wl = keep; wlvDemo = false; wlOpenI = keepOpen; }
         const body = ov.querySelector('#wl-body');
         if (body) body.removeAttribute('id');
         ov.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
@@ -713,13 +715,54 @@ async function wlKeepAwake(on) {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && document.querySelector('.wl-ov')) wlKeepAwake(true); });
 
+// 📋 "אחד פתוח, השאר בשורה" (הבחירה שלה 2026-12-25, אפשרות 2): רק התרגיל של עכשיו פתוח; מה שנגמר - שורה אחת עם וי
+// וסיכום, ומה שמחכה - שורה עם מה שצריך לעשות. נגיעה בשורה פותחת אותה (wlOpenI), ואחרי הסט האחרון של התרגיל הפתוח
+// חוזרים לבחירה האוטומטית = התרגיל הבא שיש בו סט בלי ✓
+let wlOpenI = null;
+function wlOpenIndex() {
+    const n = wl.exercises.length;
+    if (wlOpenI != null && wlOpenI < n) return wlOpenI;
+    const cur = wlCurSet();
+    return cur ? cur.i : n - 1;
+}
+const WL_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>';
+function wlLineSummary(ex, info, allDone) {
+    const timed = !!(info && info.timed);
+    const work = ex.sets.filter(st => st.t !== 'w');
+    const src = (allDone ? (work.length ? work : ex.sets).filter(st => st.done) : (work.length ? work : ex.sets));
+    const top = src.slice().sort((a, b) => (b.w || 0) - (a.w || 0) || (b.s || b.r || 0) - (a.s || a.r || 0))[0] || {};
+    const amt = timed ? (top.s ? `${top.s}″` : '') : (top.r ? String(top.r) : '');
+    const parts = [];
+    if (src.length) parts.push(amt ? `<bdi>${src.length} × ${wlEsc(amt)}</bdi>` : wlEsc(t('wl_line_sets').replace('{n}', src.length)));
+    if (!timed && top.w) parts.push(`<bdi>${wlEsc(wlToShow(top.w))}</bdi> ${wlEsc(wlUnitLabel())}`);
+    if (ex.sets.some(st => st.pr)) parts.push('⭐ ' + wlEsc(t('wl_pr')));
+    const m = wlMachineText(ex);
+    if (m) parts.push(wlEsc(m));
+    return parts.join(' · ');
+}
 function wlRender() {
     const body = document.getElementById('wl-body');
     if (!body || !wl) return;
     const unit = wlUnitLabel();
     const cur = wlCurSet();
+    const openI = wlOpenIndex();
     const cards = wl.exercises.map((ex, i) => {
         const info = wlInfoOf(ex);
+        if (i !== openI) {
+            const ssWithPrevL = i > 0 && ex.ss && wl.exercises[i - 1].ss === ex.ss;
+            const allDone = ex.sets.length > 0 && ex.sets.every(st => st.done);
+            const sum = wlLineSummary(ex, info, allDone);
+            return `<section class="wl-ex is-line${allDone ? ' is-done' : ''}${ex.ss ? ' is-ss' : ''}${ssWithPrevL ? ' is-ss-next' : ''}" data-i="${i}">
+                ${ex.ss && !ssWithPrevL ? `<span class="wl-ss-tag">${wlEsc(t('wl_superset'))}</span>` : ''}
+                <div class="wl-line">
+                    ${wlvBtn(ex, i)}
+                    <button type="button" class="wl-line-main" data-wl="openex" data-i="${i}" aria-expanded="false">
+                        <span class="wl-line-t"><b>${wlEsc(wlExName(ex))}</b>${sum ? `<small>${sum}</small>` : ''}</span>
+                        <span class="${allDone ? 'wl-line-ok' : 'wl-line-chev'}">${allDone ? WL_CHECK : WL_CHEV}</span>
+                    </button>
+                </div>
+            </section>`;
+        }
         const timed = !!(info && info.timed);
         const prev = wlPrevSets(ex);
         const ssWithPrev = i > 0 && ex.ss && wl.exercises[i - 1].ss === ex.ss;
@@ -739,7 +782,7 @@ function wlRender() {
         }).join('');
         // "בפעם הקודמת" ליד השם: הסט הכי כבד מהפעם הקודמת, ונגיעה מעתיקה את כל המספרים לסטים שעוד לא סומנו
         const prevTop = prev.filter(p => p && p.t !== 'w').sort((a, b) => (b.w || 0) - (a.w || 0) || (b.s || b.r || 0) - (a.s || a.r || 0))[0];
-        return `<section class="wl-ex${ex.ss ? ' is-ss' : ''}${ssWithPrev ? ' is-ss-next' : ''}" data-i="${i}">
+        return `<section class="wl-ex is-open${ex.ss ? ' is-ss' : ''}${ssWithPrev ? ' is-ss-next' : ''}" data-i="${i}">
             ${ex.ss && !ssWithPrev ? `<span class="wl-ss-tag">${wlEsc(t('wl_superset'))}</span>` : ''}
             <div class="wl-ex-head">
                 ${wlvBtn(ex, i)}
@@ -758,8 +801,13 @@ function wlRender() {
     const warmRow = k => warm[k]
         ? `<div class="wl-warm is-set${warm[k].done ? ' is-done' : ''}"><button type="button" class="wl-warm-main" data-wl="warm" data-k="${k}"><span class="wl-warm-k">${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}</span><span>${wlEsc(wlWarmText(warm[k]))}</span></button><button type="button" class="wl-ok wl-warm-ok" data-wl="warmok" data-k="${k}" aria-pressed="${!!warm[k].done}" aria-label="✓ ${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}">✓</button><button type="button" class="wl-warm-x" data-wl="warmdel" data-k="${k}" aria-label="${wlEsc(t('wl_warm_remove'))}" title="${wlEsc(t('wl_warm_remove'))}">✕</button></div>`
         : `<button type="button" class="wl-warm-add" data-wl="warm" data-k="${k}">＋ ${wlEsc(t(k === 'pre' ? 'wl_warm_pre' : 'wl_warm_post'))}</button>`;
+    // תרגיל 2 מתוך 4 + פס של כמה תרגילים נגמרו (מתרגיל שני ומעלה)
+    const nEx = wl.exercises.length;
+    const doneEx = wl.exercises.filter(ex => ex.sets.length && ex.sets.every(st => st.done)).length;
+    const prog = nEx > 1 ? `<div class="wl-prog"><span>${wlEsc(t('wl_prog').replace('{n}', openI + 1).replace('{t}', nEx))}</span><span class="wl-prog-track" aria-hidden="true"><i style="width:${Math.round(doneEx / nEx * 100)}%"></i></span></div>` : '';
     body.innerHTML = `
         <div class="wl-quick"><input type="text" id="wl-quick" class="wl-quick-in" placeholder="${wlEsc(t('wl_quick_ph'))}" aria-label="${wlEsc(t('wl_quick_ph'))}"><button type="button" class="wl-quick-btn" data-wl="quick">${wlEsc(t('sport_new_type_save_btn'))}</button></div>
+        ${prog}
         ${warmRow('pre')}
         ${wl.exercises.length ? cards : `<p class="wl-empty">${wlEsc(t('wl_no_ex'))}</p>${wlFromHtml()}`}
         <button type="button" class="btn-secondary wl-add-ex" data-wl="addex">${wlEsc(t('wl_add_ex'))}</button>
@@ -868,6 +916,13 @@ function wlOnClick(e) {
     if (a === 'exmenu' && ex) { wlOpenExMenu(i); return; }
     if (a === 'mach' && ex) { wlOpenMachine(i); return; }
     if (a === 'vid' && ex) { wlvOpen(ex); return; }
+    if (a === 'openex' && ex) {
+        wlOpenI = i;
+        wlRender();
+        const sec = document.querySelector(`#wl-body .wl-ex[data-i="${i}"]`);
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+    }
 }
 // 🚶 חימום / שחרור: מה עושים (עם "אחר") וכמה זמן (עם "אחר")
 function wlOpenWarm(k) {
@@ -948,10 +1003,12 @@ function wlToggleSet(i, j) {
         if ((st.w || 0) > 0 && st.w > best.w && st.w > todayW && (best.w > 0 || (wlHist || []).length)) st.pr = true;
         else if (!st.w && (st.s || st.r || 0) > best.r && (st.s || st.r || 0) > todayR && best.r > 0) st.pr = true;
     }
+    // הסט האחרון של תרגיל שנפתח ביד - חוזרים לבחירה האוטומטית (התרגיל הבא נפתח, וזה נסגר לשורה עם וי)
+    if (st.done && wlOpenI === i && ex.sets.every(x => x.done)) wlOpenI = null;
     wlSaveDraft();
     wlRender();
     if (st.pr) {
-        const row = document.querySelector(`#wl-body .wl-ex[data-i="${i}"] .wl-ln[data-j="${j}"]`);
+        const row = document.querySelector(`#wl-body .wl-ex[data-i="${i}"] .wl-ln[data-j="${j}"]`) || document.querySelector(`#wl-body .wl-ex[data-i="${i}"]`);
         if (row && typeof spawnGentleConfettiBurst === 'function') {
             const burst = document.createElement('div');
             burst.className = 'wl-burst';
@@ -1168,6 +1225,7 @@ function wlOpenPicker() {
         ex.ss = null; ex.rest = null;
         wlFillMachine(ex);
         wl.exercises.push(ex);
+        wlOpenI = wl.exercises.length - 1;   // the new exercise opens
         wlSaveDraft();
         pop.remove();
         wlRender();
@@ -1211,7 +1269,7 @@ function wlOpenExMenu(i) {
         }
         if (m === 'rest') { const opts = [60, 90, 120, 180]; ex.rest = opts[(opts.indexOf(rest) + 1) % opts.length]; }
         if (m === 'delset') ex.sets.pop();
-        if (m === 'remove') wl.exercises.splice(i, 1);
+        if (m === 'remove') { wl.exercises.splice(i, 1); wlOpenI = null; }
         wlSaveDraft();
         wlRender();
     });

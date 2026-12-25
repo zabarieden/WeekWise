@@ -19249,6 +19249,33 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 /* 🎬 a video for each exercise (her ask 2026-12-25): the square at the start of the exercise head - camera frame = no video yet, colored with a play sign = has one */
 .wl-vid { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 11px; border: 1.5px solid color-mix(in srgb, var(--accent-purple) 70%, transparent); background: transparent; color: var(--accent-purple); display: grid; place-items: center; cursor: pointer; }
 .wl-vid .wl-ic { width: 18px; height: 18px; }
+/* 📋 מסך האימון "אחד פתוח, השאר בשורה" (בחירתה 2026-12-25): התרגיל של עכשיו בכרטיס זכוכית עם ריבוע סרטון גדול,
+   השאר שורה אחת (וי למה שנגמר, חץ למטה למה שמחכה), ופס "תרגיל 2 מתוך 4" למעלה */
+.wl-prog { display: flex; align-items: center; gap: 10px; margin: 2px 2px 4px; font-size: .78rem; font-weight: 800; color: var(--text-secondary); min-width: 0; }
+.wl-prog > span:first-child { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.wl-prog-track { flex: 1 1 60px; min-width: 40px; height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--text-secondary) 18%, transparent); overflow: hidden; }
+.wl-prog-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); transition: width .4s ease; }
+.wl-ex.is-line { padding: 4px 2px; }
+.wl-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.wl-line .wl-vid { width: 30px; height: 30px; border-radius: 10px; }
+.wl-line .wl-vid .wl-ic { width: 16px; height: 16px; }
+.wl-line-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--text-primary); font: inherit; text-align: start; cursor: pointer; }
+.wl-line-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wl-line-t b { font-size: .92rem; font-weight: 800; overflow-wrap: anywhere; }
+.wl-line-t small { font-size: .74rem; font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; }
+.wl-line-chev, .wl-line-ok { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; }
+.wl-line-chev svg { width: 16px; height: 16px; color: var(--text-secondary); }
+.wl-line-ok { background: linear-gradient(140deg, var(--accent-purple), var(--accent-pink)); color: #fff; }
+.wl-line-ok svg { width: 13px; height: 13px; }
+.wl-ex.is-line.is-done .wl-line-t b { color: var(--text-secondary); }
+.wl-ex.is-open { margin: 4px 0; padding: 12px 10px 10px; border: 1px solid color-mix(in srgb, var(--accent-purple) 45%, var(--border-color)); border-radius: 18px; background: color-mix(in srgb, var(--accent-purple) 8%, var(--bg-row)); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent-purple) 14%, transparent); }
+.wl-ex.is-open.is-ss { border-inline-start: 4px solid var(--accent-purple); }
+.wl-ex.is-open .wl-ex-head { margin-bottom: 6px; flex-wrap: wrap; row-gap: 4px; }
+.wl-ex.is-open .wl-ex-name { flex: 1 1 8em; }
+.wl-ex.is-open .wl-ex-more { order: 2; }
+.wl-ex.is-open .wl-pr, .wl-ex.is-open .wl-prev-all { order: 3; }
+.wl-ex.is-open .wl-ex-head .wl-vid { width: 48px; height: 48px; border-radius: 14px; }
+.wl-ex.is-open .wl-ex-head .wl-vid .wl-ic { width: 24px; height: 24px; }
 .wl-vid.has { border-color: transparent; background: linear-gradient(140deg, var(--accent-purple), var(--accent-pink)); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--accent-purple) 32%, transparent); }
 .wlv-pop .wlv-acts { display: flex; flex-direction: column; gap: 8px; }
 .wlv-pop .wlv-acts > button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; white-space: normal; }
