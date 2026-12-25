@@ -19001,7 +19001,13 @@ html.light-mode .nm-adapt-tag { background: color-mix(in srgb, #5fbf86 20%, #fff
 
 /* 📥 חיבור ל-Gmail (gmail-import.js): הכרטיס בחלון ✉️ (מעל הכתובת) והשורה בקופסה "חשבוניות מהמייל" */
 .gml-card { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 14px; padding: 14px 12px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--accent-purple) 55%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 10%, var(--bg-glass)); }
-.gml-card.is-on { border-color: color-mix(in srgb, #4ade80 50%, var(--border-color)); background: color-mix(in srgb, #4ade80 8%, var(--bg-glass)); }
+.gml-card.is-on { border-color: color-mix(in srgb, var(--accent-pink) 45%, var(--border-color)); background: linear-gradient(150deg, color-mix(in srgb, var(--accent-purple) 13%, var(--bg-glass)), color-mix(in srgb, var(--accent-pink) 9%, var(--bg-glass))); }
+/* 💫 בזמן הייבוא (בקשתה 2026-12-25: "יותר יפה, צבעים יותר יפים"): זוהר סגול-ורוד שנושם */
+.gml-card.is-busy { border-color: color-mix(in srgb, var(--accent-purple) 70%, var(--border-color)); background: linear-gradient(150deg, color-mix(in srgb, var(--accent-purple) 18%, var(--bg-glass)), color-mix(in srgb, var(--accent-pink) 13%, var(--bg-glass))); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple) 20%, transparent), 0 0 22px color-mix(in srgb, var(--accent-pink) 28%, transparent); animation: rcpMailGlow 2.8s ease-in-out infinite; }
+.gml-acct-row { display: grid; gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent-purple) 28%, var(--border-color)); background: color-mix(in srgb, var(--accent-purple) 7%, transparent); }
+.gml-card .gml-add { justify-content: center; width: 100%; box-sizing: border-box; }
+.gml-add-box { display: grid; gap: 10px; padding: 12px 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent-pink) 35%, var(--border-color)); background: color-mix(in srgb, var(--accent-pink) 6%, transparent); }
+.gml-card .gml-help { margin: 0; }
 .gml-head { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: .95rem; color: var(--text-primary); }
 .gml-head .rcp-ic { width: 20px; height: 20px; flex: none; color: var(--accent-purple-light-text); }
 .gml-title { min-width: 0; overflow-wrap: anywhere; }
@@ -19016,14 +19022,22 @@ html.light-mode .nm-adapt-tag { background: color-mix(in srgb, #5fbf86 20%, #fff
 .gml-status { font-size: .8rem; font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; }
 .gml-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .gml-acts .rcp-small-btn { flex: 1 1 auto; justify-content: center; }
-.gml-busy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .84rem; font-weight: 700; color: var(--accent-purple-light-text); }
-.gml-busy > span { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
-.gml-busy svg { width: 16px; height: 16px; flex: none; animation: rcpMailRead 1.2s ease-in-out infinite; }
+.gml-busy { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.gml-busy-ic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent-pink) 42%, transparent), transparent 70%); }
+.gml-busy-ic svg { width: 20px; height: 20px; color: var(--accent-purple-light-text); animation: rcpMailRead 1.2s ease-in-out infinite; }
+.gml-busy-t { min-width: 0; font-size: .9rem; font-weight: 800; line-height: 1.35; color: var(--text-primary); overflow-wrap: anywhere; }
+.gml-flow { grid-column: 1 / -1; position: relative; height: 6px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--accent-purple) 18%, transparent); }
+.gml-flow i { position: absolute; inset-block: 0; left: 0; width: 40%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); animation: gmlFlow 1.6s ease-in-out infinite; }
+@keyframes gmlFlow { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.gml-busy .gml-stop { grid-column: 1 / -1; justify-self: center; }
+.gml-row .gml-busy-ic { width: 30px; height: 30px; }
+.gml-row-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gml-row-acct { font-size: .76rem; font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; }
 .gml-row { display: flex; align-items: center; gap: 8px; width: calc(100% - 24px); box-sizing: border-box; margin: 0 12px 12px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--accent-purple, #a78bfa); background: color-mix(in srgb, var(--accent-purple, #a78bfa) 16%, var(--bg-glass)); color: var(--text-primary); font: inherit; font-size: .86rem; font-weight: 800; line-height: 1.3; text-align: start; cursor: pointer; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple, #a78bfa) 22%, transparent), 0 0 16px color-mix(in srgb, var(--accent-purple, #a78bfa) 40%, transparent); animation: rcpMailGlow 2.8s ease-in-out infinite; }
 .gml-row .rcp-ic { width: 18px; height: 18px; flex: none; color: var(--accent-purple-light-text); }
 .gml-row > span { min-width: 0; overflow-wrap: anywhere; }
 .gml-row.is-busy { display: block; cursor: default; animation: none; box-shadow: none; border-color: color-mix(in srgb, var(--accent-purple) 40%, var(--border-color)); }
-@media (prefers-reduced-motion: reduce) { .gml-row, .gml-busy svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gml-row, .gml-busy svg, .gml-card.is-busy { animation: none; } .gml-flow i { animation: none; width: 100%; opacity: .55; } }
 
 /* 🗂️ מיון החשבוניות מהמייל (rcp-triage.js, 2026-12-25): שלוש קבוצות עם מספרים בקופסה, וחלון מיון עם אישור קבוצתי */
 .rtg-box { display: grid; gap: 10px; padding: 10px 12px 12px; }
@@ -19133,6 +19147,25 @@ span.rtg-thumb { cursor: default; }
 /* בייצוא: מה שכבר יוצא בעבר */
 .rcp-exp-fresh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); }
 .rcp-exp-fresh-n { flex: 1 1 140px; min-width: 0; font-size: .8rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+/* ⏳ בזמן העבודה (בקשתה 12-25: "כפתור גדול ויפה של לא לגעת"): במקום "למיון ואישור", עד הסוף */
+.rtg-work { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; padding: 16px 14px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--accent-purple) 60%, var(--border-color)); background: linear-gradient(150deg, color-mix(in srgb, var(--accent-purple) 20%, var(--bg-glass)), color-mix(in srgb, var(--accent-pink) 14%, var(--bg-glass))); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-purple) 16%, transparent), 0 0 26px color-mix(in srgb, var(--accent-pink) 28%, transparent); animation: rcpMailGlow 2.8s ease-in-out infinite; }
+.rtg-work-ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent-pink) 48%, transparent), transparent 70%); }
+.rtg-work-ic svg { width: 26px; height: 26px; color: var(--accent-purple-light-text); animation: rcpMailRead 1.4s ease-in-out infinite; }
+.rtg-work-t { min-width: 0; font-size: 1rem; font-weight: 800; line-height: 1.35; color: var(--text-primary); overflow-wrap: anywhere; }
+.rtg-work-bar { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--accent-purple) 18%, transparent); }
+.rtg-work-bar i { position: absolute; inset-block: 0; inset-inline-start: 0; overflow: hidden; border-radius: inherit; background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink)); transition: width .4s ease; }
+.rtg-work-bar i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .5), transparent); transform: translateX(-100%); animation: rtgShine 1.8s ease-in-out infinite; }
+@keyframes rtgShine { to { transform: translateX(100%); } }
+.rtg-work-n { grid-column: 1 / -1; justify-self: center; font-size: .86rem; font-weight: 800; color: var(--accent-purple-light-text); }
+.rtg-gchip.is-off { cursor: default; opacity: .75; box-shadow: none; }
+/* 🎁 סוף הניסיון החינמי: מה שנקרא נשאר למיון, וכפתור לפרימיום */
+.rtg-trial { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; padding: 14px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--accent-gold) 60%, var(--border-color)); background: linear-gradient(150deg, color-mix(in srgb, var(--accent-gold) 15%, var(--bg-glass)), color-mix(in srgb, var(--accent-pink) 9%, var(--bg-glass))); box-shadow: 0 0 20px color-mix(in srgb, var(--accent-gold) 22%, transparent); }
+.rtg-trial-ic .rtg-ic { width: 26px; height: 26px; color: var(--accent-gold-text); fill: color-mix(in srgb, var(--accent-gold) 35%, transparent); }
+.rtg-trial-t { min-width: 0; font-size: .9rem; font-weight: 700; line-height: 1.45; color: var(--text-primary); overflow-wrap: anywhere; }
+.rtg-trial-btn { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin: 0; border-radius: 14px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.rtg-sheet > #rtg-body > .rtg-work, .rtg-sheet > #rtg-body > .rtg-trial { margin-bottom: 10px; }
+.rtg-del-btn { color: var(--text-secondary); }
+@media (prefers-reduced-motion: reduce) { .rtg-work, .rtg-work-ic svg, .rtg-work-bar i::after { animation: none; } .rtg-work-bar i { transition: none; } }
 .rtg-reset-btn { justify-self: center; padding: 6px 10px; border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: .78rem; text-decoration: underline; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .rtg-open-btn, .rtg-high, .rtg-reading > svg { animation: none; } }
 

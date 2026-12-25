@@ -1168,7 +1168,8 @@ function rcpMailDay(it) { const d = new Date(it.received_at || Date.now()); retu
 // ✉️ הבחירה שלה A (2026-12-19): קופסה אחת במסך הראשי של חשבוניות וקבלות, מעל שלושת העיגולים. הכותרת ״חשבוניות מהמייל״
 // פותחת את הכתובת וההוראות. מתחתיה (2026-12-25) - המיון: שלוש קבוצות עם מספרים ו"למיון ואישור" (rcp-triage.js)
 function rcpMailRender() {
-    const n = rcpMail.items.length;
+    // 🎬 בהדגמה של הסיור (gmlTourDemo) - המספר של ההדגמה
+    const n = typeof rtg !== 'undefined' && rtg.demo ? rtg.demo.total : rcpMail.items.length;
     const box = document.getElementById('rcp-mail-box');
     if (!box) return;
     box.classList.toggle('has-items', !!n);
@@ -1365,7 +1366,7 @@ function rcpMailSheet(state) {
         <button type="button" class="rcp-mail-new" onclick="rcpMailNew()">${rcpEsc(t('rcp_mail_new'))}</button>`;
     // 🗂️ בקשתה 2026-12-25: כש-Gmail מחובר - הכתובת וההוראות מתקפלות לשורה אחת קטנה וסגורה, שאומרת למי היא
     // (אין Gmail: Outlook, iCloud, Yahoo...)
-    const folded = typeof gmlAvailable === 'function' && gmlAvailable() && typeof gmlState === 'function' && !!gmlState();
+    const folded = typeof gmlAvailable === 'function' && gmlAvailable() && typeof gmlAnyOn === 'function' && gmlAnyOn();
     body.innerHTML = head + (typeof gmlCardHtml === 'function' ? gmlCardHtml() : '') + (folded
         ? `<details class="rcp-mail-other"${rcpMail.otherOpen ? ' open' : ''} ontoggle="rcpMail.otherOpen = this.open">
             <summary>${RCP_MAIL_SVG}<span class="rcp-mail-other-t"><span class="rcp-mail-other-h">${rcpEsc(t('rcp_mail_other'))}</span><span class="rcp-mail-other-s">${rcpEsc(t('rcp_mail_other_s'))}</span></span></summary>

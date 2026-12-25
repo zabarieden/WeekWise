@@ -13,6 +13,11 @@
 // Limits: free accounts get 5 tries for life (user_ai_usage.receipt_ai_lifetime_used). Premium (or Nourish+) uses
 // one action of the monthly AI allowance shared by every AI tool (since 2026-12-08, _shared/ai-allowance.ts). A try
 // counts only when the document was actually read. A document that arrives by email or share costs nothing by itself.
+// Email invoices (classify, her decision 2026-12-25 - "שיראו את הערך קודם כל"): without Premium ONE free trial - the AI
+// reads and sorts up to 100 of them (counted by the person's receipt_inbox rows already read, no extra column), so the
+// whole sorting is seen before Premium is asked for; after that limit_reached with scope "free_triage". With Premium the
+// first Gmail import (emails older than the person's first Gmail row, up to 1,000) uses no monthly AI actions; new
+// invoices after it count as usual.
 //
 // Triage (2026-12-25, her spec + OK): with classify: true (documents from email, read by the app as they arrive) the same
 // single call also returns suggest: { kind, ref_number, scope, confidence, reason } - invoice / receipt / credit note /
@@ -25,7 +30,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { aiRateOk } from "../_shared/rate-limit.ts";
-import { aiGate, aiPlanFor, aiSpend } from "../_shared/ai-allowance.ts";
+import { aiGate, aiPlanFor, aiSpend, type AiGate } from "../_shared/ai-allowance.ts";
 import { anthropicKey, noteAiCrash, noteAiProviderError, redactKey } from "../_shared/ai-alert.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -35,6 +40,8 @@ const ANTHROPIC_MODEL = Deno.env.get("ANTHROPIC_MODEL") || "claude-sonnet-5-5";
 
 const BUCKET = "receipt-files";
 const FREE_LIFETIME_LIMIT = 5;
+const TRIAGE_FREE_LIMIT = 100;    // email invoices without Premium: ONE free trial of up to 100 (her decision 2026-12-25)
+const FIRST_IMPORT_FREE = 1000;   // Premium: the first Gmail import, up to 1,000 invoices, uses no monthly AI actions
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // the AI's own limit for one image (the app shrinks big photos before upload)
 const MAX_PDF_BYTES = 10 * 1024 * 1024; // same as the app's upload limit
 const MAX_PDF_PAGES = 5; // a receipt is a page or two; a long PDF isn't a receipt and would cost a lot
@@ -295,8 +302,27 @@ Deno.serve(async (req) => {
             .eq("user_id", userId)
             .maybeSingle();
         const lifetimeUsed = usageRow?.receipt_ai_lifetime_used || 0;
-        const gate = await aiGate(supabase, userId, plan, "ai", lifetimeUsed, FREE_LIFETIME_LIMIT);
-        if (!gate.ok) return jsonResponse(gate.body, 402);
+        let triageFree = false;
+        if (classify && rowId) {
+            // rows the AI already read; an exact copy of a file caught BEFORE reading (dup_of 'file') used no AI and does not count
+            const readRows = () => supabase.from("receipt_inbox").select("id", { count: "exact", head: true }).eq("user_id", userId).not("read_at", "is", null).or("dup_of.is.null,dup_of.neq.file");
+            if (!plan.premium) {
+                const { count } = await readRows();
+                if ((count || 0) >= TRIAGE_FREE_LIMIT) return jsonResponse({ error: "limit_reached", scope: "free_triage", limit: TRIAGE_FREE_LIMIT }, 402);
+                triageFree = true;
+            } else {
+                const { data: first } = await supabase.from("receipt_inbox").select("created_at").eq("user_id", userId)
+                    .like("email_id", "gmail:%").order("created_at", { ascending: true }).limit(1).maybeSingle();
+                const { data: me } = await supabase.from("receipt_inbox").select("email_id, received_at").eq("id", rowId).eq("user_id", userId).maybeSingle();
+                if (first && me && String(me.email_id || "").startsWith("gmail:") && me.received_at && Date.parse(me.received_at) < Date.parse(first.created_at)) {
+                    const { count } = await readRows().like("email_id", "gmail:%").lt("received_at", first.created_at);
+                    if ((count || 0) < FIRST_IMPORT_FREE) triageFree = true;
+                }
+            }
+        }
+        let gate: AiGate = { ok: true, freeTry: false };
+        if (!triageFree) gate = await aiGate(supabase, userId, plan, "ai", lifetimeUsed, FREE_LIFETIME_LIMIT);
+        if (!gate.ok) return jsonResponse(gate.body || { error: "limit_reached" }, 402);
 
         let fileBlock: Record<string, unknown>;
         if (emailText) {
@@ -346,7 +372,9 @@ Deno.serve(async (req) => {
         const fields = cleanFields(toolUseBlock.input);
         const suggest = classify ? cleanSuggest(toolUseBlock.input) : null;
 
-        if (gate.freeTry) {
+        if (triageFree) {
+            // the free trial / first import - nothing to count (the row's read_at is the count)
+        } else if (gate.freeTry) {
             await supabase.from("user_ai_usage").upsert(
                 { user_id: userId, username: userData.user.email, receipt_ai_lifetime_used: lifetimeUsed + 1 },
                 { onConflict: "user_id" },

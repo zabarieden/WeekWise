@@ -217,7 +217,13 @@ const DISC_TOUR = {
         // ✉️ חשבוניות מהמייל (בקשתה 2026-12-08: "גם תסביר בסיור סופר חשוב"): מ-2026-12-19 (הבחירה שלה A) הקופסה במסך הראשי,
         // מעל שלושת העיגולים - ולא בתוך הרשימה של "מסמכי העסק"
         // 🙈 2026-12-25: כשהכתובת האישית מוסתרת (RCP_MAIL_ADDR_ON ב-receipts.js) השלב מדבר על "חיבור ל-Gmail", ומופיע רק כשיש קופסה
-        { id: 'x_receipts_mail', section: 'receipts-section', top: true, when: () => typeof rcpMailBoxOn !== 'function' || rcpMailBoxOn(), open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, icon: '✉️', target: () => discEl('#receipts-section .rcp-inbox'), titleKey: 'rcp_mail_title', get text() { return typeof RCP_MAIL_ADDR_ON !== 'undefined' && !RCP_MAIL_ADDR_ON ? 'dt_receipts_gml_text' : 'dt_receipts_mail_text'; } }],
+        { id: 'x_receipts_mail', section: 'receipts-section', top: true, when: () => typeof rcpMailBoxOn !== 'function' || rcpMailBoxOn(), open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, icon: '✉️', target: () => discEl('#receipts-section .rcp-inbox'), titleKey: 'rcp_mail_title', get text() { return typeof RCP_MAIL_ADDR_ON !== 'undefined' && !RCP_MAIL_ADDR_ON ? 'dt_receipts_gml_text' : 'dt_receipts_mail_text'; } },
+        // 📥 Gmail והמיון (בקשתה 2026-12-25: "לחיצה על חיבור (בלי ההסבר) ומשם להראות את זה... וגם את תהליך המיון"):
+        // הדגמה בלבד (gmlTourDemo ב-gmail-import.js) - שום דבר לא מתחבר ולא נשמר
+        { id: 'x_gml_connect', section: 'receipts-section', top: true, gmlDemo: true, when: () => typeof gmlAvailable === 'function' && gmlAvailable(), open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, modal: 'modal-rcp-mail', modalOpen: () => { if (typeof gmlTourDemo === 'function') gmlTourDemo('connect'); rcpOpenMail(); }, icon: '🔗', target: () => { if (typeof gmlTourDemo === 'function') gmlTourDemo('connect'); return discEl('#gml-card .gml-main'); }, titleKey: 'gml_connect', text: 'dt_gml_connect_text' },
+        { id: 'x_gml_run', section: 'receipts-section', top: true, gmlDemo: true, when: () => typeof gmlAvailable === 'function' && gmlAvailable(), open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, modal: 'modal-rcp-mail', modalOpen: () => { if (typeof gmlTourDemo === 'function') gmlTourDemo('run'); rcpOpenMail(); }, icon: '📥', target: () => { if (typeof gmlTourDemo === 'function') gmlTourDemo('run'); return discEl('#gml-card'); }, titleKey: 'gml_title', text: 'dt_gml_run_text' },
+        { id: 'x_rtg_work', section: 'receipts-section', top: true, gmlDemo: true, when: () => typeof gmlAvailable === 'function' && gmlAvailable(), open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, icon: '⏳', target: () => { if (typeof gmlTourDemo === 'function') gmlTourDemo('work'); return discEl('#rcp-mail-box'); }, titleKey: 'rcp_mail_title', text: 'dt_rtg_work_text' },
+        { id: 'x_rtg_open', section: 'receipts-section', top: true, gmlDemo: true, when: () => typeof gmlAvailable === 'function' && gmlAvailable(), open: () => { navigateFromMenu('receipts-section'); closeSubView('receipts-section'); }, icon: '🗂️', target: () => { if (typeof gmlTourDemo === 'function') gmlTourDemo('done'); return discEl('#rcp-mail-box .rtg-open-btn') || discEl('#rcp-mail-box'); }, titleKey: 'rtg_open', text: 'dt_rtg_open_text' }],
     meals: ['m_meals',
         { id: 'x_meals_row', section: 'nutrition-section', sub: 'meals', icon: '🍽️', target: () => discEl(document.querySelector('#nutrition-section [data-subview="meals"] .food-input')?.parentElement), titleKey: 'dt_meals_row_title', text: 'dt_meals_row_text' },
         // 🎯 כמה קלוריות ביום + הקלוריות ב'היום שלי' - נשאלים בתוך השלב (kcalTourMount ב-app.js), השורה שמתחת לארוחות מתעדכנת מיד
@@ -435,6 +441,8 @@ function ndStep(step) {
     if (!(step && step.wlDemo) && typeof wlTourDemoClear === 'function') wlTourDemoClear();
     // 📖 יומן החלומות לדוגמה - רק בשלבים שלו
     if (!(step && step.djDemo) && typeof djTourDemoClear === 'function') djTourDemoClear();
+    // 📥 החיבור ל-Gmail והמיון לדוגמה - רק בשלבים שלהם
+    if (!(step && step.gmlDemo) && typeof gmlTourDemoClear === 'function') gmlTourDemoClear();
     if (k !== 'notes') ndClearNotes();
     if (k !== 'today') ndClearToday();
     if (k !== 'cal') ndClearCal();

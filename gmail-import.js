@@ -9,6 +9,10 @@
 // חדשות מ-Gmail" (בחירתה 12-24 - הדפדפן לא מרשה לפתוח את החלון של Google בלי נגיעה); בתוך אותה שעה זה קורה לבד.
 // ההתקדמות נשמרת בהעדפה המסונכרנת weekwise_gml_{u} (אותו דבר בכל מכשיר), וכל קובץ נכנס פעם אחת בלבד: הטבלה לא מקבלת
 // את אותו מייל + אותו חלק פעמיים (receipt_inbox_once), ומה שכבר עבר לא נסרק שוב.
+// 👥 עד 3 חשבונות Gmail (בקשתה 12-25): כל חשבון בתא משלו (weekwise_gml_{u}, _2, _3) עם ההתקדמות שלו; המפתח של
+// Google הוא תמיד של חשבון אחד (tokEmail), ולשם הקובץ נוסף תג קצר של החשבון - ל"המייל המקורי" בחשבון הנכון.
+// 🎁 בלי פרימיום ה-AI קורא וממיין בחינם עד 100 חשבוניות (פעם אחת); בפרימיום הייבוא הראשון (עד 1,000) לא נספר
+// (scan-receipt, TRIAGE_FREE_LIMIT / FIRST_IMPORT_FREE).
 // 🧪 עד האישור של Google רק חשבונות שהוגדרו כ"משתמשי בדיקה" יכולים להתחבר - ולכן הכפתור מופיע רק להם (GML_TEST_EMAILS
 // והמנהלת). אחרי האישור: GML_PUBLIC = true. בלי GML_CLIENT_ID אין כפתור בכלל
 'use strict';
@@ -30,8 +34,14 @@ const GML_ROW_GAP = 60 * 60000;       // השורה הזוהרת מופיעה ש
 const GML_OVERLAP = 600;              // החיפוש של "חדשות" חוזר 10 דקות אחורה (מייל שמגיע לחיפוש באיחור)
 const GML_ICON = '<svg class="rcp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.2 7.2 7.8 6 7.8-6"/><path d="M15.5 15.5h5M18 13v5"/></svg>';
 
-// token + exp + uid: המפתח של Google (רק בזיכרון); run: הריצה שעכשיו; since: הבחירה בכרטיס לפני החיבור
-let gml = { token: null, exp: 0, uid: null, run: null, since: '1y', lib: null, discLink: false, autoAt: 0 };
+const GML_MAX_ACCTS = 3;              // 👥 עד 3 חשבונות Gmail (בקשתה 2026-12-25: "מה קורה אם למישהו יש עוד מייל?")
+// 📛 קבצים שהם לא חשבונית אף פעם (בשם הקובץ): תקנון, תנאי שימוש, מדיניות פרטיות, ניוזלטר, קטלוג... (תיקון 12-25:
+// ״Terms of Use״ שהגיע עם אישורי הזמנה נכנס פעמיים)
+const GML_NOT_INVOICE = /(^|[^a-z])(terms|conditions|t\s?&\s?cs?|privacy|policy|policies|gdpr|disclaimer|newsletter|brochure|catalog|catalogue|agb|cgv|datenschutz|widerruf)([^a-z]|$)|תקנון|תנאי.?שימוש|מדיניות|פרטיות/i;
+
+// token + exp + uid + tokEmail: המפתח של Google (רק בזיכרון) ולאיזה חשבון הוא; run: הריצה שעכשיו (עם slot);
+// since: הבחירה בכרטיס לפני החיבור; adding: הכרטיס של "חשבון Gmail נוסף" פתוח
+let gml = { token: null, exp: 0, uid: null, tokEmail: '', run: null, since: '1y', lib: null, discLink: false, autoAt: 0, helpOpen: false, demo: null, adding: false };
 
 function gmlClientId() { return window.__gmlClientId || GML_CLIENT_ID; }
 function gmlMe() { return String(typeof currentUsername !== 'undefined' && currentUsername || '').toLowerCase(); }
@@ -46,22 +56,48 @@ function gmlAvailable() {
 //   top = עד מתי נבדקו "החדשות"; low = עד לאן הגיעו אחורה; done = הגיעו עד since; n = כמה נכנסו; last = העדכון האחרון;
 //   off = נותק. גם אחרי ניתוק ההתקדמות נשארת: חיבור מחדש של אותו חשבון ממשיך ממנה, כך שחשבונית שכבר נשמרה או נמחקה
 //   לא חוזרת לטיוטות
-function gmlKey() { return `weekwise_gml_${currentUserId || 'x'}`; }
-function gmlRaw() {
+// 👥 כל חשבון בתא משלו: תא 0 = weekwise_gml_{u} (כמו קודם), תא 1 = weekwise_gml_{u}_2, תא 2 = weekwise_gml_{u}_3
+function gmlKey(slot) { const i = Number(slot) || 0; return `weekwise_gml_${currentUserId || 'x'}${i ? '_' + (i + 1) : ''}`; }
+function gmlRaw(slot) {
     try {
-        const s = JSON.parse(localStorage.getItem(gmlKey()) || 'null');
+        const s = JSON.parse(localStorage.getItem(gmlKey(slot)) || 'null');
         return s && typeof s === 'object' && s.email ? s : null;
     } catch { return null; }
 }
-function gmlState() { const s = gmlRaw(); return s && !s.off ? s : null; }
-function gmlSave(s) {
-    try { if (s) localStorage.setItem(gmlKey(), JSON.stringify(s)); else localStorage.removeItem(gmlKey()); } catch { /* בלי אחסון */ }
+function gmlState(slot) { const s = gmlRaw(slot); return s && !s.off ? s : null; }
+function gmlSave(s, slot) {
+    try { if (s) localStorage.setItem(gmlKey(slot), JSON.stringify(s)); else localStorage.removeItem(gmlKey(slot)); } catch { /* בלי אחסון */ }
 }
 // שמירה בזמן ריצה: אם בינתיים נותק (כאן או במכשיר אחר) - נשאר מנותק
-function gmlKeep(st) {
-    const cur = gmlRaw();
+function gmlKeep(st, slot) {
+    const cur = gmlRaw(slot);
     if (cur && cur.off && cur.email === st.email) st.off = true;
-    gmlSave(st);
+    gmlSave(st, slot);
+}
+function gmlSlots() { return Array.from({ length: GML_MAX_ACCTS }, (_, i) => ({ i, st: gmlRaw(i) })); }
+function gmlOn() { return gmlSlots().filter(x => x.st && !x.st.off); }   // החשבונות המחוברים
+function gmlAnyOn() { return gmlOn().length > 0; }
+function gmlSlotOf(email) { return gmlSlots().find(x => x.st && x.st.email === email) || null; }
+// תא לחשבון חדש: ריק, ואם אין - של חשבון שנותק
+function gmlFreeSlot() { const all = gmlSlots(); const f = all.find(x => !x.st) || all.find(x => x.st.off); return f ? f.i : null; }
+// 🧪 איפוס של המנהלת: כל התאים (ערך בלי חשבון, כדי שגם המכשירים האחרים יתאפסו)
+function gmlResetAll() {
+    for (let i = 0; i < GML_MAX_ACCTS; i++) { try { localStorage.setItem(gmlKey(i), JSON.stringify({ reset: Date.now() })); } catch { /* */ } }
+    gml.adding = false;
+}
+// 🏷️ תג קצר של החשבון בשם הקובץ (…-k<tag>.pdf), כדי ש"המייל המקורי" ייפתח בחשבון הנכון
+function gmlTag(email) {
+    let h = 0x811c9dc5;
+    for (const ch of String(email || '').toLowerCase()) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(36).padStart(6, '0').slice(-6);
+}
+function gmlEmailOf(path) {
+    const all = gmlSlots().filter(x => x.st);
+    const m = String(path || '').match(/-k([0-9a-z]{6})\.[a-z]+$/);
+    const hit = m && all.find(x => gmlTag(x.st.email) === m[1]);
+    if (hit) return hit.st.email;
+    const first = gmlRaw(0) || (all[0] && all[0].st);
+    return first ? first.email : '';
 }
 
 // --- הספרייה של Google (נטענת רק למי שיש לו את הכפתור, ומראש - כדי שהנגיעה תפתח את החלון מיד) ---
@@ -81,34 +117,43 @@ function gmlLoadLib() {
 }
 function gmlPreload() { if (gmlAvailable()) gmlLoadLib(); }
 
-function gmlTokenOk() { return !!gml.token && gml.uid === currentUserId && Date.now() < gml.exp - 60000; }
-function gmlDropToken() { gml.token = null; gml.exp = 0; gml.uid = null; }
-// 👆 נקרא ישר מהנגיעה, בלי await לפני - אחרת הדפדפן חוסם את החלון של Google
-function gmlAskToken(then) {
+// email: רק אם המפתח שייך לחשבון הזה
+function gmlTokenOk(email) { return !!gml.token && gml.uid === currentUserId && Date.now() < gml.exp - 60000 && (!email || gml.tokEmail === email); }
+function gmlDropToken() { gml.token = null; gml.exp = 0; gml.uid = null; gml.tokEmail = ''; }
+// 👆 נקרא ישר מהנגיעה, בלי await לפני - אחרת הדפדפן חוסם את החלון של Google.
+// opt.hint = החשבון שמבקשים (עדכון / חיבור מחדש); opt.pick = "חשבון Gmail נוסף" - Google מראה את רשימת החשבונות.
+// then(email) - אחרי שהמפתח הגיע ונבדק של איזה חשבון הוא
+function gmlAskToken(opt, then) {
     const oa = gmlLib();
     if (!oa) { gmlLoadLib(); showAppToast(t('gml_popup'), 'error'); return; }
     const uid = currentUserId;
-    const was = gmlRaw();
+    const hint = opt && opt.hint ? opt.hint : undefined;
     let client;
     try {
         client = oa.initTokenClient({
             client_id: gmlClientId(),
             scope: GML_SCOPE,
-            login_hint: was ? was.email : undefined,
-            hint: was ? was.email : undefined,
-            callback: r => {
-                if (!r || r.error || !r.access_token) { if (r && r.error && r.error !== 'access_denied') showAppToast(t('gml_err'), 'error'); return; }
-                if (!oa.hasGrantedAllScopes(r, GML_SCOPE)) { showAppToast(t('gml_need_box'), 'error'); return; }
+            login_hint: opt && opt.pick ? undefined : hint,
+            hint: opt && opt.pick ? undefined : hint,
+            callback: async r => {
+                if (!r || r.error || !r.access_token) { if (r && r.error && r.error !== 'access_denied') showAppToast(t('gml_err'), 'error'); gmlShowHelp(); return; }
+                if (!oa.hasGrantedAllScopes(r, GML_SCOPE)) { showAppToast(t('gml_need_box'), 'error'); gmlShowHelp(); return; }
                 if (uid !== currentUserId) return;
                 gml.token = r.access_token;
                 gml.exp = Date.now() + (Number(r.expires_in) || 3600) * 1000;
                 gml.uid = uid;
-                then();
+                gml.tokEmail = '';
+                let email = '';
+                try { const p = await gmlGet('/profile'); email = String(p && p.emailAddress || '').toLowerCase(); } catch (e) { /* למטה */ }
+                if (!email || uid !== currentUserId) { if (uid === currentUserId) showAppToast(t('gml_err'), 'error'); return; }
+                gml.tokEmail = email;
+                then(email);
             },
-            error_callback: e => { if (e && e.type === 'popup_failed_to_open') showAppToast(t('gml_popup'), 'error'); },
+            // נסגר בלי חיבור (למשל ״BACK TO SAFETY״) או שהחלון לא נפתח - ״לא מצליחים להתחבר?״ נפתח לבד
+            error_callback: e => { if (e && e.type === 'popup_failed_to_open') showAppToast(t('gml_popup'), 'error'); gmlShowHelp(); },
         });
     } catch (e) { showAppToast(t('gml_err'), 'error'); return; }
-    client.requestAccessToken({ prompt: was ? '' : 'consent' });
+    client.requestAccessToken({ prompt: opt && opt.pick ? 'select_account' : hint ? '' : 'consent' });
 }
 
 // --- Gmail (קריאה בלבד) ---
@@ -202,7 +247,7 @@ async function gmlTakeMessage(id, have) {
     const when = Math.floor((Number(msg.internalDate) || Date.now()) / 1000);
     const parts = gmlParts(msg.payload).filter(p => {
         const ty = gmlFileType(p), size = Number((p.body && p.body.size) || 0);
-        if (!ty || size > RCP_MAX_BYTES) return false;
+        if (!ty || size > RCP_MAX_BYTES || GML_NOT_INVOICE.test(String(p.filename || ''))) return false;
         return !/^image\//.test(ty) || (!gmlInline(p) && size >= GML_MIN_IMG);
     }).slice(0, GML_MAX_FILES);
     let n = 0;
@@ -215,7 +260,7 @@ async function gmlTakeMessage(id, have) {
         const bytes = gmlBytes(a && a.data);
         if (!bytes.length || bytes.length > RCP_MAX_BYTES || !gmlMagicOk(bytes, type)) continue;
         const rnd = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).replace(/-/g, '').slice(0, 10);
-        const path = `${currentUserId}/mail-g${Date.now().toString(36)}-${rnd}.${GML_TYPES[type]}`;
+        const path = `${currentUserId}/mail-g${Date.now().toString(36)}-${rnd}-k${gmlTag(gml.run && gml.run.email)}.${GML_TYPES[type]}`;
         const up = await supabaseClient.storage.from(RCP_BUCKET).upload(path, new Blob([bytes], { type }), { contentType: type, upsert: false });
         if (up.error) throw new Error('upload');
         const { error } = await supabaseClient.from('receipt_inbox').insert({
@@ -267,10 +312,11 @@ function gmlRefreshList() { if (typeof rcpMailLoad === 'function') rcpMailLoad()
 // 🔁 מייל שכבר נבדק לא נבדק שוב - גם אם החשבונית שלו כבר נשמרה ״לבית״ / ״לעסק״ ונמחקה מהטיוטות (אחרת היא הייתה חוזרת):
 //   recent = המיילים של 10 הדקות האחרונות לפני top (החיפוש של "חדשות" חוזר 10 דקות אחורה, למייל שמגיע לחיפוש באיחור),
 //   lowIds = המיילים מהשנייה של low (החיפוש אחורה מתחיל מהשנייה הזאת, כדי לא לדלג על מייל מאותה שנייה)
-async function gmlRun(quiet) {
-    const st = gmlState();
-    if (!st || gml.run || !gmlTokenOk() || !supabaseClient) return;
-    gml.run = { n: 0, shown: 0, stop: false };
+async function gmlRun(quiet, slot) {
+    slot = Number(slot) || 0;
+    const st = gmlState(slot);
+    if (!st || gml.run || !gmlTokenOk(st.email) || !supabaseClient) return;
+    gml.run = { n: 0, shown: 0, stop: false, quiet: !!quiet, slot, email: st.email };
     gmlPaint();
     const started = Math.floor(Date.now() / 1000);
     const pairs = v => (Array.isArray(v) ? v : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[1] > 0);
@@ -290,7 +336,7 @@ async function gmlRun(quiet) {
             if (!gml.run.stop) {
                 st.top = started;
                 st.recent = [...prev, ...seen].filter(x => x[1] > started - GML_OVERLAP).slice(-80);
-                gmlKeep(st);
+                gmlKeep(st, slot);
             }
         }
         // 2) אחורה - מ-low עד since, מהחדש לישן. אחרי כל קבוצה low זז, כך שעצירה ממשיכה מאותה נקודה
@@ -300,7 +346,7 @@ async function gmlRun(quiet) {
             const atLow = new Set(Array.isArray(st.lowIds) ? st.lowIds : []);
             const ids = all.filter(id => !atLow.has(id));
             const last = !list.nextPageToken && all.length < 100;
-            if (!ids.length) { if (last) st.done = true; else { st.low -= 1; st.lowIds = []; } gmlKeep(st); continue; }
+            if (!ids.length) { if (last) st.done = true; else { st.low -= 1; st.lowIds = []; } gmlKeep(st, slot); continue; }
             const before = st.low;
             await gmlTakeList(ids, res => {
                 const oldest = Math.min(...res.map(r => r.when));
@@ -308,23 +354,23 @@ async function gmlRun(quiet) {
                 if (oldest < st.low) { st.low = oldest; st.lowIds = []; }
                 res.forEach(r => { if (r.when === st.low && !st.lowIds.includes(r.id)) st.lowIds.push(r.id); });
                 st.lowIds = st.lowIds.slice(-80);
-                gmlKeep(st);
+                gmlKeep(st, slot);
             });
             if (gml.run.stop) break;
             // כל המיילים ברשימה מאותה שנייה של low ועוד יש אחריהם - יורדים שנייה כדי לא להיתקע
-            if (st.low === before && !last) { st.low -= 1; st.lowIds = []; gmlKeep(st); }
+            if (st.low === before && !last) { st.low -= 1; st.lowIds = []; gmlKeep(st, slot); }
             if (last) st.done = true;
         }
     } catch (e) { err = String(e && e.message || 'x'); }
     const n = gml.run.n;
     const stopped = gml.run.stop;
-    const cur = gmlRaw();
+    const cur = gmlRaw(slot);
     // בזמן הריצה Gmail נותק (גם ממכשיר אחר): ההתקדמות נשמרת, אבל הוא נשאר מנותק
     if (cur && cur.email === st.email) {
         if (cur.off) st.off = true;
         st.n = (Number(cur.n) || 0) + n;
         if (!err) st.last = Date.now();
-        gmlSave(st);
+        gmlSave(st, slot);
     }
     gml.run = null;
     gmlRefreshList();
@@ -350,19 +396,25 @@ function gmlSinceSec(v) {
     d.setFullYear(d.getFullYear() - years);
     return Math.floor(d.getTime() / 1000);
 }
-// "חיבור ל-Gmail": החלון של Google → הכתובת של החשבון → מתחילים
-function gmlConnect() {
+// "חיבור ל-Gmail": החלון של Google → הכתובת של החשבון → מתחילים. add = "חשבון Gmail נוסף" (עד 3): Google מראה
+// את רשימת החשבונות; חשבון שכבר מחובר - הודעה קצרה; חשבון שחובר פעם ונותק - ממשיך מההתקדמות שלו
+function gmlConnect(add) {
     if (!gmlAvailable() || gml.run) return;
+    const on = gmlOn();
+    if (add ? on.length >= GML_MAX_ACCTS : on.length) return;
     const since = gml.since;
-    gmlAskToken(async () => {
-        let email = '';
-        try { const p = await gmlGet('/profile'); email = String(p && p.emailAddress || '').toLowerCase(); } catch (e) { /* למטה */ }
-        if (!email) { showAppToast(t('gml_err'), 'error'); return; }
+    // חיבור ראשון: הרמז = החשבון שהיה מחובר אחרון (חיבור מחדש בלי לבחור שוב)
+    const prev = add ? null : gmlSlots().filter(x => x.st).sort((x, y) => (Number(y.st.last) || 0) - (Number(x.st.last) || 0))[0];
+    gmlAskToken({ hint: prev ? prev.st.email : '', pick: !!add }, email => {
+        const have = gmlSlotOf(email);
+        if (have && !have.st.off) { gml.adding = false; gmlRedraw(); showAppToast(t('gml_already')); return; }
+        const slot = have ? have.i : gmlFreeSlot();
+        if (slot == null) return;
         const now = Math.floor(Date.now() / 1000);
-        const old = gmlRaw();
+        const old = have ? have.st : null;
         const want = gmlSinceSec(since);
         let st;
-        if (old && old.email === email) {
+        if (old) {
             // אותו חשבון שחובר פעם - ממשיכים מאיפה שהיה; בחירה של זמן רחוק יותר ממשיכה אחורה מאותה נקודה
             const further = want === 0 ? (old.since || 0) !== 0 : want < (old.since || 0);
             st = { ...old, off: false, since: further ? want : old.since, done: further ? false : !!old.done };
@@ -370,30 +422,45 @@ function gmlConnect() {
             st = { email, since: want, top: now, low: now, done: false, n: 0, last: 0 };
         }
         gml.discLink = false;
-        gmlSave(st);
+        gml.adding = false;
+        gmlSave(st, slot);
         gmlRedraw();
-        gmlRun();
+        gmlRun(false, slot);
     });
 }
-// השורה הזוהרת / "להמשיך" / "עדכון מ-Gmail"
-function gmlSyncTap() {
-    if (!gmlAvailable() || gml.run || !gmlState()) return;
-    if (gmlTokenOk()) { gmlRun(); return; }
-    gmlAskToken(gmlRun);
+// "+ חשבון Gmail נוסף": פותח (או סוגר) את הבחירה מאיזה זמן ואת "חיבור ל-Gmail"
+function gmlAddToggle() {
+    if (gml.run || gmlOn().length >= GML_MAX_ACCTS) return;
+    gml.adding = !gml.adding;
+    gmlPaint();
+}
+// השורה הזוהרת / "להמשיך" / "עדכון מ-Gmail" - של חשבון אחד
+function gmlSyncTap(slot) {
+    slot = Number(slot) || 0;
+    const st = gmlState(slot);
+    if (!gmlAvailable() || gml.run || !st) return;
+    if (gmlTokenOk(st.email)) { gmlRun(false, slot); return; }
+    gmlAskToken({ hint: st.email }, email => {
+        if (email === st.email) { gmlRun(false, slot); return; }
+        // בחלון של Google נבחר חשבון אחר: אם גם הוא מחובר - מעדכנים אותו
+        const other = gmlSlotOf(email);
+        if (other && !other.st.off) { gmlRun(false, other.i); return; }
+        showAppToast(t('gml_err'), 'error');
+    });
 }
 function gmlStop() { if (gml.run) { gml.run.stop = true; gmlPaint(); } }
-async function gmlDisconnect() {
-    const st = gmlState();
+async function gmlDisconnect(slot) {
+    slot = Number(slot) || 0;
+    const st = gmlState(slot);
     if (!st) return;
     const ok = await rcpConfirm({ icon: GML_ICON, title: t('gml_disc_q'), text: t('gml_disc_msg'), yes: t('gml_disc'), tone: 'soft' });
     if (!ok) return;
-    if (gml.run) gml.run.stop = true;
+    if (gml.run && gml.run.slot === slot) gml.run.stop = true;
     const oa = gmlLib();
-    const had = gmlTokenOk() && oa;
-    if (had) { try { oa.revoke(gml.token, () => {}); } catch (e) { /* פג ממילא */ } }
-    gmlDropToken();
-    const raw = gmlRaw();
-    if (raw) gmlSave({ ...raw, off: true });
+    const had = gmlTokenOk(st.email) && oa;
+    if (had) { try { oa.revoke(gml.token, () => {}); } catch (e) { /* פג ממילא */ } gmlDropToken(); }
+    const raw = gmlRaw(slot);
+    if (raw) gmlSave({ ...raw, off: true }, slot);
     // בלי מפתח פעיל אי אפשר לבטל את ההרשאה מכאן - קישור לדף ההרשאות של Google
     gml.discLink = !had;
     gmlRedraw();
@@ -401,10 +468,29 @@ async function gmlDisconnect() {
 }
 
 // --- ציור: הכרטיס בחלון ✉️ והשורה בקופסה "חשבוניות מהמייל" ---
-function gmlBusyHtml() {
+// 💫 בזמן הייבוא (בקשתה 2026-12-25: "יותר יפה, צבעים יותר יפים", בלי הירוק): ניצוץ זוהר, הספירה, ופס שזורם
+function gmlBusyHtml(demoN) {
     const spark = typeof SPARK_SVG !== 'undefined' ? SPARK_SVG : '';
-    return `<div class="gml-busy" role="status">${spark}<span>${gmlTx('gml_running').replace('{n}', gmlNum(gml.run.n))}</span>
-        <button type="button" class="rcp-small-btn" onclick="gmlStop()"${gml.run.stop ? ' disabled' : ''}>${gmlTx('gml_stop')}</button></div>`;
+    const n = demoN != null ? demoN : gml.run.n, stop = demoN == null && gml.run.stop;
+    return `<div class="gml-busy" role="status"><span class="gml-busy-ic">${spark}</span><span class="gml-busy-t">${gmlTx('gml_running').replace('{n}', gmlNum(n))}</span>
+        <span class="gml-flow" aria-hidden="true"><i></i></span>
+        <button type="button" class="rcp-small-btn gml-stop" onclick="gmlStop()"${stop ? ' disabled' : ''}${demoN != null ? ' tabindex="-1"' : ''}>${gmlTx('gml_stop')}</button></div>`;
+}
+// 🛟 ״לא מצליחים להתחבר?״ (בקשתה 2026-12-25: "צעדים קטנים... יש כאלה שיעשו BACK TO SAFTY"): ארבעה צעדים קצרים, סגור;
+// נפתח לבד כשהחיבור לא הצליח. השלב של ״Google hasn’t verified this app״ - רק עד האישור של Google (GML_PUBLIC)
+function gmlHelpHtml() {
+    const ltr = x => (typeof rcpLtrNames === 'function' ? rcpLtrNames(x) : x);
+    const keys = ['gml_help_1', ...(GML_PUBLIC ? [] : ['gml_help_2']), 'gml_help_3', 'gml_help_4'];
+    return `<details class="rcp-mail-help gml-help"${gml.helpOpen ? ' open' : ''} ontoggle="gml.helpOpen = this.open">
+            <summary><span>${gmlTx('gml_help')}</span><svg class="rcp-ic rcp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ol class="rcp-step-list">${keys.map(k => `<li><span>${ltr(gmlTx(k))}</span></li>`).join('')}</ol>
+        </details>`;
+}
+function gmlShowHelp() {
+    gml.helpOpen = true;
+    gmlPaint();
+    const h = document.querySelector('#gml-card .gml-help');
+    if (h && typeof rcpMailScrollTo === 'function') rcpMailScrollTo(h);
 }
 function gmlWhen(ms) {
     const d = new Date(ms);
@@ -412,42 +498,67 @@ function gmlWhen(ms) {
     const day = typeof getLocalDateString === 'function' ? rcpDateLabel(getLocalDateString(d)) : d.toLocaleDateString(currentLang);
     return `${day} ${d.toLocaleTimeString(currentLang, { hour: '2-digit', minute: '2-digit' })}`;
 }
+function gmlSinceHtml() {
+    return `<div class="gml-since" role="group" aria-label="${gmlTx('gml_since_q')}"><span class="gml-since-q">${gmlTx('gml_since_q')}</span>
+                <span class="gml-since-chips">${GML_SINCE.map(([k]) => `<button type="button" class="gml-since-chip${k === gml.since ? ' is-on' : ''}" data-v="${k}" aria-pressed="${k === gml.since}" onclick="gmlPickSince('${k}')">${gmlTx('gml_since_' + k)}</button>`).join('')}</span></div>`;
+}
+function gmlPermHtml() {
+    return gml.discLink ? `<a class="rcp-small-btn gml-perm" href="${GML_GOOGLE_PERMISSIONS}" target="_blank" rel="noopener">${gmlTx('gml_disc_google')}</a>` : '';
+}
+// חשבון מחובר אחד: הכתובת, כמה נכנסו ומתי, ו"עדכון" / "להמשיך" + "ניתוק"
+function gmlAcctHtml({ i, st }) {
+    const status = st.n || st.last ? `<span class="gml-status"><bdi>${gmlTx('gml_status').replace('{n}', gmlNum(st.n)).replace('{when}', st.last ? rcpEsc(gmlWhen(st.last)) : '')}</bdi></span>` : '';
+    return `<div class="gml-acct-row"><span class="gml-acct"><bdi dir="ltr">${rcpEsc(st.email)}</bdi></span>${status}
+            <span class="gml-acts"><button type="button" class="rcp-small-btn is-main" onclick="gmlSyncTap(${i})">${gmlTx(st.done ? 'gml_sync' : 'gml_resume')}</button>
+            <button type="button" class="rcp-small-btn" onclick="gmlDisconnect(${i})">${gmlTx('gml_disc')}</button></span></div>`;
+}
 function gmlCardHtml() {
     if (!gmlAvailable()) return '';
-    const st = gmlState();
+    // 🎬 הדגמה בסיור (gmlTourDemo): 'connect' = כרטיס החיבור כמו בפעם הראשונה (בלי ההסבר), 'run' = הייבוא עם ספירה
+    const demo = gml.demo && (gml.demo.mode === 'connect' || gml.demo.mode === 'run') ? gml.demo : null;
+    const on = demo ? [] : gmlOn();
     let inner;
-    if (gml.run) inner = gmlBusyHtml();
-    else if (!st) {
-        inner = `<div class="gml-since" role="group" aria-label="${gmlTx('gml_since_q')}"><span class="gml-since-q">${gmlTx('gml_since_q')}</span>
-                <span class="gml-since-chips">${GML_SINCE.map(([k]) => `<button type="button" class="gml-since-chip${k === gml.since ? ' is-on' : ''}" data-v="${k}" aria-pressed="${k === gml.since}" onclick="gmlPickSince('${k}')">${gmlTx('gml_since_' + k)}</button>`).join('')}</span></div>
+    if (demo && demo.mode === 'run') inner = gmlBusyHtml(demo.n);
+    else if (gml.run && !demo) {
+        // כמה חשבונות: איזה מהם מתעדכן עכשיו
+        inner = (on.length > 1 ? `<span class="gml-acct"><bdi dir="ltr">${rcpEsc(gml.run.email)}</bdi></span>` : '') + gmlBusyHtml();
+    } else if (!on.length) {
+        inner = `${gmlSinceHtml()}
             <button type="button" class="btn-primary gml-main" onclick="gmlConnect()">${gmlTx('gml_connect')}</button>
-            ${gml.discLink ? `<a class="rcp-small-btn gml-perm" href="${GML_GOOGLE_PERMISSIONS}" target="_blank" rel="noopener">${gmlTx('gml_disc_google')}</a>` : ''}`;
+            ${demo ? '' : gmlPermHtml() + gmlHelpHtml()}`;
     } else {
-        const status = st.n || st.last ? `<span class="gml-status"><bdi>${gmlTx('gml_status').replace('{n}', gmlNum(st.n)).replace('{when}', st.last ? rcpEsc(gmlWhen(st.last)) : '')}</bdi></span>` : '';
-        inner = `<span class="gml-acct"><bdi dir="ltr">${rcpEsc(st.email)}</bdi></span>${status}
-            <span class="gml-acts"><button type="button" class="rcp-small-btn is-main" onclick="gmlSyncTap()">${gmlTx(st.done ? 'gml_sync' : 'gml_resume')}</button>
-            <button type="button" class="rcp-small-btn" onclick="gmlDisconnect()">${gmlTx('gml_disc')}</button></span>`;
+        // 👥 החשבונות המחוברים, ו"+ חשבון Gmail נוסף" (עד 3) - נפתח לבחירה מאיזה זמן ול"חיבור ל-Gmail"
+        const add = on.length < GML_MAX_ACCTS ? `<button type="button" class="rcp-small-btn gml-add" aria-expanded="${gml.adding}" onclick="gmlAddToggle()">${gmlTx('gml_add')}</button>
+            ${gml.adding ? `<div class="gml-add-box">${gmlSinceHtml()}<button type="button" class="btn-primary gml-main" onclick="gmlConnect(true)">${gmlTx('gml_connect')}</button>${gmlHelpHtml()}</div>` : ''}` : '';
+        inner = on.map(gmlAcctHtml).join('') + gmlPermHtml() + add;
     }
-    return `<div class="gml-card${st ? ' is-on' : ''}" id="gml-card"><div class="gml-head">${GML_ICON}<span class="gml-title">${gmlTx('gml_title')}</span></div>${inner}</div>`;
+    const busy = (gml.run && !demo) || (demo && demo.mode === 'run');
+    return `<div class="gml-card${on.length ? ' is-on' : ''}${busy ? ' is-busy' : ''}${demo ? ' is-demo' : ''}" id="gml-card"${demo ? ' inert' : ''}><div class="gml-head">${GML_ICON}<span class="gml-title">${gmlTx('gml_title')}</span></div>${inner}</div>`;
 }
-// בקופסה של המסך הראשי: בזמן ריצה - הספירה; שעה אחרי העדכון האחרון (או כשנעצר באמצע) - שורה זוהרת לנגיעה.
-// כשהמפתח עוד בתוקף - מתעדכן לבד, בלי שורה
+// בקופסה של המסך הראשי: בזמן ריצה - הספירה; שעה אחרי העדכון האחרון (או כשנעצר באמצע) - שורה זוהרת לנגיעה, לחשבון
+// הראשון שצריך. החשבון שהמפתח שלו עוד בתוקף - מתעדכן לבד, בלי שורה
 function gmlRowHtml() {
-    if (!gmlAvailable()) return '';
-    const st = gmlState();
-    if (!st) return '';
+    if (!gmlAvailable() || gml.demo || (typeof rtg !== 'undefined' && rtg.demo)) return '';
+    const on = gmlOn();
+    if (!on.length) return '';
     if (gml.run) return `<div class="gml-row is-busy">${gmlBusyHtml()}</div>`;
-    const age = Date.now() - (Number(st.last) || 0);
-    if (gmlTokenOk()) {
-        // autoAt: גם אם העדכון לא הצליח (אין רשת) - לא מנסים שוב לפני 10 דקות
-        if (age > GML_AUTO_GAP && Date.now() - gml.autoAt > GML_AUTO_GAP) {
-            gml.autoAt = Date.now();
-            setTimeout(() => gmlRun(true), 400);
+    let due = null;
+    for (const x of on) {
+        const age = Date.now() - (Number(x.st.last) || 0);
+        if (gmlTokenOk(x.st.email)) {
+            // autoAt: גם אם העדכון לא הצליח (אין רשת) - לא מנסים שוב לפני 10 דקות
+            if (age > GML_AUTO_GAP && Date.now() - gml.autoAt > GML_AUTO_GAP) {
+                gml.autoAt = Date.now();
+                setTimeout(() => gmlRun(true, x.i), 400);
+            }
+            continue;
         }
-        return '';
+        if (x.st.done && age < GML_ROW_GAP) continue;
+        if (!due) due = x;
     }
-    if (st.done && age < GML_ROW_GAP) return '';
-    return `<button type="button" class="gml-row" onclick="gmlSyncTap()">${GML_ICON}<span>${gmlTx(st.done ? 'gml_new_row' : 'gml_resume')}</span></button>`;
+    if (!due) return '';
+    const who = on.length > 1 ? `<bdi dir="ltr" class="gml-row-acct">${rcpEsc(due.st.email)}</bdi>` : '';
+    return `<button type="button" class="gml-row" onclick="gmlSyncTap(${due.i})">${GML_ICON}<span class="gml-row-txt"><span>${gmlTx(due.st.done ? 'gml_new_row' : 'gml_resume')}</span>${who}</span></button>`;
 }
 // חובר / נותק: כל החלון מצטייר מחדש - כי הכתובת וההוראות מתקפלות לשורה אחת כש-Gmail מחובר (ונפתחות כשמנותק)
 function gmlRedraw() {
@@ -459,4 +570,31 @@ function gmlPaint() {
     if (card) card.outerHTML = gmlCardHtml() || '<div id="gml-card" hidden></div>';
     const row = document.getElementById('gml-row-slot');
     if (row) row.innerHTML = gmlRowHtml();
+    if (typeof rtgWorking === 'function' && typeof rtg !== 'undefined' && rtgWorking() !== !!rtg._w && typeof rtgPaint === 'function') rtgPaint();
+}
+
+// ---------- 🎬 הדגמה בסיור (בקשתה 2026-12-25: "לחיצה על חיבור... ומשם להראות את זה"): רק תצוגה, אי אפשר לגעת ----------
+// connect = כרטיס החיבור; run = הייבוא עם ספירה שעולה; work = הקופסה בזמן שה-AI קורא וממיין; done = הקבוצות ו"למיון ואישור"
+function gmlTourDemo(mode) {
+    if (gml.demo && gml.demo.mode === mode) return;
+    gmlTourDemoClear(true);
+    gml.demo = { mode, n: mode === 'run' ? 3 : 0 };
+    if (typeof rtg !== 'undefined') rtg.demo = mode === 'work' || mode === 'done' ? { mode, n: mode === 'done' ? 88 : 6, total: 88 } : null;
+    if (mode === 'run' || mode === 'work') {
+        gml.demo.timer = setInterval(() => {
+            if (mode === 'run') { if (gml.demo.n >= 88) return; gml.demo.n += 1; gmlPaint(); }
+            else if (rtg.demo && rtg.demo.n < 64) { rtg.demo.n += 1; if (typeof rcpMailRender === 'function') rcpMailRender(); }
+        }, mode === 'run' ? 70 : 110);
+    }
+    gmlPaint();
+    if (typeof rcpMailRender === 'function') rcpMailRender();
+}
+function gmlTourDemoClear(keep) {
+    if (!gml.demo && !(typeof rtg !== 'undefined' && rtg.demo)) return;
+    if (gml.demo) clearInterval(gml.demo.timer);
+    gml.demo = null;
+    if (typeof rtg !== 'undefined') rtg.demo = null;
+    if (keep) return;
+    gmlPaint();
+    if (typeof rcpMailRender === 'function') rcpMailRender();
 }

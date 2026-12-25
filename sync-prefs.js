@@ -52,6 +52,9 @@ const SYNC_LS_KEYS = [
     'weekwise_wk_pace_{u}',
     // 📥 Gmail connection: which Gmail account, from when, how far back it got, how many came in (gmail-import.js) - never the Google key
     'weekwise_gml_{u}',
+    // 👥 the 2nd and 3rd Gmail accounts (up to 3), same shape
+    'weekwise_gml_{u}_2',
+    'weekwise_gml_{u}_3',
     // 🗂️ invoice triage: "always for this supplier" rules – supplier → business / home / mixed (rcp-triage.js rtgRules)
     'weekwise_rcp_rules_{u}',
     // 🍽️ Nourish+: hunger before each meal (1–5) + when Sky last told what it shows (new-me.js nmHb*)
@@ -80,6 +83,8 @@ const SYNC_LS_REFRESH = {
     'weekwise_icon_look_{u}': () => { if (typeof loadIconLookSetting === 'function') loadIconLookSetting(); },
     'weekwise_dj_home_look_{u}': () => { if (typeof djHomeRender === 'function') djHomeRender(); },
     'weekwise_gml_{u}': () => { if (typeof gmlPaint === 'function') gmlPaint(); },
+    'weekwise_gml_{u}_2': () => { if (typeof gmlPaint === 'function') gmlPaint(); },
+    'weekwise_gml_{u}_3': () => { if (typeof gmlPaint === 'function') gmlPaint(); },
     'weekwise_rcp_rules_{u}': () => { if (typeof rtgPaint === 'function') rtgPaint(); },
     'weekwise_dream_day_hide_{u}': () => { if (typeof dreamRender === 'function' && typeof dreamTab !== 'undefined' && dreamTab === 'day' && !document.activeElement?.closest?.('.dmr')) dreamRender(); },
     'weekwise_gv_goal_order_{u}': () => { if (document.getElementById('vision-drawer-overlay')?.classList.contains('open') && typeof renderVisionGoalsList === 'function') renderVisionGoalsList(); },

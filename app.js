@@ -2818,7 +2818,7 @@ const APP_TOUR_WORLDS = {
     water: { icon: '💧', key: 'water_title', ids: ['m_water', 'x_water_lake', 'x_water_cups', 'x_water_quiz'] },
     sport: { icon: '🏋️', key: 'hamburger_sport_tracking_label', ids: ['m_sport', 'x_sport_plan', 'x_sport_today', 'x_sport_ai', 'x_sport_more', 'x_sport_log', 'x_sport_wl_sets', 'x_sport_wl_head', 'x_sport_add'] },
     budget: { icon: '💰', key: 'bottom_tab_finance', ids: ['m_budget', 'x_fin_add', 'x_fin_month', 'x_fin_cycle', 'x_fin_cats', 'x_fin_inst', 'x_fin_standing', 'x_fin_cards', 'x_fin_history', 'x_fin_ai'] },
-    receipts: { icon: '🧾', key: 'receipts_entry_title', ids: ['m_receipts', 'x_receipts', 'x_receipts_mail'] },
+    receipts: { icon: '🧾', key: 'receipts_entry_title', ids: ['m_receipts', 'x_receipts', 'x_receipts_mail', 'x_gml_connect', 'x_gml_run', 'x_rtg_work', 'x_rtg_open'] },
     work: { icon: '💻', key: 'work_title', ids: ['m_work', 'x_work_quick', 'x_work_new', 'x_work_week', 'x_work_top', 'x_work_link'] },
     links: { icon: '🔗', key: 'links_title', ids: ['m_links', 'x_links_add', 'x_links_list'] },
     keep: { icon: '📷', key: 'keep_title', ids: ['m_keep', 'x_keep_add'] },
@@ -13704,7 +13704,7 @@ const HELP_FAQ_GROUPS = [
     { tab: 'general', head: 'faq_cat_glance', ids: ['what_is_glance', 'add_onetime_event', 'meetings', 'delete_series_history', 'edit_single_occurrence'] },
     { tab: 'general', head: 'faq_cat_sport_water', ids: ['custom_sport_type', 'sport_why_other', 'sport_photo', 'sport_workout_plan', 'workout_ready_preview', 'workout_one_day', 'workout_log', 'wl_scan', 'wl_sets', 'workout_history', 'workout_pdf', 'workout_warm', 'workout_machine', 'workout_pro', 'sport_workout_jar', 'sport_workout_today', 'workout_ai_more', 'sport_workout_board', 'sport_workout_share', 'sport_workout_reminder', 'sport_workout_gcal', 'workout_calories', 'workout_pace', 'steps_in_sport', 'water_month'] },
     { tab: 'general', head: 'faq_cat_nutrition', ids: ['meals_table', 'meals_copy', 'food_not_found','food_variety', 'food_coffee', 'food_list_languages', 'multi_food_separator', 'restaurant_calorie_accuracy', 'chain_data_source', 'save_meal_preset', 'saved_meals_page', 'ai_save_preset', 'ai_food_saved', 'food_photo', 'ai_sweet', 'recipes_gallery', 'recipe_examples', 'recipe_grams', 'recipe_units', 'recipe_photo', 'recipe_to_preset', 'recipe_portion', 'recipe_cal_recheck', 'quick_add_preset_fab', 'quick_add_food_fab', 'edit_delete_nutrition_entry', 'daily_nutrition_goals', 'calorie_monthly_view', 'calorie_stats_total_vs_average', 'weight_note', 'water_more', 'water_bottle', 'water_week', 'water_invite', 'water_quiz'] },
-    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_recurring_photo', 'finance_cards', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', /* 'receipts_mail' מוסתר עם הכתובת האישית (RCP_MAIL_ADDR_ON, 2026-12-25) */ 'receipts_gmail', 'receipts_triage', 'receipts_dup', 'receipts_mixed_credit', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
+    { tab: 'general', head: 'faq_cat_finance', ids: ['finance_ai_add', 'finance_cat_budget', 'finance_cycle_day', 'finance_recurring', 'finance_recurring_photo', 'finance_cards', 'finance_custom_categories', 'receipts_feature', 'receipts_ai', /* 'receipts_mail' מוסתר עם הכתובת האישית (RCP_MAIL_ADDR_ON, 2026-12-25) */ 'receipts_gmail', 'receipts_gmail_help', 'receipts_triage', 'receipts_dup', 'receipts_mixed_credit', 'receipts_share', 'receipts_keep', 'receipts_total', 'receipt_view', 'receipts_issued', 'finance_monthly_balance'] },
     { tab: 'general', head: 'faq_cat_goals', ids: ['goals_me_tab', 'vision_cards', 'achievements', 'goal_edit', 'goals_month', 'change_flow', 'change_bad_dreams', 'moment_btn', 'change_map', 'change_trial', 'change_shrink', 'change_length', 'goal_small_steps', 'goal_friend', 'goal_library', 'body_goal', 'goal_station_order', 'goal_chips_order', 'weekly_goals', 'dream_diary', 'dream_city', 'dream_day', 'dream_mirror', 'treat_menu', 'treat_home', 'glib_friends', 'monthly_goal_explain', 'goals_peek', 'vision_board_today', 'goal_days_challenge', 'goal_evening', 'goal_tasks_peek'] },
     { tab: 'premium', head: null, ids: ['premium_benefits', 'promo_code', 'cancel_subscription', 'ai_free_tries', 'ai_monthly_limits', 'ai_big_pack', 'sparkle_themes'] },
     // כל מה שעובד עם AI - כולו חלק מפרימיום (עם כמה ניסיונות חינם)
@@ -13740,6 +13740,7 @@ const HELP_FAQ_WHEN = {
     moment_btn: () => typeof openChangeMomentFromHome === 'function',
     // 📥 חיבור ל-Gmail - רק למי שיש לו את הכפתור (עד האישור של Google: משתמשי הבדיקה; gmail-import.js)
     receipts_gmail: () => typeof gmlAvailable === 'function' && gmlAvailable(),
+    receipts_gmail_help: () => typeof gmlAvailable === 'function' && gmlAvailable(),
 };
 let helpFaqTab = 'general';
 

@@ -6,7 +6,12 @@
 // ו**הצעה** לעסק / בית / מעורב עם רמת ביטחון וסיבה קצרה (scan-receipt עם classify).
 // ההצעה היא רק הצעה: שום דבר לא נשמר כמסמך ולא נכנס לייצוא לפני "אישור" מפורש. אישור = שורה ב-receipts (מעורב =
 // בתוך "עסק" עם is_mixed - הבחירה שלה), והשורה ב-receipt_inbox נשארת בסטטוס approved, כך שמייל שכבר נבדק לא חוזר.
-// "דילוג" = status ignored (לא נמחק, אפשר להחזיר). class_source: ai_suggested / user_override / vendor_rule.
+// "למיון בסוף" (היה "דילוג" - בקשתה 12-25: "מה זה דילוג?") = status ignored (לא נמחק, אפשר להחזיר); "מחיקה" = הפריט
+// והקובץ שלו נמחקים (טופס ריק, תקנון...). class_source: ai_suggested / user_override / vendor_rule - בחירה של המשתמש
+// (או כלל קבוע) תמיד קובעת את הקבוצה, גם כשחסר משהו (תיקון 12-25: "העברה לבית" חזרה ל"דורש בדיקה").
+// 🎁 בלי פרימיום: ניסיון אחד - ה-AI קורא וממיין עד 100 חשבוניות מהמייל בחינם (השרת סופר), ואז כרטיס "פרימיום" -
+// והמיון של מה שכבר נקרא נשאר פתוח, כדי שיראו את הערך קודם (בקשתה 12-25). בפרימיום הייבוא הראשון מ-Gmail לא נספר.
+// ⏳ בזמן שהייבוא או הקריאה רצים - כרטיס גדול "רק רגע, ה-AI עדיין קורא וממיין" עם ספירה כוללת, במקום "למיון ואישור".
 // כפילויות (הכלל שלה): מייל שכבר נבדק לא נכנס שוב (המפתח receipt_inbox_once); אותו קובץ בדיוק, או אותו ספק + אותו
 // מספר חשבונית + אותו תאריך, סכום ומטבע = כפילות - עוברת ל"דולגו" עם הסימון "כפילות" (אפשר להחזיר). אותו ספק ואותו
 // מספר עם פרטים אחרים = אזהרה "ייתכן שכפול". שתי חשבוניות שונות של אותו ספק באותו יום לא נחסמות אף פעם.
@@ -28,9 +33,12 @@ const RTG_ICON = {
     back: '<svg class="rtg-ic rtg-flip" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
     undo: '<svg class="rtg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4.5 11.5 9 16"/><path d="M5 11.5h9.5a5 5 0 0 1 0 10H11"/></svg>',
     stack: '<svg class="rtg-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="5" rx="1.6"/><rect x="4" y="10.5" width="16" height="5" rx="1.6"/><path d="M6.5 19.5h11"/></svg>',
+    del: '<svg class="rtg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>',
+    star: '<svg class="rtg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.6l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg>',
 };
 
-let rtg = { items: [], ignored: [], nIgnored: 0, group: 'business', view: 'list', sel: new Set(), open: null, q: null, limit: false, busy: new Set(), rule: {} };
+// limitScope: 'free_triage' = נגמר הניסיון החינמי של 100 (בלי פרימיום); demo: הקופסה בהדגמה של הסיור (gmlTourDemo)
+let rtg = { items: [], ignored: [], nIgnored: 0, group: 'business', view: 'list', sel: new Set(), open: null, q: null, limit: false, limitScope: '', busy: new Set(), rule: {}, demo: null, _w: false };
 
 // ---------- כללים קבועים לספקים ----------
 function rtgRulesKey() { return `weekwise_rcp_rules_${currentUserId || 'x'}`; }
@@ -95,11 +103,13 @@ function rtgPaidRef(it) {
 }
 function rtgUserSet(it) { return it.class_source === 'user_override' || it.class_source === 'vendor_rule'; }
 function rtgGroup(it) {
+    // הבחירה של המשתמש (או כלל קבוע שלו) קובעת - גם כשחסר סכום או שהמסמך לא נקרא
+    if (rtgUserSet(it) && RTG_SCOPES.includes(it.suggested_scope)) return it.suggested_scope === 'home' ? 'home' : 'business';
     if (!it.read_at || !it.suggested_scope || rtgWarns(it).length) return 'check';
     if (!rtgUserSet(it) && (it.confidence === 'low' || ['order_confirmation', 'other'].includes(it.doc_kind))) return 'check';
     return it.suggested_scope === 'home' ? 'home' : 'business';
 }
-function rtgIsHigh(it) { return rtgGroup(it) !== 'check' && (it.confidence === 'high' || rtgUserSet(it)); }
+function rtgIsHigh(it) { return rtgGroup(it) !== 'check' && (it.confidence === 'high' || rtgUserSet(it)) && !rtgWarns(it).length; }
 function rtgInGroup(g) { return rtg.items.filter(it => rtgGroup(it) === g); }
 
 // ---------- טעינה ----------
@@ -132,7 +142,7 @@ async function rtgQueueRun(force) {
     if (rtg.q || !RCP_AI_LIVE || !supabaseClient || !currentUserId) return;
     if (force) { rtg.manual = true; rtg.items.forEach(it => { delete it._failed; }); }
     if (!rtgTodo().length) return;
-    rtg.limit = false;
+    rtg.limit = false; rtg.limitScope = '';
     const q = rtg.q = { done: 0, total: rtgTodo().length, stop: false, fails: 0, uid: currentUserId };
     rtgPaint();
     const worker = async () => {
@@ -143,7 +153,7 @@ async function rtgQueueRun(force) {
             try { await rtgReadOne(it); q.done++; q.fails = 0; }
             catch (e) {
                 const m = e && e.message;
-                if (m === 'limit') { rtg.limit = true; q.stop = true; }
+                if (m === 'limit') { rtg.limit = true; rtg.limitScope = (e && e.scope) || ''; rtg.limitN = (e && e.limit) || 0; q.stop = true; }
                 else if (m === 'rate') await new Promise(r => setTimeout(r, 15000));
                 else { it._failed = true; if (++q.fails >= 3) q.stop = true; }
             } finally { rtg.busy.delete(it.id); }
@@ -154,10 +164,53 @@ async function rtgQueueRun(force) {
     if (rtg.q === q) rtg.q = null;
     rtgPaint();
 }
+// ⏳ עובדים: Gmail עוד מכניס חשבוניות או שה-AI עוד קורא (בהדגמה של הסיור - לפי ההדגמה)
+function rtgWorking() {
+    if (rtg.demo) return rtg.demo.mode === 'work';
+    // עדכון שקט (בתוך השעה של המפתח) בלי חשבוניות חדשות - לא מחליף את הקופסה
+    return !!rtg.q || (typeof gml !== 'undefined' && !!gml.run && (!gml.run.quiet || gml.run.n > 0));
+}
+// הספירה הכוללת (תיקון 12-25: "22 מתוך 22" כשיש 89): כמה מכל מה שממתין כבר נקרא - גם כש-Gmail עוד מוסיף
+function rtgProgress() {
+    if (rtg.demo) return { done: rtg.demo.n, total: rtg.demo.total };
+    const todo = new Set(rtgTodo().map(it => it.id));
+    const pool = rtg.items.filter(it => it.read_at || rtg.busy.has(it.id) || todo.has(it.id));
+    return { done: pool.filter(it => it.read_at).length, total: pool.length };
+}
+// 🎁 סוף הניסיון החינמי: כמה ה-AI קרא בחינם (המספר מהשרת), כמה עוד מחכות, וכפתור לפרימיום
+function rtgTrialHtml() {
+    return `<div class="rtg-trial" role="status">
+        <span class="rtg-trial-ic">${RTG_ICON.star}</span>
+        <span class="rtg-trial-t">${rcpEsc(t('rtg_trial_done')).replace('{n}', `<bdi>${rtgNum(rtg.limitN || 100)}</bdi>`).replace('{left}', `<bdi>${rtgNum(rtgUnread())}</bdi>`)}</span>
+        <button type="button" class="btn-primary rtg-trial-btn" onclick="rtgGoPremium()">${RTG_ICON.star}<span>${rcpEsc(t('settings_go_premium_btn').replace(/^\s*⭐\s*/, ''))}</span></button>
+    </div>`;
+}
+function rtgNum(n) { return Number(n || 0).toLocaleString('en-US'); }
+function rtgGoPremium() {
+    if (rtgSheetOpen()) rtgClose();
+    if (typeof openPremiumUpgradeModal === 'function') openPremiumUpgradeModal();
+}
 function rtgHints() {
     return rtgRules().slice(0, 30).map(r => ({ p: r.n || r.k, s: r.s }));
 }
+// 👯 אותו קובץ בדיוק כבר נמצא (נקרא, אושר, או נקרא עכשיו) - לפני ה-AI, כך שלא מתבזבזת פעולת AI (תיקון 12-25: אותו
+// קובץ ״Terms of Use״ שהגיע בשני מיילים של הזמנה). dup_of 'kept' = המשתמש החזיר אותו בעצמו, ולא בודקים שוב
+async function rtgHashDup(it) {
+    if (!it.file_hash || it.dup_of === 'kept') return false;
+    if (rtg.items.some(o => o !== it && o.file_hash === it.file_hash && (o.read_at || rtg.busy.has(o.id)))) return true;
+    const { data } = await supabaseClient.from('receipt_inbox').select('id, read_at, status').eq('user_id', currentUserId).eq('file_hash', it.file_hash).neq('id', it.id).neq('status', 'ignored').limit(20);
+    return (data || []).some(r => r.read_at || r.status === 'approved');
+}
 async function rtgReadOne(it) {
+    if (await rtgHashDup(it)) {
+        const now = new Date().toISOString();
+        const upd = { status: 'ignored', dup_of: 'file', reviewed_at: now, read_at: now, ai: { dupFile: true } };
+        const { error } = await supabaseClient.from('receipt_inbox').update(upd).eq('id', it.id);
+        if (error) throw new Error('db');
+        Object.assign(it, upd);
+        rtg.items = rtg.items.filter(x => x !== it); rcpMail.items = rtg.items; rtg.sel.delete(it.id); rtg.nIgnored++;
+        return;
+    }
     const { data: sd } = await supabaseClient.auth.getSession();
     const token = sd && sd.session ? sd.session.access_token : null;
     if (!token) throw new Error('auth');
@@ -171,7 +224,7 @@ async function rtgReadOne(it) {
         out = await res.json().catch(() => ({}));
         if (res.status === 429 || (out && out.error === 'rate_limited')) throw new Error('rate');
     } catch (e) { if (e && e.message === 'rate') throw e; throw new Error('net'); }
-    if (out && out.error === 'limit_reached') throw new Error('limit');
+    if (out && out.error === 'limit_reached') { const e = new Error('limit'); e.scope = out.scope || ''; e.limit = Number(out.limit) || 0; throw e; }
     const now = new Date().toISOString();
     if (!out || out.error || !out.fields) {
         // מסמך שלא נקרא (ארוך מדי, סוג לא נתמך...) - לא מנסים שוב; נשאר ב"דורש בדיקה" עם "לא נקרא"
@@ -189,6 +242,8 @@ async function rtgReadOne(it) {
     let scope = RTG_SCOPES.includes(sg.scope) ? sg.scope : null, conf = sg.confidence || null, src = 'ai_suggested', reason = sg.reason || null;
     const rule = rtgRuleFor(it);
     if (rule) { scope = rule.s; conf = 'high'; src = 'vendor_rule'; }
+    // הועבר ביד לפני שה-AI סיים - הבחירה של המשתמש נשארת
+    if (it.class_source === 'user_override' && RTG_SCOPES.includes(it.suggested_scope)) { scope = it.suggested_scope; conf = 'high'; src = 'user_override'; }
     const upd = { ai, suggested_scope: scope, confidence: scope ? (conf || 'low') : null, reason, class_source: scope ? src : null, doc_kind: sg.kind || null, read_at: now };
     const dup = await rtgDupCheck(it);
     if (dup.of) { upd.status = 'ignored'; upd.dup_of = dup.of; upd.reviewed_at = now; }
@@ -203,6 +258,7 @@ async function rtgReadOne(it) {
 // מספר חשבונית אבל פרטים אחרים; paidSaved = קבלה על חשבונית שכבר נשמרה
 async function rtgDupCheck(it) {
     const res = {};
+    if (it.dup_of === 'kept') return res;
     if (it.file_hash) {
         // רק מול עותק שכבר נקרא או אושר - כך הראשון שנקרא נשאר, והעותק השני הוא שמדולג
         const { data } = await supabaseClient.from('receipt_inbox').select('id, read_at, status').eq('user_id', currentUserId).eq('file_hash', it.file_hash).neq('id', it.id).neq('status', 'ignored').limit(20);
@@ -231,31 +287,63 @@ async function rtgDupCheck(it) {
 }
 
 // ---------- הקופסה במסך הראשי ----------
-function rtgReadingHtml() {
+// ⏳ הכרטיס הגדול בזמן העבודה (בקשתה 12-25: "כפתור גדול ויפה של לא לגעת, הוא עדיין קורא ומחלק - עד שהוא מסיים"):
+// ניצוץ זוהר, "רק רגע - ה-AI עדיין קורא וממיין", פס התקדמות וספירה כוללת. בא במקום "למיון ואישור" עד הסוף
+function rtgWorkHtml() {
     const spark = typeof SPARK_SVG !== 'undefined' ? SPARK_SVG : '';
-    if (rtg.q) {
-        const total = rtg.q.total, done = Math.min(rtg.q.done, total);
-        return `<div class="rtg-reading" role="status">${spark}<span>${rcpEsc(t('rtg_reading')).replace('{n}', `<bdi>${done}</bdi>`).replace('{total}', `<bdi>${total}</bdi>`)}</span></div>`;
-    }
+    const { done, total } = rtgProgress();
+    const pct = total ? Math.max(4, Math.round(done / total * 100)) : 4;
+    const count = total ? rcpEsc(t('rtg_of')).replace('{n}', '<bdi>' + rtgNum(done) + '</bdi>').replace('{total}', '<bdi>' + rtgNum(total) + '</bdi>') : '';
+    return '<div class="rtg-work" role="status" aria-live="polite">'
+        + '<span class="rtg-work-ic" aria-hidden="true">' + spark + '</span>'
+        + '<span class="rtg-work-t">' + rcpEsc(t('rtg_working')) + '</span>'
+        + '<span class="rtg-work-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>'
+        + (count ? '<span class="rtg-work-n">' + count + '</span>' : '')
+        + '</div>';
+}
+function rtgReadingHtml() {
+    if (rtgWorking()) return rtgWorkHtml();
+    if (rtg.demo) return '';
+    const spark = typeof SPARK_SVG !== 'undefined' ? SPARK_SVG : '';
     const waiting = rtgUnread();
+    if (waiting && rtg.limit && rtg.limitScope === 'free_triage') return rtgTrialHtml();
     if (waiting && (rtg.limit || rtg.items.some(it => !it.read_at && (it._failed || !rtgFresh(it))))) {
         return `<div class="rtg-reading is-wait">${spark}<span>${rcpEsc(t('rtg_wait_ai')).replace('{n}', `<bdi>${waiting}</bdi>`)}</span><button type="button" class="rcp-small-btn is-main" onclick="rtgContinue()">${rcpEsc(t('rtg_continue'))}</button></div>`;
     }
     return '';
 }
+// הקבוצות: בזמן העבודה - רק מה שכבר נקרא, ואי אפשר לפתוח עדיין; בהדגמה של הסיור - מספרים של הדגמה
+function rtgGroupCounts(working) {
+    const keys = ['business', 'home', 'check'];
+    if (rtg.demo) {
+        const n = rtg.demo.n, b = Math.round(n * 38 / 88), h = Math.round(n * 15 / 88);
+        return [['business', b], ['home', h], ['check', Math.max(0, n - b - h)]];
+    }
+    return keys.map(k => [k, rtg.items.filter(it => (!working || it.read_at || rtgUserSet(it)) && rtgGroup(it) === k).length]);
+}
 function rtgBoxHtml() {
-    if (!rtg.items.length) return '';
-    const g = ['business', 'home', 'check'].map(k => [k, rtgInGroup(k).length]);
-    return `<div class="rtg-box">
-        ${rtgReadingHtml()}
-        <div class="rtg-box-groups">${g.map(([k, n]) => `<button type="button" class="rtg-gchip is-${k}" onclick="rtgOpen('${k}')"><bdi class="rtg-gchip-n">${n}</bdi><span class="rtg-gchip-t">${rcpEsc(t('rtg_g_' + k))}</span></button>`).join('')}</div>
-        <button type="button" class="btn-primary rtg-open-btn" onclick="rtgOpen()">${RTG_ICON.stack}<span>${rcpEsc(t('rtg_open'))}</span></button>
-        ${rtgOwner() ? `<button type="button" class="rtg-reset-btn" onclick="rtgOwnerReset()">${rcpEsc(t('rtg_reset'))}</button>` : ''}
-    </div>`;
+    const working = rtgWorking();
+    if (!rtg.items.length && !working && !rtg.demo) return '';
+    const g = rtgGroupCounts(working);
+    const off = working || !!rtg.demo;
+    const chips = g.map(([k, n]) => off
+        ? '<span class="rtg-gchip is-' + k + ' is-off"><bdi class="rtg-gchip-n">' + n + '</bdi><span class="rtg-gchip-t">' + rcpEsc(t('rtg_g_' + k)) + '</span></span>'
+        : '<button type="button" class="rtg-gchip is-' + k + '" onclick="rtgOpen(\'' + k + '\')"><bdi class="rtg-gchip-n">' + n + '</bdi><span class="rtg-gchip-t">' + rcpEsc(t('rtg_g_' + k)) + '</span></button>').join('');
+    const open = working ? '' : rtg.demo
+        ? '<span class="btn-primary rtg-open-btn" aria-hidden="true">' + RTG_ICON.stack + '<span>' + rcpEsc(t('rtg_open')) + '</span></span>'
+        : '<button type="button" class="btn-primary rtg-open-btn" onclick="rtgOpen()">' + RTG_ICON.stack + '<span>' + rcpEsc(t('rtg_open')) + '</span></button>';
+    rtg._w = working;
+    return '<div class="rtg-box' + (working ? ' is-working' : '') + '">'
+        + rtgReadingHtml()
+        + '<div class="rtg-box-groups">' + chips + '</div>'
+        + open
+        + (rtgOwner() && !rtg.demo ? '<button type="button" class="rtg-reset-btn" onclick="rtgOwnerReset()">' + rcpEsc(t('rtg_reset')) + '</button>' : '')
+        + '</div>';
 }
 function rtgContinue() {
+    if (rtg.limit && rtg.limitScope === 'free_triage') { rtgGoPremium(); return; }
     if (rtg.limit) { rtg.limit = false; }
-    rtgQueueRun(true).then(() => { if (rtg.limit && typeof openAiTopupSheet === 'function') openAiTopupSheet(); });
+    rtgQueueRun(true).then(() => { if (rtg.limit && rtg.limitScope !== 'free_triage' && typeof openAiTopupSheet === 'function') openAiTopupSheet(); });
 }
 
 // ---------- חלון המיון ----------
@@ -364,7 +452,7 @@ function rtgPanelHtml(it) {
     const seg = `<div class="rcp-seg rtg-scope-seg" role="group" aria-label="${rcpEsc(t('rcp_cat_label'))}">${RTG_SCOPES.map(s => `<button type="button" aria-pressed="${it.suggested_scope === s}" class="${it.suggested_scope === s ? 'is-on' : ''}" onclick="rtgSetScope('${it.id}','${s}')">${rcpEsc(t(RTG_SCOPE_KEY[s]))}</button>`).join('')}</div>`;
     return `<div class="rtg-panel">
         ${why ? `<p class="rtg-why">${why}</p>` : ''}
-        ${it.read_at && !(it.ai && it.ai.error) ? seg : ''}
+        ${it.read_at ? seg : ''}
         <div class="rtg-panel-opts">
             ${vk && it.read_at ? `<label class="rtg-opt"><input type="checkbox" ${ruleOn ? 'checked' : ''} onchange="rtgRuleToggle('${it.id}', this.checked)"><span>${rcpEsc(t('rtg_rule'))}</span></label>` : ''}
             ${it.read_at ? `<label class="rtg-opt"><input type="checkbox" ${rtgCredit(it) ? 'checked' : ''} onchange="rtgSetCredit('${it.id}', this.checked)"><span>${rcpEsc(t('rtg_kind_credit'))}</span></label>` : ''}
@@ -374,6 +462,7 @@ function rtgPanelHtml(it) {
             <button type="button" class="rcp-small-btn" onclick="rtgEdit('${it.id}')">${RTG_ICON.pencil}<span>${rcpEsc(t('rtg_edit'))}</span></button>
             <button type="button" class="rcp-small-btn" onclick="rtgSkip(['${it.id}'])">${RTG_ICON.skip}<span>${rcpEsc(t('rtg_skip'))}</span></button>
             <button type="button" class="rcp-small-btn" onclick="rtgOrig('${it.id}')">${RTG_ICON.mail}<span>${rcpEsc(t('rtg_orig'))}</span></button>
+            <button type="button" class="rcp-small-btn rtg-del-btn" onclick="rtgDelete(['${it.id}'])">${RTG_ICON.del}<span>${rcpEsc(t('rcp_delete'))}</span></button>
         </div>
     </div>`;
 }
@@ -386,6 +475,7 @@ function rtgBulkHtml() {
         <div class="rtg-bulk-acts">
             ${RTG_SCOPES.map(s => `<button type="button" class="rcp-small-btn" onclick="rtgBulkScope('${s}')">${rcpEsc(t(RTG_MOVE_KEY[s]))}</button>`).join('')}
             <button type="button" class="rcp-small-btn" onclick="rtgSkip([...rtg.sel])">${RTG_ICON.skip}<span>${rcpEsc(t('rtg_skip'))}</span></button>
+            <button type="button" class="rcp-small-btn rtg-del-btn" onclick="rtgDelete([...rtg.sel])">${RTG_ICON.del}<span>${rcpEsc(t('rcp_delete'))}</span></button>
         </div>
     </div>`;
 }
@@ -574,8 +664,9 @@ function rtgOrigRow(it) {
     const id = it.id;
     const m = String(it.email_id || '').match(/^gmail:([0-9a-f]+)$/);
     if (m) {
-        const st = typeof gmlRaw === 'function' ? gmlRaw() : null;
-        const url = st && st.email ? `https://mail.google.com/mail/?authuser=${encodeURIComponent(st.email)}#all/${m[1]}` : `https://mail.google.com/mail/u/0/#all/${m[1]}`;
+        // כמה חשבונות Gmail: החשבון שממנו הקובץ הגיע (התג בשם הקובץ), אחרת הראשון
+        const em = typeof gmlEmailOf === 'function' ? gmlEmailOf(it.file_path) : '';
+        const url = em ? `https://mail.google.com/mail/?authuser=${encodeURIComponent(em)}#all/${m[1]}` : `https://mail.google.com/mail/u/0/#all/${m[1]}`;
         window.open(url, '_blank', 'noopener');
         return;
     }
@@ -616,40 +707,62 @@ function rtgIgnoredHtml() {
             <div class="rtg-row-main is-static">
                 <span class="rtg-name"><bdi>${rcpEsc(rtgTitle(it))}</bdi></span>
                 <span class="rtg-meta">${rtgMeta(it)}</span>
-                <span class="rtg-badges">${it.dup_of ? `<span class="rtg-badge is-warn">${rcpEsc(t('rtg_dup'))}</span>` : ''}</span>
+                <span class="rtg-badges">${it.dup_of && it.dup_of !== 'kept' ? `<span class="rtg-badge is-warn">${rcpEsc(t('rtg_dup'))}</span>` : ''}</span>
             </div>
             <span class="rtg-ign-acts">
                 <button type="button" class="rcp-small-btn" onclick="rtgRestore('${it.id}')">${RTG_ICON.undo}<span>${rcpEsc(t('rtg_restore'))}</span></button>
-                <button type="button" class="btn-delete-slot" onclick="rtgDelete('${it.id}')" aria-label="${rcpEsc(t('calsh_remove'))}">✕</button>
+                <button type="button" class="btn-delete-slot" onclick="rtgDelete(['${it.id}'])" aria-label="${rcpEsc(t('rcp_delete'))}">✕</button>
             </span>
         </div></li>`).join('')}</ul>` : `<p class="rtg-empty">${rcpEsc(t('rtg_empty_group'))}</p>`);
 }
 async function rtgRestore(id) {
     const it = rtg.ignored.find(x => x.id === id);
     if (!it) return;
-    const { error } = await supabaseClient.from('receipt_inbox').update({ status: 'pending_review', dup_of: null, reviewed_at: null }).eq('id', id);
+    // 'kept' = הוחזר ביד, ולא נבדק שוב ככפילות; עותק שסומן לפני הקריאה - נקרא עכשיו
+    const upd = { status: 'pending_review', dup_of: 'kept', reviewed_at: null };
+    if (it.ai && it.ai.dupFile) { upd.read_at = null; upd.ai = null; }
+    const { error } = await supabaseClient.from('receipt_inbox').update(upd).eq('id', id);
     if (error) { showAppToast(t('rcp_mail_err'), 'error'); return; }
     rtg.ignored = rtg.ignored.filter(x => x.id !== id);
     rtg.nIgnored = rtg.ignored.length;
-    Object.assign(it, { status: 'pending_review', dup_of: null });
+    Object.assign(it, upd);
     rtg.items.unshift(it);
     rcpMail.items = rtg.items;
     rtgPaint();
+    rtgQueueRun();
 }
-async function rtgDelete(id) {
-    const it = rtg.ignored.find(x => x.id === id);
-    if (!it) return;
-    const ok = await rcpConfirm({ icon: RCP_SVG.x, title: t('rcp_mail_del_q'), text: t(it.file_path ? 'rcp_mail_del_msg' : 'rcp_mail_del_text'), yes: t('calsh_remove'), tone: 'soft' });
+// 🗑️ "מחיקה" (בקשתה 12-25: "סתם טופס ריק... אם אני רוצה למחוק?"): מהרשימה, מ"למיון בסוף" או כמה יחד.
+// הקובץ נמחק רק אם אף מסמך שמור לא משתמש בו
+async function rtgDelete(ids) {
+    ids = [].concat(ids || []);
+    const rows = ids.map(id => rtg.items.find(x => x.id === id) || rtg.ignored.find(x => x.id === id)).filter(Boolean);
+    if (!rows.length) return;
+    const one = rows.length === 1;
+    const ok = await rcpConfirm({
+        icon: RCP_SVG.x,
+        title: one ? t('rcp_mail_del_q') : t('rtg_del_n_q').replace('{n}', rows.length),
+        text: one ? t(rows[0].file_path ? 'rcp_mail_del_msg' : 'rcp_mail_del_text') : t('rtg_del_n_msg'),
+        yes: t('rcp_delete'), tone: 'soft',
+    });
     if (!ok) return;
-    const { error } = await supabaseClient.from('receipt_inbox').delete().eq('id', id);
-    if (error) { showAppToast(t('rcp_mail_err'), 'error'); return; }
-    if (it.file_path) {
-        // הקובץ נמחק רק אם אף מסמך שמור לא משתמש בו
-        const { data } = await supabaseClient.from('receipts').select('id').eq('user_id', currentUserId).eq('file_path', it.file_path).limit(1);
-        if (!(data && data.length)) supabaseClient.storage.from(RCP_BUCKET).remove([it.file_path]).catch(() => {});
+    const del = rows.map(r => r.id);
+    for (let i = 0; i < del.length; i += 200) {
+        const { error } = await supabaseClient.from('receipt_inbox').delete().in('id', del.slice(i, i + 200)).eq('user_id', currentUserId);
+        if (error) { showAppToast(t('rcp_mail_err'), 'error'); return; }
     }
-    rtg.ignored = rtg.ignored.filter(x => x.id !== id);
-    rtg.nIgnored = rtg.ignored.length;
+    const paths = rows.map(r => r.file_path).filter(Boolean);
+    if (paths.length) {
+        const { data } = await supabaseClient.from('receipts').select('file_path').eq('user_id', currentUserId).in('file_path', paths).limit(500);
+        const used = new Set((data || []).map(r => r.file_path));
+        const gone = paths.filter(p => !used.has(p));
+        if (gone.length) supabaseClient.storage.from(RCP_BUCKET).remove(gone).catch(() => {});
+    }
+    const set = new Set(del);
+    rtgRemove(del);
+    rtg.ignored = rtg.ignored.filter(x => !set.has(x.id));
+    if (rtg.view === 'ignored') rtg.nIgnored = rtg.ignored.length;
+    else rtg.nIgnored = Math.max(0, rtg.nIgnored - rows.filter(r => r.status === 'ignored').length);
+    showAppToast(one ? t('rcp_deleted_toast') : t('rtg_deleted_n').replace('{n}', rows.length));
     rtgPaint();
 }
 
@@ -696,7 +809,7 @@ async function rtgOwnerReset() {
     const files = rows.filter(r => r.file_path && !used.has(r.file_path)).map(r => r.file_path);
     for (let i = 0; i < files.length; i += 100) await supabaseClient.storage.from(RCP_BUCKET).remove(files.slice(i, i + 100)).catch(() => {});
     for (let i = 0; i < rows.length; i += 200) await supabaseClient.from('receipt_inbox').delete().in('id', rows.slice(i, i + 200).map(r => r.id)).eq('user_id', currentUserId);
-    if (typeof gmlKey === 'function') { try { localStorage.setItem(gmlKey(), JSON.stringify({ reset: Date.now() })); } catch { /* */ } }
+    if (typeof gmlResetAll === 'function') gmlResetAll();   // כל חשבונות ה-Gmail (עד 3)
     // 🔌 בקשתה 2026-12-25 ("תוציא את החיבור למייל שאנסה מחדש"): גם ההרשאה אצל Google מתבטלת, כדי שהחיבור הבא יתחיל
     // מאפס - עם החלון המלא של Google. בלי מפתח פעיל אי אפשר לבטל מכאן, ואז בכרטיס מופיע הקישור לדף ההרשאות של Google
     if (typeof gml !== 'undefined' && typeof gmlLib === 'function' && typeof gmlTokenOk === 'function') {
@@ -705,7 +818,7 @@ async function rtgOwnerReset() {
         gml.discLink = !had;
     }
     if (typeof gmlDropToken === 'function') gmlDropToken();
-    rtg.items = []; rtg.ignored = []; rtg.nIgnored = 0; rcpMail.items = [];
+    rtg.items = []; rtg.ignored = []; rtg.nIgnored = 0; rcpMail.items = []; rtg.limit = false; rtg.limitScope = '';
     showAppToast(t('rtg_reset_done'));
     if (typeof gmlRedraw === 'function') gmlRedraw();
     rtgPaint();
