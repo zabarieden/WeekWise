@@ -1590,7 +1590,7 @@ translations.vi = {
     nm_routine_text: "Thói Quen Của Tôi cũng có bữa ăn. Ẩn chúng ở đó và hiện các bữa NOT10 Nourish+ thay vào chỗ đó, để không gì bị lặp lại hai lần?",
     nm_routine_title: "Thói quen của bạn cũng có bữa ăn",
     nm_settings_routine: "Bữa ăn trong thói quen",
-    nm_tour_bag_text: "Mọi thứ đều trong ba lô: bản đồ, thành tích, mua sắm và cài đặt.",
+    nm_tour_bag_text: "Mọi thứ đều trong ba lô: bản đồ, thành tích, ảnh của tháng, mua sắm và cài đặt.",
     nm_tour_bag_title: "Ba lô kỳ diệu",
     nm_tour_lamps_text: "Mỗi ngọn đèn là một bữa ăn hôm nay: vàng – đã ăn, hồng – bữa tiếp theo, tắt – để sau. Chạm vào một ngọn đèn để mở bữa ăn đó.",
     nm_tour_lamps_title: "Những ngọn đèn",
@@ -4360,4 +4360,4 @@ translations.vi = {
     faq_q_contact_support: "Làm sao để liên hệ với bộ phận hỗ trợ, và mất bao lâu để nhận được phản hồi?", faq_a_contact_support: "Cùng nút 📬 Liên hệ chúng tôi trong Cài đặt cũng là cách để liên hệ với bộ phận hỗ trợ - ứng dụng này được xây dựng và duy trì bởi một nhà phát triển duy nhất, không phải một đội hỗ trợ, vì vậy mỗi tin nhắn đều được đọc cá nhân. Không có thời gian phản hồi đảm bảo cố định, nhưng các vấn đề thực sự được xem xét nghiêm túc và kiểm tra càng sớm càng tốt.",
     faq_q_delete_account: "Làm sao để xóa vĩnh viễn tài khoản của tôi?", faq_a_delete_account: "Ở cuối Cài đặt > Tài Khoản & Bảo Mật có tùy chọn Xóa Tài Khoản - thao tác này là vĩnh viễn và không thể hoàn tác, nên bạn cần gõ 'XÓA' để xác nhận. Mọi thứ đều bị xóa, kể cả ảnh bạn đã tải lên. Nếu Google Calendar đang được kết nối, ứng dụng sẽ ngắt kết nối trước – không có gì bị xóa khỏi chính Google Calendar của bạn.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.vi = '940';

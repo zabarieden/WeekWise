@@ -1590,7 +1590,7 @@ translations.nl = {
     nm_routine_text: "Mijn Routine heeft ook maaltijden. Daar verbergen en de NOT10 Nourish+-maaltijden op hun plek tonen, zodat niets dubbel verschijnt?",
     nm_routine_title: "Ook maaltijden in je routine",
     nm_settings_routine: "Maaltijden in de routine",
-    nm_tour_bag_text: "Alles zit in de rugzak: de kaart, prestaties, boodschappen en instellingen.",
+    nm_tour_bag_text: "Alles zit in de rugzak: de kaart, prestaties, de foto's van de maand, boodschappen en instellingen.",
     nm_tour_bag_title: "De magische rugzak",
     nm_tour_lamps_text: "Elke lamp is een van de maaltijden van vandaag: goud – gegeten, roze – de volgende, uit – later. Tik op een lamp om de maaltijd te openen.",
     nm_tour_lamps_title: "De lampen",
@@ -4362,4 +4362,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '940';

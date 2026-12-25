@@ -1590,7 +1590,7 @@ translations.fi = {
     nm_routine_text: "Rutiinini-kohdassa on myös aterioita. Piilotetaanko ne sieltä ja näytetäänkö niiden tilalla NOT10 Nourish+ -ateriat, jotta mikään ei näy kahdesti?",
     nm_routine_title: "Aterioita myös rutiinissasi",
     nm_settings_routine: "Ateriat rutiinissa",
-    nm_tour_bag_text: "Kaikki on repussa: kartta, saavutukset, ostokset ja asetukset.",
+    nm_tour_bag_text: "Kaikki on repussa: kartta, saavutukset, kuukauden kuvat, ostokset ja asetukset.",
     nm_tour_bag_title: "Taikareppu",
     nm_tour_lamps_text: "Jokainen lamppu on yksi päivän aterioista: kulta – syöty, pinkki – seuraava, sammunut – myöhemmin. Napauta lamppua avataksesi sen aterian.",
     nm_tour_lamps_title: "Lamput",
@@ -4362,4 +4362,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '940';

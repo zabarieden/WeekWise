@@ -1590,7 +1590,7 @@ translations.fr = {
     nm_routine_text: "Ma Routine contient aussi des repas. Les masquer là-bas et afficher à leur place les repas NOT10 Nourish+, pour que rien n'apparaisse deux fois ?",
     nm_routine_title: "Des repas aussi dans votre routine",
     nm_settings_routine: "Repas dans la routine",
-    nm_tour_bag_text: "Tout est dans le sac : la carte, les réussites, les courses et les réglages.",
+    nm_tour_bag_text: "Tout est dans le sac : la carte, les réussites, les photos du mois, les courses et les réglages.",
     nm_tour_bag_title: "Le sac magique",
     nm_tour_lamps_text: "Chaque lampe est un des repas du jour : dorée – mangé, rose – le suivant, éteinte – plus tard. Touchez une lampe pour ouvrir son repas.",
     nm_tour_lamps_title: "Les lampes",
@@ -4360,4 +4360,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '940';

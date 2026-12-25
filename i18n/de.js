@@ -1590,7 +1590,7 @@ translations.de = {
     nm_routine_text: "Meine Routine hat auch Mahlzeiten. Dort ausblenden und an ihrer Stelle die Mahlzeiten aus NOT10 Nourish+ zeigen, damit nichts doppelt erscheint?",
     nm_routine_title: "Mahlzeiten auch in deiner Routine",
     nm_settings_routine: "Mahlzeiten in der Routine",
-    nm_tour_bag_text: "Alles steckt im Rucksack: die Karte, Erfolge, Einkauf und Einstellungen.",
+    nm_tour_bag_text: "Alles steckt im Rucksack: die Karte, Erfolge, die Fotos des Monats, Einkauf und Einstellungen.",
     nm_tour_bag_title: "Der Zauberrucksack",
     nm_tour_lamps_text: "Jede Lampe ist eine der Mahlzeiten des Tages: golden – gegessen, rosa – die nächste, aus – später. Tippe auf eine Lampe, um ihre Mahlzeit zu öffnen.",
     nm_tour_lamps_title: "Die Lampen",
@@ -4360,4 +4360,4 @@ translations.de = {
     faq_q_contact_support: "Wie kontaktiere ich den Support, und wie lange dauert es bis zu einer Antwort?", faq_a_contact_support: "Derselbe 📬 Kontaktiere-uns-Button in den Einstellungen ist auch der Weg, den Support zu erreichen - diese App wird von einer einzelnen Entwicklerin gebaut und gepflegt, nicht von einem Support-Team, also wird jede Nachricht persönlich gelesen. Es gibt keine feste garantierte Antwortzeit, aber echte Probleme werden ernst genommen und so schnell wie möglich geprüft.",
     faq_q_delete_account: "Wie lösche ich mein Konto dauerhaft?", faq_a_delete_account: "Ganz unten unter Einstellungen > Konto & Sicherheit gibt es die Option Konto löschen - das ist endgültig und nicht rückgängig zu machen, deshalb musst du zur Bestätigung 'LÖSCHEN' eingeben. Dabei wird alles gelöscht, auch die hochgeladenen Fotos. Ist Google Calendar verbunden, trennt die App die Verbindung zuerst – aus deinem Google Calendar selbst wird nichts gelöscht.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.de = '940';

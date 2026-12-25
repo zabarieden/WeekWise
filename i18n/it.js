@@ -1590,7 +1590,7 @@ translations.it = {
     nm_routine_text: "Anche La Mia Routine ha dei pasti. Nasconderli lì e mostrare al loro posto i pasti di NOT10 Nourish+, così niente compare due volte?",
     nm_routine_title: "Ci sono pasti anche nella tua routine",
     nm_settings_routine: "Pasti nella routine",
-    nm_tour_bag_text: "Tutto è nello zaino: la mappa, le conquiste, la spesa e le impostazioni.",
+    nm_tour_bag_text: "Tutto è nello zaino: la mappa, le conquiste, le foto del mese, la spesa e le impostazioni.",
     nm_tour_bag_title: "Lo zaino magico",
     nm_tour_lamps_text: "Ogni lampada è uno dei pasti di oggi: dorata – mangiato, rosa – il prossimo, spenta – più tardi. Tocca una lampada per aprire il suo pasto.",
     nm_tour_lamps_title: "Le lampade",
@@ -4360,4 +4360,4 @@ translations.it = {
     faq_q_contact_support: "Come contatto il supporto, e quanto tempo ci vuole per una risposta?", faq_a_contact_support: "Lo stesso pulsante 📬 Contattaci in Impostazioni è anche il modo per raggiungere il supporto - questa app è costruita e mantenuta da un'unica sviluppatrice, non un team di supporto, quindi ogni messaggio viene letto personalmente. Non c'è un tempo di risposta garantito fisso, ma i problemi reali vengono presi sul serio ed esaminati il prima possibile.",
     faq_q_delete_account: "Come elimino definitivamente il mio account?", faq_a_delete_account: "In fondo a Impostazioni > Account e sicurezza c'è l'opzione Elimina Account - è un'azione definitiva e irreversibile, quindi devi scrivere 'ELIMINA' per confermarla. Viene eliminato tutto, comprese le foto caricate. Se Google Calendar è collegato, l'app prima lo scollega: dal tuo Google Calendar non viene eliminato nulla.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.it = '940';

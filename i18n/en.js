@@ -1561,7 +1561,7 @@ translations.en = {
     nm_hatch_climb: "Climb to the roof",
     nm_hatch_label: "The hatch to the roof",
     nm_keys_tip: "Every challenge that ends, of any length, opens a door. It's worth choosing a challenge you really want to succeed at.",
-    nm_tour_bag_text: "Everything is in the bag: the map, achievements, shopping and settings.",
+    nm_tour_bag_text: "Everything is in the bag: the map, achievements, the monthly photos, shopping and settings.",
     nm_tour_bag_title: "The magic bag",
     faq_a_new_me_routine_meals: "When meals are set in NOT10 Nourish+ and My Routine has meals too, NOT10 Nourish+ asks whether to hide them and show the NOT10 Nourish+ meals in their place – so nothing shows twice. My Routine then shows the NOT10 Nourish+ meals at their times, with 💎 and a ✓; tapping a meal's name opens a window to choose another meal or change its time, right there over the routine. Nothing is deleted: they come back from NOT10 Nourish+'s ⚙️ Settings → Meals in the routine, or by turning off \"Sync with NOT10 Nourish+\" in My Routine's ⚙️. Without an active NOT10 Nourish+ they come back by themselves.",
     faq_q_new_me_routine_meals: "Why does My Routine show the NOT10 Nourish+ meals?",
@@ -4354,4 +4354,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '940';

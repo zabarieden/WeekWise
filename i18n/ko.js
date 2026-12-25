@@ -1590,7 +1590,7 @@ translations.ko = {
     nm_routine_text: "내 루틴에도 식사가 있어요. 그쪽에서는 숨기고 그 자리에 NOT10 Nourish+ 식사를 보여 줘서 아무것도 두 번 나오지 않게 할까요?",
     nm_routine_title: "루틴에도 식사가 있어요",
     nm_settings_routine: "루틴의 식사",
-    nm_tour_bag_text: "모든 게 가방 안에: 지도, 업적, 쇼핑, 설정.",
+    nm_tour_bag_text: "모든 게 가방 안에: 지도, 업적, 이달의 사진, 쇼핑, 설정.",
     nm_tour_bag_title: "마법 가방",
     nm_tour_lamps_text: "램프 하나하나가 오늘의 식사예요: 금색은 먹음, 분홍색은 다음, 꺼진 건 나중. 램프를 누르면 그 식사가 열려요.",
     nm_tour_lamps_title: "램프",
@@ -4360,4 +4360,4 @@ translations.ko = {
     faq_q_contact_support: "지원팀에 문의하려면 어떻게 하나요, 답변까지 얼마나 걸리나요?", faq_a_contact_support: "설정의 같은 📬 문의하기 버튼이 지원팀에 문의하는 방법이기도 합니다 - 이 앱은 지원팀이 아닌 단 한 명의 개발자가 만들고 유지 관리하므로 모든 메시지를 직접 읽습니다. 고정된 보장 응답 시간은 없지만, 실제 문제는 진지하게 받아들여지고 가능한 한 빨리 검토됩니다.",
     faq_q_delete_account: "계정을 영구적으로 삭제하려면 어떻게 하나요?", faq_a_delete_account: "설정 > 계정 및 보안 맨 아래에 계정 삭제 옵션이 있습니다. 이 작업은 최종적이며 되돌릴 수 없으므로, 확인을 위해 '삭제'를 입력해야 합니다. 업로드한 사진을 포함해 모든 것이 삭제됩니다. Google Calendar가 연결되어 있으면 앱이 먼저 연결을 해제하며, Google Calendar 자체에서는 아무것도 삭제되지 않습니다.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ko = '940';

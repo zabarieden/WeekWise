@@ -1590,7 +1590,7 @@ translations.cs = {
     nm_routine_text: "I Moje Rutina obsahuje jídla. Skrýt je tam a místo nich zobrazit jídla NOT10 Nourish+, aby se nic neobjevovalo dvakrát?",
     nm_routine_title: "Jídla jsou i ve vaší rutině",
     nm_settings_routine: "Jídla v rutině",
-    nm_tour_bag_text: "Všechno je v batohu: mapa, úspěchy, nákupy a nastavení.",
+    nm_tour_bag_text: "Všechno je v batohu: mapa, úspěchy, fotky měsíce, nákupy a nastavení.",
     nm_tour_bag_title: "Kouzelný batoh",
     nm_tour_lamps_text: "Každá lampa je jedno z dnešních jídel: zlatá – snědeno, růžová – na řadě, zhasnutá – později. Klepnutím na lampu se otevře její jídlo.",
     nm_tour_lamps_title: "Lampy",
@@ -4366,4 +4366,4 @@ translations.cs = {
     faq_q_contact_support: "Jak kontaktuji podporu a jak dlouho bude trvat, než dostanu odpověď?", faq_a_contact_support: "Stejné tlačítko 📬 Kontaktujte nás v Nastavení je také způsob, jak kontaktovat podporu - tuto aplikaci vytváří a udržuje jediná vývojářka, ne tým podpory, takže každá zpráva se čte osobně. Neexistuje pevná zaručená doba odpovědi, ale skutečné problémy se berou vážně a kontrolují se co nejdříve.",
     faq_q_delete_account: "Jak trvale smažu svůj účet?", faq_a_delete_account: "Dole v Nastavení > Účet a zabezpečení je volba Smazat Účet - je to konečné a nevratné, takže pro potvrzení musíte napsat 'DELETE'. Smaže se vše, včetně nahraných fotek. Pokud je připojen Google Calendar, aplikace ho nejprve odpojí – ze samotného Google Calendar se nic nesmaže.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.cs = '940';

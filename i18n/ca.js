@@ -1590,7 +1590,7 @@ translations.ca = {
     nm_routine_text: "La Meva Rutina també té àpats. Amagar-los allà i mostrar al seu lloc els àpats de NOT10 Nourish+, perquè res no aparegui dues vegades?",
     nm_routine_title: "També hi ha àpats a la teva rutina",
     nm_settings_routine: "Àpats a la rutina",
-    nm_tour_bag_text: "Tot és a la motxilla: el mapa, els assoliments, les compres i la configuració.",
+    nm_tour_bag_text: "Tot és a la motxilla: el mapa, els assoliments, les fotos del mes, les compres i la configuració.",
     nm_tour_bag_title: "La motxilla màgica",
     nm_tour_lamps_text: "Cada llum és un dels àpats d'avui: daurat – ja menjat, rosa – el següent, apagat – més tard. Toca un llum per obrir-ne l'àpat.",
     nm_tour_lamps_title: "Els llums",
@@ -4362,4 +4362,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '940';

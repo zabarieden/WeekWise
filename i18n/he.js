@@ -1561,7 +1561,7 @@ translations.he = {
     nm_hatch_climb: "לעלות לגג",
     nm_hatch_label: "הפתח לגג",
     nm_keys_tip: "כל אתגר שמסתיים, בכל אורך, פותח דלת. כדאי לבחור אתגר שבאמת רוצים להצליח בו.",
-    nm_tour_bag_text: "הכל בתיק: המפה, ההישגים, הקניות וההגדרות.",
+    nm_tour_bag_text: "הכל בתיק: המפה, ההישגים, התמונות של החודש, הקניות וההגדרות.",
     nm_tour_bag_title: "התיק הקסום",
     faq_a_new_me_routine_meals: "כשקובעים ארוחות ב-NOT10 Nourish+\u200E ויש ארוחות גם ב״השגרה שלי״, NOT10 Nourish+\u200E שואל אם להסתיר אותן ולשים במקומן את הארוחות של NOT10 Nourish+\u200E – כדי ששום דבר לא יופיע פעמיים. אז בשגרה מופיעות הארוחות של NOT10 Nourish+\u200E בשעות שלהן, עם 💎 ועם ✓; נגיעה בשם של ארוחה פותחת חלון לבחירת ארוחה אחרת או לשינוי השעה שלה, ישר שם מעל השגרה. כלום לא נמחק: אפשר להחזיר ב-⚙️ ההגדרות של NOT10 Nourish+\u200E ← ארוחות בשגרה, או לכבות את \"סנכרון עם NOT10 Nourish+\u200E\" ב-⚙️ של השגרה. בלי NOT10 Nourish+\u200E פעיל, הן חוזרות לבד.",
     faq_q_new_me_routine_meals: "למה ב״השגרה שלי״ מופיעות הארוחות של NOT10 Nourish+\u200E?",
@@ -4354,4 +4354,4 @@ translations.he = {
     quick_note_dest_notes: "📝 פתקים", quick_note_dest_shopping: "🛒 רשימת קניות",
     preset_select_placeholder: "📋 ארוחה קבועה...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.he = '940';

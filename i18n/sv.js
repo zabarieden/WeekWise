@@ -1590,7 +1590,7 @@ translations.sv = {
     nm_routine_text: "Min Rutin har också måltider. Dölja dem där och visa NOT10 Nourish+-måltiderna i stället, så att inget syns två gånger?",
     nm_routine_title: "Måltider i din rutin också",
     nm_settings_routine: "Måltider i rutinen",
-    nm_tour_bag_text: "Allt finns i ryggsäcken: kartan, prestationer, inköp och inställningar.",
+    nm_tour_bag_text: "Allt finns i ryggsäcken: kartan, prestationer, månadens bilder, inköp och inställningar.",
     nm_tour_bag_title: "Den magiska ryggsäcken",
     nm_tour_lamps_text: "Varje lampa är en av dagens måltider: guld – uppäten, rosa – nästa, släckt – senare. Tryck på en lampa för att öppna dess måltid.",
     nm_tour_lamps_title: "Lamporna",
@@ -4362,4 +4362,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '940';

@@ -1590,7 +1590,7 @@ translations.hu = {
     nm_routine_text: "A Rutinomban is vannak étkezések. Elrejtsük ott őket, és a helyükön a NOT10 Nourish+ étkezései jelenjenek meg, hogy semmi ne látszódjon kétszer?",
     nm_routine_title: "A rutinodban is vannak étkezések",
     nm_settings_routine: "Étkezések a rutinban",
-    nm_tour_bag_text: "Minden a hátizsákban van: a térkép, a kitüntetések, a bevásárlás és a beállítások.",
+    nm_tour_bag_text: "Minden a hátizsákban van: a térkép, a kitüntetések, a havi fotók, a bevásárlás és a beállítások.",
     nm_tour_bag_title: "A varázslatos hátizsák",
     nm_tour_lamps_text: "Minden lámpa a mai étkezések egyike: arany – elfogyasztva, rózsaszín – következik, kialudt – később. Koppints egy lámpára, hogy megnyisd az étkezését.",
     nm_tour_lamps_title: "A lámpák",
@@ -4362,4 +4362,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '939';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '940';
