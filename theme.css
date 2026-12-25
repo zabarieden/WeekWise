@@ -19246,6 +19246,14 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 .wlv-pop .wlv-acts { display: flex; flex-direction: column; gap: 8px; }
 .wlv-pop .wlv-acts > button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; white-space: normal; }
 .wlv-pop .wlv-acts .wl-ic { width: 20px; height: 20px; flex: none; }
+.wlv-why { margin: 0; color: var(--text-secondary); font-size: .88rem; line-height: 1.45; }
+.wlv-pop .wlv-dl { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0; box-sizing: border-box; text-decoration: none; white-space: normal; }
+.wlv-pop .wlv-dl.hidden { display: none; }
+.wlv-dl .wl-ic, .wlv-dl-chip .wl-ic { width: 18px; height: 18px; flex: none; }
+.wlv-del-acct { margin: 4px 0 12px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--text-primary) 6%, transparent); text-align: start; }
+.wlv-del-acct p { margin: 0 0 8px; font-size: .86rem; line-height: 1.45; }
+.wlv-del-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.wlv-dl-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border-color); color: var(--text-primary); text-decoration: none; font-size: .82rem; font-weight: 700; overflow-wrap: anywhere; }
 .wlv-player { border-radius: 16px; overflow: hidden; background: #000; }
 .wlv-video { display: block; width: 100%; max-height: 60vh; background: #000; }
 .wlv-row { display: flex; gap: 8px; }

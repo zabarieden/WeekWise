@@ -1724,20 +1724,22 @@ function wlPrintHistory(rows, s) {
 }
 
 // 🎬 סרטון לכל תרגיל (בקשתה 2026-12-25: "שליד כל תרגיל יהיה אפשרות לסרטון וידאו שהמשתמש יצלם פעם אחת ויסביר איך עושים אותו"):
-// מצלמים פעם אחת, עד דקה - בתוך האפליקציה, באיכות שלא מנפחת את הקובץ (בערך 12MB לדקה) - או בוחרים סרטון מהטלפון.
+// מצלמים פעם אחת, עד 2 דקות (בקשתה: "תעשה עד 2 דק שיהיה הפרש") - בתוך האפליקציה, באיכות שלא מנפחת את הקובץ (בערך 12MB
+// לדקה) - או בוחרים סרטון מהטלפון (ארוך / גדול מדי - חלון שמסביר איך לקצר בגלריה, או לצלם כאן).
 // הסרטון שייך לתרגיל ולא לאימון, אז הוא מופיע בכל אימון שיש בו את התרגיל. נשמר בענן בתיקייה של המשתמש
 // (exercise-videos/<user>/<תרגיל>.mp4) ורק הוא רואה אותו (קישור זמני לצפייה)
 const WLV_BUCKET = 'exercise-videos';
-const WLV_MAX_S = 60;
+const WLV_MAX_S = 120;
 const WLV_MAX_MB = 50;
 const WLV_PLAY = '<svg class="wl-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>';
 const WLV_CAM = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="13.5" height="12" rx="3"/><path d="M16 10.5l5.5-3.2v9.4L16 13.5z"/></svg>';
 const WLV_PICK = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9.5v5l4-2.5z" fill="currentColor"/></svg>';
+const WLV_SAVE = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>';
 const WLV_FLIP = '<svg class="wl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg>';
 let wlvFiles = null, wlvUid = null, wlvLoadP = null, wlvDemo = false;
 const wlvUrls = {};
-// ⏳ רק בחשבון הבדיקה, עד שמחיקת חשבון תמחק גם את הסרטונים (delete-account)
-function wlvOn() { return typeof isDevSuperuserAccount !== 'undefined' && !!isDevSuperuserAccount; }
+// פתוח לכולם (מחיקת חשבון מוחקת גם את הסרטונים - delete-account, USER_PHOTO_BUCKETS). כאן נשאר מקום אחד לכבות
+function wlvOn() { return true; }
 function wlvSlug(ex) {
     if (ex.key) return 'k-' + String(ex.key).replace(/[^a-z0-9_]/gi, '');
     let h = 2166136261;
@@ -1795,12 +1797,29 @@ function wlvPickFile(ex) {
         const f = inp.files && inp.files[0];
         if (!f) return;
         if (!/^video\//.test(f.type || '') && !/\.(mp4|m4v|mov|webm|3gp)$/i.test(f.name || '')) { showAppToast(t('wlv_err'), 'error'); return; }
-        if (f.size > WLV_MAX_MB * 1048576) { showAppToast(t('wlv_too_big'), 'error'); return; }
+        if (f.size > WLV_MAX_MB * 1048576) { wlvTooPop(ex, 'big'); return; }
         const dur = await wlvDuration(f);
-        if (dur > WLV_MAX_S + 1.5) { showAppToast(t('wlv_too_long'), 'error'); return; }
+        if (dur > WLV_MAX_S + 1.5) { wlvTooPop(ex, 'long'); return; }
         wlvStudio(ex, f);
     });
     inp.click();
+}
+// סרטון מהטלפון ארוך מ-2 דקות / גדול מדי: איך לקצר בגלריה, ומיד "לצלם כאן" (יוצא קטן) או "לבחור שוב"
+function wlvTooPop(ex, kind) {
+    const long = kind === 'long';
+    const pop = wlPop(`<h3>${wlEsc(t(long ? 'wlv_too_long' : 'wlv_too_big'))}</h3>
+        <p class="wlv-why">${wlEsc(t(long ? 'wlv_long_text' : 'wlv_big_text'))}</p>
+        <div class="wlv-acts">
+            ${wlvCanRecord() ? `<button type="button" class="btn-primary" data-v="rec">${WLV_CAM}<span>${wlEsc(t('wlv_record'))}</span></button>` : ''}
+            <button type="button" class="btn-secondary" data-v="pick">${WLV_PICK}<span>${wlEsc(t('wlv_pick_again'))}</span></button>
+        </div>
+        <button type="button" class="btn-clear-specific" data-pop-close>${wlEsc(t('close_btn'))}</button>`, 'wlv-pop');
+    pop.addEventListener('click', e => {
+        const b = e.target.closest('[data-v]');
+        if (!b) return;
+        pop.remove();
+        if (b.dataset.v === 'rec') wlvStudio(ex); else wlvPickFile(ex);
+    });
 }
 // כמה זמן הסרטון (0 = לא ידוע - אז רק הגודל שומר)
 function wlvDuration(blob) {
@@ -2003,6 +2022,7 @@ async function wlvPlay(ex) {
     const path = `${currentUserId}/${file}`;
     const pop = wlPop(`<h3>${wlEsc(wlExName(ex))}</h3>
         <div class="wlv-player"><video class="wlv-video" playsinline controls preload="metadata"></video></div>
+        <a class="btn-secondary wlv-dl hidden" href="#" download>${WLV_SAVE}<span>${wlEsc(t('wlv_download'))}</span></a>
         <div class="wlv-row">
             <button type="button" class="btn-secondary" data-v="replace">${wlEsc(t('wlv_replace'))}</button>
             <button type="button" class="btn-secondary wlv-del" data-v="del">${wlEsc(t('wlv_delete'))}</button>
@@ -2030,6 +2050,40 @@ async function wlvPlay(ex) {
     if (!v || !pop.isConnected) return;
     if (!url) { pop.remove(); showAppToast(t('wlv_err'), 'error'); return; }
     v.src = url;
+    // 📥 לשמור בטלפון (בקשתה: "שלפני שהוא יוכל להוריד את זה לנייד שלו") - קישור חתום שמוריד את הקובץ עצמו
+    const dl = await wlvDlUrl(path, file);
+    const a = pop.querySelector('.wlv-dl');
+    if (dl && a && pop.isConnected) { a.href = dl; a.setAttribute('download', file); a.classList.remove('hidden'); }
+}
+async function wlvDlUrl(path, file) {
+    const { data, error } = await supabaseClient.storage.from(WLV_BUCKET).createSignedUrl(path, 3600, { download: file });
+    return error || !data ? null : data.signedUrl;
+}
+// 🗑️ מחיקת חשבון: אם יש סרטוני תרגילים - שורה בחלון האישור, ולכל סרטון קישור לשמירה בטלפון לפני המחיקה
+async function wlvDeleteOffer() {
+    const modal = document.getElementById('modal-delete-account-confirm');
+    const sub = modal && modal.querySelector('.modal-subtitle');
+    if (!sub) return;
+    modal.querySelectorAll('.wlv-del-acct').forEach(x => x.remove());
+    if (!wlvOn()) return;
+    const files = await wlvLoad(true);
+    const list = Object.entries(files || {});
+    if (!list.length || !modal.classList.contains('open')) return;
+    const names = {};
+    try {
+        const [hist, tpls] = await Promise.all([wlLoadHist(), wlLoadTpls()]);
+        [...(hist || []).flatMap(r => wlExOnly(r.sets)), ...(tpls || []).flatMap(tp => wlExOnly(tp.exercises))].forEach(e => { if (e.key || e.name) names[wlvSlug(e)] = wlExName(e); });
+    } catch (e) { /* בלי שמות - מספרים */ }
+    const links = await Promise.all(list.map(async ([slug, file], k) => {
+        const url = await wlvDlUrl(`${currentUserId}/${file}`, file);
+        const name = names[slug] || (slug.startsWith('k-') ? wlExName({ key: slug.slice(2), name: '' }) : `${t('wlv_label')} ${k + 1}`);
+        return url ? `<a class="wlv-dl-chip" href="${wlEsc(url)}" download="${wlEsc(file)}">${WLV_SAVE}<span>${wlEsc(name)}</span></a>` : '';
+    }));
+    if (!modal.classList.contains('open')) return;
+    const box = document.createElement('div');
+    box.className = 'wlv-del-acct';
+    box.innerHTML = `<p>${wlEsc(t('wlv_del_acct').replace('{n}', list.length))}</p><div class="wlv-del-list">${links.join('')}</div>`;
+    sub.after(box);
 }
 
 document.addEventListener('DOMContentLoaded', wlRenderCard);

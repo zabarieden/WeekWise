@@ -12793,6 +12793,8 @@ function deleteUserAccount() {
     if (input) input.value = '';
     updateDeleteAccountConfirmButton();
     openModal('modal-delete-account-confirm');
+    // 🎬 סרטוני תרגילים: אפשר לשמור אותם בטלפון לפני המחיקה (workout-log.js)
+    if (typeof wlvDeleteOffer === 'function') wlvDeleteOffer().catch(() => {});
 }
 
 function updateDeleteAccountConfirmButton() {
