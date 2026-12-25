@@ -235,12 +235,15 @@ function naiOpenDayHelp(startMode) {
     };
     if (startMode) openMode(startMode); else renderMenu();
 }
+// 🍦 an everyday sweet (2026-12-25) is not offered with steady sugar
+function nmCandyHidden(plan, slot, opt) { const P = NEW_ME_PLANS[plan] && NEW_ME_PLANS[plan][nmSrcSlot(slot)]; const o = P && P.options[opt]; return !!(o && o.candy && typeof nmCandyOff === 'function' && nmCandyOff()); }
 // 🍫 the sweet options of the program that can replace a snack today (the AI picks from these)
 function naiSweetCandidates() {
     const plan = nmProfile.plan;
     const out = [];
     nmActiveOrder().filter(s => /^snack/.test(s) && !nmTodayCheckins[s] && !nmIsFree(s)).forEach(s => {
         nmSlotOptsAll(plan, s).forEach(opt => {
+            if (nmCandyHidden(plan, s, opt)) return;
             const key = nmItemKey(plan, s, opt);
             if (key === nmTodayKey(s) || out.some(c => c.key === key)) return;
             const it = nmItemInfo(key);
@@ -598,6 +601,7 @@ async function naiProteinFacts() {
     const plan = nmProfile.plan;
     const opts = [], seen = new Set();
     nmActiveOrder().filter(s => !nmIsFree(s)).forEach(s => nmSlotOptsAll(plan, s).forEach(opt => {
+        if (nmCandyHidden(plan, s, opt)) return;
         // dinner in "3 meals + 2 snacks" uses the lunch dishes - each dish once
         const key = nmItemKey(plan, s, opt);
         if (seen.has(key)) return;

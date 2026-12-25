@@ -85,6 +85,16 @@ const PL_DEFS = `<svg width="0" height="0" style="position:absolute;width:0;heig
 <linearGradient id="pl-teaam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9731f"/><stop offset=".45" stop-color="#e59a3c"/><stop offset="1" stop-color="#b8661a"/></linearGradient>
 <radialGradient id="pl-bisc" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#f6d79a"/><stop offset=".7" stop-color="#e9b867"/><stop offset="1" stop-color="#d49a48"/></radialGradient>
 <linearGradient id="br-ctop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#946141"/><stop offset="1" stop-color="#6a3f25"/></linearGradient>
+<radialGradient id="sw-van" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#f7e6bf"/><stop offset="1" stop-color="#e9cf98"/></radialGradient>
+<linearGradient id="sw-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgba(205,225,245,.55)"/><stop offset=".45" stop-color="rgba(240,248,255,.25)"/><stop offset="1" stop-color="rgba(190,212,235,.55)"/></linearGradient>
+<linearGradient id="sw-milk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8805a"/><stop offset="1" stop-color="#8f5a38"/></linearGradient>
+<linearGradient id="sw-cake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e3d24"/><stop offset="1" stop-color="#4a2716"/></linearGradient>
+<radialGradient id="sw-rug" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#f6cd86"/><stop offset=".7" stop-color="#dc9c4b"/><stop offset="1" stop-color="#b8752e"/></radialGradient>
+<linearGradient id="sw-cone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d99a4c"/><stop offset=".5" stop-color="#efc27c"/><stop offset="1" stop-color="#cf8d3f"/></linearGradient>
+<radialGradient id="sw-serve" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#fbf3e2"/><stop offset="1" stop-color="#eedfbf"/></radialGradient>
+<radialGradient id="sw-pral" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#b8814c"/><stop offset=".7" stop-color="#7d4a28"/><stop offset="1" stop-color="#5a321b"/></radialGradient>
+<radialGradient id="sw-oreo" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#4d3224"/><stop offset="1" stop-color="#2c1a12"/></radialGradient>
+<radialGradient id="sw-cookie" cx=".45" cy=".4" r=".75"><stop offset="0" stop-color="#f3cb85"/><stop offset=".75" stop-color="#e2a85c"/><stop offset="1" stop-color="#cf8f45"/></radialGradient>
 <linearGradient id="br-cfront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a321d"/><stop offset="1" stop-color="#3c2012"/></linearGradient>
 </defs></svg>`;
 
@@ -537,6 +547,136 @@ function bar3(x0, y0, L, H, d, o = {}) {
         + `<path d="M${x0 + 2} ${y0 + 0.8}H${x0 + L - 2}" stroke="rgba(255,255,255,.28)" stroke-width="1.6"/>` + cut;
 }
 const chocBar = (x0, y0, L) => bar3(x0, y0, L, 18, 20, { drizzle: '#e8cca0', cut: true });
+// 🍦 the everyday sweets (her ask 2026-12-25) – a soft-serve cone, a scoop of ice cream, milk chocolate, a mini chocolate bar,
+// pralines, sandwich cookies, a chocolate chip cookie, rugelach, a slice of chocolate cake, gummies
+// a scoop of vanilla ice cream in a small glass bowl, with a rolled wafer
+function iceBowl() {
+    const scoop = `<path d="${blob(31, 27, 0.1, 211, 14)}" transform="translate(0 -14)" fill="url(#sw-van)"/>`
+        + `<path d="M-26 -6q6 6 12 2q6 7 13 1q7 6 13 0q6 5 12 -2" stroke="#efdcae" stroke-width="3" fill="none" stroke-linecap="round"/>`
+        + `<ellipse cx="-9" cy="-27" rx="9" ry="5" fill="#ffffff" opacity=".7"/>`;
+    const wafer = `<g transform="translate(18 -30) rotate(28)"><rect x="-4" y="-26" width="8" height="40" rx="4" fill="#e9bf78" stroke="#c99550" stroke-width="1"/><path d="M-4 -18l8 -5M-4 -8l8 -5M-4 2l8 -5" stroke="#c99550" stroke-width="1"/></g>`;
+    return `<ellipse cx="0" cy="44" rx="40" ry="7" fill="rgba(60,30,80,.15)"/>`
+        + `<path d="M-14 40h28l-4 -8h-20Z" fill="url(#sw-glass)" stroke="#c4d3e0" stroke-width="1.4"/>`
+        + `<path d="M-44 0Q-42 32 0 34Q42 32 44 0Z" fill="url(#sw-glass)" stroke="#c4d3e0" stroke-width="1.6"/>`
+        + wafer + scoop
+        + `<path d="M-44 0Q-42 32 0 34Q42 32 44 0" fill="none" stroke="#c4d3e0" stroke-width="1.6"/><path d="M-36 8Q-34 24 -20 29" stroke="#ffffff" stroke-opacity=".8" stroke-width="3" fill="none" stroke-linecap="round"/>`
+        + `<ellipse cx="0" cy="0" rx="44" ry="9" fill="none" stroke="#d6e2ee" stroke-width="1.6"/>`;
+}
+// a soft-serve cone: a waffle cone with a grid, and the soft swirl in three rounds with a curl on top
+function softServe() {
+    let grid = '';
+    for (let i = -5; i <= 5; i++) grid += `<path d="M${i * 9 - 30} -8L${i * 9 + 30} 60" stroke="#c98a3e" stroke-width="1.6"/><path d="M${i * 9 + 30} -8L${i * 9 - 30} 60" stroke="#c98a3e" stroke-width="1.6"/>`;
+    const tier = (y, w, h, dx) => `<path d="M${N(dx - w)} ${y}Q${N(dx - w - 3)} ${N(y - h)} ${N(dx - w * 0.45)} ${N(y - h - 2)}H${N(dx + w * 0.45)}Q${N(dx + w + 3)} ${N(y - h)} ${N(dx + w)} ${y}Q${dx} ${N(y + 5)} ${N(dx - w)} ${y}Z" fill="url(#sw-serve)"/>`
+        + `<path d="M${N(dx - w + 3)} ${N(y + 0.5)}Q${dx} ${N(y + 4.5)} ${N(dx + w - 3)} ${N(y + 0.5)}" stroke="#e3d2ae" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    return `<ellipse cx="0" cy="62" rx="20" ry="5" fill="rgba(60,30,80,.15)"/>`
+        + `<clipPath id="sw-cone-cl"><path d="M-23 -6L23 -6L2 58Q0 61 -2 58Z"/></clipPath>`
+        + `<path d="M-23 -6L23 -6L2 58Q0 61 -2 58Z" fill="url(#sw-cone)"/><g clip-path="url(#sw-cone-cl)">${grid}</g>`
+        + `<path d="M-23 -6L-2 58" stroke="#b47732" stroke-width="1.4" opacity=".6"/>`
+        + `<rect x="-26" y="-11" width="52" height="9" rx="4.5" fill="#d99c4f" stroke="#b47732" stroke-width="1.2"/>`
+        + tier(-10, 27, 13, 0) + tier(-23, 21, 12, 2) + tier(-35, 14, 10, -1)
+        + `<path d="M-6 -45Q-4 -57 6 -58Q2 -52 4 -46Z" fill="url(#sw-serve)"/>`
+        + `<path d="M-19 -18Q-21 -26 -12 -30" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="-8" cy="-38" r="2.4" fill="#ffffff" opacity=".85"/>`;
+}
+// milk chocolate: 4 squares (2×2), each with an embossed middle
+function milkChoc() {
+    const sq = (x, y) => bar3(x, y, 26, 7, 14, { top: 'url(#sw-milk)', front: '#7a4a2c', endFill: '#6b3f25' })
+        + `<path d="M${x + 5} ${y - 2.2}L${x + 21} ${y - 2.2}L${N(x + 21 + 5.6)} ${N(y - 2.2 - 3.4)}L${N(x + 5 + 5.6)} ${N(y - 2.2 - 3.4)}Z" fill="#c48e64" opacity=".8"/>`;
+    return sq(-30, -2) + sq(-2, -2) + sq(-16, 16) + sq(12, 16);
+}
+// a mini chocolate bar cut in two: chocolate ridges on top, the cut end shows nougat, caramel and peanuts
+function miniBar(x0, y0, L, cut) {
+    const H = 20, dx = 15, dy = -9;
+    const P = (t, v) => `${N(x0 + L + dx * t)} ${N(y0 + dy * t + H * v)}`;
+    let ridges = '';
+    for (let i = 1; i < 4; i++) { const x = x0 + (L * i) / 4; ridges += `<path d="M${N(x)} ${y0}Q${N(x + dx * 0.5 + 2)} ${N(y0 + dy * 0.5 - 1.5)} ${N(x + dx)} ${N(y0 + dy)}" stroke="#2f180c" stroke-width="2.2" fill="none" opacity=".55"/>`; }
+    const face = cut
+        ? `<path d="M${P(0, 0)}L${P(1, 0)}L${P(1, 1)}L${P(0, 1.05)}Z" fill="#4a2716"/>`
+            + `<path d="M${P(0.12, 0.5)}L${P(0.88, 0.5)}L${P(0.88, 0.86)}L${P(0.12, 0.9)}Z" fill="#f0d9ad"/>`
+            + `<path d="M${P(0.12, 0.18)}L${P(0.88, 0.18)}L${P(0.88, 0.5)}L${P(0.12, 0.5)}Z" fill="#c97f2a"/>`
+            + [[0.3, 0.32], [0.62, 0.28], [0.5, 0.4], [0.78, 0.38]].map(([t, v]) => `<ellipse cx="${N(x0 + L + dx * t)}" cy="${N(y0 + dy * t + H * v)}" rx="2.4" ry="1.7" fill="#e6b873" stroke="#a8722f" stroke-width=".7"/>`).join('')
+        : '';
+    return bar3(x0, y0, L, H, dx, { top: 'url(#br-ctop)', front: 'url(#br-cfront)', endFill: '#3c2012' }) + ridges + face;
+}
+// a hazelnut praline in a fluted brown paper cup: a crunchy chocolate ball with bits of nut
+function praline(seed) {
+    const r = rng(seed);
+    let bits = '';
+    for (let i = 0; i < 26; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 13; bits += `<ellipse cx="${N(Math.cos(a) * d)}" cy="${N(-9 + Math.sin(a) * d)}" rx="${N(1.2 + r() * 1.4)}" ry="${N(0.9 + r())}" fill="${r() < .55 ? '#d9a866' : '#4a2a16'}" transform="rotate(${N(r() * 180)} ${N(Math.cos(a) * d)} ${N(-9 + Math.sin(a) * d)})"/>`; }
+    let flutes = '';
+    for (let i = 0; i < 7; i++) { const x = -15 + i * 5; flutes += `<path d="M${x} 3L${N(x * 0.78)} 15" stroke="#5e3720" stroke-width="1.2"/>`; }
+    let rim = 'M-17 3';
+    for (let i = 0; i <= 12; i++) rim += `L${N(-17 + i * (34 / 12))} ${i % 2 ? 0 : 3}`;
+    return `<ellipse cx="0" cy="17" rx="16" ry="3.5" fill="rgba(60,30,80,.15)"/>`
+        + `<path d="M-15 3L15 3L12 15Q0 18 -12 15Z" fill="#8a5432"/>${flutes}`
+        + `<circle cx="0" cy="-9" r="15" fill="url(#sw-pral)"/>${bits}`
+        + `<path d="${rim}L15 6L-15 6Z" fill="#a0643c"/>`
+        + `<ellipse cx="-6" cy="-16" rx="5" ry="3" fill="#ffffff" opacity=".3"/>`
+        + `<path d="M-2 -25q4 -3 7 0q-1 4 -4 4q-3 0 -3 -4Z" fill="#c48a4c" stroke="#8a5a2c" stroke-width=".8"/>`;
+}
+// a chocolate sandwich cookie seen from the side: two dark wafers with the white cream between, a pattern on top
+function sandwichCookie(r = 24) {
+    const ry = r * 0.42;
+    const band = (a, b, fill) => `<path d="M${-r} ${a}A${r} ${N(ry)} 0 0 0 ${r} ${a}V${b}A${r} ${N(ry)} 0 0 1 ${-r} ${b}Z" fill="${fill}"/>`;
+    let ticks = '';
+    for (let i = 1; i < 12; i++) { const a = Math.PI * i / 12, x = -Math.cos(a) * r, y = Math.sin(a) * ry; ticks += `<path d="M${N(x)} ${N(y + 0.5)}v4" stroke="#1f120b" stroke-width="1"/>`; }
+    let petals = '';
+    for (let i = 0; i < 10; i++) { const a = Math.PI * 2 * i / 10; petals += `<ellipse cx="${N(Math.cos(a) * r * 0.62)}" cy="${N(Math.sin(a) * ry * 0.62)}" rx="2.6" ry="1.2" fill="#55392a" transform="rotate(${N(a * 180 / Math.PI)} ${N(Math.cos(a) * r * 0.62)} ${N(Math.sin(a) * ry * 0.62)})"/>`; }
+    return band(9, 14, '#24150d') + band(5, 9.5, '#f7f2e6') + band(0, 5.5, '#33201a') + ticks
+        + `<ellipse cx="0" cy="0" rx="${r}" ry="${N(ry)}" fill="url(#sw-oreo)"/>`
+        + `<ellipse cx="0" cy="0" rx="${N(r * 0.82)}" ry="${N(ry * 0.82)}" fill="none" stroke="#5b3e2e" stroke-width="1.2"/>` + petals
+        + `<ellipse cx="0" cy="0" rx="${N(r * 0.3)}" ry="${N(ry * 0.3)}" fill="none" stroke="#5b3e2e" stroke-width="1.2"/>`
+        + `<path d="M${N(-r * 0.7)} ${N(-ry * 0.45)}Q0 ${N(-ry * 1.05)} ${N(r * 0.5)} ${N(-ry * 0.7)}" stroke="#ffffff" stroke-opacity=".18" stroke-width="2" fill="none"/>`;
+}
+// a chocolate chip cookie: golden, thick, a few cracks and big chocolate pieces
+function chipCookie(seed = 301) {
+    const r = rng(seed);
+    let chips = '';
+    [[-12, -8, 4.2], [6, -12, 3.6], [14, 2, 4.4], [-4, 6, 4], [-16, 8, 3.2], [4, 16, 3.4], [-2, -18, 2.8], [18, -8, 2.6]].forEach(([x, y, s], i) => {
+        chips += `<path d="${blob(s, N(s * 0.85), 0.35, seed + i * 7, 6)}" transform="translate(${x} ${y})" fill="#4a2716"/><circle cx="${N(x - s * 0.3)}" cy="${N(y - s * 0.35)}" r="${N(s * 0.28)}" fill="#7a4a2c"/>`;
+    });
+    let cracks = '';
+    for (let i = 0; i < 6; i++) { const x = -18 + r() * 34, y = -16 + r() * 30; cracks += `<path d="M${N(x)} ${N(y)}q${N(3 + r() * 3)} ${N(-2 + r() * 4)} ${N(7 + r() * 4)} ${N(-1 + r() * 2)}" stroke="#f6d391" stroke-width="1.4" fill="none" stroke-linecap="round"/>`; }
+    return `<ellipse cx="0" cy="30" rx="28" ry="5" fill="rgba(60,30,80,.15)"/>`
+        + `<path d="${blob(28, 26, 0.08, seed, 14)}" transform="translate(0 4)" fill="#b8763a"/>`
+        + `<path d="${blob(28, 26, 0.08, seed, 14)}" fill="url(#sw-cookie)"/>`
+        + `<path d="${blob(28, 26, 0.08, seed, 14)}" fill="none" stroke="#c68840" stroke-width="1.2"/>` + cracks + chips
+        + `<ellipse cx="-10" cy="-16" rx="8" ry="3.5" fill="#ffffff" opacity=".16"/>`;
+}
+// a chocolate rugelach: a golden crescent rolled up, chocolate showing in the rolls, a little powdered sugar
+function rugelach(seed = 61) {
+    const r = rng(seed);
+    const body = 'M-30 12Q-30 -6 -16 -13Q0 -19 16 -13Q30 -6 30 12Q26 15 22 11Q14 -3 0 -3Q-14 -3 -22 11Q-26 15 -30 12Z';
+    let rolls = '';
+    [-0.78, -0.42, 0, 0.42, 0.78].forEach(t => {
+        const a = Math.PI / 2 + t * 1.15, ox = Math.cos(a) * 27, oy = -Math.sin(a) * 17 + 4, ix = Math.cos(a) * 15, iy = -Math.sin(a) * 8 + 6;
+        rolls += `<path d="M${N(ox)} ${N(oy)}Q${N((ox + ix) / 2 + 3)} ${N((oy + iy) / 2)} ${N(ix)} ${N(iy)}" stroke="#4a2716" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+            + `<path d="M${N(ox + 2.2)} ${N(oy + 0.5)}Q${N((ox + ix) / 2 + 5)} ${N((oy + iy) / 2)} ${N(ix + 2)} ${N(iy + 0.4)}" stroke="#f6d397" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".9"/>`;
+    });
+    let sugar = '';
+    for (let i = 0; i < 18; i++) { const a = Math.PI * (0.12 + r() * 0.76), d = 0.55 + r() * 0.4; sugar += `<circle cx="${N(Math.cos(a) * 26 * d)}" cy="${N(-Math.sin(a) * 15 * d + 2)}" r=".9" fill="#ffffff" opacity=".95"/>`; }
+    return `<ellipse cx="0" cy="15" rx="30" ry="4.5" fill="rgba(60,30,80,.14)"/>`
+        + `<path d="${body}" fill="url(#sw-rug)" stroke="#a8692a" stroke-width="1.2" stroke-linejoin="round"/>`
+        + `<path d="M-30 12Q-27 9 -23 10M30 12Q27 9 23 10" stroke="#4a2716" stroke-width="2" fill="none" stroke-linecap="round"/>`
+        + rolls + `<path d="M-18 -9Q0 -16 16 -10" stroke="#ffffff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".35"/>` + sugar;
+}
+// a thin slice of chocolate cake: a wedge with a cream line in the middle
+function cakeSlice() {
+    const tip = [-36, 18], b1 = [30, 4], b2 = [40, 20], H = 22;
+    const top = `M${tip[0]} ${tip[1] - H}L${b1[0]} ${b1[1] - H}L${b2[0]} ${b2[1] - H}Z`;
+    const side = `M${tip[0]} ${tip[1] - H}L${b2[0]} ${b2[1] - H}L${b2[0]} ${b2[1]}L${tip[0]} ${tip[1]}Z`;
+    const back = `M${b1[0]} ${b1[1] - H}L${b2[0]} ${b2[1] - H}L${b2[0]} ${b2[1]}L${b1[0]} ${b1[1]}Z`;
+    return `<path d="${side}" fill="url(#sw-cake)"/><path d="M${tip[0]} ${tip[1] - H / 2}L${b2[0]} ${b2[1] - H / 2}" stroke="#f1dcc0" stroke-width="3.4"/>`
+        + `<path d="${back}" fill="#3c2012"/><path d="${top}" fill="#4a2716"/><path d="M${tip[0] + 10} ${tip[1] - H - 2}L${b1[0] - 6} ${b1[1] - H}" stroke="#6e3d24" stroke-width="2" opacity=".8"/>`
+        + `<path d="M${tip[0]} ${tip[1] - H}L${b2[0]} ${b2[1] - H}" stroke="#2e170c" stroke-width="1.4"/>`
+        + [[-10, -16], [6, -18], [18, -12]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#e9cfa6"/>`).join('');
+}
+// gummy candies: little bears and two-tone rings, see-through colors
+function gummies() {
+    const bear = (x, y, rot, col) => `<g transform="translate(${x} ${y}) rotate(${rot})"><circle cx="-4.6" cy="-13.5" r="2.8" fill="${col}"/><circle cx="4.6" cy="-13.5" r="2.8" fill="${col}"/><circle cx="0" cy="-9" r="6.2" fill="${col}"/><ellipse cx="0" cy="2" rx="7" ry="8" fill="${col}"/><ellipse cx="-7" cy="-1" rx="2.6" ry="3.4" fill="${col}"/><ellipse cx="7" cy="-1" rx="2.6" ry="3.4" fill="${col}"/><ellipse cx="-4" cy="9" rx="3" ry="3.4" fill="${col}"/><ellipse cx="4" cy="9" rx="3" ry="3.4" fill="${col}"/><ellipse cx="-2.4" cy="-11" rx="2" ry="1.2" fill="#ffffff" opacity=".6"/><ellipse cx="-2.6" cy="0" rx="2" ry="3.4" fill="#ffffff" opacity=".35"/></g>`;
+    const ring = (x, y, col, col2) => `<g transform="translate(${x} ${y})"><circle r="8.5" fill="none" stroke="${col}" stroke-width="6.4"/><circle r="10.6" fill="none" stroke="${col2}" stroke-width="2.2"/><path d="M-6 -6a8 8 0 0 1 6 -2.5" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.6" fill="none"/></g>`;
+    return bear(-20, -6, -14, 'rgba(255,170,60,.92)') + bear(4, -14, 8, 'rgba(255,120,170,.9)') + bear(24, 4, 18, 'rgba(120,205,110,.9)')
+        + bear(-8, 18, -4, 'rgba(255,214,70,.95)') + ring(-30, 18, 'rgba(255,140,190,.92)', 'rgba(255,235,245,.95)') + ring(14, 24, 'rgba(170,140,240,.9)', 'rgba(255,240,170,.95)');
+}
 // one half of a whole-wheat wrap: the cut end shows the filling
 function wrap2() {
     const L = 64, R = 17, ex = L / 2 - 4;
@@ -624,6 +764,17 @@ const DISHES = {
     cookie_tea: () => at(-30, -26, 0, 1.12, teaGlassMug(), false) + at(44, 46, 0, 1, sidePlate(46) + G(-3, -6, -12, 1, teaBiscuit()) + G(5, 9, 8, 1, teaBiscuit(147)), false),
     choc_berries: () => onSide(84, at(-26, -18, -10, 1.3, chocolate(2)) + [[14, 8], [30, 2], [24, 22], [8, 30], [40, 26], [44, 10], [30, 38]].map(([x, y]) => at(x, y, 0, 1.25, blueberry())).join("") + [[-8, 26, -20], [20, 46, 30], [48, 40, 10]].map(([x, y, a]) => at(x, y, a, 1.3, strawberry())).join(""), 1.15),
     small_bar: () => at(-8, 6, -8, 1.3, chocBar(-30, -4, 46), false),
+    // the everyday sweets (2026-12-25)
+    sw_softserve: () => at(2, -2, 8, 1.5, softServe(), false),
+    sw_icecream: () => at(0, 0, 0, 1.25, iceBowl(), false),
+    sw_milkchoc: () => onSide(84, at(0, 0, -6, 1.25, milkChoc()), 1.12),
+    sw_minibar: () => onSide(84, at(-14, -12, -8, 1.25, miniBar(-22, -4, 34, true)) + at(14, 18, -8, 1.25, miniBar(-20, -4, 28, true)), 1.12),
+    sw_pralines: () => onSide(84, at(-17, -6, 0, 1.3, praline(11)) + at(17, 10, 0, 1.3, praline(29)), 1.12),
+    sw_sandwich: () => onSide(84, at(-12, -12, 0, 1.25, sandwichCookie()) + at(13, 14, 0, 1.25, sandwichCookie()), 1.12),
+    sw_chipcookie: () => onSide(84, at(0, 0, 0, 1.4, chipCookie()), 1.12),
+    sw_rugelach: () => onSide(84, at(-6, -16, -10, 1.3, rugelach()) + at(8, 20, 10, 1.3, rugelach(77)), 1.12),
+    sw_cake: () => onSide(84, at(0, 4, 0, 1.25, cakeSlice()), 1.12),
+    sw_gummies: () => onSide(84, at(0, 0, 0, 1.35, gummies()), 1.12),
     ice_pop: () => onSide(80, at(0, -4, 0, 1.1, popsicle()), 1.15),
     baked_apple: () => onSide(84, at(0, 0, 0, 1.3, bakedApple()), 1.2),
     plant_pudding: () => at(0, 18, 0, 1.25, puddingCup('#f2e2bf', '#e6f4e7'), false),
@@ -1061,12 +1212,14 @@ const NMP_MAP = {
 // "something sweet" – the same in both snacks and both plans
 const NMP_SWEET = { G: 'choc_yogurt', H: 'protein_pudding', I: 'cookie_tea', J: 'choc_berries', K: 'small_bar', L: 'ice_pop', M: 'baked_apple', N: 'plant_pudding',
     // the new snacks (2026-12-24): a protein drink, natural popcorn, peanut puffs, edamame, protein ice cream
-    O: 'protein_drink', P: 'popcorn_bowl', Q: 'peanut_puffs', R: 'edamame_bowl', S: 'protein_icecream' };
+    O: 'protein_drink', P: 'popcorn_bowl', Q: 'peanut_puffs', R: 'edamame_bowl', S: 'protein_icecream',
+    // the everyday sweets (2026-12-25)
+    a: 'sw_softserve', b: 'sw_icecream', c: 'sw_milkchoc', d: 'sw_minibar', e: 'sw_pralines', f: 'sw_sandwich', g: 'sw_chipcookie', h: 'sw_rugelach', i: 'sw_cake', j: 'sw_gummies' };
 // the extra small meal (NEW_ME_SIDE_OPTIONS)
 const NMP_SIDE = { pita: 'pita_spread', yogurt: 'yogurt_fruit', rice: 'ricecakes_cheese', cereal: 'cereal_milk', egg: 'half_pita_eggs' };
 
 function nmpDishId(key) {
-    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-S])$/.exec(key || '');
+    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-Za-z])$/.exec(key || '');
     if (!m) return null;
     let id = (m[2] === 'snack1' || m[2] === 'snack2') && NMP_SWEET[m[3]] ? NMP_SWEET[m[3]] : null;
     if (!id) { const v = (NMP_MAP[m[2]] || {})[m[3]]; id = Array.isArray(v) ? v[m[1] === '1500' ? 1 : 0] : v || null; }
@@ -1090,7 +1243,7 @@ function nmpForKey(key) {
     // protein powder instead of a ready drink → the shaker
     if (items.some(([i]) => i === 'protein_powder' || i === 'plant_protein_powder')) return 'protein_shaker';
     // a sweet snack that now looks just like another sweet of the menu (protein ice cream → an ice pop for vegans): that one's picture
-    const sw = /^p(\d+)_(snack[12])_([A-S])$/.exec(key);
+    const sw = /^p(\d+)_(snack[12])_([A-Za-z])$/.exec(key);
     if (sw && NMP_SWEET[sw[3]]) {
         const twin = Object.keys(NMP_SWEET).find(L => L !== sw[3] && NMP_BASE_SIG[`p${sw[1]}_${sw[2]}_${L}`] === sig);
         if (twin && DISHES[NMP_SWEET[twin]]) return NMP_SWEET[twin];
@@ -1100,7 +1253,7 @@ function nmpForKey(key) {
     const cid = 'c' + nmpHash(seedKey + '|' + JSON.stringify(items)).toString(36);
     if (!nmpComposed.has(cid)) {
         let body = null;
-        try { body = nmpComposeSvg(items, id, /^p\d+_(\w+?)_[A-S]$/.exec(key)[1], seedKey); } catch (e) { body = null; }
+        try { body = nmpComposeSvg(items, id, /^p\d+_(\w+?)_[A-Za-z]$/.exec(key)[1], seedKey); } catch (e) { body = null; }
         nmpComposed.set(cid, body || '');
     }
     return nmpComposed.get(cid) ? cid : null;

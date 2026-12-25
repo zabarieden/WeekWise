@@ -172,8 +172,8 @@ function nmlSwap(ing, qty, unit, seed) {
     const tg = [...new Map(pool.filter(id => NML_TGT[id] && NML_TGT[id][0] !== ing).map(id => [NML_TGT[id][0], NML_TGT[id]])).values()];
     if (!tg.length) return null;
     // neighbouring options of one meal (…_A, …_B) take turns, so the two cards are not the same food
-    const letter = /_([A-Z])$/.exec(String(seed || ''));
-    const pick = letter ? letter[1].charCodeAt(0) + nmlHash(String(seed).replace(/_[A-Z]$/, '') + ing) : nmlHash(String(seed || '') + ing);
+    const letter = /_([A-Za-z])$/.exec(String(seed || ''));
+    const pick = letter ? letter[1].charCodeAt(0) + nmlHash(String(seed).replace(/_[A-Za-z]$/, '') + ing) : nmlHash(String(seed || '') + ing);
     const [ni, kc, nu] = tg[pick % tg.length];
     let q = qty * src[1] / kc;
     q = ni === 'eggs' ? Math.max(1, Math.round(q)) : nu === 'pcs' ? Math.max(0.5, Math.round(q * 2) / 2) : Math.max(5, Math.round(q / 5) * 5);
@@ -200,6 +200,8 @@ const NML_ING = {
     dark_chocolate: ['dark_chocolate'], popsicle: ['ice_cream'], protein_icecream: ['ice_cream', 'protein_dessert'],
     cookie: ['cookie'], gf_cookie: ['cookie'], nosugar_cookie: ['cookie'], protein_bar: ['protein_bar'], gf_protein_bar: ['protein_bar'], vegan_bar: ['protein_bar'],
     popcorn: ['popcorn'], peanut_puffs: ['peanut_puffs'], lk_edamame: ['edamame'],
+    // the everyday sweets (2026-12-25)
+    sw_softserve: ['ice_cream'], sw_icecream: ['ice_cream'], sw_chipcookie: ['cookie'], sw_sandwich: ['cookie'],
 };
 const NML_WEIGHT = { p: 3, c: 2, f: 1, v: 0, s: 2 };
 // the main thing of a meal (so lunch and dinner are not the same dish)

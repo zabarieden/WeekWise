@@ -179,7 +179,8 @@ function nmSlotOptsAll(plan, slot) { const s = NEW_ME_PLANS[plan] && NEW_ME_PLAN
 function nmSlotOpts(plan, slot) {
     const s = NEW_ME_PLANS[plan] && NEW_ME_PLANS[plan][slot];
     if (!s) return [];
-    const keys = Object.keys(s.options);
+    // 🍦 the everyday sweets (candy, 2026-12-25) only without steady sugar
+    const keys = Object.keys(s.options).filter(k => !(s.options[k].candy && nmCandyOff()));
     if (!/^snack/.test(slot)) return keys;
     // "2 meals + something sweet": only the sweet things (with the protein drink and ice cream - popcorn, peanut puffs and edamame
     // are not sweet). Every other day shape: the usual snacks AND the sweet things and new snacks - a big choice (her ask
@@ -187,10 +188,11 @@ function nmSlotOpts(plan, slot) {
     if (nmDessertActive()) return keys.filter(k => s.options[k].dessert || (s.options[k].treat && s.options[k].sweet));
     return keys;
 }
+function nmCandyOff() { return typeof nmcDietOn === 'function' && nmcDietOn('lowgi'); }
 function nmHasOpt(plan, slot, opt) { return nmSlotOpts(plan, slot).includes(opt); }
 function nmFirstOpt(plan, slot) { return nmSlotOpts(plan, slot)[0] || 'A'; }
 function nmParseItem(key) {
-    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-S])$/.exec(key || '');
+    const m = /^p(1300|1500)_(meal1|snack1|meal2|snack2)_([A-Za-z])$/.exec(key || '');
     return m && nmSlotOptsAll(Number(m[1]), m[2]).includes(m[3]) ? { key, plan: Number(m[1]), slot: m[2], opt: m[3] } : null;
 }
 // ארוחה אישית (מהארוחות הקבועות או מכתיבה ל-AI) - מפתח c_<uuid> מטבלת new_me_custom_meals
@@ -382,8 +384,8 @@ function nmDinnerDefault() {
 }
 function nmPermanentKey(slot) {
     const v = (nmProfile && nmProfile['choice_' + slot]) || (slot === 'meal3' ? nmDinnerDefault() : 'A');
-    if (/^[A-S]$/.test(v) && nmHasOpt(nmProfile.plan, slot, v)) return nmItemKey(nmProfile.plan, slot, v);
-    return nmValidKey(v) && !/^[A-S]$/.test(v) ? v : nmItemKey(nmProfile.plan, slot, nmFirstOpt(nmProfile.plan, slot));
+    if (/^[A-Za-z]$/.test(v) && nmHasOpt(nmProfile.plan, slot, v)) return nmItemKey(nmProfile.plan, slot, v);
+    return nmValidKey(v) && !/^[A-Za-z]$/.test(v) ? v : nmItemKey(nmProfile.plan, slot, nmFirstOpt(nmProfile.plan, slot));
 }
 function nmIsOverride(slot) { return !!(nmToday && nmToday.overrides && nmValidKey(nmToday.overrides[slot])); }
 function nmTodayKey(slot) { return nmIsOverride(slot) ? nmToday.overrides[slot] : nmPermanentKey(slot); }
@@ -396,15 +398,15 @@ function nmSlotKcalHtml(slot) {
     return `<bdi dir="ltr">${nmFmt(nmSlotShownKcal(slot))}</bdi> ${nmEsc(t('calories_unit'))}`;
 }
 // לשאלון: האות שנבחרה לכל משבצת (פריט מכל התפריט → A)
-function nmChoice(slot) { const v = nmProfile && nmProfile['choice_' + slot]; return /^[A-S]$/.test(v || '') && nmHasOpt(nmProfile.plan, slot, v) ? v : (nmProfile ? (slot === 'meal3' && !v ? nmDinnerDefault() : nmFirstOpt(nmProfile.plan, slot)) : 'A'); }
+function nmChoice(slot) { const v = nmProfile && nmProfile['choice_' + slot]; return /^[A-Za-z]$/.test(v || '') && nmHasOpt(nmProfile.plan, slot, v) ? v : (nmProfile ? (slot === 'meal3' && !v ? nmDinnerDefault() : nmFirstOpt(nmProfile.plan, slot)) : 'A'); }
 // שתי אהובות לכל ארוחה (לפי בקשה מפורשת: "מתוך 6 אפשרויות או 4 הם יבחרו ב2 שהן הכי אוהבים וזה יהיה רשום בתפריט או זה
 // או זה"): choice_<slot> = הראשונה (מה שמוצג), choice2_<slot> = השנייה - בכל יום נגיעה בה מחליפה אליה להיום
 // ארוחה אישית (c_...) כ'או' - גם היא נשארת בבניית התפריט (נכנסת מ'ארוחה משלי' או מהעוזר)
-function nmChoice2(slot) { const v = nmProfile && nmProfile['choice2_' + slot]; return /^[A-Z]$/.test(v || '') ? v : (nmCustomMeal(v) ? v : null); }
+function nmChoice2(slot) { const v = nmProfile && nmProfile['choice2_' + slot]; return /^[A-Za-z]$/.test(v || '') ? v : (nmCustomMeal(v) ? v : null); }
 function nmSecondKey(slot) {
     if (!nmProfile) return null;
     const v = nmProfile['choice2_' + slot];
-    const k = /^[A-Z]$/.test(v || '') ? nmItemKey(nmProfile.plan, slot, v) : (nmValidKey(v) ? v : null);
+    const k = /^[A-Za-z]$/.test(v || '') ? nmItemKey(nmProfile.plan, slot, v) : (nmValidKey(v) ? v : null);
     return k && nmValidKey(k) && k !== nmPermanentKey(slot) ? k : null;
 }
 // "או": מה שאפשר לאכול במקום היום - השנייה, ואם כבר עברו אליה היום - הראשונה
