@@ -437,11 +437,11 @@ translations.ca = {
     shop_when_other: "Un altre dia",
     shop_when_today: "Avui",
     shop_when_tomorrow: "Demà",
-    faq_a_home_lists_btn: "A dalt de la pantalla d'inici hi ha un petit botó de llista (tres línies amb punts). Un toc obre un menú petit amb les teves llistes: Tasques de feina (si està activat), Enllaços, Llista de Compres, Notes i les llistes que has creat tu.",
+    faq_a_home_lists_btn: "A dalt de la pantalla d'inici hi ha dos botons petits amb nom: Notes i Compres. Un toc els obre de seguida. Quan n'hi ha més – Tasques de feina o Enllaços (si estan activats), o M'agrada, ho guardo – al costat apareix un petit botó de llista (tres línies amb punts) que els obre. Si al costat del menú ☰ no hi ha prou espai, els dos botons mostren només un petit dibuix. Si ni així hi caben, passen dins del petit botó de llista.",
     faq_a_weekly_table: "Al costat del Resum Mensual, a la Vista de Calendari, hi ha una Taula Setmanal – comença plegada, i un toc al títol l'obre. Mostra cada dia de la setmana amb els seus esdeveniments i tasques i les tasques setmanals recurrents, per hora; ‹ › canvien de setmana, i un toc en un element l'obre per editar-lo. El ＋ al costat de cada dia hi afegeix alguna cosa directament, i el ＋ de dalt l’afegeix a avui. El botó de compartir al costat del ＋ comparteix la setmana que mostra la taula com a imatge o PDF, com la vista mensual. Els entrenaments del teu pla també apareixen els seus dies, amb l'estrella del seu tipus – un toc obre l'entrenament.",
     faq_q_home_lists_btn: "Com arribo ràpidament a les meves notes o a la llista de compres?",
     faq_q_weekly_table: "Què és la Taula Setmanal a la Vista de Calendari?",
-    home_lists_label: "Notes i llista de compres",
+    home_lists_label: "Notes i llista de compres", home_pill_shop: "Compres", home_lists_more: "Més llistes",
     nm_partial_btn: "No m'ho he menjat tot?",
     nm_partial_done: "Actualitzat – {n} kcal menys",
     nm_partial_eaten: "~{n} consumides",
@@ -4362,4 +4362,4 @@ translations.ca = {
     faq_q_contact_support: "Com contacto amb el suport, i quant trigaré a rebre una resposta?", faq_a_contact_support: "El mateix botó 📬 Contacta'ns a Configuració és també la manera d'arribar al suport - aquesta aplicació és creada i mantinguda per una única desenvolupadora, no un equip de suport, així que cada missatge es llegeix personalment. No hi ha un temps de resposta garantit fix, però els problemes reals es prenen seriosament i es revisen com més aviat millor.",
     faq_q_delete_account: "Com elimino el meu compte de manera permanent?", faq_a_delete_account: "A la part inferior de Configuració > Compte i seguretat hi ha l'opció Eliminar Compte - és definitiva i irreversible, així que has d'escriure 'ELIMINAR' per confirmar-ho. S'elimina tot, incloses les fotos que has pujat. Si Google Calendar està connectat, l'app primer el desconnecta: no s'elimina res del teu Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.ca = '945';

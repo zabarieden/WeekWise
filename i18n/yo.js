@@ -437,11 +437,11 @@ translations.yo = {
     shop_when_other: "Ọjọ́ mìíràn",
     shop_when_today: "Lónìí",
     shop_when_tomorrow: "Ọ̀la",
-    faq_a_home_lists_btn: "Ní òkè ojú-ìwé ilé, bọ́tìnnì àtòjọ kékeré kan wà (ìlà mẹ́ta pẹ̀lú àwọn àmì kékeré). Títẹ̀ ẹ́ ń ṣí mẹ́nù kékeré kan pẹ̀lú àwọn àtòjọ rẹ: Iṣẹ́ ibi-iṣẹ́ (tí o bá tàn án), Àwọn ìjápọ̀, Àtòjọ Ọjà, Àkọsílẹ̀ àti àwọn àtòjọ tí o ṣe fúnra rẹ.",
+    faq_a_home_lists_btn: "Ní òkè ojú-ìwé ilé, bọ́tìnnì kékeré méjì wà tí orúkọ wà lára wọn: Àkọsílẹ̀ àti Ọjà. Títẹ̀ wọ́n ń ṣí wọn lẹ́sẹ̀kẹsẹ̀. Tí ohun míì bá wà – Iṣẹ́ ibi-iṣẹ́ tàbí Àwọn ìjápọ̀ (tí o bá tàn wọ́n), tàbí Mo fẹ́ràn rẹ̀, mo fi pamọ́ – bọ́tìnnì àtòjọ kékeré kan (ìlà mẹ́ta pẹ̀lú àwọn àmì kékeré) yóò hàn lẹ́gbẹ̀ẹ́ wọn láti ṣí wọn. Tí àyè kò bá tó lẹ́gbẹ̀ẹ́ mẹ́nù ☰, bọ́tìnnì méjèèjì yóò fi àwòrán kékeré kan nìkan hàn. Tí ìyẹn pàápàá kò bá tó, wọ́n á lọ sínú bọ́tìnnì àtòjọ kékeré náà.",
     faq_a_weekly_table: "Lẹ́gbẹ̀ẹ́ Ìwòye Oṣooṣù nínú Ìwòye Kàlẹ́ńdà, Tábìlì Ọ̀sẹ̀ kan wà – ó máa ń ká pọ̀ ní ìbẹ̀rẹ̀, títẹ àkọlé rẹ̀ sì máa ń ṣí i. Ó ń fi gbogbo ọjọ́ ọ̀sẹ̀ hàn pẹ̀lú àwọn ìṣẹ̀lẹ̀ àti iṣẹ́ rẹ̀ àti àwọn iṣẹ́ ọ̀sọ̀ọ̀sẹ̀ tí ń tún ṣẹlẹ̀, ní ìbámu pẹ̀lú àkókò; ‹ › ń lọ láti ọ̀sẹ̀ kan sí òmíràn, títẹ ohun kan sì ń ṣí i fún àtúnṣe. ＋ tó wà lẹ́gbẹ̀ẹ́ ọjọ́ kọ̀ọ̀kan máa ń fi nǹkan kún ọjọ́ yẹn tààrà, ＋ tó wà lókè sì máa ń fi kún òní. Bọ́tìnnì pínpín lẹ́gbẹ̀ẹ́ ＋ ń pín ọ̀sẹ̀ tó hàn nínú tábìlì gẹ́gẹ́ bí àwòrán tàbí PDF – bí ìwò oṣù. Àwọn eré ìdárayá láti inú ètò eré ìdárayá rẹ náà máa hàn ní ọjọ́ wọn, pẹ̀lú ìràwọ̀ irú wọn – fọwọ́ kàn án láti ṣí i.",
     faq_q_home_lists_btn: "Báwo ni mo ṣe lè dé ibi àkọsílẹ̀ mi tàbí àtòjọ ọjà kíákíá?",
     faq_q_weekly_table: "Kí ni Tábìlì Ọ̀sẹ̀ nínú Ìwòye Kàlẹ́ńdà?",
-    home_lists_label: "Àkọsílẹ̀ àti àtòjọ ọjà",
+    home_lists_label: "Àkọsílẹ̀ àti àtòjọ ọjà", home_pill_shop: "Ọjà", home_lists_more: "Àwọn àtòjọ míì",
     nm_partial_btn: "Mi ò jẹ ẹ́ tán?",
     nm_partial_done: "A ti ṣàtúnṣe – kcal {n} dín kù",
     nm_partial_eaten: "a jẹ ~{n}",
@@ -4362,4 +4362,4 @@ translations.yo = {
     faq_q_contact_support: "Báwo ni mo ṣe lè kàn sí ìrànlọ́wọ́, àti bí àkókò mélòó ni yóò gbà kí n tó rí ìdáhùn?", faq_a_contact_support: "Bọ́tìnnì 📬 Kàn sí Wa kan náà nínú Ètò náà tún jẹ́ ọ̀nà láti kàn sí ìrànlọ́wọ́ - a kọ́ ìfilọ́lẹ̀ yìí, a sì ń tọ́jú rẹ̀ láti ọ̀dọ̀ olùdàgbàsókè kan ṣoṣo, kì í ṣe ẹgbẹ́ ìrànlọ́wọ́, nítorí náà ni gbogbo ọ̀rọ̀ máa ń kà ní tara ẹni. Kò sí àkókò ìdáhùn tí a dá lójú tí ó dúró ṣinṣin, ṣùgbọ́n àwọn ìṣòro gidi ni a máa ń mú ní pàtàkì tí a sì máa ń wò ní kété bí ó ti lè ṣe é.",
     faq_q_delete_account: "Báwo ni mo ṣe lè pa àkáǹtì mi rẹ́ títí láé?", faq_a_delete_account: "Ní ìsàlẹ̀ Ètò > Àkọọ́lẹ̀ àti Ààbò, àṣàyàn Pa Àkáǹtì Rẹ́ wà - èyí jẹ́ ìkẹyìn, kò sì ṣeé yí padà, nítorí náà o gbọ́dọ̀ tẹ 'PA RẸ́' láti fìdí rẹ̀ múlẹ̀. Gbogbo nǹkan ni a ó pa rẹ́, títí kan àwọn àwòrán tí o gbé sókè. Bí Google Calendar bá wà ní ìsopọ̀, áàpù náà yóò kọ́kọ́ já a – a kò ní pa ohunkóhun rẹ́ nínú Google Calendar fúnra rẹ̀.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.yo = '945';

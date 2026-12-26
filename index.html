@@ -193,7 +193,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=989" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=990" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -328,8 +328,12 @@
                     <!-- 🫧 הכפתור לרגע הקשה ("מה מפריע לי", כיוון 3 - הבחירה שלה 2026-12-06) - רק כשיש תוכנית שהכפתור שלה דלוק
                          (chgRenderHomeBtn ב-change.js): דקה של נשימה, ואז מה שבחרו שיעזור -->
                     <button type="button" class="home-tool-btn home-moment-btn hidden" id="btn-home-moment" onclick="openChangeMomentFromHome()" data-i18n-aria-label="chg_home_btn" data-i18n-title="chg_home_btn" aria-label="For the hard moment" title="For the hard moment"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h8"/></svg></button>
-                    <!-- 📝🛒 כניסה מהירה לפתקים / לרשימת הקניות (לפי בקשה מפורשת, 2026-10-20: "עוד כפתור קטן") - תפריט קטן -->
-                    <button type="button" class="home-tool-btn" id="btn-home-lists" onclick="toggleHomeListsMenu(event)" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="home_lists_label" data-i18n-title="home_lists_label" aria-label="Notes and shopping list" title="Notes and shopping list"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></button>
+                    <!-- 📝🛒 "פתקים" ו"קניות" - שני כפתורים קטנים עם שם במקום אייקון הרשימות (בחירתה 6, 2026-12-26): נגיעה פותחת ישר.
+                         כשאין מקום ליד ☰ - רק הציור (homeToolsFit ב-home.js) -->
+                    <button type="button" class="home-pill-btn" id="btn-home-notes" onclick="openHomeList('notes')" data-i18n-aria-label="notes_title" aria-label="Notes"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3" width="12.5" height="17.5" rx="2.4"/><path d="M6.8 8h6M6.8 11.5h6M6.8 15h3.4"/><path d="M19.6 8.6a1.5 1.5 0 0 1 2.1 2.1l-6.3 6.3-2.9.8.8-2.9z"/></svg><span data-i18n="notes_title">Notes</span></button>
+                    <button type="button" class="home-pill-btn" id="btn-home-shop" onclick="openHomeList('shopping')" data-i18n-aria-label="general_title" aria-label="Shopping List"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4h2.4l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6"/><circle cx="9.6" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg><span data-i18n="home_pill_shop">Shopping</span></button>
+                    <!-- ☰ אייקון הרשימות נשאר רק כשיש בו עוד משהו: משימות לעבודה / קישורים / אהבתי, שמרתי (homeListsSync ב-home.js) -->
+                    <button type="button" class="home-tool-btn hidden" id="btn-home-lists" onclick="toggleHomeListsMenu(event)" aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="home_lists_more" data-i18n-title="home_lists_more" aria-label="More lists" title="More lists"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg></button>
                     <!-- שני כפתורים קטנים עם ציורים סגולים במקום שורות כתובות (לפי בקשה מפורשת, 2026-10-20: "שיהיה 2 כפתורים קטנים
                          לבחירה במקום שיהיה רשום בצבע סגול כזה הציורים החמודים"); השם - ב-title / aria-label -->
                     <div class="home-lists-menu hidden" id="home-lists-menu" role="menu">
@@ -339,8 +343,10 @@
                         <button type="button" role="menuitem" class="home-lists-pick hidden" id="home-lists-links" onclick="openHomeList('links')" data-i18n-aria-label="links_title" data-i18n-title="links_title" aria-label="Links" title="Links"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.2 13.8a4 4 0 0 0 5.66 0l3.3-3.3a4 4 0 0 0-5.66-5.66l-1.4 1.4"/><path d="M13.8 10.2a4 4 0 0 0-5.66 0l-3.3 3.3a4 4 0 0 0 5.66 5.66l1.4-1.4"/></svg></button>
                         <!-- 💗 אהבתי, שמרתי - מופיע אחרי שנשמרה תמונה ראשונה (keep.js: renderKeepList) -->
                         <button type="button" role="menuitem" class="home-lists-pick hidden" id="home-lists-keep" onclick="openHomeList('keep')" data-i18n-aria-label="keep_title" data-i18n-title="keep_title" aria-label="Loved it, saved it" title="Loved it, saved it"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="3.4"/><path d="M12 15.9c-2.4-1.6-4.1-3-4.1-4.8a2.1 2.1 0 0 1 4.1-.8 2.1 2.1 0 0 1 4.1.8c0 1.8-1.7 3.2-4.1 4.8z"/></svg></button>
-                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('shopping')" data-i18n-aria-label="general_title" data-i18n-title="general_title" aria-label="Shopping List" title="Shopping List"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4h2.4l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6"/><path d="M10 11.2c.6-1.4 2.6-1.3 2.6.1 0-1.4 2-1.5 2.6-.1.5 1.3-1.4 2.6-2.6 3.3-1.2-.7-3.1-2-2.6-3.3z"/><circle cx="9.6" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg></button>
-                        <button type="button" role="menuitem" class="home-lists-pick" onclick="openHomeList('notes')" data-i18n-aria-label="notes_title" data-i18n-title="notes_title" aria-label="Notes" title="Notes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3" width="12.5" height="17.5" rx="2.4"/><path d="M6.8 8h6M6.8 11.5h6M6.8 15h3.4"/><path d="M19.6 8.6a1.5 1.5 0 0 1 2.1 2.1l-6.3 6.3-2.9.8.8-2.9z"/><path d="M8 3V1.8M11.5 3V1.8"/></svg></button>
+                        <!-- 📝🛒 הפתקים והקניות יצאו מכאן לשני כפתורים עם שם (בחירתה 6, 2026-12-26). חוזרים לכאן רק כשבשורה העליונה
+                             אין מקום גם לשני הציורים (הרבה כפתורים דלוקים, מסך צר) - homeToolsFit ב-home.js -->
+                        <button type="button" role="menuitem" class="home-lists-pick home-lists-main hidden" id="home-lists-shop" onclick="openHomeList('shopping')" data-i18n-aria-label="general_title" data-i18n-title="general_title" aria-label="Shopping List" title="Shopping List"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4h2.4l2.3 10.4a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6"/><path d="M10 11.2c.6-1.4 2.6-1.3 2.6.1 0-1.4 2-1.5 2.6-.1.5 1.3-1.4 2.6-2.6 3.3-1.2-.7-3.1-2-2.6-3.3z"/><circle cx="9.6" cy="19.6" r="1.4"/><circle cx="17" cy="19.6" r="1.4"/></svg></button>
+                        <button type="button" role="menuitem" class="home-lists-pick home-lists-main hidden" id="home-lists-notes" onclick="openHomeList('notes')" data-i18n-aria-label="notes_title" data-i18n-title="notes_title" aria-label="Notes" title="Notes"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3" width="12.5" height="17.5" rx="2.4"/><path d="M6.8 8h6M6.8 11.5h6M6.8 15h3.4"/><path d="M19.6 8.6a1.5 1.5 0 0 1 2.1 2.1l-6.3 6.3-2.9.8.8-2.9z"/><path d="M8 3V1.8M11.5 3V1.8"/></svg></button>
                     </div>
                 </div>
                 <!-- תג הפרימיום (רק ביום אחד בשבוע, ר' updateHomePremiumBadgeVisibility) - מתחת לכלים, בצד שמול ההמבורגר -->
@@ -5729,7 +5735,7 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=944"></script>
+    <script src="i18n/core.js?v=945"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=105"></script>
     <script src="app.js?v=927"></script>
@@ -5769,7 +5775,7 @@
     <script src="books.js?v=20"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=12"></script>
-    <script src="home.js?v=122"></script>
+    <script src="home.js?v=123"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=10"></script>
     <script src="meals-table.js?v=5"></script>

@@ -446,9 +446,9 @@ translations.en = {
     nm_demo_saved_2: "Yogurt with granola and fruit",
     nm_demo_title: "How a swap works",
     note_urgent: "Important",
-    faq_a_home_lists_btn: "At the top of the home screen there is a small list button (three lines with dots). A tap opens a small menu with your lists: Work tasks (when turned on), Links, Shopping List, Notes and the lists you made yourself.",
+    faq_a_home_lists_btn: "At the top of the home screen there are two small buttons with a name: Notes and Shopping. A tap opens them right away. When there is more – Work tasks or Links (when turned on), or Loved it, saved it – a small list button (three lines with dots) appears next to them and opens those. When there isn't enough room next to the menu ☰, the two buttons show only a small drawing. When even that doesn't fit, they move into the small list button.",
     faq_q_home_lists_btn: "How do I get to my notes or the shopping list quickly?",
-    home_lists_label: "Notes and shopping list",
+    home_lists_label: "Notes and shopping list", home_pill_shop: "Shopping", home_lists_more: "More lists",
     faq_a_weekly_table: "Next to the Monthly Overview in Calendar View there is a Weekly Table – it starts folded, and a tap on its title opens it. It shows every day of the week with its events and tasks and the fixed weekly tasks, by time; ‹ › move between weeks, and a tap on an item opens it for editing. The ＋ next to each day adds something straight to that date, and the ＋ at the top adds to today. The share button next to ＋ shares the week shown in the table as an image or a PDF – like the monthly view. Workouts from your workout plan show on their days too, with the star of their kind – a tap opens the workout.",
     faq_q_weekly_table: "What is the Weekly Table in Calendar View?",
     weekly_table_next: "Next week",
@@ -4354,4 +4354,4 @@ translations.en = {
     quick_note_dest_notes: "📝 Notes", quick_note_dest_shopping: "🛒 Shopping List",
     preset_select_placeholder: "📋 Saved meal...",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.en = '945';

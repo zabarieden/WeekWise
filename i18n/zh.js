@@ -437,11 +437,11 @@ translations.zh = {
     shop_when_other: "其他日期",
     shop_when_today: "今天",
     shop_when_tomorrow: "明天",
-    faq_a_home_lists_btn: "在主屏幕顶部，有一个小小的列表按钮（三条带圆点的线）。点一下会打开一个包含你所有清单的小菜单：工作任务（开启时）、链接、购物清单、笔记，以及你自己创建的清单。",
+    faq_a_home_lists_btn: "主屏幕顶部有两个带名字的小按钮：笔记和购物。点一下就会立刻打开。如果还有更多内容（开启的工作任务或链接，或者喜欢就存下），旁边会出现一个小小的列表按钮（三条带圆点的线），从这里打开它们。当菜单 ☰ 旁边空间不够时，这两个按钮只显示一个小图案。如果还是放不下，它们会移到小小的列表按钮里。",
     faq_a_weekly_table: "在日历视图中，月度概览旁边有一个每周表格——它默认是折叠的，点一下标题即可展开。它按时间显示一周中每一天的事件和任务，以及每周重复任务；‹ › 可以切换周，点一下某一项即可打开编辑。每天旁边的 ＋ 可以直接添加到那一天，顶部的 ＋ 则添加到今天。 ＋ 旁边的分享按钮可以把表格中显示的这一周分享为图片或 PDF——和月视图一样。训练计划里的训练也会出现在对应的日子，带有对应类型的星星——点一下就能打开训练。",
     faq_q_home_lists_btn: "怎样快速打开我的笔记或购物清单？",
     faq_q_weekly_table: "日历视图中的每周表格是什么？",
-    home_lists_label: "笔记和购物清单",
+    home_lists_label: "笔记和购物清单", home_pill_shop: "购物", home_lists_more: "更多清单",
     nm_partial_btn: "没吃完？",
     nm_partial_done: "已更新——少了 {n} 千卡",
     nm_partial_eaten: "吃了 ~{n}",
@@ -4360,4 +4360,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '945';

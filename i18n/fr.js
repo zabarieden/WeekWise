@@ -437,11 +437,11 @@ translations.fr = {
     shop_when_other: "Un autre jour",
     shop_when_today: "Aujourd'hui",
     shop_when_tomorrow: "Demain",
-    faq_a_home_lists_btn: "En haut de l'écran d'accueil, il y a un petit bouton liste (trois lignes avec des points). Un toucher ouvre un petit menu avec vos listes\\u00A0: Tâches pro (si activé), Liens, Liste de Courses, Notes et les listes que vous avez créées.",
+    faq_a_home_lists_btn: "En haut de l'écran d'accueil, il y a deux petits boutons avec un nom, Notes et Courses. Un toucher les ouvre aussitôt. S'il y a plus – Tâches pro ou Liens (si activés), ou J'aime, je garde – un petit bouton liste (trois lignes avec des points) apparaît à côté et les ouvre. Quand la place manque à côté du menu ☰, les deux boutons n'affichent qu'un petit dessin. Si cela ne suffit pas, ils passent dans le petit bouton liste.",
     faq_a_weekly_table: "À côté de la Vue Mensuelle, dans Vue Calendrier, il y a un Tableau Hebdomadaire – il est replié au départ, et toucher son titre l'ouvre. Il montre chaque jour de la semaine avec ses événements et ses tâches, ainsi que les tâches hebdomadaires récurrentes, par heure ; ‹ › passent d'une semaine à l'autre, et toucher un élément l'ouvre pour le modifier. Le ＋ à côté de chaque jour ajoute quelque chose directement à cette date, et le ＋ en haut l'ajoute à aujourd'hui. Le bouton de partage à côté du ＋ partage la semaine affichée dans le tableau en image ou en PDF, comme la vue mensuelle. Les séances de votre programme d'entraînement apparaissent aussi les jours prévus, avec l'étoile de leur type – un toucher ouvre la séance.",
     faq_q_home_lists_btn: "Comment accéder vite à mes notes ou à la liste de courses ?",
     faq_q_weekly_table: "Qu'est-ce que le Tableau Hebdomadaire dans Vue Calendrier ?",
-    home_lists_label: "Notes et liste de courses",
+    home_lists_label: "Notes et liste de courses", home_pill_shop: "Courses", home_lists_more: "Autres listes",
     nm_partial_btn: "Pas tout mangé ?",
     nm_partial_done: "Mis à jour – {n} kcal de moins",
     nm_partial_eaten: "mangé ~{n}",
@@ -4360,4 +4360,4 @@ translations.fr = {
     faq_q_contact_support: "Comment contacter le support, et combien de temps avant d'avoir une réponse ?", faq_a_contact_support: "Le même bouton 📬 Contactez-nous dans Paramètres est aussi le moyen de contacter le support - cette app est créée et maintenue par une seule développeuse, pas une équipe de support, donc chaque message est lu personnellement. Il n'y a pas de délai de réponse garanti fixe, mais les problèmes réels sont pris au sérieux et examinés dès que possible.",
     faq_q_delete_account: "Comment supprimer définitivement mon compte ?", faq_a_delete_account: "En bas de Paramètres > Compte et sécurité, il y a l'option Supprimer le Compte. C'est définitif et irréversible, vous devez donc taper 'SUPPRIMER' pour confirmer. Tout est supprimé, y compris les photos que vous avez importées. Si Google Calendar est connecté, l'app le déconnecte d'abord – rien n'est supprimé de votre Google Calendar lui-même.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fr = '945';

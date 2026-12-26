@@ -437,11 +437,11 @@ translations.nl = {
     shop_when_other: "Andere dag",
     shop_when_today: "Vandaag",
     shop_when_tomorrow: "Morgen",
-    faq_a_home_lists_btn: "Bovenaan het startscherm staat een kleine lijstknop (drie lijntjes met puntjes). Een tik opent een klein menu met je lijsten: Werktaken (als dat aanstaat), Links, Boodschappenlijst, Notities en de lijsten die je zelf hebt gemaakt.",
+    faq_a_home_lists_btn: "Bovenaan het startscherm staan twee kleine knoppen met een naam: Notities en Boodschappen. Een tik opent ze meteen. Als er meer is – Werktaken of Links (als dat aanstaat), of Leuk, bewaard – verschijnt ernaast een kleine lijstknop (drie lijntjes met puntjes) die die opent. Is er naast het menu ☰ niet genoeg ruimte, dan tonen de twee knoppen alleen een kleine tekening. Past ook dat niet, dan verhuizen ze naar de kleine lijstknop.",
     faq_a_weekly_table: "Naast het Maandoverzicht in Kalenderweergave staat een Weektabel – die is eerst ingeklapt, en een tik op de titel klapt hem open. Je ziet er elke dag van de week in met de afspraken en taken van die dag en de terugkerende wekelijkse taken, gesorteerd op tijd; ‹ › gaan naar een andere week, en een tik op een item opent het om te bewerken. Met de ＋ naast elke dag voeg je iets direct aan die datum toe, en de ＋ bovenaan voegt het aan vandaag toe. De deelknop naast de ＋ deelt de week uit de tabel als afbeelding of pdf – net als de maandweergave. Ook de trainingen uit je trainingsschema staan op hun dagen, met de ster van hun soort – een tik opent de training.",
     faq_q_home_lists_btn: "Hoe kom ik snel bij mijn notities of de boodschappenlijst?",
     faq_q_weekly_table: "Wat is de Weektabel in Kalenderweergave?",
-    home_lists_label: "Notities en boodschappenlijst",
+    home_lists_label: "Notities en boodschappenlijst", home_pill_shop: "Boodschappen", home_lists_more: "Meer lijsten",
     nm_partial_btn: "Niet alles opgegeten?",
     nm_partial_done: "Bijgewerkt – {n} kcal minder",
     nm_partial_eaten: "~{n} gegeten",
@@ -4362,4 +4362,4 @@ translations.nl = {
     faq_q_contact_support: "Hoe neem ik contact op met de ondersteuning, en hoe lang duurt het voor ik een antwoord krijg?", faq_a_contact_support: "Dezelfde 📬 Neem contact op-knop in Instellingen is ook de manier om ondersteuning te bereiken - deze app wordt gebouwd en onderhouden door één enkele ontwikkelaar, geen ondersteuningsteam, dus elk bericht wordt persoonlijk gelezen. Er is geen vaste gegarandeerde reactietijd, maar echte problemen worden serieus genomen en zo snel mogelijk bekeken.",
     faq_q_delete_account: "Hoe verwijder ik mijn account definitief?", faq_a_delete_account: "Onderaan Instellingen > Account en beveiliging staat de optie Account Verwijderen - dit is definitief en onomkeerbaar, dus je moet 'VERWIJDEREN' typen om te bevestigen. Alles wordt verwijderd, ook de foto's die je hebt geüpload. Als Google Calendar gekoppeld is, ontkoppelt de app die eerst – uit je Google Calendar zelf wordt niets verwijderd.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.nl = '945';

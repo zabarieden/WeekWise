@@ -437,11 +437,11 @@ translations.pl = {
     shop_when_other: "Inny dzień",
     shop_when_today: "Dziś",
     shop_when_tomorrow: "Jutro",
-    faq_a_home_lists_btn: "U góry ekranu głównego jest mały przycisk listy (trzy linie z kropkami). Dotknięcie otwiera małe menu z listami: Zadania do pracy (jeśli są włączone), Linki, Lista Zakupów, Notatki i twoje własne listy.",
+    faq_a_home_lists_btn: "U góry ekranu głównego są dwa małe przyciski z nazwą: Notatki i Zakupy. Dotknięcie od razu je otwiera. Gdy jest coś więcej – Zadania do pracy lub Linki (jeśli są włączone) albo Podoba mi się, zapisane – obok pojawia się mały przycisk listy (trzy linie z kropkami), który je otwiera. Gdy obok menu ☰ brakuje miejsca, oba przyciski pokazują tylko mały rysunek. Gdy i to się nie mieści, przenoszą się do małego przycisku listy.",
     faq_a_weekly_table: "Obok Przeglądu Miesięcznego w Widoku Kalendarza jest Tabela Tygodniowa – na początku jest zwinięta, a dotknięcie jej tytułu ją rozwija. Pokazuje każdy dzień tygodnia z jego wydarzeniami i zadaniami oraz powtarzające się zadania tygodniowe, według godzin; ‹ › przełączają tygodnie, a dotknięcie pozycji otwiera ją do edycji. ＋ obok każdego dnia dodaje coś od razu na tę datę, a ＋ na górze – na dziś. Przycisk udostępniania obok ＋ udostępnia tydzień widoczny w tabeli jako obraz lub PDF – tak jak widok miesięczny. Treningi z twojego planu też pojawiają się w swoje dni, z gwiazdką swojego rodzaju – dotknięcie otwiera trening.",
     faq_q_home_lists_btn: "Jak szybko dostać się do notatek albo listy zakupów?",
     faq_q_weekly_table: "Czym jest Tabela Tygodniowa w Widoku Kalendarza?",
-    home_lists_label: "Notatki i lista zakupów",
+    home_lists_label: "Notatki i lista zakupów", home_pill_shop: "Zakupy", home_lists_more: "Inne listy",
     nm_partial_btn: "Nie wszystko zjedzone?",
     nm_partial_done: "Zaktualizowano – {n} kcal mniej",
     nm_partial_eaten: "zjedzono ~{n}",
@@ -4367,4 +4367,4 @@ translations.pl = {
     faq_q_contact_support: "Jak skontaktować się z pomocą techniczną i jak długo czekać na odpowiedź?", faq_a_contact_support: "Ten sam przycisk 📬 Skontaktuj się z nami w Ustawieniach jest też sposobem na kontakt z pomocą techniczną - ta aplikacja jest tworzona i utrzymywana przez jednego dewelopera, a nie zespół wsparcia, więc każda wiadomość jest czytana osobiście. Nie ma stałego gwarantowanego czasu odpowiedzi, ale prawdziwe problemy są traktowane poważnie i sprawdzane tak szybko, jak to możliwe.",
     faq_q_delete_account: "Jak trwale usunąć konto?", faq_a_delete_account: "Na dole Ustawienia > Konto i bezpieczeństwo jest opcja Usuń Konto - to ostateczne i nieodwracalne, więc aby to potwierdzić, trzeba wpisać 'USUŃ'. Usuwane jest wszystko, także przesłane zdjęcia. Jeśli Google Calendar jest połączony, aplikacja najpierw go odłącza – z samego Google Calendar nic nie jest usuwane.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.pl = '945';

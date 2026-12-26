@@ -2914,7 +2914,7 @@ function toggleHomeListsMenu(e) {
     const open = menu.classList.contains('hidden');
     menu.classList.toggle('hidden', !open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { const first = menu.querySelector('button'); if (first) first.focus({ preventScroll: true }); }
+    if (open) { const first = menu.querySelector('button:not(.hidden)'); if (first) first.focus({ preventScroll: true }); }
 }
 function closeHomeListsMenu() {
     const menu = document.getElementById('home-lists-menu');
@@ -2924,5 +2924,49 @@ function openHomeList(which) {
     closeHomeListsMenu();
     navigateFromMenu('my-center-section', ['shopping', 'work', 'links', 'keep'].includes(which) ? which : 'notes');
 }
+// 📝🛒 בחירתה 6 (2026-12-26): "פתקים" ו"קניות" הם שני כפתורים עם שם בראש מסך הבית. אייקון הרשימות נשאר רק כשיש בתפריט
+// שלו עוד משהו (משימות לעבודה / קישורים / אהבתי, שמרתי), וכשאין מקום ליד ☰ שני הכפתורים מציגים רק את הציור
+function homeListsSync() {
+    const btn = document.getElementById('btn-home-lists');
+    if (!btn) return;
+    const any = !!document.querySelector('#home-lists-menu > button:not(.hidden)');
+    if (btn.classList.contains('hidden') === !any) return;
+    btn.classList.toggle('hidden', !any);
+    if (!any) closeHomeListsMenu();
+}
+// שלוש דרגות לפי המקום ליד ☰: שמות → רק ציורים → (הרבה כפתורים דלוקים במסך צר) הפתקים והקניות חוזרים לתוך אייקון הרשימות
+function homeToolsFit() {
+    const tools = document.querySelector('.home-top-tools');
+    if (!tools || !tools.getBoundingClientRect().width) return;
+    const pills = tools.querySelectorAll('.home-pill-btn'), mains = document.querySelectorAll('#home-lists-menu > .home-lists-main');
+    const level = n => {
+        tools.classList.toggle('pills-compact', n === 1);
+        pills.forEach(b => b.classList.toggle('hidden', n === 2));
+        mains.forEach(b => b.classList.toggle('hidden', n !== 2));
+        homeListsSync();
+    };
+    const hit = () => {
+        const t = tools.getBoundingClientRect();
+        if (t.left < -1 || t.right > innerWidth + 1) return true;
+        return [...document.querySelectorAll('#btn-hamburger-menu, .hamburger-fab.categories-fab')].some(el => {
+            const r = el.getBoundingClientRect();
+            return r.width && getComputedStyle(el).display !== 'none' && t.left < r.right + 6 && t.right > r.left - 6 && t.top < r.bottom && t.bottom > r.top;
+        });
+    };
+    level(0); if (!hit()) return;
+    level(1); if (!hit()) return;
+    level(2);
+}
+(function homeToolsWatch() {
+    const menu = document.getElementById('home-lists-menu');
+    const tools = document.querySelector('.home-top-tools');
+    if (!menu || !tools) return;
+    homeListsSync();
+    new MutationObserver(homeListsSync).observe(menu, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    let raf = 0;
+    const fit = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(homeToolsFit); };
+    if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(tools);
+    window.addEventListener('resize', fit);
+})();
 document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('#home-lists-menu, #btn-home-lists')) closeHomeListsMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHomeListsMenu(); });

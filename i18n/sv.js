@@ -437,11 +437,11 @@ translations.sv = {
     shop_when_other: "Annan dag",
     shop_when_today: "Idag",
     shop_when_tomorrow: "Imorgon",
-    faq_a_home_lists_btn: "Högst upp på hemskärmen finns en liten listknapp (tre linjer med prickar). Ett tryck öppnar en liten meny med dina listor: Arbetsuppgifter (om det är på), Länkar, Inköpslista, Anteckningar och listorna du har gjort själv.",
+    faq_a_home_lists_btn: "Högst upp på hemskärmen finns två små knappar med namn: Anteckningar och Inköp. Ett tryck öppnar dem direkt. När det finns mer – Arbetsuppgifter eller Länkar (om de är på), eller Gillat och sparat – dyker en liten listknapp (tre linjer med prickar) upp bredvid och öppnar dem. Om det inte finns tillräckligt med plats bredvid menyn ☰ visar de två knapparna bara en liten teckning. Räcker inte ens det flyttar de in i den lilla listknappen.",
     faq_a_weekly_table: "Bredvid Månadsöversikt i Kalendervy finns en Veckotabell – den är hopfälld från början, och ett tryck på rubriken öppnar den. Den visar varje dag i veckan med dess händelser och uppgifter och de återkommande veckouppgifterna, efter tid; ‹ › byter vecka, och ett tryck på en post öppnar den för redigering. ＋ bredvid varje dag lägger till något direkt på det datumet, och ＋ högst upp lägger till för i dag. Dela-knappen bredvid ＋ delar veckan som visas i tabellen som bild eller pdf – precis som månadsvyn. Träningspass från ditt träningsschema visas också på sina dagar, med stjärnan för sin typ – ett tryck öppnar passet.",
     faq_q_home_lists_btn: "Hur kommer jag snabbt till mina anteckningar eller inköpslistan?",
     faq_q_weekly_table: "Vad är Veckotabellen i Kalendervy?",
-    home_lists_label: "Anteckningar och inköpslista",
+    home_lists_label: "Anteckningar och inköpslista", home_pill_shop: "Inköp", home_lists_more: "Fler listor",
     nm_partial_btn: "Åt inte upp allt?",
     nm_partial_done: "Uppdaterat – {n} kcal mindre",
     nm_partial_eaten: "intaget ~{n}",
@@ -4362,4 +4362,4 @@ translations.sv = {
     faq_q_contact_support: "Hur kontaktar jag supporten, och hur lång tid tar det att få ett svar?", faq_a_contact_support: "Samma 📬 Kontakta oss-knapp i Inställningar är också sättet att nå supporten - den här appen byggs och underhålls av en enda utvecklare, inte ett supportteam, så varje meddelande läses personligen. Det finns ingen fast garanterad svarstid, men verkliga problem tas på allvar och granskas så snart som möjligt.",
     faq_q_delete_account: "Hur tar jag bort mitt konto permanent?", faq_a_delete_account: "Längst ner under Inställningar > Konto och säkerhet finns alternativet Ta bort Konto - det är slutgiltigt och kan inte ångras, så du måste skriva 'DELETE' för att bekräfta. Allt raderas, även foton du har laddat upp. Om Google Calendar är anslutet kopplar appen först bort det – inget raderas från själva Google Calendar.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.sv = '945';

@@ -437,11 +437,11 @@ translations.fi = {
     shop_when_other: "Muu päivä",
     shop_when_today: "Tänään",
     shop_when_tomorrow: "Huomenna",
-    faq_a_home_lists_btn: "Aloitusnäytön yläreunassa on pieni listapainike (kolme viivaa pisteineen). Napautus avaa pienen valikon listoistasi: Työtehtävät (kun ne ovat päällä), Linkit, Ostoslista, Muistiinpanot ja itse tekemäsi listat.",
+    faq_a_home_lists_btn: "Aloitusnäytön yläreunassa on kaksi pientä nimellistä painiketta: Muistiinpanot ja Ostokset. Napautus avaa ne heti. Kun on enemmän – Työtehtävät tai Linkit (kun ne ovat päällä) tai Tykkäsin, tallensin – viereen ilmestyy pieni listapainike (kolme viivaa pisteineen), joka avaa ne. Jos valikon ☰ vieressä ei ole tarpeeksi tilaa, kaksi painiketta näyttävät vain pienen piirroksen. Jos sekään ei mahdu, ne siirtyvät pienen listapainikkeen sisään.",
     faq_a_weekly_table: "Kalenterinäkymässä Kuukausikatsauksen vieressä on Viikkotaulukko – se on aluksi suljettuna, ja sen otsikon napauttaminen avaa sen. Siinä näkyy viikon jokainen päivä tapahtumineen ja tehtävineen sekä toistuvat viikoittaiset tehtävät, kellonajan mukaan; ‹ › vaihtavat viikkoa, ja kohteen napauttaminen avaa sen muokattavaksi. Kunkin päivän vieressä oleva ＋ lisää jotain suoraan sille päivälle, ja ylhäällä oleva ＋ lisää tälle päivälle. ＋-painikkeen vieressä oleva jakopainike jakaa taulukossa näkyvän viikon kuvana tai PDF:nä – kuten kuukausinäkymä. Myös treenisuunnitelmasi treenit näkyvät omina päivinään oman lajinsa tähdellä – napautus avaa treenin.",
     faq_q_home_lists_btn: "Miten pääsen nopeasti muistiinpanoihini tai ostoslistaan?",
     faq_q_weekly_table: "Mikä on Viikkotaulukko Kalenterinäkymässä?",
-    home_lists_label: "Muistiinpanot ja ostoslista",
+    home_lists_label: "Muistiinpanot ja ostoslista", home_pill_shop: "Ostokset", home_lists_more: "Lisää listoja",
     nm_partial_btn: "Jäikö jotain syömättä?",
     nm_partial_done: "Päivitetty – {n} kcal vähemmän",
     nm_partial_eaten: "syöty ~{n}",
@@ -4362,4 +4362,4 @@ translations.fi = {
     faq_q_contact_support: "Miten otan yhteyttä tukeen, ja kuinka kauan kestää saada vastaus?", faq_a_contact_support: "Sama 📬 Ota yhteyttä -painike Asetuksissa on myös tapa tavoittaa tuki – tämän sovelluksen rakentaa ja ylläpitää yksi ainoa kehittäjä, ei tukitiimi, joten jokainen viesti luetaan henkilökohtaisesti. Ei ole kiinteää taattua vastausaikaa, mutta todelliset ongelmat otetaan vakavasti ja tarkistetaan mahdollisimman pian.",
     faq_q_delete_account: "Miten poistan tilini pysyvästi?", faq_a_delete_account: "Kohdan Asetukset > Tili ja tietoturva alareunassa on Poista Tili -valinta – se on lopullinen eikä sitä voi perua, joten sinun täytyy kirjoittaa 'DELETE' vahvistaaksesi sen. Kaikki poistetaan, myös lataamasi kuvat. Jos Google Calendar on yhdistetty, sovellus katkaisee yhteyden ensin – itse Google Calendarista ei poisteta mitään.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.fi = '945';

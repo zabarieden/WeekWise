@@ -19456,6 +19456,15 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 .bag-demo-tag { align-self: center; padding: 3px 14px; border-radius: 999px; font-size: .8rem; font-weight: 800; color: var(--text-primary); background: color-mix(in srgb, var(--accent-purple) 20%, var(--bg-sheet)); border: 1px solid var(--border-color); }
 /* 🌡️ במסך הבית המעלות לבד בשורה העליונה - השורה ברוחב מלא, כדי שהמעלות ישבו בקצה של הצד שנבחר (home.js renderHomeChips) */
 .home-greeting-center .home-date-row { align-self: stretch; width: 100%; padding-inline: 6px; box-sizing: border-box; }
+/* 📝🛒 "פתקים" ו"קניות" - שני כפתורי זכוכית קטנים עם שם בראש מסך הבית (בחירתה 6, 2026-12-26); כשאין מקום ליד ☰ - רק הציור */
+.home-pill-btn { align-self: center; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-pink-text) 30%, transparent); background: color-mix(in srgb, var(--accent-pink-text) 10%, rgba(255, 255, 255, 0.04)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: color-mix(in srgb, var(--accent-pink-text) 35%, #fff); font: inherit; font-size: .84rem; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 0 0 12px color-mix(in srgb, var(--accent-pink-text) 22%, transparent); }
+.home-pill-btn svg { display: none; flex: none; }
+.home-pill-btn:active { transform: scale(.94); }
+.home-pill-btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent-pink-text) 70%, transparent); outline-offset: 2px; }
+html.light-mode .home-pill-btn { color: color-mix(in srgb, var(--accent-purple) 82%, var(--text-primary)); border-color: color-mix(in srgb, var(--accent-purple) 24%, transparent); background: color-mix(in srgb, #fff 62%, transparent); box-shadow: 0 2px 10px color-mix(in srgb, var(--accent-purple) 16%, transparent); }
+.home-top-tools.pills-compact .home-pill-btn { width: 40px; height: 40px; padding: 0; }
+.home-top-tools.pills-compact .home-pill-btn span { display: none; }
+.home-top-tools.pills-compact .home-pill-btn svg { display: block; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

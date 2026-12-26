@@ -437,11 +437,11 @@ translations.hu = {
     shop_when_other: "Másik nap",
     shop_when_today: "Ma",
     shop_when_tomorrow: "Holnap",
-    faq_a_home_lists_btn: "A kezdőképernyő tetején van egy kis lista gomb (három vonal pöttyökkel). Egy koppintás megnyit egy kis menüt a listáiddal: Munkahelyi teendők (ha be van kapcsolva), Linkek, Bevásárlólista, Jegyzetek és a saját listáid.",
+    faq_a_home_lists_btn: "A kezdőképernyő tetején két kis gomb van névvel: Jegyzetek és Bevásárlás. Egy koppintás azonnal megnyitja őket. Ha több is van – Munkahelyi teendők vagy Linkek (ha be vannak kapcsolva), illetve Tetszett, elmentettem –, mellettük megjelenik egy kis lista gomb (három vonal pöttyökkel), amely ezeket nyitja meg. Ha a ☰ menü mellett nincs elég hely, a két gomb csak egy kis rajzot mutat. Ha még így sem fér el, a kis lista gombba kerülnek.",
     faq_a_weekly_table: "A Naptárnézetben a Havi Áttekintés mellett van egy Heti Táblázat – kezdetben össze van csukva, és a címére koppintva kinyílik. A hét minden napját mutatja az eseményeivel és feladataival, valamint az ismétlődő heti feladatokkal, időrendben; a ‹ › hétről hétre lapoz, és egy elemre koppintva megnyílik szerkesztésre. Az egyes napok melletti ＋ egyenesen arra a napra ad hozzá valamit, a fenti ＋ pedig a mai napra. A ＋ melletti megosztás gomb a táblázatban látható hetet képként vagy PDF-ként osztja meg – ugyanúgy, mint a havi nézet. Az edzéstervedben lévő edzések is megjelennek a saját napjukon, a fajtájuk csillagával – koppintásra megnyílik az edzés.",
     faq_q_home_lists_btn: "Hogyan érem el gyorsan a jegyzeteimet vagy a bevásárlólistát?",
     faq_q_weekly_table: "Mi az a Heti Táblázat a Naptárnézetben?",
-    home_lists_label: "Jegyzetek és bevásárlólista",
+    home_lists_label: "Jegyzetek és bevásárlólista", home_pill_shop: "Bevásárlás", home_lists_more: "További listák",
     nm_partial_btn: "Nem fogyott el az egész?",
     nm_partial_done: "Frissítve – {n} kcal-val kevesebb",
     nm_partial_eaten: "~{n} elfogyasztva",
@@ -4362,4 +4362,4 @@ translations.hu = {
     faq_q_contact_support: "Hogyan léphetek kapcsolatba a támogatással, és mennyi idő alatt kapok választ?", faq_a_contact_support: "Ugyanaz a 📬 Lépj kapcsolatba velünk gomb a Beállításokban a támogatás elérésének is a módja – ezt az alkalmazást egyetlen fejlesztő építi és tartja karban, nem egy támogatói csapat, így minden üzenetet személyesen olvasnak el. Nincs fix garantált válaszidő, de a valódi problémákat komolyan veszik, és amilyen hamar csak lehet, megvizsgálják.",
     faq_q_delete_account: "Hogyan törölhetem véglegesen a fiókomat?", faq_a_delete_account: "A Beállítások > Fiók és biztonság rész alján található a Fiók Törlése lehetőség – ez végleges és visszafordíthatatlan, ezért a megerősítéshez be kell írnod, hogy 'DELETE'. Minden törlődik, a feltöltött fotók is. Ha a Google Calendar csatlakoztatva van, az app előbb leválasztja – magából a Google Calendarból semmi nem törlődik.",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '944';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.hu = '945';
