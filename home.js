@@ -2734,6 +2734,14 @@ function setHomeNoteDest(dest = homeNoteDest) {
         btn.title = label;
         btn.setAttribute('aria-label', label);
     }
+    // 📝🛒 הלשוניות מעל השורה (בחירתה 2026-12-26, עיצוב 3): הנבחרת מודגשת, ו"ארוחה" מופיעה רק כשה-🍎 מוצג בהגדרות
+    const modes = homeNoteModes();
+    document.querySelectorAll('#home-note-tabs .home-note-tab').forEach(tab => {
+        const on = tab.dataset.dest === homeNoteDest;
+        tab.classList.toggle('is-on', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        tab.classList.toggle('hidden', !modes.includes(tab.dataset.dest));
+    });
     const input = document.getElementById('home-note-input');
     if (input && !input.classList.contains('is-listening')) input.placeholder = t(shopping ? 'notes_ai_placeholder_shopping' : meal ? 'home_note_meal_ph' : 'notes_ai_placeholder');
     if (meal) homeNoteLoadPresets().then(homeNoteSuggest);
@@ -2870,16 +2878,18 @@ async function qnaDemoPlay(btn) {
         setTimeout(() => tap.classList.remove('is-on'), 560);
         await step(300);
     };
-    const dest = stage.querySelector('.qna-dest'), ph = stage.querySelector('.qna-ph'), typed = stage.querySelector('.qna-typed');
+    // 📝🛒 מאז 2026-12-26 (עיצוב 3) נוגעים בלשוניות שמעל השורה: "קניות" ואז "ארוחה" (כמו במסך הבית)
+    const tabShop = stage.querySelector('.qna-tab-shop'), tabMeal = stage.querySelector('.qna-tab-meal');
+    const ph = stage.querySelector('.qna-ph'), typed = stage.querySelector('.qna-typed');
     qnaDemoReset(demo);
     demo.classList.add('is-playing');
     try {
         await step(500);
-        await tapOn(dest);
+        await tapOn(tabShop);
         demo.classList.add('is-cart');
         ph.textContent = t('notes_ai_placeholder_shopping');
         await step(900);
-        await tapOn(dest);
+        await tapOn(tabMeal);
         demo.classList.replace('is-cart', 'is-meal');
         ph.textContent = t('home_note_meal_ph');
         await step(900);
@@ -2934,28 +2944,16 @@ function homeListsSync() {
     btn.classList.toggle('hidden', !any);
     if (!any) closeHomeListsMenu();
 }
-// שלוש דרגות לפי המקום ליד ☰: שמות → רק ציורים → (הרבה כפתורים דלוקים במסך צר) הפתקים והקניות חוזרים לתוך אייקון הרשימות
+// 📝🛒 מאז בחירתה 2026-12-26 (עיצוב 3) "פתק" ו"קניות" הן לשוניות מעל שורת הכתיבה, אז בראש המסך נשאר רק אייקון הרשימות
+// (כמו בציור של עיצוב 3): הפתקים והקניות בתוך התפריט שלו, ליד משימות לעבודה / קישורים / אהבתי, שמרתי.
+// (עד אז היו שלוש דרגות לפי המקום ליד ☰ - שני כפתורים עם שם / רק ציורים / בתוך האייקון; הכפתורים נשארו בקוד, מוסתרים)
 function homeToolsFit() {
     const tools = document.querySelector('.home-top-tools');
-    if (!tools || !tools.getBoundingClientRect().width) return;
-    const pills = tools.querySelectorAll('.home-pill-btn'), mains = document.querySelectorAll('#home-lists-menu > .home-lists-main');
-    const level = n => {
-        tools.classList.toggle('pills-compact', n === 1);
-        pills.forEach(b => b.classList.toggle('hidden', n === 2));
-        mains.forEach(b => b.classList.toggle('hidden', n !== 2));
-        homeListsSync();
-    };
-    const hit = () => {
-        const t = tools.getBoundingClientRect();
-        if (t.left < -1 || t.right > innerWidth + 1) return true;
-        return [...document.querySelectorAll('#btn-hamburger-menu, .hamburger-fab.categories-fab')].some(el => {
-            const r = el.getBoundingClientRect();
-            return r.width && getComputedStyle(el).display !== 'none' && t.left < r.right + 6 && t.right > r.left - 6 && t.top < r.bottom && t.bottom > r.top;
-        });
-    };
-    level(0); if (!hit()) return;
-    level(1); if (!hit()) return;
-    level(2);
+    if (!tools) return;
+    tools.classList.remove('pills-compact');
+    tools.querySelectorAll('.home-pill-btn').forEach(b => b.classList.add('hidden'));
+    document.querySelectorAll('#home-lists-menu > .home-lists-main').forEach(b => b.classList.remove('hidden'));
+    homeListsSync();
 }
 (function homeToolsWatch() {
     const menu = document.getElementById('home-lists-menu');

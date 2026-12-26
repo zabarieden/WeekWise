@@ -19465,6 +19465,26 @@ html.light-mode .home-pill-btn { color: color-mix(in srgb, var(--accent-purple) 
 .home-top-tools.pills-compact .home-pill-btn { width: 40px; height: 40px; padding: 0; }
 .home-top-tools.pills-compact .home-pill-btn span { display: none; }
 .home-top-tools.pills-compact .home-pill-btn svg { display: block; }
+/* 📝🛒 לשוניות מעל שורת הכתיבה (בחירתה 2026-12-26, עיצוב 3: "רק במקום לשאול את העוזר יש את העוזר והוא שם מרחף לו"):
+   "פתק" / "קניות" / ("ארוחה" כשה-🍎 מוצג) - זכוכית קטנה כמו הכפתורים שבראש המסך, והנבחרת בצבעי הערכה כמו כפתור השליחה.
+   הכפתור הקטן שבתחילת השורה מוסתר - הלשוניות במקומו */
+.home-note-tabs { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; width: min(100%, 372px); box-sizing: border-box; margin-top: 18px; padding-inline: 4px; }
+.home-note-tabs + .home-note-line { margin-top: 8px; }
+.home-note-tab { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-pink-text) 30%, transparent); background: color-mix(in srgb, var(--accent-pink-text) 10%, rgba(255, 255, 255, 0.04)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: color-mix(in srgb, var(--accent-pink-text) 35%, #fff); font: inherit; font-size: .84rem; font-weight: 700; line-height: 1.15; white-space: nowrap; cursor: pointer; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+html.light-mode .home-note-tab { color: color-mix(in srgb, var(--accent-purple) 82%, var(--text-primary)); border-color: color-mix(in srgb, var(--accent-purple) 24%, transparent); background: color-mix(in srgb, #fff 62%, transparent); box-shadow: 0 2px 10px color-mix(in srgb, var(--accent-purple) 14%, transparent); }
+.home-note-tab.is-on, html.light-mode .home-note-tab.is-on { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent-purple) 28%, transparent); }
+html:not(.light-mode) .home-note-tab.is-on { background: color-mix(in srgb, var(--accent-pink) 44%, transparent); border-color: var(--accent-pink); }
+.home-note-tab:active { transform: scale(.94); }
+.home-note-tab:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent-pink-text) 70%, transparent); outline-offset: 2px; }
+.home-note-tabs ~ .home-note-line .home-note-dest { display: none; }
+.home-note-tabs ~ .home-note-line { padding-inline-start: 16px; }
+/* 🎬 הסרטון הקטן שב-ⓘ של ה-🍎 מראה את אותן לשוניות (qnaDemoPlay): פתק → קניות → ארוחה */
+.qna-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding-inline: 0; }
+.qna-tab { padding: 4px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent-purple) 24%, transparent); background: var(--bg-sheet); color: color-mix(in srgb, var(--accent-purple) 82%, var(--text-primary)); font-size: .72rem; font-weight: 700; line-height: 1.2; white-space: nowrap; transition: background .2s ease, color .2s ease; }
+.qna-demo .qna-tab-note, .qna-demo.is-cart .qna-tab-shop, .qna-demo.is-meal .qna-tab-meal { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); }
+.qna-demo.is-cart .qna-tab-note, .qna-demo.is-meal .qna-tab-note { color: color-mix(in srgb, var(--accent-purple) 82%, var(--text-primary)); border-color: color-mix(in srgb, var(--accent-purple) 24%, transparent); background: var(--bg-sheet); }
+.qna-tabs ~ .qna-line .qna-dest { display: none; }
+.qna-tabs ~ .qna-line .qna-input { padding-inline-start: 10px; }
 
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */

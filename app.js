@@ -2624,9 +2624,10 @@ const APP_TOUR_STEPS = [
     { id: 'f_exit', ch: 'home', ctx: 'focus', icon: '◎', target: '#home-focus-layer .home-focus-exit', titleKey: 'home_focus_exit_aria', text: 'apptour_f_exit_text', when: appTourFocusAvailable, opens: 'home' },
     { id: 'noteline', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-line', titleKey: 'notes_ai_title', text: 'apptour_noteline_text', optional: true },
     // 📝 → 🛒 → 🍎 (לפי בקשה מפורשת, 2026-12-05: "הדבר הראשון בסיור - הכפתור של הפתקים עם ההחלפה לרשימת קניות והתפוח"):
-    // בזמן השלב הכפתור מתחלף לבד כדי שיראו את שלושת המצבים (appTourCycleNoteDest), וחוזר לפתקים בסוף
+    // בזמן השלב הלשוניות מעל השורה מתחלפות לבד כדי שיראו את שלושת המצבים (appTourCycleNoteDest), וחוזרות ל"פתק" בסוף
+    // (מ-2026-12-26 לשוניות "פתק · קניות · ארוחה" מעל שורת הכתיבה במקום הכפתור הקטן בתוך השורה)
     // 🍎 כבוי (בחשבון חדש - כבוי עד שמדליקים בהגדרות, 2026-12-07): פתק או קניות, ואיפה מדליקים את התפוח
-    { id: 'notedest', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-dest', titleKey: 'apptour_notedest_title', text: 'apptour_notedest_text', optional: true, cycleNoteDest: true,
+    { id: 'notedest', ch: 'home', ctx: 'home', icon: '📝', target: '#home-note-tabs', titleKey: 'apptour_notedest_title', text: 'apptour_notedest_text', optional: true, cycleNoteDest: true,
         dyn: () => (isQuickNoteAppleOn() ? null : { titleKey: 'apptour_notedest_off_title', text: 'apptour_notedest_off_text' }) },
     // "היום שלי" - המגירה בתחתית מסך הבית (הצצה להיום והשגרה שלי בציר זמן אחד, ר' home.js). מודגשת שורת
     // הכותרת שלה - החלק התחתון של המגירה נמצא מאחורי הפס הקבוע של כפתורי הסיור
