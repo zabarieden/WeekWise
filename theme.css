@@ -19442,6 +19442,18 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 .daily-board-date::first-letter { text-transform: uppercase; }
 .daily-board-date:empty { display: none; }
 .daily-board-date:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+/* 📅 התאריך גם ב"היום שלי" (בחירתה 2026-12-26): קצר בפס שבתחתית מסך הבית, מלא מתחת לכותרת בחלון שנפתח */
+.myday-bar-head .myday-bar-title { flex: 0 1 auto; }
+.myday-bar-date { flex: none; font-size: .8rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.myday-bar-date:empty { display: none; }
+.myday-sheet-date { width: fit-content; max-width: 100%; margin: -8px 0 10px; padding: 0; font-size: .86rem; font-weight: 600; color: var(--text-secondary); overflow-wrap: anywhere; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); text-underline-offset: 4px; }
+.myday-sheet-date::first-letter, .myday-bar-date::first-letter { text-transform: uppercase; }
+.myday-sheet-date:empty { display: none; }
+.myday-sheet-date:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; border-radius: 6px; }
+/* 🎒 התיק לדוגמה בסיור (bag.js bagTourDemoTarget, בחירתה 2026-12-26): רק לצפייה, ובזמן השלבים שלו רק הוא ורמז הפרימיום */
+.bag-content.has-bag-demo > :not(.bag-demo):not(.nb-premium-card) { display: none; }
+.bag-demo { display: flex; flex-direction: column; gap: 12px; pointer-events: none; user-select: none; }
+.bag-demo-tag { align-self: center; padding: 3px 14px; border-radius: 999px; font-size: .8rem; font-weight: 800; color: var(--text-primary); background: color-mix(in srgb, var(--accent-purple) 20%, var(--bg-sheet)); border: 1px solid var(--border-color); }
 /* 🌡️ במסך הבית המעלות לבד בשורה העליונה - השורה ברוחב מלא, כדי שהמעלות ישבו בקצה של הצד שנבחר (home.js renderHomeChips) */
 .home-greeting-center .home-date-row { align-self: stretch; width: 100%; padding-inline: 6px; box-sizing: border-box; }
 

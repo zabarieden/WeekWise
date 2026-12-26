@@ -2675,12 +2675,13 @@ const APP_TOUR_STEPS = [
     { id: 'm_myweek', ch: 'menu', ctx: 'menu', target: '[data-tour="m-myweek"]', text: 'apptour_m_myweek_text', link: 'apptour_m_myweek_link' },
     // 🎒 התיק שלי: הפריט בתפריט, ואז התיק עצמו (הכיסים). לפני "השגרה שלי", כמו בתפריט (בקשתה 2026-12-14)
     { id: 'm_study', ch: 'menu', ctx: 'menu', target: '[data-tour="m-study"]', text: 'apptour_m_study_text', opens: 'notebooks' },
-    { id: 'nb_inside', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#bag-content', titleKey: 'apptour_nb_inside_title', text: 'apptour_nb_inside_text', link: 'apptour_m_study_link' },
+    // 🎒 bagDemo (בחירתה 2026-12-26: "תיק לדוגמה, רק לצפייה"): כשהתיק ריק או בלי פרימיום - כיסים לדוגמה (bag.js bagTourDemoTarget)
+    { id: 'nb_inside', ch: 'menu', ctx: 'notebooks', icon: '🎒', bagDemo: true, target: () => (typeof bagTourDemoTarget === 'function' ? appTourVisible(bagTourDemoTarget()) : appTourVisible('#bag-content')), titleKey: 'apptour_nb_inside_title', text: 'apptour_nb_inside_text', link: 'apptour_m_study_link' },
     // כל מה שיש בתיק (לפי בקשה מפורשת, 2026-11-08: "חשוב להדגיש בסיור שלי את כל מה שיש בתיק שלי"). חיפוש וכיס חדש - רק בפרימיום
-    { id: 'nb_add', ch: 'menu', ctx: 'notebooks', icon: '📓', target: '#notebooks-section .bag-add-btn', titleKey: 'apptour_nb_add_title', text: 'apptour_nb_add_text' },
-    { id: 'nb_examples', ch: 'menu', ctx: 'notebooks', icon: '🎁', target: '#bag-content', titleKey: 'apptour_nb_examples_title', text: 'apptour_nb_examples_text' },
-    { id: 'nb_search', ch: 'menu', ctx: 'notebooks', icon: '🔍', target: '#notebooks-section .bag-search-btn', titleKey: 'bag_search_title', text: 'apptour_nb_search_text', when: () => !!isPremiumUser },
-    { id: 'nb_pocket', ch: 'menu', ctx: 'notebooks', icon: '🎒', target: '#notebooks-section .bag-new-pocket', titleKey: 'nb_add_shelf_btn', text: 'apptour_nb_pocket_text', when: () => !!isPremiumUser },
+    { id: 'nb_add', ch: 'menu', ctx: 'notebooks', icon: '📓', bagDemo: true, target: () => { if (typeof bagTourDemoTarget === 'function') bagTourDemoTarget(); return appTourVisible('#notebooks-section .bag-add-btn'); }, titleKey: 'apptour_nb_add_title', text: 'apptour_nb_add_text' },
+    { id: 'nb_examples', ch: 'menu', ctx: 'notebooks', icon: '🎁', bagDemo: true, target: () => (typeof bagTourDemoTarget === 'function' ? appTourVisible(bagTourDemoTarget()) : appTourVisible('#bag-content')), titleKey: 'apptour_nb_examples_title', text: 'apptour_nb_examples_text' },
+    { id: 'nb_search', ch: 'menu', ctx: 'notebooks', icon: '🔍', bagDemo: true, target: () => { if (typeof bagTourDemoTarget === 'function') bagTourDemoTarget(); return appTourVisible('#notebooks-section .bag-search-btn'); }, titleKey: 'bag_search_title', text: 'apptour_nb_search_text', when: () => !!isPremiumUser },
+    { id: 'nb_pocket', ch: 'menu', ctx: 'notebooks', icon: '🎒', bagDemo: true, target: () => { if (typeof bagTourDemoTarget === 'function') bagTourDemoTarget(); return appTourVisible('#notebooks-section .bag-new-pocket'); }, titleKey: 'nb_add_shelf_btn', text: 'apptour_nb_pocket_text', when: () => !!isPremiumUser },
     // ⏰ השגרה שלי - הכפתור שלה עבר מהבית לתפריט (וגם "לערוך את השגרה" ב"היום שלי")
     { id: 'routine', ch: 'menu', ctx: 'menu', target: '[data-tour="m-routine"]', text: 'apptour_routine_text', link: 'apptour_routine_link', optional: true, opens: 'routine' },
     // בתוך "השגרה שלי" (לפי בקשה מפורשת, 2026-11-15: "האם יש סיור לשגרה שלי סופר חשוב?"; 2026-12-01: "בכניסה בסיור להסביר על
@@ -5353,9 +5354,13 @@ function renderHomeGreeting() {
     if (typeof renderHomeChips === 'function') renderHomeChips();
     if (typeof setHomeNoteDest === 'function') setHomeNoteDest();
 }
+// גם ב"היום שלי" (בחירתה 2026-12-26: "גם ב'היום שלי'"): בפס שבתחתית מסך הבית - קצר, ובחלון שנפתח - מלא
 function renderDailyBoardDate() {
-    const dateEl = document.getElementById('daily-board-date');
-    if (dateEl) dateEl.textContent = new Date().toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' });
+    const now = new Date();
+    const full = now.toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' });
+    ['daily-board-date', 'myday-sheet-date'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = full; });
+    const bar = document.getElementById('myday-bar-date');
+    if (bar) bar.textContent = now.toLocaleDateString(currentLang, { day: 'numeric', month: 'short' });
 }
 
 // עריכה מהירה של משימה קבועה מהלו"ז - נפתחת גם מ"הצצה ליום" (בעתיד, אם

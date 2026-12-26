@@ -458,6 +458,8 @@ function ndStep(step) {
     if (!(step && step.djDemo) && typeof djTourDemoClear === 'function') djTourDemoClear();
     // 📥 החיבור ל-Gmail והמיון לדוגמה - רק בשלבים שלהם
     if (!(step && step.gmlDemo) && typeof gmlTourDemoClear === 'function') gmlTourDemoClear();
+    // 🎒 התיק לדוגמה - רק בשלבים של התיק (bag.js)
+    if (!(step && step.bagDemo) && typeof bagTourDemoClear === 'function') bagTourDemoClear();
     if (k !== 'notes') ndClearNotes();
     if (k !== 'today') ndClearToday();
     if (k !== 'cal') ndClearCal();

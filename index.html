@@ -193,7 +193,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=987" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=989" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -390,6 +390,8 @@
                     <button type="button" class="myday-bar-head" onclick="openTodayPeekPanel()" data-i18n-aria-label="myday_open_aria" aria-label="Open My Day">
                         <span class="myday-bar-title" data-i18n="today_tasks_title">My Day</span>
                         <span class="myday-bar-count" id="myday-bar-count"></span>
+                        <!-- 📅 התאריך, קצר (בחירתה 2026-12-26: "גם ב'היום שלי'") -->
+                        <span class="myday-bar-date" id="myday-bar-date"></span>
                         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
                     </button>
                     <!-- 🏋️ האימון של היום - צ'יפ קטן ליד המים (ה2); נגיעה פותחת פרטים, ▶ ו-✓ (workouts.js). בזמן אימון - הטיימר -->
@@ -1708,6 +1710,8 @@
                         <span class="myday-head-glass"><button type="button" class="myday-head-btn" onclick="openMyDayRoutineEditor()" data-i18n-aria-label="myday_edit_routine" data-i18n-title="myday_edit_routine" aria-label="Edit my routine" title="Edit my routine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></span>
                     </div>
                 </div>
+                <!-- 📅 התאריך של היום (בחירתה 2026-12-26: "גם ב'היום שלי'"); לחיצה פותחת מבט מהיר ביומן -->
+                <p class="myday-sheet-date" id="myday-sheet-date" role="button" tabindex="0" onclick="closeTodayPeekPanel(); openQuickDatePeek()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }" data-i18n-title="home_greeting_date_peek_title" title="Quick look at the calendar"></p>
                 <!-- פס ההתקדמות (syncMyDayProgress ב-home.js): מופיע כשיש מה לסמן היום או כשתג הקלוריות דלוק -->
                 <div class="myday-progress hidden" id="myday-progress">
                     <div class="myday-progress-track" aria-hidden="true"><i id="myday-progress-fill"></i></div>
@@ -5728,7 +5732,7 @@
     <script src="i18n/core.js?v=944"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=105"></script>
-    <script src="app.js?v=926"></script>
+    <script src="app.js?v=927"></script>
     <script src="icon-looks.js?v=5"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
@@ -5751,7 +5755,7 @@
     <script src="dream-journal.js?v=6"></script>
     <script src="treats.js?v=5"></script>
     <script src="change.js?v=21"></script>
-    <script src="bag.js?v=16"></script>
+    <script src="bag.js?v=17"></script>
     <script src="tables.js?v=6"></script>
     <script src="workouts.js?v=42"></script>
     <script src="move-ai.js?v=2"></script>
@@ -5774,7 +5778,7 @@
     <script src="progress.js?v=7"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=9"></script>
-    <script src="discover.js?v=49"></script>
+    <script src="discover.js?v=50"></script>
     <script src="goals-peek.js?v=7"></script>
     <script src="shop-depts.js?v=3"></script>
     <script src="shop-holidays.js?v=2"></script>

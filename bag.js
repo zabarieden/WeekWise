@@ -162,6 +162,7 @@ function bagRenderOverview() {
     content.className = 'bag-content';
     root.appendChild(content);
     const emptyShown = bagFillContent(content);
+    if (bagTourDemoOn) bagTourDemoTarget();
     if (isPremiumUser && !bagQuery.trim() && !emptyShown) {
         const add = document.createElement('button');
         add.type = 'button';
@@ -610,6 +611,49 @@ function bagBuildSeedingCard() {
 }
 
 // למי שאינו/ה פרימיום: כרטיס המשימות פתוח לכולם, ומתחתיו הזמנה לכיסים, מחברות וטבלאות
+// 🎒 התיק לדוגמה בסיור (בחירתה 2026-12-26: "תיק לדוגמה, רק לצפייה"; "שזה יראה מה זה יכול להיות"): כשהתיק ריק, או
+// בלי פרימיום - ארבעת הכיסים של הדוגמאות (הבית, המשפחה, רעיונות, טיולים) עם המחברות והטבלאות שלהם, באותו מראה של
+// התיק. רק לצפייה: אי אפשר לגעת, שום דבר לא נשמר, והכול נעלם כשעוברים לשלב בלי התיק או סוגרים את הסיור (ndStep)
+function bagTourDemoNeeded() { return !isPremiumUser || !projectsCache.length; }
+function bagTourDemoBuild() {
+    const wrap = document.createElement('div');
+    wrap.className = 'bag-demo';
+    wrap.inert = true;
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.insertAdjacentHTML('beforeend', `<span class="bag-demo-tag">${bagEsc(t('dj_demo_tag'))}</span>`);
+    BAG_EXAMPLES.forEach((ex, i) => {
+        const p = { id: `bag-demo-${ex.key}`, title: t(`bag_ex_${ex.key}`), icon: ex.icon, color: ex.color };
+        // עד 3 דברים בכיס - שכולם ייראו בשורה בלי לגלול (בדוגמה אי אפשר לגלול)
+        const nbs = (ex.notebooks || []).slice(0, 2).map((nb, j) => ({ id: `bag-demo-nb-${i}-${j}`, title: t(`bag_ex_nb_${nb.key}`), cover_color: nb.color, cover_pattern: nb.pattern, cover_emoji: nb.emoji }));
+        const tbs = (ex.tables || []).slice(0, 3 - nbs.length).map((tb, j) => ({ id: `bag-demo-tb-${i}-${j}`, name: t(`bag_ex_tb_${tb.key}`), icon: tb.icon }));
+        const card = bagBuildPocketCard(p, nbs, tbs, [], {});
+        card.querySelectorAll('button').forEach(b => { b.tabIndex = -1; b.onclick = null; });
+        wrap.appendChild(card);
+    });
+    return wrap;
+}
+// מה שהשלב מצביע עליו: התיק לדוגמה (כשצריך), או התיק האמיתי. bagTourDemoOn - כדי שגם ציור מחדש של התיק באמצע
+// השלב (הנתונים הגיעו) ישאיר את הדוגמה במקום
+let bagTourDemoOn = false;
+function bagTourDemoTarget() {
+    bagTourDemoOn = true;
+    const content = document.getElementById('bag-content');
+    if (!content) return null;
+    if (bagTourDemoNeeded()) {
+        if (!content.querySelector(':scope > .bag-demo')) content.insertBefore(bagTourDemoBuild(), content.firstChild);
+        content.classList.add('has-bag-demo');
+        return content.querySelector(':scope > .bag-demo');
+    }
+    return content;
+}
+function bagTourDemoClear() {
+    bagTourDemoOn = false;
+    const content = document.getElementById('bag-content');
+    if (!content || !content.classList.contains('has-bag-demo')) return;
+    content.classList.remove('has-bag-demo');
+    content.querySelectorAll(':scope > .bag-demo').forEach(x => x.remove());
+}
+
 function bagBuildPremiumCard() {
     const card = document.createElement('button');
     card.type = 'button';
