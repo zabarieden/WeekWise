@@ -297,7 +297,7 @@
         <!-- האפליקציה הראשית -->
         <div id="app-container" style="display: none; width: 100%; height: 100%; position: relative; z-index: 5; flex-direction: column;">
 
-            <!-- מסך הכניסה הראשי: פאנל בהיר פרימיום עם ברכה + רשת ניווט בסגנון Samsung Health -->
+            <!-- מסך הכניסה הראשי: פאנל בהיר פרימיום עם ברכה + רשת ניווט -->
             <div class="home-hero-panel">
                 <!-- רקע דקורטיבי "שמיים+דשא+במה" - רק במסך הבית (לפי בקשה מפורשת),
                      לא בשאר מסכי האפליקציה. z-index שלילי כדי לשבת מתחת לתוכן
@@ -4484,7 +4484,7 @@
                 </div>
                 <!-- כתב-ויתור קבוע, לא בתוך אף טאב ספציפי (אחרי כל ה-ai-brain-panel-ים,
                      לא בתוכם) כדי שיישאר גלוי תמיד בתחתית המודל בלי קשר לאיזה טאב פעיל -
-                     לפי בקשה מפורשת, אותה מוסכמה כמו ChatGPT/Gemini וכו' -->
+                     לפי בקשה מפורשת -->
                 <p class="ai-disclaimer-caption" data-i18n="ai_disclaimer_caption">AI can make mistakes, so double-check responses</p>
             </div>
         </div>
@@ -5735,7 +5735,7 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=945"></script>
+    <script src="i18n/core.js?v=946"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=105"></script>
     <script src="app.js?v=927"></script>
@@ -5753,7 +5753,7 @@
     <script src="ai-chat.js?v=37"></script>
     <!-- ❓ עזרה בתוך העוזר: שאלות על האפליקציה, מתוך השאלות והתשובות (2026-12-16) -->
     <script src="ai-help.js?v=5"></script>
-    <script src="video-guide.js?v=7"></script>
+    <script src="video-guide.js?v=8"></script>
     <script src="goals-library.js?v=14"></script>
     <script src="goals-month.js?v=1"></script>
     <script src="dream-diary.js?v=14"></script>

@@ -3601,7 +3601,7 @@ translations.zh = {
     dt_books_bag_text: "柜子里是 20 个主题的推荐书架——点书上的“+”就能放进清单。点一本书，它会翻过来，告诉你这本书讲什么。", dt_books_reading_text: "你读到的页码、一点就 +10 或 +25，还有读了多少。设一个读完日期，会算出每天读几页——并显示在“我的一天”里。", dt_books_home_text: "把书放到主屏幕上——在那里点一下就能更新页码。最多 3 本。", dt_books_finish_text: "读到最后一页：打星，写下喜欢的一句话——书就会放上书架。", dt_books_shelf_text: "每本读完的书都带着星星站在书架上。上方是今年读的书和页数——书架还能作为图片分享。", dt_books_stats_title: "我的阅读", dt_books_stats_text: "你正在读几本书、今年读完了几本，以及连续读了几天。", dt_books_goal_text: "连接到“我的目标”中的阅读目标——每读完一本就加 1。", dt_books_demo_titles: "安静的早晨|守灯塔的人|小小的一步|写给春天的信|回家的长路|花园里的茶|同一片天空下",
     gp_toggle_label: "在主屏幕快速查看我的目标", gp_pick: "选择目标", gp_one_tip: "建议一次只专注一个目标——更容易坚持。", gp_next: "下一步:", gp_empty: "还没有目标——从目标库选一个吧。", gp_open: "打开", faq_q_goals_peek: "怎样快速查看所有目标?", faq_a_goals_peek: "在专注模式里（“我的一天”中标签旁边的“◎ 专注”）点◎旁边的小罐子，就会打开快速查看:每个目标是一个罐子，随着进展慢慢装满，还能看到完成了几个阶段或几天，以及下一步。点一下罐子就会打开这个目标。“选择目标”可以选择显示哪些目标——建议一次一个。也可以在设置里（或“我的目标”最下方）打开“在主屏幕快速查看我的目标”，主屏幕上也会出现这个罐子。",
     faq_q_app_tour: "如何再次查看应用导览？",
-    settings_video_guide_btn: "🎬 视频指南", faq_q_video_guide: "有介绍应用的短视频吗？", faq_a_video_guide: "有。在「设置」>「帮助与使用」里点 🎬 视频指南：一段不到两分钟的短视频，一个友好的机器人会展示如何写下或说出一条笔记、用列表按钮打开购物清单和笔记、使用助手和菜单、找到帮助，以及把应用调得更顺手，并带有应用语言的字幕。",
+    settings_video_guide_btn: "🎬 视频指南", faq_q_video_guide: "有介绍应用的短视频吗？", faq_a_video_guide: "有。在「设置」>「帮助与使用」里点 🎬 视频指南：一段大约两分钟的短视频，一个友好的机器人会展示如何写下或说出一条笔记、用顶部的两个按钮打开笔记和购物清单、分享购物清单、使用助手和菜单、点亮目标小路、试试闪亮主题、找到帮助，以及把应用调得更顺手，并带有应用语言的字幕。",
     promo_have_code: "我有兑换码", promo_placeholder: "兑换码", promo_apply: "使用", promo_err_bad: "这个兑换码无效。请检查后再试一次", promo_err_used: "这个账户已经用过礼品码", promo_err_used_up: "这个兑换码已无法使用", promo_err_premium: "这个账户已经是高级版", promo_err_half_used: "此折扣仅适用于首次订阅高级版", promo_free_ok: "高级版礼品已开通，有效期至 {date}，另送 {ai} 次 AI 操作", promo_half_ok: "前 {months} 个月半价 – 选择方案继续", settings_sub_status_promo: "高级版礼品，有效期至 {date}", faq_q_promo_code: "我收到了兑换码，在哪里输入？", faq_a_promo_code: "打开高级版页面（「设置」>「账户与安全」>「⭐ 升级到高级版」），点「我有兑换码」，输入兑换码后点「使用」。礼品码会立即开通高级版，并赠送 AI 操作，时长按兑换码而定 – 每个账户只能用一次，结束时不会扣费。折扣码会降低你所选方案前几个月的价格。带兑换码的链接会打开已填好兑换码的页面。",
     apptour_done_text: "导览随时在设置的“帮助与使用”里等你。",
     apptour_done_title: "就是这些！", apptour_ai_help_text: "关于应用的任何问题都可以问助手——怎么做某件事、在哪里找到——会立刻得到回答，还带有打开对应页面的按钮。助手顶部的“?”里，还有根据当前页面准备好的问题。", apptour_ai_help_title: "有问题？助手来回答",
@@ -4360,4 +4360,4 @@ translations.zh = {
     faq_q_contact_support: "如何联系支持团队，需要多久才能收到回复？", faq_a_contact_support: "设置中同一个📬联系我们按钮也是联系支持的方式 - 这个应用是由一位独立开发者构建和维护的，而不是一个支持团队，所以每条消息都会被亲自阅读。没有固定的保证回复时间，但真正的问题会被认真对待并尽快查看。",
     faq_q_delete_account: "如何永久删除我的账户？", faq_a_delete_account: "在设置 > 账户与安全的底部有「删除账户」选项 - 此操作是最终的且不可撤销，因此需要输入「删除」进行确认。所有内容都会被删除，包括上传的照片。如果已连接 Google Calendar，应用会先断开连接 – Google Calendar 本身中的内容不会被删除。",
 };
-if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '945';
+if (typeof I18N_FILE_V !== 'undefined') I18N_FILE_V.zh = '946';

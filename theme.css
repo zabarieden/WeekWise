@@ -2692,7 +2692,7 @@ html[data-color-theme="cherry_blossom_garden"] .home-sky-scene .home-theme-patte
 /* שפת עיצוב מעגלית אחידה בכל האפליקציה: קוביית ניווט ראשית (.nav-cube) ותת-קוביה
    בתוך מסך פנימי (.sub-tile) הן שתיהן מכל שקוף בלבד - כל העיצוב (זכוכית כהה +
    טבעת ניאון) יושב על האייקון העגול (.cube-icon/.sub-tile-icon) עצמו, והכותרת
-   יושבת כתווית נקייה מתחתיו, בדיוק כמו אייקוני התרגילים ב-Samsung Health */
+   יושבת כתווית נקייה מתחתיו */
 .nav-cube, .sub-tile {
     display: flex;
     flex-direction: column;
