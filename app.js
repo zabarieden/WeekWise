@@ -2601,13 +2601,13 @@ const SPARK_SVG = '<svg class="ic-spark-svg" viewBox="0 0 24 24" aria-hidden="tr
 const APP_TOUR_STEPS = [
     // מסך הפתיחה: חלקי הסיור (כל אחד - נגיעה קופצת אליו), "להמשיך מאיפה שעצרתי" ו"לא עכשיו"
     { id: 'welcome', ch: 'home', ctx: 'home', titleKey: 'apptour_welcome_title', text: 'apptour_welcome_text', agenda: true },
-    // מסך הבית - הכול (לפי בקשה מפורשת, 2026-10-13: "את הסיור יותר טוב לעשות שיראה הכל"): התאריך, מצב פוקוס, הפתק המהיר והיום שלי
-    { id: 'date', ch: 'home', ctx: 'home', icon: '📅', target: '#home-greeting-date', titleKey: 'apptour_date_title', text: 'apptour_date_text', optional: true },
+    // מסך הבית - הכול (לפי בקשה מפורשת, 2026-10-13: "את הסיור יותר טוב לעשות שיראה הכל"): מזג האוויר, מצב פוקוס, הפתק המהיר והיום שלי
+    // (התאריך עבר לראש "השגרה שלי" ב-2026-12-26, והשלב שלו שם - ר' 'date' לפני r_tabs)
     // ⛅ מזג האוויר - פעם אחת בסיור (בקשתה 2026-12-07: "שמראים בסיור את המזג האוויר כמובן פעם אחת"): בזמן השלב השמיים מראים
     // דוגמה (appTourWxPreview). בחשבון חדש בקשת המיקום מופיעה רק אחרי הסיור (appTourAfter ב-home.js)
     // 2026-12-12 (בקשתה: "תראה לו עם מזג אוויר ובלי והוא יבחר באותו רגע ותראה לו גם המבורגר"): בוחרים בתוך השלב (wxTourMount),
     // והשלב הבא פותח את התפריט על המתג. m_weather (בחלק של ההגדרות) לא חוזר באותו סיור (dupOf)
-    { id: 'wx', ch: 'home', ctx: 'home', icon: '⛅', target: '#home-greeting-date', titleKey: 'apptour_wx_title', text: 'apptour_wx_pick_text', optional: true, wxPreview: true, wxPick: true },
+    { id: 'wx', ch: 'home', ctx: 'home', icon: '⛅', target: '.home-greeting-row.home-greeting-center', titleKey: 'apptour_wx_title', text: 'apptour_wx_pick_text', optional: true, wxPreview: true, wxPick: true },
     { id: 'wx_menu', ch: 'home', ctx: 'menu', icon: '⛅', target: '#hamburger-drawer-overlay .menu-wx-row', titleKey: 'disc_t_weather', text: 'apptour_wx_menu_text' },
     // opens = 👆 לומדים תוך כדי עשייה (בחירתה 2026-12-05): כשהשלב הבא בתוך מה שהכפתור פותח - נוגעים בכפתור האמיתי כדי להיכנס
     // ◎ איך נכנסים ואיך יוצאים (בקשתה 2026-12-14: "תסביר בסיור של הפוקוס איך נכנסים איך יוצאים"): נוגעים בפס של "היום שלי", ואז
@@ -2686,6 +2686,8 @@ const APP_TOUR_STEPS = [
     // בתוך "השגרה שלי" (לפי בקשה מפורשת, 2026-11-15: "האם יש סיור לשגרה שלי סופר חשוב?"; 2026-12-01: "בכניסה בסיור להסביר על
     // השגרה ועל הבלוקים והכל" - גם בסיור הקצר של הכניסה, ופעם אחת למי שכבר עבר/ה את הסיור, ר' routineTourMaybe): טאבים, שעות,
     // בלי שעה, בלוקים + בלוק לדוגמה, מבט-על חודשי, ⚙️, עוזר השגרה ו-➕
+    // 📅 התאריך בראש השגרה (עבר לכאן ממסך הבית, בחירתה 2026-12-26)
+    { id: 'date', ch: 'routine', ctx: 'routine', icon: '📅', target: '#daily-board-date', titleKey: 'apptour_date_title', text: 'apptour_date_text' },
     { id: 'r_tabs', ch: 'routine', ctx: 'routine', icon: '🗂️', target: '#daily-board-tabs-list', titleKey: 'apptour_r_tabs_title', text: 'apptour_r_tabs_text' },
     { id: 'r_hours', ch: 'routine', ctx: 'routine', icon: '⏰', target: '#daily-board-body', titleKey: 'apptour_r_hours_title', text: 'apptour_r_hours_text' },
     { id: 'r_notime', ch: 'routine', ctx: 'routine', icon: '⏱️', target: () => appTourVisible('#daily-board-body .daily-board-bucket-anytime'), titleKey: 'routine_notime_label', text: 'apptour_r_notime_text' },
@@ -2808,11 +2810,11 @@ const APP_TOUR_INT_STEPS = { day: ['x_cal_share', 's_gcal_inside'], goals: ['g_d
 // פותחת את העולמות שבו (appTourWorldsHtml), ו"להתחיל" = כל הנושא. x_* = השלבים שבפנים (DISC_TOUR ב-discover.js).
 // שלב חדש בתכונה - גם לרשימת ה-ids של העולם שלה
 const APP_TOUR_WORLDS = {
-    homescreen: { icon: '🏠', key: 'apptour_ch_home', ids: ['date', 'wx', 'wx_menu', 'notedest', 'noteline'] },
+    homescreen: { icon: '🏠', key: 'apptour_ch_home', ids: ['wx', 'wx_menu', 'notedest', 'noteline'] },
     focus: { icon: '◎', key: 'home_focus_label', ids: ['focus', 'f_enter', 'f_card', 'f_block', 'f_note', 'f_ai', 'f_exit'] },
     myday: { icon: '🗓️', key: 'today_tasks_title', ids: ['peek', 'x_myday_tabs', 'x_myday_add', 'x_myday_edit'] },
     calendar: { icon: '📅', key: 'nav_myweek', ids: ['m_myweek', 'x_cal_date', 'x_cal_today', 'x_cal_views', 'x_cal_grid', 'x_cal_add', 'x_cal_form', 'x_cal_free', 'x_cal_search', 'x_cal_share', 'x_cal_settings', 'x_cal_cals', 'x_cal_more', 'x_cal_week', 'x_cal_all', 'x_cal_meetings', 's_gcal_inside'] },
-    routine: { icon: '⏰', key: 'daily_board_title', ids: ['routine', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
+    routine: { icon: '⏰', key: 'daily_board_title', ids: ['routine', 'date', 'r_tabs', 'r_hours', 'r_notime', 'r_blocks', 'r_block_demo', 'r_month', 'r_settings', 'r_talk', 'r_ai', 'r_add'] },
     goals: { icon: '🎯', key: 'vision_board_title', ids: ['m_vision', 'g_demo', 'g_today', 'g_add', 'g_me', 'x_me_card', 'g_change', 'x_me_treat', 'x_me_dream', 'g_lib'] },
     books: { icon: '📚', key: 'books_menu_label', ids: ['m_books', 'x_books_add', 'x_books_tabs', 'x_books_reading', 'x_books_home', 'x_books_finish', 'x_books_shelf', 'x_books_stats', 'x_books_goal', 'x_books_quotes', 'x_books_bag'] },
     recipes: { icon: '🧑‍🍳', key: 'nav_recipes', ids: ['m_recipes', 'x_rec_add', 'x_rec_search', 'x_rec_ai'] },
@@ -5345,12 +5347,15 @@ function expandCardForList(listId) {
 }
 
 // מסך הבית (עיצוב 2): התאריך, הצ'יפים שמתחתיו, ושורת הכתיבה (בלי ברכה ובלי משפט היום - לפי בחירה מפורשת)
+// 2026-12-26 (בחירתה "איפה התאריך - 1"): התאריך עבר לראש "השגרה שלי" (#daily-board-date); במסך הבית נשארו המעלות
 function renderHomeGreeting() {
-    const dateEl = document.getElementById('home-greeting-date');
-    if (!dateEl) return;
-    dateEl.textContent = new Date().toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' });
+    renderDailyBoardDate();
     if (typeof renderHomeChips === 'function') renderHomeChips();
     if (typeof setHomeNoteDest === 'function') setHomeNoteDest();
+}
+function renderDailyBoardDate() {
+    const dateEl = document.getElementById('daily-board-date');
+    if (dateEl) dateEl.textContent = new Date().toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 // עריכה מהירה של משימה קבועה מהלו"ז - נפתחת גם מ"הצצה ליום" (בעתיד, אם
@@ -22598,6 +22603,7 @@ async function openDailyBoardModal() {
     if (hoursPanel) hoursPanel.classList.add('hidden');
     routineNudge = null;
     renderRoutineNudge();
+    renderDailyBoardDate();
     openModal('modal-daily-board');
     dailyBoardOpenOnToday = true;
     if (typeof calLoadServerPrefs === 'function') await calLoadServerPrefs();

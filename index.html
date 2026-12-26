@@ -193,7 +193,7 @@
             document.addEventListener('DOMContentLoaded', function () { if (!ok()) retry(); else done(); });
         })();
     </script>
-    <link rel="stylesheet" id="theme-css" href="theme.css?v=986" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
+    <link rel="stylesheet" id="theme-css" href="theme.css?v=987" onload="window.__cssGuard && __cssGuard()" onerror="window.__cssGuard && __cssGuard()">
     <!-- חיבור ל-Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- 🌍 גיבוי: אם השרת הזה איטי או חסום במדינה מסוימת - אותה ספרייה משרת שני -->
@@ -353,9 +353,9 @@
                     <div class="home-shop-star hidden" id="home-shop-star" role="group" data-i18n-aria-label="shop_star_title" aria-label="Don't forget"></div>
                 </div>
                 <div class="home-greeting-row home-greeting-center">
-                    <!-- 🌡️ המעלות ליד התאריך, באותה שורה - מימין או משמאל לו לפי הבחירה בהגדרות (בקשתה 2026-12-05; home.js renderHomeChips) -->
-                    <div class="home-date-row">
-                        <p class="home-greeting-date home-greeting-date-clickable" id="home-greeting-date" onclick="openQuickDatePeek()" data-i18n-title="home_greeting_date_peek_title" title="Quick look at the calendar"></p>
+                    <!-- 🌡️ המעלות בראש מסך הבית, בצד שנבחר בהגדרות (בקשתה 2026-12-05; home.js renderHomeChips). התאריך עבר לראש
+                         "השגרה שלי" (בחירתה 2026-12-26) -->
+                    <div class="home-date-row" id="home-date-row">
                         <div class="home-wx-slot hidden" id="home-wx-slot"></div>
                     </div>
                     <!-- צ'יפים קטנים מתחת לתאריך - ספירה לאחור לאירוע שסומן ⭐, ובערב "3 דברים טובים מהיום" (home.js) -->
@@ -4615,6 +4615,8 @@
                 <div class="modal-header-bar"><span class="modal-pull-bar"></span></div>
                 <button type="button" class="daily-board-close-btn" onclick="closeModal('modal-daily-board')" data-i18n-aria-label="close_btn" aria-label="Close">✕</button>
                 <h3 data-i18n="daily_board_title">Daily Agenda</h3>
+                <!-- 📅 התאריך של היום - עבר לכאן ממסך הבית (בחירתה 2026-12-26: "איפה התאריך - 1"); לחיצה פותחת מבט מהיר ביומן -->
+                <p class="daily-board-date" id="daily-board-date" role="button" tabindex="0" onclick="closeModal('modal-daily-board'); openQuickDatePeek()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }" data-i18n-title="home_greeting_date_peek_title" title="Quick look at the calendar"></p>
                 <div class="daily-board-tabs-row">
                     <!-- שעות הבלוקים הן עכשיו לכל טאב בנפרד (לא גלובלי לכולם) - לפי
                          בקשה מפורשת ("כל פעם שמוסיפים טאב יהיה אפשר לשחק עם השעות
@@ -5723,10 +5725,10 @@
     </div>
 
     <!-- כל שפה בקובץ משלה (2026-10-21): המנוע + רק השפה שבשימוש, לפני כל השאר. i18n.js הוא המקור; build-i18n.pl בונה את i18n/ -->
-    <script src="i18n/core.js?v=943"></script>
+    <script src="i18n/core.js?v=944"></script>
     <script>(function () { if (typeof SUPPORTED_LANGUAGES === 'undefined') return; var l = 'en'; try { l = localStorage.getItem('weekwise_lang') || 'en'; } catch (e) {} if (SUPPORTED_LANGUAGES.indexOf(l) < 0) l = 'en'; document.write('<script src="i18n/' + l + '.js?v=' + I18N_V + '"><\/script>'); })();</script>
     <script src="nourish-loader.js?v=105"></script>
-    <script src="app.js?v=925"></script>
+    <script src="app.js?v=926"></script>
     <script src="icon-looks.js?v=5"></script>
     <!-- 🍎 מנוע חישוב האוכל (2026-12-14): טקסט חופשי > מאכלים, כמויות, קלוריות וחלבון. משתמש במאגר שבקובץ הראשי -->
     <script src="food-calc.js?v=3"></script>
@@ -5763,7 +5765,7 @@
     <script src="books.js?v=20"></script>
     <!-- 🎒 ספרים מומלצים: התיק בפינת הקריאה והקלסר (books-recs.js) -->
     <script src="books-recs.js?v=12"></script>
-    <script src="home.js?v=121"></script>
+    <script src="home.js?v=122"></script>
     <!-- 🥗 "תזונה" ב"היום שלי" = הציר של היום באוכל, והתפריט הקבוע (בחירתה 2026-12-08) - אחרי app.js ו-home.js -->
     <script src="food-day.js?v=10"></script>
     <script src="meals-table.js?v=5"></script>
@@ -5772,11 +5774,11 @@
     <script src="progress.js?v=7"></script>
     <!-- 🗓️ עוזר השגרה: שאלות לפני הבנייה, תצוגת שבוע ושיחת סוף שבוע (2026-12-01) - אחרי app.js ו-calendar-views.js -->
     <script src="routine-plan.js?v=9"></script>
-    <script src="discover.js?v=48"></script>
+    <script src="discover.js?v=49"></script>
     <script src="goals-peek.js?v=7"></script>
     <script src="shop-depts.js?v=3"></script>
     <script src="shop-holidays.js?v=2"></script>
-    <script src="shop.js?v=13"></script>
+    <script src="shop.js?v=14"></script>
     <!-- 💻 משימות לעבודה: ימים, דחיפות, 3 החשובות, השבוע, פוקוס, מתג לשגרה (2026-12-05) - אחרי app.js ו-home.js -->
     <script src="emoji-pick.js?v=1"></script>
     <script src="work.js?v=12"></script>

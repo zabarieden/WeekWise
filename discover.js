@@ -44,7 +44,7 @@ const discNo = async () => false;
 // המסלול: 21 תחנות. at = על מה הבועה מצביעה במסך הבית (בלי at - על ☰), go = לאן "לנסות" מביא
 const DISC_STEPS = [
     { id: 'notes', icon: '📝', title: 'notes_title', at: () => discQ('#home-note-line'), go: () => { const i = document.getElementById('home-note-input'); if (i) i.focus(); }, used: () => discHas('my_center_tasks', q => q.in('task_type', ['important', 'weekly'])) },
-    { id: 'weather', icon: '⛅', title: 'disc_t_weather', kind: 'weather', at: () => discQ('#home-greeting-date'), used: async () => typeof isHomeWeatherOn === 'function' && isHomeWeatherOn() },
+    { id: 'weather', icon: '⛅', title: 'disc_t_weather', kind: 'weather', at: () => discQ('.home-greeting-row.home-greeting-center'), used: async () => typeof isHomeWeatherOn === 'function' && isHomeWeatherOn() },
     { id: 'water', icon: '💧', title: 'water_title', kind: 'water', at: () => discQ('#myday-water-tile'), used: async () => (typeof waterP === 'function' && !!waterP().invite) || discHas('water_logs') },
     { id: 'routine', icon: '⏰', title: 'daily_board_title', go: () => openDailyBoardModal(), used: () => discHas('routine_items') },
     { id: 'focus', icon: '◎', title: 'home_focus_label', at: () => discQ('#myday-bar'), go: () => { if (typeof toggleHomeFocus === 'function') toggleHomeFocus(true); }, used: discNo },
@@ -145,7 +145,8 @@ const DISC_TOUR = {
     // 📅 בקשתה 2026-12-19 ("יותר הסברים על התאריך וגם תראה שאפשר להכנס גם דרך התאריך במסך הבית - חשוב מאוד"): אחרי התפריט -
     // התאריך בראש מסך הבית, ואז היומן נפתח בדיוק כמו בנגיעה בתאריך (openQuickDatePeek): היום מסומן ומה שיש בו מתחתיו
     calendar: ['m_myweek',
-        { id: 'x_cal_date', ctx: 'home', icon: '👆', target: () => discEl('#home-greeting-date'), titleKey: 'dt_cal_date_title', text: 'dt_cal_date_text' },
+        // 2026-12-26: התאריך עבר לראש "השגרה שלי" (בחירתה "איפה התאריך - 1") - הדלת ליומן משם
+        { id: 'x_cal_date', ctx: 'routine', icon: '👆', target: () => discEl('#daily-board-date'), titleKey: 'dt_cal_date_title', text: 'dt_cal_date_text' },
         { id: 'x_cal_today', section: 'schedule-section', open: () => { if (typeof openQuickDatePeek === 'function') openQuickDatePeek(); }, icon: '📅', target: () => discEl('#monthly-calendar-day-detail') || discEl('#schedule-section .monthly-calendar-cell.selected') || discEl('#cal-alt-view'), titleKey: 'dt_cal_today_title', text: 'dt_cal_today_text' },
         { id: 'x_cal_views', section: 'schedule-section', icon: '🗓️', target: () => discEl('#cal-view-chips'), titleKey: 'calv_views_aria', text: 'dt_cal_views_text' },
         { id: 'x_cal_grid', deep: true, section: 'schedule-section', icon: '👆', target: () => discEl('#monthly-calendar-grid') || discEl('#cal-alt-view'), titleKey: 'dt_cal_grid_title', text: 'dt_cal_grid_text' },

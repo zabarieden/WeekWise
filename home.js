@@ -2139,15 +2139,19 @@ function renderHomeChips() {
     const box = document.getElementById('home-chips');
     if (!box) return;
     const chips = [];
-    // 🌡️ המעלות עכשיו - ליד התאריך, באותה שורה (בקשתה 2026-12-05: "תשים ליד התאריך שיהיה יפה"): מימין או משמאל לו
-    // (calPrefs.wxSide), או בכלל לא (calPrefs.wxTemp). בשורת flex בכיוון של השפה - order -1 שם אותן ראשונות
+    // 🌡️ המעלות עכשיו (בקשתה 2026-12-05): בצד ימין או שמאל (calPrefs.wxSide), או בכלל לא (calPrefs.wxTemp).
+    // מ-2026-12-26 התאריך בראש "השגרה שלי", והמעלות לבד בשורה העליונה - בקצה של הצד שנבחר
     const wx = homeWxChipHtml();
     const slot = document.getElementById('home-wx-slot');
     if (slot) {
         slot.innerHTML = wx;
         slot.classList.toggle('hidden', !wx);
         const rtl = document.documentElement.dir === 'rtl';
-        slot.style.order = (homeWxSide() === 'right') === rtl ? '-1' : '1';
+        const row = slot.parentElement;
+        if (row) {
+            row.classList.toggle('hidden', !wx);
+            row.style.justifyContent = (homeWxSide() === 'right') === rtl ? 'flex-start' : 'flex-end';
+        }
     } else if (wx) chips.push(wx);
     const recipesToggle = document.getElementById('home-recipes-toggle');
     if (recipesToggle) recipesToggle.checked = isHomeRecipesShortcutOn();

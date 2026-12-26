@@ -19437,6 +19437,14 @@ html.light-mode .nm-quiz .nm-chip.selected, html.light-mode .nm-times-count .nm-
 .nsk-foot > * { width: 100%; }
 @media (prefers-reduced-motion: reduce) { .nmh-weektip.nsk-bub, .nsk-chat > * { animation: none; } }
 
+/* 📅 התאריך בראש "השגרה שלי" (עבר ממסך הבית, בחירתה 2026-12-26): מתחת לכותרת, לחיצה פותחת מבט מהיר ביומן */
+.daily-board-date { display: block; width: fit-content; max-width: 100%; margin: -10px auto 10px; padding: 2px 6px; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); text-align: center; overflow-wrap: anywhere; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 38%, transparent); text-underline-offset: 4px; border-radius: 8px; }
+.daily-board-date::first-letter { text-transform: uppercase; }
+.daily-board-date:empty { display: none; }
+.daily-board-date:focus-visible { outline: 2px solid var(--accent-purple); outline-offset: 2px; }
+/* 🌡️ במסך הבית המעלות לבד בשורה העליונה - השורה ברוחב מלא, כדי שהמעלות ישבו בקצה של הצד שנבחר (home.js renderHomeChips) */
+.home-greeting-center .home-date-row { align-self: stretch; width: 100%; padding-inline: 6px; box-sizing: border-box; }
+
 /* 🎨 הסימן שקובץ העיצוב נטען עד הסוף (ר' __cssGuard ב-index.html): מחזיר את המסך ומסתיר את מסך ה-↻.
    להשאיר בסוף הקובץ - כללים חדשים להוסיף מעליו */
 html body { visibility: visible; }

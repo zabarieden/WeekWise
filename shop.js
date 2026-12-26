@@ -449,7 +449,7 @@ function shopStarFitHome() {
     window.addEventListener('resize', fit);
     if (typeof ResizeObserver !== 'function') return;
     const ro = new ResizeObserver(fit);
-    const watch = () => ['home-shop-star', 'home-greeting-date', 'home-chips', 'home-treat-ticket', 'home-note-line'].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); });
+    const watch = () => ['home-shop-star', 'home-date-row', 'home-chips', 'home-treat-ticket', 'home-note-line'].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 })();
 // ההגדרות מהחשבון הגיעו (או התעדכנו כשחוזרים לאפליקציה) - הפתק לפי מה ששמור שם
